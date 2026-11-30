@@ -302,6 +302,43 @@ behaviour for the same probe set, no question is open, and the set is frozen (st
 with `REQUIREMENTS_NEEDED.md` and exit status 3. The gate, the roles, the files, the measure and **what a user could get wrong** (confirming a default without reading it, a probe set too small to
 find the ambiguity that matters, `within` against `after`, a vacuous property, an all-"OK" confirmation) are in [docs/requirements_readiness.md](requirements_readiness.md).
 
+### Spec return: a requirement gap found later is a question, not a failure (brief 229, `--spec-return on`)
+
+A gap in the requirements (a case none of them covers, two that conflict, a value the design needs that was never given) used to be repaired at the stage where it showed until the stage's
+visit limit stopped the run. With `--spec-return on` any role at stages 1 to 9 may write **`GAP_REPORT.yaml`** in the design directory (a list; the roles are told so by a short note):
+
+| Key | Meaning |
+|---|---|
+| `kind` | `not_covered`, `conflict` or `missing_value` |
+| `ids` | the requirement ids concerned (a list, maybe empty) |
+| `situation` | the case, conflict or value |
+| `why_blocks` | why the design cannot proceed without an answer |
+| `proposed` | the reading the role would choose (it becomes the question's default) |
+| `evidence` | file and line, failing check or trace |
+
+1. **A different reader confirms it.** A fresh-context checker (the `reqreview` purpose, no history of the raising role) reads the frozen requirements and the report. *Covered by REQ-x*: the claim is
+   rejected, recorded (`build/requirements/spec_returns.json`), the role is told which requirement covers it, and the stage goes on as a normal repair. A checker reply that cannot be read, or that names a
+   requirement that does not exist, also rejects the claim: a checker fault never opens the specification. A cause the tools found themselves (`classify` returning `spec`) goes straight to step 2.
+2. **One question.** The question is built from the report with the proposed reading as the default and goes to the oracle (`--interview oracle`) or to `requirements_answers.yaml` (`G1: <answer>`).
+3. **Amend and re-freeze.** The amender changes only the rows the answer settles; the set is checked (brief 227's consistency check, and a check that the answer does not change a row an *earlier* answer set)
+   and frozen as a new version (`build/requirements/frozen.json`, `why` = the gap). A set that was never frozen is first frozen as version 1.
+4. **Rewind only as far as needed.** Every design file that cites a changed requirement is found (architecture to stage 1, RTL, model, tests and assertions to stage 2, constraints to stage 3) and the run goes to
+   the earliest of them. All other files are **locked** (hash in `locked_files.json`, an edit is flagged in the run record). The repair roles are given a diff task ("REQ-02 was ... now ...; change these files"),
+   not a rewrite. The tests that cite a changed requirement, or that exercise a module in the cone of an impacted module, are listed as the ones to re-run; the final gate still runs the whole regression once
+   on the final RTL. Vivado: a build of the same sources is reused (`build_cache`), so a kept design re-synthesises only when a file it reads changed; incremental implementation is refused under the Basic
+   licence (`Vivado 12-29181`, results/b100b), so place and route runs in full.
+5. **Pause, never guess.** With nobody to answer, the run stops with `REQUIREMENTS_NEEDED.md` and exit status 3 and `python -m agent resume <run-id>` continues from the saved state once the answer is in
+   `requirements_answers.yaml`. With `--requirements loose` the proposed reading is taken as a recorded, derived default (`derived: true`, never `validated_by_user`).
+6. **Limits.** `--spec-return-cap` (default 3) spec returns and `--spec-return-calls` (default 12) model calls per run, outside every stage's visit counter (`stages.visits_after_spec_return` gives the visit back).
+   At the cap the stop reason is `requirements: still changing after 3 spec returns`, a requirements stop (exit status 3), never a stage failure.
+7. **It is measured.** `summary.json` carries returns, gaps confirmed against claims rejected, the stage each was found at, and the files kept against rewritten and the tests re-run against kept. Each confirmed
+   gap is also a candidate question for the requirements reviewer (`specreturn.checklist_candidates`): proposed only, never merged automatically.
+
+What a user could get wrong: answering a gap question in a way that silently conflicts with an earlier answer (the check in step 3 refuses it and asks again, naming the earlier question); accepting the
+default without reading it (the answer is then the role's own proposal, recorded `by default` when `--requirements loose`); expecting the rewind to be exact where files do not cite requirement ids (the
+trace is the `req:` tags and ids written in the files, so an untagged file is kept, and a new requirement no file cites yet rewinds to the architecture); expecting a stage's earlier passes to count as final
+evidence (they do not: the final gate runs everything once). Tests: `agent/tests/test_229_spec_return.py` (no model).
+
 ## The lab: instruments the agent can use (`hil/lab.py`, brief 221)
 
 The agent knew the board (`boards/*/board.yaml`) but not the bench, so a check that a scope, counter or logic analyser would settle in seconds was skipped or

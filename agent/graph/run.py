@@ -41,7 +41,8 @@ from agent.core.runner import ContainerRunner, LocalRunner, container_available
 from agent.core.session import ROOT
 from agent.graph import review as rv
 from agent.graph.contract import contract_argv, parse_result
-from agent.graph.interview import (apply_async_reset_answer, ensure_async_reset_question, Interview, Question, SpecOracle, apply_register_answer, ensure_clock_relation_question, ensure_dma_questions, ensure_protocol_questions, ensure_register_question, ensure_reset_model_question, merge_summaries,
+from agent.graph import specreturn as SR
+from agent.graph.interview import (apply_async_reset_answer, ensure_async_reset_question, ensure_mtbf_question, apply_mtbf_answer, Interview, Question, SpecOracle, apply_register_answer, ensure_clock_relation_question, ensure_dma_questions, ensure_protocol_questions, ensure_register_question, ensure_reset_model_question, merge_summaries,
                                    register_map_errors)
 from agent.graph.llm import BudgetExceeded, Meter, chat_model
 from agent.graph.roles import ROLES, RoleJail, role_inputs, role_session
@@ -52,7 +53,7 @@ from agent.graph import ownership
 from agent.graph.snapshot import Snapshots
 from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, SpecError, clock_hz, load_spec, propose_proof, rate_params,
                                      validate)
-from agent.graph.stages import MACHINE, RUN_LIMITS, classify, exit_check, failed_gates, route_failure, run_turn_cap, visit_limit, visits_after_route
+from agent.graph.stages import MACHINE, RUN_LIMITS, classify, exit_check, failed_gates, route_failure, run_turn_cap, visit_limit, visits_after_route, visits_after_spec_return
 from flow import architecture as arch_mod
 from flow import srcorder
 
@@ -94,6 +95,7 @@ class State(TypedDict, total=False):
     doc: dict             # brief 68 C: the DOC step's result (agent.graph.document), set by the document node
     resumed_from: str     # brief 68 D: the handover a resumed run started from (agent.graph.pickup)
     carried: list         # brief 68 D: stages before the entry that passed in the handover (inputs unchanged): not re-run
+    spec_return: dict     # brief 229: the last spec return (action, gap id, rewind target); the full record is build/requirements/spec_returns.json
     loopback: dict        # closure-loop hook: the joint closure plan needs the spec or architecture changed (closure_plan.reentry)
 
 
@@ -135,6 +137,9 @@ class Config:
     req_sva: str = "off"            # brief 218: on = an assertion written from each checkable requirement, back-translated, proved (flow/sva_req.py)
     readiness: str = "off"          # brief 227: on = stage 0 iterates until the requirements are ready (agent/graph/readiness.py), then freezes them
     readiness_limits: dict = field(default_factory=dict)   # brief 227: max_rounds, max_calls, max_questions of the stage-0 stop rule
+    spec_return: str = "off"        # brief 229: on = a role may raise a gap report at any stage; a confirmed gap returns to the specification with one question (agent/graph/specreturn.py)
+    spec_return_cap: int = 3        # brief 229: spec returns per run; at the cap the run stops with its own reason (exit status 3), never as a stage failure
+    spec_return_calls: int = 12     # brief 229: the model calls (checker, amender) spec returns may use per run: their own share
     docs: str = "off"               # brief 68 C: on = the document node writes handover.yaml, README.md, AGENT.md at the end (the CLI default is on)
     models_file: Path | None = None  # brief 108: the project's models.yaml (the project layer of the model table)
     model_config: dict | None = None  # brief 108: --model-config, the command-line layer in the models.yaml format
@@ -1175,8 +1180,9 @@ def node_work(state: State) -> dict:
     # the owner's edit prompt (brief 05d, addition 6) goes to the role it names, default the stage's writer
     note_for = state.get("note_role") or ("clarify" if n == 0 else "rtl")
     def prompt_note(role: str) -> str:
-        return (_p("graph/run/prompt_note_1").format(state['note'])
-                if state.get("note") and role == note_for else "")
+        return ((_p("graph/run/prompt_note_1").format(state['note'])
+                 if state.get("note") and role == note_for else "")
+                + (SR.GAP_NOTE if getattr(rt.cfg, "spec_return", "off") == "on" and n >= 1 else ""))      # brief 229: any role may raise a gap report
     if n == 6 and rt.cfg.closure == "on":    # closure-loop hook: the closure controller owns stage 6
         from agent.graph import closure as _cl
         return {"visits": visits, **_cl.graph_stage(rt, state)}
@@ -1392,7 +1398,7 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
         ask_one(Question(id=f"q{i + 1}", text=qt, default=qd, reason=qr, clarifier_risk=qk if qk in RQ.RANK else None))
 
     pending = iv.unresolved()
-    spec = apply_async_reset_answer(apply_register_answer(iv.resolve_into(spec)))               # 07a2 fix 5 C: an answered map beats the role's default
+    spec = apply_mtbf_answer(apply_async_reset_answer(apply_register_answer(iv.resolve_into(spec))))               # 07a2 fix 5 C: an answered map beats the role's default
     for r in rates:                                               # the answered (or defaulted) integer replaces it
         got = next((q for q in iv.questions if q.text.startswith(f"{r['name']} is given as")), None)
         m = re.search(r"\d+", got.answer or "") if got else None
@@ -1727,6 +1733,9 @@ def _requirements_summary(rt: Runtime) -> dict:
             out["readiness"] = RR.two_scores(rd, None)["requirements_quality"]
         except (OSError, ValueError):
             out["readiness"] = {"frozen": False, "note": "no readiness record"}
+    if getattr(rt.cfg, "spec_return", "off") == "on":                  # brief 229: returns per run, confirmed against rejected, the stage found at, what was redone
+        out["spec_return"] = SR.summary(rt.design)
+        out["spec_return"]["locked_file_edits"] = SR.locked_edits(rt.design)
     return out
 
 
@@ -1859,6 +1868,7 @@ def node_gate(state: State) -> dict:
             spec, _lab_q = ensure_lab_questions(rt.design, spec, person=rt.cfg.interview == "on")    # brief 221: only the gaps in the lab, with defaults and reasons
             spec, _rm = ensure_reset_model_question(spec)            # brief 231: no reset input -> ask the reset model (reset or reprogram)
             spec, _cr = ensure_clock_relation_question(spec)         # brief 242: two or more clocks and no stated relation -> ask how they relate
+            spec, _mt = ensure_mtbf_question(req, spec)             # brief 251: an asynchronous crossing -> ask the MTBF requirement (years), with a default
             spec, _ar = ensure_async_reset_question(req, spec)       # brief 246: an async reset on internal registers is asked once, with its cost; default synchronous
             errs = register_map_errors(req, spec)           # 07a2 fix 1: ask for the register map before the interview
             if errs:
@@ -2316,6 +2326,10 @@ def _advance_core(rt: Runtime, n: int, state: State) -> dict:
     if n == 9 and state.get("hw_approved") and not (state.get("evidence") or {}).get("bringup"):
         return {"stage": 9}                                   # approved: run stage 9 again with hardware
     fails = state.get("fails") or []
+    if getattr(rt.cfg, "spec_return", "off") == "on" and n >= 1:       # brief 229: a gap report, or a cause the tools found in the specification
+        upd = spec_return_step(rt, n, state)
+        if upd is not None:
+            return upd
     if fails:
         if fails == ["reviewer asked for changes"]:
             return {"stage": n}
@@ -2336,6 +2350,50 @@ def _advance_core(rt: Runtime, n: int, state: State) -> dict:
     if n == 9 or (rt.cfg.stop_after is not None and n >= rt.cfg.stop_after):
         return {"stop": stop_status(rt)}
     return {"stage": n + 1}
+
+
+def spec_return_step(rt: Runtime, n: int, state: State) -> dict | None:
+    """Brief 229: the spec return at the end of a stage visit (agent.graph.specreturn). ``None``: nothing to do, the normal routing goes on (also when a role's
+    claim was rejected: the checker's reason goes to the role as a note and the stage is a normal repair). Otherwise the state update: a rewind to the
+    earliest stage that owns an artefact tracing to a changed requirement (the visit it happened in is given back; the repair roles get a diff task), a pause
+    (stop reason ``requirements: ...``, exit status 3, the run resumes with ``python -m agent resume``), or the cap. The model calls use the ``reqreview`` purpose."""
+    fails = state.get("fails") or []
+    if fails == ["reviewer asked for changes"]:
+        fails = []
+    cause = classify(MACHINE[n], fails) if fails else None
+    try:
+        spec = _spec(rt)
+    except Exception:                                         # noqa: BLE001 (no readable spec: nothing to return to)
+        return None
+    SR.configure(rt.design, cap=getattr(rt.cfg, "spec_return_cap", None), calls=getattr(rt.cfg, "spec_return_calls", None))
+    edited = SR.locked_edits(rt.design)                       # a file the spec return locked, changed since: flagged in the record (not a gate)
+    if edited:
+        st_ = SR.read_state(rt.design)
+        if sorted(st_.get("locked_edits_flagged") or []) != edited:
+            st_["locked_edits_flagged"] = edited
+            SR.write_state(rt.design, st_)
+            log_routing_event(rt, "spec_return_locked_file_edited", files=edited)
+    log = rt.run_dir / "claude_code_calls.jsonl"
+    llm = rt.resolver.text("reqreview", label="reqreview", claude_log=log)
+    # the oracle answers a spec-return question from the hidden full spec when one is given (``--hidden-spec``), also with ``--interview off``: a run whose stage 0
+    # asked nothing (the seeded-gap runs of brief 229) still has someone to answer the one question a later stage raises
+    who = SpecOracle(rt.cfg.hidden_spec, rt.oracle_llm or rt.resolver.oracle()) if rt.cfg.interview in ("oracle", "off") and rt.cfg.hidden_spec else None
+    from agent.graph import readiness as RD
+    level, _src = requirements_level(rt, spec)
+    out = SR.handle(rt.design, spec, n, fails, cause, llm=lambda sysm, usr: llm(sysm, usr), answerer=who, answers=RD.load_answers(rt.design),
+                    loose=(level == "loose"), level="strict" if level == "strict" else "standard", raised_by=MACHINE[n].name)
+    if out.action == "none":
+        return None
+    log_routing_event(rt, "spec_return", action=out.action, stage=n, rewind_to=out.rewind_to, gap=(out.record.get("gap") or {}).get("id"))
+    _run_event(rt, "spec_return", MACHINE[n].name, action=out.action, rewind_to=out.rewind_to)
+    rec = {"action": out.action, "gap": (out.record.get("gap") or {}).get("id"), "rewind_to": out.rewind_to}
+    if out.action == "rejected":
+        return {"note": out.note, "note_role": state.get("note_role") or ("rtl" if n >= 2 else "clarify"), "spec_return": rec} if fails else {"spec_return": rec}
+    if out.action in ("pause", "cap"):
+        return {"stop": out.stop, "spec_return": rec}
+    target = int(out.rewind_to if out.rewind_to is not None else n)
+    visits = visits_after_spec_return(state.get("visits") or {}, n, target)
+    return {"stage": target, "visits": visits, "fails": [], "note": out.note, "note_role": "rtl", "owners": out.owners, "spec_return": rec, "sig": "", "repeat": 0}
 
 
 UNRESOLVED_STOP = "unresolved: the spec-test verdict is unresolved (not a clean stop)"

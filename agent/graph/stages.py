@@ -93,6 +93,17 @@ def visits_after_route(visits: dict, n: int, target: int) -> dict:
     return {k: v for k, v in visits.items() if not target < int(k) < n}
 
 
+def visits_after_spec_return(visits: dict, n: int, target: int) -> dict:
+    """Brief 229: the visit counts after a spec return from stage ``n`` (rewound to ``target``). A spec return is not a failure: the visit it happened in
+    is given back (stage ``n`` loses that one count), and the stages the rewind passes again start from zero as in :func:`visits_after_route`. The cap on
+    spec returns (``agent.graph.specreturn``) is what ends a loop of returns, never a stage's visit limit."""
+    out = visits_after_route(visits, n, target) if target < n else dict(visits)
+    k = str(n)
+    if out.get(k, 0) > 0:
+        out[k] = out[k] - 1
+    return out
+
+
 # gate name -> the stage names in flow/gates.py output it reads
 _FLOW_STAGES = {"stage_rtl": ["rtl"], "stage_post_synth": ["post_synth"], "stage_post_place": ["post_place"],
                 "stage_post_route": ["post_route"], "constraints_post_synth": ["post_synth"],

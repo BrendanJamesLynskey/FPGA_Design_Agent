@@ -1,0 +1,112 @@
+# ip.yaml for ce_sync: the declared parameter space and contract (the library's reuse rules; brief 251).
+name: ce_sync
+version: 0.1.0
+status: simulated clock by clock against a Python model (cocotb, Icarus Verilog 12) at six (W, STAGES, M) points, with the latency range, the input-hold
+  contract and a metastability-injection model checked; seeded faults run; its constraints and MTBF measured out of context on an UltraScale+ part (see the
+  evidence and the gaps); not run on a board
+summary: 'Level synchroniser with a clock enable: STAGES flip-flops in series, all enabled together by one free-running divide-by-M enable, so each stage has M destination
+  clock periods to settle. It trades latency for MTBF. Our own block, not an AMD macro (xpm_cdc_single has no clock enable); the technique is the owner''s practice.
+  Datasheet: ip_lib/ce_sync/DATASHEET.md.'
+top: ce_sync
+rtl:
+- rtl/ce_sync.sv
+depends: []
+interfaces:
+- name: d
+  type: native
+  dir: slave
+  signals: d[W]
+  note: an asynchronous LEVEL (each bit on its own), stable for at least M x (STAGES + 1) clk; never a single-cycle pulse, never a bus whose bits must be seen together
+- name: q
+  type: native
+  dir: master
+  signals: q[W]
+  note: d synchronised to clk, (STAGES - 1) x M + 1 to STAGES x M clocks late; changes only on an enable edge
+clocks:
+- name: clk
+  note: the destination clock; the enable counter runs on it from configuration, so its phase is arbitrary
+resets:
+- name: none
+  polarity: none
+  style: no reset input; every register loads INIT (the counter 0) at configuration
+parameters:
+  W:
+    type: int
+    default: 1
+    range:
+    - 1
+    - 64
+    note: bits, each synchronised on its own
+  STAGES:
+    type: int
+    default: 2
+    range:
+    - 2
+    - 8
+    note: flip-flops in the chain
+  M:
+    type: int
+    default: 2
+    range:
+    - 1
+    - 16
+    note: enable period in destination clocks; 1 is an ordinary synchroniser (no clock enable in effect)
+  INIT:
+    type: int
+    default: 0
+    range:
+    - 0
+    - 2147483647
+    note: the value of every stage at configuration (its low W bits)
+constraints: []
+latency:
+  d to q: 'between (STAGES - 1) x M + 1 and STAGES x M destination clocks after d changed (measured at every enable phase at six points; both ends reached); the free-running enable phase decides where in the range'
+  q update: q changes only on an enable edge, so it holds each value for a multiple of M clocks
+  input contract: 'd stable for at least M x (STAGES + 1) clocks is always seen at q (measured at every phase); a level shorter than M clocks can be missed (measured: a one-clock pulse is missed at some phase)'
+throughput: 'one new level per M clocks at most: a level shorter than M clocks may be missed, and q holds a value for a multiple of M clocks'
+guards:
+- W: 0
+- W: 65
+- STAGES: 1
+- STAGES: 9
+- M: 0
+- M: 17
+sweep_tested:
+- W: 1
+  STAGES: 2
+  M: 2
+- W: 1
+  STAGES: 3
+  M: 2
+- W: 4
+  STAGES: 2
+  M: 3
+- W: 1
+  STAGES: 2
+  M: 1
+- W: 2
+  STAGES: 4
+  M: 4
+- W: 1
+  STAGES: 2
+  M: 5
+boundary:
+  registered_outputs: 'yes: q is the last chain flip-flop'
+  cdc: the block IS a clock crossing, for levels; its constraints (constraints/ce_sync.tcl) write a false path to the first stage and a multicycle path of M between stages
+  part_specific: none (ASYNC_REG on the stages, DONT_TOUCH deliberately off (it turns the clock enable into a LUT hold mux); the MTBF figure Vivado reports is UltraScale and UltraScale+ only)
+limits: 'levels only: a pulse shorter than M x (STAGES + 1) clocks may be missed, and a multi-bit value is not seen coherently (each bit settles on its own), so a bus needs a handshake or Gray code around it; the enable phase is free-running and unrelated to anything outside the block; the multicycle constraint must be applied (constraints/ce_sync.tcl) or the tools time one period per stage; whether Vivado credits the multicycle in report_synchronizer_mtbf is measured in results/251_ce_sync'
+evidence:
+  summary: 'cocotb against ip_lib/ce_sync/model.py clock by clock at six points; the declared latency range measured at every enable phase with both ends reached; the input-hold contract (a level held M x (STAGES + 1) clocks is seen at every phase, a one-clock pulse is missed at some); a metastability-injection model (stage 0 forced to X for a random resolution delay shorter than its settling time, then to a random old-or-new value per bit) in which q is never X and moves from old to new once, with a negative control (resolution beyond the settling time) in which X does reach q'
+  tests:
+  - ip_lib/ce_sync/tb/test_ce_sync_rtl.py
+  faults: ip_lib/ce_sync/faults.yaml
+  results: results/251_ce_sync/faults.json, results/251_ce_sync/
+  simulator: Icarus Verilog 12, cocotb 2.0.1
+cost_table: 'measured in results/251_ce_sync (out of context, xck26, against xpm_cdc_single with 2, 3 and 4 stages)'
+licence: MIT (this repository)
+gaps:
+- 'the metastability model is behavioural (a forced X and a random resolution delay): it shows the chain is built so that a late resolution inside the settling time cannot reach q, not the failure rate; the failure rate is a device property (Vivado report_synchronizer_mtbf on UltraScale+, none on 7-series)'
+- 'no board run, and no 7-series build: the 7-series gate (settling slack per stage) is exercised by the flow tests on recorded text, not by a 7-series run of this block'
+next_steps:
+- Run the block on the owner's board with a slow asynchronous input and compare the observed latency with the declared range.
+- Add a registered-enable variant if the enable's fan-out to W x STAGES clock-enable pins limits Fmax at wide W.

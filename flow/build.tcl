@@ -57,6 +57,9 @@ proc stage {name} {
 
 # procs of the flow (definitions only)
 source $flow_dir/xpm_cdc.tcl
+# brief 251: the clock-enabled synchroniser's own constraints (ip_lib/ce_sync/constraints/ce_sync.tcl): a false path to its first stage and a multicycle path of M between stages, by cell name
+set fda_ce_sync_tcl [file normalize $flow_dir/../ip_lib/ce_sync/constraints/ce_sync.tcl]
+if {[file exists $fda_ce_sync_tcl]} { source $fda_ce_sync_tcl }
 set ::fda_checks_lib 1
 source $flow_dir/checks/vivado_checks.tcl
 source $flow_dir/cdc_paths.tcl
@@ -207,6 +210,7 @@ if {$resume_from eq ""} {
     # AMD's scoped XPM constraints are not applied in this non-project flow (QR1, docs/methodology.md): apply them by cell name.
     # FDA_XPM_CDC=0 skips this, only to measure the gap (brief 49 re-measured the QR1 probe both ways); never set it in a real build.
     if {![info exists ::env(FDA_XPM_CDC)] || $::env(FDA_XPM_CDC) ne "0"} { apply_xpm_cdc_constraints }
+    if {[llength [info procs apply_ce_sync_constraints]]} { apply_ce_sync_constraints }
     write_checkpoint -force $out/post_synth.dcp
     # UG949 ch. 5 "Moving Past Synthesis": DRCs, methodology, timing constraints,
     # QoR assessment, utilisation, clock trees; ch. 6 "Baselining and Timing
@@ -332,6 +336,16 @@ if {$resume_from ne "route"} {
     report_bus_skew -max_paths 50 -nworst 1 -file $out/bus_skew_route.rpt
     if {[regexp {^(xck|xczu|xcvu|xcku|xcau)} $part]} {
         if {[catch { report_synchronizer_mtbf -file $out/mtbf_route.rpt } mtbf_err]} { puts "FLOW-MTBF report_synchronizer_mtbf failed: $mtbf_err" }
+    }
+    # brief 251: the settling slack of every synchroniser stage (a path from one ASYNC_REG flip-flop to the next), the figure Vivado's own MTBF
+    # is built on (UG835) and the only MTBF evidence a 7-series part has; flow/cdc_margin.py gates a spec's MTBF requirement on it there.
+    set fda_sync [get_cells -quiet -hierarchical -filter {ASYNC_REG == TRUE}]
+    if {[llength $fda_sync] > 0} {
+        if {[catch { report_timing -from $fda_sync -to $fda_sync -max_paths 2000 -nworst 1 -unique_pins -file $out/sync_settling_route.rpt } fda_se]} {
+            set fda_f [open $out/sync_settling_route.rpt w]; puts $fda_f "FLOW-SETTLING report_timing failed: $fda_se"; close $fda_f
+        }
+    } else {
+        set fda_f [open $out/sync_settling_route.rpt w]; puts $fda_f "FLOW-SETTLING no ASYNC_REG cells"; close $fda_f
     }
     report_drc            -file $out/drc.rpt
     catch {fda_dsp_cells $out/dsp_cells.txt}

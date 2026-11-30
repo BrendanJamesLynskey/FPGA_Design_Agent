@@ -294,6 +294,7 @@ def config_from_json(c: dict):
                   docs=c.get("docs", "off") or "off",                                            # brief 68 C
                   coverage_loop=c.get("coverage_loop", "off") or "off", req_sva=c.get("req_sva", "off") or "off",   # brief 218
                   readiness=c.get("readiness", "off") or "off", readiness_limits=dict(_literal(c.get("readiness_limits")) or {}),   # brief 227
+                  spec_return=c.get("spec_return", "off") or "off", spec_return_cap=int(c.get("spec_return_cap") or 3), spec_return_calls=int(c.get("spec_return_calls") or 12),   # brief 229
                   models_file=Path(c["models_file"]) if c.get("models_file") not in (None, "None") else None,   # brief 108
                   model_config=c.get("model_config") or None, explicit=tuple(c.get("explicit") or ()),
                   allow_fable=str(c.get("allow_fable", False)) == "True",
@@ -686,6 +687,15 @@ def build_parser() -> argparse.ArgumentParser:
                         "(exit status 3) and never guesses (default off)")
     r.add_argument("--readiness-rounds", type=int, default=4, help="brief 227: the stage-0 round limit (default 4)")
     r.add_argument("--readiness-calls", type=int, default=60, help="brief 227: the stage-0 budget of model calls (default 60)")
+    r.add_argument("--spec-return", choices=["on", "off"], default="off",
+                   help="brief 229: a role at any stage may raise a gap report (GAP_REPORT.yaml: a case no requirement covers, two that conflict, a value never given). "
+                        "A fresh-context checker reads the frozen requirements: covered by one, the claim is rejected and the stage goes on as a normal repair; a real gap "
+                        "becomes ONE question (the proposed reading as default) to the oracle (--interview oracle) or to requirements_answers.yaml. The answer amends the "
+                        "requirements, which are re-frozen as a new version; the run rewinds only to the earliest stage owning an artefact that cites a changed requirement, "
+                        "and the other files are locked by hash. With nobody to answer the run pauses with REQUIREMENTS_NEEDED.md (exit status 3) and resumes with "
+                        "`python -m agent resume`; --requirements loose takes the proposed reading as a recorded derived default (default off)")
+    r.add_argument("--spec-return-cap", type=int, default=3, help="brief 229: spec returns per run; at the cap the run stops with its own reason (exit status 3) (default 3)")
+    r.add_argument("--spec-return-calls", type=int, default=12, help="brief 229: the model calls (checker, amender) spec returns may use per run, their own share (default 12)")
     r.add_argument("--docs", choices=["on", "off"], default="on",
                    help="brief 68: at the end of the run the Designer writes handover.yaml and the flow renders README.md and "
                         "AGENT.md; the DOC gate (flow/handover.py checks) must pass for sign-off (doc.json)")
@@ -895,6 +905,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      permissions=permission_spec(a, name, ap),                          # brief 222
                      coverage_loop=a.coverage_loop, req_sva=a.req_sva,                   # brief 218
                      readiness=a.readiness, readiness_limits={"max_rounds": a.readiness_rounds, "max_calls": a.readiness_calls},   # brief 227
+                     spec_return=a.spec_return, spec_return_cap=a.spec_return_cap, spec_return_calls=a.spec_return_calls,   # brief 229
                      routing=a.routing, kway=a.kway,                                     # brief 214
                      **{**model_kwargs(a, args), "models_file": a.models_file or project_models_file(a.spec)})
         cfg.role_models()                                     # fail early on an unknown profile, role or forbidden model
@@ -977,6 +988,12 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
             return 2
         lg = graph.update_state(target.config, {"stage": a.rewind, "fails": [], "stop": None}, as_node="advance")
         first = None
+    else:
+        from agent.graph import specreturn as _sr                 # brief 229: a run paused on a spec-return question continues from its saved state
+        cur = graph.get_state(lg).values or {}
+        if _sr.read_state(Path(rt.design)).get("pending") and str(cur.get("stop") or "").startswith(_sr.STOP_PREFIX + " spec return"):
+            lg = graph.update_state(lg, {"stop": None}, as_node="review")         # the answers file is read by the spec return when the advance node runs again
+            print(json.dumps({"spec_return": "resumed", "stage": cur.get("stage")}))
     return drive_exit(_drive(graph, rt, lg, first, replies))
 
 
