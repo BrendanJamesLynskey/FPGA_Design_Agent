@@ -42,7 +42,8 @@ def run_row(design: str, arm: str, seed: str, wd: Path) -> dict:
     r["fastpath_top50_mean_ns"] = round(statistics.mean(d), 4) if d else None
     r["fastpath_paths"] = len(d)
     r["fastpath_slack_ns"] = float(SLACK.findall(txt)[0]) if SLACK.findall(txt) else None
-    r["fastpath_seq_cells"] = int((wd / "fastpath_cells.txt").read_text().split()[0])
+    fc = (wd / "fastpath_cells.txt").read_text().split()
+    r["fastpath_seq_cells"], r["fastpath_leaf_cells"] = int(fc[0]), int(fc[1])
     pc = wd / "pblock_check.txt"
     if pc.exists():
         r["pblock_check"] = pc.read_text().strip()

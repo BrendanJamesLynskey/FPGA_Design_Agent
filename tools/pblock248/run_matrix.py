@@ -37,19 +37,21 @@ def lut_need(design: str) -> int:
     need = 0
     for p in pats:
         inst = p[:-2]                                    # "u_dut/u_mold/*" -> "u_dut/u_mold"
-        need += rows[inst.split("/")[-1]] if inst.split("/")[-1] in rows else rows[inst]
+        need += rows.get(inst.split("/")[-1], 0)             # the small crossing instances are not rows of the report (they hold 0 or 2 LUTs)
     return need
 
 
 def measure_tcl(design: str, wd: Path, arm: str) -> list[str]:
     pats = " ".join(DESIGNS[design]["cells"])
-    L = [f"set fp [get_cells -quiet -filter {{IS_SEQUENTIAL}} {{{pats}}}]",
-         f"set f [open {wd}/fastpath_cells.txt w]; puts $f [llength $fp]; close $f",
+    # recursive: the patterns name instances, and the registers of their sub-blocks are part of the path; "NAME =~ u_rx/*" matches the full hierarchical name
+    L = ["set fp {}; set nleaf 0",
+         f"foreach p {{{pats}}} {{ lappend fp {{*}}[get_cells -quiet -hier -filter \"IS_SEQUENTIAL && NAME =~ $p\"]; incr nleaf [llength [get_cells -quiet -hier -filter \"IS_PRIMITIVE && NAME =~ $p\"]] }}",
+         f"set f [open {wd}/fastpath_cells.txt w]; puts $f \"[llength $fp] $nleaf\"; close $f",
          f"report_timing -from $fp -to $fp -delay_type max -max_paths 50 -nworst 1 -path_type full -file {wd}/fastpath_top50.rpt"]
     if arm in ("B", "C"):
         L += [f"set pb [get_pblocks fast_path]",
               f"set f [open {wd}/pblock_check.txt w]; puts $f \"cells [llength [get_cells -quiet -of_objects $pb]] ranges [get_property GRID_RANGES $pb]\"; close $f"]
-    return L
+    return ["if {[catch {"] + L + [f"}} err]}} {{ set f [open {wd}/measure_error.txt w]; puts $f $err; close $f }}"]
 
 
 def run_one(design: str, arm: str, seed: str, need: int, peak_g: int, dry: bool) -> dict:
