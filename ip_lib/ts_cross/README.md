@@ -33,7 +33,7 @@ Clocks: `src_clk` (the time-of-day domain's clock; the toggle request is made an
 ## Latency and throughput
 
 - request to load: STAGES to STAGES + 2 destination clocks after the source edge that sampled the time (STAGES to STAGES + 1 nominal, one more when the first stage resolves a clock late); measured inside the window with and without the delay model
-- src_busy: high for 4 to 6 source clocks at 100 MHz with STAGES 2, ASTAGES 2 (measured 40 to 60 ns); model.round_trip gives the upper bound from the clock periods
+- src_busy: high for 4 to 7 source clocks at 100 MHz with STAGES 2 or 3, ASTAGES 2 (measured 40 to 70 ns); model.round_trip gives the upper bound from the clock periods
 - time_o: a register read: no latency on the fast path, one counter value per destination clock
 - accuracy: |time_o - true time| at most one destination clock period (transit) + one time unit (truncation) + drift (the clock offset in ppm times the longest time since a load); model.accuracy_bound; measured inside it in every run of the sweep
 - throughput: one update per round trip at most (src_busy); the destination counter makes one value per clock

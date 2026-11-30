@@ -22,7 +22,7 @@ synchroniser, destination clocks); `ASTAGES` 2..4 (acknowledge synchroniser, sou
 | Error of `time_o` against the source time | nominal `0` to `+1` destination period (always ahead); with a late resolution `-1` to `+1` period |
 | Accuracy bound | `1 period + 1 time unit + drift`; drift = clock offset in ppm x the longest time since a load (update period + `STAGES + 2` destination periods + `ASTAGES + 2` source periods); `model.accuracy_bound` |
 | Measured, 161.13 MHz destination (6.206 ns), 100 MHz source, 36 runs (`results/252_cdc_uptake/ts_cross_sweep.json`) | worst error 6.03 ns at 0 ppm against a bound of 6.21 ns; with the destination 100 ppm off and an update every 20 us the worst was 8.10 ns against 8.22 ns; every run inside its bound |
-| `src_busy` high | 40 to 60 ns at `STAGES` 2, `ASTAGES` 2 and 100 MHz source (measured); `model.round_trip` gives the upper bound from the clock periods |
+| `src_busy` high | 40 to 70 ns at `STAGES` 2 or 3, `ASTAGES` 2 and a 100 MHz source (measured over the sweep); `model.round_trip` gives the upper bound from the clock periods |
 | Between updates | `time_o` advances by `INC / 2^F` (rounded down) every destination clock; it never stalls |
 | At an update | `time_o` **steps**, by up to the error accumulated since the last one, forwards or backwards; `epoch` counts the updates (16 bits, wraps) |
 
@@ -37,7 +37,7 @@ synchroniser, destination clocks); `ASTAGES` 2..4 (acknowledge synchroniser, sou
 * **`src_time` must be a coherent value at the source edge.** The block reads it at one edge only (it is registered into `data`), so it must be a counter value of the source domain that is correct at that edge. Do not
   feed it a value that was itself crossed bit by bit. The unit is whatever `INC` is made in; a source in nanoseconds and `INC` in picoseconds are different units.
 * **No reset.** Every register loads its initial value at configuration, both domains together (reset model: reprogram). `valid` stays 0, and `time_o` counts from zero, until the first update is loaded.
-* **A new request while `src_busy` is dropped, not queued.** `src_update` is ignored while a request is in flight. Updates are rate-limited to one per round trip (about 60 ns here); a source that
+* **A new request while `src_busy` is dropped, not queued.** `src_update` is ignored while a request is in flight. Updates are rate-limited to one per round trip (about 70 ns here at most); a source that
   wants every update must wait for `src_busy` to fall.
 * **The constraints are part of the block.** `constraints/ts_cross.tcl` (applied after synthesis, from `flow/build.tcl`, like `flow/xpm_cdc.tcl`) writes a false path to the first stage of each toggle chain and a max
   delay of `STAGES` destination periods from the data register to the counter. Without it the data path to the counter is an untimed crossing. It finds the cells by the property `TS_CROSS` the RTL puts on them.
