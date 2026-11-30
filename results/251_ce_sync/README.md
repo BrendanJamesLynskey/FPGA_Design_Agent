@@ -8,10 +8,10 @@ Status: PRE-REGISTRATION (written before the comparison runs below finished; see
 
 ## 1. Pre-registration
 
-Written 2026-11-30 00:5x GMT (clock time from `date` in the commit that adds this file), at the commit that adds it. Two things happened before it:
+Written 2026-11-30 00:48 GMT (`date`), committed at adeff911. Two things happened before it:
 a smoke run of one configuration (`ce_2_2_2.000`, a first version of the block), which found that DONT_TOUCH on the stages makes the
 synthesiser build the clock enable as a LUT hold mux (no MTBF report, CDC-17), so the block was changed (ASYNC_REG only) and the smoke run
-repeated; and a three-way synthesis-only variant check of that attribute (`raw/variants/`). No XPM run and no comparison had been seen.
+repeated; and a four-way synthesis-only variant check of the attributes (`raw/variants/`: both attributes, no DONT_TOUCH, no ASYNC_REG, neither). No XPM run and no comparison had been seen.
 
 Question: does `report_synchronizer_mtbf` credit the multicycle path (M clocks) that the block's own constraints give between its stages?
 
