@@ -53,8 +53,18 @@ try:
 except ImportError:
     import vhdl                         # type: ignore[no-redef]
 
+try:
+    from flow import pulse_spacing
+except ImportError:
+    import pulse_spacing                # type: ignore[no-redef]
+
+try:
+    from flow import config_apply
+except ImportError:
+    import config_apply                 # type: ignore[no-redef]
+
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.4"           # 1.4 (brief 246): STD-COMB-01, STD-STUB-01 (advisory), STD-RST-01 skips simulation stubs; 1.3 (brief 246): STD-RST-01 honours a recorded async-reset waiver, STD-RST-02; 1.2 (brief 231): STD-INIT-02, the setting rtl.reset_model
+VERSION = "1.5"           # 1.5 (brief 252): STD-CDC-03 (configuration applied at a defined point, advisory), STD-CDC-04 (closest spacing of pulses); 1.4 (brief 246): STD-COMB-01, STD-STUB-01 (advisory), STD-RST-01 skips simulation stubs; 1.3 (brief 246): STD-RST-01 honours a recorded async-reset waiver, STD-RST-02; 1.2 (brief 231): STD-INIT-02, the setting rtl.reset_model
 #: brief 205 (owner decision 38): initial values in RTL are a setting. ``deny`` fails an initial block or a register
 #: initial value; ``warn`` reports it without failing; ``allow`` (the default) passes power-up values and still flags an
 #: initial block that does more. ROM initialisation (``$readmemh`` / ``$readmemb``) passes in every mode.
@@ -108,6 +118,13 @@ RULES: dict[str, tuple[str, str, str]] = {
     "STD-CDC-01": ("rtl", "every clock-domain crossing is a named CDC primitive from the bank, listed in "
                           "architecture.yaml crossings, and instantiated; no module mixes two clocks outside one",
                    "architecture.yaml crossings against the instances in the RTL; static scan of clocks per module"),
+    "STD-CDC-03": ("rtl", "a multi-bit configuration value that crosses into the design takes effect at a defined point (an explicit commit, a frame boundary, or stated static or immediate), "
+                          "never on whatever clock the handshake finishes; advisory (brief 252)",
+                   "architecture.yaml crossings ``applied`` block against the RTL assignment from the staged value under its qualifier (flow/config_apply.py)"),
+    "STD-CDC-04": ("rtl", "a pulse crossing (xpm_cdc_pulse or a toggle synchroniser) states the closest spacing of its source pulses and the spacing is at least "
+                          "the minimum from the two clock periods (pulse width + 2 x the larger period, AMD UG974); an unknown spacing needs a counter or FIFO crossing; "
+                          "a pulse crossing with no spacing stated is advisory (brief 252)",
+                   "architecture.yaml crossings and clock_domains, spec.yaml pulse_spacing (flow/pulse_spacing.py)"),
     "STD-CDC-02": ("post_synth", "report_cdc on the synthesised netlist has no Critical row",
                    "Vivado report_cdc (cdc_synth.rpt), gate post_synth_cdc_no_critical"),
     "STD-METH-01": ("post_synth", "report_methodology on the synthesised netlist has no Critical Warning",
@@ -955,6 +972,25 @@ class Check:
                 self.add("STD-CDC-01", mod, mod.line, f"module {mod.name} uses clocks {', '.join(sorted(clocks))}: a "
                                                       f"crossing that is not through a listed CDC primitive")
 
+    def rule_config_apply(self) -> None:
+        """Brief 252: flow/config_apply.py. Advisory: every finding is a warning."""
+        af = str(self.design / "architecture.yaml")
+        for f in config_apply.evaluate(self.arch, self.texts):
+            self.add("STD-CDC-03", af, 1, f"crossings[{f['crossing']}] ({f['signal']}): {f['text']}", warn=True)
+
+    def rule_pulse_spacing(self) -> None:
+        """Brief 252: flow/pulse_spacing.py on architecture.yaml (and the spec's ``pulse_spacing`` answer). fail: unknown or too short; warn: not stated, tight, no clock."""
+        af = str(self.design / "architecture.yaml")
+        spec: dict[str, Any] = {}
+        try:
+            sp = self.design / "spec.yaml"
+            loaded = yaml.safe_load(sp.read_text()) if sp.is_file() else {}
+            spec = loaded if isinstance(loaded, dict) else {}
+        except (OSError, yaml.YAMLError):
+            spec = {}
+        for f in pulse_spacing.evaluate(self.arch, spec):
+            self.add("STD-CDC-04", af, 1, f"crossings[{f['crossing']}] ({f['signal']}): {f['text']}", warn=f["level"] == "warn")
+
     def rule_axi(self) -> None:
         a = self.arch
         top = self.top()
@@ -1145,6 +1181,8 @@ class Check:
             self.rule_init()
             self.rule_init_reset()
             self.rule_cdc()
+            self.rule_config_apply()
+            self.rule_pulse_spacing()
             self.rule_axi()
             self.rule_waivers()
             self.rule_latch_loop()

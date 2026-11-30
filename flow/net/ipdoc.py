@@ -26,10 +26,10 @@ CPU = ["crc32_step"]                                                            
 INFRA = ["axil_xbar", "jtag_regs"]                                                                        # brief 65A: bus infrastructure
 PART = ["pipe_reg", "credit_chan", "axi_reg_slice"]                                         # brief 151: pipeline registers, credit link, AXI slices
 DMA = ["sg_dma"]                                                                            # brief 241: scatter-gather DMA
-CDC = ["ce_sync"]                                                                           # brief 251: clock-enabled level synchroniser
+CDC = ["ce_sync", "ts_cross"]                                                               # brief 251: clock-enabled level synchroniser; brief 252: time value crossing
 ALL = NET + NET63 + HIL + DSP + CPU + INFRA + PART + DMA + CDC
 FAULTS_JSON = {**{b: "b30" for b in HIL}, **{b: "b63a" for b in DSP}, **{b: "b64a" for b in CPU},
-               **{b: "65a_blockdesign" for b in INFRA}, **{b: "b63d" for b in NET63 + ["eth_mac_rgmii"]}, **{b: "b151" for b in PART}, **{b: "241_dma" for b in DMA}, **{b: "251_ce_sync" for b in CDC}}   # default: b40
+               **{b: "65a_blockdesign" for b in INFRA}, **{b: "b63d" for b in NET63 + ["eth_mac_rgmii"]}, **{b: "b151" for b in PART}, **{b: "241_dma" for b in DMA}, **{b: ("252_cdc_uptake" if b == "ts_cross" else "251_ce_sync") for b in CDC}}   # default: b40
 REQUIRED = ["name", "version", "summary", "top", "rtl", "depends", "interfaces", "clocks", "resets", "parameters",
             "constraints", "latency", "throughput", "guards", "sweep_tested", "evidence", "cost_table", "boundary",
             "limits", "licence", "next_steps"]
@@ -41,7 +41,7 @@ def rtl_params(block: str, top: str) -> dict:
         t = f.read_text()
         m = re.search(rf"module\s+{top}\s*#\s*\((.*?)\)\s*\(", t, re.S)
         if m:
-            out = {k: int(v.replace("_", "")) for k, v in re.findall(r"parameter\s+int\s+(\w+)\s*=\s*([\d_]+)", m.group(1))}
+            out = {k: int(v.replace("_", "")) for k, v in re.findall(r"parameter\s+(?:int|longint(?:\s+unsigned)?)\s+(\w+)\s*=\s*([\d_]+)", m.group(1))}
             out.update(re.findall(r"parameter\s+(?:string\s+)?(\w+)\s*=\s*\"([^\"]*)\"", m.group(1)))
             return out
         if re.search(rf"module\s+{top}\s*\(", t):

@@ -75,8 +75,9 @@ def test_every_entry_has_a_readable_instantiation_snippet() -> None:
     for b in iv.entries():
         sn = il.snippet(b)
         top = iv._yaml(b)["top"]
-        # the clock is connected: the entry's clock port is `clk`, or `aclk` for the AMBA-style entries (pipe_reg, credit_chan, axi_reg_slice; brief 202)
-        assert sn.lstrip().startswith(top) and re.search(r"\.a?clk\(a?clk\)", sn.replace(" ", "")), b
+        # the clock is connected: the entry's clock port is `clk`, or `aclk` for the AMBA-style entries (pipe_reg, credit_chan, axi_reg_slice; brief 202),
+        # or `dst_clk` for a two-clock crossing block (ts_cross, brief 252: src_clk and dst_clk)
+        assert sn.lstrip().startswith(top) and re.search(r"\.(?:a|dst_)?clk\(\w*clk\)", sn.replace(" ", "")), b
         assert "could not be read" not in sn, b
 
 

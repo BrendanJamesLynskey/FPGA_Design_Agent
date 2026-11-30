@@ -96,6 +96,7 @@ crossings:
   to: txusr2
   signal: configuration vector (421 bits)
   primitive: xpm_cdc_handshake
+  applied: {mode: immediate, reason: "the host writes these words (MAC and IP addresses, ports, the brief 58A thr and qty mock, arm, kill, trade_en, the generator settings) one at a time straight to their registers and the value reaches the datapath on the next clock after the handshake; they are not staged. The risk limits are the CFG2 words below, which are staged"}
 - from: txusr2
   to: sys
   signal: transmit counters and timestamps (832 bits)
@@ -156,6 +157,7 @@ crossings:
   to: txusr2
   signal: 'ITCH configuration vector CFG2 (1024 bits: thresholds, risk limits, symbols, commands, replay and tcp_fast bus writes)'
   primitive: xpm_cdc_handshake
+  applied: {mode: commit, register: c2, staged: c2s, qualifier: M_COMMIT}      # brief 188: the limit words are written to c2s and one IT_CMD COMMIT copies them to c2 in one clock; STD-CDC-03 (brief 252)
 - from: txusr2
   to: sys
   signal: ITCH counter and status vector STAT2, three parts of 1024 bits (counters, stamps, capture word)

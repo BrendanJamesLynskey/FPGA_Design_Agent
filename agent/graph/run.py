@@ -42,7 +42,7 @@ from agent.core.session import ROOT
 from agent.graph import review as rv
 from agent.graph.contract import contract_argv, parse_result
 from agent.graph import specreturn as SR
-from agent.graph.interview import (apply_async_reset_answer, ensure_async_reset_question, ensure_mtbf_question, apply_mtbf_answer, Interview, Question, SpecOracle, apply_register_answer, ensure_clock_relation_question, ensure_dma_questions, ensure_protocol_questions, ensure_register_question, ensure_reset_model_question, merge_summaries,
+from agent.graph.interview import (apply_async_reset_answer, ensure_async_reset_question, ensure_mtbf_question, apply_mtbf_answer, ensure_pulse_spacing_question, apply_pulse_spacing_answer, Interview, Question, SpecOracle, apply_register_answer, ensure_clock_relation_question, ensure_dma_questions, ensure_protocol_questions, ensure_register_question, ensure_reset_model_question, merge_summaries,
                                    register_map_errors)
 from agent.graph.llm import BudgetExceeded, Meter, chat_model
 from agent.graph.roles import ROLES, RoleJail, role_inputs, role_session
@@ -1398,7 +1398,7 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
         ask_one(Question(id=f"q{i + 1}", text=qt, default=qd, reason=qr, clarifier_risk=qk if qk in RQ.RANK else None))
 
     pending = iv.unresolved()
-    spec = apply_mtbf_answer(apply_async_reset_answer(apply_register_answer(iv.resolve_into(spec))))               # 07a2 fix 5 C: an answered map beats the role's default
+    spec = apply_pulse_spacing_answer(apply_mtbf_answer(apply_async_reset_answer(apply_register_answer(iv.resolve_into(spec)))))               # 07a2 fix 5 C: an answered map beats the role's default
     for r in rates:                                               # the answered (or defaulted) integer replaces it
         got = next((q for q in iv.questions if q.text.startswith(f"{r['name']} is given as")), None)
         m = re.search(r"\d+", got.answer or "") if got else None
@@ -1869,6 +1869,7 @@ def node_gate(state: State) -> dict:
             spec, _rm = ensure_reset_model_question(spec)            # brief 231: no reset input -> ask the reset model (reset or reprogram)
             spec, _cr = ensure_clock_relation_question(spec)         # brief 242: two or more clocks and no stated relation -> ask how they relate
             spec, _mt = ensure_mtbf_question(req, spec)             # brief 251: an asynchronous crossing -> ask the MTBF requirement (years), with a default
+            spec, _ps = ensure_pulse_spacing_question(req, spec)     # brief 252: a pulse across an asynchronous crossing -> ask the closest spacing, default unknown (no pulse synchroniser)
             spec, _ar = ensure_async_reset_question(req, spec)       # brief 246: an async reset on internal registers is asked once, with its cost; default synchronous
             errs = register_map_errors(req, spec)           # 07a2 fix 1: ask for the register map before the interview
             if errs:

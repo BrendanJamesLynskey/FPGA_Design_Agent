@@ -39,6 +39,7 @@ PROTOCOLS = ("axi4-lite", "axi4-stream", "simple", "uart", "gpio", "other")
 CDC_PRIMITIVES = ("sync_2ff", "sync2", "pulse_cdc", "reset_sync", "gray_pointer", "handshake_cdc", "async_fifo",
                   "xpm_cdc_single", "xpm_cdc_array_single", "xpm_cdc_gray", "xpm_cdc_handshake", "xpm_cdc_pulse",
                   "xpm_cdc_async_rst", "xpm_fifo_async",
+                  "ts_cross",            # brief 252: a time value from the time-of-day domain into a fast domain (ip_lib/ts_cross): the destination's own free-running counter, corrected by a handshake
                   "ce_sync")             # brief 251: our clock-enabled level synchroniser (ip_lib/ce_sync); proposed only when XPM stages cannot meet the MTBF requirement in the latency budget
 #: ``rtl.initial_values`` (brief 205, owner decision 38); flow/standards_check.py STD-INIT-01 reads it
 INITIAL_VALUES_MODES = ("allow", "warn", "deny")
@@ -52,6 +53,8 @@ CLOCK_MUX_PRIMITIVES = ("BUFGMUX_CTRL", "BUFGCTRL")
 CLOCK_MUX_CONDITIONS = ("static", "test_only", "reset_on_switch", "tolerant")
 #: ``clock_relations`` (brief 242): how each pair of clock domains relates; the flow writes set_clock_groups from it (never for ``related``)
 CLOCK_RELATION_KINDS = ("async", "related", "exclusive", "logically_exclusive")
+#: ``crossings[].applied.mode`` (brief 252): when a configuration value that crosses into the design takes effect; flow/config_apply.py, standards rule STD-CDC-03
+APPLIED_MODES = ("commit", "frame_boundary", "static", "immediate")
 GATES_YAML = Path(__file__).with_name("gates.yaml")
 APPROVAL = Path("build") / "approvals" / "architecture.json"
 FILES = ("architecture.yaml", "ARCHITECTURE.md")
@@ -127,6 +130,9 @@ def check_architecture(data: Any) -> list[str]:
             if x["primitive"] not in CDC_PRIMITIVES:
                 errs.append(f"crossings[{i}].primitive = {x['primitive']!r} is not a bank CDC primitive "
                             f"({', '.join(CDC_PRIMITIVES)})")
+            ap = x.get("applied")
+            if ap is not None and not (isinstance(ap, dict) and ap.get("mode") in APPLIED_MODES):
+                errs.append(f"crossings[{i}].applied must be a mapping whose 'mode' is one of {', '.join(APPLIED_MODES)} (brief 252: when a configuration value takes effect)")
     cm = data.get("clock_muxes")
     if cm is not None:
         if not isinstance(cm, list):
