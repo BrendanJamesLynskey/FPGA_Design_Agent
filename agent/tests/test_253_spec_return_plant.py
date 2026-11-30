@@ -65,3 +65,11 @@ def test_a_kept_file_that_a_role_edited_counts_as_rewritten(tmp_path):
     (d / "rtl" / "ctl.sv").write_text("// edited by a role after the return\\nmodule ctl(input clk); endmodule\\n")
     r1 = S.summary(d)["redone"][0]
     assert r1["rewritten_files"] == 1 and r1["kept_files_edited_anyway"] == 1 and r1["kept_files"] == r0["kept_files"] - 1
+
+
+def test_the_stage_rewound_to_starts_its_visits_from_zero():
+    """Brief 253, live planted run 20261130-170650-09c0: stage 1 had two visits, a spec return from stage 2 rewound to it, and 'stage 1 visited more than 4 times'
+    stopped the run three entries later. A spec return is not a repair attempt: the target's earlier visits belonged to the requirements before the answer."""
+    from agent.graph.stages import visits_after_spec_return
+    assert visits_after_spec_return({"0": 2, "1": 2, "2": 1}, 2, 1) == {"0": 2, "2": 0}
+    assert visits_after_spec_return({"0": 2, "1": 2, "2": 3}, 2, 2) == {"0": 2, "1": 2, "2": 2}      # same-stage return: only the visit is given back
