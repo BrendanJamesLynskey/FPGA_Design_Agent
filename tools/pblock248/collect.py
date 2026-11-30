@@ -85,13 +85,23 @@ def decide(rows: list[dict]) -> dict:
         if "median_delay_ns" in a and "median_delay_ns" in b:
             gain = (a["median_delay_ns"] - b["median_delay_ns"]) / a["median_delay_ns"]
             entry["B_gain_vs_A"] = round(gain, 4)
+            entry["B_gain_vs_A_pct"] = round(100 * gain, 2)
             entry["B_spread_not_wider"] = b["range_delay_ns"] <= a["range_delay_ns"]
             entry["B_helps"] = bool(complete and gain >= 0.05 and entry["B_spread_not_wider"])
             if "median_delay_ns" in entry["C"]:
-                entry["C_gain_vs_A"] = round((a["median_delay_ns"] - entry["C"]["median_delay_ns"]) / a["median_delay_ns"], 4)
+                cg = (a["median_delay_ns"] - entry["C"]["median_delay_ns"]) / a["median_delay_ns"]
+                entry["C_gain_vs_A"] = round(cg, 4)
+                entry["C_gain_vs_A_pct"] = round(100 * cg, 2)
         else:
             entry["B_helps"] = False
         entry["complete"] = complete
+        same = []                                    # does Explore place exactly as Default? (identical delay, WNS and LUT count)
+        for arm in "ABC":
+            d = next((r for r in by[arm] if r["seed"] == "Default" and r["status"] == "ok"), None)
+            e = next((r for r in by[arm] if r["seed"] == "Explore" and r["status"] == "ok"), None)
+            if d and e and all(d.get(k) == e.get(k) for k in ("fastpath_delay_ns", "wns_ns", "whs_ns", "lut", "ff", "fastpath_top50_mean_ns")):
+                same.append(arm)
+        entry["arms_where_explore_equals_default"] = same
         counted += 1
         helped += int(entry["B_helps"])
         out["designs"][design] = entry
