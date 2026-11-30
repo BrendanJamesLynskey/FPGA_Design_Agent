@@ -22,7 +22,7 @@ module mtbf251_top #(
             xpm_cdc_single #(.DEST_SYNC_FF(N), .INIT_SYNC_FF(0), .SIM_ASSERT_CHK(0), .SRC_INPUT_REG(0)) u_sync (
                 .src_clk(clk_a), .src_in(src), .dest_clk(clk_b), .dest_out(s));
         end else begin : g_ce
-            ce_sync #(.W(1), .STAGES(N), .M(M)) u_sync (.dst_clk(clk_b), .d(src), .q(s));
+            ce_sync #(.W(1), .STAGES(N), .M(M)) u_sync (.clk(clk_b), .d(src), .q(s));
         end
     endgenerate
     reg y_r = 1'b0;

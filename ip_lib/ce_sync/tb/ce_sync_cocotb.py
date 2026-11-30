@@ -31,9 +31,9 @@ def _mask(v: int) -> int:
 
 
 async def boot(dut, d0: int = 0):
-    cocotb.start_soon(Clock(dut.dst_clk, T, unit="ns").start())
+    cocotb.start_soon(Clock(dut.clk, T, unit="ns").start())
     dut.d.value = d0
-    await FallingEdge(dut.dst_clk)
+    await FallingEdge(dut.clk)
 
 
 async def wait_phase(dut, phase: int):
@@ -41,7 +41,7 @@ async def wait_phase(dut, phase: int):
     for _ in range(4 * M + 2):
         if int(dut.cnt.value) == phase:
             return
-        await FallingEdge(dut.dst_clk)
+        await FallingEdge(dut.clk)
     raise AssertionError(f"the enable counter never showed {phase} (M={M}): it is stuck or has the wrong period")
 
 
@@ -63,9 +63,9 @@ async def test_matches_model_clock_by_clock(dut):
             hold = rng.choice([1, 1, 2, M, M * STAGES, M * (STAGES + 1) + 1])
         hold -= 1
         dut.d.value = d                       # set on the falling edge: stable at the next rising edge
-        await RisingEdge(dut.dst_clk)
+        await RisingEdge(dut.clk)
         mdl.step(d)
-        await FallingEdge(dut.dst_clk)
+        await FallingEdge(dut.clk)
         assert q_int(dut) == mdl.q, f"clock {n}: q={q_int(dut)} model {mdl.q}"
 
 
@@ -78,14 +78,14 @@ async def test_latency_range_and_both_ends_reached(dut):
         # settle low, then change d at a chosen clock so the sampling phase varies
         dut.d.value = 0
         for _ in range(M * (STAGES + 1) + 2):
-            await FallingEdge(dut.dst_clk)
+            await FallingEdge(dut.clk)
         await wait_phase(dut, phase)                  # change d just after the falling edge where the enable counter shows `phase`
         dut.d.value = (1 << W) - 1
         n = 0
         while True:
-            await RisingEdge(dut.dst_clk)
+            await RisingEdge(dut.clk)
             n += 1
-            await FallingEdge(dut.dst_clk)
+            await FallingEdge(dut.clk)
             if q_int(dut) == (1 << W) - 1:
                 break
             assert n <= hi, "q never rose"
@@ -107,16 +107,16 @@ async def test_input_hold_contract(dut):
     for phase in range(M):
         dut.d.value = 0
         for _ in range(need + 2):
-            await FallingEdge(dut.dst_clk)
+            await FallingEdge(dut.clk)
         await wait_phase(dut, phase)
         dut.d.value = hi_val
         highs = 0
         for _ in range(need):
-            await FallingEdge(dut.dst_clk)
+            await FallingEdge(dut.clk)
             highs += q_int(dut) == hi_val
         dut.d.value = 0
         for _ in range(need + M):
-            await FallingEdge(dut.dst_clk)
+            await FallingEdge(dut.clk)
             highs += q_int(dut) == hi_val
         assert highs >= M, f"phase {phase}: a level held {need} clocks reached q for only {highs} clocks"
     # a level shorter than M clocks can be missed at some phase (the contract's other half): count the phases that miss it
@@ -125,14 +125,14 @@ async def test_input_hold_contract(dut):
         for phase in range(M):
             dut.d.value = 0
             for _ in range(need + 2):
-                await FallingEdge(dut.dst_clk)
+                await FallingEdge(dut.clk)
             await wait_phase(dut, phase)
             dut.d.value = hi_val
-            await FallingEdge(dut.dst_clk)          # one clock only
+            await FallingEdge(dut.clk)          # one clock only
             dut.d.value = 0
             seen = False
             for _ in range(need + M):
-                await FallingEdge(dut.dst_clk)
+                await FallingEdge(dut.clk)
                 seen |= q_int(dut) == hi_val
             missed += not seen
         assert missed >= 1, "a one-clock pulse was seen at every phase: the contract's warning would be wrong"
@@ -146,15 +146,15 @@ async def _inject(dut, rng, n_events: int, max_resolve_ns: float, expect_x: bool
     log: list[int] = []
     for _ in range(n_events):
         for _ in range(M * (STAGES + 1) + 2):                    # settle
-            await FallingEdge(dut.dst_clk)
+            await FallingEdge(dut.clk)
         old = q_int(dut)
         new = old ^ rng.randint(1, (1 << W) - 1)                 # every event is a real change of at least one bit
         # change d a little before a rising edge (inside the aperture), at a random offset of 0.1 to 2 ns
-        await FallingEdge(dut.dst_clk)
+        await FallingEdge(dut.clk)
         await Timer(int(1000 * (T // 2 - rng.uniform(0.1, 2.0))), unit="ps")
         dut.d.value = new
         en_next = int(dut.en.value) == 1
-        await RisingEdge(dut.dst_clk)
+        await RisingEdge(dut.clk)
         await Timer(1, unit="ps")
         if en_next:                                                # the enable edge sampled d inside the aperture: metastable
             stage0.value = Force(LogicArray("X" * W))

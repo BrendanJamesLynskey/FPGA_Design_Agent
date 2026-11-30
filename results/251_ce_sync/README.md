@@ -98,3 +98,4 @@ python3 hil/ip_faults.py --blocks ce_sync --json results/251_ce_sync/faults.json
   over-predicts the CE chains by 1.2e3 (2-stage) and 5.1e5 (3-stage): the tool's treatment of a chain with a multicycle between stages is not a function of the printed total settling time alone. We do not know why.
 - **No board run.** The metastability model in simulation is behavioural; the failure rate is the tool's.
 - **Latency of the XPM rows is by structure** (N flip-flops in series, no enable), not measured; the block's is measured in simulation (`sim_latency.jsonl`).
+- The block's clock port was renamed from `dst_clk` to `clk` (the library's lookup convention, `flow/iplookup.py`) after the five Vivado runs; nothing else in the RTL changed, and the simulation tests and seeded faults were re-run on the renamed block.

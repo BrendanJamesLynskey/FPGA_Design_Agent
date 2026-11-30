@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `29b8c7f8910bfaca427414ae32ce33533ffae912` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `b3ed2cc28dc39fb767c318d52153958379fc33e1` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -37,11 +37,11 @@ Every file this record covers, with its SHA-256 at generation (6 files). `absent
 
 | File | SHA-256 |
 |---|---|
-| `ip_lib/ce_sync/faults.yaml` | `89e8a719fc95214f9ab849b4795e1d5a5386f7b257b0b0656f929bea1e856642` |
-| `ip_lib/ce_sync/ip.yaml` | `1c3f05977abf3bac35737fff137c0640f0ca5856ade0ef1a2d08bb2f16ca8f50` |
+| `ip_lib/ce_sync/faults.yaml` | `88bed9942f1c92e21ff0fd170c8f8414044e4fdcd70fe64af98b274e2d2363b9` |
+| `ip_lib/ce_sync/ip.yaml` | `cf032fb15d5b413b02559f2f2ba86bbad2da79667278397a88f3671746b23ea7` |
 | `ip_lib/ce_sync/model.py` | `170d16e1dc605066fd531286f24fa721d45b09c08e36f90c8be4da0bb3225435` |
-| `ip_lib/ce_sync/rtl/ce_sync.sv` | `799489698f236b9c55126bb3ffd4a7ea4c77ed1259b43db4a46cdbd1f70ee9ad` |
-| `ip_lib/ce_sync/tb/ce_sync_cocotb.py` | `81f12811f038d092654e1caceb76c062ad1cd2ceb0f2268fefa333640ed77c05` |
+| `ip_lib/ce_sync/rtl/ce_sync.sv` | `e21ea1a11431845736368b1d62e368ae2dee837793cf456eb1ff17c49a78144b` |
+| `ip_lib/ce_sync/tb/ce_sync_cocotb.py` | `33610ebf6cdea4b49c277711a0184be808c9b2acfe7d1ab5c57bae641894a477` |
 | `ip_lib/ce_sync/tb/test_ce_sync_rtl.py` | `080bf07907510885ac2d5765b6b77c6f65e35b2dc903640deb2c623ed8adccae` |
 
 ## Reproduce

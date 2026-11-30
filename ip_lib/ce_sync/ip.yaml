@@ -16,14 +16,14 @@ interfaces:
   type: native
   dir: slave
   signals: d[W]
-  note: an asynchronous LEVEL (each bit on its own), stable for at least M x (STAGES + 1) dst_clk; never a single-cycle pulse, never a bus whose bits must be seen together
+  note: an asynchronous LEVEL (each bit on its own), stable for at least M x (STAGES + 1) clk; never a single-cycle pulse, never a bus whose bits must be seen together
 - name: q
   type: native
   dir: master
   signals: q[W]
-  note: d synchronised to dst_clk, (STAGES - 1) x M + 1 to STAGES x M clocks late; changes only on an enable edge
+  note: d synchronised to clk, (STAGES - 1) x M + 1 to STAGES x M clocks late; changes only on an enable edge
 clocks:
-- name: dst_clk
+- name: clk
   note: the destination clock; the enable counter runs on it from configuration, so its phase is arbitrary
 resets:
 - name: none

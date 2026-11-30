@@ -8,7 +8,7 @@ out-of-context Vivado run on one UltraScale+ part; none is from a board.
 
 ## Ports and parameters
 
-`dst_clk`; `d[W]` (asynchronous, a level); `q[W]` (synchronised). No reset input. `W` 1..64 (each bit synchronised on its own), `STAGES` 2..8, `M` 1..16
+`clk`; `d[W]` (asynchronous, a level); `q[W]` (synchronised). No reset input. `W` 1..64 (each bit synchronised on its own), `STAGES` 2..8, `M` 1..16
 (1 is an ordinary synchroniser), `INIT` (the value every stage loads at configuration; the enable counter loads 0).
 
 ## Behaviour (measured; the model declares the formulas and the test asserts them)

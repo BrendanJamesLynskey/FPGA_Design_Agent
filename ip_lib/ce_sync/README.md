@@ -21,10 +21,10 @@ Out-of-space values fail at elaboration with `$error` (tested: `W=0`, `W=65`, `S
 
 ## Interfaces
 
-- `d`: native (dir slave); d[W]. an asynchronous LEVEL (each bit on its own), stable for at least M x (STAGES + 1) dst_clk; never a single-cycle pulse, never a bus whose bits must be seen together
-- `q`: native (dir master); q[W]. d synchronised to dst_clk, (STAGES - 1) x M + 1 to STAGES x M clocks late; changes only on an enable edge
+- `d`: native (dir slave); d[W]. an asynchronous LEVEL (each bit on its own), stable for at least M x (STAGES + 1) clk; never a single-cycle pulse, never a bus whose bits must be seen together
+- `q`: native (dir master); q[W]. d synchronised to clk, (STAGES - 1) x M + 1 to STAGES x M clocks late; changes only on an enable edge
 
-Clocks: `dst_clk` (the destination clock; the enable counter runs on it from configuration, so its phase is arbitrary). Reset: `none`, active none, no reset input; every register loads INIT (the counter 0) at configuration.
+Clocks: `clk` (the destination clock; the enable counter runs on it from configuration, so its phase is arbitrary). Reset: `none`, active none, no reset input; every register loads INIT (the counter 0) at configuration.
 
 ## Latency and throughput
 

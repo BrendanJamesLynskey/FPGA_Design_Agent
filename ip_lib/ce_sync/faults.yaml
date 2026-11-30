@@ -10,8 +10,8 @@ faults:
   test: ip_lib/ce_sync/tb/test_ce_sync_rtl.py -k test_point
 - name: divider_short_period
   file: ce_sync.sv
-  old: "always_ff @(posedge dst_clk) cnt <= en ? '0 : cnt + 1'b1;"
-  new: "always_ff @(posedge dst_clk) cnt <= en ? CW'(1) : cnt + 1'b1;"
+  old: "always_ff @(posedge clk) cnt <= en ? '0 : cnt + 1'b1;"
+  new: "always_ff @(posedge clk) cnt <= en ? CW'(1) : cnt + 1'b1;"
   class: value
   why: the counter restarts at 1, so the enable comes every M - 1 clocks
   test: ip_lib/ce_sync/tb/test_ce_sync_rtl.py -k test_point
@@ -24,22 +24,22 @@ faults:
   test: ip_lib/ce_sync/tb/test_ce_sync_rtl.py -k test_point
 - name: later_stages_free_running
   file: ce_sync.sv
-  old: "always_ff @(posedge dst_clk) if (en) st <= chain[i-1];"
-  new: "always_ff @(posedge dst_clk) st <= chain[i-1];"
+  old: "always_ff @(posedge clk) if (en) st <= chain[i-1];"
+  new: "always_ff @(posedge clk) st <= chain[i-1];"
   class: value
   why: stages after the first are not clock-enabled, so they get one clock to settle, not M
   test: ip_lib/ce_sync/tb/test_ce_sync_rtl.py -k test_point
 - name: first_stage_free_running
   file: ce_sync.sv
-  old: "always_ff @(posedge dst_clk) if (en) st <= d;"
-  new: "always_ff @(posedge dst_clk) st <= d;"
+  old: "always_ff @(posedge clk) if (en) st <= d;"
+  new: "always_ff @(posedge clk) st <= d;"
   class: value
   why: the first stage samples the input every clock and the second sees it with one clock to settle
   test: ip_lib/ce_sync/tb/test_ce_sync_rtl.py -k test_point
 - name: inverted_data
   file: ce_sync.sv
-  old: "always_ff @(posedge dst_clk) if (en) st <= d;"
-  new: "always_ff @(posedge dst_clk) if (en) st <= ~d;"
+  old: "always_ff @(posedge clk) if (en) st <= d;"
+  new: "always_ff @(posedge clk) if (en) st <= ~d;"
   class: value
   why: the first stage inverts the level
   test: ip_lib/ce_sync/tb/test_ce_sync_rtl.py -k test_point

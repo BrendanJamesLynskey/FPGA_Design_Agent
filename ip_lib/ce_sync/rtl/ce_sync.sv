@@ -20,9 +20,9 @@ module ce_sync #(
     parameter int M      = 2,          // enable period in destination clocks (1 to 16; 1 is an ordinary synchroniser)
     parameter int INIT   = 0           // the value of every stage at configuration (its low W bits; 0 to 2^31-1)
 ) (
-    input  logic         dst_clk,
-    input  logic [W-1:0] d,            // asynchronous to dst_clk: a level, stable for M x (STAGES + 1) dst_clk
-    output logic [W-1:0] q             // d, synchronised to dst_clk
+    input  logic         clk,
+    input  logic [W-1:0] d,            // asynchronous to clk: a level, stable for M x (STAGES + 1) clk
+    output logic [W-1:0] q             // d, synchronised to clk
 );
     initial begin
         if (W < 1 || W > 64)           $error("ce_sync: W %0d is outside 1..64", W);
@@ -36,16 +36,16 @@ module ce_sync #(
     (* DONT_TOUCH = "TRUE" *) logic [CW-1:0] cnt = '0;
     logic en;
     assign en = (cnt == CW'(M - 1));
-    always_ff @(posedge dst_clk) cnt <= en ? '0 : cnt + 1'b1;
+    always_ff @(posedge clk) cnt <= en ? '0 : cnt + 1'b1;
 
     // the chain: stage 0 samples d, every stage moves on the same enable. CE_SYNC_M carries M to the block's constraints.
     logic [W-1:0] chain [STAGES];
     for (genvar i = 0; i < STAGES; i++) begin : gen_stage
         (* ASYNC_REG = "TRUE", CE_SYNC_M = M *) logic [W-1:0] st = W'(INIT);
         if (i == 0) begin : g_first
-            always_ff @(posedge dst_clk) if (en) st <= d;
+            always_ff @(posedge clk) if (en) st <= d;
         end else begin : g_next
-            always_ff @(posedge dst_clk) if (en) st <= chain[i-1];
+            always_ff @(posedge clk) if (en) st <= chain[i-1];
         end
         assign chain[i] = st;
     end
