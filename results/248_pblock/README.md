@@ -1,6 +1,6 @@
 # 248_pblock: does a pblock on the latency-critical path help?
 
-A pre-registered experiment (brief 248, Vivado 2026.1, part xck26-sfvc784-2LV-c, out of context at 6.2061 ns) that compares the placer's free placement (arm A) with one pblock holding the fast-path cells, sized by the closure recipe's own fit rule (arm B), and the same region at 1.5 times the area (arm C), on three committed designs with five placement settings each. 31 runs finished. By the rule fixed in `PREREG.md` before the first run, a pblock does not help: arm B met the rule on 0 of 3 designs, and the rule needs two.
+A pre-registered experiment (brief 248, Vivado 2026.1, part xck26-sfvc784-2LV-c, out of context at 6.2061 ns) that compares the placer's free placement (arm A) with one pblock holding the fast-path cells, sized by the closure recipe's own fit rule (arm B), and the same region at 1.5 times the area (arm C), on three committed designs with five placement settings each. 45 runs finished. By the rule fixed in `PREREG.md` before the first run, a pblock does not help: arm B met the rule on 0 of 3 designs, and the rule needs two.
 
 ## Records
 
@@ -10,9 +10,9 @@ A pre-registered experiment (brief 248, Vivado 2026.1, part xck26-sfvc784-2LV-c,
 | `decision.json` | the rule applied: per design and arm the medians, ranges, gains and the verdict |
 | `runs.json`, `summary.csv` | one row per run (all of them, failed or not): delay, WNS, Fmax estimate, LUT and FF counts, run time, pblock roots |
 | `design_inputs.json` | per design the cell patterns, the LUT count they hold, the start and end events, and the regions of arms B and C |
-| `raw/<design>/<arm>_<seed>/` | per run: `run.tcl` (what Vivado executed), `plan.json`, `timing_summary.rpt`, `utilization.rpt`, `fastpath_top50.rpt` (the 50 worst fast-path endpoints), `fastpath_cells.txt`, `pblock_check.txt`, `errors.txt`, `done.txt` (seconds) |
+| `raw/<design>/<arm>_<seed>/` | per run: `run.tcl` (what Vivado executed), `plan.json`, `timing_summary.rpt`, `utilization.rpt`, `fastpath_top50.rpt.gz` (the 50 worst fast-path endpoints, gzipped), `fastpath_cells.txt`, `pblock_check.txt`, `errors.txt`, `done.txt` (seconds) |
 | `raw/<design>/synth/` | the post-synthesis hierarchical utilisation, the cell counts per pattern and the clock constraint every run of that design started from |
-| `dev/` | the device query that fixed the region's columns (`q.tcl`, the clock-region summary) |
+| `dev/` | the device query that fixed the region's columns (`q.tcl` writes the site list; `slice_columns.txt` is its per-clock-region summary) |
 
 ## Reproduce
 
@@ -44,9 +44,11 @@ Arm B gain -1.51 %, spread not wider: True, arm B helps: False. Arm C gain 0.02 
 
 | Arm | Runs ok | Median delay (ns) | Range (ns) | Median WNS (ns) | Median Fmax est. (MHz) | Median run (s) |
 |---|---|---|---|---|---|---|
-| A | 1 | 5.977 | 0.0 | 0.075 | 163.1 | 449 |
-| B | 0 | n/a | n/a | n/a | n/a | n/a |
-| C | 0 | n/a | n/a | n/a | n/a | n/a |
+| A | 5 | 5.977 | 0.17 | 0.075 | 163.1 | 449 |
+| B | 5 | 5.784 | 0.24 | 0.266 | 168.3 | 419 |
+| C | 5 | 5.84 | 0.133 | 0.213 | 166.9 | 393 |
+
+Arm B gain 3.23 %, spread not wider: False, arm B helps: False. Arm C gain 2.29 %.
 
 ### b119_tcp_fast (go to segment)
 

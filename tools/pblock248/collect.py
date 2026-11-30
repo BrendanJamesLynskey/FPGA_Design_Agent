@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import gzip
 import json
 import re
 import shutil
@@ -23,7 +24,7 @@ from tools.pblock248.run_matrix import lut_need  # noqa: E402
 
 DELAY = re.compile(r"Data Path Delay:\s+(-?\d+\.\d+)ns")
 SLACK = re.compile(r"^\s*Slack \((?:MET|VIOLATED)\)\s*:\s*(-?\d+\.\d+)ns", re.M)
-KEEP = ("fastpath_top50.rpt", "timing_summary.rpt", "utilization.rpt", "run.tcl", "plan.json", "pblock_check.txt", "fastpath_cells.txt", "done.txt")
+KEEP = ("timing_summary.rpt", "utilization.rpt", "run.tcl", "plan.json", "pblock_check.txt", "fastpath_cells.txt", "done.txt")
 
 
 def run_row(design: str, arm: str, seed: str, wd: Path) -> dict:
@@ -130,6 +131,10 @@ def main() -> int:
                 for f in KEEP:
                     if (wd / f).exists():
                         shutil.copy2(wd / f, dst / f)
+                if (wd / "fastpath_top50.rpt").exists():                    # 0.3 to 0.5 MB of text each: kept gzipped
+                    with (wd / "fastpath_top50.rpt").open("rb") as fi, gzip.open(dst / "fastpath_top50.rpt.gz", "wb", 9) as fo:
+                        shutil.copyfileobj(fi, fo)
+                    (dst / "fastpath_top50.rpt").unlink(missing_ok=True)
                 if (wd / "vivado.log").exists():          # the log is the only evidence of an error; keep its first errors only
                     errs = [ln for ln in (wd / "vivado.log").read_text(errors="replace").splitlines() if ln.startswith(("ERROR:", "CRITICAL WARNING:"))][:20]
                     (dst / "errors.txt").write_text("\n".join(errs) + "\n")
