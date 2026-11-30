@@ -81,7 +81,7 @@ def coverage_gate(rt: Any, ev: dict[str, Any], d: Any, detail: list[str]) -> dic
     def ask_tests(brief: str, n: int) -> dict[str, Any]:
         before = len(rt.budget_notes)
         try:
-            written = R.run_role(rt, "tests", R.PROMPTS["tests"].format(**fmt) + R.repair_note("tests", [brief]) + R.tests_checklist(rt, 2, True) + conv_tests,
+            written = R.run_role(rt, "tests", R.PROMPTS["tests"].format(**fmt) + R.repair_note("tests", [brief]) + R.tests_checklist(rt, 2, True) + R.gap_note(rt.cfg, 2) + conv_tests,
                                  R.role_allowed("tests", 2), True)
         except R.BudgetExceeded as e:
             if str(e).startswith("run "):                  # the real run limit stops the run, as everywhere else

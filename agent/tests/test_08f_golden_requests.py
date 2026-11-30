@@ -101,7 +101,9 @@ Goldens, oldest first:
   GAP_REPORT.yaml", brief 253's log) and no role could raise a gap report. Only ``roles_rules`` differs from the planner re-pin golden. The knowledge-bank prompt text of
   brief 254 (KB branch b254-kb, the two-readings rule) is not in this golden: it takes effect when the pin moves, and that move needs its own golden
   (``results/254_roles_report_gaps/b254_request_golden_after_kb_pin.json``). Runs before this change belong to the earlier goldens.
-- ``b254_kbpin_request_golden.json`` (planner re-pin, 2026-11-30): prompts pinned at knowledge 0bbb4e3 (KB #118, brief 254): the Modeller, Verifier and Designer prompts gained the two-readings rule, so ``prompts``, ``prompts_formatted_noshell_False`` and ``prompts_formatted_noshell_True`` differ from the brief 254 golden; nothing else does. It equals brief 254's pending golden. Runs before this change belong to the earlier goldens."""
+- ``b254_kbpin_request_golden.json`` (planner re-pin, 2026-11-30): prompts pinned at knowledge 0bbb4e3 (KB #118, brief 254): the Modeller, Verifier and Designer prompts gained the two-readings rule, so ``prompts``, ``prompts_formatted_noshell_False`` and ``prompts_formatted_noshell_True`` differ from the brief 254 golden; nothing else does. It equals brief 254's pending golden. Runs before this change belong to the earlier goldens.
+- ``b255_request_golden.json`` (brief 255, 2026-11-30): prompts still pinned at knowledge 0bbb4e3; the gap-report note (``agent/graph/specreturn.py`` ``GAP_NOTE``) is a hashed request path
+  (``gap_note``) and ``--spec-return on`` now gives it to every role call after stage 0 (``agent/graph/run.py`` ``gap_note``): stage 1's Designer, the Verifier's self-check repair, the coverage-loop round and the stage-9 bring-up tests joined the stage-2 first calls (brief 254 found they had none; ``test_255_gap_note_reach.py`` drives them). Only the new ``gap_note`` path differs from the brief 254 pin golden. The knowledge-bank change of brief 255 (KB PR 119, the Clarifier writes internal ports) is not in this golden: it takes effect when the pin moves, and that move needs its own golden (``results/255_gap_report_reach/b255_request_golden_after_kb_pin.json``). Runs before this change belong to the earlier goldens."""
 
 from __future__ import annotations
 
@@ -112,7 +114,7 @@ from agent.tests.request_golden import collect
 
 FIXTURES = Path(__file__).parent / "fixtures"
 EVAL1 = FIXTURES / "eval1_request_golden.json"
-GOLDEN = FIXTURES / "b254_kbpin_request_golden.json"          # the newest golden
+GOLDEN = FIXTURES / "b255_request_golden.json"          # the newest golden
 #: the hashes that differ from eval-1's, and the brief that changed each (an intended change is listed here, with why)
 CHANGED_SINCE_EVAL1 = {"arm_constants": "brief 80: Claude Code 2.1.321 accepted (ACCEPTED_CLI; the tool-text check passed)",
                        "roles_rules": "brief 254: the role jails allow GAP_REPORT.yaml (write: Modeller, Verifier, Designer; read: Modeller, Verifier)",
@@ -169,7 +171,8 @@ CHANGED_SINCE_EVAL1 = {"arm_constants": "brief 80: Claude Code 2.1.321 accepted 
 #: request paths added since eval-1 (absent from its golden), and the brief that added each
 NEW_SINCE_EVAL1 = {"doc_system": "brief 68 C: the DOC step at the end of a run (agent.graph.document)",
                    "file_by_file_note": "brief 224: the stage-2 Designer writes one file per call", "files_status_note": "brief 224: files on disk and blocks missing after a cut-off reply",
-                   "stage2_rules_note": "brief 239: what the stage-2 gates check, shown to the Designer before it writes RTL"}
+                   "stage2_rules_note": "brief 239: what the stage-2 gates check, shown to the Designer before it writes RTL",
+                   "gap_note": "brief 255: the gap-report note, given to every role call after stage 0 with --spec-return on"}
 
 
 def test_every_request_path_is_unchanged_from_the_golden() -> None:
