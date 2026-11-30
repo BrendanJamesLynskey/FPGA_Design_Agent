@@ -38,6 +38,20 @@ The case the reading raised (groups that name only a primary clock, leaving the 
 synthesis (needs the RTL traced from a port through its buffer to the MMCM), and the flow's own groups (`flow/known_constraints.py`, brief 242), which name a port's primary clock or a
 `create_clock -name` clock and never an MMCM output, so a domain on an MMCM output is refused or skipped, not mis-grouped.
 
+## Records
+
+- `false_positive_scan.json`: the scan's output (files read, findings per file, errors).
+- `flow/tests/fixtures/clock_group_objects/golden/`: per variant, the Vivado reports and `log_filtered.txt` the regression test reads.
+- Tests: `agent/tests/test_250_sta_rules.py` (the three rules), `flow/tests/test_250_clock_group_objects.py` (the seven variants).
+
+## Known gaps and limits
+
+- One part (xc7a100t), one Vivado version (2026.1), synthesis only, one run per variant for the clock-group measurement.
+- `FDA-CON-17` reads comments, so a register-to-register false path with no comment, or a differently worded reason, is not flagged.
+- `FDA-CON-18` fires only when both clock periods are stated in the same file.
+- A clock group that names only a primary clock is caught after synthesis (`EXC-IGNORED`), not before it.
+- Half-cycle (falling-to-rising) paths are not linted: a rule would fire on the passing RGMII designs.
+
 ## Reproduce
 
 `python -m pytest agent/tests/test_250_sta_rules.py flow/tests/test_250_clock_group_objects.py`; scan: `python3 results/250_sta_book/false_positive_scan.py <out.json>`;
