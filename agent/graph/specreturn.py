@@ -1,0 +1,562 @@
+"""Brief 229: return to the specification from any stage when a requirement gap is found, instead of failing.
+
+A role at any stage may raise a **gap report** (``GAP_REPORT.yaml`` in the design directory). It is not a failure and does not use the stage's
+repair visit. A fresh-context checker that is not the raising role reads the frozen requirements and either finds the situation covered by a
+requirement (the claim is rejected, recorded, and the stage carries on as a normal repair: the "never the model's choice" rule of
+``stages.route_failure`` still holds) or confirms a real gap or conflict. A cause the tools found themselves (``stages.classify`` returning ``spec``,
+brief 227's mechanical consistency checks) needs no checker. A confirmed gap becomes **one question** with the role's proposed reading as the
+default; the answer amends or adds requirements, which are validated and re-frozen as a new version with the gap as the reason. The change is then
+traced to the artefacts that cite a changed requirement and the run rewinds only as far as the earliest of them, with every other file locked by
+hash. With nobody to answer the run pauses (``REQUIREMENTS_NEEDED.md``, exit status 3) and resumes from its saved state; it never fails and never
+guesses (``--requirements loose`` takes the proposed reading as a recorded, derived default).
+
+The model calls (the checker and the amender) are passed in as ``(system, user) -> text`` callables, so every rule here is tested with fakes.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+from dataclasses import asdict, dataclass, field
+from pathlib import Path
+from typing import Any, Callable
+
+import yaml
+
+from flow import readiness as R
+
+SCHEMA = "fpga-design-agent/spec-return/v1"
+GAP_FILE = "GAP_REPORT.yaml"
+STATE_DIR = ("build", "requirements")
+RETURNS_FILE = "spec_returns.json"
+LOCK_FILE = "locked_files.json"
+GAPS_DIR = "gaps"
+DEFAULT_CAP = 3                       # spec returns per run
+DEFAULT_CALLS = 12                    # model calls spec returns may use per run (checker + amender): their own share, not the stage's
+KINDS = ("not_covered", "conflict", "missing_value")
+STOP_PREFIX = "requirements:"          # exit status 3 (agent.graph.requirements.EXIT_REQUIREMENTS)
+CAP_STOP = "requirements: still changing after {cap} spec returns"
+
+LLM = Callable[[str, str], str]
+
+GAP_NOTE = (
+    "\n\nIf you find that the requirements themselves are the problem (a case none of them covers, two that conflict, a value the design needs "
+    "that nobody gave), do not work around it silently: write `GAP_REPORT.yaml` in the design directory, a list of entries with the keys "
+    "`kind` (not_covered | conflict | missing_value), `ids` (the requirement ids concerned, or []), `situation`, `why_blocks` (why the design "
+    "cannot proceed without an answer), `proposed` (the reading you would choose) and `evidence` (file and line, failing check or trace). "
+    "A checker who has not seen your work reads the requirements and may reject the claim if a requirement already covers it; then you carry on "
+    "as before. Raising a gap costs no repair visit. Do not raise one for a fault in your own work.")
+
+CHECK_SYSTEM = (
+    "You are the checker of a requirements gap report. You have not seen the design or the work that led to the report. You are given the frozen "
+    "requirements and the report. Decide from the requirements alone. Reply with one JSON object: "
+    '{"verdict": "covered" | "gap", "by": "<requirement id that covers the situation, when covered>", "why": "<one or two sentences>"}. '
+    "Say covered only when a named requirement, read as written, settles the situation the report describes, including which behaviour the design must "
+    "show. Say gap when no requirement settles it, when two requirements give different answers, or when a value the design needs is in none of them. "
+    "A reading that a requirement could be stretched to cover is a gap.")
+
+AMEND_NOTE = ("A spec return: the gap below was confirmed and the user (or the oracle) answered it. Change only the requirements the answer settles; "
+              "keep every other row as it is.")
+
+
+# ---- the gap report ------------------------------------------------------------------------------------------------------------------
+@dataclass
+class Gap:
+    id: str
+    stage: int
+    raised_by: str                 # a role name, or "tools" for a cause the tools found
+    kind: str
+    ids: list[str]
+    situation: str
+    why_blocks: str
+    proposed: str
+    evidence: str
+    origin: str = "role"           # role | tool
+
+    def as_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def gap_problems(d: Any) -> list[str]:
+    """What is wrong with one raw gap entry (empty when it is a valid report). The schema: the requirement ids concerned (a list, maybe empty), the
+    situation, why the design cannot proceed, the reading the role would choose and the evidence; each a non-empty text."""
+    if not isinstance(d, dict):
+        return ["a gap entry must be a mapping"]
+    out: list[str] = []
+    if d.get("kind") not in KINDS:
+        out.append(f"kind must be one of {', '.join(KINDS)} (got {d.get('kind')!r})")
+    ids = d.get("ids")
+    if not isinstance(ids, list) or not all(isinstance(i, (str, int)) for i in ids):
+        out.append("ids must be a list of requirement ids (an empty list when none is concerned)")
+    for k in ("situation", "why_blocks", "proposed", "evidence"):
+        if not R.norm(d.get(k)):
+            out.append(f"{k} is missing or empty")
+    return out
+
+
+def load_gap_file(design: Path, *, stage: int = 0, raised_by: str = "role", start: int = 1) -> tuple[list[Gap], list[str]]:
+    """The valid gap reports in ``GAP_REPORT.yaml`` and the problems of the invalid ones. A file that cannot be read is one problem, not an error."""
+    p = Path(design) / GAP_FILE
+    if not p.is_file():
+        return [], []
+    try:
+        doc = yaml.safe_load(p.read_text())
+    except (OSError, yaml.YAMLError) as e:
+        return [], [f"{GAP_FILE} cannot be read: {type(e).__name__}: {str(e)[:120]}"]
+    items = doc.get("gaps", doc) if isinstance(doc, dict) and "gaps" in doc else doc
+    if isinstance(items, dict):
+        items = [items]
+    if not isinstance(items, list):
+        return [], [f"{GAP_FILE} must be a list of gap entries"]
+    gaps, probs = [], []
+    for i, d in enumerate(items):
+        bad = gap_problems(d)
+        if bad:
+            probs.append(f"entry {i + 1}: " + "; ".join(bad))
+            continue
+        gaps.append(Gap(id=f"G{start + len(gaps)}", stage=stage, raised_by=raised_by, kind=d["kind"], ids=[str(x) for x in d["ids"]],
+                        situation=R.norm(d["situation"]), why_blocks=R.norm(d["why_blocks"]), proposed=R.norm(d["proposed"]),
+                        evidence=R.norm(d["evidence"])))
+    return gaps, probs
+
+
+def archive_gap_file(design: Path, gap_id: str) -> None:
+    """Move the raised file out of the design so it is not read twice (kept under build/requirements/gaps/)."""
+    p = Path(design) / GAP_FILE
+    if p.is_file():
+        d = Path(design).joinpath(*STATE_DIR, GAPS_DIR)
+        d.mkdir(parents=True, exist_ok=True)
+        (d / f"{gap_id}_{R.now().replace(':', '')}.yaml").write_text(p.read_text())
+        p.unlink()
+
+
+_SPEC_CAUSES = {"constants CONST-ID-01": "a design id bound to a value that the spec quotes differently, and spec.yaml holds the wrong value",
+                "model": "the model and the spec disagree"}
+
+
+def gap_from_failure(stage: int, fails: list[str], gid: str = "G1") -> Gap | None:
+    """A tool-derived spec cause (``stages.classify`` returned ``spec``): a gap report built from the failing gate text. No checker reads it."""
+    text = " ".join(fails)
+    ids = sorted(set(re.findall(r"\bREQ-[A-Za-z0-9_.]*[A-Za-z0-9_]", text)))
+    if not text.strip():
+        return None
+    kind = "conflict" if ("held by spec.yaml" in text or "disagree" in text or "mismatch" in text) else "not_covered"
+    return Gap(id=gid, stage=stage, raised_by="tools", kind=kind, ids=ids, origin="tool",
+               situation="a gate found a cause in the specification: " + "; ".join(f[:300] for f in fails[:4]),
+               why_blocks="the gate that failed reads the specification as written and the design cannot satisfy both it and the gate",
+               proposed="keep the design as built and correct the specification to the value the gate shows",
+               evidence="; ".join(f[:200] for f in fails[:4]))
+
+
+# ---- the checker ---------------------------------------------------------------------------------------------------------------------
+@dataclass
+class Verdict:
+    verdict: str                   # covered | gap | unreadable
+    by: str | None = None
+    why: str = ""
+
+    def as_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+
+def rows_for_checker(spec: dict[str, Any]) -> str:
+    return yaml.safe_dump([{"id": str(r["id"]), "text": R.norm(r.get("text"))} for r in R.reqs_of(spec)], sort_keys=False)
+
+
+def check_gap(llm: LLM, gap: Gap, spec: dict[str, Any], *, retries: int = 1) -> Verdict:
+    """A fresh-context reading (no history of the raising role). ``covered`` must name a requirement that exists, else the reply is unusable; an unusable
+    reply twice is ``unreadable``, which the caller treats as a rejected claim (a checker fault never opens the specification)."""
+    known = {str(r["id"]) for r in R.reqs_of(spec)}
+    user = f"Requirements:\n{rows_for_checker(spec)}\nGap report:\n{yaml.safe_dump({k: v for k, v in gap.as_dict().items() if k in ('kind', 'ids', 'situation', 'why_blocks', 'proposed')}, sort_keys=False)}"
+    for _ in range(retries + 1):
+        d = _parse(llm(CHECK_SYSTEM, user))
+        if not d:
+            continue
+        v = str(d.get("verdict", "")).strip().lower()
+        if v == "gap":
+            return Verdict("gap", None, R.norm(d.get("why")))
+        if v == "covered" and str(d.get("by", "")) in known:
+            return Verdict("covered", str(d["by"]), R.norm(d.get("why")))
+    return Verdict("unreadable", None, "the checker gave no usable verdict twice")
+
+
+def _parse(text: Any) -> dict[str, Any] | None:
+    from agent.graph.readiness import parse_json
+    return parse_json(text)
+
+
+# ---- the ledger of returns -----------------------------------------------------------------------------------------------------------
+def returns_path(design: Path) -> Path:
+    return Path(design).joinpath(*STATE_DIR, RETURNS_FILE)
+
+
+def read_state(design: Path) -> dict[str, Any]:
+    try:
+        d = json.loads(returns_path(design).read_text())
+        if isinstance(d, dict):
+            return d
+    except (OSError, ValueError):
+        pass
+    return {"schema": SCHEMA, "cap": DEFAULT_CAP, "calls_cap": DEFAULT_CALLS, "returns": 0, "calls": 0, "events": [], "pending": None}
+
+
+def write_state(design: Path, st: dict[str, Any]) -> None:
+    p = returns_path(design)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(st, indent=1, default=str) + "\n")
+
+
+def configure(design: Path, *, cap: int | None = None, calls: int | None = None) -> dict[str, Any]:
+    st = read_state(design)
+    if cap is not None:
+        st["cap"] = int(cap)
+    if calls is not None:
+        st["calls_cap"] = int(calls)
+    write_state(design, st)
+    return st
+
+
+def cap_reached(st: dict[str, Any]) -> bool:
+    return int(st.get("returns", 0)) >= int(st.get("cap", DEFAULT_CAP))
+
+
+def calls_left(st: dict[str, Any], extra: int = 0) -> bool:
+    """Whether one more model call fits in the spec returns' own budget; ``extra`` counts calls made in this pass and not yet recorded."""
+    return int(st.get("calls", 0)) + extra < int(st.get("calls_cap", DEFAULT_CALLS))
+
+
+def next_gap_id(st: dict[str, Any]) -> str:
+    return f"G{len(st.get('events') or []) + 1}"
+
+
+def summary(design: Path) -> dict[str, Any]:
+    """What goes in the run record, the handover and 227's requirements-quality score: returns, confirmed against rejected, the stage each was found
+    at, and what was kept and redone."""
+    st = read_state(design)
+    ev = st.get("events") or []
+    conf = [e for e in ev if e.get("verdict") in ("gap", "tool")]
+    return {"returns": int(st.get("returns", 0)), "cap": st.get("cap"), "gaps_confirmed": len(conf),
+            "claims_rejected": sum(1 for e in ev if e.get("verdict") in ("covered", "unreadable")),
+            "found_at_stage": [e["gap"]["stage"] for e in conf], "model_calls": int(st.get("calls", 0)),
+            "paused": bool(st.get("pending")), "locked_edits_flagged": list(st.get("locked_edits_flagged") or []),
+            "redone": [{"gap": e["gap"]["id"], "rewound_to": (e.get("impact") or {}).get("rewind_to"),
+                        "kept_files": len((e.get("impact") or {}).get("keep") or []), "rewritten_files": len((e.get("impact") or {}).get("redo") or []),
+                        "tests_rerun": len((e.get("impact") or {}).get("tests_rerun") or []), "tests_kept": len((e.get("impact") or {}).get("tests_kept") or [])}
+                       for e in conf if e.get("impact")]}
+
+
+def checklist_candidates(design: Path) -> list[dict[str, Any]]:
+    """Brief 227's reviewer: the question it should have asked, one per confirmed gap. Proposed candidates only; never merged automatically (brief 223)."""
+    out = []
+    for e in read_state(design).get("events") or []:
+        if e.get("verdict") in ("gap", "tool") and e.get("answer"):
+            g = e["gap"]
+            out.append({"proposed": True, "found_at_stage": g["stage"], "kind": g["kind"], "topic": "found late",
+                        "question": g["situation"][:240], "ids": g["ids"], "source": f"spec return {g['id']}"})
+    return out
+
+
+# ---- the question and the answer -----------------------------------------------------------------------------------------------------
+def question_for(gap: Gap):
+    """One question for the interview answerer (the user, or the oracle in benchmarks), with the proposed reading as the default."""
+    from agent.graph.interview import Question
+    ids = (" (requirements " + ", ".join(gap.ids) + ")") if gap.ids else ""
+    kind = {"not_covered": "A case the requirements do not cover", "conflict": "Two requirements that conflict", "missing_value": "A value the design needs"}[gap.kind]
+    return Question(id=gap.id, text=f"{kind}{ids}: {gap.situation} What should the design do?", default=gap.proposed, reason=gap.why_blocks)
+
+
+def needed_markdown(gap: Gap, why: str) -> str:
+    return "\n".join(["# Requirements needed before this design can go on", "",
+                      f"A {gap.kind.replace('_', ' ')} was found at stage {gap.stage} ({gap.raised_by}) and confirmed ({why}). The run is paused, not failed. "
+                      f"Answer in `{R.ANSWERS_FILE}` (`{gap.id}: <your answer>`), then `python -m agent resume <run-id>`.", "",
+                      f"- Question {gap.id}: {gap.situation}", f"- Why the design cannot proceed: {gap.why_blocks}", f"- Proposed reading (the default): {gap.proposed}",
+                      f"- Requirements concerned: {', '.join(gap.ids) or '(none yet)'}", f"- Evidence: {gap.evidence}", ""])
+
+
+def answer_conflicts(st: dict[str, Any], gap: Gap, changed: list[str], spec_after: dict[str, Any]) -> list[str]:
+    """The consistency check on an answer: problems with the amended set itself (brief 227's checks) and any row an *earlier* answer set that this
+    answer changes again. A user could otherwise answer a later question in a way that silently contradicts an earlier answer."""
+    probs = [p.text for p in R.consistency_problems(spec_after) if p.blocks("standard")]
+    for e in st.get("events") or []:
+        if e.get("answer") and e["gap"]["id"] != gap.id:
+            clash = sorted(set(e.get("changed_ids") or []) & set(changed))
+            if clash:
+                probs.append(f"this answer changes {', '.join(clash)}, which the answer to {e['gap']['id']} set: " + R.norm(e.get("answer"))[:160])
+    return probs
+
+
+def apply_answer(design: Path, spec: dict[str, Any], gap: Gap, answer: str, llm: LLM, *, by: str, level: str = "standard", derived: bool = False,
+                 ) -> tuple[dict[str, Any], dict[str, Any]]:
+    """Amend or add requirements from the answer, validate, re-freeze as a new version with the gap as the reason. Returns ``(spec, record)``;
+    ``record['problems']`` non-empty means nothing was frozen (the caller pauses with the problem as the question)."""
+    from agent.graph.readiness import Q, amend, apply_amendment
+    design = Path(design)
+    st = read_state(design)
+    if not R.read_frozen(design):                                   # no freeze yet (readiness off): the set before the answer is version 1
+        R.freeze(design, spec, level=level, rounds=0, why="baseline before the first spec return")
+    before = {str(r["id"]): R.norm(r.get("text")) for r in R.reqs_of(spec)}
+    led = R.read_ledger(design)
+    q = Q(id=gap.id, text=gap.situation, ids=list(gap.ids), answer=answer, by=by)
+    am = amend(llm, spec, [q], [AMEND_NOTE], list((led.get("ids") or {}).keys()))
+    spec2, revised, refused = apply_amendment(spec, led, am)
+    after = {str(r["id"]): R.norm(r.get("text")) for r in R.reqs_of(spec2)}
+    changed = sorted({i for i in set(before) | set(after) if before.get(i) != after.get(i)})
+    rec: dict[str, Any] = {"changed_ids": changed, "revised": revised, "refused": refused, "problems": []}
+    if not changed:
+        rec["problems"] = ["the answer changed no requirement (the amender returned no usable change)" + (": " + "; ".join(refused) if refused else "")]
+        return spec, rec
+    if derived:                                                      # the proposed reading taken with nobody to answer: recorded, never validated by the user
+        for r in R.reqs_of(spec2):
+            if str(r["id"]) in changed:
+                r["derived"] = True
+                r["source"] = f"derived default of spec return {gap.id}: the proposed reading, nobody answered"
+    rec["problems"] = answer_conflicts(st, gap, changed, spec2)
+    if rec["problems"]:
+        return spec, rec
+    R.update_ledger(design, spec2, revised=revised)
+    fr = R.freeze(design, spec2, level=level, rounds=0, why=f"spec return {gap.id} (stage {gap.stage}): {gap.situation[:120]}")
+    (design / "spec.yaml").write_text(yaml.safe_dump(spec2, sort_keys=False))
+    rec.update(version=fr["version"], old_text={i: before.get(i) for i in changed}, new_text={i: after.get(i) for i in changed})
+    return spec2, rec
+
+
+# ---- impact, the incremental rewind, the locks ---------------------------------------------------------------------------------------
+_TESTS = ("tests", "test", "verif", "tb", "formal", "chk", "checkers", "bench")
+
+
+def kind_of(rel: str) -> tuple[str, int] | None:
+    """(artefact kind, the earliest stage that owns it) for a design file; None for a file that is not a design artefact."""
+    parts = Path(rel).parts
+    name = parts[-1].lower()
+    if parts[0] == "build":
+        return None
+    if name in ("architecture.md", "architecture.yaml"):
+        return "architecture", 1
+    if name.endswith(".xdc") or name.endswith(".sdc") or name == "build.yaml":
+        return "constraint", 3
+    if any(p in _TESTS for p in parts[:-1]) or name.startswith("test_") or name.endswith(("_tb.sv", "_tb.v", "_tb.vhd")) or name.endswith(".sby"):
+        return ("assertion" if name.endswith((".sv", ".sby")) and any(p in ("formal", "chk", "checkers") for p in parts) else "test"), 2
+    if name == "model.py":
+        return "model", 2
+    if name.endswith((".sv", ".v", ".vhd", ".vhdl", ".svh")):
+        return "rtl", 2
+    return None
+
+
+def _cites(text: str, rid: str) -> bool:
+    return re.search(r"(?<![A-Za-z0-9_.-])" + re.escape(rid) + r"(?![A-Za-z0-9_])", text) is not None
+
+
+def design_files(design: Path) -> dict[str, tuple[str, int]]:
+    out = {}
+    for p in sorted(Path(design).rglob("*")):
+        if p.is_file() and "__pycache__" not in p.parts:
+            rel = str(p.relative_to(design))
+            k = kind_of(rel)
+            if k:
+                out[rel] = k
+    return out
+
+
+def impact(design: Path, changed_ids: list[str], *, new_ids: list[str] | None = None, found_at: int = 2) -> dict[str, Any]:
+    """Trace each changed requirement to the artefacts that cite it (architecture item, RTL module, test, assertion, constraint) and rewind to the
+    earliest stage that owns one; every other file is kept. A requirement with no artefact yet (new) rewinds to the architecture when the gap was found
+    after it, so a structural consequence is not missed (recorded as the reason). The verification re-run set: tests and assertions that cite a changed
+    requirement, or that mention an impacted RTL module; the rest keep their earlier passes."""
+    design = Path(design)
+    files = design_files(design)
+    texts = {}
+    for rel in files:
+        try:
+            texts[rel] = (design / rel).read_text(errors="replace")
+        except OSError:
+            texts[rel] = ""
+    hit: dict[str, list[str]] = {}
+    for rid in changed_ids:
+        hit[rid] = [rel for rel in files if _cites(texts[rel], rid)]
+    redo = sorted({rel for v in hit.values() for rel in v})
+    stages = [files[rel][1] for rel in redo]
+    untraced = [rid for rid in changed_ids if not hit[rid]]
+    reason = "earliest stage owning an artefact that cites a changed requirement"
+    if untraced and (not stages or set(untraced) & set(new_ids or [])):
+        stages.append(1 if found_at >= 1 else 2)
+        reason = "a changed requirement no artefact cites yet (new or untraced): the architecture is re-checked, the rest is kept"
+    rewind = min(stages) if stages else 1
+    modules = set()
+    for rel in redo:
+        if files[rel][0] == "rtl":
+            modules |= set(re.findall(r"(?m)^\s*module\s+(\w+)", texts[rel])) | set(re.findall(r"(?im)^\s*entity\s+(\w+)\s+is", texts[rel]))
+    cone = set(modules)                         # the cone of influence: every module that instantiates an impacted one, and so on up
+    defs = {rel: set(re.findall(r"(?m)^\s*module\s+(\w+)", texts[rel])) | set(re.findall(r"(?im)^\s*entity\s+(\w+)\s+is", texts[rel])) for rel in files if files[rel][0] == "rtl"}
+    grew = True
+    while grew:
+        grew = False
+        for rel, mods in defs.items():
+            if not mods <= cone and any(re.search(r"\b" + re.escape(m) + r"\b", re.sub(r"(?m)^\s*module\s+\w+", "", texts[rel])) for m in cone):
+                cone |= mods
+                grew = True
+    rerun, kept_tests = [], []
+    for rel, (kind, _) in files.items():
+        if kind in ("test", "assertion"):
+            if rel in redo or any(re.search(r"\b" + re.escape(m) + r"\b", texts[rel]) for m in cone):
+                rerun.append(rel)
+            else:
+                kept_tests.append(rel)
+    keep = sorted(rel for rel in files if rel not in redo)
+    return {"changed": sorted(changed_ids), "artefacts": hit, "rewind_to": rewind, "reason": reason, "redo": redo, "keep": keep,
+            "tests_rerun": sorted(set(rerun) | {r for r in redo if files[r][0] in ("test", "assertion")}), "tests_kept": sorted(kept_tests),
+            "final_gate": "the full regression runs once on the final RTL"}
+
+
+def sha(p: Path) -> str:
+    return hashlib.sha256(Path(p).read_bytes()).hexdigest()
+
+
+def lock_files(design: Path, keep: list[str]) -> dict[str, str]:
+    """Record the hash of every kept file; an edit to one is flagged by :func:`locked_edits`."""
+    m = {rel: sha(Path(design) / rel) for rel in keep if (Path(design) / rel).is_file()}
+    p = Path(design).joinpath(*STATE_DIR, LOCK_FILE)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(m, indent=1, sort_keys=True) + "\n")
+    return m
+
+
+def locked_edits(design: Path) -> list[str]:
+    """The locked files whose content changed (or that were deleted) since the lock was written."""
+    p = Path(design).joinpath(*STATE_DIR, LOCK_FILE)
+    try:
+        m = json.loads(p.read_text())
+    except (OSError, ValueError):
+        return []
+    return sorted(rel for rel, h in m.items() if not (Path(design) / rel).is_file() or sha(Path(design) / rel) != h)
+
+
+def diff_task(gap: Gap, rec: dict[str, Any], imp: dict[str, Any]) -> dict[str, list[str]]:
+    """The repair reasons per stage-2 role: a diff task (change X so that R7 v2 holds), never a rewrite; the files that are locked are named."""
+    lines = [f"{i}: was \"{rec['old_text'].get(i) or '(new)'}\" now \"{rec['new_text'].get(i) or '(removed)'}\"" for i in imp["changed"]]
+    head = (f"Spec return {gap.id}: the requirements changed (version {rec.get('version')}). Make the smallest change so that each of these holds, "
+            "editing only the files listed; do not rewrite files that already satisfy the rest.\n" + "\n".join(lines))
+    owners: dict[str, list[str]] = {}
+    for rel in imp["redo"]:
+        kind = kind_of(rel)[0] if kind_of(rel) else ""
+        role = {"rtl": "rtl", "test": "tests", "assertion": "tests", "model": "model"}.get(kind)
+        if role:
+            owners.setdefault(role, [head])
+            owners[role][0] += f"\n  change: {rel}"
+    if imp["keep"]:
+        for r in owners:
+            owners[r][0] += f"\nLocked (their hashes are recorded, an edit is flagged): {len(imp['keep'])} other files, among them " + ", ".join(imp["keep"][:6])
+    return owners
+
+
+def record_event(design: Path, ev: dict[str, Any], *, count_return: bool, calls: int = 0) -> dict[str, Any]:
+    st = read_state(design)
+    st.setdefault("events", []).append(ev)
+    st["calls"] = int(st.get("calls", 0)) + calls
+    if count_return:
+        st["returns"] = int(st.get("returns", 0)) + 1
+    st["pending"] = None
+    write_state(design, st)
+    return st
+
+
+def set_pending(design: Path, gap: Gap, why: str) -> None:
+    st = read_state(design)
+    st["pending"] = {"gap": gap.as_dict(), "why": why, "since": R.now()}
+    write_state(design, st)
+    (Path(design) / "REQUIREMENTS_NEEDED.md").write_text(needed_markdown(gap, why))
+
+
+# ---- one spec return -----------------------------------------------------------------------------------------------------------------
+@dataclass
+class Outcome:
+    action: str                                  # none | rejected | rewind | pause | cap
+    stop: str | None = None
+    rewind_to: int | None = None
+    owners: dict[str, list[str]] = field(default_factory=dict)
+    note: str = ""
+    record: dict[str, Any] = field(default_factory=dict)
+
+
+def handle(design: Path, spec: dict[str, Any], stage: int, fails: list[str], cause: str | None, *, llm: LLM, answerer: Any | None = None,
+           answers: dict[str, Any] | None = None, loose: bool = False, level: str = "standard", raised_by: str = "role") -> Outcome:
+    """One pass of the spec return at the end of a stage visit. Takes a pending gap (a paused run being resumed), else the role's report, else a
+    tool-derived spec cause. Never raises on a model fault: a checker that cannot be read rejects the claim."""
+    design = Path(design)
+    st = read_state(design)
+    gap: Gap | None = None
+    verdict: Verdict | None = None
+    calls = 0
+    if st.get("pending"):                                            # resumed after a pause: the question is already confirmed
+        gap = Gap(**st["pending"]["gap"])
+        verdict = Verdict("tool" if gap.origin == "tool" else "gap", None, st["pending"].get("why", ""))
+    else:
+        gaps, probs = load_gap_file(design, stage=stage, raised_by=raised_by, start=len(st.get("events") or []) + 1)
+        if gaps:
+            gap = gaps[0]
+        elif cause == "spec":
+            gap = gap_from_failure(stage, fails, next_gap_id(st))
+        if probs and gap is None:
+            record_event(design, {"gap": {"id": next_gap_id(st), "stage": stage, "raised_by": raised_by, "kind": "invalid", "ids": [], "situation": "; ".join(probs)[:300]},
+                                  "verdict": "invalid", "when": R.now()}, count_return=False)
+            archive_gap_file(design, "invalid")
+            return Outcome("rejected", note="your gap report was not valid and was ignored: " + "; ".join(probs))
+        if gap is None:
+            return Outcome("none")
+        if cap_reached(st):
+            archive_gap_file(design, gap.id)
+            return Outcome("cap", stop=CAP_STOP.format(cap=st.get("cap", DEFAULT_CAP)), record={"gap": gap.as_dict()})
+        if gap.origin == "role":
+            if not calls_left(st, calls):
+                archive_gap_file(design, gap.id)
+                return Outcome("cap", stop=f"requirements: the model calls for spec returns ({st.get('calls_cap')}) are used up", record={"gap": gap.as_dict()})
+            verdict = check_gap(llm, gap, spec)
+            calls += 1
+            if verdict.verdict != "gap":                              # covered, or the checker could not be read: the claim stands rejected
+                archive_gap_file(design, gap.id)
+                by = f" by {verdict.by}" if verdict.by else ""
+                record_event(design, {"gap": gap.as_dict(), "verdict": verdict.verdict, "by": verdict.by, "why": verdict.why, "when": R.now()}, count_return=False, calls=calls)
+                return Outcome("rejected", note=(f"A gap you raised ({gap.id}) was checked and rejected: the situation is covered{by}. {verdict.why} Carry on as a normal repair, "
+                                                 "reading that requirement as written." if verdict.verdict == "covered" else f"A gap you raised ({gap.id}) could not be confirmed. Carry on as a normal repair."),
+                               record={"gap": gap.as_dict(), "verdict": verdict.as_dict()})
+        else:
+            verdict = Verdict("tool", None, "a cause the tools found; no checker")
+        archive_gap_file(design, gap.id)
+    q = question_for(gap)
+    ans, by, quote = None, None, None
+    given = (answers or {}).get(gap.id)
+    if isinstance(given, dict) and given.get("answer"):
+        ans, by = str(given["answer"]), str(given.get("who") or "user")
+    elif given:
+        ans, by = str(given), "user"
+    elif answerer is not None:
+        a, quote = answerer.answer(q)
+        if str(a).strip() and str(a).strip().lower() != "not specified":
+            ans, by = str(a), getattr(answerer, "name", "answerer")
+    derived = False
+    if ans is None and loose:
+        ans, by, derived = gap.proposed, "default", True
+    if ans is None:
+        why = verdict.why if verdict else ""
+        set_pending(design, gap, why or verdict.verdict)
+        return Outcome("pause", stop=f"{STOP_PREFIX} spec return {gap.id} needs an answer: {gap.situation[:140]} (see REQUIREMENTS_NEEDED.md)",
+                       record={"gap": gap.as_dict(), "question": q.text})
+    if not calls_left(read_state(design), calls):
+        return Outcome("cap", stop=f"requirements: the model calls for spec returns ({read_state(design).get('calls_cap')}) are used up", record={"gap": gap.as_dict()})
+    spec2, rec = apply_answer(design, spec, gap, ans, llm, by=by or "user", level=level, derived=derived)
+    calls += 1
+    if rec["problems"]:                                               # the answer does not hold together: it is asked again, never applied
+        gap2 = Gap(**{**gap.as_dict(), "situation": gap.situation + " (your answer conflicted: " + "; ".join(rec["problems"])[:240] + ")"})
+        set_pending(design, gap2, "the answer was refused: " + "; ".join(rec["problems"])[:200])
+        return Outcome("pause", stop=f"{STOP_PREFIX} spec return {gap.id}: the answer conflicts with the requirements (see REQUIREMENTS_NEEDED.md)",
+                       record={"gap": gap.as_dict(), "problems": rec["problems"]})
+    imp = impact(design, rec["changed_ids"], new_ids=[i for i, t in rec["old_text"].items() if t is None], found_at=stage)
+    lock_files(design, imp["keep"])
+    owners = diff_task(gap, rec, imp)
+    ev = {"gap": gap.as_dict(), "verdict": verdict.verdict if verdict else "gap", "why": verdict.why if verdict else "", "question": q.text, "default": q.default,
+          "answer": ans, "answered_by": by, "quote": quote, "derived": derived, "version": rec["version"], "changed_ids": rec["changed_ids"], "impact": imp,
+          "when": R.now()}
+    record_event(design, ev, count_return=True, calls=calls)
+    note = f"Spec return {gap.id} answered ({by}): requirements {', '.join(rec['changed_ids'])} changed (version {rec['version']}). Rewound to stage {imp['rewind_to']}; {len(imp['keep'])} files kept."
+    return Outcome("rewind", rewind_to=imp["rewind_to"], owners=owners, note=note, record=ev)
