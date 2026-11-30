@@ -364,6 +364,20 @@ def _pre_dup(p, a, c):
 
 
 # 8. pblock -----------------------------------------------------------------------------------------------------------------------------------
+#: the region must hold this many times the cells' LUTs (the fit rule of :func:`_pre_pblock`)
+PBLOCK_HEADROOM = 1.3
+
+
+def pblock_region(lut_need: float, x0: int, x1: int, y0: int, family: str = "ultrascale+", scale: float = 1.0) -> tuple[str, int]:
+    """Brief 248: the smallest whole-row SLICE range from column ``x0`` to ``x1`` starting at row ``y0`` that holds ``scale`` x 1.3 x ``lut_need`` LUTs, by the
+    same capacity rule :func:`_pre_pblock` applies. Returns (site range, slices). The columns and the start row are the caller's: they must be legal on the part."""
+    per = 8 if family == "ultrascale+" else 4
+    width = x1 - x0 + 1
+    rows = -(-int(round(PBLOCK_HEADROOM * lut_need * scale * 1000)) // (per * width * 1000)) if lut_need > 0 else 1
+    rows = max(rows, 1)
+    return f"SLICE_X{x0}Y{y0}:SLICE_X{x1}Y{y0 + rows - 1}", rows * width
+
+
 def _apply_pblock(p, a, c):
     return _with_applied(p, "pblock", pblocks=p.pblocks + ((a["name"], tuple(a["regions"]), tuple(a["cells"])),))
 
@@ -383,7 +397,7 @@ def _pre_pblock(p, a, c):
         slices = sum((r[3] - r[1] + 1) * (r[4] - r[2] + 1) for r in new if r[0] == "SLICE")
         per = 8 if c.family == "ultrascale+" else 4          # LUTs per SLICE: 8 on UltraScale+ (SLICEL/M), 4 on 7-series
         need = c.capacity.get("lut")
-        if need and slices and slices * per < need * 1.3:
+        if need and slices and slices * per < need * PBLOCK_HEADROOM:
             out.append(f"the region holds {slices * per} LUTs and the cells' design uses {need}: under 30 % headroom")
     except RecipeError as e:
         out.append(str(e))
