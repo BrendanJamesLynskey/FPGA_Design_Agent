@@ -377,3 +377,17 @@ def test_paired_numeric_bootstrap_matches_ablate_on_a_known_case():
     recs = [{"arm": "c", "design": d, "g": 0.0} for d in "abcd"] + [{"arm": "t", "design": d, "g": 0.2} for d in "abcd"]
     r = F.paired_numeric(recs, "t", "c", "g")
     assert r["effect"] == pytest.approx(0.2) and (r["lo"], r["hi"]) == (pytest.approx(0.2), pytest.approx(0.2)) and r["better"] == 4 and r["p_sign"] == 0.125
+
+
+# brief 253 (fix ee of brief 248): UltraScale+ DSP sites are DSP48E2_X..Y.. (xck26 reports in results/b142/vivado/k26), 7-series ones DSP48_X..Y..
+def test_dsp_site_names_follow_the_family():
+    ok = R.apply_recipe(R.ImplPlan(), "pblock", {"name": "pd", "regions": ["DSP48E2_X0Y0:DSP48E2_X1Y9"], "cells": ["u/*"]}, CTXU)
+    assert ok.pblocks[0][1] == ("DSP48E2_X0Y0:DSP48E2_X1Y9",)
+    ok7 = R.apply_recipe(R.ImplPlan(), "pblock", {"name": "pd", "regions": ["DSP48_X0Y0:DSP48_X1Y9"], "cells": ["u/*"]}, CTX7)
+    assert ok7.pblocks[0][1] == ("DSP48_X0Y0:DSP48_X1Y9",)
+    with pytest.raises(R.RecipeError, match="do not exist on ultrascale"):
+        R.apply_recipe(R.ImplPlan(), "pblock", {"name": "pd", "regions": ["DSP48_X0Y0:DSP48_X1Y9"], "cells": ["u/*"]}, CTXU)
+    with pytest.raises(R.RecipeError, match="do not exist on 7series"):
+        R.apply_recipe(R.ImplPlan(), "pblock", {"name": "pd", "regions": ["DSP48E2_X0Y0:DSP48E2_X1Y9"], "cells": ["u/*"]}, CTX7)
+    with pytest.raises(R.RecipeError, match="mixes"):
+        R.apply_recipe(R.ImplPlan(), "pblock", {"name": "pd", "regions": ["DSP48E2_X0Y0:RAMB36_X1Y9"], "cells": ["u/*"]}, CTXU)
