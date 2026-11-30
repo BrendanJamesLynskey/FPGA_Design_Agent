@@ -42,10 +42,11 @@ def lut_need(design: str) -> int:
 
 
 def measure_tcl(design: str, wd: Path, arm: str) -> list[str]:
-    pats = " ".join(DESIGNS[design]["cells"])
-    # recursive: the patterns name instances, and the registers of their sub-blocks are part of the path; "NAME =~ u_rx/*" matches the full hierarchical name
-    L = ["set fp {}; set nleaf 0",
-         f"foreach p {{{pats}}} {{ lappend fp {{*}}[get_cells -quiet -hier -filter \"IS_SEQUENTIAL && NAME =~ $p\"]; incr nleaf [llength [get_cells -quiet -hier -filter \"IS_PRIMITIVE && NAME =~ $p\"]] }}",
+    # recursive: the patterns name instances, and the registers of their sub-blocks are part of the path; "NAME =~ u_rx/*" matches the full hierarchical name.
+    # One filter expression with ||, so $fp stays a list of cell objects (a Tcl list built with lappend loses the objects and report_timing refuses it).
+    alt = " || ".join(f"NAME =~ {p}" for p in DESIGNS[design]["cells"])
+    L = [f'set fp [get_cells -quiet -hier -filter {{IS_SEQUENTIAL && ({alt})}}]',
+         f'set nleaf [llength [get_cells -quiet -hier -filter {{IS_PRIMITIVE && ({alt})}}]]',
          f"set f [open {wd}/fastpath_cells.txt w]; puts $f \"[llength $fp] $nleaf\"; close $f",
          f"report_timing -from $fp -to $fp -delay_type max -max_paths 50 -nworst 1 -path_type full -file {wd}/fastpath_top50.rpt"]
     if arm in ("B", "C"):
@@ -68,7 +69,7 @@ def run_one(design: str, arm: str, seed: str, need: int, peak_g: int, dry: bool)
     (wd / "plan.json").write_text(json.dumps(plan.to_dict(), indent=1) + "\n")
     if dry or (wd / "done.txt").exists():
         return {"skipped": True}
-    for mk in ("done.txt",):
+    for mk in ("done.txt", "measure_error.txt", "fastpath_top50.rpt", "fastpath_cells.txt", "pblock_check.txt"):     # nothing stale from an earlier try
         (wd / mk).unlink(missing_ok=True)
     t0 = time.time()
     subprocess.run(T._child_cmd(wd / "run.tcl", wd / "vivado.log", peak_g), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=3 * 3600)
