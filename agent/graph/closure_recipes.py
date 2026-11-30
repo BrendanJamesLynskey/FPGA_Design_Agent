@@ -64,7 +64,11 @@ SYNTH_OPTIONS: dict[str, tuple[Any, ...]] = {
 }
 FAMILIES = ("7series", "ultrascale+")
 _NAME = re.compile(r"^[A-Za-z0-9_./\[\]*\\:-]{1,200}$")          # a net or cell name or glob: no space, brace, quote, dollar, semicolon
-_REGION = re.compile(r"^(SLICE|DSP48|RAMB18|RAMB36|DSP58)_X(\d{1,3})Y(\d{1,3}):(SLICE|DSP48|RAMB18|RAMB36|DSP58)_X(\d{1,3})Y(\d{1,3})$")
+#: Site types in a pblock range. DSP48 is the 7-series DSP48E1 site name; DSP48E2 is the UltraScale+ one (brief 253: the xck26 reports in
+#: results/b142/vivado/k26 name its sites DSP48E2_X12Y24); DSP58 is Versal. RAMB18/RAMB36 and SLICE are the same on both families.
+_SITE = r"(SLICE|DSP48E2|DSP48|RAMB18|RAMB36|DSP58)"
+_REGION = re.compile(r"^" + _SITE + r"_X(\d{1,3})Y(\d{1,3}):" + _SITE + r"_X(\d{1,3})Y(\d{1,3})$")
+_DSP_BY_FAMILY = {"7series": "DSP48", "ultrascale+": "DSP48E2"}
 _RES = ("lut", "ff")
 
 
@@ -394,6 +398,9 @@ def _pre_pblock(p, a, c):
             for o in _flatten_regions(rs):
                 if any(_overlap(n, o) for n in new):
                     out.append("the region overlaps an existing pblock")
+        wrong = sorted({r[0] for r in new if r[0].startswith("DSP48") and r[0] != _DSP_BY_FAMILY.get(c.family, r[0])})
+        if wrong:
+            out.append(f"{wrong[0]} sites do not exist on {c.family}: its DSP sites are named {_DSP_BY_FAMILY[c.family]}_X..Y..")
         slices = sum((r[3] - r[1] + 1) * (r[4] - r[2] + 1) for r in new if r[0] == "SLICE")
         per = 8 if c.family == "ultrascale+" else 4          # LUTs per SLICE: 8 on UltraScale+ (SLICEL/M), 4 on 7-series
         need = c.capacity.get("lut")

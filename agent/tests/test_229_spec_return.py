@@ -303,7 +303,7 @@ def test_a_spec_return_does_not_use_the_stage_visit(tmp_path):
     from agent.graph import run as RUN
     visits = {"0": 1, "1": 1, "2": 3}
     new = RUN.visits_after_spec_return(visits, 2, 1)
-    assert new["2"] == 2 and new["1"] == 1 and new["0"] == 1          # stage 2's visit is given back; the target keeps its count
+    assert new["2"] == 2 and "1" not in new and new["0"] == 1         # stage 2 visit is given back; the target starts from zero (brief 253)
     assert RUN.visits_after_spec_return({"2": 0}, 2, 2) == {"2": 0}
 
 

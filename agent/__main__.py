@@ -152,6 +152,16 @@ def resume_permissions(a, rt, c: dict) -> int | None:
     return None
 
 
+def thread_config(cfg_lg: dict) -> dict:
+    """The LangGraph config of a run's thread without a pinned checkpoint. ``update_state`` (a spec-return resume, ``resume --rewind``) returns a config that names the
+    checkpoint it forked: ``invoke`` from it is right, but ``get_state`` with it returns that checkpoint, so a resumed run printed and saved a summary of the state
+    before it ran (stages visited, no stop reason, exit status 0 for a run that had stopped for requirements; brief 253, live planted runs)."""
+    c = dict((cfg_lg or {}).get("configurable") or {})
+    c.pop("checkpoint_id", None)
+    c.pop("checkpoint_ns", None)
+    return {**(cfg_lg or {}), "configurable": c}
+
+
 def _drive(graph, rt, cfg_lg, first_input, replies: list) -> dict:
     from langgraph.types import Command
 
@@ -159,6 +169,7 @@ def _drive(graph, rt, cfg_lg, first_input, replies: list) -> dict:
     inp = first_input
     while True:
         graph.invoke(inp, cfg_lg)
+        cfg_lg = thread_config(cfg_lg)             # brief 253: read the state the run ended in, not the checkpoint it was forked from
         snap = graph.get_state(cfg_lg)
         pending = [i.value for t in snap.tasks for i in (t.interrupts or [])]
         if not pending:

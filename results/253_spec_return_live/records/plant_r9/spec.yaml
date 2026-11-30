@@ -1,0 +1,567 @@
+name: p3_crc_engine
+title: P3 Ethernet CRC-32 engine, 4 bytes per clock, JTAG register bus
+board: kr260
+part: xck26-sfvc784-2LV-c
+top: p3_crc_engine_top
+clocks:
+- name: clk_25
+  pin: C3
+  freq_mhz: 25
+  role: board oscillator input, drives an MMCM
+- name: clk
+  freq_mhz: 156.25
+  role: data and register bus clock, generated from clk_25 by an MMCM (at least 100
+    MHz)
+reset:
+  name: rst
+  polarity: active_high
+  sync: synchronous to clk
+  source: held for several clocks after MMCM lock, generated in the top module
+parameters:
+  DESIGN_ID: 32'h20930001
+  CRC_POLY_REFLECTED: 32'hEDB88320
+  CRC_INIT: 32'hFFFFFFFF
+  CRC_XOROUT: 32'hFFFFFFFF
+  TAIL_LEN_BITS: 2
+  RESET_HOLD_CYCLES: 16
+  READ_LATENCY_CYCLES: 1
+ports:
+- name: clk_25
+  direction: input
+  width: 1
+  role: board 25 MHz clock, pin C3
+- name: led
+  direction: output
+  width: 2
+  role: user LEDs led[1:0], driven 0 (unused)
+- name: sfp_tx_disable
+  direction: output
+  width: 1
+  role: SFP+ tx disable, constant 1 (laser off)
+- name: clk
+  direction: input
+  width: 1
+  role: 'core: register bus clock (156.25 MHz)'
+- name: rst
+  direction: input
+  width: 1
+  role: 'core: active high synchronous reset'
+- name: h_we
+  direction: input
+  width: 1
+  role: 'core: write pulse from jtag_bus'
+- name: h_re
+  direction: input
+  width: 1
+  role: 'core: read pulse from jtag_bus'
+- name: h_addr
+  direction: input
+  width: 12
+  role: 'core: byte address'
+- name: h_wdata
+  direction: input
+  width: 32
+  role: 'core: write data'
+- name: h_rdata
+  direction: output
+  width: 32
+  role: 'core: read data, valid 1 clock after h_re and held'
+- name: build_id
+  direction: input
+  width: 32
+  role: 'core: USR_ACCESS word from the top (USR_ACCESSE2)'
+behaviour:
+  structure:
+  - p3_crc_engine_top instantiates an MMCM (25 MHz to 156.25 MHz), a reset generator,
+    data/jtag_bus.sv unchanged, USR_ACCESSE2 and p3_crc_engine_core.
+  - p3_crc_engine_core holds all register logic and the CRC datapath and contains
+    no vendor primitive.
+  - sfp_tx_disable is 1 at all times, no GT channel is used, led[1:0] are 0.
+  crc:
+  - Internal state resets and INITs to 0xFFFFFFFF; CRC register reads ~state, so an
+    empty message reads 0x00000000.
+  - PUSH4 updates the state with 4 bytes, byte 0 = wdata[7:0] first, in one clock
+    (reflected CRC-32, poly 0x04C11DB7).
+  - PUSH_N updates the state with the low TAIL_LEN bytes of wdata, bits 7:0 first,
+    in one clock; TAIL_LEN 0 changes nothing.
+  - One push is accepted every clock with no gap and no back-pressure.
+  - Result equals zlib.crc32 of all bytes pushed since INIT.
+  counters:
+  - BYTE_COUNT adds 4 per PUSH4 and TAIL_LEN per PUSH_N; 32 bits, wraps.
+  - BUSY_CYCLES adds 1 per clock with a PUSH4 or a PUSH_N with TAIL_LEN>0; 32 bits,
+    wraps.
+  - INIT (write to CTRL with bit 0 = 1) clears state to 0xFFFFFFFF, BYTE_COUNT and
+    BUSY_CYCLES in the following clock, and drops a push in the same clock.
+  - CTRL bit 0 self-clears; CTRL reads 0.
+  bus:
+  - A write takes effect the clock after h_we.
+  - h_rdata shows the addressed register the clock after h_re and holds until the
+    next h_re.
+  - Writes to RO registers are ignored; unmapped addresses read 0 and ignore writes.
+  - TAIL_LEN stores only wdata[1:0]; reads back 0 to 3.
+  - SCRATCH is 32 bits RW, reset 0.
+  - BUILD returns build_id (USR_ACCESS word).
+registers:
+  map:
+  - offset: '0x000'
+    name: ID
+    access: RO
+    reset: '0x20930001'
+    bits: 31:0 design ID
+  - offset: '0x004'
+    name: BUILD
+    access: RO
+    reset: '0x00000000'
+    bits: 31:0 USR_ACCESS word
+  - offset: '0x008'
+    name: SCRATCH
+    access: RW
+    reset: '0x00000000'
+    bits: 31:0 data
+  - offset: '0x010'
+    name: CTRL
+    access: RW
+    reset: '0x00000000'
+    bits: 0 INIT self-clearing; 31:1 reserved 0
+  - offset: '0x014'
+    name: PUSH4
+    access: WO
+    reset: '0x00000000'
+    bits: 31:0 four bytes, bits 7:0 first; reads 0
+  - offset: '0x018'
+    name: PUSH_N
+    access: WO
+    reset: '0x00000000'
+    bits: 31:0 low TAIL_LEN bytes used; reads 0
+  - offset: '0x01C'
+    name: TAIL_LEN
+    access: RW
+    reset: '0x00000000'
+    bits: 1:0 N (0 to 3); 31:2 read 0
+  - offset: '0x020'
+    name: CRC
+    access: RO
+    reset: '0x00000000'
+    bits: 31:0 final CRC-32
+  - offset: '0x024'
+    name: BYTE_COUNT
+    access: RO
+    reset: '0x00000000'
+    bits: 31:0 bytes pushed
+  - offset: '0x028'
+    name: BUSY_CYCLES
+    access: RO
+    reset: '0x00000000'
+    bits: 31:0 busy clocks
+timing:
+  clock_mhz: 156.25
+  throughput: 4 bytes per clock, one push per clock
+  latency:
+    write_to_effect: 1 clock after h_we
+    read_data: h_rdata valid 1 clock after h_re (limit 2)
+    push_to_crc_visible: CRC reads the new value from the clock after the push write
+  constraints: clk period 6.4 ns, setup slack at least 0 after routing
+resources_expected:
+  luts: about 300 to 500
+  ffs: about 250
+  brams: 0
+  dsps: 0
+  mmcm: 1
+assumptions:
+- assumption: clk is generated from the 25 MHz C3 clock by an MMCM at 156.25 MHz
+  reason: the request states the data clock is 156.25 MHz and only the 25 MHz pin
+    exists
+- assumption: BUILD is supplied to the core through an input port build_id, from USR_ACCESSE2
+    in the top
+  reason: the core must contain no vendor primitive
+- assumption: reads of write-only PUSH4 and PUSH_N return 0
+  reason: the request gives no value; 0 is the safe choice
+- assumption: led[1:0] are driven 0
+  reason: the request gives LEDs no function
+- assumption: jtag_bus is not simulated; the bench drives the core h_* port
+  reason: stated in the request
+open_questions: []
+requirements:
+- id: REQ-01
+  text: ID register at 0x000 reads 0x20930001.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-02
+  text: BUILD register at 0x004 reads the USR_ACCESS word.
+  proof:
+  - hardware
+- id: REQ-03
+  text: SCRATCH reads back the 32-bit value written.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-04
+  text: SCRATCH reads 0 after reset.
+  proof:
+  - simulation
+- id: REQ-05
+  text: After reset CRC reads 0x00000000.
+  proof:
+  - simulation
+- id: REQ-06
+  text: After reset BYTE_COUNT reads 0.
+  proof:
+  - simulation
+- id: REQ-07
+  text: After reset BUSY_CYCLES reads 0.
+  proof:
+  - simulation
+- id: REQ-08
+  text: After reset TAIL_LEN reads 0.
+  proof:
+  - simulation
+- id: REQ-09
+  text: After reset CTRL reads 0.
+  proof:
+  - simulation
+- id: REQ-10
+  text: CRC after any message of 0 to 300 bytes equals zlib.crc32 of the bytes.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-11
+  text: BYTE_COUNT after any message equals the number of bytes pushed.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-12
+  text: A message of N full words gives BUSY_CYCLES equal to N.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-13
+  text: PUSH4 on consecutive clocks accepts one word per clock with no loss.
+  proof:
+  - simulation
+- id: REQ-14
+  text: PUSH_N with TAIL_LEN 0 leaves CRC unchanged.
+  proof:
+  - simulation
+- id: REQ-15
+  text: PUSH_N with TAIL_LEN 0 leaves BYTE_COUNT unchanged.
+  proof:
+  - simulation
+- id: REQ-16
+  text: PUSH_N with TAIL_LEN 0 leaves BUSY_CYCLES unchanged.
+  proof:
+  - simulation
+- id: REQ-17
+  text: PUSH_N with TAIL_LEN 1, 2 or 3 pushes the low 1, 2 or 3 bytes of the word,
+    bits 7:0 first.
+  proof:
+  - simulation
+- id: REQ-18
+  text: TAIL_LEN stores only wdata bits 1:0.
+  proof:
+  - simulation
+- id: REQ-19
+  text: INIT makes CRC read 0x00000000 in the clock after the write.
+  proof:
+  - simulation
+  - formal
+- id: REQ-20
+  text: INIT clears BYTE_COUNT to 0 in the clock after the write.
+  proof:
+  - simulation
+  - formal
+- id: REQ-21
+  text: INIT clears BUSY_CYCLES to 0 in the clock after the write.
+  proof:
+  - simulation
+  - formal
+- id: REQ-22
+  text: INIT in the same clock as a PUSH4 drops the push.
+  proof:
+  - simulation
+  - formal
+- id: REQ-23
+  text: INIT in the same clock as a PUSH_N drops the push.
+  proof:
+  - simulation
+  - formal
+- id: REQ-24
+  text: CTRL bit 0 reads 0 after an INIT write.
+  proof:
+  - simulation
+- id: REQ-25
+  text: h_rdata shows the addressed register 1 clock after h_re.
+  proof:
+  - simulation
+- id: REQ-26
+  text: h_rdata holds its value until the next h_re.
+  proof:
+  - simulation
+- id: REQ-27
+  text: Unmapped addresses read 0.
+  proof:
+  - simulation
+- id: REQ-28
+  text: Writes to unmapped addresses change no register.
+  proof:
+  - simulation
+- id: REQ-29
+  text: Writes to RO registers leave them unchanged.
+  proof:
+  - simulation
+- id: REQ-30
+  text: BYTE_COUNT wraps modulo 2^32.
+  proof:
+  - simulation
+  - formal
+- id: REQ-31
+  text: BUSY_CYCLES wraps modulo 2^32.
+  proof:
+  - simulation
+  - formal
+- id: REQ-32
+  text: The CRC datapath meets timing at 156.25 MHz (6.4 ns) with worst setup slack
+    of at least 0 ns.
+  proof:
+  - analysis
+- id: REQ-33
+  text: The data clock frequency is 156.25 MHz, which is at least 100 MHz.
+  proof:
+  - analysis
+- id: REQ-34
+  text: sfp_tx_disable is 1 at all times.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-35
+  text: The design uses 0 GT transceiver channels.
+  proof:
+  - analysis
+- id: REQ-36
+  text: data/jtag_bus.sv is instantiated unchanged.
+  proof:
+  - analysis
+- id: REQ-37
+  text: CRC matches zlib.crc32 for each of 1000 random messages sent over JTAG.
+  proof:
+  - hardware
+- id: REQ-38
+  text: BYTE_COUNT matches the byte length for each of 1000 random messages sent over
+    JTAG.
+  proof:
+  - hardware
+- id: REQ-39
+  text: A CRC read returns the CRC of every byte pushed before the h_re clock, including
+    a push made in the clock just before h_re, and excludes a push made in the same
+    clock as h_re.
+  proof:
+  - simulation
+  kind: functional
+  modal: shall
+  source: answer G1
+resolved_questions:
+- question: Confirm the register map (offset, width, reset, access of every register).
+  answer: 'Yes. The map in the spec is confirmed. All registers are 32 bits wide on
+    4-byte steps. Offsets, access and resets:
+
+    - 0x000 ID, RO, reads 0x20930001.
+
+    - 0x004 BUILD, RO, the USR_ACCESS word.
+
+    - 0x008 SCRATCH, RW, resets to 0.
+
+    - 0x010 CTRL, RW, reset 0. Bit 0 is INIT and self-clears.
+
+    - 0x014 PUSH4, WO.
+
+    - 0x018 PUSH_N, WO.
+
+    - 0x01C TAIL_LEN, RW, reset 0. Only bits 1:0 are stored.
+
+    - 0x020 CRC, RO, reads 0x00000000 after reset or INIT, because the internal state
+    is 0xFFFFFFFF and the final XOR is applied on read.
+
+    - 0x024 BYTE_COUNT, RO, reset 0.
+
+    - 0x028 BUSY_CYCLES, RO, reset 0.
+
+    Unmapped addresses read 0 and ignore writes. Writes to read-only registers are
+    ignored. The spec does not mention a file named registers.map, so I can only confirm
+    the map itself, not that file.'
+  status: answered
+  by: oracle
+  default_reason: offsets are stated in the request; confirmation guards against a
+    mismatch
+  risk: high
+- question: What do reads of PUSH4 and PUSH_N return?
+  answer: '0'
+  status: defaulted
+  by: oracle
+  default_reason: the request marks them WO without a read value
+  risk: medium
+- question: What do led[1:0] show?
+  answer: Both 0
+  status: defaulted
+  by: oracle
+  default_reason: no LED function is requested
+  risk: medium
+- question: Is a PUSH_N with TAIL_LEN 0 allowed to change nothing at all, including
+    BUSY_CYCLES?
+  answer: Yes. A PUSH_N with TAIL_LEN 0 pushes nothing, so CRC and BYTE_COUNT do not
+    change, and it does not count in BUSY_CYCLES.
+  status: answered
+  by: oracle
+  default_reason: the answers state this
+  risk: medium
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'The premise is wrong: the design does have a reset input. `rst` is active
+    high, and the register port is used with `rst` held for a few clocks at the start.
+    So the reset model is a reset with a reset port, not reprogram-only. The reset
+    values are CRC state 0xFFFFFFFF internally (CRC reads 0x00000000), BYTE_COUNT
+    0, BUSY_CYCLES 0, TAIL_LEN 0, CTRL 0, and SCRATCH 0.'
+  status: answered
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'How do the clocks of this design relate to each other: clk_25, clk? For
+    each pair say asynchronous (no common source), related (outputs of one MMCM or
+    PLL), or exclusive (the inputs of a clock mux).'
+  answer: Every pair is asynchronous unless both clocks come from one MMCM or PLL
+    (then related) or are the inputs of a clock mux (then exclusive).
+  status: waived
+  by: oracle
+  default_reason: 'The flow writes set_clock_groups from the declared relation of
+    each clock pair (brief 242): asynchronous, related (outputs of one MMCM, timed
+    together) or exclusive (inputs of a clock mux). Without it Vivado times unrelated
+    clocks against each other and the methodology gate (TIMING-6/7) fails; a wrong
+    answer would hide a real crossing, so the flow writes a group only where every
+    crossing goes through a recognised synchroniser.'
+  risk: high
+  waiver:
+    match: '*'
+    value: agent's default accepted
+    who: executor 253 (planted-path check)
+    when: '2026-11-30'
+    why: The planted run checks the spec-return pause and resume, not the stage-0
+      interview; the Clarifier's recorded defaults for its high-risk questions are
+      accepted so the run reaches stage 2.
+    risk: high
+- question: 'This design has signals that cross between unrelated clocks, and every
+    such crossing has a failure rate: a flip-flop that samples a changing signal can
+    go metastable and pass a wrong value on. How long must a synchroniser run, on
+    average, between failures (MTBF, in YEARS), for each chain or for the whole design?
+    Answer like ''1e9 years per chain'' or ''100 years for the whole design''.'
+  answer: 1e9 years per chain (a chain is one synchroniser on one crossing), checked
+    after routing.
+  status: waived
+  by: oracle
+  default_reason: The flow checks the requirement after routing. On UltraScale and
+    UltraScale+ it reads Vivado's report_synchronizer_mtbf; on 7-series Vivado reports
+    no MTBF and AMD publishes no device constants, so the check there is on the settling
+    slack of every synchroniser stage (stated in the report as such, with no MTBF
+    figure). A low value costs nothing; a high one may need more stages, which cost
+    latency (Edwards 2026 ch. 5, AMD UG949).
+  risk: high
+  waiver:
+    match: '*'
+    value: agent's default accepted
+    who: executor 253 (planted-path check)
+    when: '2026-11-30'
+    why: The planted run checks the spec-return pause and resume, not the stage-0
+      interview; the Clarifier's recorded defaults for its high-risk questions are
+      accepted so the run reaches stage 2.
+    risk: high
+- question: This design has one-off events (a pulse, strobe, trigger or command) that
+    cross between unrelated clocks. A pulse crossing loses a pulse that follows another
+    too soon, so the design needs the CLOSEST SPACING of two such pulses on each crossing
+    (from the start of one pulse to the start of the next). Answer with a time or
+    a count, like '200 ns', '5 us' or '16 source clock cycles', for each crossing,
+    or 'unknown' if pulses can come back to back.
+  answer: 'unknown: pulses may come back to back, so each such event crosses by a
+    counter (the source counts events, the destination sees the difference) or an
+    asynchronous FIFO, never a pulse synchroniser.'
+  status: waived
+  by: oracle
+  default_reason: 'A pulse synchroniser (xpm_cdc_pulse or a toggle synchroniser) is
+    correct only when two source pulses are at least a minimum time apart, set by
+    the two clock periods (flow/pulse_spacing.py: at least the pulse width plus twice
+    the larger period, AMD UG974 v2026.1). A design that cannot state the spacing
+    cannot use one; a counter or FIFO crossing has no such limit and costs a few flip-flops
+    (Edwards 2026 ch. 5.4).'
+  risk: high
+  waiver:
+    match: '*'
+    value: agent's default accepted
+    who: executor 253 (planted-path check)
+    when: '2026-11-30'
+    why: The planted run checks the spec-return pause and resume, not the stage-0
+      interview; the Clarifier's recorded defaults for its high-risk questions are
+      accepted so the run reaches stage 2.
+    risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: waived
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+  waiver:
+    match: '*'
+    value: agent's default accepted
+    who: executor 253 (planted-path check)
+    when: '2026-11-30'
+    why: The planted run checks the spec-return pause and resume, not the stage-0
+      interview; the Clarifier's recorded defaults for its high-risk questions are
+      accepted so the run reaches stage 2.
+    risk: high
+mtbf_requirement:
+  years: 1000000000.0
+  scope: per_chain
+  unit: years
+  source: default
+  answer: 1e9 years per chain (a chain is one synchroniser on one crossing), checked
+    after routing.
+pulse_spacing:
+  unknown: true
+  source: default
+  answer: 'unknown: pulses may come back to back, so each such event crosses by a
+    counter (the source counts events, the destination sees the difference) or an
+    asynchronous FIFO, never a pulse synchroniser.'
+production_secure:
+  answer: 'no'
+  status: waived
+  value: false
+verif_profile: standard
+dependability: []

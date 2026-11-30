@@ -121,6 +121,32 @@ def load_gap_file(design: Path, *, stage: int = 0, raised_by: str = "role", star
     return gaps, probs
 
 
+PLANT_ENV = "FDA_SPEC_RETURN_PLANT"               # brief 253: path of a hand-written gap report to place in the design directory (a test hook)
+PLANT_STAGE_ENV = "FDA_SPEC_RETURN_PLANT_STAGE"   # the stage boundary at which to place it (default 2)
+
+
+def plant_from_env(design: Path, stage: int, env: dict[str, str] | None = None) -> str | None:
+    """A test hook for the live check of the return path (brief 253): when ``FDA_SPEC_RETURN_PLANT`` names a file, copy it to ``GAP_REPORT.yaml`` in the design
+    directory once, at the end of stage ``FDA_SPEC_RETURN_PLANT_STAGE`` (default 2), unless the design already has a report. The run's record says it was planted
+    (``planted`` in ``spec_returns.json``, the summary's ``spec_return`` block), so a planted report is never reported as one a role found. Off when unset."""
+    import os
+    e = os.environ if env is None else env
+    src = (e.get(PLANT_ENV) or "").strip()
+    if not src:
+        return None
+    try:
+        at = int(e.get(PLANT_STAGE_ENV) or 2)
+    except ValueError:
+        at = 2
+    st = read_state(design)
+    if stage != at or st.get("planted") or (Path(design) / GAP_FILE).is_file() or not Path(src).is_file():
+        return None
+    (Path(design) / GAP_FILE).write_text(Path(src).read_text())
+    st["planted"] = {"file": Path(src).name, "stage": stage, "when": R.now()}
+    write_state(design, st)
+    return Path(src).name
+
+
 def archive_gap_file(design: Path, gap_id: str) -> None:
     """Move the raised file out of the design so it is not read twice (kept under build/requirements/gaps/)."""
     p = Path(design) / GAP_FILE
@@ -236,12 +262,15 @@ def summary(design: Path) -> dict[str, Any]:
     st = read_state(design)
     ev = st.get("events") or []
     conf = [e for e in ev if e.get("verdict") in ("gap", "tool")]
+    edited = set(locked_edits(design))      # brief 253: a file the return said was kept but a role changed anyway counts as rewritten, not kept (a new requirement no file cites locks every file)
     return {"returns": int(st.get("returns", 0)), "cap": st.get("cap"), "gaps_confirmed": len(conf),
             "claims_rejected": sum(1 for e in ev if e.get("verdict") in ("covered", "unreadable")),
             "found_at_stage": [e["gap"]["stage"] for e in conf], "model_calls": int(st.get("calls", 0)),
-            "paused": bool(st.get("pending")), "locked_edits_flagged": list(st.get("locked_edits_flagged") or []),
+            "paused": bool(st.get("pending")), "planted": st.get("planted"), "locked_edits_flagged": list(st.get("locked_edits_flagged") or []),
             "redone": [{"gap": e["gap"]["id"], "rewound_to": (e.get("impact") or {}).get("rewind_to"),
-                        "kept_files": len((e.get("impact") or {}).get("keep") or []), "rewritten_files": len((e.get("impact") or {}).get("redo") or []),
+                        "kept_files": len(set((e.get("impact") or {}).get("keep") or []) - edited),
+                        "rewritten_files": len((e.get("impact") or {}).get("redo") or []) + len(set((e.get("impact") or {}).get("keep") or []) & edited),
+                        "kept_files_edited_anyway": len(set((e.get("impact") or {}).get("keep") or []) & edited),
                         "tests_rerun": len((e.get("impact") or {}).get("tests_rerun") or []), "tests_kept": len((e.get("impact") or {}).get("tests_kept") or [])}
                        for e in conf if e.get("impact")]}
 
@@ -359,7 +388,7 @@ def design_files(design: Path) -> dict[str, tuple[str, int]]:
     return out
 
 
-def impact(design: Path, changed_ids: list[str], *, new_ids: list[str] | None = None, found_at: int = 2) -> dict[str, Any]:
+def impact(design: Path, changed_ids: list[str], *, new_ids: list[str] | None = None, found_at: int = 2, related_ids: list[str] | None = None) -> dict[str, Any]:
     """Trace each changed requirement to the artefacts that cite it (architecture item, RTL module, test, assertion, constraint) and rewind to the
     earliest stage that owns one; every other file is kept. A requirement with no artefact yet (new) rewinds to the architecture when the gap was found
     after it, so a structural consequence is not missed (recorded as the reason). The verification re-run set: tests and assertions that cite a changed
@@ -375,10 +404,21 @@ def impact(design: Path, changed_ids: list[str], *, new_ids: list[str] | None = 
     hit: dict[str, list[str]] = {}
     for rid in changed_ids:
         hit[rid] = [rel for rel in files if _cites(texts[rel], rid)]
+    untraced = [rid for rid in changed_ids if not hit[rid]]
+    reason = "earliest stage owning an artefact that cites a changed requirement"
+    related: dict[str, list[str]] = {}
+    for rid in untraced:                       # brief 253: a NEW requirement refines the ones the gap concerned: the artefacts that cite those are what it can change
+        if rid in (new_ids or []):
+            for rel_id in related_ids or []:
+                if rel_id not in changed_ids:
+                    related.setdefault(rid, []).extend(rel for rel in files if rel not in related.get(rid, []) and _cites(texts[rel], rel_id))
+    for rid, rels in related.items():
+        hit[rid] = sorted(set(rels))
+    if related:
+        reason = "a new requirement refines " + ", ".join(related_ids or []) + ": the artefacts that cite those are redone, the architecture is re-checked only if one of them is in it"
     redo = sorted({rel for v in hit.values() for rel in v})
     stages = [files[rel][1] for rel in redo]
     untraced = [rid for rid in changed_ids if not hit[rid]]
-    reason = "earliest stage owning an artefact that cites a changed requirement"
     if untraced and (not stages or set(untraced) & set(new_ids or [])):
         stages.append(1 if found_at >= 1 else 2)
         reason = "a changed requirement no artefact cites yet (new or untraced): the architecture is re-checked, the rest is kept"
@@ -551,7 +591,7 @@ def handle(design: Path, spec: dict[str, Any], stage: int, fails: list[str], cau
         set_pending(design, gap2, "the answer was refused: " + "; ".join(rec["problems"])[:200])
         return Outcome("pause", stop=f"{STOP_PREFIX} spec return {gap.id}: the answer conflicts with the requirements (see REQUIREMENTS_NEEDED.md)",
                        record={"gap": gap.as_dict(), "problems": rec["problems"]})
-    imp = impact(design, rec["changed_ids"], new_ids=[i for i, t in rec["old_text"].items() if t is None], found_at=stage)
+    imp = impact(design, rec["changed_ids"], new_ids=[i for i, t in rec["old_text"].items() if t is None], found_at=stage, related_ids=gap.ids)
     lock_files(design, imp["keep"])
     owners = diff_task(gap, rec, imp)
     ev = {"gap": gap.as_dict(), "verdict": verdict.verdict if verdict else "gap", "why": verdict.why if verdict else "", "question": q.text, "default": q.default,

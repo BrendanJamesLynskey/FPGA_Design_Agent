@@ -95,9 +95,12 @@ def visits_after_route(visits: dict, n: int, target: int) -> dict:
 
 def visits_after_spec_return(visits: dict, n: int, target: int) -> dict:
     """Brief 229: the visit counts after a spec return from stage ``n`` (rewound to ``target``). A spec return is not a failure: the visit it happened in
-    is given back (stage ``n`` loses that one count), and the stages the rewind passes again start from zero as in :func:`visits_after_route`. The cap on
+    is given back (stage ``n`` loses that one count), and the stages the rewind passes again start from zero as in :func:`visits_after_route`; so does the stage it
+    rewinds to (live planted run of brief 253: stage 1 had used two visits before the return and was refused on its fifth, three entries after it). The cap on
     spec returns (``agent.graph.specreturn``) is what ends a loop of returns, never a stage's visit limit."""
     out = visits_after_route(visits, n, target) if target < n else dict(visits)
+    if target < n:
+        out.pop(str(target), None)     # brief 253: the stage rewound to also starts from zero: its earlier visits repaired failures of the requirements as they were
     k = str(n)
     if out.get(k, 0) > 0:
         out[k] = out[k] - 1

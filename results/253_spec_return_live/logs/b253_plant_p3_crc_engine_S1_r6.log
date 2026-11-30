@@ -1,0 +1,846 @@
+2026-11-30 17:20:00 b253_plant_p3_crc_engine_S1_r6 weekly_before=11%
+{
+ "run_id": "20261130-172000-79af",
+ "design": "b253_plant_p3_crc_engine_S1_r6",
+ "model": "claude-sonnet-5-5",
+ "harness": "claude_code",
+ "claude_code_version": "2.1.321 (Claude Code)",
+ "plan_cost_estimate_usd": 2.1197,
+ "oracle_model": "claude-sonnet-5-5",
+ "harness_arm": "H1",
+ "profile": "single",
+ "role_models": {
+  "clarify": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  },
+  "model": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  },
+  "tests": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  },
+  "rtl": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  }
+ },
+ "model_table_hash": "1be83ca6c8742cce",
+ "oracle": "claude_code",
+ "stage_overrides": [],
+ "knowledge_use": {
+  "rtl/board-and-device-planning": {
+   "board_constraints": {
+    "calls": 3
+   },
+   "load_skill": {
+    "calls": 1,
+    "sections": [],
+    "skills": [
+     "procedures/ultrafast/constraints/SKILL.md"
+    ],
+    "empty_calls": 0
+   }
+  },
+  "tests/rtl-design-creation": {
+   "load_skill": {
+    "calls": 1,
+    "sections": [
+     "verification-stages"
+    ],
+    "skills": [
+     "procedures/verification-stages/v-hw-bringup/SKILL.md",
+     "procedures/verification-stages/v0-v1-testplan/SKILL.md",
+     "procedures/verification-stages/v2-tests-assertions-formal/SKILL.md",
+     "procedures/verification-stages/v3-coverage-closure/SKILL.md"
+    ],
+    "empty_calls": 0,
+    "procedures_fallback": [
+     "verification-stages"
+    ]
+   }
+  }
+ },
+ "knowledge_bank": {
+  "root": "kb-prompts-pin",
+  "chosen_by": "FDA_KNOWLEDGE",
+  "present": true,
+  "loaded": true,
+  "head": "b255b24"
+ },
+ "turn_trace": [
+  {
+   "stage": "clarify",
+   "visit": 1,
+   "role": "clarify",
+   "repair": false,
+   "turns_allowed": 20,
+   "turns": 5,
+   "ended": "done",
+   "wall_s": 44.5,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "spec.yaml"
+   ],
+   "files_changed": [
+    "spec.yaml"
+   ]
+  },
+  {
+   "stage": "clarify",
+   "visit": 2,
+   "role": "clarify",
+   "repair": false,
+   "turns_allowed": 20,
+   "turns": 2,
+   "ended": "done",
+   "wall_s": 34.0,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "spec.yaml"
+   ],
+   "files_changed": [
+    "spec.yaml"
+   ]
+  },
+  {
+   "stage": "clarify",
+   "visit": 3,
+   "role": "clarify",
+   "repair": false,
+   "turns_allowed": 20,
+   "turns": 2,
+   "ended": "done",
+   "wall_s": 51.9,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "spec.yaml"
+   ],
+   "files_changed": [
+    "spec.yaml"
+   ]
+  },
+  {
+   "stage": "board-and-device-planning",
+   "visit": 1,
+   "role": "rtl",
+   "repair": false,
+   "turns_allowed": 30,
+   "turns": 8,
+   "ended": "done",
+   "wall_s": 29.3,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "ARCHITECTURE.md",
+    "architecture.yaml"
+   ],
+   "files_changed": [
+    "ARCHITECTURE.md",
+    "architecture.yaml"
+   ]
+  },
+  {
+   "stage": "board-and-device-planning",
+   "visit": 2,
+   "role": "rtl",
+   "repair": false,
+   "turns_allowed": 30,
+   "turns": 11,
+   "ended": "done",
+   "wall_s": 27.6,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "design.xdc"
+   ],
+   "files_changed": [
+    "design.xdc"
+   ]
+  },
+  {
+   "stage": "rtl-design-creation",
+   "visit": 1,
+   "role": "model",
+   "repair": false,
+   "turns_allowed": 45,
+   "turns": 2,
+   "ended": "done",
+   "wall_s": 20.4,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "model.py"
+   ],
+   "files_changed": [
+    "model.py"
+   ]
+  },
+  {
+   "stage": "rtl-design-creation",
+   "visit": 1,
+   "role": "tests",
+   "repair": false,
+   "turns_allowed": 53,
+   "turns": 11,
+   "ended": "done",
+   "wall_s": 162.1,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "tests/test_b253_plant_p3_crc_engine_S1_r6_rtl.py",
+    "tests/test_p3_crc_engine.py",
+    "verif/checkers/p3_crc_engine_checker.sv",
+    "verif/testplan.yaml"
+   ],
+   "files_changed": [
+    "tests/test_b253_plant_p3_crc_engine_S1_r6_rtl.py",
+    "tests/test_p3_crc_engine.py",
+    "verif/checkers/p3_crc_engine_checker.sv",
+    "verif/testplan.yaml"
+   ]
+  },
+  {
+   "stage": "rtl-design-creation",
+   "visit": 1,
+   "role": "tests",
+   "repair": true,
+   "turns_allowed": 42,
+   "turns": 2,
+   "ended": "done",
+   "wall_s": 35.1,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "verif/testplan.yaml"
+   ],
+   "files_changed": [
+    "verif/testplan.yaml"
+   ]
+  },
+  {
+   "stage": "rtl-design-creation",
+   "visit": 1,
+   "role": "rtl",
+   "repair": false,
+   "turns_allowed": 65,
+   "turns": 25,
+   "ended": "done",
+   "wall_s": 136.1,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "build.yaml",
+    "design.xdc",
+    "lint/waivers.yaml",
+    "rtl/p3_crc_engine_core.sv",
+    "rtl/p3_crc_engine_top.sv",
+    "rtl/xilinx_sim_stubs.sv"
+   ],
+   "files_changed": [
+    "build.yaml",
+    "design.xdc",
+    "lint/waivers.yaml",
+    "rtl/p3_crc_engine_core.sv",
+    "rtl/p3_crc_engine_top.sv",
+    "rtl/xilinx_sim_stubs.sv"
+   ]
+  }
+ ],
+ "per_role": {
+  "clarify": {
+   "calls": 3,
+   "turns": 9,
+   "tokens": 133508,
+   "wall_s": 130.4,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.4288
+  },
+  "rtl": {
+   "calls": 3,
+   "turns": 44,
+   "tokens": 1068069,
+   "wall_s": 193.0,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.8004
+  },
+  "model": {
+   "calls": 1,
+   "turns": 2,
+   "tokens": 28304,
+   "wall_s": 20.4,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.0773
+  },
+  "tests": {
+   "calls": 2,
+   "turns": 13,
+   "tokens": 493135,
+   "wall_s": 197.2,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.803
+  }
+ },
+ "per_stage": {
+  "clarify": {
+   "calls": 3,
+   "turns": 9,
+   "tokens": 133508,
+   "wall_s": 130.4,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.4288
+  },
+  "board-and-device-planning": {
+   "calls": 2,
+   "turns": 19,
+   "tokens": 426100,
+   "wall_s": 56.9,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.3423
+  },
+  "rtl-design-creation": {
+   "calls": 4,
+   "turns": 40,
+   "tokens": 1163408,
+   "wall_s": 353.7,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 1.3384
+  }
+ },
+ "interview": "oracle",
+ "requirements": {
+  "level": "standard",
+  "source": "command line",
+  "conflicts": [],
+  "spec_return": {
+   "returns": 0,
+   "cap": 3,
+   "gaps_confirmed": 0,
+   "claims_rejected": 0,
+   "found_at_stage": [],
+   "model_calls": 0,
+   "paused": true,
+   "planted": {
+    "file": "GAP_REPORT_planted.yaml",
+    "stage": 2,
+    "when": "2026-11-30T17:32:04Z"
+   },
+   "locked_edits_flagged": [],
+   "redone": [],
+   "locked_file_edits": []
+  }
+ },
+ "user_requests": {
+  "control": 0,
+  "design": 0,
+  "applied": 0,
+  "declined": 0,
+  "questions_asked": 0,
+  "user_interventions": 0
+ },
+ "review": "off",
+ "stages_visited": [
+  0,
+  0,
+  0,
+  1,
+  1,
+  2
+ ],
+ "loops": 3,
+ "rewinds": [],
+ "tokens": 1723016,
+ "cost_usd": 0.0,
+ "unreported_cost_calls": 0,
+ "token_split": {
+  "input": 0,
+  "output": 0,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "budget_scale": 3.5,
+ "truncated_calls": 0,
+ "turns": 68,
+ "wall_s": 447.5,
+ "questions": {
+  "asked": 12,
+  "answered": 3,
+  "defaulted": 3,
+  "waived": 6,
+  "unresolved": 0,
+  "level": "standard",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What is the register map (offset, width, reset value and access of every register)?",
+    "default": "As in registers.map: 0x000 ID RO, 0x004 BUILD RO, 0x008 SCRATCH RW, 0x010 CTRL RW, 0x014 PUSH4 WO, 0x018 PUSH_N WO, 0x01C TAIL_LEN RW, 0x020 CRC RO, 0x024 BYTE_COUNT RO, 0x028 BUSY_CYCLES RO, all 32 bits.",
+    "reason": "The request tables give these offsets; confirmed here for the harness.",
+    "answer": "The map matches your proposed default. All registers are 32 bits wide, on 4-byte steps. 0x000 ID is RO and reads 0x20930001. 0x004 BUILD is RO and holds the USR_ACCESS word. 0x008 SCRATCH is RW and resets to 0. 0x010 CTRL is RW, resets to 0, and bit 0 INIT is self-clearing. 0x014 PUSH4 is WO. 0x018 PUSH_N is WO. 0x01C TAIL_LEN is RW, resets to 0, and only bits 1:0 are stored (values 0 to 3). 0x020 CRC is RO and reads 0x00000000 after reset (internal state 0xFFFFFFFF, final XOR applied on read). 0x024 BYTE_COUNT is RO and resets to 0. 0x028 BUSY_CYCLES is RO and resets to 0. Writes to read-only registers are ignored. Unmapped addresses read 0 and ignore writes. The spec gives no reset value for the write-only PUSH4 and PUSH_N registers.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "All registers are 32 bits on 4-byte steps.",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "register-map",
+    "risk_reason": "the register map is what host software and the test shell are written against",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q2",
+    "text": "What do the LEDs show?",
+    "default": "led[0] on when the MMCM is locked, led[1] on when BYTE_COUNT is nonzero.",
+    "reason": "The request names the LEDs but gives no behaviour.",
+    "answer": "led[0] on when the MMCM is locked, led[1] on when BYTE_COUNT is nonzero.",
+    "status": "defaulted",
+    "by": "oracle",
+    "evidence": null,
+    "fact": null,
+    "risk": "medium",
+    "risk_rule": "unmatched",
+    "risk_reason": "no rule names it a behaviour, an interface or a cosmetic choice: treated as a cost choice",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q3",
+    "text": "How is the 156.25 MHz clock made from the 25 MHz C3 pin?",
+    "default": "One MMCM: multiplier 50 (VCO 1250 MHz), input divide 1, output divide 8, through a BUFG.",
+    "reason": "The request says the clock is 156.25 MHz and gives only the 25 MHz pin; integer settings keep the parameters integer.",
+    "answer": "One MMCM: multiplier 50 (VCO 1250 MHz), input divide 1, output divide 8, through a BUFG.",
+    "status": "waived",
+    "by": "oracle",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "clock",
+    "risk_reason": "a clock frequency or source changes timing and every rate derived from it",
+    "waiver": {
+     "match": "*",
+     "value": "agent's default accepted",
+     "who": "executor 253 (planted-path check)",
+     "when": "2026-11-30",
+     "why": "The planted run checks the spec-return pause and resume, not the stage-0 interview; the Clarifier's recorded defaults for its high-risk questions are accepted so the run reaches stage 2.",
+     "risk": "high"
+    },
+    "clarifier_risk": null
+   },
+   {
+    "id": "q4",
+    "text": "What does a read of a write-only register (PUSH4, PUSH_N) return?",
+    "default": "0x00000000",
+    "reason": "The request does not say; 0 matches the unmapped-address rule.",
+    "answer": "0x00000000",
+    "status": "waived",
+    "by": "oracle",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "interface",
+    "risk_reason": "an interface or register map is what other code is written against",
+    "waiver": {
+     "match": "*",
+     "value": "agent's default accepted",
+     "who": "executor 253 (planted-path check)",
+     "when": "2026-11-30",
+     "why": "The planted run checks the spec-return pause and resume, not the stage-0 interview; the Clarifier's recorded defaults for its high-risk questions are accepted so the run reaches stage 2.",
+     "risk": "high"
+    },
+    "clarifier_risk": null
+   },
+   {
+    "id": "q5",
+    "text": "What does CTRL read back?",
+    "default": "0x00000000 always, since INIT is self-clearing and other bits are reserved.",
+    "reason": "CTRL is RW but only bit 0 is defined.",
+    "answer": "0x00000000 always, since INIT is self-clearing and other bits are reserved.",
+    "status": "defaulted",
+    "by": "oracle",
+    "evidence": null,
+    "fact": null,
+    "risk": "medium",
+    "risk_rule": "unmatched",
+    "risk_reason": "no rule names it a behaviour, an interface or a cosmetic choice: treated as a cost choice",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q6",
+    "text": "What does BUSY_CYCLES do for pushes in the same clock as INIT?",
+    "default": "Not counted; INIT wins and the push is dropped.",
+    "reason": "Follows the stated rule that INIT wins over a push.",
+    "answer": "A push in the same clock as INIT is not counted. INIT wins and the push is dropped, and BUSY_CYCLES is cleared to 0.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "INIT written takes effect in the clock after the write and clears CRC state, BYTE_COUNT and BUSY_CYCLES; it wins over a PUSH4 or PUSH_N in the same clock (the push is dropped).",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "clock",
+    "risk_reason": "a clock frequency or source changes timing and every rate derived from it",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q7",
+    "text": "This design has no reset input. Is every reset a reconfiguration of the FPGA (the device is reprogrammed, so every register starts from its initial value), or does something restart the running design (then it needs a reset input)?",
+    "default": "Every reset is a reconfiguration of the FPGA (reset model: reprogram): registers get initial values, control state included, and the design has no reset input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts while it runs is reset: {model: reset} with a reset port.",
+    "reason": "With no reset input, a register can start only from its initial value, which the FPGA loads at configuration (owner, 2026-11-26: particularly useful for designs whose every reset reprograms the device). A design that must restart while running needs a reset input and resets its control state; the two models are checked by different rules (STD-INIT-02).",
+    "answer": "The design does have a reset input. The core has an active-high `rst` port, and `rst` is held for a few clocks at start, so this is the reset-port model (reset: {model: reset}), not reprogram-only. Registers return to their reset values (CRC state 0xFFFFFFFF, BYTE_COUNT 0, BUSY_CYCLES 0, TAIL_LEN 0, CTRL 0) when `rst` is applied.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "with ports `clk`, `rst` (active high), `h_we`, `h_re`, `h_addr[11:0]`, `h_wdata[31:0]`, `h_rdata[31:0]` and the design's own signals.",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "reset",
+    "risk_reason": "a reset's polarity, style or value decides the start-up state and the interface",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q8",
+    "text": "How do the clocks of this design relate to each other: clk, clk25? For each pair say asynchronous (no common source), related (outputs of one MMCM or PLL), or exclusive (the inputs of a clock mux).",
+    "default": "Every pair is asynchronous unless both clocks come from one MMCM or PLL (then related) or are the inputs of a clock mux (then exclusive).",
+    "reason": "The flow writes set_clock_groups from the declared relation of each clock pair (brief 242): asynchronous, related (outputs of one MMCM, timed together) or exclusive (inputs of a clock mux). Without it Vivado times unrelated clocks against each other and the methodology gate (TIMING-6/7) fails; a wrong answer would hide a real crossing, so the flow writes a group only where every crossing goes through a recognised synchroniser.",
+    "answer": "Every pair is asynchronous unless both clocks come from one MMCM or PLL (then related) or are the inputs of a clock mux (then exclusive).",
+    "status": "waived",
+    "by": "oracle",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "clock",
+    "risk_reason": "a clock frequency or source changes timing and every rate derived from it",
+    "waiver": {
+     "match": "*",
+     "value": "agent's default accepted",
+     "who": "executor 253 (planted-path check)",
+     "when": "2026-11-30",
+     "why": "The planted run checks the spec-return pause and resume, not the stage-0 interview; the Clarifier's recorded defaults for its high-risk questions are accepted so the run reaches stage 2.",
+     "risk": "high"
+    },
+    "clarifier_risk": null
+   },
+   {
+    "id": "q9",
+    "text": "This design has signals that cross between unrelated clocks, and every such crossing has a failure rate: a flip-flop that samples a changing signal can go metastable and pass a wrong value on. How long must a synchroniser run, on average, between failures (MTBF, in YEARS), for each chain or for the whole design? Answer like '1e9 years per chain' or '100 years for the whole design'.",
+    "default": "1e9 years per chain (a chain is one synchroniser on one crossing), checked after routing.",
+    "reason": "The flow checks the requirement after routing. On UltraScale and UltraScale+ it reads Vivado's report_synchronizer_mtbf; on 7-series Vivado reports no MTBF and AMD publishes no device constants, so the check there is on the settling slack of every synchroniser stage (stated in the report as such, with no MTBF figure). A low value costs nothing; a high one may need more stages, which cost latency (Edwards 2026 ch. 5, AMD UG949).",
+    "answer": "1e9 years per chain (a chain is one synchroniser on one crossing), checked after routing.",
+    "status": "waived",
+    "by": "oracle",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "clock",
+    "risk_reason": "a clock frequency or source changes timing and every rate derived from it",
+    "waiver": {
+     "match": "*",
+     "value": "agent's default accepted",
+     "who": "executor 253 (planted-path check)",
+     "when": "2026-11-30",
+     "why": "The planted run checks the spec-return pause and resume, not the stage-0 interview; the Clarifier's recorded defaults for its high-risk questions are accepted so the run reaches stage 2.",
+     "risk": "high"
+    },
+    "clarifier_risk": null
+   },
+   {
+    "id": "q10",
+    "text": "This design has one-off events (a pulse, strobe, trigger or command) that cross between unrelated clocks. A pulse crossing loses a pulse that follows another too soon, so the design needs the CLOSEST SPACING of two such pulses on each crossing (from the start of one pulse to the start of the next). Answer with a time or a count, like '200 ns', '5 us' or '16 source clock cycles', for each crossing, or 'unknown' if pulses can come back to back.",
+    "default": "unknown: pulses may come back to back, so each such event crosses by a counter (the source counts events, the destination sees the difference) or an asynchronous FIFO, never a pulse synchroniser.",
+    "reason": "A pulse synchroniser (xpm_cdc_pulse or a toggle synchroniser) is correct only when two source pulses are at least a minimum time apart, set by the two clock periods (flow/pulse_spacing.py: at least the pulse width plus twice the larger period, AMD UG974 v2026.1). A design that cannot state the spacing cannot use one; a counter or FIFO crossing has no such limit and costs a few flip-flops (Edwards 2026 ch. 5.4).",
+    "answer": "unknown: pulses may come back to back, so each such event crosses by a counter (the source counts events, the destination sees the difference) or an asynchronous FIFO, never a pulse synchroniser.",
+    "status": "waived",
+    "by": "oracle",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "clock",
+    "risk_reason": "a clock frequency or source changes timing and every rate derived from it",
+    "waiver": {
+     "match": "*",
+     "value": "agent's default accepted",
+     "who": "executor 253 (planted-path check)",
+     "when": "2026-11-30",
+     "why": "The planted run checks the spec-return pause and resume, not the stage-0 interview; the Clarifier's recorded defaults for its high-risk questions are accepted so the run reaches stage 2.",
+     "risk": "high"
+    },
+    "clarifier_risk": null
+   },
+   {
+    "id": "q11",
+    "text": "Which verification profile should this run use? Profiles: prototype: fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks; standard: today's default: V3 with the floors, constrained-random, bounded formal on the control logic, board smoke run; thorough: standard plus the netlist checks (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper formal; ip_release: thorough plus an independent spec bench, mutation floor 85, induction and PDR proofs, pyuvm bench: what a library 'verified' label needs; high_dependability: thorough plus the structures the interview chose (ECC, parity, safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard plus the latency budget checks and the latency-path documentation rule. Answer with a profile name.",
+    "default": "standard",
+    "reason": "nothing in the spec asks for more or less; standard is the default and what runs today. measured on the development design: 9 s of checks against 9 s for standard (model time not included)",
+    "answer": "standard",
+    "status": "defaulted",
+    "by": "oracle",
+    "evidence": null,
+    "fact": null,
+    "risk": "low",
+    "risk_rule": "cosmetic",
+    "risk_reason": "a name, comment or ordering that is easy to change later",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q12",
+    "text": "Is this a production build that must be hard to copy, read back or debug? A yes turns on: readback security and JTAG access to the system monitor and the BSCAN block off, no debug core or debug port in the built design, and system-monitor alarms wired to a latched safe shutdown; the build then fails a gate for each of these that Vivado's own outputs do not show. Bitstream encryption and authentication are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that are yours: the record lists them as handed over, never as done. You keep the key: the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer yes or no.",
+    "default": "no",
+    "reason": "nothing in the spec asks for a protected or production build. cost: not measured yet",
+    "answer": "no",
+    "status": "waived",
+    "by": "oracle",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "interface",
+    "risk_reason": "an interface or register map is what other code is written against",
+    "waiver": {
+     "match": "*",
+     "value": "agent's default accepted",
+     "who": "executor 253 (planted-path check)",
+     "when": "2026-11-30",
+     "why": "The planted run checks the spec-return pause and resume, not the stage-0 interview; the Clarifier's recorded defaults for its high-risk questions are accepted so the run reaches stage 2.",
+     "risk": "high"
+    },
+    "clarifier_risk": null
+   }
+  ],
+  "level_source": "command line"
+ },
+ "stop": "requirements: spec return G1 needs an answer: A PUSH4 or PUSH_N is written in the clock after the h_re of a CRC read, that is inside the window in which h_rdata may still be settling (at (see REQUIREMENTS_NEEDED.md)",
+ "stop_detail": null,
+ "last_rtl_message": {
+  "stage": "rtl-design-creation",
+  "visit": 1,
+  "text": "The RTL is written and simulates, but lint still fails FDA-CON-8, so the stage is not finished. I did not run the `check` suite to completion. The last rtl-scope run failed only on a lint warning I then fixed, and I didn't rerun it.\n\n**Files written** in the design directory:\n- `rtl/p3_crc_engine_co\n[... 66 characters cut ...]\n-32. It has no vendor primitive.\n- `rtl/p3_crc_engine_top.sv`: MMCM (25 to 156.25 MHz) with BUFG, reset generator (`xpm_cdc_async_rst` plus a 16-clock hold), `USR_ACCESSE2`, `jtag_bus` and the core. It drives `sfp_tx_disable` to 1.\n- `rtl/xilinx_sim_stubs.sv`: simulation-only stand-ins, inside `ifndef SYNTHESIS`.\n- `build.yaml`, `lint/waivers.yaml` (empty), and `design.xdc` with the port renamed from `clk_25` to `clk25`.\n\n**Results:**\n- **Simulation:** the full bench passed on Verilator across 3 seeds, in the one `simulate` call I made.\n- **Lint:** Verilator is clean. The only remaining lint output is FDA-CON-8 (9 findings).\n- **FDA-CON-8:** `spec.yaml` lists `clk`, `rst`, `h_we`, `h_re`, `h_addr`, `h_wdata`, `h_rdata`, `build_id` and `led_o` as \"core module only\" ports, yet the rule wants them on the top. I left them off because they would be 9 board ports with no pins, and the spec says the top has only `clk25`, `led` and `sfp_tx_disable`.\n- **Gap report:** I tried to write `GAP_REPORT.yaml` for this conflict, but the RTL sub-agent is not allowed to write it. The proposed reading is that FDA-CON-8 should skip ports whose `board_pin_role` says \"core module only\". Someone with permission needs to raise it.\n\n**Two assumptions to confirm:**\n- **Part:** `build.yaml` uses `xck26-sfvc784-2LV-c`, matching `spec.yaml` and the KR260 pins, not the `xc7a100t` in the task text. The top therefore uses `MMCME4_BASE`. If the build really targets the xc7a100t, that primitive has to change to `MMCME2_BASE`.\n- **Clock pin name:** I edited `design.xdc` by hand, because `board_constraints` isn't available to me. I changed only the port name, not any pin.\n\nDONE, pending the FDA-CON-8 ruling."
+ },
+ "routing_events": [
+  {
+   "event": "clarify_constants_check",
+   "stage": "clarify",
+   "visit": 2,
+   "findings": [],
+   "failed": false
+  },
+  {
+   "event": "clarify_constants_check",
+   "stage": "clarify",
+   "visit": 3,
+   "findings": [],
+   "failed": false
+  },
+  {
+   "event": "spec_return_planted",
+   "stage": 2,
+   "visit": 1,
+   "file": "GAP_REPORT_planted.yaml"
+  },
+  {
+   "event": "spec_return",
+   "stage": 2,
+   "visit": 1,
+   "action": "pause",
+   "rewind_to": null,
+   "gap": "G1"
+  }
+ ],
+ "clean_stop": false,
+ "verification_profile": {
+  "profile": "standard",
+  "overrides": {
+   "verif_level": {
+    "profile_value": "V3",
+    "value": "V2"
+   }
+  },
+  "effective": {
+   "lint": true,
+   "directed_sim": true,
+   "verif_level": "V2",
+   "random_sim": true,
+   "coverage_target": 100,
+   "mutation_floor": 70,
+   "seeds": 3,
+   "indep_spec_test": false,
+   "formal_depth_scale": 1,
+   "formal_induction": false,
+   "formal_pdr": false,
+   "lean_proof": false,
+   "uvm": "none",
+   "post_synth_sim": false,
+   "equivalence": false,
+   "timing_sim": "off",
+   "fault_injection": false,
+   "dependability": "none",
+   "latency_checks": false,
+   "board_hil": "smoke",
+   "repeats": 1,
+   "production_secure": false,
+   "sec_encrypt": true,
+   "sec_authenticate": true,
+   "sec_readback_off": true,
+   "sec_strip_debug": true,
+   "sec_sysmon_shutdown": true
+  },
+  "not_wired": [],
+  "ip_release_gaps": [
+   "verif_level: V2 (ip_release: V3)",
+   "mutation_floor: 70 (ip_release: 85)",
+   "seeds: 3 (ip_release: 8)",
+   "indep_spec_test: False (ip_release: True)",
+   "formal_depth_scale: 1 (ip_release: 4)",
+   "formal_induction: False (ip_release: True)",
+   "formal_pdr: False (ip_release: True)",
+   "uvm: none (ip_release: pyuvm)",
+   "post_synth_sim: False (ip_release: True)",
+   "equivalence: False (ip_release: True)",
+   "timing_sim: off (ip_release: auto)"
+  ],
+  "method_mix_gaps": [],
+  "advisory": "profile standard with 1 override(s)",
+  "policy_breaches": []
+ },
+ "constants": {
+  "ran": true,
+  "blocking": [],
+  "advice": []
+ },
+ "gates_last": {
+  "clarify": true,
+  "board-and-device-planning": true,
+  "rtl-design-creation": false
+ },
+ "approvals": [
+  {
+   "n": 0,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 0,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 0,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 1,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 1,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 2,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  }
+ ],
+ "permissions": {
+  "mode": "auto",
+  "source": "default (auto: the behaviour before brief 222)",
+  "overrides": {},
+  "ask_above_usd": 1.0,
+  "mode_changes": [],
+  "granted": {},
+  "refused": {},
+  "decisions": [
+   {
+    "action": "use_knowledge_bank",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 0,
+    "first": "2026-11-30 17:20:01",
+    "last": "2026-11-30 17:22:00",
+    "count": 3
+   },
+   {
+    "action": "use_knowledge_bank",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 1,
+    "first": "2026-11-30 17:22:52",
+    "last": "2026-11-30 17:23:22",
+    "count": 2
+   },
+   {
+    "action": "approve_architecture",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 1,
+    "first": "2026-11-30 17:23:49",
+    "last": "2026-11-30 17:23:49",
+    "count": 1
+   },
+   {
+    "action": "use_knowledge_bank",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 2,
+    "first": "2026-11-30 17:23:49",
+    "last": "2026-11-30 17:23:49",
+    "count": 1
+   },
+   {
+    "action": "edit_design_files",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 2,
+    "first": "2026-11-30 17:23:49",
+    "last": "2026-11-30 17:23:49",
+    "count": 1
+   },
+   {
+    "action": "run_simulation",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 2,
+    "first": "2026-11-30 17:23:49",
+    "last": "2026-11-30 17:23:49",
+    "count": 1
+   },
+   {
+    "action": "run_vivado",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 2,
+    "first": "2026-11-30 17:23:49",
+    "last": "2026-11-30 17:23:49",
+    "count": 1
+   }
+  ]
+ },
+ "bringup": null
+}
+2026-11-30 17:32:09 exit 3 wall_s=729
+2026-11-30 17:32:14 weekly_after=12%

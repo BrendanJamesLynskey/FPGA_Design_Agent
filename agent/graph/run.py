@@ -2367,6 +2367,9 @@ def spec_return_step(rt: Runtime, n: int, state: State) -> dict | None:
     except Exception:                                         # noqa: BLE001 (no readable spec: nothing to return to)
         return None
     SR.configure(rt.design, cap=getattr(rt.cfg, "spec_return_cap", None), calls=getattr(rt.cfg, "spec_return_calls", None))
+    planted = SR.plant_from_env(rt.design, n)                 # brief 253: a hand-written gap report placed at this stage boundary (test hook, off unless set)
+    if planted:
+        log_routing_event(rt, "spec_return_planted", stage=n, file=planted)
     edited = SR.locked_edits(rt.design)                       # a file the spec return locked, changed since: flagged in the record (not a gate)
     if edited:
         st_ = SR.read_state(rt.design)
