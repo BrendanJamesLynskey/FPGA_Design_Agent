@@ -1,0 +1,50 @@
+{
+ "design": "b254_S_p3_crc_engine_r2",
+ "inputs": [
+  "h_addr",
+  "h_re",
+  "h_wdata",
+  "h_we"
+ ],
+ "counts": {
+  "requirements": 30,
+  "window": 1,
+  "coincidence": 1,
+  "assessed": 1,
+  "covered": 0,
+  "candidate": 1,
+  "not_assessed": 1,
+  "no_bench": 0
+ },
+ "findings": [
+  {
+   "id": "REQ-08",
+   "text": "INIT written in the same clock as a push drops the push",
+   "kind": "coincidence",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-16",
+   "text": "h_rdata shows the addressed register within 2 clocks of h_re",
+   "kind": "window",
+   "n": 2,
+   "anchors": [
+    "h_re"
+   ],
+   "verdict": "candidate",
+   "traced_tests": [
+    "bench_p3_crc.test_registers",
+    "bench_p3_crc.test_random_traffic"
+   ],
+   "evidence": [
+    "2 test(s) read, 2 drive h_re; closest other input after a drive of the anchor: h_we at +2 clocks in bench_p3_crc.test_registers (line 54; anchor h_re line 55), the window is 0..1"
+   ],
+   "reason": ""
+  }
+ ]
+}

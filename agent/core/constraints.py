@@ -305,19 +305,26 @@ def spec_port_names(spec: Any) -> list[str]:
 
 
 def check_top_ports(top: str, top_ports: set[str] | None, spec_ports: list[str], xdc_ports: set[str] | None,
-                    board_dir: Path, shell: bool) -> list[dict[str, Any]]:
+                    board_dir: Path, shell: bool, other_module_ports: set[str] | None = None) -> list[dict[str, Any]]:
     """FDA-CON-8 and FDA-CON-9. ``top_ports`` is None when the top module's source does not exist yet (nothing to
-    check); ``xdc_ports`` None when there is no design.xdc. Findings have ``file`` "rtl" and line 0."""
+    check); ``xdc_ports`` None when there is no design.xdc. Findings have ``file`` "rtl" and line 0.
+
+    ``other_module_ports`` (brief 254): the ports of the design's other modules. A design that splits a register core from its top (a task that says "the bench drives
+    the core") has a spec whose ``ports:`` lists the core's bus ports beside the board's ports; the Clarifier writes them as ``input``/``output``, not ``internal``
+    (its prompt never mentions ``internal``), and the top does not have them. A spec port that is not on the top but is a port of another module of the design is
+    that case, so FDA-CON-8 does not ask the top to have it; a port found nowhere is still reported. A name written with a module prefix ("core: h_we",
+    "core.h_we": brief 254's arm S-pre, brief 253's r5) counts by its last word."""
     if top_ports is None:
         return []
     have = {_base(p) for p in top_ports}
+    elsewhere = {_base(p) for p in (other_module_ports or ())}
     out: list[dict[str, Any]] = []
 
     def add(rule: str, msg: str) -> None:
         out.append({"file": "rtl", "rule": rule, "line": 0, "text": f"module {top}", "message": msg})
 
     for name in dict.fromkeys(spec_ports):
-        if name not in have:
+        if name not in have and name not in elsewhere and re.split(r"[:.\s]+", name.strip())[-1] not in elsewhere:
             add("FDA-CON-8", f"spec.yaml declares port {name}, but the top module {top} has no port {name}. Every port "
                 f"the spec declares must exist on the top, even when the design does not use it: declare it and mark an "
                 f"unused input with `/* verilator lint_off UNUSEDSIGNAL */`; never delete the port.")

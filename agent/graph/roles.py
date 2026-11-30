@@ -21,13 +21,18 @@ from pathlib import Path
 from agent.core.security import PathJail, SecurityError
 from agent.core.session import Session
 
+#: brief 254: the gap report of brief 229. Every role the note reaches (the Modeller, the Verifier and the Designer, stages 1 to 9) may write it; before this the
+#: write tool refused it ("the rtl sub-agent may not write GAP_REPORT.yaml", brief 253's plant_r7 log), so no role could ever raise a gap. The Clarifier (stage 0)
+#: is not told about it and still may not.
+GAP_REPORT = "GAP_REPORT.yaml"
+
 ROLES: dict[str, dict[str, tuple[str, ...]]] = {
     "clarify": {"read": ("spec.md", "spec.yaml", "data/*"), "write": ("spec.yaml",)},
-    "model": {"read": ("spec.yaml", "model.py", "data/*"), "write": ("model.py",)},      # its own output, to edit on a repair
-    "tests": {"read": ("spec.yaml", "model.py", "data/*", "tests/*", "verif/*", "probes.yaml", "BRINGUP.md", "hw_checks.py"),
-              "write": ("tests/*", "verif/*", "hw_checks.py")},       # hw_checks.py: stage 9 bring-up checks, against the model
+    "model": {"read": ("spec.yaml", "model.py", "data/*", GAP_REPORT), "write": ("model.py", GAP_REPORT)},      # its own output, to edit on a repair
+    "tests": {"read": ("spec.yaml", "model.py", "data/*", "tests/*", "verif/*", "probes.yaml", "BRINGUP.md", "hw_checks.py", GAP_REPORT),
+              "write": ("tests/*", "verif/*", "hw_checks.py", GAP_REPORT)},       # hw_checks.py: stage 9 bring-up checks, against the model
     "rtl": {"read": ("*",), "write": ("rtl/*", "build.yaml", "design.xdc", "probes.yaml", "BRINGUP.md",
-                                      "ARCHITECTURE.md", "architecture.yaml", "hw_checks.py", "lint/*", "BUILD_NOTE.md")},
+                                      "ARCHITECTURE.md", "architecture.yaml", "hw_checks.py", "lint/*", "BUILD_NOTE.md", GAP_REPORT)},
 }
 #: tool names each role may call at all (on top of the stage's own list)
 ROLE_TOOLS = {"clarify": {"read_file", "write_file", "list_files", "search_docs", "load_skill"},

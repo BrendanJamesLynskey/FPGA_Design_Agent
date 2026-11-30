@@ -412,6 +412,7 @@ def top_port_findings(s: Session, cfg: dict, xdc_check: bool = True) -> list[dic
     from flow.standards_check import parse_modules
     top = cfg["top"]
     mods = []
+    others: set[str] = set()                      # brief 254: ports of the design's other modules (the core behind the top), see check_top_ports
     for pat in cfg["sources"]:
         for f in sorted(glob.glob(str(s.root / pat))):
             if srcorder.is_shell_source(f):
@@ -422,7 +423,9 @@ def top_port_findings(s: Session, cfg: dict, xdc_check: bool = True) -> list[dic
                     if ports is not None:
                         mods.append(type("VhdlTop", (), {"ports": ports})())
                     continue
-                mods += [m for m in parse_modules(Path(f).read_text(), Path(f).name) if m.name == top]
+                parsed = parse_modules(Path(f).read_text(), Path(f).name)
+                mods += [m for m in parsed if m.name == top]
+                others |= {str(p).strip() for m in parsed if m.name != top for p in m.ports}
             except OSError:
                 pass
     if not mods:
@@ -437,7 +440,7 @@ def top_port_findings(s: Session, cfg: dict, xdc_check: bool = True) -> list[dic
         texts = [f.read_text() for f in con_files(s, cfg)]
         xdc_ports = set().union(*(parse_xdc(t)[0] for t in texts)) if texts else None
     return con.check_top_ports(top, set(mods[0].ports), con.spec_port_names(spec), xdc_ports,
-                               s.root / "boards" / s.board, shell=not srcorder.no_shell(s.design))
+                               s.root / "boards" / s.board, shell=not srcorder.no_shell(s.design), other_module_ports=others)
 
 
 def complete_findings(s: Session, cfg: dict) -> tuple[list[dict], list[str]]:
