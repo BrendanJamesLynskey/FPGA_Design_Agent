@@ -33,7 +33,8 @@ Every number below is in `summary.md`, which `summarise.py` writes from the othe
 - **ts_cross accuracy** (`ts_cross_sweep.json`): 36 runs; inside the bound: 36. Closest to its bound: 8100 ps of 8217 ps (STAGES 2, -100 ppm, update every 2000 source clocks, no delay model).
 - **ts_cross seeded faults** (`faults.json`): caught 9 of 9; `offset_ignores_late_resolution` is correct in a zero-delay run and outside the bound only under the delay model.
 - **False-positive scan** (`false_positive_scan.json`): 23 designs read; failures: 0; STD-CDC-03 warnings: 36; STD-CDC-04 warnings: 68; designs with a warning: 20.
-- **Synthesis of ts_cross** (xck26, out of context): see the table in `summary.md` (OOC_PLACEHOLDER).
+- **Synthesis of ts_cross** (xck26-sfvc784-2LV-c, Vivado 2026.1, out of context, synthesis only, `rig/ts_cross_ooc.tcl`; `raw/ts_cross_ooc/`): W 64, STAGES 2: 84 LUT, 168 FF, 12 CARRY8, destination slack 11.117 ns on the data-to-counter path; STAGES 3: 85 LUT, 170 FF, 12 CARRY8, 17.321 ns. `report_cdc`: CDC-1 and CDC-3 rows (below). `flow/cdc_structure.py`: handshake 64, synchroniser 2; none unsafe. Timing is synthesis-estimate only.
+- **`report_cdc` finding:** 64 CDC-1 rows, severity Critical ("1-bit unknown CDC circuitry", data_reg to acc_reg, max-delay exception applied), and 2 CDC-3 Info rows. The post-synthesis gate fails on Critical rows, so a design using the block needs a waiver with a reason or an `xpm_cdc_handshake` data path (datasheet).
 
 ## Records
 
@@ -48,16 +49,18 @@ Every number below is in `summary.md`, which `summarise.py` writes from the othe
 ## Reproduce
 
 `python3 results/252_cdc_uptake/pulse_sweep.py out.json`; `python3 results/252_cdc_uptake/ts_cross_sweep.py <dir>`; `python3 hil/ip_faults.py --blocks ts_cross --json faults.json`;
-`python3 results/252_cdc_uptake/false_positive_scan.py out.json`; `python3 results/252_cdc_uptake/summarise.py`. Simulations need no heavy slot. The synthesis run needs a slot (light synthesis class, declared peak 2G):
-`_handoff/take_heavy_slot.sh "252: light synthesis ..."`, then Vivado `-mode batch -source results/252_cdc_uptake/rig/ts_cross_ooc.tcl -tclargs <repo> xck26-sfvc784-2LV-c <STAGES> <W> <out dir>` under `systemd-run --user --scope -p MemoryMax=2G`.
+`python3 results/252_cdc_uptake/false_positive_scan.py out.json`; `python3 results/252_cdc_uptake/summarise.py`. Simulations need no heavy slot. The synthesis run needs a slot (declared peak 4G):
+`_handoff/take_heavy_slot.sh "252: Vivado ... peak 4G"`, then Vivado `-mode batch -source results/252_cdc_uptake/rig/ts_cross_ooc.tcl -tclargs <repo> xck26-sfvc784-2LV-c <STAGES> <W> <out dir>` under `systemd-run --user --scope -p MemoryMax=5G`.
 
 ## Known gaps and limits
 
+- The first synthesis attempt under the light-synthesis cap (2 GiB) was killed by the cap before Vivado finished loading the xck26 part (three variants, no reports); the runs recorded here used a declared peak of 4G and a 5 GiB cap, one at a time. Only W 64 with STAGES 2 and 3 were run (W 48 was not retried).
+- `report_cdc` raises Critical CDC-1 rows on the block's data path (above): not waived anywhere, because no design instantiates the block.
 - The delay model is cycle-level (one extra destination clock at a first synchroniser stage, at random). It shows what a late resolution can do to a pulse or to a transit time, not how often one happens; no failure rate comes from it.
 - `STD-CDC-04` fails only a stated spacing that is too short or `unknown`. No committed design states a spacing, so the 68 warnings are the pulse crossings of the committed designs, none of which is shown to be wrong. The minimum is AMD's (UG974) with no extra margin; the delay model loses pulses only well below it.
 - `STD-CDC-03` is advisory and reads declarations: it sees that the RTL loads a working register from a staged value under a named qualifier, not that the qualifier is a commit or a frame boundary, nor that no other route reaches the datapath.
   The 188 design's 421-bit configuration vector is declared `immediate` with the reason the RTL shows (written word by word, not staged); that is a finding for the owner, not a pass.
 - `ts_cross`: simulation against the simulation time, and synthesis out of context on one part. No place and route (so no timing of the data path to the counter at speed), no board, no real PTP source. The bound is against the source counter, not UTC.
   `flow/build.tcl` sources the block's constraints and applies them by cell name, but no design in this repository instantiates the block, so that path has run only in the out-of-context script.
-- The SVA template `flow/cdc_models/pulse_count_chk.sv` was not run on any simulator (Icarus has no concurrent assertions; Verilator is not installed here; no xsim run was made). Its cocotb twin is what the benches use.
+- The SVA template `flow/cdc_models/pulse_count_chk.sv` parses under xvlog 2025.2 (analysis only) and was not elaborated or simulated (Icarus has no concurrent assertions; Verilator is not installed here; an xsim run needs more free memory than was available under the sim-only rule). Its cocotb twin is what the benches use.
 - The knowledge-bank prompt text (KB PR) is not in the committed request golden; it takes effect when the prompt pin moves, and that move needs its own golden (`b252_request_golden_after_kb_pin.json`).

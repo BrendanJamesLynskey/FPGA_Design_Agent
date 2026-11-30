@@ -76,3 +76,10 @@ Caught: 9 of 9.
 
 Designs read: 23; failures: 0; errors: 0; STD-CDC-03 warnings: 36; STD-CDC-04 warnings: 68; designs with a warning: 20.
 
+## ts_cross out-of-context synthesis (xck26-sfvc784-2LV-c, Vivado 2026.1)
+
+| Variant | LUT | FF | CARRY8 | Destination WNS ns (data to counter) | CDC rows (report_cdc) | Crossings by class (flow/cdc_structure.py) |
+|---|---|---|---|---|---|---|
+| s2_w64 | 84 | 168 | 12 | 11.117 | CDC-1, CDC-3 | handshake 64, synchroniser 2; none unsafe |
+| s3_w64 | 85 | 170 | 12 | 17.321 | CDC-1, CDC-3 | handshake 64, synchroniser 2; none unsafe |
+

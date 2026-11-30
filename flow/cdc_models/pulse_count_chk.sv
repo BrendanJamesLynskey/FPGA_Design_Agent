@@ -7,7 +7,7 @@
 // bind it; set QUIET_DST_CYCLES above the crossing's latency in destination clocks (DEST_SYNC_FF + 3 covers xpm_cdc_pulse). Under flow/cdc_inject.py's delay model the latency is one
 // cycle longer than nominal, so allow for it.
 // The counts are exchanged without synchronisation on purpose: this module is a checker for a simulation, not a design. cocotb twin: flow/cdc_pulse_monitor.py (Icarus,
-// the simulator the cocotb benches here run on, has no concurrent assertions; this file is written for xsim and Verilator --assert and has not been run on either).
+// the simulator the cocotb benches here run on, has no concurrent assertions; this file is written for xsim and Verilator --assert; it parses under xvlog 2025.2 (analysis only, brief 252) and has not been elaborated or simulated on any simulator).
 module pulse_count_chk #(parameter int QUIET_DST_CYCLES = 8) (
     input wire src_clk, input wire src_pulse, input wire dest_clk, input wire dest_pulse
 );

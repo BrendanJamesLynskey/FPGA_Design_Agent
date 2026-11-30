@@ -112,6 +112,7 @@ evidence:
 cost_table: 'measured in results/252_cdc_uptake (out-of-context synthesis on xck26, W 64 and 48, STAGES 2 and 3)'
 licence: MIT (this repository)
 gaps:
+- 'report_cdc on the synthesised block raises 64 CDC-1 Critical rows on the data path (hand-built handshake; two CDC-3 Info rows for the toggle chains): a design using it needs a cdc_waivers entry with a reason, or the data path on xpm_cdc_handshake; measured in results/252_cdc_uptake'
 - 'the delay model is cycle-level (one extra destination clock at the first stage, at random): it shows the bound survives a late resolution, not the rate at which one happens'
 - 'one part (xck26) for synthesis, no place and route, no timing of the data path through the adder at speed, no board run, no real PTP source behind src_time'
 - 'the bound has no term for the source time itself (its own uncertainty to UTC, the PTP servo): it is the error of the destination against the SOURCE counter, not against UTC'

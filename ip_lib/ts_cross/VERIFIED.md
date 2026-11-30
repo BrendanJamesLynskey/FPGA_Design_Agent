@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `ffc114a5eb2c618c2b79683b2c00350ddd189668` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `5f9fb50b86aba5d18865e374d8afe396d4845810` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -38,7 +38,7 @@ Every file this record covers, with its SHA-256 at generation (6 files). `absent
 | File | SHA-256 |
 |---|---|
 | `ip_lib/ts_cross/faults.yaml` | `5d3bfd80bc88593835bab2b30a8324008fe75f60e6abe8336373ae611c865fcb` |
-| `ip_lib/ts_cross/ip.yaml` | `8832db04a3a206b1eab19f09592f0c957bd839bfbdebb5e82619c387450db466` |
+| `ip_lib/ts_cross/ip.yaml` | `b7b04b8ee11ddbd13c3dcad79e2d8949b0628ff0b297131b9876a66214ca7d3a` |
 | `ip_lib/ts_cross/model.py` | `457da2172a294f1d392efc6070dde994b765a3634a332f660700386104b1991e` |
 | `ip_lib/ts_cross/rtl/ts_cross.sv` | `5dc9d5c4f998545858a18b4a36b253395a3745f4b49abf691932f1653fb7afb4` |
 | `ip_lib/ts_cross/tb/test_ts_cross_rtl.py` | `09b3da5917a42baec44d2dfc90a638e92ecfc66db216d2be5b99ddfa45148cfd` |

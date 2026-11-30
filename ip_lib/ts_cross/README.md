@@ -78,6 +78,7 @@ Licence: MIT (this repository).
 - Time_o steps at every update, forwards or backwards, by the accumulated error: two stamps in different epochs must not be subtracted; the accuracy bound has the destination clock offset in it, which the block does not know; src_time must be a coherent value (a counter value in the source domain); the unit and the nominal period are fixed by INC at build time; no slew, no frequency correction; no leap or wrap handling of the source time.
 - Board: no board run of this entry is recorded; its evidence is simulation.
 - Cost: no out-of-context characterisation (no `characterisation:` in ip.yaml), so resources, Fmax and power are not measured for this entry.
+- Report_cdc on the synthesised block raises 64 CDC-1 Critical rows on the data path (hand-built handshake; two CDC-3 Info rows for the toggle chains): a design using it needs a cdc_waivers entry with a reason, or the data path on xpm_cdc_handshake; measured in results/252_cdc_uptake.
 - The delay model is cycle-level (one extra destination clock at the first stage, at random): it shows the bound survives a late resolution, not the rate at which one happens.
 - One part (xck26) for synthesis, no place and route, no timing of the data path through the adder at speed, no board run, no real PTP source behind src_time.
 - The bound has no term for the source time itself (its own uncertainty to UTC, the PTP servo): it is the error of the destination against the SOURCE counter, not against UTC.

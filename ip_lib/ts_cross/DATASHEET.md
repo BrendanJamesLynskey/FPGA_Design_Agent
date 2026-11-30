@@ -45,8 +45,7 @@ synchroniser, destination clocks); `ASTAGES` 2..4 (acknowledge synchroniser, sou
   `STAGES` periods breaks that, so the max delay is a bound that matters, not a formality (measured in simulation: a data register that changes while the request is in flight gives a wrong time, a seeded fault).
 * **A first stage that resolves late shifts the load one clock.** The offset the block adds (`STAGES + 1` periods) is centred on the window that includes that clock; without that clock the error is `0` to `+1` period
   (always ahead), with it `-1` to `+1`. A block centred on the nominal window would be accurate in a zero-delay simulation and outside its bound under the delay model (seeded fault `offset_ignores_late_resolution`).
-* **The handshake crossing is a hand-built one.** `cdc_structure` classes the two toggle chains as synchronisers and the data as a hand-built handshake bus (rule U7: allowed with the exception present). `report_cdc`
-  warnings on the data path are expected until the max delay is applied.
+* **`report_cdc` raises Critical rows on the data path (measured).** In the out-of-context synthesis on xck26 (`results/252_cdc_uptake/summary.md`) Vivado reports 64 rows of CDC-1 (Critical, "1-bit unknown CDC circuitry") from `data_reg` to `acc_reg`, beside the two expected CDC-3 (Info, synchronised with ASYNC_REG) rows, with the max-delay exception already applied. `flow/cdc_structure.py` classes the same crossings as a hand-built handshake (64) and two synchronisers, none unsafe. The flow's post-synthesis gate `post_synth_cdc_no_critical` (STD-CDC-02) fails on Critical rows, so a design that instantiates the block needs a `cdc_waivers` entry for them with the reason (the data is read only after the request has crossed; this datasheet), or the data path rebuilt on `xpm_cdc_handshake`. Neither is done here; no design instantiates the block yet.
 
 ## Verification
 

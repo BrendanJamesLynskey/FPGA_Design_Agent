@@ -36,7 +36,7 @@ L += ["## False-positive scan (STD-CDC-03 and STD-CDC-04 over every committed de
 
 ooc = D / "raw" / "ts_cross_ooc"
 if ooc.is_dir():
-    L += ["## ts_cross out-of-context synthesis (xck26-sfvc784-2LV-c, Vivado 2026.1)", "", "| Variant | LUT | FF | CARRY8 | Destination WNS ns (data to counter) | CDC rows (report_cdc) |", "|---|---|---|---|---|---|"]
+    L += ["## ts_cross out-of-context synthesis (xck26-sfvc784-2LV-c, Vivado 2026.1)", "", "| Variant | LUT | FF | CARRY8 | Destination WNS ns (data to counter) | CDC rows (report_cdc) | Crossings by class (flow/cdc_structure.py) |", "|---|---|---|---|---|---|---|"]
     for d in sorted(p for p in ooc.iterdir() if p.is_dir()):
         u = (d / "utilization.rpt").read_text(errors="replace") if (d / "utilization.rpt").exists() else ""
         def cell(name):
@@ -46,7 +46,15 @@ if ooc.is_dir():
         m = re.search(r"Slack \((?:MET|VIOLATED)\)\s*:\s*(-?[\d.]+)", t)
         c = (d / "cdc_synth.rpt").read_text(errors="replace") if (d / "cdc_synth.rpt").exists() else ""
         rows = sorted(set(re.findall(r"\b(CDC-\d+)\b", c)))
-        L.append(f"| {d.name} | {cell('CLB LUTs')} | {cell('CLB Registers')} | {cell('CARRY8')} | {m.group(1) if m else '-'} | {', '.join(rows) or 'none'} |")
+        cls = ""
+        if (d / "cdc_paths_synth.rpt").exists() and (d / "cdc_synth.rpt").exists():
+            import sys
+            sys.path.insert(0, str(D.parents[1]))
+            from flow import cdc_structure
+            ev = cdc_structure.evaluate(d / "cdc_paths_synth.rpt", d / "cdc_synth.rpt")
+            from collections import Counter
+            cls = ", ".join(f"{k} {v}" for k, v in sorted(Counter(x["class"] for x in ev["crossings"]).items())) + ("; unsafe: " + str(len(ev["unsafe"])) if ev.get("unsafe") else "; none unsafe")
+        L.append(f"| {d.name} | {cell('CLB LUTs')} | {cell('CLB Registers')} | {cell('CARRY8')} | {m.group(1) if m else '-'} | {', '.join(rows) or 'none'} | {cls or '-'} |")
     L.append("")
 (D / "summary.md").write_text("\n".join(L) + "\n")
 print("wrote", D / "summary.md")
