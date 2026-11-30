@@ -388,7 +388,7 @@ def design_files(design: Path) -> dict[str, tuple[str, int]]:
     return out
 
 
-def impact(design: Path, changed_ids: list[str], *, new_ids: list[str] | None = None, found_at: int = 2) -> dict[str, Any]:
+def impact(design: Path, changed_ids: list[str], *, new_ids: list[str] | None = None, found_at: int = 2, related_ids: list[str] | None = None) -> dict[str, Any]:
     """Trace each changed requirement to the artefacts that cite it (architecture item, RTL module, test, assertion, constraint) and rewind to the
     earliest stage that owns one; every other file is kept. A requirement with no artefact yet (new) rewinds to the architecture when the gap was found
     after it, so a structural consequence is not missed (recorded as the reason). The verification re-run set: tests and assertions that cite a changed
@@ -404,10 +404,21 @@ def impact(design: Path, changed_ids: list[str], *, new_ids: list[str] | None = 
     hit: dict[str, list[str]] = {}
     for rid in changed_ids:
         hit[rid] = [rel for rel in files if _cites(texts[rel], rid)]
+    untraced = [rid for rid in changed_ids if not hit[rid]]
+    reason = "earliest stage owning an artefact that cites a changed requirement"
+    related: dict[str, list[str]] = {}
+    for rid in untraced:                       # brief 253: a NEW requirement refines the ones the gap concerned: the artefacts that cite those are what it can change
+        if rid in (new_ids or []):
+            for rel_id in related_ids or []:
+                if rel_id not in changed_ids:
+                    related.setdefault(rid, []).extend(rel for rel in files if rel not in related.get(rid, []) and _cites(texts[rel], rel_id))
+    for rid, rels in related.items():
+        hit[rid] = sorted(set(rels))
+    if related:
+        reason = "a new requirement refines " + ", ".join(related_ids or []) + ": the artefacts that cite those are redone, the architecture is re-checked only if one of them is in it"
     redo = sorted({rel for v in hit.values() for rel in v})
     stages = [files[rel][1] for rel in redo]
     untraced = [rid for rid in changed_ids if not hit[rid]]
-    reason = "earliest stage owning an artefact that cites a changed requirement"
     if untraced and (not stages or set(untraced) & set(new_ids or [])):
         stages.append(1 if found_at >= 1 else 2)
         reason = "a changed requirement no artefact cites yet (new or untraced): the architecture is re-checked, the rest is kept"
@@ -580,7 +591,7 @@ def handle(design: Path, spec: dict[str, Any], stage: int, fails: list[str], cau
         set_pending(design, gap2, "the answer was refused: " + "; ".join(rec["problems"])[:200])
         return Outcome("pause", stop=f"{STOP_PREFIX} spec return {gap.id}: the answer conflicts with the requirements (see REQUIREMENTS_NEEDED.md)",
                        record={"gap": gap.as_dict(), "problems": rec["problems"]})
-    imp = impact(design, rec["changed_ids"], new_ids=[i for i, t in rec["old_text"].items() if t is None], found_at=stage)
+    imp = impact(design, rec["changed_ids"], new_ids=[i for i, t in rec["old_text"].items() if t is None], found_at=stage, related_ids=gap.ids)
     lock_files(design, imp["keep"])
     owners = diff_task(gap, rec, imp)
     ev = {"gap": gap.as_dict(), "verdict": verdict.verdict if verdict else "gap", "why": verdict.why if verdict else "", "question": q.text, "default": q.default,

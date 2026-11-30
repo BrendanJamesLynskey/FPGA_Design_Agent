@@ -73,3 +73,19 @@ def test_the_stage_rewound_to_starts_its_visits_from_zero():
     from agent.graph.stages import visits_after_spec_return
     assert visits_after_spec_return({"0": 2, "1": 2, "2": 1}, 2, 1) == {"0": 2, "2": 0}
     assert visits_after_spec_return({"0": 2, "1": 2, "2": 3}, 2, 2) == {"0": 2, "1": 2, "2": 2}      # same-stage return: only the visit is given back
+
+
+def test_a_new_requirement_redoes_the_artefacts_that_cite_the_requirements_the_gap_concerned(tmp_path):
+    """Brief 253, live planted runs: the amender added a NEW requirement (nothing cites it), so every return rewound to stage 1 and re-ran the architecture
+    stage's gates against stage-2 files it cannot fix. The artefacts that cite the requirements the gap concerned (REQ-03 here: model.py, test_window) are
+    what a refinement of them can change: those are redone and the rewind goes to their stage; with no such requirement it is the old rule."""
+    from agent.tests.test_229_spec_return import make_design
+    d = make_design(tmp_path)
+    (d / "ARCHITECTURE.md").write_text("blocks: counter (REQ-02), ctl (REQ-01)\n")           # REQ-03 is not in the architecture
+    imp = S.impact(d, ["REQ-09"], new_ids=["REQ-09"], found_at=2, related_ids=["REQ-03"])
+    assert imp["rewind_to"] == 2 and "tests/test_window_rtl.py" in imp["redo"] and "model.py" in imp["redo"]
+    assert "rtl/ctl.sv" in imp["keep"] and "refines REQ-03" in imp["reason"]
+    old = S.impact(d, ["REQ-09"], new_ids=["REQ-09"], found_at=2, related_ids=[])
+    assert old["rewind_to"] == 1 and old["redo"] == []
+    arch = S.impact(d, ["REQ-09"], new_ids=["REQ-09"], found_at=2, related_ids=["REQ-02"])        # the architecture cites REQ-02: it is re-checked
+    assert arch["rewind_to"] == 1 and "ARCHITECTURE.md" in arch["redo"]
