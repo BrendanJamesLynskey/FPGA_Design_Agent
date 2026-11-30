@@ -45,7 +45,7 @@ Every number below is in `summary.md`, which `summarise.py` writes from the othe
 - `false_positive_scan.json`, `false_positive_scan.py`: STD-CDC-03 and STD-CDC-04 over every design with an architecture.yaml.
 - `summary.md`, `summarise.py`: the numbers above, generated.
 - `rig/ts_cross_ooc.tcl`, `raw/`: the synthesis script and its reports.
-- `b252_request_golden_after_kb_pin.json`: a pending request golden for after the knowledge-bank prompt pin moves (no test reads it; see its first field).
+- `b252_request_golden_after_kb_pin.json`: the request golden for after the knowledge-bank prompt pin moved; installed unchanged as `agent/tests/fixtures/b252_kbpin_request_golden.json` by the planner re-pin to KB b255b24 (2026-11-30).
 
 ## Reproduce
 
@@ -63,4 +63,4 @@ Every number below is in `summary.md`, which `summarise.py` writes from the othe
 - `ts_cross`: simulation against the simulation time, and synthesis out of context on one part. No place and route (so no timing of the macro's data register to the counter at speed), no board, no real PTP source. The bound is against the source counter, not UTC. The closest sweep run is 8 ps inside its bound (6406 of 6414 ps): the bound is tight, not loose.
   The first version of the block built the data handshake by hand; `report_cdc` raised 64 Critical CDC-1 rows on it, so it was rebuilt on `xpm_cdc_handshake` (planner decision) and all simulation, faults and synthesis were re-run. Nothing of the first version is in the records.
 - The SVA template `flow/cdc_models/pulse_count_chk.sv` parses under xvlog 2025.2 (analysis only) and was not elaborated or simulated (Icarus has no concurrent assertions; Verilator is not installed here; an xsim run needs more free memory than was available under the sim-only rule). Its cocotb twin is what the benches use.
-- The knowledge-bank prompt text (KB PR) is not in the committed request golden; it takes effect when the prompt pin moves, and that move needs its own golden (`b252_request_golden_after_kb_pin.json`).
+- The knowledge-bank prompt text (KB PR) is not in the committed request golden; it takes effect when the prompt pin moves, and that move needs its own golden (`b252_request_golden_after_kb_pin.json`; installed with the re-pin to KB b255b24).
