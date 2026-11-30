@@ -89,3 +89,42 @@ def test_a_new_requirement_redoes_the_artefacts_that_cite_the_requirements_the_g
     assert old["rewind_to"] == 1 and old["redo"] == []
     arch = S.impact(d, ["REQ-09"], new_ids=["REQ-09"], found_at=2, related_ids=["REQ-02"])        # the architecture cites REQ-02: it is re-checked
     assert arch["rewind_to"] == 1 and "ARCHITECTURE.md" in arch["redo"]
+
+
+def test_resume_reads_the_state_the_run_ended_in_not_the_forked_checkpoint():
+    """Brief 253, live planted runs: after ``resume`` on a spec-return pause the printed and saved summary was that of the checkpoint ``update_state`` forked
+    (stage 2, no stop reason); a second resume, which does nothing, printed the real one. ``_drive`` now reads the state with the thread's config."""
+    from agent.__main__ import thread_config
+    cfg = {"configurable": {"thread_id": "r1", "checkpoint_id": "abc", "checkpoint_ns": ""}}
+    assert thread_config(cfg) == {"configurable": {"thread_id": "r1"}}
+    assert cfg["configurable"]["checkpoint_id"] == "abc"             # the caller's config is not changed
+    assert thread_config({"configurable": {"thread_id": "r2"}}) == {"configurable": {"thread_id": "r2"}}
+
+
+def test_a_forked_resume_ends_in_the_final_state():
+    """The same with a real LangGraph graph (runs where langgraph is installed: CI)."""
+    import pytest
+    pytest.importorskip("langgraph")
+    from typing import TypedDict
+
+    from langgraph.checkpoint.memory import MemorySaver
+    from langgraph.graph import END, StateGraph
+
+    from agent.__main__ import thread_config
+
+    class St(TypedDict, total=False):
+        n: int
+
+    g = StateGraph(St)
+    g.add_node("a", lambda s: {"n": 1})
+    g.add_node("b", lambda s: {"n": 2})
+    g.set_entry_point("a")
+    g.add_edge("a", "b")
+    g.add_edge("b", END)
+    app = g.compile(checkpointer=MemorySaver())
+    lg = {"configurable": {"thread_id": "t"}}
+    app.invoke({"n": 0}, lg)
+    forked = app.update_state(lg, {"n": 5}, as_node="a")                 # a fork at the checkpoint after a
+    app.invoke(None, forked)
+    assert app.get_state(forked).values["n"] == 5                       # the pinned checkpoint: the state before b ran
+    assert app.get_state(thread_config(forked)).values["n"] == 2        # the thread's latest: where the run ended
