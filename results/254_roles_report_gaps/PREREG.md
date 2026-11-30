@@ -55,3 +55,12 @@ The probe was revised three times after the first scan, each time because the sc
 pilots are not in `ports`), `fp_scan_v2_dut_names.json` (adds signals the bench drives as `dut.<name>.value`: 29 assessed), `fp_scan_v3_class_methods.json` (follows the methods of bench
 driver classes: no change in counts) and `fp_scan.json` (any handle name, `d.h_re.value`, `self.dut.h_re.value`: 40 assessed). Prediction 2 ("at least 28 of 32") was false for v1 to v3 and
 holds only for the final version. The false-positive adjudication was done on the final version.
+
+## Amendment 20:14 GMT (`date`): the role jails refused GAP_REPORT.yaml (found while the first pair of live runs was running)
+
+While the arms above were running (started 20:10, jail unchanged) I read 253's logs for item 1 and found that the Designer of 253's planted runs tried to raise a gap report and was refused:
+`logs/b253_plant_p3_crc_engine_S1_r7.log` line 595, "I tried to write `GAP_REPORT.yaml` ... but the tool refused (\"the rtl sub-agent may not write GAP_REPORT.yaml\")". The role jails
+(`agent/graph/roles.py`) list no such file for any role, so no role could raise a gap report in any of 229's or 253's runs. The first pair (S1, C1; the prompt rule present, the jail unchanged) is
+kept as **arms S-pre and C-pre**: it measures whether a role tries to write the report when told to (the refusal is the evidence) and not whether a report is raised. A fix to the jail (item 1, with a test) comes
+next, and a second pair, **S-post and C-post** (same arguments, same prompts, the fixed jail; n = 1 each), is the headline for item 4. Predictions for S-post/C-post as above (S: below one half; C: none).
+All four runs are reported; the headline answers come from the post arms. The pre arms add: did any role say it tried or was refused (counted from the run logs).
