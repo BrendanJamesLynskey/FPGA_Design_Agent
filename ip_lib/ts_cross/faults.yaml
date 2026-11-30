@@ -1,0 +1,69 @@
+# Seeded faults; run by hil/ip_faults.py --blocks ts_cross: each must make the block's tests fail.
+# Brief 252, second version (the data crossing is AMD's xpm_cdc_handshake): two faults of the first version are gone because the macro removed their target (data_changes_while_in_flight:
+# the macro keeps its own copy of the data, so a source register that changes in flight is an equivalent mutant; toggle_not_toggling: the block has no toggle of its own any more); two
+# replace them (source_clock_not_added, request_never_dropped).
+runner: hil/ip_faults.py          # the fault runner that owns this block's faults (the other runner skips it)
+faults:
+- name: no_transit_offset
+  file: ts_cross.sv
+  old: "acc <= (AW'(dout) << F) + LAT;"
+  new: "acc <= (AW'(dout) << F);"
+  class: value
+  why: the load does not add the transit time, so the destination's time runs behind by the whole transit of the request
+  test: ip_lib/ts_cross/tb/test_ts_cross_rtl.py -k test_point and s2a2p0u200inone
+- name: offset_one_stage_short
+  file: ts_cross.sv
+  old: "localparam logic [AW-1:0] LAT = AW'(STAGES + 2) * AW'(INC);"
+  new: "localparam logic [AW-1:0] LAT = AW'(STAGES + 1) * AW'(INC);"
+  class: value
+  why: the load adds one destination period too little, so the error window sits one period behind and leaves the bound
+  test: ip_lib/ts_cross/tb/test_ts_cross_rtl.py -k test_point and s2a2p100u200i1
+- name: counter_stops_between_updates
+  file: ts_cross.sv
+  old: "acc <= acc + AW'(INC);"
+  new: "acc <= acc;"
+  class: value
+  why: the destination counter does not run between updates
+  test: ip_lib/ts_cross/tb/test_ts_cross_rtl.py -k test_point and s2a2p0u200inone
+- name: source_clock_not_added
+  file: ts_cross.sv
+  old: "hold <= src_time + W'(SRC_INC);"
+  new: "hold <= src_time;"
+  class: value
+  why: the data is taken one source clock after the request and the block does not add that clock, so the destination's time is one source period behind (the source period, 10 ns here, is outside the bound)
+  test: ip_lib/ts_cross/tb/test_ts_cross_rtl.py -k test_point and s2a2p0u200inone
+- name: busy_not_held
+  file: ts_cross.sv
+  old: "if (!send && !rcv) begin"
+  new: "if (1'b1) begin"
+  class: value
+  why: a request is accepted in any state, so the release branch never runs and the source stays in the sending state for ever
+  test: ip_lib/ts_cross/tb/test_ts_cross_rtl.py -k test_point and s2a2p0u200inone
+- name: acknowledge_never_returns
+  file: ts_cross.sv
+  old: "dack   <= dreq;"
+  new: "dack   <= 1'b0;"
+  class: value
+  why: the destination never acknowledges, so the source stays busy for ever and only one update is made
+  test: ip_lib/ts_cross/tb/test_ts_cross_rtl.py -k test_point and s2a2p0u200inone
+- name: epoch_does_not_count
+  file: ts_cross.sv
+  old: "ep  <= ep + 16'd1;"
+  new: "ep  <= ep;"
+  class: value
+  why: epoch never changes, so a user cannot tell that time_o stepped
+  test: ip_lib/ts_cross/tb/test_ts_cross_rtl.py -k test_point and s2a2p0u200inone
+- name: request_never_dropped
+  file: ts_cross.sv
+  old: "send <= 1'b0;"
+  new: "send <= send;"
+  class: value
+  why: the request is never dropped after the acknowledge, so the handshake never completes and only one update is made
+  test: ip_lib/ts_cross/tb/test_ts_cross_rtl.py -k test_point and s2a2p0u200inone
+- name: offset_ignores_late_resolution
+  file: ts_cross.sv
+  old: "localparam logic [AW-1:0] LAT = AW'(STAGES + 2) * AW'(INC);"
+  new: "localparam logic [AW-1:0] LAT = AW'(STAGES + 1) * AW'(INC) + (AW'(INC) >> 1);"
+  class: value
+  why: the load offset is centred on the nominal transit window (STAGES + 1 to STAGES + 2 periods), not the one that includes a first stage resolving a clock late; correct in a zero-delay simulation, outside the bound under flow/cdc_inject.py's delay model
+  test: ip_lib/ts_cross/tb/test_ts_cross_rtl.py -k test_point and s2a2p100u200i1

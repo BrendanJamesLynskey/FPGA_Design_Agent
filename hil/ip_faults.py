@@ -13,6 +13,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -39,6 +40,17 @@ def faults(blocks=BLOCKS):
             yield block, m
 
 
+def classify(returncode: int, output: str) -> str:
+    """caught only when pytest ran the test and the test FAILED (exit status 1, with a failure in the summary line). A usage error (4), no tests collected (5), a collection
+    error or interruption (2), an internal error (3), or a summary with errors and no failures (setup or collection errors) is "error": the fault was never exercised, so it is not caught (brief 252)."""
+    if returncode == 0:
+        return "SURVIVED"
+    last = (output.strip().splitlines() or [""])[-1]
+    if returncode == 1 and re.search(r"\b\d+ failed\b", last):
+        return "caught"
+    return "error"
+
+
 def run_one(block: str, m: dict, tmp: Path) -> dict:
     d = tmp / f"{block}_{m['name']}"
     shutil.copytree(IP / block / "rtl", d)
@@ -58,7 +70,7 @@ def run_one(block: str, m: dict, tmp: Path) -> dict:
     if "iverilog failed" in r.stdout or ("CalledProcessError" in r.stdout and "iverilog" in r.stdout):
         return {"name": m["name"], "block": block, "status": "invalid", "why": "the faulty copy does not compile"}
     return {"name": m["name"], "block": block, "class": m.get("class"), "why": m.get("why"),
-            "status": "caught" if r.returncode != 0 else "SURVIVED", "seconds": round(time.time() - t0, 1),
+            "status": classify(r.returncode, r.stdout + r.stderr), "returncode": r.returncode, "seconds": round(time.time() - t0, 1),
             "pytest": tail[0]}
 
 
@@ -79,7 +91,7 @@ def main() -> int:
             print(f"{res['status']:9s} {block:16s} {m['name']}  {res.get('pytest', res.get('why'))}", flush=True)
             out.append(res)
     caught = sum(r["status"] == "caught" for r in out)
-    valid = sum(r["status"] != "invalid" for r in out)
+    valid = sum(r["status"] != "invalid" for r in out)           # an "error" fault counts as valid and not caught
     summary = {"caught": caught, "valid": valid, "faults": out}
     print(f"caught {caught} of {valid}")
     if a.json:

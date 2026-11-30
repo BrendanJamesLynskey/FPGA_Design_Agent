@@ -1,0 +1,96 @@
+{
+ "caught": 9,
+ "valid": 9,
+ "faults": [
+  {
+   "name": "no_transit_offset",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "the load does not add the transit time, so the destination's time runs behind by the whole transit of the request",
+   "status": "caught",
+   "returncode": 1,
+   "seconds": 4.5,
+   "pytest": "1 failed, 15 deselected in 4.16s"
+  },
+  {
+   "name": "offset_one_stage_short",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "the load adds one destination period too little, so the error window sits one period behind and leaves the bound",
+   "status": "caught",
+   "returncode": 1,
+   "seconds": 4.5,
+   "pytest": "1 failed, 15 deselected in 4.26s"
+  },
+  {
+   "name": "counter_stops_between_updates",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "the destination counter does not run between updates",
+   "status": "caught",
+   "returncode": 1,
+   "seconds": 4.7,
+   "pytest": "1 failed, 15 deselected in 4.38s"
+  },
+  {
+   "name": "source_clock_not_added",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "the data is taken one source clock after the request and the block does not add that clock, so the destination's time is one source period behind (the source period, 10 ns here, is outside the bound)",
+   "status": "caught",
+   "returncode": 1,
+   "seconds": 4.7,
+   "pytest": "1 failed, 15 deselected in 4.39s"
+  },
+  {
+   "name": "busy_not_held",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "a request is accepted in any state, so the release branch never runs and the source stays in the sending state for ever",
+   "status": "caught",
+   "returncode": 1,
+   "seconds": 4.5,
+   "pytest": "1 failed, 15 deselected in 4.24s"
+  },
+  {
+   "name": "acknowledge_never_returns",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "the destination never acknowledges, so the source stays busy for ever and only one update is made",
+   "status": "caught",
+   "returncode": 1,
+   "seconds": 4.7,
+   "pytest": "1 failed, 15 deselected in 4.39s"
+  },
+  {
+   "name": "epoch_does_not_count",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "epoch never changes, so a user cannot tell that time_o stepped",
+   "status": "caught",
+   "returncode": 1,
+   "seconds": 4.7,
+   "pytest": "1 failed, 15 deselected in 4.39s"
+  },
+  {
+   "name": "request_never_dropped",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "the request is never dropped after the acknowledge, so the handshake never completes and only one update is made",
+   "status": "caught",
+   "returncode": 1,
+   "seconds": 4.6,
+   "pytest": "1 failed, 15 deselected in 4.23s"
+  },
+  {
+   "name": "offset_ignores_late_resolution",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "the load offset is centred on the nominal transit window (STAGES + 1 to STAGES + 2 periods), not the one that includes a first stage resolving a clock late; correct in a zero-delay simulation, outside the bound under flow/cdc_inject.py's delay model",
+   "status": "caught",
+   "returncode": 1,
+   "seconds": 4.6,
+   "pytest": "1 failed, 15 deselected in 4.26s"
+  }
+ ]
+}

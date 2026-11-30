@@ -563,6 +563,77 @@ def apply_mtbf_answer(spec: dict[str, Any]) -> dict[str, Any]:
     return spec
 
 
+# ---- brief 252: the closest spacing of pulses across a crossing ----------------------------------------------------------------------------
+# A one-off event (a strobe, trigger, command, clear) that crosses between unrelated clocks as a pulse needs the closest spacing of two source pulses: a pulse synchroniser
+# loses a pulse that follows another too soon (AMD UG974 v2026.1, xpm_cdc_pulse src_pulse: at least 2 x the larger clock period from the falling edge to the next rising edge).
+# The answer is spec.yaml ``pulse_spacing`` ({unknown, min_spacing_ns | min_spacing_src_cycles, source, answer}); the default is "unknown", which means no pulse synchroniser:
+# a counter or FIFO crossing instead. flow/pulse_spacing.py computes the minimum from the clock periods and flow/standards_check.py STD-CDC-04 checks it.
+REQUEST_PULSE_CROSSING = re.compile(r"(?i)\b(?:pulse|strobe|doorbell|one[- ]shot|single[- ]cycle|trigger|event|toggle)\w*\b")
+PULSE_SEEN = r"(?i)closest spacing|pulse spacing|spacing of (?:two )?(?:source )?pulses|how close together"
+PULSE_QUESTION = ("This design has one-off events (a pulse, strobe, trigger or command) that cross between unrelated clocks. A pulse crossing loses a pulse that follows another too soon, "
+                  "so the design needs the CLOSEST SPACING of two such pulses on each crossing (from the start of one pulse to the start of the next). "
+                  "Answer with a time or a count, like '200 ns', '5 us' or '16 source clock cycles', for each crossing, or 'unknown' if pulses can come back to back.")
+PULSE_DEFAULT = "unknown: pulses may come back to back, so each such event crosses by a counter (the source counts events, the destination sees the difference) or an asynchronous FIFO, never a pulse synchroniser."
+PULSE_REASON = ("A pulse synchroniser (xpm_cdc_pulse or a toggle synchroniser) is correct only when two source pulses are at least a minimum time apart, set by the two clock periods "
+                "(flow/pulse_spacing.py: at least the pulse width plus twice the larger period, AMD UG974 v2026.1). A design that cannot state the spacing cannot use one; "
+                "a counter or FIFO crossing has no such limit and costs a few flip-flops (Edwards 2026 ch. 5.4).")
+_PULSE_NUM = re.compile(r"(?i)(\d+(?:\.\d+)?(?:e[+-]?\d+)?)\s*(ns|nanoseconds?|us|\u00b5s|microseconds?|ms|milliseconds?|(?:source\s+)?(?:clock\s+)?cycles?|(?:source\s+)?clocks?)\b")
+
+
+def request_has_pulse_crossing(request: str, spec: dict[str, Any]) -> bool:
+    """An asynchronous crossing (as for the MTBF question) and a pulse-like event named in the request or the spec summary."""
+    text = (request or "") + " \n " + str(spec.get("summary") or "")
+    return spec_has_async_crossing(request, spec) and bool(REQUEST_PULSE_CROSSING.search(text))
+
+
+def ensure_pulse_spacing_question(request: str, spec: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+    """Brief 252: a design with an asynchronous crossing and a pulse-like event, and no stated spacing (``pulse_spacing``, or a question that asks it), gets the pulse-spacing question
+    with its default (unknown: no pulse synchroniser). Returns (spec, whether it was added)."""
+    if spec.get("pulse_spacing") or not request_has_pulse_crossing(request, spec):
+        return spec, False
+    asked = " \n ".join(str(q.get("question", "")) for q in [*(spec.get("open_questions") or []), *(spec.get("resolved_questions") or [])]
+                        if isinstance(q, dict))
+    if re.search(PULSE_SEEN, asked):
+        return spec, False
+    spec = dict(spec)
+    spec["open_questions"] = [*(spec.get("open_questions") or []),
+                              {"question": PULSE_QUESTION, "default": PULSE_DEFAULT, "reason": PULSE_REASON}]
+    return spec, True
+
+
+def parse_pulse_spacing_answer(text: str) -> dict[str, Any] | None:
+    """``{unknown: True}`` for 'unknown' (or 'not sure', 'back to back'), ``{min_spacing_ns}`` for a time ('200 ns', '5 us', '2 ms') or ``{min_spacing_src_cycles}`` for a count of source clock
+    cycles; None when neither is found. The first figure in the answer is taken."""
+    t = text or ""
+    m = _PULSE_NUM.search(t)
+    if m:
+        v = float(m.group(1))
+        u = m.group(2).lower()
+        if u.endswith(("cycle", "cycles", "clock", "clocks")):
+            return {"min_spacing_src_cycles": v}
+        return {"min_spacing_ns": v * (1.0 if u.startswith("n") else 1e3 if u.startswith(("us", "\u00b5", "micro")) else 1e6)}
+    if re.search(r"(?i)\bunknown\b|not sure|don'?t know|do not know|back[- ]to[- ]back|no idea|cannot say", t):
+        return {"unknown": True}
+    return None
+
+
+def apply_pulse_spacing_answer(spec: dict[str, Any]) -> dict[str, Any]:
+    """Write the answered (or defaulted) pulse-spacing question into spec.yaml ``pulse_spacing: {unknown | min_spacing_ns | min_spacing_src_cycles, source, answer}``. ``source`` is ``stated`` for an
+    answer a person gave and ``default`` for the default or the oracle; a spec that already has the field is unchanged."""
+    if isinstance(spec.get("pulse_spacing"), dict):
+        return spec
+    for q in spec.get("resolved_questions") or []:
+        if not isinstance(q, dict) or not re.search(PULSE_SEEN, str(q.get("question", ""))):
+            continue
+        ans = str(q.get("answer") or "")
+        got = parse_pulse_spacing_answer(ans)
+        defaulted = q.get("status") == "defaulted" or q.get("by") in ("default", "oracle") or got is None
+        spec = dict(spec)
+        spec["pulse_spacing"] = {**(got or {"unknown": True}), "source": "default" if defaulted else "stated", "answer": ans}
+        return spec
+    return spec
+
+
 def request_is_protocol(request: str) -> bool:
     """The request names an exchange or messaging protocol (market data, order entry, a framed binary protocol, sequence numbers)."""
     return bool(REQUEST_PROTOCOL.search(request or ""))
