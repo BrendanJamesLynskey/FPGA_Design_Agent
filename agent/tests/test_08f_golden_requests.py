@@ -95,7 +95,12 @@ Goldens, oldest first:
   (``flow/architecture.py``). Only ``conventions``, ``conventions_text_noshell_False`` and ``conventions_text_noshell_True`` differ from the
   brief 246 golden. Runs before this change belong to the earlier goldens.
 - ``b252_request_golden.json`` (brief 252, 2026-11-30): prompts still pinned at knowledge 3be75b06; the conventions' design-standards summary gained STD-CDC-03 and STD-CDC-04 (flow/standards_check.py RULES) and the CDC primitive list gained ts_cross (flow/architecture.py), so ``conventions_text_noshell_False`` and ``conventions_text_noshell_True`` differ from the brief 251 golden; nothing else does. The knowledge-bank prompt text of brief 252 (KB PR b252-kb) is not in this golden: it takes effect when the pin moves, and that move needs its own golden. Runs before this change belong to the earlier goldens.
-- ``b252_kbpin_request_golden.json`` (planner re-pin, 2026-11-30): prompts pinned at knowledge b255b24 (KB #116, brief 252): conventions.txt gained the pulse-spacing, configuration-applied and time-crossing paragraphs, so ``conventions``, ``conventions_text_noshell_False`` and ``conventions_text_noshell_True`` differ from the brief 252 golden; nothing else does. It equals brief 252's pending golden (results/252_cdc_uptake/b252_request_golden_after_kb_pin.json). Runs before this change belong to the earlier goldens."""
+- ``b252_kbpin_request_golden.json`` (planner re-pin, 2026-11-30): prompts pinned at knowledge b255b24 (KB #116, brief 252): conventions.txt gained the pulse-spacing, configuration-applied and time-crossing paragraphs, so ``conventions``, ``conventions_text_noshell_False`` and ``conventions_text_noshell_True`` differ from the brief 252 golden; nothing else does. It equals brief 252's pending golden (results/252_cdc_uptake/b252_request_golden_after_kb_pin.json). Runs before this change belong to the earlier goldens.
+- ``b254_request_golden.json`` (brief 254, 2026-11-30): prompts still pinned at knowledge b255b24; the role jails (``agent/graph/roles.py``) gained ``GAP_REPORT.yaml``
+  (write for the Modeller, the Verifier and the Designer, read for the first two), because the write tool refused it ("the rtl sub-agent may not write
+  GAP_REPORT.yaml", brief 253's log) and no role could raise a gap report. Only ``roles_rules`` differs from the planner re-pin golden. The knowledge-bank prompt text of
+  brief 254 (KB branch b254-kb, the two-readings rule) is not in this golden: it takes effect when the pin moves, and that move needs its own golden
+  (``results/254_roles_report_gaps/b254_request_golden_after_kb_pin.json``). Runs before this change belong to the earlier goldens."""
 
 from __future__ import annotations
 
@@ -106,9 +111,10 @@ from agent.tests.request_golden import collect
 
 FIXTURES = Path(__file__).parent / "fixtures"
 EVAL1 = FIXTURES / "eval1_request_golden.json"
-GOLDEN = FIXTURES / "b252_kbpin_request_golden.json"          # the newest golden
+GOLDEN = FIXTURES / "b254_request_golden.json"          # the newest golden
 #: the hashes that differ from eval-1's, and the brief that changed each (an intended change is listed here, with why)
 CHANGED_SINCE_EVAL1 = {"arm_constants": "brief 80: Claude Code 2.1.321 accepted (ACCEPTED_CLI; the tool-text check passed)",
+                       "roles_rules": "brief 254: the role jails allow GAP_REPORT.yaml (write: Modeller, Verifier, Designer; read: Modeller, Verifier)",
                        "tool_registry": "brief 36: skill_index, skill_excerpt, load_skill(name=); brief 42 H9: report_digest; "
                                         "brief 50A: debug_plan, debug_capture, debug_query; brief 59A: axi_program_check, axi_simulate, axi_board_run; brief 56A: gt_plan; "
                                         "brief 68: bringup description (reference model); brief 71: check; brief 73: check name axi_profile; brief 97: latency_path, latency_budget; "
