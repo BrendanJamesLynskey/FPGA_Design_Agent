@@ -60,7 +60,7 @@ board run yet.
 
 | Entry | What it is | Tests |
 |---|---|---|
-| [ce_sync](ce_sync/README.md) | a level synchroniser whose flip-flops are clock-enabled every M destination clocks (STAGES flip-flops, ASYNC_REG and DONT_TOUCH), so each stage has M periods to settle: latency traded for MTBF; its own constraints (false path to the first stage, multicycle M between stages); levels only, never a single-cycle pulse; datasheet with the input contract, [DATASHEET.md](ce_sync/DATASHEET.md) | six (W, STAGES, M) points against a model clock by clock, latency range at every enable phase, the input-hold contract, a metastability-injection model with a negative control, 7 seeded faults; measured out of context on xck26 against `xpm_cdc_single`, [results/251_ce_sync](../results/251_ce_sync/README.md) |
+| [ce_sync](ce_sync/README.md) | a level synchroniser whose flip-flops are clock-enabled every M destination clocks (STAGES flip-flops with ASYNC_REG, the enable on their CE pins), so each stage has M periods to settle: latency traded for MTBF; its own constraints (false path to the first stage, multicycle M between stages); levels only, never a single-cycle pulse; datasheet with the input contract, [DATASHEET.md](ce_sync/DATASHEET.md) | six (W, STAGES, M) points against a model clock by clock, latency range at every enable phase, the input-hold contract, a metastability-injection model with a negative control, 7 seeded faults; measured out of context on xck26 against `xpm_cdc_single`, [results/251_ce_sync](../results/251_ce_sync/README.md) |
 
 ## Networking and packet processing
 

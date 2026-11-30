@@ -93,7 +93,7 @@ sweep_tested:
 boundary:
   registered_outputs: 'yes: q is the last chain flip-flop'
   cdc: the block IS a clock crossing, for levels; its constraints (constraints/ce_sync.tcl) write a false path to the first stage and a multicycle path of M between stages
-  part_specific: none (ASYNC_REG and DONT_TOUCH on the stages; the MTBF figure Vivado reports is UltraScale and UltraScale+ only)
+  part_specific: none (ASYNC_REG on the stages, DONT_TOUCH deliberately off (it turns the clock enable into a LUT hold mux); the MTBF figure Vivado reports is UltraScale and UltraScale+ only)
 limits: 'levels only: a pulse shorter than M x (STAGES + 1) clocks may be missed, and a multi-bit value is not seen coherently (each bit settles on its own), so a bus needs a handshake or Gray code around it; the enable phase is free-running and unrelated to anything outside the block; the multicycle constraint must be applied (constraints/ce_sync.tcl) or the tools time one period per stage; whether Vivado credits the multicycle in report_synchronizer_mtbf is measured in results/251_ce_sync'
 evidence:
   summary: 'cocotb against ip_lib/ce_sync/model.py clock by clock at six points; the declared latency range measured at every enable phase with both ends reached; the input-hold contract (a level held M x (STAGES + 1) clocks is seen at every phase, a one-clock pulse is missed at some); a metastability-injection model (stage 0 forced to X for a random resolution delay shorter than its settling time, then to a random old-or-new value per bit) in which q is never X and moves from old to new once, with a negative control (resolution beyond the settling time) in which X does reach q'

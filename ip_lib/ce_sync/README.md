@@ -57,7 +57,7 @@ Seeded faults (`faults.yaml`, run by `hil/ip_faults.py --blocks ce_sync`):
 
 - Registered outputs: yes: q is the last chain flip-flop.
 - Clock crossings: the block IS a clock crossing, for levels; its constraints (constraints/ce_sync.tcl) write a false path to the first stage and a multicycle path of M between stages.
-- Part, board or pin: none (ASYNC_REG and DONT_TOUCH on the stages; the MTBF figure Vivado reports is UltraScale and UltraScale+ only).
+- Part, board or pin: none (ASYNC_REG on the stages, DONT_TOUCH deliberately off (it turns the clock enable into a LUT hold mux); the MTBF figure Vivado reports is UltraScale and UltraScale+ only).
 - Depends on: nothing.
 
 ## Cost table

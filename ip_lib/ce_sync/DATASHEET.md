@@ -40,8 +40,11 @@ out-of-context Vivado run on one UltraScale+ part; none is from a board.
   range, not a number, and two instances are not phase-aligned with each other.
 * **No reset.** Every register loads `INIT` (the counter 0) at configuration (reset model: reprogram). Nothing in the block can be reset by a
   signal, and the output holds `INIT` for at least `STAGES x M` clocks after configuration.
-* **ASYNC_REG and DONT_TOUCH** are on every stage: do not remove them. Without ASYNC_REG the tools may place the stages apart and
-  `report_synchronizer_mtbf` does not see the chain.
+* **ASYNC_REG is on every stage and DONT_TOUCH is deliberately not.** Without ASYNC_REG the tools may place the stages apart and
+  `report_synchronizer_mtbf` does not see the chain. With DONT_TOUCH (measured, Vivado 2026.1, xck26) synthesis builds the enable as a LUT hold
+  mux in front of each flip-flop instead of using its CE pin: the LUT sits on the asynchronous input and between the stages, `report_cdc` raises
+  CDC-17 (MUX hold controlled CDC structure) and `report_synchronizer_mtbf` writes no report ("not a properly formed synchronizer chain").
+  Do not add DONT_TOUCH to the stages, and check after synthesis that each stage's CE pin is driven by the enable counter, not constant 1.
 * **A multi-stage chain is not a longer multicycle.** Each stage-to-stage path is a multicycle path of `M`, not of `M x STAGES`.
 * **7-series.** Vivado reports no MTBF there (and AMD publishes no device constants), so the flow gates a spec's MTBF requirement on the settling
   slack of each stage, not on a figure.

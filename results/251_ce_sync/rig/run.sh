@@ -12,11 +12,9 @@ out="$1"; shift; mkdir -p "$out"
 for cfg in "$@"; do
   IFS=_ read -r kind n m pb <<< "$cfg"
   while :; do
-    load=$(cut -d' ' -f1 /proc/loadavg); avail=$(awk '/MemAvailable/{print int($2/1048576)}' /proc/meminfo)
-    if awk -v l="$load" 'BEGIN{exit !(l < 6)}' && [ "$avail" -gt 12 ]; then
-      end=$(date -d "+12 min" +%H:%M)
-      if envs=$("$H/take_heavy_slot.sh" --env "251: Vivado impl $cfg, $(date +%H:%M), expected end $end, peak 4G"); then break; fi
-    fi
+    end=$(date -d "+12 min" +%H:%M)
+    # take_heavy_slot.sh decides (slot 1 when free; slot 2 only with the memory and load rules; a second Vivado impl run under its admission rule)
+    if envs=$("$H/take_heavy_slot.sh" --env "251: Vivado impl $cfg, $(date +%H:%M), expected end $end, peak 4G"); then break; fi
     echo "$(date +%H:%M) waiting for a slot ($cfg)"; sleep 60
   done
   eval "$envs"

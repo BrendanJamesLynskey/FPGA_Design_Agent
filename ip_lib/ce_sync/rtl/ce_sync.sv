@@ -41,7 +41,7 @@ module ce_sync #(
     // the chain: stage 0 samples d, every stage moves on the same enable. CE_SYNC_M carries M to the block's constraints.
     logic [W-1:0] chain [STAGES];
     for (genvar i = 0; i < STAGES; i++) begin : gen_stage
-        (* ASYNC_REG = "TRUE", DONT_TOUCH = "TRUE", CE_SYNC_M = M *) logic [W-1:0] st = W'(INIT);
+        (* ASYNC_REG = "TRUE", CE_SYNC_M = M *) logic [W-1:0] st = W'(INIT);
         if (i == 0) begin : g_first
             always_ff @(posedge dst_clk) if (en) st <= d;
         end else begin : g_next

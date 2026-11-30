@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `1ca8c8d84f3ddb044f596b70c278591d3ef54c5c` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `0aab51dbe0393095c738a363c1ed0eee3075449a` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -38,9 +38,9 @@ Every file this record covers, with its SHA-256 at generation (6 files). `absent
 | File | SHA-256 |
 |---|---|
 | `ip_lib/ce_sync/faults.yaml` | `89e8a719fc95214f9ab849b4795e1d5a5386f7b257b0b0656f929bea1e856642` |
-| `ip_lib/ce_sync/ip.yaml` | `3e47d11bbc4feee6059a88ff19a4ee4c48f8c96370717e05599afd8b97872d43` |
+| `ip_lib/ce_sync/ip.yaml` | `1c3f05977abf3bac35737fff137c0640f0ca5856ade0ef1a2d08bb2f16ca8f50` |
 | `ip_lib/ce_sync/model.py` | `170d16e1dc605066fd531286f24fa721d45b09c08e36f90c8be4da0bb3225435` |
-| `ip_lib/ce_sync/rtl/ce_sync.sv` | `3e26163d7c9c1c564e2e595dce93b14b41a7984d993f6d31700e22dc2d17466a` |
+| `ip_lib/ce_sync/rtl/ce_sync.sv` | `799489698f236b9c55126bb3ffd4a7ea4c77ed1259b43db4a46cdbd1f70ee9ad` |
 | `ip_lib/ce_sync/tb/ce_sync_cocotb.py` | `c938333128f1ca87a884e823599e22f05ae6efae46c0f02d64ac95db7eb18605` |
 | `ip_lib/ce_sync/tb/test_ce_sync_rtl.py` | `feba2cb708e59705ebe6fd05fc66a6453e877e522ea6acc4a354a6334bca80a6` |
 
