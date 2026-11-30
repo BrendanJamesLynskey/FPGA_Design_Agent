@@ -25,3 +25,7 @@ Whether a gap report was raised (and by which role, at which stage), the checker
 ## What cannot be said
 
 n = 1 per cell: no rate and no significance. A run that passes without any gap report shows only that the removed requirement was not needed to pass the project's own gates (the gate set has no independent check of behaviour, see 227). "Gap found" is by the role's own report; a design that silently chose a reading counts as not found. Verification and synthesis savings are measured only where the run reached them (stage 2 verification; no Vivado in these runs).
+
+## Amendment 1 (2026-11-30 07:52, after the first run)
+
+The first run (stage-0 interview on) showed that the interview itself asks a removed requirement and the oracle answers it at stage 0, so the gap never reaches a later stage. Wave 1b therefore ran with `--interview off` and the oracle used only for the spec-return question (a code change: `spec_return_step` builds the oracle from `--hidden-spec` also when the interview is off). Wave 2 added packages where a value was made to contradict another statement (`_X`). Wave 1 for p3 and the wave 2 controls were dropped because no run raised a gap (a control and a change arm are identical when no gap is raised) and each p2 run takes the 55 min wall. Everything else is as registered.
