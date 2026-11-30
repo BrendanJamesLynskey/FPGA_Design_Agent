@@ -1,0 +1,83 @@
+{
+ "b96_kr260_10g": {
+  "lut_need": 4900,
+  "cells": [
+   "u_rx/*",
+   "u_p_go/*",
+   "u_p_so/*",
+   "u_p_fe/*",
+   "u_p_or/*",
+   "u_p_pr/*",
+   "u_bus/*",
+   "u_tx/*"
+  ],
+  "clocks": [
+   [
+    "rx_clk",
+    6.2061
+   ],
+   [
+    "tx_clk",
+    6.2061
+   ]
+  ],
+  "start": "the register that captures the GT word holding the price (wrapper register rx_data)",
+  "end": "the transmit word register inside tx_path that drives gt_tx_d (start block of the order frame)",
+  "region_B": [
+   "SLICE_X23Y60:SLICE_X40Y104",
+   810
+  ],
+  "region_C": [
+   "SLICE_X23Y60:SLICE_X40Y126",
+   1206
+  ]
+ },
+ "b110_itch_ouch": {
+  "lut_need": 6868,
+  "cells": [
+   "u_dut/u_mold/*",
+   "u_dut/u_dec/*",
+   "u_dut/u_book/*",
+   "u_dut/u_risk/*",
+   "u_dut/u_ouch/*"
+  ],
+  "clocks": [
+   [
+    "clk",
+    6.2061
+   ]
+  ],
+  "start": "the wrapper's registered payload stream (s_d, s_v) entering mold_rx",
+  "end": "the OUCH order frame's first word register in ouch_enter (o_d)",
+  "region_B": [
+   "SLICE_X23Y60:SLICE_X40Y122",
+   1134
+  ],
+  "region_C": [
+   "SLICE_X23Y60:SLICE_X40Y153",
+   1692
+  ]
+ },
+ "b119_tcp_fast": {
+  "lut_need": 1611,
+  "cells": [
+   "u_dut/*"
+  ],
+  "clocks": [
+   [
+    "clk",
+    6.2061
+   ]
+  ],
+  "start": "the go register (and the registered order fields) entering tcp_fast",
+  "end": "the segment byte register at tcp_fast's output",
+  "region_B": [
+   "SLICE_X23Y60:SLICE_X40Y74",
+   270
+  ],
+  "region_C": [
+   "SLICE_X23Y60:SLICE_X40Y81",
+   396
+  ]
+ }
+}
