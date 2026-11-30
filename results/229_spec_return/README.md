@@ -26,7 +26,21 @@ Not run: wave 1 for p3_crc_engine (both arms) and the wave 2 control arms; the 2
 - **Control against change**: p1 wave 1b, same seeded package, same stop gate (lint), 6 against 7 stage-2 visits, 3.52 against 2.96 USD plan estimate, 1756 against 1102 s. That is run-to-run noise at n = 1, not an effect: no spec return happened in the change arm.
 - A seeded gap that the stage-0 interview or the Clarifier closes is not a late gap. A fair test of the return needs a gap the Clarifier cannot see (a conflict between two statements it reads as one, or a consequence found only when a test is written) and a design whose lint path is clean; neither was available here. This is the main open item.
 
-## Not measured, said plainly
+## Known gaps and limits
 
 - Gap found at which stage / question asked / answer applied on a real run: none occurred. The code path from a role's report to the rewind runs in tests with a stub runtime (`test_advance_hook_*`), and the `--interview off` oracle path, the resume hook and the flags were run only as far as: flags accepted, the role prompts carry the note, `spec_returns.json` is written, `summary.json` carries the `spec_return` block (zeroes). The pause and resume through `python -m agent resume` were **not** run against a live run.
 - Synthesis and implementation reuse: no run reached Vivado (stage 2 only). The licence note is from brief 100b (incremental implementation refused under Basic, Vivado 12-29181), not re-measured.
+- n = 1 per cell; wave 1 for p3_crc_engine, the wave 2 control arms and the 2nd and 3rd runs per package were not run.
+
+## Records
+
+- `prereg.md`: the pre-registration, stamped before any run (one amendment, recorded in it).
+- `runs.csv`: one row per run, written by `tools/spec_return_collect.py`; `collect_errors.txt`: the 3 runs that hit the 55 min wall and wrote no `summary.json`.
+- `logs/`: the claude_code log of every counted run (`b229_`, `b229L_`, `b229X_` tags as in the table).
+- No-model evidence: `agent/tests/test_229_spec_return.py` (26 tests).
+
+## Reproduce
+
+- Tests: `python -m pytest agent/tests/test_229_spec_return.py` (prompts from the pinned knowledge checkout, `FDA_PROMPTS_DIR`).
+- A run: the arguments in `prereg.md` (`--interview oracle --oracle claude_code --hidden-spec <full document> --requirements loose --stop-after 2
+  --verif-level V2`, plus `--spec-return on` for the change arm) on the seeded packages it names; then `python3 tools/spec_return_collect.py` to rebuild `runs.csv`.
