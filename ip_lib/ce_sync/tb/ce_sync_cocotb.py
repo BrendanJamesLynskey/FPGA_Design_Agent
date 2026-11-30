@@ -92,6 +92,11 @@ async def test_latency_range_and_both_ends_reached(dut):
         assert lo <= n <= hi, f"phase {phase}: latency {n} outside {lo}..{hi}"
         seen.add(n)
     assert seen == set(range(lo, hi + 1)), f"across {M} phases the latencies {sorted(seen)} do not cover {lo}..{hi}"
+    rec = os.environ.get("CS_RECORD")                    # results/251_ce_sync/sim_latency.jsonl: one line per parameter point
+    if rec:
+        import json
+        with open(rec, "a") as f:
+            f.write(json.dumps({"W": W, "STAGES": STAGES, "M": M, "measured_latencies": sorted(seen), "declared": [lo, hi]}) + "\n")
 
 
 @cocotb.test()

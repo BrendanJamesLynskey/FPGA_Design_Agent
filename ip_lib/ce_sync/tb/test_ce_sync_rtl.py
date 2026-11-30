@@ -29,7 +29,7 @@ def test_point(w, stages, m):
     params = {"W": w, "STAGES": stages, "M": m}
     r.build(sources=srcs, hdl_toplevel="ce_sync", parameters=params, build_dir=build, timescale=("1ns", "1ps"), always=True, build_args=["-g2012"])
     env = {"PYTHONPATH": os.pathsep.join([str(ROOT), str(TB), os.environ.get("PYTHONPATH", "")]),
-           "CS_W": str(w), "CS_STAGES": str(stages), "CS_M": str(m)}
+           "CS_W": str(w), "CS_STAGES": str(stages), "CS_M": str(m), **({"CS_RECORD": os.environ["CS_RECORD"]} if "CS_RECORD" in os.environ else {})}
     res = r.test(test_module="ce_sync_cocotb", hdl_toplevel="ce_sync", build_dir=build, test_dir=TB, parameters=params, extra_env=env,
                  results_xml=str(build / "results.xml"), log_file=build / "sim.log", timescale=("1ns", "1ps"))
     cases = list(ET.parse(res).getroot().iter("testcase"))

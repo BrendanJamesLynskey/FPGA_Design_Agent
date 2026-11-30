@@ -129,3 +129,47 @@ def test_gate_reads_the_requirement_from_the_design_spec(tmp_path):
     assert r is not None and not r["pass"] and r["mtbf_requirement"]["years"] == 1e300
     (design / "spec.yaml").write_text("summary: none\n")
     assert gates._cdc_margin(d, None, {"part": US})["pass"]
+
+
+# ---- recorded Vivado 2026.1 output on xck26 (results/251_ce_sync/raw): the same files the flow reads --------------------------------------------
+REC = Path(__file__).parent / "fixtures" / "ce_sync_251"
+
+
+def _rec(tmp: Path, cfg: str, *, a7: bool = False) -> Path:
+    d = tmp / "build"
+    d.mkdir(parents=True)
+    (d / "bus_skew_route.rpt").write_text(NOBUS)
+    shutil.copy(REC / cfg / "sync_settling_route.rpt", d / "sync_settling_route.rpt")
+    if not a7:
+        shutil.copy(REC / cfg / "mtbf.rpt", d / "mtbf_route.rpt")
+    return d
+
+
+def test_the_settling_parser_reads_a_real_report_timing_file():
+    s = CM.parse_settling((REC / "ce_2_2_2.000" / "sync_settling_route.rpt").read_text())
+    assert s["ok"] and not s["none"] and len(s["stages"]) == 1
+    st = s["stages"][0]
+    assert st["slack_ns"] == 3.598 and st["requirement_ns"] == 4.0 and "gen_stage[0]" in st["source"] and "gen_stage[1]" in st["dest"]
+    x = CM.parse_settling((REC / "xpm_2_1_2.000" / "sync_settling_route.rpt").read_text())
+    assert [(t["slack_ns"], t["requirement_ns"]) for t in x["stages"]] == [(1.48, 2.0)]
+
+
+def test_vivado_credits_the_multicycle_so_the_gate_uses_its_figure(tmp_path):
+    """Measured (results/251_ce_sync): the report's settling time for the clock-enabled chain (M = 2, 2 stages) is 5.15 ns against 2.92 ns for a 2-stage XPM chain at the same
+    clock, and its MTBF 2.06e29 against 1.73e13 years; so the requirement gate reads Vivado's own figure for this block."""
+    ce = CM.parse_mtbf((REC / "ce_2_2_2.000" / "mtbf.rpt").read_text())["chains"][0]
+    xp = CM.parse_mtbf((REC / "xpm_2_1_2.000" / "mtbf.rpt").read_text())["chains"][0]
+    assert (ce["settling_ns"], xp["settling_ns"]) == ("5.15", "2.92") and ce["mtbf_years"] == 2.06e29 and xp["mtbf_years"] == 1.73e13
+    ok = CM.evaluate(_rec(tmp_path / "a", "ce_2_2_2.000"), part=US, mtbf_requirement={"years": 1e20, "scope": "per_chain"})
+    assert ok["pass"] and ok["mtbf_basis"] == "vivado_report_synchronizer_mtbf"
+    miss = CM.evaluate(_rec(tmp_path / "b", "ce_2_2_2.000"), part=US, mtbf_requirement={"years": 1e30, "scope": "per_chain"})
+    assert not miss["pass"] and "CDCM-MTBF-LOW" in _codes(miss, "gate")
+    # the same requirement, 1e20 years, that the 2-stage XPM chain misses and the clock-enabled chain meets
+    assert not CM.evaluate(_rec(tmp_path / "c", "xpm_2_1_2.000"), part=US, mtbf_requirement={"years": 1e20})["pass"]
+
+
+def test_the_7series_gate_on_a_real_settling_file(tmp_path):
+    d = _rec(tmp_path, "ce_2_2_2.000", a7=True)
+    assert CM.evaluate(d, part=A7, mtbf_requirement={"years": 1e9, "min_settling_ns": 3.0})["pass"]
+    r = CM.evaluate(d, part=A7, mtbf_requirement={"years": 1e9, "min_settling_ns": 3.7})
+    assert not r["pass"] and _codes(r, "gate") == {"CDCM-SETTLE-LOW"}
