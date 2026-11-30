@@ -472,7 +472,25 @@ def _cdc_margin(d: Path, architecture: Path | None, prep: dict[str, Any]) -> dic
         import cdc_margin
     arch = _architecture_for(d, architecture) or {}
     return cdc_margin.evaluate(d, crossings=[c for c in (arch.get("crossings") or []) if isinstance(c, dict)],
-                               mtbf_target_years=arch.get("mtbf_target_years"), part=str(prep.get("part", "")))
+                               mtbf_target_years=arch.get("mtbf_target_years"), part=str(prep.get("part", "")),
+                               mtbf_requirement=_mtbf_requirement(d, prep))
+
+
+def _mtbf_requirement(d: Path, prep: dict[str, Any]) -> dict[str, Any] | None:
+    """The spec's ``mtbf_requirement`` (brief 251: ``{years, scope, source}``), from the design's spec.yaml; None when the spec has none (the check is then
+    advisory against the default target)."""
+    import yaml
+    root = Path(__file__).resolve().parents[1]
+    design = root / prep["design"] if prep.get("design") else d.parent.parent
+    try:
+        data = yaml.safe_load((design / "spec.yaml").read_text()) if (design / "spec.yaml").is_file() else None
+    except (yaml.YAMLError, OSError):
+        return None
+    r = data.get("mtbf_requirement") if isinstance(data, dict) else None
+    try:                       # YAML reads 1e9 (no sign in the exponent) as a string
+        return {**r, "years": float(r["years"])} if isinstance(r, dict) and r.get("years") else None
+    except (TypeError, ValueError):
+        return None
 
 
 def _gt(d: Path, g: dict[str, bool]) -> dict[str, Any] | None:

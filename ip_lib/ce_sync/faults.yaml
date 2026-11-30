@@ -1,0 +1,52 @@
+# Seeded faults; run by hil/ip_faults.py --blocks ce_sync: each must make the block's tests fail.
+runner: hil/ip_faults.py          # the fault runner that owns this block's faults (the other runner skips it)
+faults:
+- name: enable_every_clock
+  file: ce_sync.sv
+  old: "assign en = (cnt == CW'(M - 1));"
+  new: "assign en = 1'b1;"
+  class: value
+  why: the enable is always high, so the chain is an ordinary synchroniser with one clock per stage and the multicycle constraint would be wrong
+  test: ip_lib/ce_sync/tb/test_ce_sync_rtl.py -k test_point
+- name: divider_short_period
+  file: ce_sync.sv
+  old: "always_ff @(posedge clk) cnt <= en ? '0 : cnt + 1'b1;"
+  new: "always_ff @(posedge clk) cnt <= en ? CW'(1) : cnt + 1'b1;"
+  class: value
+  why: the counter restarts at 1, so the enable comes every M - 1 clocks
+  test: ip_lib/ce_sync/tb/test_ce_sync_rtl.py -k test_point
+- name: output_one_stage_early
+  file: ce_sync.sv
+  old: "assign q = chain[STAGES-1];"
+  new: "assign q = chain[STAGES-2];"
+  class: value
+  why: q is taken from the stage before the last, one enable period early
+  test: ip_lib/ce_sync/tb/test_ce_sync_rtl.py -k test_point
+- name: later_stages_free_running
+  file: ce_sync.sv
+  old: "always_ff @(posedge clk) if (en) st <= chain[i-1];"
+  new: "always_ff @(posedge clk) st <= chain[i-1];"
+  class: value
+  why: stages after the first are not clock-enabled, so they get one clock to settle, not M
+  test: ip_lib/ce_sync/tb/test_ce_sync_rtl.py -k test_point
+- name: first_stage_free_running
+  file: ce_sync.sv
+  old: "always_ff @(posedge clk) if (en) st <= d;"
+  new: "always_ff @(posedge clk) st <= d;"
+  class: value
+  why: the first stage samples the input every clock and the second sees it with one clock to settle
+  test: ip_lib/ce_sync/tb/test_ce_sync_rtl.py -k test_point
+- name: inverted_data
+  file: ce_sync.sv
+  old: "always_ff @(posedge clk) if (en) st <= d;"
+  new: "always_ff @(posedge clk) if (en) st <= ~d;"
+  class: value
+  why: the first stage inverts the level
+  test: ip_lib/ce_sync/tb/test_ce_sync_rtl.py -k test_point
+- name: stage_dropped
+  file: ce_sync.sv
+  old: "assign chain[i] = st;"
+  new: "assign chain[i] = (i == STAGES - 1) ? chain[i-1] : st;"
+  class: value
+  why: the last stage is bypassed, so the chain has one stage fewer than declared
+  test: ip_lib/ce_sync/tb/test_ce_sync_rtl.py -k test_point

@@ -1,0 +1,69 @@
+{
+ "caught": 7,
+ "valid": 7,
+ "faults": [
+  {
+   "name": "enable_every_clock",
+   "block": "ce_sync",
+   "class": "value",
+   "why": "the enable is always high, so the chain is an ordinary synchroniser with one clock per stage and the multicycle constraint would be wrong",
+   "status": "caught",
+   "seconds": 0.9,
+   "pytest": "1 failed, 6 deselected in 0.64s"
+  },
+  {
+   "name": "divider_short_period",
+   "block": "ce_sync",
+   "class": "value",
+   "why": "the counter restarts at 1, so the enable comes every M - 1 clocks",
+   "status": "caught",
+   "seconds": 1.2,
+   "pytest": "1 failed, 6 deselected in 0.82s"
+  },
+  {
+   "name": "output_one_stage_early",
+   "block": "ce_sync",
+   "class": "value",
+   "why": "q is taken from the stage before the last, one enable period early",
+   "status": "caught",
+   "seconds": 1.5,
+   "pytest": "1 failed, 6 deselected in 1.15s"
+  },
+  {
+   "name": "later_stages_free_running",
+   "block": "ce_sync",
+   "class": "value",
+   "why": "stages after the first are not clock-enabled, so they get one clock to settle, not M",
+   "status": "caught",
+   "seconds": 1.2,
+   "pytest": "1 failed, 6 deselected in 0.91s"
+  },
+  {
+   "name": "first_stage_free_running",
+   "block": "ce_sync",
+   "class": "value",
+   "why": "the first stage samples the input every clock and the second sees it with one clock to settle",
+   "status": "caught",
+   "seconds": 1.1,
+   "pytest": "1 failed, 6 deselected in 0.85s"
+  },
+  {
+   "name": "inverted_data",
+   "block": "ce_sync",
+   "class": "value",
+   "why": "the first stage inverts the level",
+   "status": "caught",
+   "seconds": 0.9,
+   "pytest": "1 failed, 6 deselected in 0.62s"
+  },
+  {
+   "name": "stage_dropped",
+   "block": "ce_sync",
+   "class": "value",
+   "why": "the last stage is bypassed, so the chain has one stage fewer than declared",
+   "status": "caught",
+   "seconds": 1.5,
+   "pytest": "1 failed, 6 deselected in 1.10s"
+  }
+ ]
+}
