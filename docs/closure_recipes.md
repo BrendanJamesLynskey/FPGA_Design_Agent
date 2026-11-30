@@ -58,6 +58,14 @@ is worth 10 weight points):
 | utilisation of 70 % or more | the congestion sets |
 | always | the performance sweep in the order the 178 evaluation found useful, the named sets, one post-route `phys_opt` pass |
 
+**The `pblock` recipe is offered last (brief 248).** It is generated only when the features carry a latency-path definition from the design itself
+(`fast_path_cells`: instance patterns; `fast_path_lut`: the LUTs those cells use; `pblock_columns`: legal SLICE columns and a start row on the part), never from
+the failing report's cells. The region is the smallest whole-row range holding 1.3 x those LUTs (`closure_recipes.pblock_region`, the same rule `pre` applies).
+Its weight (1.0) is below every other rule's, so the search tries it only after the sweep, and its reason cites the measurement: `results/248_pblock/`
+(three designs, three arms, five placement settings, out of context on the xck26; the pre-registered rule is in `PREREG.md`, the outcome in `decision.json`).
+The measurement did not meet the rule, so the default stays: no committed build uses a pblock, and a design that has none is not changed
+(`agent/tests/test_248_pblock.py` checks the generated lines against the Tcl of the real runs and that nothing else moves).
+
 The thresholds are first values chosen before the measurement, not fitted; they change only with a dated note and a measurement.
 
 ## The search

@@ -33,6 +33,13 @@ ROOT = Path(__file__).resolve().parents[2]
 HOPELESS_WNS_NS = -1.5
 #: shrinkage of a recipe's mean past gain: n / (n + K) of the mean, so one design's win counts for a quarter
 SHRINK_K = 3.0
+#: brief 248: a pblock for the latency path is offered last. results/248_pblock/ measured it (3 designs x 3 arms x 5 placement settings, out of context,
+#: xck26, Vivado 2026.1) against the pre-registered rule (median fast-path delay at least 5 % lower and no wider spread, on two of three designs); the
+#: verdict and the numbers are in PBLOCK_REASON and results/248_pblock/decision.json. The weight is below every other rule's, so it is tried only after them.
+PBLOCK_NAME = "fast_path"
+PBLOCK_WEIGHT = 1.0
+PBLOCK_REASON = ("a pblock for the latency path: measured in brief 248 (results/248_pblock, xck26, out of context) and it did not meet the pre-registered rule "
+                 "(median fast-path delay at least 5 % lower with no wider spread, on two of three designs); tried only after the sweep")
 NOISE_NS = 0.05                                    # 178: differences under ~0.05 ns are inside placement noise; a candidate must beat its parent by more
 
 
@@ -49,6 +56,11 @@ class Features:
     destination: str = ""
     util_pct: float | None = None                   # the largest of LUT/FF use, percent of the device
     clock_ns: float | None = None
+    # brief 248: the spec's latency-critical path, from the design's own latency-path definition (never from this report). All three must be given for the
+    # pblock recipe to be offered: cell patterns (named instances), the LUTs those cells use, and legal SLICE columns/start row on the part (x0, x1, y0).
+    fast_path_cells: tuple[str, ...] = ()
+    fast_path_lut: int | None = None
+    pblock_columns: tuple[int, int, int] | None = None
 
     @classmethod
     def from_digest(cls, dg: dict[str, Any]) -> "Features":
@@ -108,6 +120,10 @@ def _calls(f: Features, family: str) -> list[tuple[str, dict[str, Any], float, s
                 "a post-route phys_opt pass on the routed checkpoint (cheap: no re-placement)"))
     if w < -0.3 and not logic_bound:
         out.append(("retime", {"where": "phys"}, 20, "a large miss with no clear path class: phys_opt retiming"))
+    if f.fast_path_cells and f.fast_path_lut and f.pblock_columns:
+        x0, x1, y0 = f.pblock_columns
+        region, _ = R.pblock_region(f.fast_path_lut, x0, x1, y0, family)
+        out.append(("pblock", {"name": PBLOCK_NAME, "regions": [region], "cells": list(f.fast_path_cells)[:8]}, PBLOCK_WEIGHT, PBLOCK_REASON))
     return out
 
 

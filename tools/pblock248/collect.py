@@ -18,7 +18,8 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from designs.b119_tcp_fast.ooc.ooc import parse as ooc_parse  # noqa: E402
 from tools.pblock248.designs import CLOCK_NS, DESIGNS  # noqa: E402
-from tools.pblock248.plans import SEEDS  # noqa: E402
+from tools.pblock248.plans import SEEDS, region_for  # noqa: E402
+from tools.pblock248.run_matrix import lut_need  # noqa: E402
 
 DELAY = re.compile(r"Data Path Delay:\s+(-?\d+\.\d+)ns")
 SLACK = re.compile(r"^\s*Slack \((?:MET|VIOLATED)\)\s*:\s*(-?\d+\.\d+)ns", re.M)
@@ -127,6 +128,20 @@ def main() -> int:
         if r["status"] == "ok" and a:
             r["ff_equals_arm_A"] = r["ff"] == a["ff"]
             r["lut_minus_arm_A"] = r["lut"] - a["lut"]
+    inputs = {}
+    for design in DESIGNS:
+        sy = build / design / "synth"
+        if not (sy / "synth_utilization_hier.rpt").exists():
+            continue
+        need = lut_need(design)
+        inputs[design] = {"lut_need": need, "cells": DESIGNS[design]["cells"], "clocks": DESIGNS[design]["clocks"], "start": DESIGNS[design]["start"],
+                          "end": DESIGNS[design]["end"], "region_B": region_for(need, 1.0), "region_C": region_for(need, 1.5)}
+        dst = out / "raw" / design / "synth"
+        dst.mkdir(parents=True, exist_ok=True)
+        for f in ("synth_utilization_hier.rpt", "cell_counts.json", "clock.xdc", "synth.tcl"):
+            if (sy / f).exists():
+                shutil.copy2(sy / f, dst / f)
+    (out / "design_inputs.json").write_text(json.dumps(inputs, indent=1) + "\n")
     (out / "runs.json").write_text(json.dumps(rows, indent=1) + "\n")
     cols = ["design", "arm", "seed", "status", "fastpath_delay_ns", "fastpath_top50_mean_ns", "wns_ns", "whs_ns", "fmax_est_mhz", "lut", "ff", "build_seconds", "ff_equals_arm_A", "lut_minus_arm_A", "pblock_assigned_roots", "error"]
     with (out / "summary.csv").open("w", newline="") as f:
