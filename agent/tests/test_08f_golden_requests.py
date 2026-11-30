@@ -100,7 +100,8 @@ Goldens, oldest first:
   (write for the Modeller, the Verifier and the Designer, read for the first two), because the write tool refused it ("the rtl sub-agent may not write
   GAP_REPORT.yaml", brief 253's log) and no role could raise a gap report. Only ``roles_rules`` differs from the planner re-pin golden. The knowledge-bank prompt text of
   brief 254 (KB branch b254-kb, the two-readings rule) is not in this golden: it takes effect when the pin moves, and that move needs its own golden
-  (``results/254_roles_report_gaps/b254_request_golden_after_kb_pin.json``). Runs before this change belong to the earlier goldens."""
+  (``results/254_roles_report_gaps/b254_request_golden_after_kb_pin.json``). Runs before this change belong to the earlier goldens.
+- ``b254_kbpin_request_golden.json`` (planner re-pin, 2026-11-30): prompts pinned at knowledge 0bbb4e3 (KB #118, brief 254): the Modeller, Verifier and Designer prompts gained the two-readings rule, so ``prompts``, ``prompts_formatted_noshell_False`` and ``prompts_formatted_noshell_True`` differ from the brief 254 golden; nothing else does. It equals brief 254's pending golden. Runs before this change belong to the earlier goldens."""
 
 from __future__ import annotations
 
@@ -111,7 +112,7 @@ from agent.tests.request_golden import collect
 
 FIXTURES = Path(__file__).parent / "fixtures"
 EVAL1 = FIXTURES / "eval1_request_golden.json"
-GOLDEN = FIXTURES / "b254_request_golden.json"          # the newest golden
+GOLDEN = FIXTURES / "b254_kbpin_request_golden.json"          # the newest golden
 #: the hashes that differ from eval-1's, and the brief that changed each (an intended change is listed here, with why)
 CHANGED_SINCE_EVAL1 = {"arm_constants": "brief 80: Claude Code 2.1.321 accepted (ACCEPTED_CLI; the tool-text check passed)",
                        "roles_rules": "brief 254: the role jails allow GAP_REPORT.yaml (write: Modeller, Verifier, Designer; read: Modeller, Verifier)",
@@ -121,7 +122,7 @@ CHANGED_SINCE_EVAL1 = {"arm_constants": "brief 80: Claude Code 2.1.321 accepted 
                                         "brief 101: oss_synth, eqy_check (no role is offered them); brief 96D: eye_scan (no role is offered it); brief 104: design_analysis (no role is offered it); brief 106: check names constants and stale; brief 105A: check names constraint_scope and xpm_sim; brief 114: doc_crossread (no role is offered it); brief 150: ip_lookup (offered to the Designer at stage 1); brief 206: check name init_values; brief 207: check name cdc_margin; brief 208: check name clock_mux; brief 190: check name fastpath; brief 225: drive_instrument (no role is offered it)",
                        "prompts": "brief 53: requirement quality (clarify) and requirement tags (tests); brief 68: role names; "
                                   "brief 71: the check tool (rtl); brief 73: the interface profile (clarify, rtl); "
-                                  "brief 70: the Designer's reset paragraph (rtl)",
+                                  "brief 70: the Designer's reset paragraph (rtl); brief 254 pin (KB 0bbb4e3): two-readings rule (model, tests, rtl)",
                        "conventions": "brief 68: role names (Tests (Verifier)); brief 251 pin (KB 3be75b06): 246 clock_relations paragraph, 251 ce_sync rule; brief 252 pin (KB b255b24): pulse spacing, configuration applied, time crossing paragraphs",
                        "conventions_text_noshell_False": "brief 68: as conventions; brief 205: the STD-INIT-01 rule text (rtl.initial_values); brief 231: STD-INIT-02; brief 246: STD-COMB-01, STD-STUB-01, STD-RST-02; brief 251: ce_sync as a bank CDC primitive; brief 252: STD-CDC-03, STD-CDC-04, ts_cross as a bank CDC primitive; brief 252 pin (KB b255b24): pulse spacing, configuration applied, time crossing paragraphs",
                        "conventions_text_noshell_True": "brief 68: as conventions; brief 205: the STD-INIT-01 rule text (rtl.initial_values); brief 231: STD-INIT-02; brief 246: STD-COMB-01, STD-STUB-01, STD-RST-02; brief 251: ce_sync as a bank CDC primitive; brief 252: STD-CDC-03, STD-CDC-04, ts_cross as a bank CDC primitive; brief 252 pin (KB b255b24): pulse spacing, configuration applied, time crossing paragraphs",
@@ -129,8 +130,8 @@ CHANGED_SINCE_EVAL1 = {"arm_constants": "brief 80: Claude Code 2.1.321 accepted 
                        "tests_conventions_text_noshell_True": "brief 68: as conventions",
                        "hw_format": "brief 68: reference model for blind model",
                        "model_contract": "brief 68: the Modeller and the Verifier",
-                       "prompts_formatted_noshell_False": "brief 53: as prompts; brief 73: as prompts; brief 70: as prompts",
-                       "prompts_formatted_noshell_True": "brief 53: as prompts; brief 73: as prompts; brief 70: as prompts",
+                       "prompts_formatted_noshell_False": "brief 53: as prompts; brief 73: as prompts; brief 70: as prompts; brief 254 pin (KB 0bbb4e3): two-readings rule (model, tests, rtl)",
+                       "prompts_formatted_noshell_True": "brief 53: as prompts; brief 73: as prompts; brief 70: as prompts; brief 254 pin (KB 0bbb4e3): two-readings rule (model, tests, rtl)",
                        "plan_tests_False": "shell 1.1 (BUILD_ID at 0x05): the tests role reads the shell's protocol and driver",
                        "plan_tests_True": "shell 1.1: as plan_tests_False",
                        "cli_argv_tests_False": "shell 1.1: as plan_tests_False",
