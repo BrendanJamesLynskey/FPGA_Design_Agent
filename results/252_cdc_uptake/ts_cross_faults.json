@@ -1,0 +1,78 @@
+{
+ "caught": 7,
+ "valid": 8,
+ "faults": [
+  {
+   "name": "no_transit_offset",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "the load does not add the transit time, so the destination's time runs behind by the whole transit of the request",
+   "status": "caught",
+   "seconds": 6.5,
+   "pytest": "1 failed, 15 deselected in 6.07s"
+  },
+  {
+   "name": "offset_one_stage_short",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "the load adds one destination period too little, so the error window sits one period behind and leaves the bound",
+   "status": "caught",
+   "seconds": 6.9,
+   "pytest": "1 failed, 15 deselected in 6.49s"
+  },
+  {
+   "name": "counter_stops_between_updates",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "the destination counter does not run between updates",
+   "status": "caught",
+   "seconds": 4.2,
+   "pytest": "1 failed, 15 deselected in 3.84s"
+  },
+  {
+   "name": "data_register_free_running",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "the data register follows the source time on every clock, so the destination reads a value newer than the one the request was made with (a torn, wrong time)",
+   "status": "SURVIVED",
+   "seconds": 6.5,
+   "pytest": "1 passed, 15 deselected in 6.21s"
+  },
+  {
+   "name": "busy_not_held",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "a request is accepted while another is in flight, so two toggles can land inside one synchroniser time and one update is lost (and the data changes under the destination)",
+   "status": "caught",
+   "seconds": 6.4,
+   "pytest": "1 failed, 15 deselected in 5.99s"
+  },
+  {
+   "name": "acknowledge_never_returns",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "the acknowledge does not follow the request, so the source stays busy for ever and only one update is made",
+   "status": "caught",
+   "seconds": 6.4,
+   "pytest": "1 failed, 15 deselected in 5.99s"
+  },
+  {
+   "name": "epoch_does_not_count",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "epoch never changes, so a user cannot tell that time_o stepped",
+   "status": "caught",
+   "seconds": 4.3,
+   "pytest": "1 failed, 15 deselected in 3.95s"
+  },
+  {
+   "name": "toggle_not_toggling",
+   "block": "ts_cross",
+   "class": "value",
+   "why": "the request is a level, not a toggle, so only the first request is seen",
+   "status": "caught",
+   "seconds": 4.1,
+   "pytest": "1 failed, 15 deselected in 3.77s"
+  }
+ ]
+}
