@@ -88,10 +88,26 @@ async def test_error_within_bound(dut):
     assert worst <= b["total"], f"time_o was {worst:.1f} ps from the true time, above the bound {b['total']:.1f} ps ({b})"
 
 
+async def busy_durations(dut, out: list):
+    """Source-side src_busy high time, in ps, for each request."""
+    t0 = None
+    while True:
+        await RisingEdge(dut.src_clk)
+        await Timer(1, unit="ps")
+        b = int(dut.src_busy.value)
+        if b and t0 is None:
+            t0 = get_sim_time("fs") / 1000
+        elif not b and t0 is not None:
+            out.append(get_sim_time("fs") / 1000 - t0)
+            t0 = None
+
+
 @cocotb.test()
 async def test_one_epoch_per_request(dut):
     await start_clocks(dut)
     n = 8
+    busy: list = []
+    cocotb.start_soon(busy_durations(dut, busy))
     src = cocotb.start_soon(source_side(dut, n, 120, extra_requests=True))     # two more src_update pulses follow each request while it is in flight
     eps, ups, prev_ep, wide = [], 0, None, 0
     for _ in range(int(n * 120 * SRC_FS / DST_FS) + 300):
@@ -105,6 +121,12 @@ async def test_one_epoch_per_request(dut):
             ups += 1
         prev_ep = ep
     src.cancel()
+    dst_p, src_p = DST_FS / 1000, SRC_FS / 1000
+    hi = model.round_trip(STAGES, ASTAGES, dst_p, src_p)
+    assert busy and all(STAGES * dst_p <= d <= hi for d in busy), f"src_busy was high {min(busy):.0f} to {max(busy):.0f} ps, expected {STAGES * dst_p:.0f} to {hi:.0f} ps"
+    if os.environ.get("TS_RECORD"):
+        with open(os.environ["TS_RECORD"], "a") as f:
+            f.write(json.dumps({"busy": True, "stages": STAGES, "astages": ASTAGES, "ppm": PPM, "inject_seed": os.environ.get("FDA_CDC_INJECT_SEED"), "busy_min_ps": min(busy), "busy_max_ps": max(busy), "model_max_ps": hi}) + "\n")
     assert eps and all(d == 1 for d in eps), f"epoch moved by {eps}"
     assert len(eps) in (n, n - 1, n + 1) and abs(ups - len(eps)) <= 1, f"{len(eps)} epoch steps, {ups} update pulses"
 

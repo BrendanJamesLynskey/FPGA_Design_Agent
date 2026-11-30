@@ -39,6 +39,7 @@ PROTOCOLS = ("axi4-lite", "axi4-stream", "simple", "uart", "gpio", "other")
 CDC_PRIMITIVES = ("sync_2ff", "sync2", "pulse_cdc", "reset_sync", "gray_pointer", "handshake_cdc", "async_fifo",
                   "xpm_cdc_single", "xpm_cdc_array_single", "xpm_cdc_gray", "xpm_cdc_handshake", "xpm_cdc_pulse",
                   "xpm_cdc_async_rst", "xpm_fifo_async",
+                  "ts_cross",            # brief 252: a time value from the time-of-day domain into a fast domain (ip_lib/ts_cross): the destination's own free-running counter, corrected by a handshake
                   "ce_sync")             # brief 251: our clock-enabled level synchroniser (ip_lib/ce_sync); proposed only when XPM stages cannot meet the MTBF requirement in the latency budget
 #: ``rtl.initial_values`` (brief 205, owner decision 38); flow/standards_check.py STD-INIT-01 reads it
 INITIAL_VALUES_MODES = ("allow", "warn", "deny")
