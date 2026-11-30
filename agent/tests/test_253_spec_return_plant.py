@@ -49,3 +49,19 @@ def test_planted_report_goes_through_the_whole_path(tmp_path):
     out = S.handle(d, SPEC, 2, [], None, llm=LLM(), answers={"G1": "ignore a start while busy"}, raised_by="rtl")
     assert out.action == "rewind" and out.rewind_to == 1      # ARCHITECTURE.md cites REQ-02
     assert S.summary(d)["returns"] == 1 and S.summary(d)["planted"]
+
+
+def test_a_kept_file_that_a_role_edited_counts_as_rewritten(tmp_path):
+    """Brief 253: in the live planted run a new requirement no file cited rewound to stage 1 with every file locked; the roles then edited two of them
+    and the summary still said 14 kept, 0 rewritten. A locked file whose hash changed is counted as rewritten, so the saving is not overstated."""
+    from agent.tests.test_229_spec_return import LLM, SPEC
+    d = make_design(tmp_path)
+    gap_yaml(d, ids=[])
+    amend = {"upsert": [{"id": "REQ-04", "text": "The design shall ignore a start pulse while a window is running.", "proof": ["simulation"]}], "delete": []}
+    out = S.handle(d, SPEC, 2, [], None, llm=LLM(amend=amend), answers={"G1": "ignore it"}, raised_by="rtl")
+    assert out.action == "rewind" and out.rewind_to == 1
+    r0 = S.summary(d)["redone"][0]
+    assert r0["rewritten_files"] == 0 and r0["kept_files"] > 0 and r0["kept_files_edited_anyway"] == 0
+    (d / "rtl" / "ctl.sv").write_text("// edited by a role after the return\\nmodule ctl(input clk); endmodule\\n")
+    r1 = S.summary(d)["redone"][0]
+    assert r1["rewritten_files"] == 1 and r1["kept_files_edited_anyway"] == 1 and r1["kept_files"] == r0["kept_files"] - 1

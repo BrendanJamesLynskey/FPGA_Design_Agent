@@ -262,12 +262,15 @@ def summary(design: Path) -> dict[str, Any]:
     st = read_state(design)
     ev = st.get("events") or []
     conf = [e for e in ev if e.get("verdict") in ("gap", "tool")]
+    edited = set(locked_edits(design))      # brief 253: a file the return said was kept but a role changed anyway counts as rewritten, not kept (a new requirement no file cites locks every file)
     return {"returns": int(st.get("returns", 0)), "cap": st.get("cap"), "gaps_confirmed": len(conf),
             "claims_rejected": sum(1 for e in ev if e.get("verdict") in ("covered", "unreadable")),
             "found_at_stage": [e["gap"]["stage"] for e in conf], "model_calls": int(st.get("calls", 0)),
             "paused": bool(st.get("pending")), "planted": st.get("planted"), "locked_edits_flagged": list(st.get("locked_edits_flagged") or []),
             "redone": [{"gap": e["gap"]["id"], "rewound_to": (e.get("impact") or {}).get("rewind_to"),
-                        "kept_files": len((e.get("impact") or {}).get("keep") or []), "rewritten_files": len((e.get("impact") or {}).get("redo") or []),
+                        "kept_files": len(set((e.get("impact") or {}).get("keep") or []) - edited),
+                        "rewritten_files": len((e.get("impact") or {}).get("redo") or []) + len(set((e.get("impact") or {}).get("keep") or []) & edited),
+                        "kept_files_edited_anyway": len(set((e.get("impact") or {}).get("keep") or []) & edited),
                         "tests_rerun": len((e.get("impact") or {}).get("tests_rerun") or []), "tests_kept": len((e.get("impact") or {}).get("tests_kept") or [])}
                        for e in conf if e.get("impact")]}
 
