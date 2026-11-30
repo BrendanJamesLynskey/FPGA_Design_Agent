@@ -2374,7 +2374,9 @@ def spec_return_step(rt: Runtime, n: int, state: State) -> dict | None:
             log_routing_event(rt, "spec_return_locked_file_edited", files=edited)
     log = rt.run_dir / "claude_code_calls.jsonl"
     llm = rt.resolver.text("reqreview", label="reqreview", claude_log=log)
-    who = SpecOracle(rt.cfg.hidden_spec, rt.oracle_llm or rt.resolver.oracle()) if rt.cfg.interview == "oracle" and rt.cfg.hidden_spec else None
+    # the oracle answers a spec-return question from the hidden full spec when one is given (``--hidden-spec``), also with ``--interview off``: a run whose stage 0
+    # asked nothing (the seeded-gap runs of brief 229) still has someone to answer the one question a later stage raises
+    who = SpecOracle(rt.cfg.hidden_spec, rt.oracle_llm or rt.resolver.oracle()) if rt.cfg.interview in ("oracle", "off") and rt.cfg.hidden_spec else None
     from agent.graph import readiness as RD
     level, _src = requirements_level(rt, spec)
     out = SR.handle(rt.design, spec, n, fails, cause, llm=lambda sysm, usr: llm(sysm, usr), answerer=who, answers=RD.load_answers(rt.design),
