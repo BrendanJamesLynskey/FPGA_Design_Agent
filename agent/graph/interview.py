@@ -493,6 +493,76 @@ def ensure_clock_relation_question(spec: dict[str, Any]) -> tuple[dict[str, Any]
     return spec, True
 
 
+# ---- brief 251: the synchroniser MTBF requirement --------------------------------------------------------------------------------------------
+# A design with an asynchronous crossing gets one question: how long must a synchroniser go between failures (years, per chain or for the whole design).
+# The answer is spec.yaml ``mtbf_requirement`` and flow/cdc_margin.py gates on it (UltraScale+ from Vivado's report_synchronizer_mtbf; 7-series, where the
+# tool reports none, from the settling slack per stage). The default is stated with its unit: years.
+MTBF_DEFAULT_YEARS = 1e9
+REQUEST_ASYNC_CROSSING = re.compile(r"(?i)\bclock[- ]domain[- ]crossing|\bCDC\b|\bsynchroni[sz]\w*|\bmetastab\w*|\basynchronous (?:input|clock|signal|domain|interface)|\basync (?:fifo|clock|input)|\bdual[- ]clock\b|\bcross(?:es|ing)? (?:between )?(?:the )?clock")
+MTBF_SEEN = r"(?i)\bMTBF\b|mean time between failures"
+MTBF_QUESTION = ("This design has signals that cross between unrelated clocks, and every such crossing has a failure rate: a flip-flop that samples a changing signal can "
+                 "go metastable and pass a wrong value on. How long must a synchroniser run, on average, between failures (MTBF, in YEARS), for each chain or for the whole design? "
+                 "Answer like '1e9 years per chain' or '100 years for the whole design'.")
+MTBF_DEFAULT = "1e9 years per chain (a chain is one synchroniser on one crossing), checked after routing."
+MTBF_REASON = ("The flow checks the requirement after routing. On UltraScale and UltraScale+ it reads Vivado's report_synchronizer_mtbf; on 7-series Vivado reports no MTBF "
+               "and AMD publishes no device constants, so the check there is on the settling slack of every synchroniser stage (stated in the report as such, with no MTBF figure). "
+               "A low value costs nothing; a high one may need more stages, which cost latency (Edwards 2026 ch. 5, AMD UG949).")
+_MTBF_NUM = re.compile(r"(?i)(\d+(?:\.\d+)?(?:e[+-]?\d+)?)\s*(?:x\s*10\^?(\d+)\s*)?(years?|yrs?|days?|hours?|seconds?|secs?)\b")
+
+
+def spec_has_async_crossing(request: str, spec: dict[str, Any]) -> bool:
+    """The request or the spec describes a crossing between unrelated clocks: two or more clocks not all declared related or exclusive, or the request says so."""
+    kinds = [str(r.get("kind", "")) for r in spec.get("clock_relations") or [] if isinstance(r, dict)]
+    if len(spec_clock_names(spec)) >= 2 and (not kinds or any(k.startswith("async") for k in kinds)):
+        return True
+    return bool(REQUEST_ASYNC_CROSSING.search((request or "") + " \n " + str(spec.get("summary") or "")))
+
+
+def ensure_mtbf_question(request: str, spec: dict[str, Any]) -> tuple[dict[str, Any], bool]:
+    """Brief 251: a design with an asynchronous crossing and no stated MTBF requirement (``mtbf_requirement``, or a question that asks it) gets the MTBF question
+    with its default (1e9 years per chain). Returns (spec, whether it was added)."""
+    if spec.get("mtbf_requirement") or not spec_has_async_crossing(request, spec):
+        return spec, False
+    asked = " \n ".join(str(q.get("question", "")) for q in [*(spec.get("open_questions") or []), *(spec.get("resolved_questions") or [])]
+                        if isinstance(q, dict))
+    if re.search(MTBF_SEEN, asked):
+        return spec, False
+    spec = dict(spec)
+    spec["open_questions"] = [*(spec.get("open_questions") or []),
+                              {"question": MTBF_QUESTION, "default": MTBF_DEFAULT, "reason": MTBF_REASON}]
+    return spec, True
+
+
+def parse_mtbf_answer(text: str) -> dict[str, Any] | None:
+    """``{years, scope}`` from an answer such as '1e9 years per chain' or '100 years for the whole design'; None when no figure with a time unit is found.
+    The unit is converted to years (seconds, hours and days are accepted); the scope is ``system`` for 'whole design / overall / system', else ``per_chain``."""
+    m = _MTBF_NUM.search(text or "")
+    if not m:
+        return None
+    v = float(m.group(1)) * (10.0 ** int(m.group(2)) if m.group(2) else 1.0)
+    unit = m.group(3).lower()
+    v *= 1.0 if unit.startswith(("year", "yr")) else 1 / 365.25 if unit.startswith("day") else 1 / 8766.0 if unit.startswith("hour") else 1 / 31557600.0
+    scope = "system" if re.search(r"(?i)whole|overall|entire|system|design-wide|total", text) else "per_chain"
+    return {"years": v, "scope": scope}
+
+
+def apply_mtbf_answer(spec: dict[str, Any]) -> dict[str, Any]:
+    """Write the answered (or defaulted) MTBF question into spec.yaml ``mtbf_requirement: {years, scope, source, answer}``. ``source`` is ``stated`` for an answer
+    a person gave and ``default`` for the default or the oracle; a spec that already has the field is unchanged."""
+    if isinstance(spec.get("mtbf_requirement"), dict):
+        return spec
+    for q in spec.get("resolved_questions") or []:
+        if not isinstance(q, dict) or not re.search(MTBF_SEEN, str(q.get("question", ""))):
+            continue
+        ans = str(q.get("answer") or "")
+        got = parse_mtbf_answer(ans) or parse_mtbf_answer(MTBF_DEFAULT)
+        spec = dict(spec)
+        spec["mtbf_requirement"] = {**got, "unit": "years", "source": "default" if q.get("status") == "defaulted" or q.get("by") in ("default", "oracle") or not parse_mtbf_answer(ans) else "stated",
+                                    "answer": ans}
+        return spec
+    return spec
+
+
 def request_is_protocol(request: str) -> bool:
     """The request names an exchange or messaging protocol (market data, order entry, a framed binary protocol, sequence numbers)."""
     return bool(REQUEST_PROTOCOL.search(request or ""))

@@ -194,6 +194,21 @@ def parse_mtbf(text: str) -> dict[str, Any]:
     return res
 
 
+def parse_settling(text: str) -> dict[str, Any]:
+    """Settling slack of every synchroniser stage, from ``report_timing -from <ASYNC_REG cells> -to <ASYNC_REG cells>`` (flow/build.tcl, brief 251): one entry per
+    path (a flip-flop to the next stage of its chain) with the slack in ns, the clock period requirement and both pins. ``ok`` is False when the build wrote a
+    failure line instead of paths; ``none`` is True when the design has no ASYNC_REG cell."""
+    res: dict[str, Any] = {"stages": [], "ok": "FLOW-SETTLING report_timing failed" not in text, "none": "FLOW-SETTLING no ASYNC_REG cells" in text}
+    for blk in re.split(r"(?m)^Slack \(", text)[1:]:
+        m = re.match(r"(?:MET|VIOLATED)\)\s*:\s*(-?[\d.]+)ns", blk)
+        src = re.search(r"Source:\s+(\S+)", blk)
+        dst = re.search(r"Destination:\s+(\S+)", blk)
+        req = re.search(r"Requirement:\s+(-?[\d.]+)ns", blk)
+        if m and src and dst:
+            res["stages"].append({"slack_ns": float(m.group(1)), "source": src.group(1), "dest": dst.group(1), "requirement_ns": float(req.group(1)) if req else None})
+    return res
+
+
 def methodology_rules(text: str, ids: tuple[str, ...]) -> list[str]:
     return [ln.strip() for ln in text.splitlines() if any(re.match(rf"\s*{i}\s", ln) or f" {i} " in ln for i in ids)]
 
@@ -270,12 +285,21 @@ def _base(name: str) -> str:
 
 
 def evaluate(build_dir: Path, crossings: list[dict[str, Any]] | None = None, mtbf_target_years: float | None = None,
-             part: str = "") -> dict[str, Any]:
+             part: str = "", mtbf_requirement: dict[str, Any] | None = None) -> dict[str, Any]:
     """Run the checks on one build directory. ``crossings`` is the architecture's declared crossing list (each a dict with
     ``to`` (a capture register base name or regex), ``type`` (level, pulse, gray, handshake, ce, fifo, reset, static) and,
-    for handshake/ce, ``sync_stages``)."""
+    for handshake/ce, ``sync_stages``).
+
+    ``mtbf_requirement`` (brief 251) is the spec's ``mtbf_requirement`` ({years, scope: per_chain|system, min_settling_ns}): when it is given the MTBF check is a
+    GATE, not an advisory. UltraScale/UltraScale+: every chain (per_chain) or the overall figure (system) at or above ``years`` in Vivado's report_synchronizer_mtbf,
+    a chain with no figure (UNDEFINED on toggling data) or a missing report fails. 7-series: Vivado gives no MTBF and AMD publishes no device constants, so the gate
+    is on the settling slack of every synchroniser stage (``sync_settling_route.rpt``): at least ``min_settling_ns`` (default 0, timing met). No MTBF number is
+    produced there and the result says so (``mtbf_basis``)."""
     d = Path(build_dir)
-    target = mtbf_target_years or MTBF_TARGET_YEARS
+    req_years = float(mtbf_requirement["years"]) if mtbf_requirement and mtbf_requirement.get("years") else None
+    target = req_years or mtbf_target_years or MTBF_TARGET_YEARS
+    gate_mtbf = req_years is not None
+    scope = (mtbf_requirement or {}).get("scope", "per_chain")
     findings: list[dict[str, Any]] = []
     bs_file = d / "bus_skew_route.rpt"
     if not bs_file.exists():
@@ -367,10 +391,15 @@ def evaluate(build_dir: Path, crossings: list[dict[str, Any]] | None = None, mtb
 
     usplus = part.startswith(("xck", "xczu", "xcvu", "xcku", "xcau")) or (d / "mtbf_route.rpt").exists()
     mtbf = None
+    settling = None
+    basis = "none"
+    mlevel = "gate" if gate_mtbf else "advisory"
     if usplus:
+        basis = "vivado_report_synchronizer_mtbf"
         mf = d / "mtbf_route.rpt"
         if not mf.exists():
-            findings.append({"code": "CDCM-MTBF-MISSING", "level": "advisory", "text": "UltraScale+ build without mtbf_route.rpt"})
+            findings.append({"code": "CDCM-MTBF-MISSING", "level": mlevel, "text": "UltraScale+ build without mtbf_route.rpt"
+                             + ("; the spec's MTBF requirement cannot be checked" if gate_mtbf else "")})
         else:
             mtbf = parse_mtbf(mf.read_text(errors="replace"))
             if struct is not None:
@@ -383,13 +412,36 @@ def evaluate(build_dir: Path, crossings: list[dict[str, Any]] | None = None, mtb
                     findings.append({"code": "CDCM-MTBF-MISSING", "level": "advisory", "chains_reported": have, "chains_found": want,
                                      "text": f"report_synchronizer_mtbf lists {have} chains, the netlist has {want} synchroniser chain endpoints "
                                              "(ASYNC_REG on every stage?)"})
-            low = [c for c in mtbf["chains"] if c["mtbf_years"] is None or c["mtbf_years"] < target]
-            for c in low:
-                findings.append({"code": "CDCM-MTBF-LOW", "level": "advisory", "net": c["net"], "mtbf": c["mtbf_text"],
-                                 "target_years": target})
-            if mtbf["overall_years"] is not None and mtbf["overall_years"] < target:
-                findings.append({"code": "CDCM-MTBF-LOW", "level": "advisory", "net": "overall", "mtbf": mtbf["overall_text"],
-                                 "target_years": target})
+            if gate_mtbf and scope == "system":
+                chains = []
+            else:
+                chains = mtbf["chains"]
+            for c in chains:
+                static = str(c["toggle_mtrs"]).upper().startswith("ZERO") or str(c["settling_ns"]).upper().startswith("INFINITE")
+                if c["mtbf_years"] is None and gate_mtbf and static:
+                    continue                      # static data: no failure rate to compute (UG835), not a miss
+                if c["mtbf_years"] is None or c["mtbf_years"] < target:
+                    findings.append({"code": "CDCM-MTBF-LOW", "level": mlevel, "net": c["net"], "mtbf": c["mtbf_text"], "target_years": target})
+            if (not gate_mtbf or scope == "system") and mtbf["overall_years"] is not None and mtbf["overall_years"] < target:
+                findings.append({"code": "CDCM-MTBF-LOW", "level": mlevel, "net": "overall", "mtbf": mtbf["overall_text"], "target_years": target})
+            if gate_mtbf and scope == "system" and mtbf["overall_years"] is None and mtbf["n_sync"]:
+                findings.append({"code": "CDCM-MTBF-LOW", "level": "gate", "net": "overall", "mtbf": mtbf["overall_text"], "target_years": target})
+    elif gate_mtbf:
+        basis = "settling_slack_per_stage"
+        sf = d / "sync_settling_route.rpt"
+        floor = float((mtbf_requirement or {}).get("min_settling_ns") or 0.0)
+        if not sf.exists():
+            findings.append({"code": "CDCM-MTBF-MISSING", "level": "gate",
+                             "text": "7-series build without sync_settling_route.rpt: the spec's MTBF requirement cannot be checked (Vivado gives no MTBF on 7-series)"})
+        else:
+            settling = parse_settling(sf.read_text(errors="replace"))
+            if not settling["ok"]:
+                findings.append({"code": "CDCM-MTBF-MISSING", "level": "gate", "text": "sync_settling_route.rpt records a failed report_timing"})
+            for st in settling["stages"]:
+                if st["slack_ns"] < floor:
+                    findings.append({"code": "CDCM-SETTLE-LOW", "level": "gate", "source": st["source"], "dest": st["dest"], "slack_ns": st["slack_ns"],
+                                     "floor_ns": floor, "text": f"synchroniser stage {st['source']} -> {st['dest']} settles in {st['slack_ns']} ns, below the {floor} ns floor "
+                                                                "(7-series: no MTBF figure exists; this is the gate)"})
 
     mf = d / "methodology.rpt"
     if mf.exists():
@@ -398,7 +450,7 @@ def evaluate(build_dir: Path, crossings: list[dict[str, Any]] | None = None, mtb
 
     gate_fail = any(f["level"] == "gate" for f in findings)
     return {"evaluated": True, "pass": not gate_fail, "findings": findings, "bus_skew": skews, "mtbf": mtbf,
-            "mtbf_target_years": target}
+            "mtbf_target_years": target, "mtbf_requirement": mtbf_requirement, "mtbf_basis": basis, "settling": settling}
 
 
 def main(argv: list[str] | None = None) -> int:

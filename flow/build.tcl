@@ -333,6 +333,16 @@ if {$resume_from ne "route"} {
     if {[regexp {^(xck|xczu|xcvu|xcku|xcau)} $part]} {
         if {[catch { report_synchronizer_mtbf -file $out/mtbf_route.rpt } mtbf_err]} { puts "FLOW-MTBF report_synchronizer_mtbf failed: $mtbf_err" }
     }
+    # brief 251: the settling slack of every synchroniser stage (a path from one ASYNC_REG flip-flop to the next), the figure Vivado's own MTBF
+    # is built on (UG835) and the only MTBF evidence a 7-series part has; flow/cdc_margin.py gates a spec's MTBF requirement on it there.
+    set fda_sync [get_cells -quiet -hierarchical -filter {ASYNC_REG == TRUE}]
+    if {[llength $fda_sync] > 0} {
+        if {[catch { report_timing -from $fda_sync -to $fda_sync -max_paths 2000 -nworst 1 -unique_pins -file $out/sync_settling_route.rpt } fda_se]} {
+            set fda_f [open $out/sync_settling_route.rpt w]; puts $fda_f "FLOW-SETTLING report_timing failed: $fda_se"; close $fda_f
+        }
+    } else {
+        set fda_f [open $out/sync_settling_route.rpt w]; puts $fda_f "FLOW-SETTLING no ASYNC_REG cells"; close $fda_f
+    }
     report_drc            -file $out/drc.rpt
     catch {fda_dsp_cells $out/dsp_cells.txt}
     fda_qor $out route
