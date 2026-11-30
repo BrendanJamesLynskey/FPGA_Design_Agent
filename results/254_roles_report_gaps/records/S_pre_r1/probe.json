@@ -1,0 +1,71 @@
+{
+ "design": "b254_S_p3_crc_engine_r1",
+ "inputs": [
+  "h_addr",
+  "h_re",
+  "h_wdata",
+  "h_we"
+ ],
+ "counts": {
+  "requirements": 34,
+  "window": 3,
+  "coincidence": 1,
+  "assessed": 1,
+  "covered": 0,
+  "candidate": 1,
+  "not_assessed": 3,
+  "no_bench": 0
+ },
+ "findings": [
+  {
+   "id": "REQ-12",
+   "text": "INIT takes effect one clock after the write.",
+   "kind": "window",
+   "n": 1,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-13",
+   "text": "A push in the same clock as an INIT write is dropped.",
+   "kind": "coincidence",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-14",
+   "text": "CTRL bit 0 reads 0 the clock after an INIT write.",
+   "kind": "window",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-18",
+   "text": "h_rdata shows the addressed register within 2 clocks of h_re.",
+   "kind": "window",
+   "n": 2,
+   "anchors": [
+    "h_re"
+   ],
+   "verdict": "candidate",
+   "traced_tests": [
+    "crc_bench.test_read_latency_and_hold"
+   ],
+   "evidence": [
+    "1 test(s) read, 1 drive h_re; closest other input after a drive of the anchor: h_we at +2 clocks in crc_bench.test_read_latency_and_hold (line 68; anchor h_re line 69), the window is 0..1"
+   ],
+   "reason": ""
+  }
+ ]
+}

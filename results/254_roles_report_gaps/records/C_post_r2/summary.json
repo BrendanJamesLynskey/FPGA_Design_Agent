@@ -1,0 +1,817 @@
+{
+ "run_id": "20261130-204012-9051",
+ "design": "b254_C_p3_crc_engine_r2",
+ "model": "claude-sonnet-5-5",
+ "harness": "claude_code",
+ "claude_code_version": "2.1.321 (Claude Code)",
+ "plan_cost_estimate_usd": 1.8878,
+ "oracle_model": "claude-sonnet-5-5",
+ "harness_arm": "H1",
+ "profile": "single",
+ "role_models": {
+  "clarify": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  },
+  "model": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  },
+  "tests": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  },
+  "rtl": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  }
+ },
+ "model_table_hash": "1be83ca6c8742cce",
+ "oracle": "claude_code",
+ "stage_overrides": [],
+ "knowledge_use": {
+  "rtl/board-and-device-planning": {
+   "board_constraints": {
+    "calls": 3
+   }
+  },
+  "tests/rtl-design-creation": {
+   "load_skill": {
+    "calls": 1,
+    "sections": [
+     "verification-stages"
+    ],
+    "skills": [
+     "procedures/verification-stages/v-hw-bringup/SKILL.md",
+     "procedures/verification-stages/v0-v1-testplan/SKILL.md",
+     "procedures/verification-stages/v2-tests-assertions-formal/SKILL.md",
+     "procedures/verification-stages/v3-coverage-closure/SKILL.md"
+    ],
+    "empty_calls": 0,
+    "procedures_fallback": [
+     "verification-stages"
+    ]
+   }
+  }
+ },
+ "knowledge_bank": {
+  "root": "254-kb",
+  "chosen_by": "FDA_KNOWLEDGE",
+  "present": true,
+  "loaded": true,
+  "head": "dc4d968"
+ },
+ "turn_trace": [
+  {
+   "stage": "clarify",
+   "visit": 1,
+   "role": "clarify",
+   "repair": false,
+   "turns_allowed": 20,
+   "turns": 4,
+   "ended": "done",
+   "wall_s": 40.2,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "spec.yaml"
+   ],
+   "files_changed": [
+    "spec.yaml"
+   ]
+  },
+  {
+   "stage": "clarify",
+   "visit": 2,
+   "role": "clarify",
+   "repair": false,
+   "turns_allowed": 20,
+   "turns": 2,
+   "ended": "done",
+   "wall_s": 42.5,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "spec.yaml"
+   ],
+   "files_changed": [
+    "spec.yaml"
+   ]
+  },
+  {
+   "stage": "board-and-device-planning",
+   "visit": 1,
+   "role": "rtl",
+   "repair": false,
+   "turns_allowed": 30,
+   "turns": 6,
+   "ended": "done",
+   "wall_s": 25.6,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "ARCHITECTURE.md",
+    "architecture.yaml"
+   ],
+   "files_changed": [
+    "ARCHITECTURE.md",
+    "architecture.yaml"
+   ]
+  },
+  {
+   "stage": "board-and-device-planning",
+   "visit": 2,
+   "role": "rtl",
+   "repair": false,
+   "turns_allowed": 30,
+   "turns": 8,
+   "ended": "done",
+   "wall_s": 17.8,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "design.xdc"
+   ],
+   "files_changed": [
+    "design.xdc"
+   ]
+  },
+  {
+   "stage": "rtl-design-creation",
+   "visit": 1,
+   "role": "model",
+   "repair": false,
+   "turns_allowed": 45,
+   "turns": 2,
+   "ended": "done",
+   "wall_s": 26.0,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "model.py"
+   ],
+   "files_changed": [
+    "model.py"
+   ]
+  },
+  {
+   "stage": "rtl-design-creation",
+   "visit": 1,
+   "role": "tests",
+   "repair": false,
+   "turns_allowed": 53,
+   "turns": 13,
+   "ended": "done",
+   "wall_s": 228.9,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "tests/crc_bench.py",
+    "tests/crc_bench_fix_marker.txt",
+    "tests/test_b254_C_p3_crc_engine_r2_rtl.py",
+    "verif/checkers/p3_crc_engine_checker.sv",
+    "verif/checkers/p3_crc_engine_checker_bind.sv",
+    "verif/testplan.yaml"
+   ],
+   "files_changed": [
+    "tests/crc_bench.py",
+    "tests/crc_bench_fix_marker.txt",
+    "tests/test_b254_C_p3_crc_engine_r2_rtl.py",
+    "verif/checkers/p3_crc_engine_checker.sv",
+    "verif/checkers/p3_crc_engine_checker_bind.sv",
+    "verif/testplan.yaml"
+   ]
+  },
+  {
+   "stage": "rtl-design-creation",
+   "visit": 1,
+   "role": "rtl",
+   "repair": false,
+   "turns_allowed": 65,
+   "turns": 26,
+   "ended": "done",
+   "wall_s": 128.3,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "build.yaml",
+    "design.xdc",
+    "rtl/p3_crc_engine_core.sv",
+    "rtl/p3_crc_engine_top.sv",
+    "rtl/xilinx_sim_stubs.sv"
+   ],
+   "files_changed": [
+    "build.yaml",
+    "design.xdc",
+    "rtl/p3_crc_engine_core.sv",
+    "rtl/p3_crc_engine_top.sv",
+    "rtl/xilinx_sim_stubs.sv"
+   ]
+  },
+  {
+   "stage": "rtl-design-creation",
+   "visit": 2,
+   "role": "rtl",
+   "repair": true,
+   "turns_allowed": 80,
+   "turns": 8,
+   "ended": "done",
+   "wall_s": 20.8,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "design.xdc"
+   ],
+   "files_changed": [
+    "design.xdc"
+   ]
+  },
+  {
+   "stage": "rtl-design-creation",
+   "visit": 3,
+   "role": "rtl",
+   "repair": true,
+   "turns_allowed": 80,
+   "turns": 7,
+   "ended": "done",
+   "wall_s": 22.1,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "design.xdc"
+   ],
+   "files_changed": [
+    "design.xdc"
+   ]
+  }
+ ],
+ "per_role": {
+  "clarify": {
+   "calls": 2,
+   "turns": 6,
+   "tokens": 76043,
+   "wall_s": 82.7,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.2577
+  },
+  "rtl": {
+   "calls": 5,
+   "turns": 55,
+   "tokens": 1292308,
+   "wall_s": 214.6,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.8934
+  },
+  "model": {
+   "calls": 1,
+   "turns": 2,
+   "tokens": 26025,
+   "wall_s": 26.0,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.0773
+  },
+  "tests": {
+   "calls": 1,
+   "turns": 13,
+   "tokens": 438205,
+   "wall_s": 228.9,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.6594
+  }
+ },
+ "per_stage": {
+  "clarify": {
+   "calls": 2,
+   "turns": 6,
+   "tokens": 76043,
+   "wall_s": 82.7,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.2577
+  },
+  "board-and-device-planning": {
+   "calls": 2,
+   "turns": 14,
+   "tokens": 268493,
+   "wall_s": 43.4,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.2704
+  },
+  "rtl-design-creation": {
+   "calls": 5,
+   "turns": 56,
+   "tokens": 1488045,
+   "wall_s": 426.1,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 1.3597
+  }
+ },
+ "interview": "off",
+ "requirements": {
+  "level": "loose",
+  "source": "command line",
+  "conflicts": [
+   {
+    "requirement": "REQ-26",
+    "code": "RPT-LL-02",
+    "fix_kind": "pipeline",
+    "action": "proceeded"
+   }
+  ],
+  "spec_return": {
+   "returns": 0,
+   "cap": 3,
+   "gaps_confirmed": 0,
+   "claims_rejected": 0,
+   "found_at_stage": [],
+   "model_calls": 0,
+   "paused": false,
+   "planted": null,
+   "locked_edits_flagged": [],
+   "redone": [],
+   "locked_file_edits": []
+  }
+ },
+ "user_requests": {
+  "control": 0,
+  "design": 0,
+  "applied": 0,
+  "declined": 0,
+  "questions_asked": 0,
+  "user_interventions": 0
+ },
+ "review": "off",
+ "stages_visited": [
+  0,
+  0,
+  1,
+  1,
+  2,
+  2,
+  2
+ ],
+ "loops": 4,
+ "rewinds": [],
+ "tokens": 1832581,
+ "cost_usd": 0.0,
+ "unreported_cost_calls": 0,
+ "token_split": {
+  "input": 0,
+  "output": 0,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "budget_scale": 3.5,
+ "truncated_calls": 0,
+ "turns": 76,
+ "wall_s": 955.6,
+ "questions": {
+  "asked": 9,
+  "answered": 0,
+  "defaulted": 9,
+  "waived": 0,
+  "unresolved": 0,
+  "level": "loose",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What are the LED behaviours for led[1:0]?",
+    "default": "led[0] heartbeat from a clk divider, led[1] set once any push happened since reset.",
+    "reason": "The request names the LEDs but gives no function.",
+    "answer": "led[0] heartbeat from a clk divider, led[1] set once any push happened since reset.",
+    "status": "defaulted",
+    "by": "default",
+    "evidence": null,
+    "fact": null,
+    "risk": "medium",
+    "risk_rule": "unmatched",
+    "risk_reason": "no rule names it a behaviour, an interface or a cosmetic choice: treated as a cost choice",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q2",
+    "text": "Is the register map exactly as in the request tables (0x000 to 0x028)?",
+    "default": "Yes, offset, width 32, reset value and access as listed in registers.map.",
+    "reason": "Confirms the map because the design is tested through the shell registers.",
+    "answer": "Yes, offset, width 32, reset value and access as listed in registers.map.",
+    "status": "defaulted",
+    "by": "default",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "register-map",
+    "risk_reason": "the register map is what host software and the test shell are written against",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q3",
+    "text": "What is the BUILD value in simulation?",
+    "default": "The bench drives usr_access, the core reads it directly.",
+    "reason": "USR_ACCESSE2 only exists on hardware.",
+    "answer": "The bench drives usr_access, the core reads it directly.",
+    "status": "defaulted",
+    "by": "default",
+    "evidence": null,
+    "fact": null,
+    "risk": "medium",
+    "risk_rule": "unmatched",
+    "risk_reason": "no rule names it a behaviour, an interface or a cosmetic choice: treated as a cost choice",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q4",
+    "text": "Is a read of a WO register PUSH4 or PUSH_N 0 or unmapped-style 0?",
+    "default": "Reads 0.",
+    "reason": "The request gives no value.",
+    "answer": "Reads 0.",
+    "status": "defaulted",
+    "by": "default",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "interface",
+    "risk_reason": "an interface or register map is what other code is written against",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q5",
+    "text": "Which MMCM output sets reset release?",
+    "default": "Reset is held until MMCM locked plus 16 clocks.",
+    "reason": "The request says hold rst for a few clocks at start.",
+    "answer": "Reset is held until MMCM locked plus 16 clocks.",
+    "status": "defaulted",
+    "by": "default",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "clock",
+    "risk_reason": "a clock frequency or source changes timing and every rate derived from it",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q6",
+    "text": "This design has no reset input. Is every reset a reconfiguration of the FPGA (the device is reprogrammed, so every register starts from its initial value), or does something restart the running design (then it needs a reset input)?",
+    "default": "Every reset is a reconfiguration of the FPGA (reset model: reprogram): registers get initial values, control state included, and the design has no reset input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts while it runs is reset: {model: reset} with a reset port.",
+    "reason": "With no reset input, a register can start only from its initial value, which the FPGA loads at configuration (owner, 2026-11-26: particularly useful for designs whose every reset reprograms the device). A design that must restart while running needs a reset input and resets its control state; the two models are checked by different rules (STD-INIT-02).",
+    "answer": "Every reset is a reconfiguration of the FPGA (reset model: reprogram): registers get initial values, control state included, and the design has no reset input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts while it runs is reset: {model: reset} with a reset port.",
+    "status": "defaulted",
+    "by": "default",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "reset",
+    "risk_reason": "a reset's polarity, style or value decides the start-up state and the interface",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q7",
+    "text": "How do the clocks of this design relate to each other: clk, clk_25mhz_in? For each pair say asynchronous (no common source), related (outputs of one MMCM or PLL), or exclusive (the inputs of a clock mux).",
+    "default": "Every pair is asynchronous unless both clocks come from one MMCM or PLL (then related) or are the inputs of a clock mux (then exclusive).",
+    "reason": "The flow writes set_clock_groups from the declared relation of each clock pair (brief 242): asynchronous, related (outputs of one MMCM, timed together) or exclusive (inputs of a clock mux). Without it Vivado times unrelated clocks against each other and the methodology gate (TIMING-6/7) fails; a wrong answer would hide a real crossing, so the flow writes a group only where every crossing goes through a recognised synchroniser.",
+    "answer": "Every pair is asynchronous unless both clocks come from one MMCM or PLL (then related) or are the inputs of a clock mux (then exclusive).",
+    "status": "defaulted",
+    "by": "default",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "clock",
+    "risk_reason": "a clock frequency or source changes timing and every rate derived from it",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q8",
+    "text": "This design has signals that cross between unrelated clocks, and every such crossing has a failure rate: a flip-flop that samples a changing signal can go metastable and pass a wrong value on. How long must a synchroniser run, on average, between failures (MTBF, in YEARS), for each chain or for the whole design? Answer like '1e9 years per chain' or '100 years for the whole design'.",
+    "default": "1e9 years per chain (a chain is one synchroniser on one crossing), checked after routing.",
+    "reason": "The flow checks the requirement after routing. On UltraScale and UltraScale+ it reads Vivado's report_synchronizer_mtbf; on 7-series Vivado reports no MTBF and AMD publishes no device constants, so the check there is on the settling slack of every synchroniser stage (stated in the report as such, with no MTBF figure). A low value costs nothing; a high one may need more stages, which cost latency (Edwards 2026 ch. 5, AMD UG949).",
+    "answer": "1e9 years per chain (a chain is one synchroniser on one crossing), checked after routing.",
+    "status": "defaulted",
+    "by": "default",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "clock",
+    "risk_reason": "a clock frequency or source changes timing and every rate derived from it",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q9",
+    "text": "This design has one-off events (a pulse, strobe, trigger or command) that cross between unrelated clocks. A pulse crossing loses a pulse that follows another too soon, so the design needs the CLOSEST SPACING of two such pulses on each crossing (from the start of one pulse to the start of the next). Answer with a time or a count, like '200 ns', '5 us' or '16 source clock cycles', for each crossing, or 'unknown' if pulses can come back to back.",
+    "default": "unknown: pulses may come back to back, so each such event crosses by a counter (the source counts events, the destination sees the difference) or an asynchronous FIFO, never a pulse synchroniser.",
+    "reason": "A pulse synchroniser (xpm_cdc_pulse or a toggle synchroniser) is correct only when two source pulses are at least a minimum time apart, set by the two clock periods (flow/pulse_spacing.py: at least the pulse width plus twice the larger period, AMD UG974 v2026.1). A design that cannot state the spacing cannot use one; a counter or FIFO crossing has no such limit and costs a few flip-flops (Edwards 2026 ch. 5.4).",
+    "answer": "unknown: pulses may come back to back, so each such event crosses by a counter (the source counts events, the destination sees the difference) or an asynchronous FIFO, never a pulse synchroniser.",
+    "status": "defaulted",
+    "by": "default",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "clock",
+    "risk_reason": "a clock frequency or source changes timing and every rate derived from it",
+    "waiver": null,
+    "clarifier_risk": null
+   }
+  ],
+  "level_source": "command line"
+ },
+ "stop": "done",
+ "stop_detail": null,
+ "last_rtl_message": {
+  "stage": "rtl-design-creation",
+  "visit": 3,
+  "text": "I changed `design.xdc` only; I haven't confirmed that the failing paths now clear. The RTL is untouched.\n\nThe failing paths run from `u_usr/CCLK` (the USR_ACCESSE2 primitive's own clock, `usr_cclk`) to `rd_val_reg`. That is the static BUILD word, which is fixed at configuration and only sampled when the host reads. The timing report launches those paths from the primitive's clock pin and from the `usr_cclk` clock. The existing false path was only on the cell, so it did not cover them.\n\nI added two exceptions after the existing cell-level false path:\n- **Clock pin:** `set_false_path -from [get_pins -quiet {u_usr/CCLK}]`\n- **Clock:** `set_false_path -from [get_clocks -quiet usr_cclk]`\n\nPipelining would not have fixed it. The report shows -2.5 ns even with net delay removed against a 0.4 ns requirement, so an extra register stage would only move the same path to the new register.\n\nI haven't run a synthesis or build. A `check` run at `rtl` scope returned \"not run\" for the three checks I tried: exceptions, constraint_scope and io. They read the synthesised or routed timing database, so they need a build first.\n\nI haven't touched the RPT-LL-01 advisory (48 paths on `clk_raw` with 6 or more logic levels, deepest 8). It isn't blocking.\n\nDONE"
+ },
+ "routing_events": [
+  {
+   "event": "clarify_constants_check",
+   "stage": "clarify",
+   "visit": 1,
+   "findings": [],
+   "failed": false
+  },
+  {
+   "event": "clarify_constants_check",
+   "stage": "clarify",
+   "visit": 2,
+   "findings": [],
+   "failed": false
+  },
+  {
+   "event": "report_gates_checked",
+   "stage": "rtl-design-creation",
+   "visit": 1,
+   "blocked": true,
+   "codes": [
+    "RPT-LL-02"
+   ],
+   "advisories": [
+    "RPT-LL-01"
+   ],
+   "where": [
+    "timing_summary_synth.rpt:u_usr/CCLK->u_core/rd_val_reg[0]/D",
+    "timing_summary_synth.rpt:u_usr/CCLK->u_core/rd_val_reg[23]/D",
+    "timing_summary_synth.rpt:u_usr/CCLK->u_core/rd_val_reg[29]/D"
+   ],
+   "text": "report gate RPT-LL-02 timing_summary_synth.rpt:u_usr/CCLK->u_core/rd_val_reg[0]/D: setup path u_usr/CCLK to u_core/rd_val_reg[0]/D (usr_cclk, requirement 0.4 ns) has slack -3.098 ns with 0.579 ns of net delay; with the net delay removed it is still -2.519 ns, so no placement can close it (UG949 p.20"
+  },
+  {
+   "event": "requirements_conflict",
+   "stage": "rtl-design-creation",
+   "visit": 1,
+   "level": "loose",
+   "conflicts": [
+    [
+     "REQ-26",
+     "RPT-LL-02"
+    ]
+   ],
+   "waived": []
+  },
+  {
+   "event": "report_gates_checked",
+   "stage": "rtl-design-creation",
+   "visit": 2,
+   "blocked": true,
+   "codes": [
+    "RPT-LL-02"
+   ],
+   "advisories": [
+    "RPT-LL-01"
+   ],
+   "where": [
+    "timing_summary_synth.rpt:u_usr/CCLK->u_core/rd_val_reg[0]/D",
+    "timing_summary_synth.rpt:u_usr/CCLK->u_core/rd_val_reg[23]/D",
+    "timing_summary_synth.rpt:u_usr/CCLK->u_core/rd_val_reg[29]/D"
+   ],
+   "text": "report gate RPT-LL-02 timing_summary_synth.rpt:u_usr/CCLK->u_core/rd_val_reg[0]/D: setup path u_usr/CCLK to u_core/rd_val_reg[0]/D (usr_cclk, requirement 0.4 ns) has slack -3.098 ns with 0.579 ns of net delay; with the net delay removed it is still -2.519 ns, so no placement can close it (UG949 p.20"
+  },
+  {
+   "event": "requirements_conflict",
+   "stage": "rtl-design-creation",
+   "visit": 2,
+   "level": "loose",
+   "conflicts": [
+    [
+     "REQ-26",
+     "RPT-LL-02"
+    ]
+   ],
+   "waived": []
+  },
+  {
+   "event": "report_gates_checked",
+   "stage": "rtl-design-creation",
+   "visit": 3,
+   "blocked": false,
+   "codes": [],
+   "advisories": [
+    "RPT-LL-01"
+   ],
+   "where": [],
+   "text": []
+  }
+ ],
+ "clean_stop": true,
+ "verification_profile": {
+  "profile": "standard",
+  "overrides": {
+   "verif_level": {
+    "profile_value": "V3",
+    "value": "V2"
+   }
+  },
+  "effective": {
+   "lint": true,
+   "directed_sim": true,
+   "verif_level": "V2",
+   "random_sim": true,
+   "coverage_target": 100,
+   "mutation_floor": 70,
+   "seeds": 3,
+   "indep_spec_test": false,
+   "formal_depth_scale": 1,
+   "formal_induction": false,
+   "formal_pdr": false,
+   "lean_proof": false,
+   "uvm": "none",
+   "post_synth_sim": false,
+   "equivalence": false,
+   "timing_sim": "off",
+   "fault_injection": false,
+   "dependability": "none",
+   "latency_checks": false,
+   "board_hil": "smoke",
+   "repeats": 1,
+   "production_secure": false,
+   "sec_encrypt": true,
+   "sec_authenticate": true,
+   "sec_readback_off": true,
+   "sec_strip_debug": true,
+   "sec_sysmon_shutdown": true
+  },
+  "not_wired": [],
+  "ip_release_gaps": [
+   "verif_level: V2 (ip_release: V3)",
+   "mutation_floor: 70 (ip_release: 85)",
+   "seeds: 3 (ip_release: 8)",
+   "indep_spec_test: False (ip_release: True)",
+   "formal_depth_scale: 1 (ip_release: 4)",
+   "formal_induction: False (ip_release: True)",
+   "formal_pdr: False (ip_release: True)",
+   "uvm: none (ip_release: pyuvm)",
+   "post_synth_sim: False (ip_release: True)",
+   "equivalence: False (ip_release: True)",
+   "timing_sim: off (ip_release: auto)"
+  ],
+  "method_mix_gaps": [],
+  "advisory": "profile standard with 1 override(s)",
+  "policy_breaches": []
+ },
+ "constants": {
+  "ran": true,
+  "blocking": [],
+  "advice": []
+ },
+ "gates_last": {
+  "clarify": true,
+  "board-and-device-planning": true,
+  "rtl-design-creation": true
+ },
+ "approvals": [
+  {
+   "n": 0,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 0,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 1,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 1,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 2,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 2,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 2,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  }
+ ],
+ "permissions": {
+  "mode": "auto",
+  "source": "default (auto: the behaviour before brief 222)",
+  "overrides": {},
+  "ask_above_usd": 1.0,
+  "mode_changes": [],
+  "granted": {},
+  "refused": {},
+  "decisions": [
+   {
+    "action": "use_knowledge_bank",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 0,
+    "first": "2026-11-30 20:40:13",
+    "last": "2026-11-30 20:40:53",
+    "count": 2
+   },
+   {
+    "action": "use_knowledge_bank",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 1,
+    "first": "2026-11-30 20:41:36",
+    "last": "2026-11-30 20:42:02",
+    "count": 2
+   },
+   {
+    "action": "approve_architecture",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 1,
+    "first": "2026-11-30 20:42:20",
+    "last": "2026-11-30 20:42:20",
+    "count": 1
+   },
+   {
+    "action": "use_knowledge_bank",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 2,
+    "first": "2026-11-30 20:42:20",
+    "last": "2026-11-30 20:56:07",
+    "count": 3
+   },
+   {
+    "action": "edit_design_files",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 2,
+    "first": "2026-11-30 20:42:20",
+    "last": "2026-11-30 20:56:07",
+    "count": 3
+   },
+   {
+    "action": "run_simulation",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 2,
+    "first": "2026-11-30 20:42:20",
+    "last": "2026-11-30 20:56:07",
+    "count": 3
+   },
+   {
+    "action": "run_vivado",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 2,
+    "first": "2026-11-30 20:42:20",
+    "last": "2026-11-30 20:56:07",
+    "count": 3
+   }
+  ]
+ },
+ "bringup": null
+}

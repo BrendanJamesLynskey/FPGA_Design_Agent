@@ -1,0 +1,14 @@
+candidates:
+- candidate: true
+  kind: not_covered
+  ids:
+  - REQ-18
+  situation: REQ-18 gives a window of 2 clock(s) from h_re. No test drives another
+    input in clocks 0 to 1 of h_re, so what the design does when one arrives inside
+    the window is settled by the RTL alone.
+  why_blocks: a test must assert one reading; the requirement text does not say which
+  proposed: State which value the observable shows when another input arrives inside
+    the window of h_re, and test it.
+  evidence: '1 test(s) read, 1 drive h_re; closest other input after a drive of the
+    anchor: h_we at +2 clocks in crc_bench.test_read_latency_and_hold (line 68; anchor
+    h_re line 69), the window is 0..1'
