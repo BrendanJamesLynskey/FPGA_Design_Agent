@@ -1,6 +1,6 @@
 """Brief 250: how Vivado 2026.1 treats clock groups that name the clocks of an MMCM by a way that does not resolve to them, and what
 flow/exceptions_check.py says about each. The fixtures (flow/tests/fixtures/clock_group_objects/) are one MMCM making a 100 MHz and a 150 MHz clock
-from a 100 MHz input and one unsynchronised crossing between them; golden/ holds the reports and the filtered log of each variant
+from a 100 MHz input and one unsynchronised crossing between them; golden/ holds the reports and the filtered log (log_filtered.txt) of each variant
 (``run_all.sh`` makes them, one Vivado per variant, out of context on xc7a100tcsg324-1).
 
 Measured, Vivado 2026.1:
@@ -29,8 +29,9 @@ def verdict(name: str, tmp_path: Path) -> tuple[bool, set[str]]:
     d = tmp_path / name
     d.mkdir()
     for f in (FX / "golden" / name).iterdir():
-        (d / f.name).write_text(f.read_text())
-    (d / "vivado.log").write_text((FX / "golden" / name / "vivado.log").read_text())
+        if f.name != "log_filtered.txt":
+            (d / f.name).write_text(f.read_text())
+    (d / "vivado.log").write_text((FX / "golden" / name / "log_filtered.txt").read_text())      # *.log is git-ignored: stored as .txt
     r = E.evaluate(d, "synth", [FX / "xdc" / "cgo.clocks.xdc", FX / "xdc" / f"{name}.xdc"])
     return bool(r["pass"]), {f["rule"] for f in r["failures"]}
 

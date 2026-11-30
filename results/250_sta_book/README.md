@@ -21,7 +21,7 @@ ports carry a commented false path, the house rule of brief 20; it now looks at 
 ## Measurement: clock groups that name an MMCM's clocks wrongly (Vivado 2026.1, xc7a100t, out of context, synthesis only)
 
 Fixture: `flow/tests/fixtures/clock_group_objects/` (one MMCM, outputs 100 and 150 MHz, one unsynchronised crossing). `run_all.sh` makes one Vivado run per variant;
-`golden/` keeps the reports and the filtered log; `flow/tests/test_250_clock_group_objects.py` reads them and checks what `flow/exceptions_check.py` says.
+`golden/` keeps the reports and the filtered log (`log_filtered.txt`); `flow/tests/test_250_clock_group_objects.py` reads them and checks what `flow/exceptions_check.py` says.
 
 | Variant | What the XDC names | Vivado | Crossing (o0 to o1) | Exceptions gate |
 |---|---|---|---|---|
