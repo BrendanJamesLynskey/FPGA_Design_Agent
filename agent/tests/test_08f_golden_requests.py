@@ -94,7 +94,8 @@ Goldens, oldest first:
   ``clock_relations`` paragraph and brief 251's ``ce_sync`` proposal rule, and the CDC primitive list gained ``ce_sync``
   (``flow/architecture.py``). Only ``conventions``, ``conventions_text_noshell_False`` and ``conventions_text_noshell_True`` differ from the
   brief 246 golden. Runs before this change belong to the earlier goldens.
-- ``b252_request_golden.json`` (brief 252, 2026-11-30): prompts still pinned at knowledge 3be75b06; the conventions' design-standards summary gained STD-CDC-03 and STD-CDC-04 (flow/standards_check.py RULES) and the CDC primitive list gained ts_cross (flow/architecture.py), so ``conventions_text_noshell_False`` and ``conventions_text_noshell_True`` differ from the brief 251 golden; nothing else does. The knowledge-bank prompt text of brief 252 (KB PR b252-kb) is not in this golden: it takes effect when the pin moves, and that move needs its own golden. Runs before this change belong to the earlier goldens."""
+- ``b252_request_golden.json`` (brief 252, 2026-11-30): prompts still pinned at knowledge 3be75b06; the conventions' design-standards summary gained STD-CDC-03 and STD-CDC-04 (flow/standards_check.py RULES) and the CDC primitive list gained ts_cross (flow/architecture.py), so ``conventions_text_noshell_False`` and ``conventions_text_noshell_True`` differ from the brief 251 golden; nothing else does. The knowledge-bank prompt text of brief 252 (KB PR b252-kb) is not in this golden: it takes effect when the pin moves, and that move needs its own golden. Runs before this change belong to the earlier goldens.
+- ``b252_kbpin_request_golden.json`` (planner re-pin, 2026-11-30): prompts pinned at knowledge b255b24 (KB #116, brief 252): conventions.txt gained the pulse-spacing, configuration-applied and time-crossing paragraphs, so ``conventions``, ``conventions_text_noshell_False`` and ``conventions_text_noshell_True`` differ from the brief 252 golden; nothing else does. It equals brief 252's pending golden (results/252_cdc_uptake/b252_request_golden_after_kb_pin.json). Runs before this change belong to the earlier goldens."""
 
 from __future__ import annotations
 
@@ -105,7 +106,7 @@ from agent.tests.request_golden import collect
 
 FIXTURES = Path(__file__).parent / "fixtures"
 EVAL1 = FIXTURES / "eval1_request_golden.json"
-GOLDEN = FIXTURES / "b252_request_golden.json"          # the newest golden
+GOLDEN = FIXTURES / "b252_kbpin_request_golden.json"          # the newest golden
 #: the hashes that differ from eval-1's, and the brief that changed each (an intended change is listed here, with why)
 CHANGED_SINCE_EVAL1 = {"arm_constants": "brief 80: Claude Code 2.1.321 accepted (ACCEPTED_CLI; the tool-text check passed)",
                        "tool_registry": "brief 36: skill_index, skill_excerpt, load_skill(name=); brief 42 H9: report_digest; "
@@ -115,9 +116,9 @@ CHANGED_SINCE_EVAL1 = {"arm_constants": "brief 80: Claude Code 2.1.321 accepted 
                        "prompts": "brief 53: requirement quality (clarify) and requirement tags (tests); brief 68: role names; "
                                   "brief 71: the check tool (rtl); brief 73: the interface profile (clarify, rtl); "
                                   "brief 70: the Designer's reset paragraph (rtl)",
-                       "conventions": "brief 68: role names (Tests (Verifier)); brief 251 pin (KB 3be75b06): 246 clock_relations paragraph, 251 ce_sync rule",
-                       "conventions_text_noshell_False": "brief 68: as conventions; brief 205: the STD-INIT-01 rule text (rtl.initial_values); brief 231: STD-INIT-02; brief 246: STD-COMB-01, STD-STUB-01, STD-RST-02; brief 251: ce_sync as a bank CDC primitive; brief 252: STD-CDC-03, STD-CDC-04, ts_cross as a bank CDC primitive",
-                       "conventions_text_noshell_True": "brief 68: as conventions; brief 205: the STD-INIT-01 rule text (rtl.initial_values); brief 231: STD-INIT-02; brief 246: STD-COMB-01, STD-STUB-01, STD-RST-02; brief 251: ce_sync as a bank CDC primitive; brief 252: STD-CDC-03, STD-CDC-04, ts_cross as a bank CDC primitive",
+                       "conventions": "brief 68: role names (Tests (Verifier)); brief 251 pin (KB 3be75b06): 246 clock_relations paragraph, 251 ce_sync rule; brief 252 pin (KB b255b24): pulse spacing, configuration applied, time crossing paragraphs",
+                       "conventions_text_noshell_False": "brief 68: as conventions; brief 205: the STD-INIT-01 rule text (rtl.initial_values); brief 231: STD-INIT-02; brief 246: STD-COMB-01, STD-STUB-01, STD-RST-02; brief 251: ce_sync as a bank CDC primitive; brief 252: STD-CDC-03, STD-CDC-04, ts_cross as a bank CDC primitive; brief 252 pin (KB b255b24): pulse spacing, configuration applied, time crossing paragraphs",
+                       "conventions_text_noshell_True": "brief 68: as conventions; brief 205: the STD-INIT-01 rule text (rtl.initial_values); brief 231: STD-INIT-02; brief 246: STD-COMB-01, STD-STUB-01, STD-RST-02; brief 251: ce_sync as a bank CDC primitive; brief 252: STD-CDC-03, STD-CDC-04, ts_cross as a bank CDC primitive; brief 252 pin (KB b255b24): pulse spacing, configuration applied, time crossing paragraphs",
                        "tests_conventions_text_noshell_False": "brief 68: as conventions",
                        "tests_conventions_text_noshell_True": "brief 68: as conventions",
                        "hw_format": "brief 68: reference model for blind model",

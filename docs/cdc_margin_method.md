@@ -197,14 +197,14 @@ A spec with no requirement keeps the old behaviour: an advisory against the defa
 Three more intents of a crossing, each stated by the design and checked before any routing (rules `HDL-CDC-04`, `HDL-CDC-05`; standards `STD-CDC-03`, `STD-CDC-04`):
 
 - **Pulse spacing.** A pulse that crosses as a pulse (`xpm_cdc_pulse`, or a toggle synchroniser) needs the closest spacing of its source pulses. The minimum, start of one pulse to start of the next, is
-  the pulse width plus twice the larger of the two clock periods (AMD UG974 v2026.1, the `src_pulse` port of `xpm_cdc_pulse`: that gap, falling edge to rising edge). A stated spacing below it, or `unknown`, fails
+  the pulse width added to two periods of whichever clock is slower (AMD UG974 v2026.1, the `src_pulse` port of `xpm_cdc_pulse`: that gap, falling edge to rising edge). A stated spacing below it, or `unknown`, fails
   `STD-CDC-04`; an unstated spacing and one under three destination periods (the textbook rule of thumb) are warnings. `unknown` means a counter or an asynchronous FIFO crossing, which have no limit.
   The interview asks the question (default `unknown`); `flow/pulse_spacing.py` has the formula; `flow/cdc_pulse_monitor.py` and `flow/cdc_models/pulse_count_chk.sv` count pulses on both sides; the delay model of
   `flow/cdc_inject.py` loses a pulse that a zero-delay simulation does not ([results/252_cdc_uptake](../results/252_cdc_uptake/README.md)).
 - **Configuration applied at a defined point.** A multi-bit value written in a control domain and read on the latency path crosses by a handshake and takes effect at an explicit commit, at a frame
   boundary, or (stated with a reason) while the datapath is idle or at once by design. Declared on the crossing in architecture.yaml as `applied`; `docs/cdc_config_apply.md`. Advisory.
-- **A time value into a fast domain** crosses by `ip_lib/ts_cross`: the destination keeps its own free-running time counter and a handshake corrects it; the accuracy bound and the step at each update are in
-  its datasheet.
+- **A time value into a fast domain** crosses by `ip_lib/ts_cross`: a counter that runs freely in the fast domain, nudged by handshake updates from the time domain; see the
+  `ts_cross` datasheet for how far it can drift and how it jumps when an update lands.
 
 ## 5. Limits and what is not yet known
 
