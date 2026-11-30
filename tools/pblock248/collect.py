@@ -1,0 +1,132 @@
+#!/usr/bin/env python3
+"""Brief 248: turn the run directories into results/248_pblock/runs.json, summary.csv and SUMMARY.md, and apply the pre-registered decision rule.
+
+    python3 -m tools.pblock248.collect [--build build/248_pblock] [--out results/248_pblock]
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import shutil
+import statistics
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT))
+from designs.b119_tcp_fast.ooc.ooc import parse as ooc_parse  # noqa: E402
+from tools.pblock248.designs import CLOCK_NS, DESIGNS  # noqa: E402
+from tools.pblock248.plans import SEEDS  # noqa: E402
+
+DELAY = re.compile(r"Data Path Delay:\s+(-?\d+\.\d+)ns")
+SLACK = re.compile(r"^\s*Slack \((?:MET|VIOLATED)\)\s*:\s*(-?\d+\.\d+)ns", re.M)
+KEEP = ("fastpath_top50.rpt", "timing_summary.rpt", "utilization.rpt", "run.tcl", "plan.json", "pblock_check.txt", "fastpath_cells.txt", "done.txt")
+
+
+def run_row(design: str, arm: str, seed: str, wd: Path) -> dict:
+    r = {"design": design, "arm": arm, "seed": seed, "clock_ns": CLOCK_NS}
+    p = ooc_parse(wd, CLOCK_NS)
+    r["status"] = p["status"]
+    if p["status"] != "ok":
+        log = wd / "vivado.log"
+        err = next((ln for ln in log.read_text(errors="replace").splitlines() if ln.startswith(("ERROR:", "CRITICAL WARNING: [Place"))), "") if log.exists() else ""
+        r["error"] = err[:300]
+        return r
+    r.update({k: p[k] for k in ("lut", "ff", "carry8", "wns_ns", "whs_ns", "wpws_ns", "build_seconds")})
+    r["fmax_est_mhz"] = round(1000.0 / (CLOCK_NS - p["wns_ns"]), 1)
+    txt = (wd / "fastpath_top50.rpt").read_text()
+    d = [float(x) for x in DELAY.findall(txt)]
+    r["fastpath_delay_ns"] = d[0] if d else None
+    r["fastpath_top50_mean_ns"] = round(statistics.mean(d), 4) if d else None
+    r["fastpath_paths"] = len(d)
+    r["fastpath_slack_ns"] = float(SLACK.findall(txt)[0]) if SLACK.findall(txt) else None
+    r["fastpath_seq_cells"] = int((wd / "fastpath_cells.txt").read_text().split()[0])
+    pc = wd / "pblock_check.txt"
+    if pc.exists():
+        r["pblock_check"] = pc.read_text().strip()
+    return r
+
+
+def rng(v: list[float]) -> float:
+    return round(max(v) - min(v), 4)
+
+
+def decide(rows: list[dict]) -> dict:
+    out = {"designs": {}, "rule": "arm B helps a design if median fast-path delay is >= 5 % lower than A and range_B <= range_A; helps overall on >= 2 designs"}
+    helped = 0
+    counted = 0
+    for design in DESIGNS:
+        by = {a: [r for r in rows if r["design"] == design and r["arm"] == a] for a in "ABC"}
+        if not any(by.values()):
+            continue
+        entry = {}
+        for a, rs in by.items():
+            ok = [r for r in rs if r["status"] == "ok" and r.get("fastpath_delay_ns") is not None]
+            entry[a] = {"runs": len(rs), "ok": len(ok)}
+            if ok:
+                v = [r["fastpath_delay_ns"] for r in ok]
+                w = [r["wns_ns"] for r in ok]
+                entry[a].update({"median_delay_ns": round(statistics.median(v), 4), "range_delay_ns": rng(v), "min": min(v), "max": max(v),
+                                 "median_top50_mean_ns": round(statistics.median(r["fastpath_top50_mean_ns"] for r in ok), 4),
+                                 "median_wns_ns": round(statistics.median(w), 4), "range_wns_ns": rng(w),
+                                 "median_fmax_est_mhz": round(statistics.median(r["fmax_est_mhz"] for r in ok), 1),
+                                 "median_run_s": statistics.median(r["build_seconds"] for r in ok)})
+        a, b = entry["A"], entry["B"]
+        complete = a["ok"] == len(SEEDS) and b["ok"] == len(SEEDS)
+        if "median_delay_ns" in a and "median_delay_ns" in b:
+            gain = (a["median_delay_ns"] - b["median_delay_ns"]) / a["median_delay_ns"]
+            entry["B_gain_vs_A"] = round(gain, 4)
+            entry["B_spread_not_wider"] = b["range_delay_ns"] <= a["range_delay_ns"]
+            entry["B_helps"] = bool(complete and gain >= 0.05 and entry["B_spread_not_wider"])
+            if "median_delay_ns" in entry["C"]:
+                entry["C_gain_vs_A"] = round((a["median_delay_ns"] - entry["C"]["median_delay_ns"]) / a["median_delay_ns"], 4)
+        else:
+            entry["B_helps"] = False
+        entry["complete"] = complete
+        counted += 1
+        helped += int(entry["B_helps"])
+        out["designs"][design] = entry
+    out["designs_with_runs"] = counted
+    out["designs_where_B_helps"] = helped
+    out["pblock_helps"] = helped >= 2
+    return out
+
+
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--build", default=str(ROOT / "build" / "248_pblock"))
+    ap.add_argument("--out", default=str(ROOT / "results" / "248_pblock"))
+    a = ap.parse_args()
+    build, out = Path(a.build), Path(a.out)
+    rows = []
+    for design in DESIGNS:
+        for arm in "ABC":
+            for seed in SEEDS:
+                wd = build / design / f"{arm}_{seed}"
+                if not wd.exists():
+                    continue
+                rows.append(run_row(design, arm, seed, wd))
+                dst = out / "raw" / design / f"{arm}_{seed}"
+                dst.mkdir(parents=True, exist_ok=True)
+                for f in KEEP:
+                    if (wd / f).exists():
+                        shutil.copy2(wd / f, dst / f)
+                if (wd / "vivado.log").exists():          # the log is the only evidence of an error; keep its first errors only
+                    errs = [ln for ln in (wd / "vivado.log").read_text(errors="replace").splitlines() if ln.startswith(("ERROR:", "CRITICAL WARNING:"))][:20]
+                    (dst / "errors.txt").write_text("\n".join(errs) + "\n")
+    (out / "runs.json").write_text(json.dumps(rows, indent=1) + "\n")
+    cols = ["design", "arm", "seed", "status", "fastpath_delay_ns", "fastpath_top50_mean_ns", "wns_ns", "whs_ns", "fmax_est_mhz", "lut", "ff", "build_seconds", "pblock_check", "error"]
+    with (out / "summary.csv").open("w", newline="") as f:
+        w = csv.DictWriter(f, cols, extrasaction="ignore")
+        w.writeheader()
+        w.writerows(rows)
+    dec = decide(rows)
+    (out / "decision.json").write_text(json.dumps(dec, indent=1) + "\n")
+    print(json.dumps(dec, indent=1))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
