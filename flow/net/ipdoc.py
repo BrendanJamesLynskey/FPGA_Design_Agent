@@ -26,9 +26,10 @@ CPU = ["crc32_step"]                                                            
 INFRA = ["axil_xbar", "jtag_regs"]                                                                        # brief 65A: bus infrastructure
 PART = ["pipe_reg", "credit_chan", "axi_reg_slice"]                                         # brief 151: pipeline registers, credit link, AXI slices
 DMA = ["sg_dma"]                                                                            # brief 241: scatter-gather DMA
-ALL = NET + NET63 + HIL + DSP + CPU + INFRA + PART + DMA
+CDC = ["ce_sync"]                                                                           # brief 251: clock-enabled level synchroniser
+ALL = NET + NET63 + HIL + DSP + CPU + INFRA + PART + DMA + CDC
 FAULTS_JSON = {**{b: "b30" for b in HIL}, **{b: "b63a" for b in DSP}, **{b: "b64a" for b in CPU},
-               **{b: "65a_blockdesign" for b in INFRA}, **{b: "b63d" for b in NET63 + ["eth_mac_rgmii"]}, **{b: "b151" for b in PART}, **{b: "241_dma" for b in DMA}}   # default: b40
+               **{b: "65a_blockdesign" for b in INFRA}, **{b: "b63d" for b in NET63 + ["eth_mac_rgmii"]}, **{b: "b151" for b in PART}, **{b: "241_dma" for b in DMA}, **{b: "251_ce_sync" for b in CDC}}   # default: b40
 REQUIRED = ["name", "version", "summary", "top", "rtl", "depends", "interfaces", "clocks", "resets", "parameters",
             "constraints", "latency", "throughput", "guards", "sweep_tested", "evidence", "cost_table", "boundary",
             "limits", "licence", "next_steps"]
@@ -194,7 +195,7 @@ def readme(block: str) -> str:
         fj = ROOT / "results" / FAULTS_JSON.get(block, "b40") / "faults.json"
         if fj.exists():
             res = {f["name"]: f["status"] for f in json.loads(fj.read_text())["faults"]}
-        L += ["", "Seeded faults (`faults.yaml`, run by `" + ("hil/ip_faults.py" if block in HIL else "hil/ip_faults.py --blocks " + block if block in DSP + CPU + INFRA else "flow/net/faults.py") + "`):", "", "| Fault | What it breaks | Result |", "|---|---|---|"]
+        L += ["", "Seeded faults (`faults.yaml`, run by `" + ("hil/ip_faults.py" if block in HIL else "hil/ip_faults.py --blocks " + block if block in DSP + CPU + INFRA + CDC else "flow/net/faults.py") + "`):", "", "| Fault | What it breaks | Result |", "|---|---|---|"]
         L += [f"| `{f['name']}` | {f['why']} | {res.get(f['name'], 'not run')} |" for f in fl]
     L += variants_section(block, y) if y.get("variants") else cost_section(block, y)
     b = y["boundary"]
