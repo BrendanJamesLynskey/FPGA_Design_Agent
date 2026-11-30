@@ -4,10 +4,13 @@ A fixture whose limit changes mid-frame is flagged and fails its bench; the stag
 from __future__ import annotations
 
 import os
+import shutil
 from pathlib import Path
 
 import pytest
 import yaml
+
+needs_icarus = pytest.mark.skipif(shutil.which("iverilog") is None, reason="needs Icarus Verilog (the RTL job runs it)")
 
 from flow import config_apply as ca
 from flow import standards_check as sc
@@ -92,6 +95,7 @@ def _sim(name: str, root: Path) -> bool:
         return False
 
 
+@needs_icarus
 def test_live_limit_changes_mid_frame_in_simulation_and_staged_does_not(tmp_path):
     assert _sim("limit_staged", tmp_path)
     assert not _sim("limit_live", tmp_path)

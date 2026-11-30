@@ -350,6 +350,8 @@ jobs:
         run: python -m pytest -q flow/tests/test_16_cdc_inject_rtl.py
       - name: Verification and measurement rules - per-bit skew, conservation, second latency method, X-blind compares (brief 189, advisory)
         run: python -m pytest -q flow/tests/test_189_cdc_skew_rtl.py flow/tests/test_189_conservation_rtl.py flow/tests/test_189_latency_crosscheck_rtl.py flow/tests/test_189_tb_xcheck_rtl.py
+      - name: Pulse spacing across a crossing and staged configuration into the fast path - the benches under the delay model (brief 252)
+        run: python -m pytest -q flow/tests/test_252_pulse_spacing.py flow/tests/test_252_config_apply.py
       - name: Timing-exception drill - the multicycle registers change on one phase of the enable (brief 20)
         run: python -m pytest -q flow/tests/test_20_drill_sim_rtl.py
       - name: FSM discipline - reference controller variants, FSM coverage on real designs and the test-removal mutants (brief 24)

@@ -5,10 +5,13 @@
 from __future__ import annotations
 
 import os
+import shutil
 from pathlib import Path
 
 import pytest
 import yaml
+
+needs_icarus = pytest.mark.skipif(shutil.which("iverilog") is None, reason="needs Icarus Verilog (the RTL job runs it)")
 
 from flow import pulse_spacing as ps
 from flow import standards_check as sc
@@ -109,16 +112,19 @@ def _run(spacing: int, seed: int | None, root: Path) -> bool:
 SEEDS = (1, 2, 3, 4)
 
 
+@needs_icarus
 def test_close_pulses_pass_a_plain_simulation(tmp_path):
     """The seeded fault: pulses 2 source cycles (20 ns) apart, one destination period. A zero-delay simulation does not show the loss."""
     assert _run(2, None, tmp_path)
 
 
+@needs_icarus
 def test_close_pulses_are_caught_under_the_delay_model(tmp_path):
     caught = [s for s in SEEDS if not _run(2, s, tmp_path)]
     assert caught, "the delay model never lost a pulse at a spacing of 2 source cycles"
 
 
+@needs_icarus
 @pytest.mark.parametrize("seed", SEEDS)
 def test_the_minimum_spacing_passes_under_the_delay_model(seed, tmp_path):
     n = int(ps.min_spacing_ns(1000 / SRC_NS, 1000 / DST_NS)["ug974_ns"] / SRC_NS)
