@@ -15,10 +15,9 @@ Status: simulated against the simulation time (cocotb, Icarus Verilog 12, timesc
 | `W` | 64 | 8..64 | bits of the time value, in time units |
 | `F` | 16 | 0..24 | fractional bits of the per-clock increment |
 | `INC` | 406720388 | 1..4611686018427387903 | time units per destination clock times 2^F (default 6206.0606 ps x 2^16, the 161.1328125 MHz user clock with the unit ps); model.inc_for computes it |
-| `STAGES` | 2 | 2..4 | synchroniser stages for the request, in destination clocks |
-| `ASTAGES` | 2 | 2..4 | synchroniser stages for the acknowledge, in source clocks |
-
-Constraints: `constraints/ts_cross.tcl`.
+| `SRC_INC` | 10000 | 1..4611686018427387903 | time units per source clock (default 10000 ps, a 100 MHz source clock); the block adds it to src_time because xpm_cdc_handshake takes the data one source clock after the request |
+| `STAGES` | 2 | 2..4 | xpm_cdc_handshake DEST_SYNC_FF, the request synchroniser, in destination clocks |
+| `ASTAGES` | 2 | 2..4 | xpm_cdc_handshake SRC_SYNC_FF, the acknowledge synchroniser, in source clocks |
 
 Out-of-space values fail at elaboration with `$error` (tested: `W=7`, `W=65`, `F=25`, `STAGES=1`, `STAGES=5`, `ASTAGES=1`, `ASTAGES=5`).
 
@@ -32,15 +31,15 @@ Clocks: `src_clk` (the time-of-day domain's clock; the toggle request is made an
 
 ## Latency and throughput
 
-- request to load: STAGES to STAGES + 2 destination clocks after the source edge that sampled the time (STAGES to STAGES + 1 nominal, one more when the first stage resolves a clock late); measured inside the window with and without the delay model
-- src_busy: high for 4 to 7 source clocks at 100 MHz with STAGES 2 or 3, ASTAGES 2 (measured 40 to 70 ns); model.round_trip gives the upper bound from the clock periods
+- request to load: STAGES + 1 to STAGES + 2 destination clocks after xpm_cdc_handshake takes the data (one more when the first stage resolves a clock late), then the load happens on the next clock; measured inside the window with and without the delay model
+- src_busy: high for the request and the release, two passes through the handshake; measured 90 to 150 ns at a 100 MHz source; model.round_trip gives the upper bound from the clock periods
 - time_o: a register read: no latency on the fast path, one counter value per destination clock
 - accuracy: |time_o - true time| at most one destination clock period (transit) + one time unit (truncation) + drift (the clock offset in ppm times the longest time since a load); model.accuracy_bound; measured inside it in every run of the sweep
 - throughput: one update per round trip at most (src_busy); the destination counter makes one value per clock
 
 ## Evidence
 
-cocotb against the simulation time: the largest error over every destination edge after the first update, against the bound from model.py, at nine points and in a 36-run sweep (STAGES 2 and 3, offsets 0 and +-100 ppm, update intervals 2 us and 20 us, delay model off and two seeds); one epoch per accepted request; the free-running increment between updates; src_busy duration inside the model window; nine seeded faults. Tests: `ip_lib/ts_cross/tb/test_ts_cross_rtl.py`.
+cocotb against the simulation time: the largest error over every destination edge after the first update, against the bound from model.py, at nine points and in a 36-run sweep (STAGES 2 and 3, offsets 0 and +-100 ppm, update intervals 2 us and 20 us, delay model off and two seeds); one epoch per accepted request; the free-running increment between updates; src_busy duration inside the model window; nine seeded faults (two of the first version replaced when the macro removed their target). Tests: `ip_lib/ts_cross/tb/test_ts_cross_rtl.py`.
 
 Try it: `python3 -m pytest ip_lib/ts_cross/tb/test_ts_cross_rtl.py`.
 
@@ -53,18 +52,18 @@ Seeded faults (`faults.yaml`, run by `hil/ip_faults.py --blocks ts_cross`):
 | `no_transit_offset` | the load does not add the transit time, so the destination's time runs behind by the whole transit of the request | caught |
 | `offset_one_stage_short` | the load adds one destination period too little, so the error window sits one period behind and leaves the bound | caught |
 | `counter_stops_between_updates` | the destination counter does not run between updates | caught |
-| `data_changes_while_in_flight` | the data register follows the source time while a request is in flight, so the destination reads a value newer than the one the request was made with (a wrong time, and a bus that changes under the handshake) | caught |
-| `busy_not_held` | a request is accepted while another is in flight, so two toggles can land inside one synchroniser time and one update is lost (and the data changes under the destination) | caught |
-| `acknowledge_never_returns` | the acknowledge does not follow the request, so the source stays busy for ever and only one update is made | caught |
+| `source_clock_not_added` | the data is taken one source clock after the request and the block does not add that clock, so the destination's time is one source period behind (the source period, 10 ns here, is outside the bound) | caught |
+| `busy_not_held` | a request is accepted in any state, so the release branch never runs and the source stays in the sending state for ever | caught |
+| `acknowledge_never_returns` | the destination never acknowledges, so the source stays busy for ever and only one update is made | caught |
 | `epoch_does_not_count` | epoch never changes, so a user cannot tell that time_o stepped | caught |
-| `toggle_not_toggling` | the request is a level, not a toggle, so only the first request is seen | caught |
-| `offset_ignores_late_resolution` | the load offset is centred on the nominal transit window (STAGES to STAGES + 1 periods), not the one that includes a first stage resolving a clock late; correct in a zero-delay simulation, outside the bound under flow/cdc_inject.py's delay model | caught |
+| `request_never_dropped` | the request is never dropped after the acknowledge, so the handshake never completes and only one update is made | caught |
+| `offset_ignores_late_resolution` | the load offset is centred on the nominal transit window (STAGES + 1 to STAGES + 2 periods), not the one that includes a first stage resolving a clock late; correct in a zero-delay simulation, outside the bound under flow/cdc_inject.py's delay model | caught |
 
 ## Boundary and reuse
 
 - Registered outputs: yes: time_o, epoch, upd_p and valid are registers of dst_clk; src_busy is a register of src_clk.
-- Clock crossings: the block IS a clock crossing (a time value, by handshake); its constraints (constraints/ts_cross.tcl) write false paths to the first stage of each toggle chain and a max delay of STAGES destination periods on the data.
-- Part, board or pin: none (ASYNC_REG on the two chains; the data register and counter carry no attribute the tools act on beyond the property TS_CROSS the constraints use).
+- Clock crossings: the block IS a clock crossing, for a time value, built on AMD's xpm_cdc_handshake (data and request) whose own constraints the flow applies (flow/xpm_cdc.tcl); the block adds no constraints of its own.
+- Part, board or pin: none (the macro is the same on 7-series and UltraScale+; the accuracy figures are simulation).
 - Depends on: nothing.
 
 ## Cost table
@@ -78,14 +77,13 @@ Licence: MIT (this repository).
 - Time_o steps at every update, forwards or backwards, by the accumulated error: two stamps in different epochs must not be subtracted; the accuracy bound has the destination clock offset in it, which the block does not know; src_time must be a coherent value (a counter value in the source domain); the unit and the nominal period are fixed by INC at build time; no slew, no frequency correction; no leap or wrap handling of the source time.
 - Board: no board run of this entry is recorded; its evidence is simulation.
 - Cost: no out-of-context characterisation (no `characterisation:` in ip.yaml), so resources, Fmax and power are not measured for this entry.
-- Report_cdc on the synthesised block raises 64 CDC-1 Critical rows on the data path (hand-built handshake; two CDC-3 Info rows for the toggle chains): a design using it needs a cdc_waivers entry with a reason, or the data path on xpm_cdc_handshake; measured in results/252_cdc_uptake.
 - The delay model is cycle-level (one extra destination clock at the first stage, at random): it shows the bound survives a late resolution, not the rate at which one happens.
-- One part (xck26) for synthesis, no place and route, no timing of the data path through the adder at speed, no board run, no real PTP source behind src_time.
+- One part (xck26) for synthesis, no place and route, no timing of the path from the macro data register through the adder at speed, no board run, no real PTP source behind src_time.
 - The bound has no term for the source time itself (its own uncertainty to UTC, the PTP servo): it is the error of the destination against the SOURCE counter, not against UTC.
 
 ## Next steps
 
-1. Place and route it in a design with a 161 MHz datapath and measure the data-to-counter path against the STAGES x period bound the constraints set.
+1. Place and route it in a design with a 161 MHz datapath and measure the path from the macro's data register to the counter.
 2. Add a slew option (spread a correction over many clocks) if a user needs time_o never to step backwards.
 
 ## History

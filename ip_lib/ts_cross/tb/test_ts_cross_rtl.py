@@ -30,12 +30,10 @@ def rtl_dir() -> Path:
 def build_and_run(tag: str, stages: int, astages: int, ppm: float, upd: int, seed: int | None, extra_env: dict | None = None):
     build = BUILD / f"ts_cross_{tag}"
     srcs = [str(f) for f in sorted(rtl_dir().glob("*.sv"))]
-    params = {"STAGES": stages, "ASTAGES": astages, "INC": model.inc_for(DST_NOM_FS / 1000, 16)}
-    plus: list[str] = []
-    if seed is not None:                                          # the delay model: rewrite the ASYNC_REG first stages (flow/cdc_inject.py)
-        from flow import cdc_inject
-        srcs, plus, _ = cdc_inject.prepare([Path(s) for s in srcs], build / "inj", seed)
-        srcs = [str(s) for s in srcs]
+    params = {"STAGES": stages, "ASTAGES": astages, "INC": model.inc_for(DST_NOM_FS / 1000, 16), "SRC_INC": 10000}
+    from flow import cdc_inject                                   # the macro's stand-in (Icarus has no XPM); with a seed also the delay model (one extra clock at a first stage)
+    srcs, plus, _ = cdc_inject.prepare([Path(s) for s in srcs], build / "inj", seed)
+    srcs = [str(s) for s in srcs]
     r = get_runner("icarus")
     r.build(sources=srcs, hdl_toplevel="ts_cross", parameters=params, build_dir=build, timescale=("1ns", "1fs"), always=True, build_args=["-g2012"])
     env = {"PYTHONPATH": os.pathsep.join([str(ROOT), str(TB), os.environ.get("PYTHONPATH", "")]), "TS_STAGES": str(stages), "TS_ASTAGES": str(astages), "TS_PPM": str(ppm),

@@ -45,7 +45,7 @@ if ooc.is_dir():
         t = (d / "data_to_acc.rpt").read_text(errors="replace") if (d / "data_to_acc.rpt").exists() else ""
         m = re.search(r"Slack \((?:MET|VIOLATED)\)\s*:\s*(-?[\d.]+)", t)
         c = (d / "cdc_synth.rpt").read_text(errors="replace") if (d / "cdc_synth.rpt").exists() else ""
-        rows = sorted(set(re.findall(r"\b(CDC-\d+)\b", c)))
+        rows = [f"{m.group(1)} {m.group(2)} x{m.group(3)}" for m in re.finditer(r"^(CDC-\d+)\s+(Critical|Warning|Info|Advisory)\s+(\d+)\s", c, re.M)]
         cls = ""
         if (d / "cdc_paths_synth.rpt").exists() and (d / "cdc_synth.rpt").exists():
             import sys

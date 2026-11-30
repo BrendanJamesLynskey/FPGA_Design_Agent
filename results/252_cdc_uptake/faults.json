@@ -8,8 +8,9 @@
    "class": "value",
    "why": "the load does not add the transit time, so the destination's time runs behind by the whole transit of the request",
    "status": "caught",
-   "seconds": 5.3,
-   "pytest": "1 failed, 15 deselected in 4.97s"
+   "returncode": 1,
+   "seconds": 4.5,
+   "pytest": "1 failed, 15 deselected in 4.16s"
   },
   {
    "name": "offset_one_stage_short",
@@ -17,8 +18,9 @@
    "class": "value",
    "why": "the load adds one destination period too little, so the error window sits one period behind and leaves the bound",
    "status": "caught",
-   "seconds": 7.1,
-   "pytest": "1 failed, 15 deselected in 6.69s"
+   "returncode": 1,
+   "seconds": 4.5,
+   "pytest": "1 failed, 15 deselected in 4.26s"
   },
   {
    "name": "counter_stops_between_updates",
@@ -26,35 +28,39 @@
    "class": "value",
    "why": "the destination counter does not run between updates",
    "status": "caught",
-   "seconds": 6.2,
-   "pytest": "1 failed, 15 deselected in 5.83s"
+   "returncode": 1,
+   "seconds": 4.7,
+   "pytest": "1 failed, 15 deselected in 4.38s"
   },
   {
-   "name": "data_changes_while_in_flight",
+   "name": "source_clock_not_added",
    "block": "ts_cross",
    "class": "value",
-   "why": "the data register follows the source time while a request is in flight, so the destination reads a value newer than the one the request was made with (a wrong time, and a bus that changes under the handshake)",
+   "why": "the data is taken one source clock after the request and the block does not add that clock, so the destination's time is one source period behind (the source period, 10 ns here, is outside the bound)",
    "status": "caught",
-   "seconds": 4.3,
-   "pytest": "1 failed, 15 deselected in 3.95s"
+   "returncode": 1,
+   "seconds": 4.7,
+   "pytest": "1 failed, 15 deselected in 4.39s"
   },
   {
    "name": "busy_not_held",
    "block": "ts_cross",
    "class": "value",
-   "why": "a request is accepted while another is in flight, so two toggles can land inside one synchroniser time and one update is lost (and the data changes under the destination)",
+   "why": "a request is accepted in any state, so the release branch never runs and the source stays in the sending state for ever",
    "status": "caught",
-   "seconds": 4.4,
-   "pytest": "1 failed, 15 deselected in 4.10s"
+   "returncode": 1,
+   "seconds": 4.5,
+   "pytest": "1 failed, 15 deselected in 4.24s"
   },
   {
    "name": "acknowledge_never_returns",
    "block": "ts_cross",
    "class": "value",
-   "why": "the acknowledge does not follow the request, so the source stays busy for ever and only one update is made",
+   "why": "the destination never acknowledges, so the source stays busy for ever and only one update is made",
    "status": "caught",
-   "seconds": 4.4,
-   "pytest": "1 failed, 15 deselected in 4.05s"
+   "returncode": 1,
+   "seconds": 4.7,
+   "pytest": "1 failed, 15 deselected in 4.39s"
   },
   {
    "name": "epoch_does_not_count",
@@ -62,26 +68,29 @@
    "class": "value",
    "why": "epoch never changes, so a user cannot tell that time_o stepped",
    "status": "caught",
-   "seconds": 7.1,
-   "pytest": "1 failed, 15 deselected in 6.63s"
+   "returncode": 1,
+   "seconds": 4.7,
+   "pytest": "1 failed, 15 deselected in 4.39s"
   },
   {
-   "name": "toggle_not_toggling",
+   "name": "request_never_dropped",
    "block": "ts_cross",
    "class": "value",
-   "why": "the request is a level, not a toggle, so only the first request is seen",
+   "why": "the request is never dropped after the acknowledge, so the handshake never completes and only one update is made",
    "status": "caught",
-   "seconds": 5.5,
-   "pytest": "1 failed, 15 deselected in 5.10s"
+   "returncode": 1,
+   "seconds": 4.6,
+   "pytest": "1 failed, 15 deselected in 4.23s"
   },
   {
    "name": "offset_ignores_late_resolution",
    "block": "ts_cross",
    "class": "value",
-   "why": "the load offset is centred on the nominal transit window (STAGES to STAGES + 1 periods), not the one that includes a first stage resolving a clock late; correct in a zero-delay simulation, outside the bound under flow/cdc_inject.py's delay model",
+   "why": "the load offset is centred on the nominal transit window (STAGES + 1 to STAGES + 2 periods), not the one that includes a first stage resolving a clock late; correct in a zero-delay simulation, outside the bound under flow/cdc_inject.py's delay model",
    "status": "caught",
-   "seconds": 6.7,
-   "pytest": "1 failed, 15 deselected in 6.32s"
+   "returncode": 1,
+   "seconds": 4.6,
+   "pytest": "1 failed, 15 deselected in 4.26s"
   }
  ]
 }

@@ -1,9 +1,9 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version      : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date              : Mon Nov 30 11:11:07 2026
+| Date              : Mon Nov 30 11:22:26 2026
 | Host              : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
-| Command           : report_exceptions -file /tmp/claude-1000/-home-brendan-Claude-sandbox/ceacc8ab-7084-459c-a6fe-20f884fa53e4/scratchpad/ooc252b/s3_w64/exceptions_synth.rpt
+| Command           : report_exceptions -file /tmp/claude-1000/-home-brendan-Claude-sandbox/ceacc8ab-7084-459c-a6fe-20f884fa53e4/scratchpad/ooc252c/s3_w64/exceptions_synth.rpt
 | Design            : ts_cross
 | Device            : xck26-sfvc784
 | Speed File        : -2LV  PRODUCTION 1.31 12-08-2025
@@ -13,11 +13,35 @@ Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanc
 
 Exceptions Report
 
-Position  From                                                                          Through         To                                                                                Setup           Hold            Status           
---------  ----------------------------------------------------------------------------  --------------  --------------------------------------------------------------------------------  --------------  --------------  -----------------
-3         *                                                                             *               [get_pins -quiet -of_objects [get_cells -quiet -hierarchical -filter {IS_PRIMITI  false           false           
-                                                                                                        VE && NAME == rq_reg[0]}] -filter {REF_PIN_NAME == D}]                                                            
-4         *                                                                             *               [get_pins -quiet -of_objects [get_cells -quiet -hierarchical -filter {IS_PRIMITI  false           false           
-                                                                                                        VE && NAME == ak_reg[0]}] -filter {REF_PIN_NAME == D}]                                                            
-5         [get_cells -quiet -hierarchical -filter {IS_PRIMITIVE && NAME =~ data_reg*}]  *               [get_cells -quiet -hierarchical -filter {IS_PRIMITIVE && NAME =~ acc_reg*}]       max_dpo=18.618  -               Invalid endpoint 
+Position  From                                                                              Through         To                                                                                Setup           Hold            Status           
+--------  --------------------------------------------------------------------------------  --------------  --------------------------------------------------------------------------------  --------------  --------------  -----------------
+3         *                                                                                 *               [get_pins -quiet -of_objects [get_cells -quiet -hierarchical -filter {IS_PRIMITI  false           false           
+                                                                                                            VE && NAME =~ *syncstages_ff_reg?0?*}] -filter {REF_PIN_NAME == D}]                                               
+4         [get_cells -quiet -of_objects [all_fanin -quiet -startpoints_only -flat [get_pin  *               [get_pins -quiet -of_objects {{u_hs/dest_hsdata_ff_reg[0]} {u_hs/dest_hsdata_ff_  max_dpo=18.618  -               
+          s -quiet -of_objects {{u_hs/dest_hsdata_ff_reg[0]} {u_hs/dest_hsdata_ff_reg[10]}                  reg[10]} {u_hs/dest_hsdata_ff_reg[11]} {u_hs/dest_hsdata_ff_reg[12]} {u_hs/dest_                                  
+           {u_hs/dest_hsdata_ff_reg[11]} {u_hs/dest_hsdata_ff_reg[12]} {u_hs/dest_hsdata_f                  hsdata_ff_reg[13]} {u_hs/dest_hsdata_ff_reg[14]} {u_hs/dest_hsdata_ff_reg[15]} {                                  
+          f_reg[13]} {u_hs/dest_hsdata_ff_reg[14]} {u_hs/dest_hsdata_ff_reg[15]} {u_hs/des                  u_hs/dest_hsdata_ff_reg[16]} {u_hs/dest_hsdata_ff_reg[17]} {u_hs/dest_hsdata_ff_                                  
+          t_hsdata_ff_reg[16]} {u_hs/dest_hsdata_ff_reg[17]} {u_hs/dest_hsdata_ff_reg[18]}                  reg[18]} {u_hs/dest_hsdata_ff_reg[19]} {u_hs/dest_hsdata_ff_reg[1]} {u_hs/dest_h                                  
+           {u_hs/dest_hsdata_ff_reg[19]} {u_hs/dest_hsdata_ff_reg[1]} {u_hs/dest_hsdata_ff                  sdata_ff_reg[20]} {u_hs/dest_hsdata_ff_reg[21]} {u_hs/dest_hsdata_ff_reg[22]} {u                                  
+          _reg[20]} {u_hs/dest_hsdata_ff_reg[21]} {u_hs/dest_hsdata_ff_reg[22]} {u_hs/dest                  _hs/dest_hsdata_ff_reg[23]} {u_hs/dest_hsdata_ff_reg[24]} {u_hs/dest_hsdata_ff_r                                  
+          _hsdata_ff_reg[23]} {u_hs/dest_hsdata_ff_reg[24]} {u_hs/dest_hsdata_ff_reg[25]}                   eg[25]} {u_hs/dest_hsdata_ff_reg[26]} {u_hs/dest_hsdata_ff_reg[27]} {u_hs/dest_h                                  
+          {u_hs/dest_hsdata_ff_reg[26]} {u_hs/dest_hsdata_ff_reg[27]} {u_hs/dest_hsdata_ff                  sdata_ff_reg[28]} {u_hs/dest_hsdata_ff_reg[29]} {u_hs/dest_hsdata_ff_reg[2]} {u_                                  
+          _reg[28]} {u_hs/dest_hsdata_ff_reg[29]} {u_hs/dest_hsdata_ff_reg[2]} {u_hs/dest_                  hs/dest_hsdata_ff_reg[30]} {u_hs/dest_hsdata_ff_reg[31]} {u_hs/dest_hsdata_ff_re                                  
+          hsdata_ff_reg[30]} {u_hs/dest_hsdata_ff_reg[31]} {u_hs/dest_hsdata_ff_reg[32]} {                  g[32]} {u_hs/dest_hsdata_ff_reg[33]} {u_hs/dest_hsdata_ff_reg[34]} {u_hs/dest_hs                                  
+          u_hs/dest_hsdata_ff_reg[33]} {u_hs/dest_hsdata_ff_reg[34]} {u_hs/dest_hsdata_ff_                  data_ff_reg[35]} {u_hs/dest_hsdata_ff_reg[36]} {u_hs/dest_hsdata_ff_reg[37]} {u_                                  
+          reg[35]} {u_hs/dest_hsdata_ff_reg[36]} {u_hs/dest_hsdata_ff_reg[37]} {u_hs/dest_                  hs/dest_hsdata_ff_reg[38]} {u_hs/dest_hsdata_ff_reg[39]} {u_hs/dest_hsdata_ff_re                                  
+          hsdata_ff_reg[38]} {u_hs/dest_hsdata_ff_reg[39]} {u_hs/dest_hsdata_ff_reg[3]} {u                  g[3]} {u_hs/dest_hsdata_ff_reg[40]} {u_hs/dest_hsdata_ff_reg[41]} {u_hs/dest_hsd                                  
+          _hs/dest_hsdata_ff_reg[40]} {u_hs/dest_hsdata_ff_reg[41]} {u_hs/dest_hsdata_ff_r                  ata_ff_reg[42]} {u_hs/dest_hsdata_ff_reg[43]} {u_hs/dest_hsdata_ff_reg[44]} {u_h                                  
+          eg[42]} {u_hs/dest_hsdata_ff_reg[43]} {u_hs/dest_hsdata_ff_reg[44]} {u_hs/dest_h                  s/dest_hsdata_ff_reg[45]} {u_hs/dest_hsdata_ff_reg[46]} {u_hs/dest_hsdata_ff_reg                                  
+          sdata_ff_reg[45]} {u_hs/dest_hsdata_ff_reg[46]} {u_hs/dest_hsdata_ff_reg[47]} {u                  [47]} {u_hs/dest_hsdata_ff_reg[48]} {u_hs/dest_hsdata_ff_reg[49]} {u_hs/dest_hsd                                  
+          _hs/dest_hsdata_ff_reg[48]} {u_hs/dest_hsdata_ff_reg[49]} {u_hs/dest_hsdata_ff_r                  ata_ff_reg[4]} {u_hs/dest_hsdata_ff_reg[50]} {u_hs/dest_hsdata_ff_reg[51]} {u_hs                                  
+          eg[4]} {u_hs/dest_hsdata_ff_reg[50]} {u_hs/dest_hsdata_ff_reg[51]} {u_hs/dest_hs                  /dest_hsdata_ff_reg[52]} {u_hs/dest_hsdata_ff_reg[53]} {u_hs/dest_hsdata_ff_reg[                                  
+          data_ff_reg[52]} {u_hs/dest_hsdata_ff_reg[53]} {u_hs/dest_hsdata_ff_reg[54]} {u_                  54]} {u_hs/dest_hsdata_ff_reg[55]} {u_hs/dest_hsdata_ff_reg[56]} {u_hs/dest_hsda                                  
+          hs/dest_hsdata_ff_reg[55]} {u_hs/dest_hsdata_ff_reg[56]} {u_hs/dest_hsdata_ff_re                  ta_ff_reg[57]} {u_hs/dest_hsdata_ff_reg[58]} {u_hs/dest_hsdata_ff_reg[59]} {u_hs                                  
+          g[57]} {u_hs/dest_hsdata_ff_reg[58]} {u_hs/dest_hsdata_ff_reg[59]} {u_hs/dest_hs                  /dest_hsdata_ff_reg[5]} {u_hs/dest_hsdata_ff_reg[60]} {u_hs/dest_hsdata_ff_reg[6                                  
+          data_ff_reg[5]} {u_hs/dest_hsdata_ff_reg[60]} {u_hs/dest_hsdata_ff_reg[61]} {u_h                  1]} {u_hs/dest_hsdata_ff_reg[62]} {u_hs/dest_hsdata_ff_reg[63]} {u_hs/dest_hsdat                                  
+          s/dest_hsdata_ff_reg[62]} {u_hs/dest_hsdata_ff_reg[63]} {u_hs/dest_hsdata_ff_reg                  a_ff_reg[6]} {u_hs/dest_hsdata_ff_reg[7]} {u_hs/dest_hsdata_ff_reg[8]} {u_hs/des                                  
+          [6]} {u_hs/dest_hsdata_ff_reg[7]} {u_hs/dest_hsdata_ff_reg[8]} {u_hs/dest_hsdata                  t_hsdata_ff_reg[9]}} -filter {REF_PIN_NAME == D}]                                                                 
+          _ff_reg[9]}} -filter {REF_PIN_NAME == D}]] -filter {NAME =~ *src_hsdata_ff_reg*}                                                                                                                                    
+          ]                                                                                                                                                                                                                   
 

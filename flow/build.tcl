@@ -60,9 +60,6 @@ source $flow_dir/xpm_cdc.tcl
 # brief 251: the clock-enabled synchroniser's own constraints (ip_lib/ce_sync/constraints/ce_sync.tcl): a false path to its first stage and a multicycle path of M between stages, by cell name
 set fda_ce_sync_tcl [file normalize $flow_dir/../ip_lib/ce_sync/constraints/ce_sync.tcl]
 if {[file exists $fda_ce_sync_tcl]} { source $fda_ce_sync_tcl }
-# brief 252: the time-crossing block's own constraints (ip_lib/ts_cross/constraints/ts_cross.tcl): false paths to its two toggle synchronisers, a max delay on its data, by cell name
-set fda_ts_cross_tcl [file normalize $flow_dir/../ip_lib/ts_cross/constraints/ts_cross.tcl]
-if {[file exists $fda_ts_cross_tcl]} { source $fda_ts_cross_tcl }
 set ::fda_checks_lib 1
 source $flow_dir/checks/vivado_checks.tcl
 source $flow_dir/cdc_paths.tcl
@@ -214,7 +211,6 @@ if {$resume_from eq ""} {
     # FDA_XPM_CDC=0 skips this, only to measure the gap (brief 49 re-measured the QR1 probe both ways); never set it in a real build.
     if {![info exists ::env(FDA_XPM_CDC)] || $::env(FDA_XPM_CDC) ne "0"} { apply_xpm_cdc_constraints }
     if {[llength [info procs apply_ce_sync_constraints]]} { apply_ce_sync_constraints }
-    if {[llength [info procs apply_ts_cross_constraints]]} { apply_ts_cross_constraints }
     write_checkpoint -force $out/post_synth.dcp
     # UG949 ch. 5 "Moving Past Synthesis": DRCs, methodology, timing constraints,
     # QoR assessment, utilisation, clock trees; ch. 6 "Baselining and Timing
