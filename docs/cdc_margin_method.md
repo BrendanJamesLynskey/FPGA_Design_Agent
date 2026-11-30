@@ -178,6 +178,20 @@ What no timing check can see: the coding of a bus (binary or Gray), a pulse into
 stay with the structural check (`flow/cdc_structure.py`) and the injected simulation (`flow/cdc_inject.py`). Section 2 shows a
 binary bus passing every timing check on all four parts.
 
+## 4a. The MTBF requirement (brief 251)
+
+A design with an asynchronous crossing is asked one question, with a default stated in years: "how long must a synchroniser run between failures?"
+(default `1e9 years per chain`; the answer may also be for the whole design). The answer is `spec.yaml` `mtbf_requirement: {years, scope, source}`
+(`scope` is `per_chain` or `system`; `source` is `stated` for a person's answer and `default` for the default). `flow/cdc_margin.evaluate(mtbf_requirement=...)`
+turns the MTBF finding from an advisory into a gate:
+
+| Part | What is checked | Result when it fails |
+|---|---|---|
+| UltraScale, UltraScale+ | every chain (per chain) or the overall figure (system) in Vivado's `report_synchronizer_mtbf`, at or above `years` | gate `CDCM-MTBF-LOW`; a toggling chain with no figure (UNDEFINED) fails too; a build with no report fails (`CDCM-MTBF-MISSING`) |
+| 7-series | Vivado reports no MTBF and AMD publishes no device constants for 7-series (UG835: UltraScale only), so none is invented. The gate is the settling slack of every synchroniser stage (`sync_settling_route.rpt`, the slack of each ASYNC_REG-to-ASYNC_REG path, the figure Vivado's own MTBF is built from), at or above `mtbf_requirement.min_settling_ns` (default 0: timing met) | gate `CDCM-SETTLE-LOW`; no report fails (`CDCM-MTBF-MISSING`); the record says `mtbf_basis: settling_slack_per_stage` and holds no MTBF number |
+
+A spec with no requirement keeps the old behaviour: an advisory against the default target.
+
 ## 5. Limits and what is not yet known
 
 - **One small design at two modest clock rates** (100 and 156.25 MHz), out of context. At these rates every bound had several

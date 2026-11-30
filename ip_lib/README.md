@@ -56,6 +56,12 @@ board run yet.
 |---|---|---|
 | [sg_dma](sg_dma/README.md) | scatter-gather DMA between an AXI4 memory-mapped master and an AXI4-Stream port (memory to stream or stream to memory, one per instance): a ring of 16-byte descriptors in memory, AXI4-Lite control, INCR bursts cut at 4 KB, several bursts in flight, status written back, interrupt coalescing; datasheet with the driver contract, [DATASHEET.md](sg_dma/DATASHEET.md) | ten parameter points against a memory model with back pressure and SLVERR/DECERR (cocotb), AXI hold rules, burst size and the 4 KB rule proved by k-induction at 32, 64 and 128 bits, 23 seeded faults; measured in simulation only, [results/241_dma](../results/241_dma/README.md) |
 
+## Clock crossings: clock-enabled level synchroniser
+
+| Entry | What it is | Tests |
+|---|---|---|
+| [ce_sync](ce_sync/README.md) | a level synchroniser whose flip-flops are clock-enabled every M destination clocks (STAGES flip-flops with ASYNC_REG, the enable on their CE pins), so each stage has M periods to settle: latency traded for MTBF; its own constraints (false path to the first stage, multicycle M between stages); levels only, never a single-cycle pulse; datasheet with the input contract, [DATASHEET.md](ce_sync/DATASHEET.md) | six (W, STAGES, M) points against a model clock by clock, latency range at every enable phase, the input-hold contract, a metastability-injection model with a negative control, 7 seeded faults; measured out of context on xck26 against `xpm_cdc_single`, [results/251_ce_sync](../results/251_ce_sync/README.md) |
+
 ## Networking and packet processing
 
 Byte-wide AXI-Stream blocks, simulated bit-exact against Python golden models with pcap traffic. Status: simulated
