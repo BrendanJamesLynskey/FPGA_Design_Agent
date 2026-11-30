@@ -1,6 +1,6 @@
 # Brief 254: pre-registration (written before the probe scan and before any live run)
 
-Stamped 2026-11-30 20:12 GMT (`date`), executor Sonnet 5.5. Follows `results/253_spec_return_live/` (PREREG.md and README.md there).
+Stamped 2026-11-30 20:06 GMT (`date`; the file time agrees), executor Sonnet 5.5. Follows `results/253_spec_return_live/` (PREREG.md and README.md there).
 
 ## The probe (`flow/boundary_probe.py`), registered before it is run on any committed package
 
@@ -47,3 +47,11 @@ The probe is also run on each live design afterwards, as a record (not a gate).
 
 n = 1 per arm gives no rate. A report in arm S would show a role can raise one with the rule present, not that the rule caused it (no run with the old prompts in this brief). A silent arm S would not show that
 roles cannot find the gap, only that this rule on this corner did not move them. Costs are the plan estimate of the run record.
+
+## Revisions after the first scan (added 20:10 GMT; the text above is unchanged)
+
+The probe was revised three times after the first scan, each time because the scan showed it read too little, and the scan was re-run each time (all four results kept):
+`fp_scan_v1_spec_ports.json` (anchors and other inputs from the spec's `ports` only: 4 of 49 window or coincidence requirements assessed; the register-port signals of most
+pilots are not in `ports`), `fp_scan_v2_dut_names.json` (adds signals the bench drives as `dut.<name>.value`: 29 assessed), `fp_scan_v3_class_methods.json` (follows the methods of bench
+driver classes: no change in counts) and `fp_scan.json` (any handle name, `d.h_re.value`, `self.dut.h_re.value`: 40 assessed). Prediction 2 ("at least 28 of 32") was false for v1 to v3 and
+holds only for the final version. The false-positive adjudication was done on the final version.
