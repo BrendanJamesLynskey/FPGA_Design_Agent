@@ -69,13 +69,16 @@ def test_every_call_after_stage_0_carries_the_note_exactly_when_on(monkeypatch, 
         # stage 2, repair visit: each role's own repair
         _stage2_files(rt)
         gr.node_work({"run_id": rt.run_id, "stage": 2, "visits": {}, "owners": {"model": ["m"], "tests": ["t"], "rtl": ["r"]}})
+        # stages 3 to 8: the Designer's one call each (the same branch as stage 1)
+        for n in (3, 4, 5, 6, 7, 8):
+            gr.node_work({"run_id": rt.run_id, "stage": n, "visits": {}})
         # stage 9: the Designer's probes, then the bring-up tests when the dry check finds a problem
         gr.node_work({"run_id": rt.run_id, "stage": 9, "visits": {}})
     finally:
         shutil.rmtree(runs, ignore_errors=True)
     roles = [(r, rep) for r, rep, _ in calls]
     assert ("rtl", False) in roles and ("model", False) in roles and ("tests", False) in roles and ("tests", True) in roles
-    assert len(calls) >= 9, roles
+    assert len(calls) >= 15, roles
     for role, repair, prompt in calls:
         assert (SR.GAP_NOTE in prompt) == (flag == "on"), (role, repair)
     # stage 1 and the self-check repair are among the calls checked: the first call is stage 1's rtl, and a tests repair exists in the fresh visit

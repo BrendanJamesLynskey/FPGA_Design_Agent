@@ -48,3 +48,11 @@ Follow it through the checker's verdict, the pause (`REQUIREMENTS_NEEDED.md`, ex
 ## What cannot be said
 
 n = 1 per arm gives no rate. A report in arm S would show that a role can raise one on this corner with the note on every call, not that the note caused it (the earlier configuration is not rerun on this seed). A silent arm S shows only that this seed on this configuration did not move the roles.
+
+## Amendment 2026-11-30 23:56 GMT (`date`): arms S and C have run; this amendment is written before the run it adds
+
+Result of the pre-registered pair (details in the README): arm S raised one gap report by a role (about a bench check against the 25 MHz clock, not the seed; the checker rejected it as covered) and stopped at stage 2 on a latency report gate;
+arm C (the complete document) raised one gap report by a role, about the document's own clause "INIT wins over a PUSH4 or PUSH_N in the same clock", the very clause this pre-registration judged unobservable on a one-write-per-clock port; the checker said gap,
+and under `--requirements loose` the oracle answered "not specified" for the clock after INIT, so the role's proposed reading was taken as a derived default and the run completed after a rewind. So item 4's pause and the full-document answer did not occur (loose mode never pauses).
+**Added run C2 (post hoc, one run, not part of the n = 1 pair):** the control again (the complete document), with `--requirements standard` and 253's package waivers file (`results/253_spec_return_live/evidence/package_requirements_waivers.yaml`) so a gap the oracle cannot answer pauses,
+to follow a role-raised report through the pause, the answer and `python -m agent resume`. It may raise no report; then it is reported as that. Everything else as the arms. Stop rules as above.
