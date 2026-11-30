@@ -44,6 +44,11 @@ def run_row(design: str, arm: str, seed: str, wd: Path) -> dict:
     r["fastpath_slack_ns"] = float(SLACK.findall(txt)[0]) if SLACK.findall(txt) else None
     fc = (wd / "fastpath_cells.txt").read_text().split()
     r["fastpath_seq_cells"], r["fastpath_leaf_cells"] = int(fc[0]), int(fc[1])
+    log = wd / "vivado.log"
+    if log.exists():                       # Vivado's own statement of what the pblock holds: the hierarchy roots the patterns resolved to
+        roots = re.findall(r"Changing the pblock assignment to ('[^']+(?:', ?'[^']+)*')", log.read_text(errors="replace"))
+        if roots:
+            r["pblock_assigned_roots"] = roots[0]
     pc = wd / "pblock_check.txt"
     if pc.exists():
         r["pblock_check"] = pc.read_text().strip()
@@ -117,8 +122,13 @@ def main() -> int:
                 if (wd / "vivado.log").exists():          # the log is the only evidence of an error; keep its first errors only
                     errs = [ln for ln in (wd / "vivado.log").read_text(errors="replace").splitlines() if ln.startswith(("ERROR:", "CRITICAL WARNING:"))][:20]
                     (dst / "errors.txt").write_text("\n".join(errs) + "\n")
+    for r in rows:                                   # latency in clocks is unchanged by construction; check the register count against arm A, same design and seed
+        a = next((x for x in rows if x["design"] == r["design"] and x["arm"] == "A" and x["seed"] == r["seed"] and x["status"] == "ok"), None)
+        if r["status"] == "ok" and a:
+            r["ff_equals_arm_A"] = r["ff"] == a["ff"]
+            r["lut_minus_arm_A"] = r["lut"] - a["lut"]
     (out / "runs.json").write_text(json.dumps(rows, indent=1) + "\n")
-    cols = ["design", "arm", "seed", "status", "fastpath_delay_ns", "fastpath_top50_mean_ns", "wns_ns", "whs_ns", "fmax_est_mhz", "lut", "ff", "build_seconds", "pblock_check", "error"]
+    cols = ["design", "arm", "seed", "status", "fastpath_delay_ns", "fastpath_top50_mean_ns", "wns_ns", "whs_ns", "fmax_est_mhz", "lut", "ff", "build_seconds", "ff_equals_arm_A", "lut_minus_arm_A", "pblock_assigned_roots", "error"]
     with (out / "summary.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, cols, extrasaction="ignore")
         w.writeheader()
