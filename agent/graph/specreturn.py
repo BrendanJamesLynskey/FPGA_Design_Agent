@@ -121,6 +121,32 @@ def load_gap_file(design: Path, *, stage: int = 0, raised_by: str = "role", star
     return gaps, probs
 
 
+PLANT_ENV = "FDA_SPEC_RETURN_PLANT"               # brief 253: path of a hand-written gap report to place in the design directory (a test hook)
+PLANT_STAGE_ENV = "FDA_SPEC_RETURN_PLANT_STAGE"   # the stage boundary at which to place it (default 2)
+
+
+def plant_from_env(design: Path, stage: int, env: dict[str, str] | None = None) -> str | None:
+    """A test hook for the live check of the return path (brief 253): when ``FDA_SPEC_RETURN_PLANT`` names a file, copy it to ``GAP_REPORT.yaml`` in the design
+    directory once, at the end of stage ``FDA_SPEC_RETURN_PLANT_STAGE`` (default 2), unless the design already has a report. The run's record says it was planted
+    (``planted`` in ``spec_returns.json``, the summary's ``spec_return`` block), so a planted report is never reported as one a role found. Off when unset."""
+    import os
+    e = os.environ if env is None else env
+    src = (e.get(PLANT_ENV) or "").strip()
+    if not src:
+        return None
+    try:
+        at = int(e.get(PLANT_STAGE_ENV) or 2)
+    except ValueError:
+        at = 2
+    st = read_state(design)
+    if stage != at or st.get("planted") or (Path(design) / GAP_FILE).is_file() or not Path(src).is_file():
+        return None
+    (Path(design) / GAP_FILE).write_text(Path(src).read_text())
+    st["planted"] = {"file": Path(src).name, "stage": stage, "when": R.now()}
+    write_state(design, st)
+    return Path(src).name
+
+
 def archive_gap_file(design: Path, gap_id: str) -> None:
     """Move the raised file out of the design so it is not read twice (kept under build/requirements/gaps/)."""
     p = Path(design) / GAP_FILE
@@ -239,7 +265,7 @@ def summary(design: Path) -> dict[str, Any]:
     return {"returns": int(st.get("returns", 0)), "cap": st.get("cap"), "gaps_confirmed": len(conf),
             "claims_rejected": sum(1 for e in ev if e.get("verdict") in ("covered", "unreadable")),
             "found_at_stage": [e["gap"]["stage"] for e in conf], "model_calls": int(st.get("calls", 0)),
-            "paused": bool(st.get("pending")), "locked_edits_flagged": list(st.get("locked_edits_flagged") or []),
+            "paused": bool(st.get("pending")), "planted": st.get("planted"), "locked_edits_flagged": list(st.get("locked_edits_flagged") or []),
             "redone": [{"gap": e["gap"]["id"], "rewound_to": (e.get("impact") or {}).get("rewind_to"),
                         "kept_files": len((e.get("impact") or {}).get("keep") or []), "rewritten_files": len((e.get("impact") or {}).get("redo") or []),
                         "tests_rerun": len((e.get("impact") or {}).get("tests_rerun") or []), "tests_kept": len((e.get("impact") or {}).get("tests_kept") or [])}
