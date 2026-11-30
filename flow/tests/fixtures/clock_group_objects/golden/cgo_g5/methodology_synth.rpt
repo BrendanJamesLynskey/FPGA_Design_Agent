@@ -1,0 +1,49 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Mon Nov 30 00:27:49 2026
+| Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_methodology -file /home/brendan/Claude_sandbox/_worktrees/250-sta-out/cgo/cgo_g5/methodology_synth.rpt
+| Design       : cgo
+| Device       : xc7a100tcsg324-1
+| Speed File   : -1
+| Design State : Synthesized
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+Report Methodology
+
+Table of Contents
+-----------------
+1. REPORT SUMMARY
+2. REPORT DETAILS
+
+1. REPORT SUMMARY
+-----------------
+            Netlist: cgo
+          Floorplan: design_1
+      Design limits: <entire design considered>
+             Max checks: <unlimited>
+             Checks found: 2
++-----------+----------+------------------------------------------------------------------------------+--------+
+| Rule      | Severity | Description                                                                  | Checks |
++-----------+----------+------------------------------------------------------------------------------+--------+
+| TIMING-18 | Warning  | Missing input or output delay                                                | 1      |
+| XDCB-3    | Warning  | Same clock mentioned in multiple groups in the same set_clock_groups command | 1      |
++-----------+----------+------------------------------------------------------------------------------+--------+
+
+2. REPORT DETAILS
+-----------------
+TIMING-18#1 Warning
+Missing input or output delay  
+An input delay is missing on d_in relative to the rising and/or falling clock edge(s) of clk_in.
+Related violations: <none>
+
+XDCB-3#1 Warning
+Same clock mentioned in multiple groups in the same set_clock_groups command  
+The same clock(s) mentioned in more than one group within the same set_clock_groups constraint: clk_in
+This is not a valid scenario and should be corrected.
+set_clock_groups -asynchronous -group [get_clocks clk_in] -group [get_clocks clk_in]
+/home/brendan/Claude_sandbox/_worktrees/250-sta/flow/tests/fixtures/clock_group_objects/xdc/cgo_g5.xdc (Line: 2)
+Related violations: <none>
+
+

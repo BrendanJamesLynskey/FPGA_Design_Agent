@@ -32,6 +32,19 @@ Rules (raw findings, rule id plus the offending line; no fix hints):
   input's falling-edge lines without it left the rising edge untimed).
 - ``FDA-CON-13`` (brief 20 part B) a delay relative to a clock defined later in the file: Vivado drops the delay
   (CRITICAL WARNING 12-4739, fixture V4).
+- ``FDA-CON-16`` (brief 250) a ``create_clock`` on a register's ``Q`` pin: a clock made in fabric from another clock (a divider, a
+  toggle flop) is a generated clock of its source, ``create_generated_clock -source``, not a new master clock. A master clock there
+  starts a new, unrelated clock domain and loses the source clock's latency (Bhasker and Chadha 2009, section 7.3). The outputs of
+  hard blocks that have no source clock in the design (a BSCAN's ``INTERNAL_TCK``, a PS8's ``pl_clk0``) are not register pins and pass.
+- ``FDA-CON-17`` (brief 250) a ``set_false_path`` whose comment gives, as the reason, that the path is sampled at a known time ("every
+  8 clocks", "stable for 16 cycles", "one in 4"): that is a multicycle path, which keeps the path constrained and optimised; a false path
+  removes it from timing altogether (section 8.4, section 10.11). Only register-to-register lines (``get_cells``/``get_pins``, no
+  ``get_ports``): a slow port's commented false path is the house rule (FDA-CON-11). Reasons that make a false path right (a synchroniser, a
+  static or asynchronous input) are left alone.
+- ``FDA-CON-18`` (brief 250) a ``set_multicycle_path`` from one clock to another of a different period (both ``create_clock`` periods stated
+  in the file) that says neither ``-start`` nor ``-end``: the cycle count is then taken on the default clock of the option (capture for
+  setup, launch for hold), which for a fast-to-slow or slow-to-fast path moves the check by a different time (section 8.8; brief 20 E8b
+  measured 15 ns where 10 ns was meant).
 - ``FDA-CON-8`` (``check_top_ports``) a port that ``spec.yaml`` declares is not a port of the top module. The hidden
   bench of a task is written against the spec's ports, so a port the design "does not need" must still exist.
 - ``FDA-CON-9`` (``check_top_ports``) the board's USB-UART is a pair (``board.yaml`` ``uart``): when the design uses the
@@ -71,6 +84,29 @@ _ENABLE_WORDS = re.compile(r"\b(enable[sd]?|en|ce|clock[- ]enable|1[- ]in[- ]\d+
                            r"every (second|other|third|fourth|\w+th)( \w+)? (clock|cycle|edge)s?)\b|_en\b|\ben_", re.I)
 _SYNC_WORDS = re.compile(r"(sync|synchroni[sz]|async_reg|gray|handshake|fifo|xpm|crossing)", re.I)
 _HOLD_WAIVER = re.compile(r"hold\b.*\b(default|intentional|on purpose)|\b(default|intentional|on purpose)\b.*\bhold", re.I)
+
+
+_CLOCK_ON_Q = re.compile(r"\bcreate_clock\b.*\bget_pins\b.*/Q\s*[\]}\s]", re.I)
+_FALSE_PATH = re.compile(r"\bset_false_path\b", re.I)
+_SAMPLED_REASON = re.compile(r"\bevery \d+ (clock|cycle)s?\b|\b(stable|settled?|steady) for \d+|\b(one|1) in \d+\b|\bmulti-?cycle\b|"
+                             r"\bsampled? (it )?(only )?(once )?every\b", re.I)
+_FALSE_PATH_OK_REASON = re.compile(r"sync|gray|handshake|fifo|xpm|crossing|asynchronous|\basync\b|\bstatic\b|button|switch|reset|debounc|"
+                                   r"external|\bpin\b|\bport\b|\bled\b", re.I)
+_CREATE_CLOCK = re.compile(r"\bcreate_clock\b", re.I)
+
+
+def _clock_periods(lines: list[str]) -> dict[str, float]:
+    """Period (ns) of each ``create_clock`` of the file that states one: by ``-name``, else by the port it is on."""
+    out: dict[str, float] = {}
+    for line in lines:
+        code = line.split("#", 1)[0]
+        if not _CREATE_CLOCK.search(code):
+            continue
+        p = re.search(r"-period\s+([0-9.]+)", code)
+        nm = re.search(r"-name\s+\{?([\w.\[\]]+)\}?", code) or re.search(r"get_ports\s+\{?\s*([\w.\[\]]+)", code)
+        if p and nm:
+            out[nm.group(1)] = float(p.group(1))
+    return out
 
 
 def _comments_above(lines: list[str], n: int) -> list[str]:
@@ -152,6 +188,7 @@ def check_xdc(xdc_text: str, board_dir: Path) -> list[dict[str, Any]]:
             add("FDA-CON-5", n, "set_max_delay -datapath_only without a comment above it that names the synchroniser or "
                                 "crossing it bounds")
     out += _multicycle_pairs(lines)
+    out += _sta_book_findings(lines)
     out += io_delay_findings(xdc_text, board)
     seen: dict[str, str] = {}
     master_ports = set(master)
@@ -213,6 +250,37 @@ def _multicycle_pairs(lines: list[str]) -> list[dict[str, Any]]:
         out.append({"rule": "FDA-CON-10", "line": n, "text": lines[n - 1].strip(),
                     "message": f"set_multicycle_path {k} -setup has no set_multicycle_path {k - 1} -hold on the same path: the "
                                f"hold check moves {k - 1} cycles later with the capture edge"})
+    return out
+
+
+def _sta_book_findings(lines: list[str]) -> list[dict[str, Any]]:
+    """FDA-CON-16, -17 and -18 (brief 250), see the module docstring."""
+    out: list[dict[str, Any]] = []
+    periods = _clock_periods(lines)
+    for n, line in enumerate(lines, 1):
+        code = line.split("#", 1)[0]
+        if not code.strip():
+            continue
+        if _CLOCK_ON_Q.search(code):
+            out.append({"rule": "FDA-CON-16", "line": n, "text": line.strip(),
+                        "message": "create_clock on a register's Q pin: a clock made in fabric from another clock is a generated clock of its "
+                                   "source (create_generated_clock -source ... -divide_by N), not a new master clock"})
+        if _FALSE_PATH.search(code):
+            above = _comments_above(lines, n)
+            why = " ".join(above)
+            reg_to_reg = re.search(r"get_cells|get_pins", code) and not re.search(r"get_ports|\$", code)   # a port false path is the house slow-port rule
+            if reg_to_reg and _SAMPLED_REASON.search(why) and not _FALSE_PATH_OK_REASON.search(why):
+                out.append({"rule": "FDA-CON-17", "line": n, "text": line.strip(),
+                            "message": "set_false_path whose comment says the path is sampled at a known time: that is a multicycle path "
+                                       "(set_multicycle_path N -setup and N-1 -hold), which keeps the path timed; a false path removes it"})
+        if _MULTICYCLE.search(code) and not re.search(r"-(start|end)\b", code):
+            fr = re.search(r"-from\s+\[get_clocks\s+\{?([\w.\[\]]+)\}?\]", code)
+            to = re.search(r"-to\s+\[get_clocks\s+\{?([\w.\[\]]+)\}?\]", code)
+            if fr and to and fr.group(1) in periods and to.group(1) in periods and periods[fr.group(1)] != periods[to.group(1)]:
+                out.append({"rule": "FDA-CON-18", "line": n, "text": line.strip(),
+                            "message": f"set_multicycle_path from {fr.group(1)} ({periods[fr.group(1)]:g} ns) to {to.group(1)} "
+                                       f"({periods[to.group(1)]:g} ns): the clocks differ in period, so state -start or -end (the clock whose "
+                                       "cycles are counted)"})
     return out
 
 

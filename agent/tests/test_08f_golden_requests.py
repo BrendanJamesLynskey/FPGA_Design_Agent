@@ -90,9 +90,10 @@ Goldens, oldest first:
 - ``b246_request_golden.json`` (brief 246, 2026-11-27): the conventions' standards summary gained STD-COMB-01, STD-STUB-01 and STD-RST-02,
   and STD-RST-01's text names its waiver (``flow/standards_check.py`` ``RULES``, FDA-HDL v1.16). Only ``conventions_text_noshell_False`` and
   ``conventions_text_noshell_True`` differ from the brief 239 golden. Runs before this change belong to the earlier goldens.
-- ``b251_request_golden.json`` (brief 251, 2026-11-30): the conventions' CDC primitive list gained ``ce_sync`` (``flow/architecture.py``), our
-  clock-enabled level synchroniser. Only ``conventions_text_noshell_False`` and ``conventions_text_noshell_True`` differ from the brief 246
-  golden. Runs before this change belong to the earlier goldens."""
+- ``b251_request_golden.json`` (brief 251, 2026-11-30): prompts pinned at knowledge 3be75b06; the conventions prompt gained brief 246's
+  ``clock_relations`` paragraph and brief 251's ``ce_sync`` proposal rule, and the CDC primitive list gained ``ce_sync``
+  (``flow/architecture.py``). Only ``conventions``, ``conventions_text_noshell_False`` and ``conventions_text_noshell_True`` differ from the
+  brief 246 golden. Runs before this change belong to the earlier goldens."""
 
 from __future__ import annotations
 
@@ -113,7 +114,7 @@ CHANGED_SINCE_EVAL1 = {"arm_constants": "brief 80: Claude Code 2.1.321 accepted 
                        "prompts": "brief 53: requirement quality (clarify) and requirement tags (tests); brief 68: role names; "
                                   "brief 71: the check tool (rtl); brief 73: the interface profile (clarify, rtl); "
                                   "brief 70: the Designer's reset paragraph (rtl)",
-                       "conventions": "brief 68: role names (Tests (Verifier))",
+                       "conventions": "brief 68: role names (Tests (Verifier)); brief 251 pin (KB 3be75b06): 246 clock_relations paragraph, 251 ce_sync rule",
                        "conventions_text_noshell_False": "brief 68: as conventions; brief 205: the STD-INIT-01 rule text (rtl.initial_values); brief 231: STD-INIT-02; brief 246: STD-COMB-01, STD-STUB-01, STD-RST-02; brief 251: ce_sync as a bank CDC primitive",
                        "conventions_text_noshell_True": "brief 68: as conventions; brief 205: the STD-INIT-01 rule text (rtl.initial_values); brief 231: STD-INIT-02; brief 246: STD-COMB-01, STD-STUB-01, STD-RST-02; brief 251: ce_sync as a bank CDC primitive",
                        "tests_conventions_text_noshell_False": "brief 68: as conventions",
