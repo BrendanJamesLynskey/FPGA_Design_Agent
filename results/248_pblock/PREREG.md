@@ -1,6 +1,6 @@
 # Brief 248 pre-registration: does a pblock on the latency-critical path help?
 
-Written 2026-11-30 09:40 (clock time, `date`), before any arm was placed and routed. Committed before the first run. Vivado 2026.1, part
+Written 2026-11-30 09:36 (clock time, `date`; committed 09:37), before any arm was placed and routed. Committed before the first run. Vivado 2026.1, part
 xck26-sfvc784-2LV-c (the KR260's K26), one thread, one place-and-route at a time.
 
 ## Question
