@@ -52,6 +52,8 @@ CLOCK_MUX_PRIMITIVES = ("BUFGMUX_CTRL", "BUFGCTRL")
 CLOCK_MUX_CONDITIONS = ("static", "test_only", "reset_on_switch", "tolerant")
 #: ``clock_relations`` (brief 242): how each pair of clock domains relates; the flow writes set_clock_groups from it (never for ``related``)
 CLOCK_RELATION_KINDS = ("async", "related", "exclusive", "logically_exclusive")
+#: ``crossings[].applied.mode`` (brief 252): when a configuration value that crosses into the design takes effect; flow/config_apply.py, standards rule STD-CDC-03
+APPLIED_MODES = ("commit", "frame_boundary", "static", "immediate")
 GATES_YAML = Path(__file__).with_name("gates.yaml")
 APPROVAL = Path("build") / "approvals" / "architecture.json"
 FILES = ("architecture.yaml", "ARCHITECTURE.md")
@@ -127,6 +129,9 @@ def check_architecture(data: Any) -> list[str]:
             if x["primitive"] not in CDC_PRIMITIVES:
                 errs.append(f"crossings[{i}].primitive = {x['primitive']!r} is not a bank CDC primitive "
                             f"({', '.join(CDC_PRIMITIVES)})")
+            ap = x.get("applied")
+            if ap is not None and not (isinstance(ap, dict) and ap.get("mode") in APPLIED_MODES):
+                errs.append(f"crossings[{i}].applied must be a mapping whose 'mode' is one of {', '.join(APPLIED_MODES)} (brief 252: when a configuration value takes effect)")
     cm = data.get("clock_muxes")
     if cm is not None:
         if not isinstance(cm, list):
