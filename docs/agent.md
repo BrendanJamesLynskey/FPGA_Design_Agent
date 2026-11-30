@@ -339,6 +339,11 @@ default without reading it (the answer is then the role's own proposal, recorded
 trace is the `req:` tags and ids written in the files, so an untagged file is kept, and a new requirement no file cites yet rewinds to the architecture); expecting a stage's earlier passes to count as final
 evidence (they do not: the final gate runs everything once). Tests: `agent/tests/test_229_spec_return.py` (no model).
 
+**Planting a gap report to check the path live (brief 253, a test hook, off by default).** Set `FDA_SPEC_RETURN_PLANT=<file>` (a hand-written `GAP_REPORT.yaml`) and optionally
+`FDA_SPEC_RETURN_PLANT_STAGE=<n>` (default 2): at the end of that stage the file is copied into the design directory once, unless the design already has a report. The record says so
+(`planted` in `build/requirements/spec_returns.json` and in the `spec_return` block of `summary.json`; a routing event `spec_return_planted`), so a planted report is never counted as one a
+role found. Test: `agent/tests/test_253_spec_return_plant.py`.
+
 ## The lab: instruments the agent can use (`hil/lab.py`, brief 221)
 
 The agent knew the board (`boards/*/board.yaml`) but not the bench, so a check that a scope, counter or logic analyser would settle in seconds was skipped or
