@@ -1770,6 +1770,15 @@ def report_gates_detail(ev: dict, detail: list, rt: Runtime | None = None) -> No
         detail.append("[report gates] " + "\n".join(why)[:1800] + report_advisory_text(ev.get("report_gates")))
 
 
+def _documents_summary(rt: Runtime) -> dict:
+    """Brief 267: the status of the three generated documents; the verification plan's approval is advisory (a run continues unapproved, and says so)."""
+    try:
+        from agent.graph import gendocs
+        return gendocs.summary_block(rt.design)
+    except Exception as e:                                 # noqa: BLE001
+        return {"error": f"{type(e).__name__}: {e}"[:200]}
+
+
 def services_summary(rt: Runtime) -> dict:
     """Brief 261: which services were on, the given artefacts, whether the run changed any of them (it must not), and the findings' counts."""
     from agent.graph import services as S
@@ -2486,6 +2495,50 @@ def node_document(state: State) -> dict:
     return {"doc": _doc_step(rt, state, stop)}
 
 
+#: brief 267: the generated documents and the stage whose pass writes each: the requirements at the freeze (stage 0), the verification plan and the design
+#: specification once the tests and the RTL exist (stage 2); the DOC step at the end of the run refreshes every one of them
+DOC_STAGE = {0: ("requirements",), 2: ("verification_plan", "design_spec")}
+
+
+def generate_documents(rt: Runtime, state: dict, n: int | None, final: bool = False) -> list[dict]:
+    """Brief 267: write the documents due after stage ``n`` (every document when ``final``). Code fills every number from the records; with ``--docs on`` one model call
+    per new document writes its prose blocks (a refresh keeps the prose already there). A document the user gave (a service is off) is never replaced. Never raises:
+    a failure is recorded in ``build/docs/generated.json`` and the run goes on."""
+    if rt.cfg.docs != "on" and not final:
+        return []
+    out: list[dict] = []
+    try:
+        from agent.graph import document, gendocs
+        if not final and (state.get("fails") or state.get("stop")):
+            return []
+        svc = tuple(rt.cfg.services)
+        given = rt.design / gendocs.GIVEN_DIR
+        kinds = list(gendocs.KINDS if final else DOC_STAGE.get(n, ()))
+        if "req" not in svc and (given / gendocs.GIVEN_FILES["requirements"]).is_file():
+            kinds = [k for k in kinds if k != "requirements"]
+        if "design" not in svc:
+            kinds = [k for k in kinds if k != "design_spec"]
+        if "verif" not in svc and (given / gendocs.GIVEN_FILES["verification_plan"]).is_file():
+            kinds = [k for k in kinds if k != "verification_plan"]
+        kinds = [k for k in kinds if not (final and not (rt.design / gendocs.FILES[k]).is_file())]
+        llm = None if final or rt.cfg.docs != "on" else (rt.doc_llm or document.designer_llm(rt))
+        for k in kinds:
+            r = gendocs.generate(rt.design, k, llm)
+            out.append(r)
+            _run_event(rt, "document", MACHINE[n].name if n is not None else None, kind=k, version=r["version"])
+    except Exception as e:                                 # noqa: BLE001 (documents never stop a run)
+        out.append({"error": f"{type(e).__name__}: {e}"[:300]})
+    if out:
+        try:
+            d = rt.design / "build" / "docs"
+            d.mkdir(parents=True, exist_ok=True)
+            prev = json.loads((d / "generated.json").read_text()) if (d / "generated.json").is_file() else []
+            (d / "generated.json").write_text(json.dumps(prev + [{"stage": n, "final": final, **o} for o in out], indent=1) + "\n")
+        except (OSError, ValueError):
+            pass
+    return out
+
+
 def _doc_step(rt: Runtime, state: dict, stop: str, paused: dict | None = None) -> dict:
     """summary.json (frozen first), then the DOC step; ``paused`` (brief 219 fix 7) marks both as the record of a run that has not ended."""
     s = summary(rt, state)
@@ -2496,6 +2549,7 @@ def _doc_step(rt: Runtime, state: dict, stop: str, paused: dict | None = None) -
     (rt.run_dir / "summary.json").write_text(json.dumps(s, indent=1))
     from agent.graph import document
     gl = gates_last(state)
+    generate_documents(rt, state, None, final=True)
     try:
         llm = rt.doc_llm or document.designer_llm(rt)
         res = document.document(rt.design, rt.run_dir, llm, run_id=rt.run_id, board=rt.cfg.board, gates_last=gl,
@@ -2544,6 +2598,7 @@ def node_advance(state: State) -> dict:
     from agent.graph import requests as rq
     rt, n = _rt(state), state["stage"]
     _run_event(rt, "stage_end", MACHINE[n].name, n=n, visit=(state.get("visits") or {}).get(str(n)), passed=not state.get("fails") and not state.get("stop"))
+    generate_documents(rt, state, n)
     return rq.safe_point(rt, state, _advance_core)
 
 
@@ -3051,7 +3106,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "knowledge_use": knowledge_use(rt), "knowledge_bank": knowledge_bank_status(rt),
             "turn_trace": usage_trace(usage),
             "per_role": usage_by(usage, "role"), "per_stage": usage_by(usage, "stage"),
-            "interview": rt.cfg.interview, "requirements": _requirements_summary(rt), "services": services_summary(rt),
+            "interview": rt.cfg.interview, "requirements": _requirements_summary(rt), "services": services_summary(rt), "documents": _documents_summary(rt),
             "user_requests": __import__("agent.graph.requests", fromlist=["x"]).counts(rt.run_dir),     # brief 182: mid-run requests and questions
             "review": rt.cfg.review, "stages_visited": [h["n"] for h in hist],
             "loops": sum(1 for a, b in zip(hist, hist[1:]) if b["n"] <= a["n"] and not a.get("rewind")),

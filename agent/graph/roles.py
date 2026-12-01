@@ -27,6 +27,18 @@ from agent.core.session import Session
 #: is not told about it and still may not.
 GAP_REPORT = "GAP_REPORT.yaml"
 
+#: brief 267: the three generated documents (agent/graph/gendocs.py). Code writes them, so no role's write list names them. The requirements document is readable by
+#: the roles that work from the requirements, the verification plan by the Verifier (and the Designer, who reads everything), and the design specification is
+#: designer-side: the Modeller and the Verifier are denied it by name (below), so a later change to a read list cannot open it to them.
+REQUIREMENTS_DOC = "docs/REQUIREMENTS.md"
+VERIFICATION_PLAN_DOC = "docs/VERIFICATION_PLAN.md"
+DESIGN_SPEC_DOC = "docs/DESIGN_SPEC.md"
+APPROVALS_FILE = "docs/approvals.json"
+#: role -> the generated documents it may read on top of its ROLES read list (kept out of ROLES so the prompt's role rules, and the request golden hashed from them, do not change)
+DOC_READ_ALLOW = {"clarify": (REQUIREMENTS_DOC,), "model": (REQUIREMENTS_DOC,), "tests": (REQUIREMENTS_DOC, VERIFICATION_PLAN_DOC)}
+#: role -> the generated documents it may never read
+DOC_READ_DENY = {"clarify": (DESIGN_SPEC_DOC, VERIFICATION_PLAN_DOC), "model": (DESIGN_SPEC_DOC, VERIFICATION_PLAN_DOC), "tests": (DESIGN_SPEC_DOC,)}
+
 ROLES: dict[str, dict[str, tuple[str, ...]]] = {
     "clarify": {"read": ("spec.md", "spec.yaml", "data/*"), "write": ("spec.yaml",)},
     "model": {"read": ("spec.yaml", "model.py", "data/*", GAP_REPORT), "write": ("model.py", GAP_REPORT)},      # its own output, to edit on a repair
@@ -76,6 +88,11 @@ class RoleJail(PathJail):
                 and (self.root / "build" / "approvals" / "architecture.json").is_file():
             raise SecurityError("role", f"{inside} is approved and frozen; a change goes back to the architecture stage "
                                         f"for a new approval (brief 05d)")
+        if write and inside in (APPROVALS_FILE, REQUIREMENTS_DOC, VERIFICATION_PLAN_DOC, DESIGN_SPEC_DOC):
+            raise SecurityError("role", f"the {self.role} sub-agent may not write {inside}: the generated documents are written by code from the records, "
+                                        f"and an approval ({APPROVALS_FILE}) is the user's alone (brief 267)")
+        if not write and inside in DOC_READ_DENY.get(self.role, ()):
+            raise SecurityError("role", f"the {self.role} sub-agent may not read {inside}: it is on the other side of the wall (brief 267)")
         if write:                                              # brief 261: an artefact the user gave (a service is off) is locked for the whole run, in every role
             from agent.graph import services as _svc
             why = _svc.is_locked(self.root, inside)
@@ -85,6 +102,8 @@ class RoleJail(PathJail):
         if write and inside in self.locked():                  # brief 256: a file the spec return kept stays kept
             raise SecurityError("role", f"{inside} was kept by a spec return (the rewind lists it as unchanged, its hash is locked) and may not be written; "
                                         f"if it must change, write {GAP_REPORT} saying which requirement needs it, so a later return can list it as redone")
+        if not write and inside in DOC_READ_ALLOW.get(self.role, ()):
+            return real
         if not self._ok(inside, self.rules["write" if write else "read"]):
             raise SecurityError("role", f"the {self.role} sub-agent may not {'write' if write else 'read'} {inside}")
         return real

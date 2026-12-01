@@ -32,6 +32,9 @@ ARTEFACTS = (
     ("hidden", "Hidden tests", "../hidden/acceptance.py", "the hidden spec and tests, kept outside the design folder"),
     ("reports", "Build reports", "build/reports/timing.rpt", "what Vivado, the simulators and the gates wrote (build/)"),
     ("gap", "Gap report", "GAP_REPORT.yaml", "a role's note that the requirements have a gap"),
+    ("reqdoc", "Requirements document", "docs/REQUIREMENTS.md", "the generated requirements document (brief 267), readable by every role"),
+    ("vplan", "Verification plan", "docs/VERIFICATION_PLAN.md", "the generated verification plan (brief 267), for the Verifier and the Designer"),
+    ("dspec", "Design specification", "docs/DESIGN_SPEC.md", "the generated design specification (brief 267), on the Designer's side of the wall"),
 )
 #: what the cells read as
 CELL_WORDS = {"rw": "read and write", "r": "read", "w": "write", "none": "none"}
@@ -98,6 +101,12 @@ def matrix() -> dict:
             {"id": "gap_not_edit", "holds": all(can(r, "GAP_REPORT.yaml", True) for r in ("model", "tests", "rtl")) and not can("clarify", "GAP_REPORT.yaml", True)
              and not can("rtl", "spec.yaml", True),
              "text": "A role that finds a gap in the requirements raises a gap report. It cannot edit the spec to match what it built."},
+            {"id": "design_spec_designer_side", "holds": can("rtl", "docs/DESIGN_SPEC.md") and not any(can(r, "docs/DESIGN_SPEC.md") for r in ("clarify", "model", "tests")),
+             "text": "The generated design specification is on the Designer's side: the Modeller and the Verifier cannot read it, so they cannot take a reading of the behaviour from it."},
+            {"id": "requirements_doc_for_all", "holds": all(can(r, "docs/REQUIREMENTS.md") for r in ROLE_ORDER),
+             "text": "The generated requirements document is readable by every role, because every role works from the requirements."},
+            {"id": "approval_is_the_users", "holds": not any(can(r, p, True) for r in ROLE_ORDER for p in ("docs/approvals.json", "docs/REQUIREMENTS.md", "docs/VERIFICATION_PLAN.md", "docs/DESIGN_SPEC.md")),
+             "text": "No role can write a generated document or its approval record: code writes the documents from the records, and only the user approves one."},
             {"id": "kept_file_lock", "holds": not any(kept.values()),
              "text": "A file that a spec return kept (its hash is locked) cannot be written by any role until a later return lists it as redone."},
         ]

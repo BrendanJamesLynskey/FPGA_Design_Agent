@@ -53,6 +53,24 @@
    "id": "gap",
    "label": "Gap report",
    "probe": "GAP_REPORT.yaml"
+  },
+  {
+   "gloss": "the generated requirements document (brief 267), readable by every role",
+   "id": "reqdoc",
+   "label": "Requirements document",
+   "probe": "docs/REQUIREMENTS.md"
+  },
+  {
+   "gloss": "the generated verification plan (brief 267), for the Verifier and the Designer",
+   "id": "vplan",
+   "label": "Verification plan",
+   "probe": "docs/VERIFICATION_PLAN.md"
+  },
+  {
+   "gloss": "the generated design specification (brief 267), on the Designer's side of the wall",
+   "id": "dspec",
+   "label": "Design specification",
+   "probe": "docs/DESIGN_SPEC.md"
   }
  ],
  "flows": [
@@ -153,7 +171,8 @@
    "human": "spec owner",
    "id": "spec",
    "inputs": [
-    "Request"
+    "Request",
+    "Requirements document"
    ],
    "name": "Requirements agent, with you",
    "outputs": [
@@ -174,7 +193,10 @@
     "Spec",
     "Model",
     "Own tests",
-    "Build reports"
+    "Build reports",
+    "Requirements document",
+    "Verification plan",
+    "Design specification"
    ],
    "name": "Designer",
    "outputs": [
@@ -192,7 +214,9 @@
    "human": "verification engineer",
    "id": "verif",
    "inputs": [
-    "Spec"
+    "Spec",
+    "Requirements document",
+    "Verification plan"
    ],
    "name": "Verifier",
    "outputs": [
@@ -249,14 +273,17 @@
  "rows": [
   {
    "cells": {
+    "dspec": "none",
     "gap": "none",
     "hidden": "none",
     "model": "none",
     "reports": "none",
+    "reqdoc": "r",
     "request": "r",
     "rtl": "none",
     "spec": "rw",
-    "tests": "none"
+    "tests": "none",
+    "vplan": "none"
    },
    "id": "clarify",
    "label": "Clarifier",
@@ -267,14 +294,17 @@
   },
   {
    "cells": {
+    "dspec": "none",
     "gap": "rw",
     "hidden": "none",
     "model": "rw",
     "reports": "none",
+    "reqdoc": "r",
     "request": "none",
     "rtl": "none",
     "spec": "r",
-    "tests": "none"
+    "tests": "none",
+    "vplan": "none"
    },
    "id": "model",
    "label": "Modeller",
@@ -285,14 +315,17 @@
   },
   {
    "cells": {
+    "dspec": "none",
     "gap": "rw",
     "hidden": "none",
     "model": "r",
     "reports": "none",
+    "reqdoc": "r",
     "request": "none",
     "rtl": "none",
     "spec": "r",
-    "tests": "rw"
+    "tests": "rw",
+    "vplan": "r"
    },
    "id": "tests",
    "label": "Verifier",
@@ -304,14 +337,17 @@
   },
   {
    "cells": {
+    "dspec": "r",
     "gap": "rw",
     "hidden": "none",
     "model": "r",
     "reports": "r",
+    "reqdoc": "r",
     "request": "r",
     "rtl": "rw",
     "spec": "r",
-    "tests": "r"
+    "tests": "r",
+    "vplan": "r"
    },
    "id": "rtl",
    "label": "Designer",
@@ -355,6 +391,21 @@
    "holds": true,
    "id": "gap_not_edit",
    "text": "A role that finds a gap in the requirements raises a gap report. It cannot edit the spec to match what it built."
+  },
+  {
+   "holds": true,
+   "id": "design_spec_designer_side",
+   "text": "The generated design specification is on the Designer's side: the Modeller and the Verifier cannot read it, so they cannot take a reading of the behaviour from it."
+  },
+  {
+   "holds": true,
+   "id": "requirements_doc_for_all",
+   "text": "The generated requirements document is readable by every role, because every role works from the requirements."
+  },
+  {
+   "holds": true,
+   "id": "approval_is_the_users",
+   "text": "No role can write a generated document or its approval record: code writes the documents from the records, and only the user approves one."
   },
   {
    "holds": true,
