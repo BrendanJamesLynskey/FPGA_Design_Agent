@@ -87,6 +87,9 @@ values:
   findings_n: {source: site/data/story.json, expr: 'get:content.values.findings_n'}
   causes_n: {source: site/data/story.json, expr: 'get:content.values.causes_n'}
   ip_n: {source: 'ip_lib/*/ip.yaml', expr: 'nfiles'}
+  # IP blocks for systems that are not FPGAs (owner, 2026-12-01)
+  rtl_sv_n: {source: 'designs/*/rtl/*.sv', expr: 'nfiles'}
+  rtl_vendor_n: {source: 'designs/*/rtl/*.sv', expr: 'nmatch:\bxpm_[a-z_]+\b|\b(DSP48E[12]|RAMB(18|36)E[12]|BUFG[A-Z]*|IDDRE?1?|ODDRE?1?|MMCME[2-4]_[A-Z]+|SRL16E|SRLC32E)\b|\(\*\s*(ram_style|use_dsp|async_reg|shreg_extract|rom_style)'}
 drawers:
   - id: practice
     title: An FPGA engineer's practice, built in
@@ -191,6 +194,17 @@ drawers:
       sources: [results/102_managed/demo_session.json, docs/managed_projects.md]
     not_yet: "The session is a script calling the agent's real tool surface; no model drove it, so it tests the rules and not a model's behaviour under them. The delivered block is narrow, and wider ones were not proved in the time allowed."
     link: {href: inspect.html, label: "Where the implementation is and how to open it"}
+  - id: ipblocks
+    title: IP blocks for any system, not only an FPGA
+    claim: "The agent can design and verify a sub-block on its own: requirements, a reference model, a test bench and the RTL in plain SystemVerilog or VHDL, verified in simulation, ready to be placed in a larger system, including one that is not an FPGA."
+    means:
+      - "The requirements, the model, the tests and the RTL are written and checked in simulation before any FPGA tool runs, and a run can stop there. The Vivado and board stages then add evidence an FPGA user needs; for a block going into another kind of system they are an optional sanity check on timing and size."
+      - "Design and verification are separate services that can be switched on or off. The agent can verify a block someone else wrote, from its specification and without editing it, or design a block against a test bench you supply."
+    example:
+      text: "The project's own IP library holds {ip_n} blocks, each with its RTL, a README and a verification record. Across the repository's designs, {rtl_vendor_n} of {rtl_sv_n} SystemVerilog RTL files use an FPGA vendor primitive or synthesis attribute; the others use neither, though some set register initial values."
+      sources: [ip_lib/axi_reg_slice/ip.yaml, results/261_rtl_given/README.md]
+    not_yet: "There is no setting for a target that is not an FPGA yet. The designer writes for FPGAs and follows AMD's guidance, so some blocks use vendor memories or DSP slices, synthesis attributes or register initial values that another flow would not accept, and such a block needs a portable variant. No block has been through ASIC synthesis or a standard-cell flow."
+    link: {href: agent.html, label: "How the agent's roles and services work"}
   - id: improves
     title: It gets better with each project
     claim: Each showcase ends with a review of where the agent fell short, a fix and a re-run, and what is learnt is written into the knowledge bank and the checks.

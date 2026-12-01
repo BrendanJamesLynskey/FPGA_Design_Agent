@@ -17,7 +17,7 @@
    "causes_n": 9,
    "direct_cdc1": 38,
    "direct_wns": 0.079,
-   "drawer_n": 10,
+   "drawer_n": 11,
    "exp_n": 13,
    "fibre_ns": 0.83,
    "findings_n": 19,
@@ -55,6 +55,8 @@
    "rs_def_high": 200,
    "rs_runs": 40,
    "rs_runs_high": 39,
+   "rtl_sv_n": 95,
+   "rtl_vendor_n": 17,
    "sections": 61,
    "skills": 292,
    "skills_used": 218,
@@ -338,6 +340,33 @@
     "title": "Works on your design, not only from scratch"
    },
    {
+    "claim": "The agent can design and verify a sub-block on its own: requirements, a reference model, a test bench and the RTL in plain SystemVerilog or VHDL, verified in simulation, ready to be placed in a larger system, including one that is not an FPGA.",
+    "example": {
+     "sources": [
+      {
+       "path": "ip_lib/axi_reg_slice/ip.yaml",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/ip_lib/axi_reg_slice/ip.yaml"
+      },
+      {
+       "path": "results/261_rtl_given/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/261_rtl_given/README.md"
+      }
+     ],
+     "text": "The project's own IP library holds 31 blocks, each with its RTL, a README and a verification record. Across the repository's designs, 17 of 95 SystemVerilog RTL files use an FPGA vendor primitive or synthesis attribute; the others use neither, though some set register initial values."
+    },
+    "id": "ipblocks",
+    "link": {
+     "href": "agent.html",
+     "label": "How the agent's roles and services work"
+    },
+    "means": [
+     "The requirements, the model, the tests and the RTL are written and checked in simulation before any FPGA tool runs, and a run can stop there. The Vivado and board stages then add evidence an FPGA user needs; for a block going into another kind of system they are an optional sanity check on timing and size.",
+     "Design and verification are separate services that can be switched on or off. The agent can verify a block someone else wrote, from its specification and without editing it, or design a block against a test bench you supply."
+    ],
+    "not_yet": "There is no setting for a target that is not an FPGA yet. The designer writes for FPGAs and follows AMD's guidance, so some blocks use vendor memories or DSP slices, synthesis attributes or register initial values that another flow would not accept, and such a block needs a portable variant. No block has been through ASIC synthesis or a standard-cell flow.",
+    "title": "IP blocks for any system, not only an FPGA"
+   },
+   {
     "claim": "Each showcase ends with a review of where the agent fell short, a fix and a re-run, and what is learnt is written into the knowledge bank and the checks.",
     "example": {
      "sources": [
@@ -363,7 +392,7 @@
   ],
   "intro": {
    "answer": "An FPGA engineer's flow, run by an agent and judged by evidence.",
-   "note": "It does the implementation work of an FPGA engineer and shows each result against your specification, with the simulators, Vivado and, where one is attached, a board, so your time goes to what the design must do and to whether the evidence is enough. This is the one-page summary: 10 drawers, each a claim that opens to what it means, an example from this project with its numbers, what it does not do yet, and where to read more. These are development results; no held-out score exists yet."
+   "note": "It does the implementation work of an FPGA engineer and shows each result against your specification, with the simulators, Vivado and, where one is attached, a board, so your time goes to what the design must do and to whether the evidence is enough. This is the one-page summary: 11 drawers, each a claim that opens to what it means, an example from this project with its numbers, what it does not do yet, and where to read more. These are development results; no held-out score exists yet."
   },
   "values": {
    "all3_E": 20.0,
@@ -382,7 +411,7 @@
    "causes_n": 9,
    "direct_cdc1": 38,
    "direct_wns": 0.079,
-   "drawer_n": 10,
+   "drawer_n": 11,
    "exp_n": 13,
    "fibre_ns": 0.83,
    "findings_n": 19,
@@ -420,6 +449,8 @@
    "rs_def_high": 200,
    "rs_runs": 40,
    "rs_runs_high": 39,
+   "rtl_sv_n": 95,
+   "rtl_vendor_n": 17,
    "sections": 61,
    "skills": 292,
    "skills_used": 218,
