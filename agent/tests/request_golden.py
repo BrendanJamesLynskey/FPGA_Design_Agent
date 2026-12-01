@@ -53,6 +53,11 @@ def collect() -> dict[str, str]:
         out["stage2_rules_note"] = _h(gr.stage2_rules_note())      # brief 239: the rules the stage-2 gates apply, shown to the Designer first
     except AttributeError:
         pass
+    try:                                       # brief 255: the gap-report note given to every role call after stage 0 (absent before brief 255's golden)
+        from agent.graph import specreturn
+        out["gap_note"] = _h(specreturn.GAP_NOTE)
+    except (ImportError, AttributeError):
+        pass
     out["oracle_system"] = _h(interview.SpecOracle.SYSTEM)
     try:                                       # brief 68 C: the DOC step's prompt (absent before brief 68)
         from agent.graph import document

@@ -888,6 +888,13 @@ def with_skill_routing(rt: Runtime, allowed: tuple[str, ...], prompt: str) -> tu
     return tuple(dict.fromkeys([*allowed, *SKILL_TOOLS])), prompt + shortlist_text(rt.skill_shortlist or {}, rt.skill_notes)
 
 
+def gap_note(cfg: Any, n: int) -> str:
+    """Brief 255: the gap-report note (brief 229) for a model call of stage ``n``: every role call after the Clarifier carries it when ``--spec-return on``
+    (stage 1's Designer, the Verifier's self-check repair, the coverage-loop round and the stage-9 bring-up tests included; brief 254 found the note on the
+    stage-2 first calls only). Stage 0 is the Clarifier's: it is not told, and may not write the file."""
+    return SR.GAP_NOTE if getattr(cfg, "spec_return", "off") == "on" and n >= 1 else ""
+
+
 def run_role(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (), repair: bool = False) -> dict[str, str]:
     """``run_subagent`` with the stage's turn reserve for the roles after this one. A role that ends on the stage turn
     budget does not stop the visit: the roles after it still run (the gate decides). The run-wide limit still stops the
@@ -1182,7 +1189,7 @@ def node_work(state: State) -> dict:
     def prompt_note(role: str) -> str:
         return ((_p("graph/run/prompt_note_1").format(state['note'])
                  if state.get("note") and role == note_for else "")
-                + (SR.GAP_NOTE if getattr(rt.cfg, "spec_return", "off") == "on" and n >= 1 else ""))      # brief 229: any role may raise a gap report
+                + gap_note(rt.cfg, n))      # brief 229: any role may raise a gap report
     if n == 6 and rt.cfg.closure == "on":    # closure-loop hook: the closure controller owns stage 6
         from agent.graph import closure as _cl
         return {"visits": visits, **_cl.graph_stage(rt, state)}
@@ -1208,14 +1215,14 @@ def node_work(state: State) -> dict:
                                  + tests_checklist(rt, 2, repair) + prompt_note("tests") + conv_tests, role_allowed("tests", 2), repair)
                     selfcheck_tests_role(rt, lambda extra: run_role(            # 07a2 fix 7 (2): convention misses end here
                         rt, "tests", PROMPTS["tests"].format(**fmt) + repair_note("tests", extra) + mut
-                        + tests_checklist(rt, 2, True) + conv_tests, role_allowed("tests", 2), True))
+                        + tests_checklist(rt, 2, True) + gap_note(rt.cfg, n) + conv_tests, role_allowed("tests", 2), True))      # brief 255: the repair call carries the note too
                 else:
                     own = "; ".join(r[:1500] for r in reasons) if repair else (
                         "; ".join(state.get("fails") or []) or "none")
                     run_writing_role(rt, "rtl", PROMPTS["rtl"].format(**{**fmt, "fails": own})
                                      + (note if repair else "") + prompt_note("rtl") + conv0 + stage2_rules_note() + FILE_BY_FILE_NOTE, role_allowed("rtl", 2), repair)
         else:           # stage 9 too: the model writes probes.yaml and BRINGUP.md BEFORE the builds and the hardware pause
-            run_role(rt, "rtl", PROMPTS["rtl"].format(**fmt) + conv + ((JTAG_HW_FORMAT if jtag else _p("graph/run/hw_format").format(**fmt)) if n == 9 else ""),
+            run_role(rt, "rtl", PROMPTS["rtl"].format(**fmt) + gap_note(rt.cfg, n) + conv + ((JTAG_HW_FORMAT if jtag else _p("graph/run/hw_format").format(**fmt)) if n == 9 else ""),
                          role_allowed("rtl", n))
             if n == 9:                                  # then the bring-up tests, which need the probe names (planner item, 05d)
                 from flow import hw_dry_check
@@ -1226,7 +1233,7 @@ def node_work(state: State) -> dict:
                     own = [] if mk["ok"] else ["the checks fail against the mock bus: " + mk["error"]]
                 if own:
                     run_role(rt, "tests", PROMPTS["hwtests"].format(**{**fmt, "fails": "; ".join(own)})
-                                 + tests_checklist(rt, 9, True) + (JTAG_HW_FORMAT if jtag else _p("graph/run/hw_format").format(**fmt)) + _p("graph/contract/model_contract"), role_allowed("tests", 9),
+                                 + tests_checklist(rt, 9, True) + gap_note(rt.cfg, n) + (JTAG_HW_FORMAT if jtag else _p("graph/run/hw_format").format(**fmt)) + _p("graph/contract/model_contract"), role_allowed("tests", 9),
                                  repair=True)        # never "fresh": a fresh tests write deletes the stage-2 benches
         if n == 9:                                       # brief 221: instrument steps for the requirements an instrument can check (no lab file: nothing written)
             from hil import lab_bringup

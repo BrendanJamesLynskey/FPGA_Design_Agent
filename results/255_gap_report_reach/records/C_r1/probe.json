@@ -1,0 +1,62 @@
+{
+ "design": "b255_C_p3_r1",
+ "inputs": [
+  "build_id",
+  "h_addr",
+  "h_re",
+  "h_wdata",
+  "h_we"
+ ],
+ "counts": {
+  "requirements": 31,
+  "window": 2,
+  "coincidence": 1,
+  "assessed": 1,
+  "covered": 1,
+  "candidate": 0,
+  "not_assessed": 2,
+  "no_bench": 0
+ },
+ "findings": [
+  {
+   "id": "REQ-10",
+   "text": "INIT takes effect 1 clock after the write.",
+   "kind": "window",
+   "n": 1,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-27",
+   "text": "CRC read excludes the push of the same clock.",
+   "kind": "coincidence",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-15",
+   "text": "h_rdata shows the addressed register within 2 clocks after h_re.",
+   "kind": "window",
+   "n": 2,
+   "anchors": [
+    "h_re"
+   ],
+   "verdict": "covered",
+   "traced_tests": [
+    "p3_bench.test_read_latency_hold",
+    "p3_bench.test_random_ops"
+   ],
+   "evidence": [
+    "p3_bench.test_read_latency_hold: build_id driven at clock 32 (line 53), anchor h_re at clock 32 (line 50)"
+   ],
+   "reason": ""
+  }
+ ]
+}
