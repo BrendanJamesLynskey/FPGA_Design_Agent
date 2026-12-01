@@ -35,6 +35,8 @@
     ctl = h("div", { class: "toolbar flush", hidden: true }, btnReplay, btnPause, selSpeed, progress);
     root.appendChild(h("h2", { class: "flush" }, "Where the run is"));
     root.appendChild(stateLine);
+    var svcLine = h("p", { class: "mute svc-line", hidden: true });          /* brief 261: which services are on, and how thin the verification is */
+    root.appendChild(svcLine);
     root.appendChild(ctl);
     root.appendChild(liveRegion);
 
@@ -132,6 +134,8 @@
         var visitTxt = v ? "visit " + v + " of " + stg.limit : "";
         var statusTxt = working ? (waiting ? "⏸ waiting" : "▶ working") + (res === "fail" ? " (last: ✗)" : res === "pass" ? " (last: ✓)" : "") : res === "pass" ? "✓ pass" : res === "fail" ? "✗ fail" : v ? "visited" : "○ not reached";
         var gateTxt = gp + gf ? "gate checks: " + gp + " ✓  " + gf + " ✗" : "";
+        var gl = data.services && data.services.labels ? data.services.labels[String(i)] : "";          /* brief 261: a skipped service is "given (locked)", never missing */
+        if (gl) { statusTxt = (res === "fail" ? "✗ fail, " : res === "pass" ? "✓ pass, " : "") + "given (locked)"; gateTxt = gateTxt || "given (locked)"; }
         N.tv.textContent = visitTxt; N.ts.textContent = statusTxt; N.tg.textContent = gateTxt;
         N.role.textContent = working && f.role ? roleName(f.role) : "";
         var tool = working && f.step && !frozen();
@@ -140,8 +144,15 @@
         li.setAttribute("class", cls.replace("node ", ""));
         li.textContent = "";
         li.appendChild(h("strong", null, i + " " + stg.name.replace(/-/g, " ")));
-        li.appendChild(document.createTextNode(" — " + (visitTxt ? visitTxt + ", " : "") + statusTxt + (working && f.role ? ", " + roleName(f.role) : "") + (tool ? ", running " + f.step.what : "") + (gateTxt ? " — " + gateTxt : "")));
+        li.appendChild(document.createTextNode(" — " + (visitTxt ? visitTxt + ", " : "") + statusTxt + (working && f.role ? ", " + roleName(f.role) : "") + (tool ? ", running " + f.step.what : "") + (gateTxt && gateTxt !== "given (locked)" ? " — " + gateTxt : "")));
+        if (gl) li.appendChild(document.createTextNode(" — " + gl));
       });
+      if (data.services) {
+        var sv = data.services, offs = sv.off || [], names = { req: "requirements capture", design: "design", verif: "verification" };
+        svcLine.textContent = "Services on: " + (sv.services.map(function (x) { return names[x]; }).join(", ") || "none") + (offs.length ? ". Off, so given and locked: " + offs.map(function (x) { return names[x]; }).join(", ") : "") +
+          (sv.verification ? ". Verification: " + sv.verification : "") + (sv.findings ? ". Findings: " + sv.findings : "") + ".";
+        svcLine.removeAttribute("hidden");
+      }
       var ageNow = data.age_s === null || data.age_s === undefined ? null : data.age_s + (Date.now() - fetchedAt) / 1000;
       var state;
       if (noRun) state = "No stage recorded yet.";

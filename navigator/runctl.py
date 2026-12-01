@@ -55,6 +55,12 @@ START_ID = re.compile(r"n-\d{8}-\d{6}-[0-9a-f]{4}")
 #: navigator only holds a heavy slot for a run. agent/graph/run.py stops after the stage given by --stop-after passes.
 NAV_STOP_AFTER = 8
 
+#: Brief 261: the user's inputs area. A given specification, RTL folder or test folder is chosen from what is in here (the service lists it; a path the browser
+#: sends is looked up in that list and never used as text), so nothing outside it can be handed to a run.
+INPUTS_REL = ("designs", "inputs")
+INPUT_DEPTH = 4
+
+
 class Refused(Exception):
     """A guard refused; the message is the reason shown to the owner. Nothing was started."""
 
@@ -267,9 +273,89 @@ class RunControl:
         return {"tasks": sorted(self.tasks()), "projects": proj, "owned_components": comps, "boards": self.boards(), "arms": list(ARMS), "arm_note": "H1 is the CLI default; A0 (no arm) is chosen by ticking none; an arm applies to a task run (the resume command has no arm option)",
                 "efforts": list(EFFORTS), "models": self.allowed_models(), "model_table": mv, "max_usd": MAX_USD, "default_usd": DEFAULT_USD,
                 "profiles": self.profiles(), "switches": self.switches(),
+                "inputs": self.inputs(), "inputs_dir": "/".join(INPUTS_REL),
+                "services": {"names": list(__import__("agent.graph.services", fromlist=["x"]).SERVICES), "supply": __import__("agent.graph.services", fromlist=["x"]).WHAT_YOU_SUPPLY,
+                             "on": __import__("agent.graph.services", fromlist=["x"]).WHAT_HAPPENS_ON, "off": __import__("agent.graph.services", fromlist=["x"]).WHAT_HAPPENS_OFF},
                 "permissions": self.permission_options(),
                 "usage_stop_pct": guards.USAGE_STOP_PCT, "active_limit": MAX_ACTIVE, "never": "Fable, Opus, or an Anthropic model through OpenRouter; the owner's --allow-fable flag is never passed",
                 "guards": ["access gate", "usage check at or above the stop refuses", "one navigator run at a time", "a heavy slot through take_heavy_slot.sh, released when the run ends"]}
+
+    # -- the services switch and the given artefacts (brief 261) -------------------------------------------------------------------------
+    def inputs_root(self) -> Path:
+        return self.root.joinpath(*INPUTS_REL)
+
+    def inputs(self) -> dict[str, list[str]]:
+        """What the inputs area holds, as names relative to it: specification files, folders that hold RTL (``.sv``/``.v``/``.vhd`` only), folders that may hold tests (any folder,
+        also an empty one: that is how a user says 'unverified'). No symbolic link is followed or listed."""
+        from agent.graph import services as SV
+        base = self.inputs_root()
+        out: dict[str, list[str]] = {"specs": [], "rtl": [], "tests": []}
+        if not base.is_dir() or base.is_symlink():
+            return out
+        for p in sorted(base.rglob("*")):
+            rel = p.relative_to(base)
+            if len(rel.parts) > INPUT_DEPTH or p.is_symlink() or any(not SEGMENT.fullmatch(x) for x in rel.parts) or "__pycache__" in rel.parts:
+                continue
+            if p.is_file() and p.suffix.lower() in SV.SPEC_EXT and rel.name.lower().startswith("spec"):
+                out["specs"].append(rel.as_posix())
+            elif p.is_dir():
+                if any(c.is_file() and not c.is_symlink() and c.suffix.lower() in SV.RTL_EXT for c in p.iterdir()):
+                    out["rtl"].append(rel.as_posix())
+                out["tests"].append(rel.as_posix())
+        return out
+
+    def build_given(self, p: dict[str, Any], argv: list[str], summary: dict[str, Any], mflag: list[str], usd: float, harness: str) -> None:
+        """Kind ``given``: any combination of the three services. Every field is validated here and the argv holds names looked up in lists, never browser text."""
+        from agent.graph import services as SV
+        sv = p.get("services")
+        if not isinstance(sv, dict) or set(sv) != set(SV.SERVICES) or not all(isinstance(v, bool) for v in sv.values()):
+            raise Refused("services must be an object with req, design and verif, each true or false")
+        svc = tuple(s for s in SV.SERVICES if sv[s])
+        have = self.inputs()
+        def pick(key: str, field: str, lst: str, flag: str) -> Path | None:
+            if sv[key]:
+                if p.get(field) not in (None, ""):
+                    raise Refused(f"{field} is given but the {key} service is on: it would be rewritten; turn {key} off to keep it")
+                return None
+            v = p.get(field)
+            if not isinstance(v, str) or v not in have[lst]:
+                raise Refused(f"the {key} service is off, so you supply its artefact: choose {field} from what is in designs/inputs ({flag})")
+            return self.inputs_root() / v
+        gs, gr_, gt = pick("req", "given_spec", "specs", "--given-spec"), pick("design", "given_rtl", "rtl", "--given-rtl"), pick("verif", "given_tests", "tests", "--given-tests")
+        spec_rel = None
+        if sv["req"]:
+            v = p.get("spec_file")
+            if not isinstance(v, str) or v not in have["specs"]:
+                raise Refused("the requirements service is on: choose the plain-English specification to capture the requirements from, from designs/inputs")
+            spec_rel = (self.inputs_root() / v).relative_to(self.root).as_posix()
+        elif p.get("spec_file") not in (None, ""):
+            raise Refused("spec_file is given but the requirements service is off: use the given specification")
+        given = SV.Given(gs, gr_, gt)
+        why = SV.refusals(svc, given, areas=(self.inputs_root(),))
+        if why:
+            raise Refused("; ".join(why))
+        board = p.get("board", "nexys_a7_100t")
+        if not isinstance(board, str) or board not in self.boards():
+            raise Refused("pick a board the agent can target")
+        arms = p.get("arms", ["H1"])
+        if not isinstance(arms, list) or not all(a in ARMS for a in arms) or len(set(arms)) != len(arms):
+            raise Refused(f"arms must be a list of {', '.join(ARMS)} (empty for the A0 baseline)")
+        lvl = p.get("verif_level", "V2")
+        if lvl not in ("V1", "V2", "V3"):
+            raise Refused("verif_level must be V1, V2 or V3")
+        stop = SV.SIM_ONLY_LAST_STAGE if SV.sim_only(svc) else NAV_STOP_AFTER
+        argv += ["run"] + ([spec_rel] if spec_rel else []) + ["--services", ",".join(svc) or "none", "--board", board, "--harness", harness, *mflag,
+                                                                  "--harness-arm", ",".join(arms) if arms else "A0", "--max-usd", f"{usd:g}", "--stop-after", str(stop),
+                                                                  "--verif-level", lvl, "--docs", "off", "--interview", "on" if sv["req"] else "off"]
+        for flag, v in (("--given-spec", gs), ("--given-rtl", gr_), ("--given-tests", gt)):
+            if v is not None:
+                argv += [flag, v.relative_to(self.root).as_posix()]
+        if gr_ is not None or gt is not None:
+            argv += ["--no-shell"]                                       # a given block or bench is simulated on its own, without the UART test shell
+        argv += self.permission_args(p, "given_services", summary)
+        summary.update(target="services:" + ",".join(svc), board=board, arm=",".join(arms) if arms else "A0", services=list(svc), what=SV.summary_line(svc),
+                       given={k: v.relative_to(self.inputs_root()).as_posix() for k, v in (("spec", gs), ("rtl", gr_), ("tests", gt)) if v is not None},
+                       hardware="no hardware: a run with a service off is simulation only and stops after stage 2 (the findings report)" if SV.sim_only(svc) else summary.get("hardware"))
 
     # -- permissions (brief 222) --------------------------------------------------------------------------------------------------------
     def saved_permissions(self, name: str | None) -> dict[str, Any]:
@@ -434,8 +520,10 @@ class RunControl:
             argv += ["--harness", harness, *mflag, "--max-usd", f"{usd:g}", "--stop-after", str(NAV_STOP_AFTER)]
             argv += self.permission_args(p, name, summary)
             summary.update(target=name, components=list(view["will_touch"]), request=req[:120])
+        elif kind == "given":
+            self.build_given(p, argv, summary, mflag, usd, harness)
         else:
-            raise Refused("kind must be task or project")
+            raise Refused("kind must be task, project or given")
         if any(a == "--allow-fable" for a in argv):                                  # never reachable; a tripwire
             raise Refused("--allow-fable is never passed")
         return argv, summary

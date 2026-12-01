@@ -307,6 +307,10 @@ def config_from_json(c: dict):
                   readiness=c.get("readiness", "off") or "off", readiness_limits=dict(_literal(c.get("readiness_limits")) or {}),   # brief 227
                   spec_return=c.get("spec_return", "off") or "off", spec_return_cap=int(c.get("spec_return_cap") or 3), spec_return_calls=int(c.get("spec_return_calls") or 12),   # brief 229
                   soak=c.get("soak", "off") or "off",       # brief 259
+                  services=tuple(_literal(c.get("services")) or ("req", "design", "verif")),     # brief 261
+                  given_spec=Path(c["given_spec"]) if c.get("given_spec") not in (None, "None") else None,
+                  given_rtl=Path(c["given_rtl"]) if c.get("given_rtl") not in (None, "None") else None,
+                  given_tests=Path(c["given_tests"]) if c.get("given_tests") not in (None, "None") else None,
                   models_file=Path(c["models_file"]) if c.get("models_file") not in (None, "None") else None,   # brief 108
                   model_config=c.get("model_config") or None, explicit=tuple(c.get("explicit") or ()),
                   allow_fable=str(c.get("allow_fable", False)) == "True",
@@ -594,7 +598,8 @@ def build_parser() -> argparse.ArgumentParser:
     sub = ap.add_subparsers(dest="cmd", required=True, metavar="command")
     r = sub.add_parser("run", help=newcomer.COMMANDS["run"][0], description=newcomer.COMMANDS["run"][1], epilog=newcomer.RUN_EPILOG,
                        formatter_class=argparse.RawDescriptionHelpFormatter)
-    r.add_argument("spec", type=Path, help="the plain-English spec (spec.md); a task directory's data/ and bench.yaml sit beside it")
+    r.add_argument("spec", type=Path, nargs="?", default=None,
+                   help="the plain-English spec (spec.md); a task directory's data/ and bench.yaml sit beside it (not given with --services that omits req: use --given-spec)")
     r.add_argument("--board", default="nexys_a7_100t", type=board_arg,
                    help="a board id or the words of a request (boards/catalogue.yaml; docs/board_catalogue.md)")
     r.add_argument("--name", help="the design's name (default: the spec's directory name)")
@@ -719,6 +724,14 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--model-config", help="brief 108: JSON in the models.yaml format, the command-line layer of the model table "
                                           "(purposes: interpret, oracle, model, tests, spectest, rtl, constraints, closure, latency, review, doc, route)")
     r.add_argument("--allow-fable", action="store_true", help="the owner's flag: permits Fable on a claude_code endpoint (no file can set it)")
+    r.add_argument("--services", default=None, metavar="LIST",
+                   help="brief 261: the services that are ON, comma-separated from req (requirements capture), design (the Designer writes the RTL) and verif (the Modeller and "
+                        "Verifier write the blind model and the bench); default req,design,verif. A service that is off takes its given artefact, locked for the whole run: "
+                        "omit req -> --given-spec FILE; omit design -> --given-rtl DIR (a failure is a finding, never a repair; ends after stage 2); "
+                        "omit verif -> --given-tests DIR (run as the gate; an empty folder means unverified)")
+    r.add_argument("--given-spec", type=Path, metavar="FILE", help="brief 261: spec.md or spec.yaml, frozen (requirements capture off)")
+    r.add_argument("--given-rtl", type=Path, metavar="DIR", help="brief 261: a folder of .sv/.v or .vhd RTL, locked (design off); the language is read from the files")
+    r.add_argument("--given-tests", type=Path, metavar="DIR", help="brief 261: a folder with the tests (cocotb, SystemVerilog or VHDL bench; may be empty = unverified), locked (verification off)")
     r.add_argument("--hdl", choices=["sv", "vhdl"], default="sv",
                    help="the design language; vhdl = VHDL-2008 RTL (GHDL lint, GHDL netlist or GHDL simulation, "
                         "read_vhdl -vhdl2008 in Vivado); the test shell stays SystemVerilog")
@@ -886,6 +899,28 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
     if a.cmd == "run":
         if a.interview == "oracle" and not a.hidden_spec:
             ap.error("--interview oracle needs --hidden-spec")
+        from agent.graph import services as _svc            # brief 261: any combination of the three services
+        try:
+            svc_on = _svc.parse(a.services)
+        except _svc.ServicesError as e:
+            ap.error(str(e))
+        given = _svc.Given(a.given_spec, a.given_rtl, a.given_tests)
+        hdl_flag = a.hdl if any(x.startswith("--hdl") for x in args) else None
+        why = _svc.refusals(svc_on, given, hdl=hdl_flag)
+        if "req" not in svc_on and a.spec is not None:
+            why.append("the requirements service is off: give the specification once, as --given-spec FILE, not as the positional spec")
+        if "req" in svc_on and a.spec is None:
+            why.append("a spec file is required (the requirements service is on); to supply the specification yourself use --services without req and --given-spec FILE")
+        sa = _svc.stop_after_refusal(svc_on, a.stop_after)
+        if sa:
+            why.append(sa)
+        if why:
+            ap.error("; ".join(w for w in why if w))
+        if given.rtl is not None:
+            a.hdl = _svc.detect_hdl(_svc._files(Path(given.rtl), _svc.RTL_EXT)[0])
+            given.rtl_hdl = a.hdl
+        if a.spec is None:
+            a.spec = given.spec
         name = a.name or a.spec.resolve().parent.name
         from agent.graph import profiles as _prof
         settings_doc = None
@@ -922,6 +957,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      readiness=a.readiness, readiness_limits={"max_rounds": a.readiness_rounds, "max_calls": a.readiness_calls},   # brief 227
                      spec_return=a.spec_return, spec_return_cap=a.spec_return_cap, spec_return_calls=a.spec_return_calls,   # brief 229
                      soak=a.soak,                                                         # brief 259
+                     services=svc_on, given_spec=given.spec, given_rtl=given.rtl, given_tests=given.tests,    # brief 261
                      routing=a.routing, kway=a.kway,                                     # brief 214
                      **{**model_kwargs(a, args), "models_file": a.models_file or project_models_file(a.spec)})
         cfg.role_models()                                     # fail early on an unknown profile, role or forbidden model
