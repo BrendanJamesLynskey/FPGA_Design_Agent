@@ -109,12 +109,13 @@
    377,
    378,
    379,
-   380
+   380,
+   381
   ],
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 69,
+   "changes_n": 70,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -353,6 +354,27 @@
       ],
       "result": "The role-raised pause and resume was seen live, once (one run, claude-sonnet-5-5): the Designer's own report paused the run at stage 1 and a real resume took it to done. The impossible-corner rule rejected a repeat of the earlier report with no model call. The lock is shown by a no-model replay of an earlier rewind.",
       "title": "Kept files stay kept, and a live pause on a role-raised gap"
+     },
+     {
+      "changed": "Four small faults from the first live pause were fixed. An answer that leaves the requirements as written is now accepted instead of asking again, and is recorded as a rejected claim with its own verdict. The kept-file lock lapses once the stage the run was rewound to passes, so a later unrelated failure may edit those files; any edit made under the lock stays flagged. The run summary counts pauses, not just whether it ended paused. A copy of the waivers file with neutral wording (no mention of planting) is provided.",
+      "evidence": [
+       {
+        "path": "results/257_spec_return_tidy/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/257_spec_return_tidy/README.md"
+       }
+      ],
+      "id": "tidy",
+      "limits": "Tests only: none of the four was seen in a live run. An unreadable answer, or one whose every change is refused, still asks again.",
+      "pages": [],
+      "prs": [
+       {
+        "date": "2026-12-01",
+        "n": 381,
+        "title": "257: spec-return tidy-ups (no-change answer, lock lapse, pause count, neutral waivers)"
+       }
+      ],
+      "result": "Each fix has a test that fails without it, scripted without a model; the no-change test replays the first answer of the live pause run against its own specification and gap, and the pause count reads that run's committed record as two pauses. No live run and no model call was made for this change.",
+      "title": "Spec-return tidy-ups"
      }
     ],
     "title": "Requirements: the readiness gate and the return to the specification"
@@ -2234,6 +2256,13 @@
     "pages": [],
     "pr": 380,
     "title": "Kept files stay kept, and a live pause on a role-raised gap"
+   },
+   {
+    "group": "spec_return",
+    "item": "tidy",
+    "pages": [],
+    "pr": 381,
+    "title": "Spec-return tidy-ups"
    }
   ],
   "smaller": {
@@ -2476,12 +2505,12 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 69 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 70 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 69,
+   "changes_n": 70,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,

@@ -105,6 +105,14 @@ groups:
     limits: "The live rewind rewrote no files, so no role tried to write a kept file live: the lock is tested, not seen. The paused report was a real conflict in the specification, not the seeded gap."
     evidence: [results/256_kept_files_live_pause/README.md, results/256_kept_files_live_pause/PREREG.md]
     pages: []
+  - id: tidy
+    title: Spec-return tidy-ups
+    prs: [381]
+    changed: "Four small faults from the first live pause were fixed. An answer that leaves the requirements as written is now accepted instead of asking again, and is recorded as a rejected claim with its own verdict. The kept-file lock lapses once the stage the run was rewound to passes, so a later unrelated failure may edit those files; any edit made under the lock stays flagged. The run summary counts pauses, not just whether it ended paused. A copy of the waivers file with neutral wording (no mention of planting) is provided."
+    result: "Each fix has a test that fails without it, scripted without a model; the no-change test replays the first answer of the live pause run against its own specification and gap, and the pause count reads that run's committed record as two pauses. No live run and no model call was made for this change."
+    limits: "Tests only: none of the four was seen in a live run. An unreadable answer, or one whose every change is refused, still asks again."
+    evidence: [results/257_spec_return_tidy/README.md]
+    pages: []
 - id: timing_crossings
   title: Timing and clock crossings
   intro: "How the agent writes clock constraints from what the design declares, and how it treats a signal that crosses between clocks."
