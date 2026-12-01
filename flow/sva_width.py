@@ -102,6 +102,9 @@ def width_check(expr: str, widths: dict[str, int | None]) -> tuple[list[str], li
 
     if any(t[1] in ("{", "}") for t in toks):
         add(skipped, "a concatenation or replication ({}): widths not reasoned about")
+    for i, (kind, text, _m) in enumerate(toks):
+        if kind == "sys" and text == "$past" and _operand(toks, i, 1) is None:
+            add(skipped, "a $past of an expression: width not reasoned about")
     # rule 2: a sized literal that does not fit its own size
     for kind, text, m in toks:
         if kind == "lit" and m.group("size"):

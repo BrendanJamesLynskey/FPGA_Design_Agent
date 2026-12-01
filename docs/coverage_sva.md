@@ -60,7 +60,7 @@ For each requirement row that states a cycle-level property of the module's port
 trigger cover passes. A property whose trigger is never reached is `vacuous` and is never evidence (the saturation example of 228 proves vacuously at
 N = 100,000). A property that fails is `failed`: the property is wrong or the design is; the counterexample stays in `build/verif/sva/<id>/`, nothing is
 installed. Other outcomes: `mismatch` (discarded by the comparison), `unusable` (the reply was not a property of the form, or the generator said it cannot be
-stated on the ports), `sim_only` (its signals are in two clock domains and the spec states no clock relation), `error` (a tool error or timeout), `not_run`.
+stated on the ports, names something that is not a port, or fails a width rule: a select outside the port, a sized literal that does not fit its size, a bare port compared with a literal of another width or one that cannot fit it; brief 260, `flow/sva_width.py`, [results/260_sva_width_check](../results/260_sva_width_check/README.md)), `sim_only` (its signals are in two clock domains and the spec states no clock relation), `error` (a tool error or timeout), `not_run`.
 
 **Where the evidence goes.** Only an evidenced property is installed, as `verif/formal/sva_<id>.sby` (+ `.sv`), tagged `# req: <id>`: the traceability matrix reads
 it as a formal artefact of that requirement (a bounded one without the `prove` task, so the matrix reads it as the bounded evidence it is), and `flow/formal.sh`

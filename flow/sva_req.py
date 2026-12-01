@@ -43,6 +43,8 @@ from typing import Any, Callable
 
 import yaml
 
+from flow.sva_width import width_problems
+
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "fpga-force/req-sva/v1"
 DIR_REL = ("build", "verif", "sva")
@@ -296,8 +298,10 @@ _IDENT = re.compile(r"[A-Za-z_]\w*")
 _BAD = re.compile(r"##|\|->|\|=>|;|`|\balways\b|\bassert\b|\bassume\b|\bcover\b|@|\biff\b|\binitial\b|\bbegin\b|\bend\b|\$(?!past\b|rose\b|fell\b|stable\b)")
 
 
-def expr_problems(expr: str, allowed: set[str]) -> list[str]:
-    """Why ``expr`` is not usable (empty list: usable): a forbidden construct, unbalanced brackets, an unknown name, a ``$past`` too deep."""
+def expr_problems(expr: str, allowed: set[str], widths: dict[str, int | None] | None = None) -> list[str]:
+    """Why ``expr`` is not usable (empty list: usable): a forbidden construct, unbalanced brackets, an unknown name, a ``$past`` too deep, and,
+    when ``widths`` (port name to width) is given, the width rules of ``flow/sva_width.py`` (brief 260): a select outside the port, a sized literal
+    that does not fit its size, a bare port compared with a literal of another width or one that cannot fit it."""
     out = []
     if not expr.strip():
         return ["empty expression"]
@@ -312,6 +316,8 @@ def expr_problems(expr: str, allowed: set[str]) -> list[str]:
     unknown = sorted({i for i in _IDENT.findall(bare) if i not in allowed})
     if unknown:
         out.append("not a port of the module: " + ", ".join(unknown))
+    if widths is not None:
+        out.extend(width_problems(expr, widths))
     return out
 
 
@@ -344,7 +350,8 @@ def parse_generation(text: str, spec: dict[str, Any]) -> tuple[dict[str, Any] | 
     if kind == "reset":
         ante = "1"
     allowed = {p["name"] for p in ports_of(spec)} | {"rst"}
-    probs = expr_problems(ante, allowed) + expr_problems(cons, allowed)
+    widths = {p["name"]: p["width"] for p in ports_of(spec)}
+    probs = expr_problems(ante, allowed, widths) + expr_problems(cons, allowed, widths)
     if probs:
         return None, "; ".join(dict.fromkeys(probs))
     sigs = sorted({i for e in (ante, cons) for i in _IDENT.findall(_SYSFN.sub(" ", _SIZED.sub(" 0 ", e))) if i in allowed})
