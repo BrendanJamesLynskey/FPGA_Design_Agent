@@ -25,7 +25,7 @@ ROOT = HERE.parent
 
 #: names that contain digits but are not measurements (added to story.PROSE_OK)
 EXTRA_OK = re.compile(r"\bb\d+[a-z]?\b|\bK26\b|\bxc7a100t\b|\bb(?:58a|96|110|119|194|196)_\w+|\bUL3524\b|\bQuartus Prime Lite 25\.1std\b|\bSTEMlab 125-14\b|\bCyclone V\b|\bMAX 10\b|"
-                      r"\b23 November 2026\b|\(2026\)|\bV[0-3]\b|\bt1\b|\bstage-2\b|\bnine\b|\bPS-AXI\b|\bFDA-HDL\b|\bGSR\b|\bXDC\b|\bVivado 2026\.1\b|\b224\b|\b55 K26\b", re.I)
+                      r"\b23 November 2026\b|\(2026\)|\bV[0-3]\b|\bt1\b|\bstage-2\b|\bnine\b|\bPS-AXI\b|\bFDA-HDL\b|\bGSR\b|\bXDC\b|\bVivado 2026\.1\b|\b224\b|\b55 K26\b|\bxck26\b|\bFDA-CON-\d+\b", re.I)
 
 
 class ContractError(story.ContractError):

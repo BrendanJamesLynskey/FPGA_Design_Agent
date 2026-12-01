@@ -1,6 +1,6 @@
 # p3 soak: board run plan (brief 259)
 
-For the owner. Nothing here has been run on a board. The bitstream is built (record in `results/`); it has not been programmed. The planner gives the
+For the owner. Nothing here has been run on a board. The bitstream is built (record: `results/259_soak_mode/build_p3_soak.json`; the bitstream is not committed, it is `pilots/209/p3_crc_engine/soak/build/base/crc32_top_soak.bit` on the build PC); it has not been programmed. The planner gives the
 command for each step when you say go; no command is written here on purpose.
 
 ## What the run does
@@ -21,8 +21,8 @@ about 102 s; BUSY_CYCLES gains 0.47 per operation and wraps after about 367 s. W
    the smoke run is not a yes to an unattended soak: ask for that separately.
 2. Board rules as in the house rules: the owner's KR260 only, selected by its JTAG serial number; SRAM only, never flash; no one else on `board.lock`
    (take it like the heavy slot, release only your own text). The design is the p3 engine plus a small wrapper; the build's power report is in
-   `results/` (limit on wall power: 2.0 W total on-chip, 85 C junction). Nothing toggles at more than the design's own 100 MHz clock.
-3. Read the ID (0x20930001), the BUILD stamp (must equal the build record's stamp), then the soak ID (0x50AC0001) and TABLE_ID (must equal `ops.json`'s
+   the build record (0.458 W total on-chip, junction 43.4 C at 40 C ambient, no heat sink; the limit on wall power is 2.0 W and 85 C). Nothing toggles at more than the design's own 100 MHz clock.
+3. Read the ID (0x20930001), the BUILD word (must read 0xA87631FE, the build record's `usr_access`), then the soak ID (0x50AC0001) and TABLE_ID (must equal `ops.json`'s
    `soak_table_id`). The host does the last two itself and refuses to run on a mismatch.
 
 ## The plans (`board_soak.py`)

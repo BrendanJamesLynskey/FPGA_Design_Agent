@@ -34,8 +34,186 @@ values:
   yosys_rho: {source: results/231_yosys_depth/summary.json, expr: 'get:spearman'}
   yosys_n: {source: results/231_yosys_depth/summary.json, expr: 'get:n_cases'}
   soak_runs: {source: results/259_soak_mode/sim_signatures.json, expr: 'get:n'}
+  sr_found: {source: results/229_spec_return/README.md, expr: 're:\((\d+) of \d+ runs with'}
+  sr_found_of: {source: results/229_spec_return/README.md, expr: 're:\(\d+ of (\d+) runs with'}
+  sr_plant_ok: {source: results/253_spec_return_live/README.md, expr: 're:Yes, in (\d+) of \d+ attempts'}
+  sr_plant_of: {source: results/253_spec_return_live/README.md, expr: 're:Yes, in \d+ of (\d+) attempts'}
+  s239_before: {source: results/239_stage2_diagnosis/report.md, expr: 're:arm A with the same flags: (\d+) of'}
+  s239_after: {source: results/239_stage2_diagnosis/report.md, expr: 're:own pass: (\d+) of \d+ after'}
+  s239_n: {source: results/239_stage2_diagnosis/report.md, expr: 're:own pass: \d+ of (\d+) after'}
+  cr_done: {source: results/214_cost_routing/report.md, expr: 're:\((\d+) of the planned \d+ runs'}
+  cr_plan: {source: results/214_cost_routing/report.md, expr: 're:\(\d+ of the planned (\d+) runs'}
+  pb_runs: {source: results/248_pblock/README.md, expr: 're:(\d+) runs finished'}
+  pb_hit: {source: results/248_pblock/README.md, expr: 're:arm B met the rule on (\d+) of \d+ designs'}
+  pb_n: {source: results/248_pblock/README.md, expr: 're:arm B met the rule on \d+ of (\d+) designs'}
+  dma_faults: {source: results/241_dma/README.md, expr: 're:the (\d+) seeded faults'}
+  sta_files: {source: results/250_sta_book/README.md, expr: 're:(\d+) files read'}
+  rp_wns_before: {source: results/244_redpitaya/README.md, expr: 're:\| WNS \(ns\) \| (-[\d.]+) \|'}
+  rp_wns_after: {source: results/244_redpitaya/README.md, expr: 're:\*\*\+([\d.]+)\*\* \(a vendor'}
+  ce_settle: {source: results/251_ce_sync/README.md, expr: 're:settling time \(([\d.]+) ns\) is above'}
+  ce_settle_xpm3: {source: results/251_ce_sync/README.md, expr: 're:3-stage XPM chain.s \(([\d.]+) ns\)'}
 yosys_note: ""
 groups:
+- id: spec_return
+  title: "Requirements: the readiness gate and the return to the specification"
+  intro: "Before the build, the agent can now judge whether the requirements are ready, and during the build a role can report a requirement gap, pause the run for an answer, rewind only what the answer touches, and carry on. Each step below says what was planted and what was found."
+  items:
+  - id: readiness
+    title: A requirements readiness gate at stage 0
+    prs: [356]
+    changed: "Stage 0 now has a gate that asks whether the written requirements are ready to build from. A reviewer, two independent readers and a set of probes look for missing facts and for places where two readings are possible, then the questions go to a person or, in a test, to an oracle that may only quote a hidden full specification. The gate repeats in rounds up to a stated limit and writes what it found."
+    result: "Nulls first. The reviewer's first pre-registered version failed its own test on a labelled set of public problems (a test set for the reviewer, never an evaluation of FPGA Force): it missed the pass line on both naming the missing fact and leaving sound problems alone. A second prompt, written after seeing that result, roughly halved the pointless questions; that is exploratory. On the six KR260 pilot designs with an oracle, stage 0 reached a frozen set in a minority of cases, and in the build arms that followed no run passed the stage-2 gate set, because of lint, design standards and the independent bench, not because of requirements (claude-sonnet-5-5)."
+    limits: "The labelled test set is small; the second reviewer prompt was not pre-registered; the oracle can only quote, so it cannot settle a scenario question the hidden document is silent on. Nothing touched a board."
+    evidence: [results/227_requirements_readiness/README.md, results/227_requirements_readiness/prereg_reviewer.md, docs/requirements_readiness.md]
+    pages: [{href: why.html#verification, label: "Why FPGA Force: verification"}]
+  - id: spec_return_built
+    title: Return to the specification when a requirement gap is found
+    prs: [371]
+    changed: "A role that finds a requirement the document does not settle can now write a gap report. A checker reads it against the frozen requirements and says gap or covered; a gap pauses the run with REQUIREMENTS_NEEDED.md, the answer is recorded as a new frozen version, an impact analysis lists which files to redo and which to keep, and the run rewinds to the stage that needs them. The number of returns and model calls per run is capped."
+    result: "Built and tested without a model. The first live check, on seeded packages (one run per cell, no rates), saw no role raise a gap report: {sr_found} of {sr_found_of} runs with the return switched on. The seeded gaps were closed at the interview, or the Clarifier took a recorded default, and the stops that did happen were lint and design-standard failures that the control arm shared (claude-sonnet-5-5, Claude Code)."
+    limits: "The savings from the incremental rewind (files kept, tests re-run, cost) cannot be read from those live runs; they exist only in the no-model tests. This change shows the mechanism exists, not that it finds real gaps."
+    evidence: [results/229_spec_return/README.md, results/229_spec_return/prereg.md, docs/agent.md]
+    pages: [{href: agent.html#harness, label: "The agent: harness engineering"}]
+  - id: spec_return_live
+    title: The spec return on live runs, and the fixes it exposed
+    prs: [375, 374]
+    changed: "The pause, answer, rewind and resume path was exercised on live runs, and five faults found on the way were fixed. A plant hook (labelled planted in the records) copies a hand-written gap report into the design so that the path runs without a role finding anything."
+    result: "Did a role find a real late gap? No: one change-arm run, no report written (one run; the seeded corner was settled silently by the RTL). Did the planted path complete through resume? Yes in {sr_plant_ok} of {sr_plant_of} attempts, after four fixes: pause with a question, an answer applied as frozen version two, a rewind that rewrote a handful of files and kept the rest, a real resume, and a run that ended done. These two are planted, not found (claude-sonnet-5-5, Claude Code, simulation only)."
+    limits: "A planted report proves the plumbing, not that a role raises one by itself. The control arm was not run because the change arm raised nothing. The plan-billed cost in the records is an estimate, not a bill."
+    evidence: [results/253_spec_return_live/README.md, results/253_spec_return_live/PREREG.md]
+    pages: [{href: agent.html#harness, label: "The agent: harness engineering"}]
+  - id: roles_report
+    title: Roles report a gap instead of choosing silently
+    prs: [376, 377]
+    changed: "The reason no role had reported a gap was that the write tool refused the file: no role was allowed to write GAP_REPORT.yaml. That is fixed for the Modeller, the Verifier and the Designer. A prompt rule asks a role to report a requirement it can read two ways rather than pick one, a no-model probe flags requirement windows that no test drives, and the scope of one design check (FDA-CON-8) after a rewind was corrected."
+    result: "The refusal was found in the records of the earlier planted runs, where the Designer had tried to raise a gap and was refused. After the fix, with the rule in the prompt, a role still did not report the seeded gap by itself (one run per arm, claude-sonnet-5-5); neither did the control. The probe flags the seeded kind of corner as a candidate on every live design it was run against and on all committed pilot designs."
+    limits: "The probe finds candidates and never reports; most are not real gaps. Whether the rule changes what roles report is not shown by one run per arm."
+    evidence: [results/254_roles_report_gaps/README.md, results/254_roles_report_gaps/PREREG.md]
+    pages: []
+  - id: note_reach
+    title: The gap-report note reaches every role call; the Clarifier writes internal ports
+    prs: [378, 379]
+    changed: "Stage 1 and the Verifier's self-check repair call now carry the gap-report note too (before, only some role calls did). The Clarifier is told to write a core's own bus ports as internal rather than as board pins."
+    result: "On a seed of a new kind, a role did write gap reports by itself, twice (one run each): the Designer in the seeded arm, about a bench check, not the seed; and the Verifier in the control arm, about a clause of the complete document that can be read two ways. The checker rejected the first as covered and confirmed the second as a gap; the run rewound to stage 2, kept most files and ended done. No pause happened because the loose requirements mode never pauses."
+    limits: "The report that was the seed itself was never raised; the corner was settled silently by plain arithmetic in the RTL. The control raising a report means the complete document had its own ambiguity, so this is not a late gap in an unambiguous document."
+    evidence: [results/255_gap_report_reach/README.md, results/255_gap_report_reach/PREREG.md]
+    pages: []
+  - id: kept_files
+    title: Kept files stay kept, and a live pause on a role-raised gap
+    prs: [380]
+    changed: "After a rewind, a file the impact analysis says to keep is locked: a role write to it is refused in the write tool with a message that says to write a gap report instead. A deterministic rule refuses a gap report about two writes taking effect in the same clock when the port has one write strobe and a stated write latency, because that corner cannot occur."
+    result: "The role-raised pause and resume was seen live, once (one run, claude-sonnet-5-5): the Designer's own report paused the run at stage 1 and a real resume took it to done. The impossible-corner rule rejected a repeat of the earlier report with no model call. The lock is shown by a no-model replay of an earlier rewind."
+    limits: "The live rewind rewrote no files, so no role tried to write a kept file live: the lock is tested, not seen. The paused report was a real conflict in the specification, not the seeded gap."
+    evidence: [results/256_kept_files_live_pause/README.md, results/256_kept_files_live_pause/PREREG.md]
+    pages: []
+  - id: tidy
+    title: Spec-return tidy-ups
+    prs: [381]
+    changed: "Four small faults from the first live pause were fixed. An answer that leaves the requirements as written is now accepted instead of asking again, and is recorded as a rejected claim with its own verdict. The kept-file lock lapses once the stage the run was rewound to passes, so a later unrelated failure may edit those files; any edit made under the lock stays flagged. The run summary counts pauses, not just whether it ended paused. A copy of the waivers file with neutral wording (no mention of planting) is provided."
+    result: "Each fix has a test that fails without it, scripted without a model; the no-change test replays the first answer of the live pause run against its own specification and gap, and the pause count reads that run's committed record as two pauses. No live run and no model call was made for this change."
+    limits: "Tests only: none of the four was seen in a live run. An unreadable answer, or one whose every change is refused, still asks again."
+    evidence: [results/257_spec_return_tidy/README.md]
+    pages: []
+- id: timing_crossings
+  title: Timing and clock crossings
+  intro: "How the agent writes clock constraints from what the design declares, and how it treats a signal that crosses between clocks."
+  items:
+  - id: clock_groups
+    title: Clock groups written from the declared clock relations
+    prs: [364]
+    changed: "The flow now writes the clock-group and crossing-delay lines for a design from the clock relations and crossings its architecture declares, instead of leaving them to the role. It refuses to write a group where a crossing is not declared or is not made through a known synchroniser macro, and it checks that the lines it writes are not overridden by the macros' own exceptions."
+    result: "On a replay of a failed KR260 pilot design (Vivado 2026.1, xck26) four versions of the rule were tried on the same states; the first two each broke a different gate, and the kept versions are in the records with what each got wrong. The final rule was also run in agent runs of the same pilot (claude-sonnet-5-5)."
+    limits: "It reads declarations and instances, not the netlist, so a crossing the architecture does not declare is not seen here. One part, one design family."
+    evidence: [results/242_clock_groups/README.md, docs/constraints_complete.md]
+    pages: [{href: expertise.html#cdc, label: "Expertise: clock-domain crossings"}]
+  - id: sta_book
+    title: Static-timing rules from a textbook, and clock groups that name the wrong objects
+    prs: [367, 369]
+    changed: "Three new constraint rules (FDA-CON-16 for a clock made in fabric, FDA-CON-17 for a sampled path declared false, FDA-CON-18 for a multicycle path across clocks of different periods) and a measurement of what Vivado does when a clock group names the wrong objects. A small batch added a token bucket, MTBF units, skew gates, asynchronous-reset and lint rules."
+    result: "Each rule's test failed before the code and passes after. Run over {sta_files} committed constraint files the three rules gave no new finding. In the measurement (Vivado 2026.1, xc7a100t, out of context) a group naming nets that do not exist is a critical warning and a group naming an MMCM's own outputs is itself flagged."
+    limits: "The rules are advisory text checks, not a timing analysis; the measurement is one MMCM fixture."
+    evidence: [results/250_sta_book/README.md, docs/constraints_complete.md]
+    pages: [{href: expertise.html#constraints, label: "Expertise: constraints and timing closure"}]
+  - id: mtbf
+    title: Synchroniser MTBF as a checked requirement, and the clock-enabled synchroniser
+    prs: [370]
+    changed: "A specification can state an MTBF requirement for a crossing and the flow gates on it: on UltraScale+ from Vivado's own report, elsewhere from the settling slack per stage. A library block, ce_sync, is a two-stage synchroniser whose flip-flops are enabled every second clock, so each stage gets about two periods to settle, trading latency for MTBF."
+    result: "Vivado 2026.1 on the K26 credits the multicycle path: the block's total settling time was {ce_settle} ns against {ce_settle_xpm3} ns for a three-stage XPM chain. Stated first because it limits the claim: at the same worst-case latency a four-stage XPM chain is better, so the block does not win on latency."
+    limits: "One part, one clock rate, one toggle rate, one run per row, no seed spread. The tool's MTBF figures are its own; our fit to them is labelled as ours and not used by the gate."
+    evidence: [results/251_ce_sync/README.md, ip_lib/ce_sync]
+    pages: [{href: expertise.html#cdc, label: "Expertise: clock-domain crossings"}]
+  - id: cdc_uptake
+    title: Pulse spacing, configuration applied at a point, and a time value across a crossing
+    prs: [372]
+    changed: "Three things from the clock-crossing chapter of the book: a check that the spacing of pulses across a pulse synchroniser is stated and long enough, an advisory check that a configuration value takes effect at a defined point, and a new library block, ts_cross, that carries a time value into a fast clock domain."
+    result: "The tests for the checks fail before the change and pass after; in a simulation pulses two source clocks apart pass a zero-delay run and are lost under the delay model. ts_cross is checked against nine seeded faults, simulated and synthesised out of context (Vivado 2026.1)."
+    limits: "ts_cross is not placed and routed and not run on a board. No committed design states a pulse spacing, so every pulse crossing warns."
+    evidence: [results/252_cdc_uptake/README.md, ip_lib/ts_cross, docs/cdc_config_apply.md]
+    pages: [{href: expertise.html#cdc, label: "Expertise: clock-domain crossings"}]
+  - id: pblock
+    title: Does a pblock on the latency-critical path help? No.
+    prs: [373]
+    changed: "A pre-registered experiment compared free placement with a pblock around the fast-path cells and with the same region at one and a half times the area, on three committed designs. The closure search now ranks a pblock last."
+    result: "Null first: by the rule fixed before the first run, a pblock does not help; the pblock arm met the rule on {pb_hit} of {pb_n} designs and the rule needs two ({pb_runs} runs finished, Vivado 2026.1, out of context, xck26)."
+    limits: "Three designs, five placement settings each; out of context, so not a full-chip result. Fmax is estimated from slack."
+    evidence: [results/248_pblock/README.md, results/248_pblock/decision.json]
+    pages: [{href: expertise.html#constraints, label: "Expertise: constraints and timing closure"}]
+- id: expertise_areas
+  title: New expertise areas
+  intro: "A data-movement area and a second board, each with what was measured and what is waiting for the bench."
+  items:
+  - id: dma
+    title: Data movement and DMA
+    prs: [360]
+    changed: "A scatter-gather DMA engine in the IP library (sg_dma), a dma_coherency check, and interview questions for a design that moves data, with a pre-registered comparison against a behavioural model of AMD's AXI DMA."
+    result: "Simulation of the engine's throughput and latency (cocotb, a memory model with fixed latency), a bench that catches the {dma_faults} seeded faults it was run against, formal tasks, and out-of-context Vivado 2026.1 runs on two parts."
+    limits: "The board run and the agent run are pre-registered and not run. The memory model has no refresh and no other masters, so the figures are the engine's own limit, not a system figure."
+    evidence: [results/241_dma/README.md, docs/241_dma_prereg.md]
+    pages: [{href: expertise.html, label: "Expertise"}]
+  - id: redpitaya_followups
+    title: Red Pitaya follow-ups, user slots that read zero, and timing on the rebuilt image
+    prs: [361, 365, 366]
+    changed: "The vendor shell's timing was studied, a goal kind for a block that goes into someone else's shell was added, and the two instruments were re-run. At the board the first image loaded but both agent blocks read zero; the cause was found offline in the vendor's clock-crossing bridge, a bus adapter and loader fixes were added, and a rebuilt image closed timing by splitting the frequency counter's span path over two clocks."
+    result: "The second image missed timing: its worst slack was {rp_wns_before} ns, in the frequency counter. The rebuilt image meets timing, with a worst slack of {rp_wns_after} ns on a vendor path in the processor side (Vivado 2026.1). The bus-path simulation reproduces the zero read without the adapter and removes it with the adapter."
+    limits: "Nothing in these records touched the board for the fix: every hardware result is still pending the owner's next board visit."
+    evidence: [results/235_redpitaya/README.md, results/243_redpitaya/README.md, results/244_redpitaya/README.md]
+    pages: [{href: expertise.html#hil, label: "Expertise: hardware in the loop"}]
+- id: agent_loop
+  title: The agent loop
+  intro: "How the agent chooses models, remembers repairs, fails and recovers, and shows where it is."
+  items:
+  - id: cost_routing
+    title: Cost routing by stage, escalation and k-way attempts
+    prs: [362]
+    changed: "An opt-in routing table sends cheap repair work (lint, design standards) to a cheaper model tier and escalates after repeats; an opt-in k-way mode makes several attempts from the same snapshot at the third stage-2 visit. Both are off by default."
+    result: "Null first: no detectable effect on any graded outcome in {cr_done} of {cr_plan} planned runs; k-way cost more per run. The cheap tier did not repair lint failures, and escalation did not fire in the first-stage loops it was meant for, because of a trigger bug that is reported (claude-sonnet-5-5 baseline, Claude Code, plan-estimated cost)."
+    limits: "Three designs, unbalanced arms, a few pairs per comparison, own-check verdicts only, sequential k-way attempts."
+    evidence: [results/214_cost_routing/README.md, results/214_cost_routing/report.md, docs/role_models.md]
+    pages: [{href: agent.html#harness, label: "The agent: harness engineering"}]
+  - id: repair_memory
+    title: Evidence-keyed repair memory, and the check suite over MCP
+    prs: [359]
+    changed: "When a repair visit turns a failing gate into a pass the agent writes a record; on a later repair visit it hands the repairing role at most three records whose gate, finding and failure class match. The failing-check digest for a simulator stop was fixed, and the check suite is served read-only over MCP."
+    result: "Built and replayed on recorded runs; the live comparison was not run because the replay's ceiling on the main outcome is below the smallest effect it could detect, which the pre-registration says is the rule for not running it."
+    limits: "No live run of the memory arm was made, so no effect on repairs is claimed."
+    evidence: [results/217_repair_memory/README.md, results/217_repair_memory/prereg.md, docs/agent.md]
+    pages: [{href: agent.html#harness, label: "The agent: harness engineering"}]
+  - id: stage2_fixes
+    title: Why simple designs failed stage 2, and the fixes
+    prs: [363]
+    changed: "A census of every failing stage-2 gate in the earlier pilot runs found that most failures were the flow's own, for example the independent bench's build leaving out the supplied data sources. Those and further rule changes were fixed."
+    result: "A re-measure of the three simplest pilot designs ({s239_n} runs, claude-sonnet-5-5, Claude Code, the first three stages): the agent's own stage-2 pass went from {s239_before} of {s239_n} to {s239_after} of {s239_n}."
+    limits: "A before and after on different code, not a controlled test; the fixes cannot be told apart by it. Own pass means the project's gates plus a model-written bench, with no independent check of behaviour and no board run."
+    evidence: [results/239_stage2_diagnosis/README.md, results/239_stage2_diagnosis/report.md]
+    pages: []
+  - id: stage_map
+    title: The Navigator stage map, with replay
+    prs: [358]
+    changed: "The Live page of the Navigator draws a map of the agent's stages and moves it from the run's own files: where the run is, the visit against its limit, the role that last reported, gate results, a route back and a wait. Replay plays a finished run back, and the page has a phone layout."
+    result: "Checked in a headless browser in light and dark at desktop and phone width: no page errors, no request to another host, no horizontal overflow at phone width, and motion switched off for a visitor who asks for reduced motion. No agent was run for it: it shows recorded runs and one synthetic run."
+    limits: "A display of existing records. It adds no new measurement."
+    evidence: [results/238_navigator_animation/README.md, navigator/README.md]
+    pages: [{href: why.html#handover, label: "Why FPGA Force: handing over"}]
 - id: control
   title: Controlling and watching the agent
   intro: "How a person sets how much the agent may do, watches it, and can repeat it."
@@ -222,3 +400,5 @@ smaller:
   - {prs: [339], text: "The public name is FPGA Force, in the documents and on this site.", evidence: [README.md]}
   - {prs: [344], text: "Eight small fixes: a slot deadlock, a clock_networks crash, Gray-code injection, LOC sites, lint waivers, the paused record and mutation targets.", evidence: [docs/agent.md]}
   - {prs: [355], text: "Fresh-evidence fixes: the b119 fault records and the b96 record were refreshed, a test for the 224 pilot folder was added, and citations of the book technique were added to the sources.", evidence: [designs/b119_tcp_fast/VERIFIED.md]}
+  - {prs: [357, 368], text: "Site refresh: the FPGA Force mark, grouped navigation, drawers and this page; then a dark share card.", evidence: [README.md]}
+  - {prs: [374, 377, 379], text: "The prompts are re-pinned to a newer knowledge bank commit each time brief text was added, so a run records which version it read.", evidence: [docs/agent.md]}

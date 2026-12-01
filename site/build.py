@@ -407,7 +407,7 @@ DRAWERS = {
     "how.html": {"open_ids": {"a-real-run-step-by-step", "the-stages"}},
     "worked-example.html": {"open_ids": {"roles"}},
     "index.html": {"only": {"evidence", "loop", "hard", "agentic"}, "toc": False, "controls": False},
-    "changes.html": {"open_ids": {"control"}, "no_teaser": {"index"}},
+    "changes.html": {"open_ids": {"spec_return"}, "no_teaser": {"index"}},
 }
 
 

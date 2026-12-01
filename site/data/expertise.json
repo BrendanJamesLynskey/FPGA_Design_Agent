@@ -62,10 +62,38 @@
      "gate": "FDA-CON-11",
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/core/constraints.py",
      "what": "Before Vivado: the same made-up, unexplained, swapped or replaced I/O delays, and a virtual clock used before it is defined."
+    },
+    {
+     "enforced": false,
+     "file": "agent/core/constraints.py",
+     "gate": "FDA-CON-16",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/core/constraints.py",
+     "what": "Before Vivado: a clock made with create_clock on a register output; a clock made in fabric is a generated clock of its source, and a new primary clock starts an unrelated domain."
+    },
+    {
+     "enforced": false,
+     "file": "agent/core/constraints.py",
+     "gate": "FDA-CON-17",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/core/constraints.py",
+     "what": "Before Vivado: a register-to-register false path whose comment says the path is sampled every few clocks or stable for some cycles; that is a multicycle path, and a false path removes it from timing and optimisation."
+    },
+    {
+     "enforced": false,
+     "file": "agent/core/constraints.py",
+     "gate": "FDA-CON-18",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/core/constraints.py",
+     "what": "Before Vivado: a multicycle path between clocks of different periods with neither -start nor -end, because the cycle count is then taken on a default clock that differs between fast-to-slow and slow-to-fast."
+    },
+    {
+     "enforced": false,
+     "file": "flow/known_constraints.py",
+     "gate": null,
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/known_constraints.py",
+     "what": "writes the clock groups and crossing-delay bounds from the clock relations and crossings the architecture declares; refuses one for a crossing that is not declared or is not made through a known synchroniser, and the exceptions check then reads what was written against the macros' own exceptions."
     }
    ],
    "counts": {
-    "checks": 7,
+    "checks": 11,
     "enforced": 3,
     "evidence": 6,
     "sections": 7,
@@ -413,10 +441,31 @@
      "gate": "post_route_bus_skew_met",
      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/cdc_margin.py",
      "what": "After routing, every set_bus_skew must be met; a hand-built bus with no bus skew, a loose datapath-only bound, a missing or low MTBF (UltraScale+) and user clock uncertainty are warnings."
+    },
+    {
+     "enforced": false,
+     "file": "flow/cdc_margin.py",
+     "gate": "CDCM-MTBF-LOW",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/cdc_margin.py",
+     "what": "when the spec states an MTBF requirement (years, per chain or whole system) the check becomes a gate: on UltraScale+ from Vivado's report_synchronizer_mtbf, on 7-series, where Vivado gives no figure, from the settling slack of every synchroniser stage."
+    },
+    {
+     "enforced": false,
+     "file": "flow/standards_check.py",
+     "gate": "STD-CDC-03",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/standards_check.py",
+     "what": "Advisory: a multi-bit configuration value that crosses into the design must take effect at a defined point (an explicit commit, a frame boundary, or stated static or immediate)."
+    },
+    {
+     "enforced": false,
+     "file": "flow/standards_check.py",
+     "gate": "STD-CDC-04",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/standards_check.py",
+     "what": "a pulse crossing must state the closest spacing of its source pulses and the spacing must be long enough for the destination clock; an unknown or too short spacing fails, an unstated one warns."
     }
    ],
    "counts": {
-    "checks": 5,
+    "checks": 8,
     "enforced": 4,
     "evidence": 3,
     "sections": 7,
@@ -523,6 +572,8 @@
    "figures": [],
    "gaps": [
     "No agent run has used the stronger crossing gate yet.",
+    "The clock-enabled synchroniser ce_sync (ip_lib/ce_sync) buys settling time at the cost of latency, but at the same worst-case latency a four-stage XPM chain is better in the one measurement (one part, one clock rate); the time-value block ts_cross is simulated and synthesised out of context only.",
+    "STD-CDC-04 warns on every pulse crossing in the committed designs, because none states its pulse spacing.",
     "A reset cleared on one side only, in an asynchronous FIFO or a handshake, gets past the gate; only the rig's simulation catches it.",
     "The gate's simulation works cycle by cycle, so it finds lost pulses and bits crossed separately but not route skew, glitches or true metastability.",
     "The bus-skew gate has no failing case from our own designs: neither tested part could be routed past a realistic bound; its negative case is a recorded over-tight bound."
@@ -5099,6 +5150,7 @@
    "gaps": [
     "No USB scope, logic analyser, spectrum analyser, Red Pitaya or video capture was connected on the day, so those paths are drivers tested on synthetic data, not measurements.",
     "The soak's hardware logs are not among the committed results; the builds and simulations are.",
+    "Red Pitaya: the first image the agent built for it loaded at the board, but both agent blocks read zero; the cause (the vendor shell's clock-crossing bridge) was found offline, a bus adapter and loader fixes were made and the rebuilt image meets timing, but it has not been loaded on the board since, so its bring-up is still pending.",
     "Unattended soaks and board runs need the owner's approval.",
     "Agent-built bitstreams have been programmed on the board, but no agent-built design has yet passed every test on the board."
    ],

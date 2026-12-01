@@ -5,6 +5,9 @@
    "2026-11-24",
    "2026-11-25",
    "2026-11-26",
+   "2026-11-27",
+   "2026-11-28",
+   "2026-11-30",
    "2026-12-01"
   ],
   "prs": [
@@ -82,12 +85,43 @@
    352,
    354,
    355,
+   356,
+   357,
+   358,
+   359,
+   360,
+   361,
+   362,
+   363,
+   364,
+   365,
+   366,
+   367,
+   368,
+   369,
+   370,
+   371,
+   372,
+   373,
+   374,
+   375,
+   376,
+   377,
+   378,
+   379,
+   380,
+   381,
    383
   ],
   "values": {
-   "changes_n": 45,
+   "ce_settle": 5.15,
+   "ce_settle_xpm3": 4.51,
+   "changes_n": 71,
+   "cr_done": 13,
+   "cr_plan": 18,
    "cvdp_all": 302,
    "cvdp_sample": 50,
+   "dma_faults": 23,
    "dsp_cap": 725.2,
    "dsp_setup": 837,
    "kr_cost": 79.71,
@@ -96,6 +130,9 @@
    "kr_runs": 18,
    "kr_second_cap": 50,
    "kr_second_spent": 51.8861,
+   "pb_hit": 0,
+   "pb_n": 3,
+   "pb_runs": 45,
    "rec_guided": 0.14,
    "rec_menu": 0.152,
    "rec_random": 0.147,
@@ -103,10 +140,20 @@
    "req_t1_a": 7,
    "req_t1_b": 9,
    "req_t1_n": 11,
+   "rp_wns_after": 0.172,
+   "rp_wns_before": -0.084,
+   "s239_after": 9,
+   "s239_before": 4,
+   "s239_n": 9,
    "seu_targets": 6,
    "seu_trials": 300,
    "seu_variants": 8,
    "soak_runs": 11,
+   "sr_found": 0,
+   "sr_found_of": 6,
+   "sr_plant_of": 6,
+   "sr_plant_ok": 2,
+   "sta_files": 123,
    "sva_after": 3,
    "sva_cand": 38,
    "sva_designs": "three pilot designs",
@@ -118,6 +165,599 @@
  },
  "content": {
   "groups": [
+   {
+    "id": "spec_return",
+    "intro": "Before the build, the agent can now judge whether the requirements are ready, and during the build a role can report a requirement gap, pause the run for an answer, rewind only what the answer touches, and carry on. Each step below says what was planted and what was found.",
+    "items": [
+     {
+      "changed": "Stage 0 now has a gate that asks whether the written requirements are ready to build from. A reviewer, two independent readers and a set of probes look for missing facts and for places where two readings are possible, then the questions go to a person or, in a test, to an oracle that may only quote a hidden full specification. The gate repeats in rounds up to a stated limit and writes what it found.",
+      "evidence": [
+       {
+        "path": "results/227_requirements_readiness/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/227_requirements_readiness/README.md"
+       },
+       {
+        "path": "results/227_requirements_readiness/prereg_reviewer.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/227_requirements_readiness/prereg_reviewer.md"
+       },
+       {
+        "path": "docs/requirements_readiness.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/requirements_readiness.md"
+       }
+      ],
+      "id": "readiness",
+      "limits": "The labelled test set is small; the second reviewer prompt was not pre-registered; the oracle can only quote, so it cannot settle a scenario question the hidden document is silent on. Nothing touched a board.",
+      "pages": [
+       {
+        "href": "why.html#verification",
+        "label": "Why FPGA Force: verification"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-11-26",
+        "n": 356,
+        "title": "227: requirements readiness gate, reviewer, readers, reviewer test set"
+       }
+      ],
+      "result": "Nulls first. The reviewer's first pre-registered version failed its own test on a labelled set of public problems (a test set for the reviewer, never an evaluation of FPGA Force): it missed the pass line on both naming the missing fact and leaving sound problems alone. A second prompt, written after seeing that result, roughly halved the pointless questions; that is exploratory. On the six KR260 pilot designs with an oracle, stage 0 reached a frozen set in a minority of cases, and in the build arms that followed no run passed the stage-2 gate set, because of lint, design standards and the independent bench, not because of requirements (claude-sonnet-5-5).",
+      "title": "A requirements readiness gate at stage 0"
+     },
+     {
+      "changed": "A role that finds a requirement the document does not settle can now write a gap report. A checker reads it against the frozen requirements and says gap or covered; a gap pauses the run with REQUIREMENTS_NEEDED.md, the answer is recorded as a new frozen version, an impact analysis lists which files to redo and which to keep, and the run rewinds to the stage that needs them. The number of returns and model calls per run is capped.",
+      "evidence": [
+       {
+        "path": "results/229_spec_return/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/229_spec_return/README.md"
+       },
+       {
+        "path": "results/229_spec_return/prereg.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/229_spec_return/prereg.md"
+       },
+       {
+        "path": "docs/agent.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent.md"
+       }
+      ],
+      "id": "spec_return_built",
+      "limits": "The savings from the incremental rewind (files kept, tests re-run, cost) cannot be read from those live runs; they exist only in the no-model tests. This change shows the mechanism exists, not that it finds real gaps.",
+      "pages": [
+       {
+        "href": "agent.html#harness",
+        "label": "The agent: harness engineering"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-11-30",
+        "n": 371,
+        "title": "229: return to the specification when a requirement gap is found (spec return)"
+       }
+      ],
+      "result": "Built and tested without a model. The first live check, on seeded packages (one run per cell, no rates), saw no role raise a gap report: 0 of 6 runs with the return switched on. The seeded gaps were closed at the interview, or the Clarifier took a recorded default, and the stops that did happen were lint and design-standard failures that the control arm shared (claude-sonnet-5-5, Claude Code).",
+      "title": "Return to the specification when a requirement gap is found"
+     },
+     {
+      "changed": "The pause, answer, rewind and resume path was exercised on live runs, and five faults found on the way were fixed. A plant hook (labelled planted in the records) copies a hand-written gap report into the design so that the path runs without a role finding anything.",
+      "evidence": [
+       {
+        "path": "results/253_spec_return_live/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/253_spec_return_live/README.md"
+       },
+       {
+        "path": "results/253_spec_return_live/PREREG.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/253_spec_return_live/PREREG.md"
+       }
+      ],
+      "id": "spec_return_live",
+      "limits": "A planted report proves the plumbing, not that a role raises one by itself. The control arm was not run because the change arm raised nothing. The plan-billed cost in the records is an estimate, not a bill.",
+      "pages": [
+       {
+        "href": "agent.html#harness",
+        "label": "The agent: harness engineering"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-11-30",
+        "n": 375,
+        "title": "253: the spec return on live runs (found: no; planted path completes through resume) and five fixes"
+       },
+       {
+        "date": "2026-11-30",
+        "n": 374,
+        "title": "Re-pin prompts to knowledge b255b24 (brief 252 KB text)"
+       }
+      ],
+      "result": "Did a role find a real late gap? No: one change-arm run, no report written (one run; the seeded corner was settled silently by the RTL). Did the planted path complete through resume? Yes in 2 of 6 attempts, after four fixes: pause with a question, an answer applied as frozen version two, a rewind that rewrote a handful of files and kept the rest, a real resume, and a run that ended done. These two are planted, not found (claude-sonnet-5-5, Claude Code, simulation only).",
+      "title": "The spec return on live runs, and the fixes it exposed"
+     },
+     {
+      "changed": "The reason no role had reported a gap was that the write tool refused the file: no role was allowed to write GAP_REPORT.yaml. That is fixed for the Modeller, the Verifier and the Designer. A prompt rule asks a role to report a requirement it can read two ways rather than pick one, a no-model probe flags requirement windows that no test drives, and the scope of one design check (FDA-CON-8) after a rewind was corrected.",
+      "evidence": [
+       {
+        "path": "results/254_roles_report_gaps/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/254_roles_report_gaps/README.md"
+       },
+       {
+        "path": "results/254_roles_report_gaps/PREREG.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/254_roles_report_gaps/PREREG.md"
+       }
+      ],
+      "id": "roles_report",
+      "limits": "The probe finds candidates and never reports; most are not real gaps. Whether the rule changes what roles report is not shown by one run per arm.",
+      "pages": [],
+      "prs": [
+       {
+        "date": "2026-11-30",
+        "n": 376,
+        "title": "254: roles report a requirement gap instead of choosing silently (jail fix, boundary probe, FDA-CON-8 scope)"
+       },
+       {
+        "date": "2026-11-30",
+        "n": 377,
+        "title": "Re-pin prompts to knowledge 0bbb4e3 (brief 254 two-readings rule)"
+       }
+      ],
+      "result": "The refusal was found in the records of the earlier planted runs, where the Designer had tried to raise a gap and was refused. After the fix, with the rule in the prompt, a role still did not report the seeded gap by itself (one run per arm, claude-sonnet-5-5); neither did the control. The probe flags the seeded kind of corner as a candidate on every live design it was run against and on all committed pilot designs.",
+      "title": "Roles report a gap instead of choosing silently"
+     },
+     {
+      "changed": "Stage 1 and the Verifier's self-check repair call now carry the gap-report note too (before, only some role calls did). The Clarifier is told to write a core's own bus ports as internal rather than as board pins.",
+      "evidence": [
+       {
+        "path": "results/255_gap_report_reach/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/255_gap_report_reach/README.md"
+       },
+       {
+        "path": "results/255_gap_report_reach/PREREG.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/255_gap_report_reach/PREREG.md"
+       }
+      ],
+      "id": "note_reach",
+      "limits": "The report that was the seed itself was never raised; the corner was settled silently by plain arithmetic in the RTL. The control raising a report means the complete document had its own ambiguity, so this is not a late gap in an unambiguous document.",
+      "pages": [],
+      "prs": [
+       {
+        "date": "2026-12-01",
+        "n": 378,
+        "title": "255: the gap-report note reaches every role call after stage 0; Clarifier internal ports; live check on a counter-limit seed"
+       },
+       {
+        "date": "2026-12-01",
+        "n": 379,
+        "title": "Re-pin prompts at KB dc55feb (brief 255 Clarifier internal ports)"
+       }
+      ],
+      "result": "On a seed of a new kind, a role did write gap reports by itself, twice (one run each): the Designer in the seeded arm, about a bench check, not the seed; and the Verifier in the control arm, about a clause of the complete document that can be read two ways. The checker rejected the first as covered and confirmed the second as a gap; the run rewound to stage 2, kept most files and ended done. No pause happened because the loose requirements mode never pauses.",
+      "title": "The gap-report note reaches every role call; the Clarifier writes internal ports"
+     },
+     {
+      "changed": "After a rewind, a file the impact analysis says to keep is locked: a role write to it is refused in the write tool with a message that says to write a gap report instead. A deterministic rule refuses a gap report about two writes taking effect in the same clock when the port has one write strobe and a stated write latency, because that corner cannot occur.",
+      "evidence": [
+       {
+        "path": "results/256_kept_files_live_pause/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/256_kept_files_live_pause/README.md"
+       },
+       {
+        "path": "results/256_kept_files_live_pause/PREREG.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/256_kept_files_live_pause/PREREG.md"
+       }
+      ],
+      "id": "kept_files",
+      "limits": "The live rewind rewrote no files, so no role tried to write a kept file live: the lock is tested, not seen. The paused report was a real conflict in the specification, not the seeded gap.",
+      "pages": [],
+      "prs": [
+       {
+        "date": "2026-12-01",
+        "n": 380,
+        "title": "256: kept files refused by the role jail; unobservable-corner rule for gap reports; live pause on a role-raised gap"
+       }
+      ],
+      "result": "The role-raised pause and resume was seen live, once (one run, claude-sonnet-5-5): the Designer's own report paused the run at stage 1 and a real resume took it to done. The impossible-corner rule rejected a repeat of the earlier report with no model call. The lock is shown by a no-model replay of an earlier rewind.",
+      "title": "Kept files stay kept, and a live pause on a role-raised gap"
+     },
+     {
+      "changed": "Four small faults from the first live pause were fixed. An answer that leaves the requirements as written is now accepted instead of asking again, and is recorded as a rejected claim with its own verdict. The kept-file lock lapses once the stage the run was rewound to passes, so a later unrelated failure may edit those files; any edit made under the lock stays flagged. The run summary counts pauses, not just whether it ended paused. A copy of the waivers file with neutral wording (no mention of planting) is provided.",
+      "evidence": [
+       {
+        "path": "results/257_spec_return_tidy/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/257_spec_return_tidy/README.md"
+       }
+      ],
+      "id": "tidy",
+      "limits": "Tests only: none of the four was seen in a live run. An unreadable answer, or one whose every change is refused, still asks again.",
+      "pages": [],
+      "prs": [
+       {
+        "date": "2026-12-01",
+        "n": 381,
+        "title": "257: spec-return tidy-ups (no-change answer, lock lapse, pause count, neutral waivers)"
+       }
+      ],
+      "result": "Each fix has a test that fails without it, scripted without a model; the no-change test replays the first answer of the live pause run against its own specification and gap, and the pause count reads that run's committed record as two pauses. No live run and no model call was made for this change.",
+      "title": "Spec-return tidy-ups"
+     }
+    ],
+    "title": "Requirements: the readiness gate and the return to the specification"
+   },
+   {
+    "id": "timing_crossings",
+    "intro": "How the agent writes clock constraints from what the design declares, and how it treats a signal that crosses between clocks.",
+    "items": [
+     {
+      "changed": "The flow now writes the clock-group and crossing-delay lines for a design from the clock relations and crossings its architecture declares, instead of leaving them to the role. It refuses to write a group where a crossing is not declared or is not made through a known synchroniser macro, and it checks that the lines it writes are not overridden by the macros' own exceptions.",
+      "evidence": [
+       {
+        "path": "results/242_clock_groups/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/242_clock_groups/README.md"
+       },
+       {
+        "path": "docs/constraints_complete.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/constraints_complete.md"
+       }
+      ],
+      "id": "clock_groups",
+      "limits": "It reads declarations and instances, not the netlist, so a crossing the architecture does not declare is not seen here. One part, one design family.",
+      "pages": [
+       {
+        "href": "expertise.html#cdc",
+        "label": "Expertise: clock-domain crossings"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-11-27",
+        "n": 364,
+        "title": "242: clock groups from the declared clock relations"
+       }
+      ],
+      "result": "On a replay of a failed KR260 pilot design (Vivado 2026.1, xck26) four versions of the rule were tried on the same states; the first two each broke a different gate, and the kept versions are in the records with what each got wrong. The final rule was also run in agent runs of the same pilot (claude-sonnet-5-5).",
+      "title": "Clock groups written from the declared clock relations"
+     },
+     {
+      "changed": "Three new constraint rules (FDA-CON-16 for a clock made in fabric, FDA-CON-17 for a sampled path declared false, FDA-CON-18 for a multicycle path across clocks of different periods) and a measurement of what Vivado does when a clock group names the wrong objects. A small batch added a token bucket, MTBF units, skew gates, asynchronous-reset and lint rules.",
+      "evidence": [
+       {
+        "path": "results/250_sta_book/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/250_sta_book/README.md"
+       },
+       {
+        "path": "docs/constraints_complete.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/constraints_complete.md"
+       }
+      ],
+      "id": "sta_book",
+      "limits": "The rules are advisory text checks, not a timing analysis; the measurement is one MMCM fixture.",
+      "pages": [
+       {
+        "href": "expertise.html#constraints",
+        "label": "Expertise: constraints and timing closure"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-11-27",
+        "n": 367,
+        "title": "246: small batch (token bucket, MTBF units, skew gates, async resets, lint rules, follow-ups)"
+       },
+       {
+        "date": "2026-11-30",
+        "n": 369,
+        "title": "250: static-timing textbook uptake (FDA-CON-16/-17/-18, clock-group naming measurement)"
+       }
+      ],
+      "result": "Each rule's test failed before the code and passes after. Run over 123 committed constraint files the three rules gave no new finding. In the measurement (Vivado 2026.1, xc7a100t, out of context) a group naming nets that do not exist is a critical warning and a group naming an MMCM's own outputs is itself flagged.",
+      "title": "Static-timing rules from a textbook, and clock groups that name the wrong objects"
+     },
+     {
+      "changed": "A specification can state an MTBF requirement for a crossing and the flow gates on it: on UltraScale+ from Vivado's own report, elsewhere from the settling slack per stage. A library block, ce_sync, is a two-stage synchroniser whose flip-flops are enabled every second clock, so each stage gets about two periods to settle, trading latency for MTBF.",
+      "evidence": [
+       {
+        "path": "results/251_ce_sync/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/251_ce_sync/README.md"
+       },
+       {
+        "path": "ip_lib/ce_sync",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/tree/main/ip_lib/ce_sync"
+       }
+      ],
+      "id": "mtbf",
+      "limits": "One part, one clock rate, one toggle rate, one run per row, no seed spread. The tool's MTBF figures are its own; our fit to them is labelled as ours and not used by the gate.",
+      "pages": [
+       {
+        "href": "expertise.html#cdc",
+        "label": "Expertise: clock-domain crossings"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-11-30",
+        "n": 370,
+        "title": "251: synchroniser MTBF as a checked requirement; clock-enabled synchroniser ce_sync (measured)"
+       }
+      ],
+      "result": "Vivado 2026.1 on the K26 credits the multicycle path: the block's total settling time was 5.15 ns against 4.51 ns for a three-stage XPM chain. Stated first because it limits the claim: at the same worst-case latency a four-stage XPM chain is better, so the block does not win on latency.",
+      "title": "Synchroniser MTBF as a checked requirement, and the clock-enabled synchroniser"
+     },
+     {
+      "changed": "Three things from the clock-crossing chapter of the book: a check that the spacing of pulses across a pulse synchroniser is stated and long enough, an advisory check that a configuration value takes effect at a defined point, and a new library block, ts_cross, that carries a time value into a fast clock domain.",
+      "evidence": [
+       {
+        "path": "results/252_cdc_uptake/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/252_cdc_uptake/README.md"
+       },
+       {
+        "path": "ip_lib/ts_cross",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/tree/main/ip_lib/ts_cross"
+       },
+       {
+        "path": "docs/cdc_config_apply.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/cdc_config_apply.md"
+       }
+      ],
+      "id": "cdc_uptake",
+      "limits": "ts_cross is not placed and routed and not run on a board. No committed design states a pulse spacing, so every pulse crossing warns.",
+      "pages": [
+       {
+        "href": "expertise.html#cdc",
+        "label": "Expertise: clock-domain crossings"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-11-30",
+        "n": 372,
+        "title": "252: Edwards ch 5 uptake: pulse spacing, configuration applied at a point, time crossing (ts_cross)"
+       }
+      ],
+      "result": "The tests for the checks fail before the change and pass after; in a simulation pulses two source clocks apart pass a zero-delay run and are lost under the delay model. ts_cross is checked against nine seeded faults, simulated and synthesised out of context (Vivado 2026.1).",
+      "title": "Pulse spacing, configuration applied at a point, and a time value across a crossing"
+     },
+     {
+      "changed": "A pre-registered experiment compared free placement with a pblock around the fast-path cells and with the same region at one and a half times the area, on three committed designs. The closure search now ranks a pblock last.",
+      "evidence": [
+       {
+        "path": "results/248_pblock/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/248_pblock/README.md"
+       },
+       {
+        "path": "results/248_pblock/decision.json",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/248_pblock/decision.json"
+       }
+      ],
+      "id": "pblock",
+      "limits": "Three designs, five placement settings each; out of context, so not a full-chip result. Fmax is estimated from slack.",
+      "pages": [
+       {
+        "href": "expertise.html#constraints",
+        "label": "Expertise: constraints and timing closure"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-11-30",
+        "n": 373,
+        "title": "248: does a pblock on the latency-critical path help? Pre-registered experiment (null) and the closure search ranks it last"
+       }
+      ],
+      "result": "Null first: by the rule fixed before the first run, a pblock does not help; the pblock arm met the rule on 0 of 3 designs and the rule needs two (45 runs finished, Vivado 2026.1, out of context, xck26).",
+      "title": "Does a pblock on the latency-critical path help? No."
+     }
+    ],
+    "title": "Timing and clock crossings"
+   },
+   {
+    "id": "expertise_areas",
+    "intro": "A data-movement area and a second board, each with what was measured and what is waiting for the bench.",
+    "items": [
+     {
+      "changed": "A scatter-gather DMA engine in the IP library (sg_dma), a dma_coherency check, and interview questions for a design that moves data, with a pre-registered comparison against a behavioural model of AMD's AXI DMA.",
+      "evidence": [
+       {
+        "path": "results/241_dma/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/241_dma/README.md"
+       },
+       {
+        "path": "docs/241_dma_prereg.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/241_dma_prereg.md"
+       }
+      ],
+      "id": "dma",
+      "limits": "The board run and the agent run are pre-registered and not run. The memory model has no refresh and no other masters, so the figures are the engine's own limit, not a system figure.",
+      "pages": [
+       {
+        "href": "expertise.html",
+        "label": "Expertise"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-11-27",
+        "n": 360,
+        "title": "241: data movement and DMA as an area of expertise (sg_dma, dma_coherency check, DMA intake)"
+       }
+      ],
+      "result": "Simulation of the engine's throughput and latency (cocotb, a memory model with fixed latency), a bench that catches the 23 seeded faults it was run against, formal tasks, and out-of-context Vivado 2026.1 runs on two parts.",
+      "title": "Data movement and DMA"
+     },
+     {
+      "changed": "The vendor shell's timing was studied, a goal kind for a block that goes into someone else's shell was added, and the two instruments were re-run. At the board the first image loaded but both agent blocks read zero; the cause was found offline in the vendor's clock-crossing bridge, a bus adapter and loader fixes were added, and a rebuilt image closed timing by splitting the frequency counter's span path over two clocks.",
+      "evidence": [
+       {
+        "path": "results/235_redpitaya/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/235_redpitaya/README.md"
+       },
+       {
+        "path": "results/243_redpitaya/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/243_redpitaya/README.md"
+       },
+       {
+        "path": "results/244_redpitaya/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/244_redpitaya/README.md"
+       }
+      ],
+      "id": "redpitaya_followups",
+      "limits": "Nothing in these records touched the board for the fix: every hardware result is still pending the owner's next board visit.",
+      "pages": [
+       {
+        "href": "expertise.html#hil",
+        "label": "Expertise: hardware in the loop"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-11-27",
+        "n": 361,
+        "title": "235: Red Pitaya follow-ups: shell timing study, block-for-a-shell goal kind, instrument re-runs, owner pack"
+       },
+       {
+        "date": "2026-11-27",
+        "n": 365,
+        "title": "243: Red Pitaya user slots read 0: bus adapter, bus-path simulation, loader fixes, rebuilt image"
+       },
+       {
+        "date": "2026-11-27",
+        "n": 366,
+        "title": "244: Red Pitaya image meets timing (rp_freqcount span path split over two clocks)"
+       }
+      ],
+      "result": "The second image missed timing: its worst slack was -0.084 ns, in the frequency counter. The rebuilt image meets timing, with a worst slack of 0.172 ns on a vendor path in the processor side (Vivado 2026.1). The bus-path simulation reproduces the zero read without the adapter and removes it with the adapter.",
+      "title": "Red Pitaya follow-ups, user slots that read zero, and timing on the rebuilt image"
+     }
+    ],
+    "title": "New expertise areas"
+   },
+   {
+    "id": "agent_loop",
+    "intro": "How the agent chooses models, remembers repairs, fails and recovers, and shows where it is.",
+    "items": [
+     {
+      "changed": "An opt-in routing table sends cheap repair work (lint, design standards) to a cheaper model tier and escalates after repeats; an opt-in k-way mode makes several attempts from the same snapshot at the third stage-2 visit. Both are off by default.",
+      "evidence": [
+       {
+        "path": "results/214_cost_routing/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/214_cost_routing/README.md"
+       },
+       {
+        "path": "results/214_cost_routing/report.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/214_cost_routing/report.md"
+       },
+       {
+        "path": "docs/role_models.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/role_models.md"
+       }
+      ],
+      "id": "cost_routing",
+      "limits": "Three designs, unbalanced arms, a few pairs per comparison, own-check verdicts only, sequential k-way attempts.",
+      "pages": [
+       {
+        "href": "agent.html#harness",
+        "label": "The agent: harness engineering"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-11-27",
+        "n": 362,
+        "title": "214: cost routing by stage, escalation, k-way attempts (off by default)"
+       }
+      ],
+      "result": "Null first: no detectable effect on any graded outcome in 13 of 18 planned runs; k-way cost more per run. The cheap tier did not repair lint failures, and escalation did not fire in the first-stage loops it was meant for, because of a trigger bug that is reported (claude-sonnet-5-5 baseline, Claude Code, plan-estimated cost).",
+      "title": "Cost routing by stage, escalation and k-way attempts"
+     },
+     {
+      "changed": "When a repair visit turns a failing gate into a pass the agent writes a record; on a later repair visit it hands the repairing role at most three records whose gate, finding and failure class match. The failing-check digest for a simulator stop was fixed, and the check suite is served read-only over MCP.",
+      "evidence": [
+       {
+        "path": "results/217_repair_memory/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/217_repair_memory/README.md"
+       },
+       {
+        "path": "results/217_repair_memory/prereg.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/217_repair_memory/prereg.md"
+       },
+       {
+        "path": "docs/agent.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent.md"
+       }
+      ],
+      "id": "repair_memory",
+      "limits": "No live run of the memory arm was made, so no effect on repairs is claimed.",
+      "pages": [
+       {
+        "href": "agent.html#harness",
+        "label": "The agent: harness engineering"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-11-27",
+        "n": 359,
+        "title": "217: repair memory (R4), R1 simulator-stop digest, check suite over MCP, replay"
+       }
+      ],
+      "result": "Built and replayed on recorded runs; the live comparison was not run because the replay's ceiling on the main outcome is below the smallest effect it could detect, which the pre-registration says is the rule for not running it.",
+      "title": "Evidence-keyed repair memory, and the check suite over MCP"
+     },
+     {
+      "changed": "A census of every failing stage-2 gate in the earlier pilot runs found that most failures were the flow's own, for example the independent bench's build leaving out the supplied data sources. Those and further rule changes were fixed.",
+      "evidence": [
+       {
+        "path": "results/239_stage2_diagnosis/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/239_stage2_diagnosis/README.md"
+       },
+       {
+        "path": "results/239_stage2_diagnosis/report.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/239_stage2_diagnosis/report.md"
+       }
+      ],
+      "id": "stage2_fixes",
+      "limits": "A before and after on different code, not a controlled test; the fixes cannot be told apart by it. Own pass means the project's gates plus a model-written bench, with no independent check of behaviour and no board run.",
+      "pages": [],
+      "prs": [
+       {
+        "date": "2026-11-27",
+        "n": 363,
+        "title": "239: stage-2 failure diagnosis and fixes (own pass 4/9 \u2192 9/9)"
+       }
+      ],
+      "result": "A re-measure of the three simplest pilot designs (9 runs, claude-sonnet-5-5, Claude Code, the first three stages): the agent's own stage-2 pass went from 4 of 9 to 9 of 9.",
+      "title": "Why simple designs failed stage 2, and the fixes"
+     },
+     {
+      "changed": "The Live page of the Navigator draws a map of the agent's stages and moves it from the run's own files: where the run is, the visit against its limit, the role that last reported, gate results, a route back and a wait. Replay plays a finished run back, and the page has a phone layout.",
+      "evidence": [
+       {
+        "path": "results/238_navigator_animation/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/238_navigator_animation/README.md"
+       },
+       {
+        "path": "navigator/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/navigator/README.md"
+       }
+      ],
+      "id": "stage_map",
+      "limits": "A display of existing records. It adds no new measurement.",
+      "pages": [
+       {
+        "href": "why.html#handover",
+        "label": "Why FPGA Force: handing over"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-11-26",
+        "n": 358,
+        "title": "238: navigator stage map (animated, with replay)"
+       }
+      ],
+      "result": "Checked in a headless browser in light and dark at desktop and phone width: no page errors, no request to another host, no horizontal overflow at phone width, and motion switched off for a visitor who asks for reduced motion. No agent was run for it: it shows recorded runs and one synthetic run.",
+      "title": "The Navigator stage map, with replay"
+     }
+    ],
+    "title": "The agent loop"
+   },
    {
     "id": "control",
     "intro": "How a person sets how much the agent may do, watches it, and can repeat it.",
@@ -1373,6 +2013,294 @@
     "title": "Fresh-evidence fixes"
    },
    {
+    "group": "spec_return",
+    "item": "readiness",
+    "pages": [
+     {
+      "href": "why.html#verification",
+      "label": "Why FPGA Force: verification"
+     }
+    ],
+    "pr": 356,
+    "title": "A requirements readiness gate at stage 0"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 357,
+    "title": "Site refresh"
+   },
+   {
+    "group": "agent_loop",
+    "item": "stage_map",
+    "pages": [
+     {
+      "href": "why.html#handover",
+      "label": "Why FPGA Force: handing over"
+     }
+    ],
+    "pr": 358,
+    "title": "The Navigator stage map, with replay"
+   },
+   {
+    "group": "agent_loop",
+    "item": "repair_memory",
+    "pages": [
+     {
+      "href": "agent.html#harness",
+      "label": "The agent: harness engineering"
+     }
+    ],
+    "pr": 359,
+    "title": "Evidence-keyed repair memory, and the check suite over MCP"
+   },
+   {
+    "group": "expertise_areas",
+    "item": "dma",
+    "pages": [
+     {
+      "href": "expertise.html",
+      "label": "Expertise"
+     }
+    ],
+    "pr": 360,
+    "title": "Data movement and DMA"
+   },
+   {
+    "group": "expertise_areas",
+    "item": "redpitaya_followups",
+    "pages": [
+     {
+      "href": "expertise.html#hil",
+      "label": "Expertise: hardware in the loop"
+     }
+    ],
+    "pr": 361,
+    "title": "Red Pitaya follow-ups, user slots that read zero, and timing on the rebuilt image"
+   },
+   {
+    "group": "agent_loop",
+    "item": "cost_routing",
+    "pages": [
+     {
+      "href": "agent.html#harness",
+      "label": "The agent: harness engineering"
+     }
+    ],
+    "pr": 362,
+    "title": "Cost routing by stage, escalation and k-way attempts"
+   },
+   {
+    "group": "agent_loop",
+    "item": "stage2_fixes",
+    "pages": [],
+    "pr": 363,
+    "title": "Why simple designs failed stage 2, and the fixes"
+   },
+   {
+    "group": "timing_crossings",
+    "item": "clock_groups",
+    "pages": [
+     {
+      "href": "expertise.html#cdc",
+      "label": "Expertise: clock-domain crossings"
+     }
+    ],
+    "pr": 364,
+    "title": "Clock groups written from the declared clock relations"
+   },
+   {
+    "group": "expertise_areas",
+    "item": "redpitaya_followups",
+    "pages": [
+     {
+      "href": "expertise.html#hil",
+      "label": "Expertise: hardware in the loop"
+     }
+    ],
+    "pr": 365,
+    "title": "Red Pitaya follow-ups, user slots that read zero, and timing on the rebuilt image"
+   },
+   {
+    "group": "expertise_areas",
+    "item": "redpitaya_followups",
+    "pages": [
+     {
+      "href": "expertise.html#hil",
+      "label": "Expertise: hardware in the loop"
+     }
+    ],
+    "pr": 366,
+    "title": "Red Pitaya follow-ups, user slots that read zero, and timing on the rebuilt image"
+   },
+   {
+    "group": "timing_crossings",
+    "item": "sta_book",
+    "pages": [
+     {
+      "href": "expertise.html#constraints",
+      "label": "Expertise: constraints and timing closure"
+     }
+    ],
+    "pr": 367,
+    "title": "Static-timing rules from a textbook, and clock groups that name the wrong objects"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 368,
+    "title": "Site refresh"
+   },
+   {
+    "group": "timing_crossings",
+    "item": "sta_book",
+    "pages": [
+     {
+      "href": "expertise.html#constraints",
+      "label": "Expertise: constraints and timing closure"
+     }
+    ],
+    "pr": 369,
+    "title": "Static-timing rules from a textbook, and clock groups that name the wrong objects"
+   },
+   {
+    "group": "timing_crossings",
+    "item": "mtbf",
+    "pages": [
+     {
+      "href": "expertise.html#cdc",
+      "label": "Expertise: clock-domain crossings"
+     }
+    ],
+    "pr": 370,
+    "title": "Synchroniser MTBF as a checked requirement, and the clock-enabled synchroniser"
+   },
+   {
+    "group": "spec_return",
+    "item": "spec_return_built",
+    "pages": [
+     {
+      "href": "agent.html#harness",
+      "label": "The agent: harness engineering"
+     }
+    ],
+    "pr": 371,
+    "title": "Return to the specification when a requirement gap is found"
+   },
+   {
+    "group": "timing_crossings",
+    "item": "cdc_uptake",
+    "pages": [
+     {
+      "href": "expertise.html#cdc",
+      "label": "Expertise: clock-domain crossings"
+     }
+    ],
+    "pr": 372,
+    "title": "Pulse spacing, configuration applied at a point, and a time value across a crossing"
+   },
+   {
+    "group": "timing_crossings",
+    "item": "pblock",
+    "pages": [
+     {
+      "href": "expertise.html#constraints",
+      "label": "Expertise: constraints and timing closure"
+     }
+    ],
+    "pr": 373,
+    "title": "Does a pblock on the latency-critical path help? No."
+   },
+   {
+    "group": "spec_return",
+    "item": "spec_return_live",
+    "pages": [
+     {
+      "href": "agent.html#harness",
+      "label": "The agent: harness engineering"
+     }
+    ],
+    "pr": 374,
+    "title": "The spec return on live runs, and the fixes it exposed"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 374,
+    "title": "The prompts are re-pinned to a newer knowledge bank commit each time brief text was added"
+   },
+   {
+    "group": "spec_return",
+    "item": "spec_return_live",
+    "pages": [
+     {
+      "href": "agent.html#harness",
+      "label": "The agent: harness engineering"
+     }
+    ],
+    "pr": 375,
+    "title": "The spec return on live runs, and the fixes it exposed"
+   },
+   {
+    "group": "spec_return",
+    "item": "roles_report",
+    "pages": [],
+    "pr": 376,
+    "title": "Roles report a gap instead of choosing silently"
+   },
+   {
+    "group": "spec_return",
+    "item": "roles_report",
+    "pages": [],
+    "pr": 377,
+    "title": "Roles report a gap instead of choosing silently"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 377,
+    "title": "The prompts are re-pinned to a newer knowledge bank commit each time brief text was added"
+   },
+   {
+    "group": "spec_return",
+    "item": "note_reach",
+    "pages": [],
+    "pr": 378,
+    "title": "The gap-report note reaches every role call; the Clarifier writes internal ports"
+   },
+   {
+    "group": "spec_return",
+    "item": "note_reach",
+    "pages": [],
+    "pr": 379,
+    "title": "The gap-report note reaches every role call; the Clarifier writes internal ports"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 379,
+    "title": "The prompts are re-pinned to a newer knowledge bank commit each time brief text was added"
+   },
+   {
+    "group": "spec_return",
+    "item": "kept_files",
+    "pages": [],
+    "pr": 380,
+    "title": "Kept files stay kept, and a live pause on a role-raised gap"
+   },
+   {
+    "group": "spec_return",
+    "item": "tidy",
+    "pages": [],
+    "pr": 381,
+    "title": "Spec-return tidy-ups"
+   },
+   {
     "group": "hardware",
     "item": "soak",
     "pages": [
@@ -1573,17 +2501,69 @@
       }
      ],
      "text": "Fresh-evidence fixes: the b119 fault records and the b96 record were refreshed, a test for the 224 pilot folder was added, and citations of the book technique were added to the sources."
+    },
+    {
+     "evidence": [
+      {
+       "path": "README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/README.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-11-26",
+       "n": 357,
+       "title": "237: site refresh (FPGA Force mark, grouped nav, drawers, What's new)"
+      },
+      {
+       "date": "2026-11-28",
+       "n": 368,
+       "title": "Site: dark share card (og-card-dark.png)"
+      }
+     ],
+     "text": "Site refresh: the FPGA Force mark, grouped navigation, drawers and this page; then a dark share card."
+    },
+    {
+     "evidence": [
+      {
+       "path": "docs/agent.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-11-30",
+       "n": 374,
+       "title": "Re-pin prompts to knowledge b255b24 (brief 252 KB text)"
+      },
+      {
+       "date": "2026-11-30",
+       "n": 377,
+       "title": "Re-pin prompts to knowledge 0bbb4e3 (brief 254 two-readings rule)"
+      },
+      {
+       "date": "2026-12-01",
+       "n": 379,
+       "title": "Re-pin prompts at KB dc55feb (brief 255 Clarifier internal ports)"
+      }
+     ],
+     "text": "The prompts are re-pinned to a newer knowledge bank commit each time brief text was added, so a run records which version it read."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 45 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 71 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
-   "changes_n": 45,
+   "ce_settle": 5.15,
+   "ce_settle_xpm3": 4.51,
+   "changes_n": 71,
+   "cr_done": 13,
+   "cr_plan": 18,
    "cvdp_all": 302,
    "cvdp_sample": 50,
+   "dma_faults": 23,
    "dsp_cap": 725.2,
    "dsp_setup": 837,
    "kr_cost": 79.71,
@@ -1592,6 +2572,9 @@
    "kr_runs": 18,
    "kr_second_cap": 50,
    "kr_second_spent": 51.8861,
+   "pb_hit": 0,
+   "pb_n": 3,
+   "pb_runs": 45,
    "rec_guided": 0.14,
    "rec_menu": 0.152,
    "rec_random": 0.147,
@@ -1599,10 +2582,20 @@
    "req_t1_a": 7,
    "req_t1_b": 9,
    "req_t1_n": 11,
+   "rp_wns_after": 0.172,
+   "rp_wns_before": -0.084,
+   "s239_after": 9,
+   "s239_before": 4,
+   "s239_n": 9,
    "seu_targets": 6,
    "seu_trials": 300,
    "seu_variants": 8,
    "soak_runs": 11,
+   "sr_found": 0,
+   "sr_found_of": 6,
+   "sr_plant_of": 6,
+   "sr_plant_ok": 2,
+   "sta_files": 123,
    "sva_after": 3,
    "sva_cand": 38,
    "sva_designs": "three pilot designs",
