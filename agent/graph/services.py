@@ -503,11 +503,15 @@ def top_missing(design: Path, spec: dict[str, Any]) -> str | None:
 
 
 # --- the findings ----------------------------------------------------------------------------------------------------------------------
-def failing_tests(design: Path) -> list[dict[str, str]]:
-    """Per-test failures of the last simulation, from cocotb's results.xml files (never from a model's words)."""
+PREMATURE = "Simulator shut down prematurely"
+
+
+def failing_tests(design: Path, sub: tuple[str, ...] = ("build", "verif", "sim"), genuine_only: bool = True) -> list[dict[str, str]]:
+    """Per-test failures of a simulation, from cocotb's results.xml files (never from a model's words). A test that only says the simulator shut down is not evidence about the
+    design (a bound checker ended the run at the first violation: the tests after it never ran), so it is left out unless ``genuine_only`` is false."""
     import xml.etree.ElementTree as ET
     out: list[dict[str, str]] = []
-    base = Path(design) / "build" / "verif" / "sim"
+    base = Path(design).joinpath(*sub)
     seen: set[str] = set()
     for xml in sorted(base.rglob("results.xml")) if base.is_dir() else []:
         try:
@@ -518,9 +522,23 @@ def failing_tests(design: Path) -> list[dict[str, str]]:
             f = tc.find("failure")
             f = tc.find("error") if f is None else f
             name = f"{tc.get('classname') or ''}.{tc.get('name', '?')}".strip(".")
-            if f is not None and name not in seen:
-                seen.add(name)
-                out.append({"test": name, "message": ((f.get("message") or f.text or "").strip())[:700]})
+            if f is None or name in seen:
+                continue
+            msg = (f.get("message") or f.get("error_msg") or f.text or "").strip()[:700]
+            if genuine_only and msg.startswith(PREMATURE):
+                continue
+            seen.add(name)
+            out.append({"test": name, "message": msg})
+    return out
+
+
+def merge_failures(*lists: list[dict[str, str]]) -> list[dict[str, str]]:
+    seen, out = set(), []
+    for l in lists:
+        for f in l:
+            if f["test"] not in seen:
+                seen.add(f["test"])
+                out.append(f)
     return out
 
 

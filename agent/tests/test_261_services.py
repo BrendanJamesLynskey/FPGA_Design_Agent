@@ -497,3 +497,16 @@ def test_lint_warnings_alone_do_not_fail_given_rtl_but_an_error_does():
 def test_verilators_summary_of_warnings_only_is_not_an_error():
     assert not S.lint_has_errors("%Warning-WIDTHEXPAND: x\n%Error: Exiting due to 3 warning(s)\n")
     assert S.lint_has_errors("%Warning-WIDTHEXPAND: x\n%Error: x.sv:1:1: syntax error\n%Error: Exiting due to 1 error(s)")
+
+
+def test_a_test_that_only_says_the_simulator_shut_down_is_not_evidence(tmp_path):
+    d = tmp_path / "d"
+    x = d / "build" / "verif" / "sim" / "seed1"
+    x.mkdir(parents=True)
+    (x / "results.xml").write_text('<testsuites><testsuite>'
+                                   '<testcase classname="b" name="t1"><failure error_type="AssertionError" error_msg="data not 0&#10;assert 255 == 0"/></testcase>'
+                                   '<testcase classname="b" name="t2"><failure error_type="SimFailure" error_msg="Simulator shut down prematurely"/></testcase>'
+                                   '<testcase classname="b" name="t3"/></testsuite></testsuites>')
+    assert [f["test"] for f in S.failing_tests(d)] == ["b.t1"] and "255 == 0" in S.failing_tests(d)[0]["message"]
+    assert [f["test"] for f in S.failing_tests(d, genuine_only=False)] == ["b.t1", "b.t2"]
+    assert [f["test"] for f in S.merge_failures(S.failing_tests(d), [{"test": "b.t1", "message": "x"}, {"test": "b.t9", "message": "y"}])] == ["b.t1", "b.t9"]

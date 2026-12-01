@@ -23,6 +23,7 @@ from agent.core import prompts as _prompts
 
 import dataclasses
 import hashlib
+import shutil
 import json
 import os
 import re
@@ -1947,6 +1948,26 @@ def services_finish(rt: Runtime, ev: dict, findings: list, out: dict, note: str 
         out["stop"] = ("findings: " + ", ".join(f"{n} {k}" for k, n in c.items() if n) + " (build/findings/FINDINGS.md); the given artefacts were not changed")
 
 
+def icarus_failures(rt: Runtime) -> list[dict]:
+    """Brief 261: every failing test of the Verifier's bench on the given RTL, from one Icarus run of the whole bench (no ``-x``), into ``build/services/icarus/``."""
+    import sys
+    from agent.core.tools import PY
+    d = rt.design
+    tests = sorted((d / "tests").glob("test_*_rtl.py"))
+    if not tests:
+        return []
+    out = d / "build" / "services" / "icarus"
+    shutil.rmtree(out, ignore_errors=True)
+    rel = lambda p: str(p.relative_to(ROOT))                                           # noqa: E731
+    try:
+        rt.session.runner.run("simulate", [PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", *[rel(t) for t in tests]], ROOT,
+                              {"SIM": "icarus", "FDA_SIM_RESULTS_DIR": rel(out)}, timeout=900)
+    except Exception:                                                                  # noqa: BLE001 (no extra evidence: the first failure still stands)
+        return []
+    from agent.graph import services as S
+    return S.failing_tests(d, ("build", "services", "icarus"))
+
+
 def services_failure(rt: Runtime, state: State, ev: dict, owners: dict, out: dict, sim_only_mode: bool, given_tests_mode: bool) -> dict:
     """Brief 261: a failing check of a run with a service off. The failures that would repair a given artefact become findings: each failing check is triaged
     (rtl_bug / test_fault / spec_gap; a suspected RTL bug is re-read independently), a test fault goes back to the Verifier while it can repair its own bench,
@@ -1965,7 +1986,7 @@ def services_failure(rt: Runtime, state: State, ev: dict, owners: dict, out: dic
     sim = ev.get("simulate") or {}
     tf_routed: dict[str, list[str]] = {}
     if lint.get("ok") and not sim.get("ok"):
-        failing = S.failing_tests(rt.design)
+        failing = S.merge_failures(S.failing_tests(rt.design), icarus_failures(rt))     # a bound checker ends a Verilator run at its first violation: one Icarus run lists the rest
         ff = sim.get("first_failure")
         role_of = None
         if ff or not failing:
@@ -1973,7 +1994,7 @@ def services_failure(rt: Runtime, state: State, ev: dict, owners: dict, out: dic
             role_of = classify_sim(ff, str(sim.get("text") or ""))
         if not failing and role_of is not None:
             failing = [{"test": (ff or {}).get("test") or "build", "message": ("\n".join((ff or {}).get("message", [])) or str(sim.get("text") or "")[-700:])}]
-        if role_of is not None and role_of == ("rtl", "code") and sim_only_mode:        # the given RTL does not elaborate: reported as it is, no triage needed
+        if not failing and role_of == ("rtl", "code") and sim_only_mode:        # the given RTL does not elaborate: reported as it is, no triage needed
             n += 1
             findings.append(S.gate_finding(rt.design, ROOT, n, "the given RTL does not elaborate in the simulator", str(sim.get("text") or "")[-1500:], verdict="rtl_bug", kind="build"))
         elif failing:
