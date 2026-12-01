@@ -306,6 +306,7 @@ def config_from_json(c: dict):
                   coverage_loop=c.get("coverage_loop", "off") or "off", req_sva=c.get("req_sva", "off") or "off",   # brief 218
                   readiness=c.get("readiness", "off") or "off", readiness_limits=dict(_literal(c.get("readiness_limits")) or {}),   # brief 227
                   spec_return=c.get("spec_return", "off") or "off", spec_return_cap=int(c.get("spec_return_cap") or 3), spec_return_calls=int(c.get("spec_return_calls") or 12),   # brief 229
+                  soak=c.get("soak", "off") or "off",       # brief 259
                   models_file=Path(c["models_file"]) if c.get("models_file") not in (None, "None") else None,   # brief 108
                   model_config=c.get("model_config") or None, explicit=tuple(c.get("explicit") or ()),
                   allow_fable=str(c.get("allow_fable", False)) == "True",
@@ -698,6 +699,9 @@ def build_parser() -> argparse.ArgumentParser:
                         "(exit status 3) and never guesses (default off)")
     r.add_argument("--readiness-rounds", type=int, default=4, help="brief 227: the stage-0 round limit (default 4)")
     r.add_argument("--readiness-calls", type=int, default=60, help="brief 227: the stage-0 budget of model calls (default 60)")
+    r.add_argument("--soak", choices=["on", "off"], default="off",
+                   help="brief 259: on = stage 9 also writes the optional soak mode (an on-chip random-stimulus wrapper with a signature register, a host "
+                        "script that compares the signature with a reference and sorts a mismatch, a SOAK section in BRINGUP.md). Off by default; JTAG-bus boards only")
     r.add_argument("--spec-return", choices=["on", "off"], default="off",
                    help="brief 229: a role at any stage may raise a gap report (GAP_REPORT.yaml: a case no requirement covers, two that conflict, a value never given). "
                         "A fresh-context checker reads the frozen requirements: covered by one, the claim is rejected and the stage goes on as a normal repair; a real gap "
@@ -917,6 +921,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      coverage_loop=a.coverage_loop, req_sva=a.req_sva,                   # brief 218
                      readiness=a.readiness, readiness_limits={"max_rounds": a.readiness_rounds, "max_calls": a.readiness_calls},   # brief 227
                      spec_return=a.spec_return, spec_return_cap=a.spec_return_cap, spec_return_calls=a.spec_return_calls,   # brief 229
+                     soak=a.soak,                                                         # brief 259
                      routing=a.routing, kway=a.kway,                                     # brief 214
                      **{**model_kwargs(a, args), "models_file": a.models_file or project_models_file(a.spec)})
         cfg.role_models()                                     # fail early on an unknown profile, role or forbidden model

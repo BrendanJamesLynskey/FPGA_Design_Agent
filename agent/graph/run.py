@@ -154,6 +154,7 @@ class Config:
     level1_seed: int | None = None  # brief 107: --deterministic at level 1: temperature 0 (and this seed) on every purpose that can take it
     permissions: dict | None = None  # brief 222: the permission policy spec (mode, overrides, source, ask_above_usd; agent.core.permissions); None: the default mode
     routing: str = "off"            # brief 214: on = the routing table of agent.models.routing picks a tier per call and a repeated failure escalates to strong; off = today's models
+    soak: str = "off"               # brief 259: on = stage 9 also writes the soak pieces (flow/soak_gen.py: wrapper, soak top, host script, SOAK.md); no model call; JTAG-bus boards only
     kway: int = 0                   # brief 214: k > 1 = after two failed visits of stage 2, k independent attempts, the best kept (agent.models.routing); 0 = off
 
     @property
@@ -1235,6 +1236,8 @@ def node_work(state: State) -> dict:
                     run_role(rt, "tests", PROMPTS["hwtests"].format(**{**fmt, "fails": "; ".join(own)})
                                  + tests_checklist(rt, 9, True) + gap_note(rt.cfg, n) + (JTAG_HW_FORMAT if jtag else _p("graph/run/hw_format").format(**fmt)) + _p("graph/contract/model_contract"), role_allowed("tests", 9),
                                  repair=True)        # never "fresh": a fresh tests write deletes the stage-2 benches
+        if n == 9 and getattr(rt.cfg, "soak", "off") == "on":      # brief 259: the optional soak mode (deterministic, no model call)
+            write_soak(rt, jtag, st.name)
         if n == 9:                                       # brief 221: instrument steps for the requirements an instrument can check (no lab file: nothing written)
             from hil import lab_bringup
             lab_bringup.apply_to_design(rt.design, _spec(rt))
@@ -1300,6 +1303,28 @@ def _kway_work(rt: Runtime, state: State, n: int) -> dict:
     routing.log_candidates(rt.run_dir, st.name, visit, rows, chosen)
     log_routing_event(rt, "kway_chosen", **chosen, candidates=len(rows), k=k)
     return {**outs[chosen["candidate"]], **({"stop": stopped["stop"], "stop_detail": stopped.get("stop_detail")} if stopped and stopped.get("stop") else {})}
+
+
+def write_soak(rt: Runtime, jtag: bool, stage_name: str) -> dict:
+    """Brief 259: ``--soak on``: the soak pieces next to the design's rtl (flow/soak_gen.write_pieces: wrapper, the top with the wrapper in it,
+    ops.json, host_soak.py, SOAK.md, and a SOAK section in BRINGUP.md). No model call. A design that cannot take it (a UART board, a top the
+    generator does not understand, a register map with nothing to read and write) gets ``soak/status.json`` saying why; the run goes on."""
+    from flow import soak_gen
+    out = rt.design / "soak"
+    status: dict = {"written": False}
+    try:
+        if not jtag:
+            status["why"] = "the soak wrapper sits on the JTAG register bus; this board's design uses another transport"
+        else:
+            spec = _spec(rt)
+            status.update(soak_gen.write_pieces(rt.design, spec, str(spec.get("top") or ""), n_ops=int((spec.get("soak") or {}).get("n_ops", 100_000))),
+                          written=True)
+    except (soak_gen.SoakError, OSError, ValueError, KeyError) as e:
+        status["why"] = f"{type(e).__name__}: {e}"
+    out.mkdir(exist_ok=True)
+    (out / "status.json").write_text(json.dumps(status, indent=1) + "\n")
+    _run_event(rt, "soak", stage_name, written=status["written"], why=status.get("why"))
+    return status
 
 
 def _spec(rt: Runtime) -> dict:

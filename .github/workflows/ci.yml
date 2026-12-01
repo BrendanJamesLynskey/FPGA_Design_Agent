@@ -305,6 +305,8 @@ jobs:
           pip install pyyaml pyserial pytest cocotb==2.0.1 cocotb-coverage numpy==2.4.3 pyuvm==5.0.0   # numpy: the pdm_chain task bench (brief 79); pyuvm: the PCS/MAC bench (brief 123)
       - name: cocotb tests (shell at 8 clocks a bit and at 115200 baud; T1 against its model)
         run: python -m pytest -q shell/tests/test_shell_rtl.py designs/t1_dimmer_counter/tests/test_t1_rtl.py
+      - name: Soak mode (brief 259) - the wrapper and the p3 core in Icarus, the RTL signature against two references, a planted saturating-counter fault
+        run: python -m pytest -q flow/tests/test_259_soak_rtl.py
       - name: Generic mutation tool on a tiny design (brief 05k)
         run: python -m pytest -q flow/tests/test_05k_mutation.py
       - name: Board self-check designs against device models; QSPI source checks (brief 04c)

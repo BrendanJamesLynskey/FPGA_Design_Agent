@@ -1,0 +1,48 @@
+{
+ "fault": "BUSY_CYCLES saturates at its maximum instead of wrapping (both push paths), counter width 8",
+ "note": "100 operations reach fewer than 256 pushes: no wrap, so the fault is not seen; 3000 reach several wraps and the signature differs",
+ "rows": [
+  {
+   "seed": 2,
+   "n_ops": 100,
+   "faulty_rtl_sig": 3355656480,
+   "reference_sig": 3355656480,
+   "caught": false,
+   "first_wrong_read": null
+  },
+  {
+   "seed": 3,
+   "n_ops": 100,
+   "faulty_rtl_sig": 2620234188,
+   "reference_sig": 2620234188,
+   "caught": false,
+   "first_wrong_read": null
+  },
+  {
+   "seed": 2,
+   "n_ops": 3000,
+   "faulty_rtl_sig": 4140767938,
+   "reference_sig": 1516553038,
+   "caught": true,
+   "first_wrong_read": {
+    "op": 591,
+    "addr": 40,
+    "rtl": 255,
+    "ref": 19
+   }
+  },
+  {
+   "seed": 3,
+   "n_ops": 3000,
+   "faulty_rtl_sig": 3077007322,
+   "reference_sig": 2321670357,
+   "caught": true,
+   "first_wrong_read": {
+    "op": 519,
+    "addr": 40,
+    "rtl": 255,
+    "ref": 2
+   }
+  }
+ ]
+}

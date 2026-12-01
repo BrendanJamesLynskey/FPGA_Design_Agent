@@ -1,0 +1,131 @@
+{
+ "design": "pilots/209/p3_crc_engine/soak (top crc32_top_soak)",
+ "part": "xck26-sfvc784-2LV-c",
+ "vivado": "2026.1",
+ "board": "kr260",
+ "clock_mhz": 100,
+ "wall_s": 386.1,
+ "threads": 2,
+ "bitstream": {
+  "file": "crc32_top_soak.bit",
+  "sha256": "6ea775c49338fa58278a4a105e546746399d527eec0ef41b0e75e40a07557fb2",
+  "usr_access": "A87631FE",
+  "build_id": "a87631fe",
+  "note": "not committed; the BUILD register (0x004) reads the USR_ACCESS word"
+ },
+ "timing": {
+  "wns_ns": 3.659,
+  "tns_ns": 0.0,
+  "tns_failing_endpoints": 0,
+  "tns_total_endpoints": 2695,
+  "whs_ns": 0.016,
+  "ths_ns": 0.0,
+  "ths_failing_endpoints": 0,
+  "ths_total_endpoints": 2695,
+  "wpws_ns": 4.725,
+  "tpws_ns": 0.0,
+  "tpws_failing_endpoints": 0,
+  "tpws_total_endpoints": 1124,
+  "timing_met": true
+ },
+ "utilization": {
+  "lutram": 0,
+  "lutram_available": 57600,
+  "bram_tile": 0,
+  "bram_tile_available": 144,
+  "dsp": 0,
+  "dsp_available": 1248,
+  "iob": 4,
+  "iob_available": 189,
+  "bufg": 0,
+  "bufg_available": 32,
+  "lut": 1226,
+  "lut_available": 117120,
+  "ff": 1116,
+  "ff_available": 234240,
+  "carry8": 24,
+  "carry8_available": 14640
+ },
+ "utilization_by_module": {
+  "crc32_top_soak": {
+   "module": "(top)",
+   "lut": 1226,
+   "ff": 1116
+  },
+  "u_core": {
+   "module": "crc32_core",
+   "lut": 94,
+   "ff": 189
+  },
+  "u_jtag": {
+   "module": "jtag_bus",
+   "lut": 66,
+   "ff": 413
+  },
+  "u_soak": {
+   "module": "soak_wrap",
+   "lut": 1064,
+   "ff": 503
+  }
+ },
+ "power": {
+  "total_w": 0.458,
+  "dynamic_w": 0.1,
+  "static_w": 0.358,
+  "confidence": "Medium",
+  "clocks_w": 0.002,
+  "signals_w": 0.005,
+  "io_w": 0.0005,
+  "core_w": 0.099
+ },
+ "junction_c": 43.4,
+ "memory": {
+  "vivado_peak_rss_mib": 4220,
+  "scope_anon_peak_mib": 3556,
+  "scope_memory_peak_mib": 5010,
+  "cap": "6G",
+  "cap_hits": 0
+ },
+ "gates_pass": false,
+ "first_failed_stage": "post_synth",
+ "gates_failed": [
+  {
+   "stage": "post_synth",
+   "gate": "exceptions",
+   "rule": [
+    "EXC-IGNORED"
+   ],
+   "text": [
+    "set_false_path -to $LEDS"
+   ],
+   "file": [
+    "design.xdc"
+   ],
+   "line": [
+    14
+   ]
+  },
+  {
+   "stage": "post_route",
+   "gate": "exceptions",
+   "rule": [
+    "EXC-IGNORED"
+   ],
+   "text": [
+    "set_false_path -to $LEDS"
+   ],
+   "file": [
+    "design.xdc"
+   ],
+   "line": [
+    14
+   ]
+  }
+ ],
+ "gate_note": "The only failing gate is exceptions_clean (EXC-IGNORED): line 14 of the pilot's own design.xdc, 'set_false_path -to $LEDS', is totally overridden by the false path above it. The file is the agent's run 3 design.xdc, unchanged here (not re-measured whether the pilot's own build tripped the same gate). Every timing, CDC, DRC, power and bitstream gate passes.",
+ "advisories": {
+  "CDCM-MTBF-LOW": 40,
+  "XDC-ASYNC-PATHS": 1,
+  "note": "the CDCM-MTBF-LOW advisories are on the jtag_bus response path (u_jtag/u_resp), the unchanged bus module"
+ }
+}
