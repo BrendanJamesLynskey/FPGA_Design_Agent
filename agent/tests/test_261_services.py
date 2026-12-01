@@ -487,3 +487,8 @@ def test_the_triage_request_is_the_dated_golden_and_names_no_rtl():
     assert now == gold["hashes"], f"the triage request changed since {gold['generated_on']}; write a new golden if intended"
     from agent.core.prompts import load
     assert "never see the RTL" in load("graph/services/triage_system")
+
+
+def test_lint_warnings_alone_do_not_fail_given_rtl_but_an_error_does():
+    assert not S.lint_has_errors("%Warning-WIDTHEXPAND: Operator EQ expects 32 bits\n ... For warning description see https://verilator.org")
+    assert S.lint_has_errors("%Error: x.sv:3:1: syntax error, unexpected endmodule") and S.lint_has_errors("foo.vhd:12:3:error: unit not found")

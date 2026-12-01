@@ -94,3 +94,7 @@ Common arguments: `--services req,verif --given-rtl <dir> --given-rtl-hdl <sv|vh
 ## Out of scope
 
 No Vivado is used in runs 1 to 7. The brief's optional build is a separate, later step.
+
+## Amendment 1 (2026-12-01 19:22 GMT), before any scored run
+
+The first two runs on the clean `uart_rx` were smoke runs of the harness and both exposed a fault in the services code, not in the design: (a) the lint and simulate tools read `build.yaml`, which the Designer writes in a normal run, so with the design service off the lint gate failed with "no build.yaml" and was reported as an `rtl_bug` (record `records/r1a_uart_clean_harness_fault`); (b) the house lint (Verilator `-Wall`) reports width warnings on the user's clean RTL and the gate failed on style (record `records/r1b_uart_clean_harness_fault`). Fixes: a deterministic `build.yaml` and empty constraints file for the given RTL (stage 1); lint warnings are recorded, only a lint error blocks. Both runs are counted (n = 9 of at most 12 allowed) and listed; neither is a scored cell. Run 1 is `r1c_uart_clean`. Nothing else in this file changes: the designs, bugs, hashes, scoring rule and predictions stand.

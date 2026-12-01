@@ -184,6 +184,14 @@ def refusals(services: tuple[str, ...], given: Given, areas: tuple[Path, ...] | 
     return why
 
 
+_LINT_ERROR = re.compile(r"%Error|\berror\b\s*:|: error\b|\bERROR\b")
+
+
+def lint_has_errors(text: str) -> bool:
+    """Whether a lint log holds a real error (a syntax or elaboration failure), as opposed to warnings only. Warnings are the house style gate's opinion of the user's code."""
+    return bool(_LINT_ERROR.search(text or ""))
+
+
 def sim_only(services: tuple[str, ...] | None) -> bool:
     """The design service is off: the run stops after stage 2 (simulation and the findings; no build of given RTL in this version)."""
     return services is not None and "design" not in services
@@ -467,6 +475,20 @@ def write_given_architecture(design: Path) -> dict[str, Any]:
     (design / DIR[0] / DIR[1]).mkdir(parents=True, exist_ok=True)
     design.joinpath(*DIR, "rtl_interface.json").write_text(json.dumps(iface, indent=1) + "\n")
     return arch.write_approval(design, "auto", "owner", "the RTL is given by the user (services: design off)")
+
+
+def write_given_build(design: Path, root: Path, board: str, top: str, hdl: str) -> dict[str, Any]:
+    """build.yaml and an empty constraints file for the given RTL, so the lint and simulation tools find the files they read (the Designer writes these in a normal run).
+    Deterministic: the board's part, the spec's top, every file under ``rtl/``; nothing here is a design decision."""
+    import yaml
+    design = Path(design)
+    part = yaml.safe_load((Path(root) / "boards" / board / "board.yaml").read_text())["part"]
+    (design / "design.xdc").write_text("# given RTL: no constraints (the run is simulation only)\n")
+    cfg: dict[str, Any] = {"top": top, "part": part, "board": board, "sources": ["" + str(design.relative_to(root)) + "/rtl/*"], "constraints": [str(design.relative_to(root)) + "/design.xdc"]}
+    if hdl == "vhdl":
+        cfg["hdl"] = "vhdl"
+    (design / "build.yaml").write_text(yaml.safe_dump(cfg, sort_keys=False))
+    return cfg
 
 
 def top_missing(design: Path, spec: dict[str, Any]) -> str | None:

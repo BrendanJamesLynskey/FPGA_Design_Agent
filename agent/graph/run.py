@@ -1210,6 +1210,7 @@ def node_work(state: State) -> dict:
             return {"visits": visits, "note": ""}                        # brief 261: a given spec.yaml is frozen: nothing for the Clarifier to do
         if n == 1 and "design" not in svc:
             _svc.write_given_architecture(rt.design)                     # brief 261: the architecture note lists the given RTL's modules; nothing is designed
+            _svc.write_given_build(rt.design, ROOT, rt.cfg.board, str(_spec(rt).get("top") or rt.cfg.name), rt.cfg.hdl)       # and the build file the lint and simulate tools read
             ownership.record(rt.design, "agent", st.name, "given RTL: architecture note written from the declarations", "ARCHITECTURE.md", n=n)
             return {"visits": visits, "note": ""}
         if n == 1:
@@ -2106,6 +2107,11 @@ def node_gate(state: State) -> dict:
         ev["arch_approval"] = {"ok": True, "why": ""}
         lr = d("lint", dispatch(rt.session, "lint", {}))
         ev["lint"] = {"ok": lr.get("ok"), "text": str(lr.get("output", ""))[-1500:]}
+        if sim_only_mode and not ev["lint"]["ok"]:       # brief 261: warnings of the house lint are the style gate's opinion of the user's code, recorded; only an error blocks
+            from agent.graph import services as _svc0
+            if not _svc0.lint_has_errors(str(lr.get("output", ""))):
+                ev["lint_info"], ev["lint"] = {"text": ev["lint"]["text"]}, {"ok": True, "text": "", "warnings_only": True}
+                detail[:] = [x for x in detail if not x.startswith("[lint]")]
         ev["contract"] = {"ok": True, "given_tests": True} if given_tests_mode else _contract(rt, detail)      # brief 261: given tests have no blind model to load
         if ev["contract"]["ok"]:                       # fail fast: no simulate on a model the tests cannot load
             ev["simulate"] = simulate_gate(rt.session, d)
