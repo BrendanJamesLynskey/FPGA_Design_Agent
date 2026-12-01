@@ -659,22 +659,55 @@
         return h("p", { class: "mute fullrow" }, "Settings (board, part, speed grade, reference clocks, I/O standards, PHYs, interfaces, profile) are proposed by the agent from the task folder and asked as the first questions of the run: each with the proposed value as the default and its source as the reason. Answer them on the Live page; a setting with no value must be given.");
       }
       function permPicker() {
-        var name = f.kind === "task" ? f.task : f.project, sv = (o.permissions.defaults[name] || o.permissions.defaults[""] || {});
+        var name = f.kind === "task" ? f.task : f.kind === "project" ? f.project : "given_services", sv = (o.permissions.defaults[name] || o.permissions.defaults[""] || {});
         var opts = [h("option", { value: "", selected: !f.permMode }, "saved for this project: " + (sv.mode || "ask") + (sv.saved ? "" : " (the default)"))].concat(o.permissions.modes.map(function (m) { return h("option", { value: m.name, selected: f.permMode === m.name }, m.label + " (this run only)"); }));
         return h("label", { class: "fullrow" }, "Permission mode ", h("select", { "aria-label": "Permission mode", on: { change: function () { f.permMode = this.value; render(); } } }, opts),
           h("span", { class: "mute" }, "  " + (o.permissions.modes.filter(function (m) { return m.name === (f.permMode || sv.mode || "ask"); })[0] || { plain: "" }).plain + " Set per project on the "), h("a", { href: "#/permissions" }, "Permissions page"), ".");
+      }
+      /* brief 261: any combination of the three services. A service that is off takes an artefact you give, locked for the whole run. */
+      var KINDS = [["task", "Build from a spec", "All three services on: the agent captures the requirements with you, designs the RTL and verifies it. Pick a task."],
+        ["verify", "Verify existing RTL", "You have RTL. The agent takes the requirements in (with you, from your specification), writes and runs a thorough test bench from the specification alone, and never touches your RTL. A failing check is reported as a finding with a replay command; nothing is repaired. Simulation only; the run ends after stage 2."],
+        ["services", "Choose services", "Switch requirements capture, design and verification on or off in any combination. A service that is off needs the artefact you give for it; it is locked for the whole run."],
+        ["project", "Change a managed project", "Resume a managed project to make one change request."]];
+      var SVC = [["req", "Requirements capture", "specs", "given_spec", "Specification"], ["design", "Design", "rtl", "given_rtl", "RTL folder"], ["verif", "Verification", "tests", "given_tests", "Test folder (an empty one means unverified)"]];
+      function givenFields(fields) {
+        var sv = f.kind === "verify" ? { req: true, design: false, verif: true } : (f.svc = f.svc || { req: true, design: false, verif: true });
+        f.pick = f.pick || {};
+        var S = o.services, inp = o.inputs, why = null, parts = [];
+        if (!o.boards.length) why = "no board is available";
+        fields.push(h("p", { class: "fullrow" }, h("b", null, "Inputs area: "), h("span", { class: "mono" }, o.inputs_dir + "/"), " (specifications, RTL folders and test folders are chosen from here)."));
+        SVC.forEach(function (x) {
+          var on = sv[x[0]];
+          if (f.kind === "services") fields.push(h("label", { class: "inl fullrow" }, h("input", { type: "checkbox", checked: on, on: { change: function () { f.svc[x[0]] = this.checked; render(); } } }), " " + x[1] + " on"));
+          parts.push(on ? S.on[x[0]] : S.off[x[0]]);
+          var key = on ? (x[0] === "req" ? "spec_file" : null) : x[3], list = on ? (x[0] === "req" ? inp.specs : []) : inp[x[2]];
+          if (!key) { fields.push(h("p", { class: "mute fullrow" }, x[1] + " on: " + S.on[x[0]] + ".")); return; }
+          var cur = f.pick[key] && list.indexOf(f.pick[key]) >= 0 ? f.pick[key] : ""; f.pick[key] = cur;
+          fields.push(h("label", { class: "fullrow" }, (on ? "Plain-English specification to capture the requirements from" : x[1] + " off, so you supply: " + x[4]) + " ",
+            h("select", { "aria-label": x[4], on: { change: function () { f.pick[key] = this.value; render(); } } }, [h("option", { value: "" }, list.length ? "choose..." : "nothing in " + o.inputs_dir + " fits")].concat(list.map(function (v) { return h("option", { value: v, selected: v === cur }, v); })))));
+          fields.push(h("p", { class: "mute fullrow" }, on ? "" : "What happens: " + S.off[x[0]] + ". You supply " + S.supply[x[0]]));
+          if (!cur && !why) why = "choose " + x[4].toLowerCase() + " (the " + x[0] + " service is " + (on ? "on and needs the specification to start from" : "off, so its artefact is yours to give") + ")";
+        });
+        if (!o.boards.length) why = "no board is available";
+        var line = parts.join("; "); line = line.charAt(0).toUpperCase() + line.slice(1) + ".";
+        fields.push(h("p", { class: "fullrow", "aria-live": "polite" }, h("b", null, "This run will: "), line, !sv.design || !sv.verif ? " It is simulation only and ends after the simulation stage with a findings report." : ""));
+        if (why) fields.push(h("p", { class: "banner fullrow" }, "Cannot start yet: " + why + "."));
+        f.invalid = why;
+        if (!f.board) f.board = o.boards.indexOf("nexys_a7_100t") >= 0 ? "nexys_a7_100t" : o.boards[0];
+        fields.push(sel("Board", o.boards, f.board, function (v) { f.board = v; render(); }), sel("Verification level the Verifier reaches", ["V1", "V2", "V3"], f.vlevel || "V2", function (v) { f.vlevel = v; }));
       }
       var go = null;
       function render() {
         var models = o.models[f.harness] || [];
         if (models.indexOf(f.model) < 0) f.model = models[0] || "";
-        var fields = [sel("Kind", ["task", "project"], f.kind, function (v) { f.kind = v; render(); })];
+        var fields = [h("label", null, "What do you want to do? ", h("select", { "aria-label": "Workflow", on: { change: function () { f.kind = this.value; render(); } } }, KINDS.map(function (k) { return h("option", { value: k[0], selected: k[0] === f.kind }, k[1]); }))),
+          h("p", { class: "mute fullrow" }, KINDS.filter(function (k) { return k[0] === f.kind; })[0][2])];
         if (f.kind === "task") {
           if (!f.task) f.task = o.tasks[0];
           if (!f.board) f.board = o.boards.indexOf("nexys_a7_100t") >= 0 ? "nexys_a7_100t" : o.boards[0];
           fields.push(sel("Task", o.tasks, f.task, function (v) { f.task = v; render(); }), sel("Board", o.boards, f.board, function (v) { f.board = v; render(); }),
             h("fieldset", null, h("legend", null, "Harness arms (none ticked = the A0 baseline)"), o.arms.map(function (a) { return h("label", { class: "inl" }, h("input", { type: "checkbox", checked: f.arms.indexOf(a) >= 0, on: { change: function () { var i = f.arms.indexOf(a); if (this.checked && i < 0) f.arms.push(a); if (!this.checked && i >= 0) f.arms.splice(i, 1); } } }), a); }), h("p", { class: "mute" }, o.arm_note)));
-        } else {
+        } else if (f.kind === "project") {
           var names = o.projects.map(function (p) { return p.name; });
           if (!f.project) f.project = names[0];
           var cl = o.owned_components[f.project] || [];
@@ -682,6 +715,7 @@
             h("fieldset", null, h("legend", null, "Components the request may touch (none ticked: the agent resolves the scope from the request)"), cl.map(function (c) { return h("label", { class: "inl" }, h("input", { type: "checkbox", checked: f.components.indexOf(c.name) >= 0, on: { change: function () { var i = f.components.indexOf(c.name); if (this.checked && i < 0) f.components.push(c.name); if (!this.checked && i >= 0) f.components.splice(i, 1); } } }), c.name); })),
             h("label", null, "Change request ", h("input", { type: "text", class: "fullw", value: f.request, maxlength: 400, on: { input: function () { f.request = this.value; } } })));
         }
+        if (f.kind === "verify" || f.kind === "services") { givenFields(fields); }
         if (f.kind === "task") { fields.push(profileBlock(), settingsNote()); }
         fields.push(sel("Harness", ["claude_code", "deepagents"], f.harness, function (v) { f.harness = v; render(); }), sel("Model (from the resolved table)", models, f.model, function (v) { f.model = v; }),
           sel("Effort", o.efforts, f.effort, function (v) { f.effort = v; }),
@@ -689,7 +723,11 @@
           h("label", null, "Budget (USD, at most " + o.max_usd + ") ", h("input", { type: "number", min: "0.1", max: String(o.max_usd), step: "0.1", value: String(f.usd), on: { input: function () { f.usd = parseFloat(this.value); } } })));
         go = h("button", { type: "button", on: { click: function () {
           var body = { kind: f.kind, harness: f.harness, model: f.model, effort: f.effort, max_usd: f.usd, confirm: "start" };
-          if (f.kind === "task") { body.task = f.task; body.board = f.board; body.arms = f.arms; body.profile = f.profile; body.switches = f.switches; } else { body.project = f.project; body.components = f.components; body.request = f.request; }
+          if (f.kind === "task") { body.task = f.task; body.board = f.board; body.arms = f.arms; body.profile = f.profile; body.switches = f.switches; }
+          else if (f.kind === "project") { body.project = f.project; body.components = f.components; body.request = f.request; }
+          else { body.kind = "given"; body.services = f.kind === "verify" ? { req: true, design: false, verif: true } : f.svc; body.board = f.board; body.arms = f.arms; body.verif_level = f.vlevel || "V2";
+            var sv2 = body.services, pk = f.pick; if (sv2.req) body.spec_file = pk.spec_file; else body.given_spec = pk.given_spec;
+            if (!sv2.design) body.given_rtl = pk.given_rtl; if (!sv2.verif) body.given_tests = pk.given_tests; }
           if (f.permMode) body.permissions = { mode: f.permMode, overrides: {} };
           if (!confirm("Start this run? It spends up to $" + f.usd + " (provider-reported), takes a heavy slot, and runs until it ends or you stop it.")) return;
           go.disabled = true; out.textContent = "Starting";
@@ -697,6 +735,7 @@
             if (j.started) { add(out, [h("h3", null, "Started " + j.id), h("p", null, "process " + j.record.pid + ", slot job: " + (j.record.slot.job || "")), h("p", null, h("a", { href: "#/live" }, "Watch it on the Live page"))]); }
             else add(out, h("div", { class: "banner" }, h("strong", null, "Refused: nothing was started. "), j.refused)); }, function (e) { go.disabled = false; out.textContent = ""; add(out, fail(e)); });
         } } }, "Start the run");
+        if ((f.kind === "verify" || f.kind === "services") && f.invalid) { go.disabled = true; go.title = f.invalid; }
         form.textContent = ""; add(form, [h("div", { class: "formgrid" }, fields), go]);
       }
       var form = h("div", null);

@@ -22,6 +22,8 @@ from agent.core.prompts import load as _p
 from agent.core import prompts as _prompts
 
 import dataclasses
+import hashlib
+import shutil
 import json
 import os
 import re
@@ -96,6 +98,7 @@ class State(TypedDict, total=False):
     resumed_from: str     # brief 68 D: the handover a resumed run started from (agent.graph.pickup)
     carried: list         # brief 68 D: stages before the entry that passed in the handover (inputs unchanged): not re-run
     spec_return: dict     # brief 229: the last spec return (action, gap id, rewind target); the full record is build/requirements/spec_returns.json
+    svc_rounds: int       # brief 261: stage-2 visits whose failures were sent back to the Verifier as test faults (given RTL; a cap keeps it from looping)
     loopback: dict        # closure-loop hook: the joint closure plan needs the spec or architecture changed (closure_plan.reentry)
 
 
@@ -155,6 +158,10 @@ class Config:
     permissions: dict | None = None  # brief 222: the permission policy spec (mode, overrides, source, ask_above_usd; agent.core.permissions); None: the default mode
     routing: str = "off"            # brief 214: on = the routing table of agent.models.routing picks a tier per call and a repeated failure escalates to strong; off = today's models
     soak: str = "off"               # brief 259: on = stage 9 also writes the soak pieces (flow/soak_gen.py: wrapper, soak top, host script, SOAK.md); no model call; JTAG-bus boards only
+    services: tuple = ("req", "design", "verif")   # brief 261: the services that are ON (requirements capture, design, verification); a service that is off takes its given artefact below, locked for the whole run
+    given_spec: Path | None = None  # brief 261: --given-spec (req off): frozen, no interview
+    given_rtl: Path | None = None   # brief 261: --given-rtl (design off): copied into rtl/ and locked; a failure is a finding, never a repair
+    given_tests: Path | None = None  # brief 261: --given-tests (verif off): copied into tests/ and locked; run as the verification gate
     kway: int = 0                   # brief 214: k > 1 = after two failed visits of stage 2, k independent attempts, the best kept (agent.models.routing); 0 = off
 
     @property
@@ -1049,7 +1056,10 @@ def stage2_plan(rt: Runtime, state: State) -> dict[str, list[str] | None]:
         from agent.graph import repair_memory as _rm
         owners = _rm.with_memory(owners, retrieve_memory(rt, state))
     plan: dict[str, list[str] | None] = {}
+    svc = tuple(getattr(getattr(rt, "cfg", None), "services", ("req", "design", "verif")))
     for role in ("model", "tests", "rtl"):
+        if (role == "rtl" and "design" not in svc) or (role in ("model", "tests") and "verif" not in svc):
+            continue                                     # brief 261: a service that is off: its artefact is given and locked, its role never runs
         if not have[role]:
             plan[role] = None                            # nothing to repair: write it
         elif role in owners:
@@ -1195,6 +1205,15 @@ def node_work(state: State) -> dict:
         from agent.graph import closure as _cl
         return {"visits": visits, **_cl.graph_stage(rt, state)}
     try:
+        from agent.graph import services as _svc
+        svc = tuple(rt.cfg.services)
+        if n == 0 and "req" not in svc and (_svc.read_record(rt.design).get("given") or {}).get("spec", {}).get("structured"):
+            return {"visits": visits, "note": ""}                        # brief 261: a given spec.yaml is frozen: nothing for the Clarifier to do
+        if n == 1 and "design" not in svc:
+            _svc.write_given_architecture(rt.design)                     # brief 261: the architecture note lists the given RTL's modules; nothing is designed
+            _svc.write_given_build(rt.design, ROOT, rt.cfg.board, str(_spec(rt).get("top") or rt.cfg.name), rt.cfg.hdl)       # and the build file the lint and simulate tools read
+            ownership.record(rt.design, "agent", st.name, "given RTL: architecture note written from the declarations", "ARCHITECTURE.md", n=n)
+            return {"visits": visits, "note": ""}
         if n == 1:
             (rt.design / arch_mod.APPROVAL).unlink(missing_ok=True)     # the architecture is open again: approve it anew
         if n == 2 and not arch_mod.approval_status(rt.design)[0]:       # no RTL before the architecture is approved
@@ -1751,6 +1770,22 @@ def report_gates_detail(ev: dict, detail: list, rt: Runtime | None = None) -> No
         detail.append("[report gates] " + "\n".join(why)[:1800] + report_advisory_text(ev.get("report_gates")))
 
 
+def services_summary(rt: Runtime) -> dict:
+    """Brief 261: which services were on, the given artefacts, whether the run changed any of them (it must not), and the findings' counts."""
+    from agent.graph import services as S
+    rec = S.read_record(rt.design)
+    if not rec:
+        return {"services": list(rt.cfg.services), "given": {}}
+    doc = {}
+    try:
+        doc = json.loads(S.findings_path(rt.design).read_text())
+    except (OSError, ValueError):
+        pass
+    return {"services": rec.get("services"), "given": rec.get("given"), "given_files_edited": S.edits(rt.design), "new_files_under_locked_folders": S.added_under_locked(rt.design),
+            "refused_writes": len(S.refused_writes(rt.design)), "verification_label": rec.get("verification_label"), "verification_measure": rec.get("verification_measure"),
+            "findings": doc.get("counts"), "findings_file": "build/findings/FINDINGS.md" if doc else None}
+
+
 def _requirements_summary(rt: Runtime) -> dict:
     """Brief 210: the level the run used and where it came from, and the conflicts it met (build/requirements/state.json)."""
     from agent.graph import requirements as RQ
@@ -1861,6 +1896,129 @@ def hw_authorised(rt: Runtime, state: State) -> bool:
     return False
 
 
+SVC_TEST_FAULT_ROUNDS = 2         # brief 261: visits in which test faults of the Verifier's own bench are sent back to it before the failure is reported as it stands
+
+
+def _tests_hash(design: Path) -> str:
+    h = hashlib.sha256()
+    for p in sorted((design / "tests").rglob("*")) if (design / "tests").is_dir() else []:
+        if p.is_file() and "__pycache__" not in p.parts:
+            h.update(str(p.relative_to(design)).encode() + b"\0" + p.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def services_triage(rt: Runtime, failing: list[dict]) -> list[dict]:
+    """Triage each failing check of a run with a given artefact (agent.graph.services.triage; the RTL is never an input), cached by the tests' hash."""
+    from agent.graph import services as S
+    cache_p = rt.design / "build" / "services" / "triage_cache.json"
+    try:
+        cache = json.loads(cache_p.read_text())
+    except (OSError, ValueError):
+        cache = {}
+    th = _tests_hash(rt.design)
+    todo = [f for f in failing if f"{th}:{f['test']}:{hashlib.sha256(f['message'].encode()).hexdigest()[:10]}" not in cache][:10]
+    if todo:
+        llm = rt.resolver.text("reqreview", label="triage", claude_log=rt.run_dir / "claude_code_calls.jsonl")
+        for r in S.triage(rt.design, todo, llm, _p):
+            cache[f"{th}:{r['test']}:{hashlib.sha256(r['message'].encode()).hexdigest()[:10]}"] = r
+        cache_p.parent.mkdir(parents=True, exist_ok=True)
+        cache_p.write_text(json.dumps(cache, indent=1) + "\n")
+    out = []
+    for f in failing:
+        k = f"{th}:{f['test']}:{hashlib.sha256(f['message'].encode()).hexdigest()[:10]}"
+        out.append(cache.get(k) or {"test": f["test"], "message": f["message"], "verdict": "untriaged", "readings": []})
+    return out
+
+
+def services_finish(rt: Runtime, ev: dict, findings: list, out: dict, note: str = "") -> None:
+    """Write build/findings (also when empty) and, for a failure, end the run with a ``findings:`` stop."""
+    from agent.graph import services as S
+    amb = []
+    try:
+        amb = [S.Finding(id=a["id"], verdict=a["verdict"], failing_test=a.get("failing_test"), requirement=a.get("requirement"), evidence=a["evidence"], kind=a.get("kind", "spec_ambiguity"))
+               for a in json.loads((rt.design / "build" / "services" / "ambiguities.json").read_text())]
+    except (OSError, ValueError, KeyError):
+        pass
+    if "verif" not in rt.cfg.services:
+        S.write_verification_label(rt.design)
+    doc = S.write_findings(rt.design, [*findings, *amb], note)
+    ev["findings"] = doc["counts"]
+    if findings:
+        c = doc["counts"]
+        out["stop"] = ("findings: " + ", ".join(f"{n} {k}" for k, n in c.items() if n) + " (build/findings/FINDINGS.md); the given artefacts were not changed")
+
+
+def icarus_failures(rt: Runtime) -> list[dict]:
+    """Brief 261: every failing test of the Verifier's bench on the given RTL, from one Icarus run of the whole bench (no ``-x``), into ``build/services/icarus/``."""
+    import sys
+    from agent.core.tools import PY
+    d = rt.design
+    tests = sorted((d / "tests").glob("test_*_rtl.py"))
+    if not tests:
+        return []
+    out = d / "build" / "services" / "icarus"
+    shutil.rmtree(out, ignore_errors=True)
+    rel = lambda p: str(p.relative_to(ROOT))                                           # noqa: E731
+    try:
+        rt.session.runner.run("simulate", [PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", *[rel(t) for t in tests]], ROOT,
+                              {"SIM": "icarus", "FDA_SIM_RESULTS_DIR": rel(out)}, timeout=900)
+    except Exception:                                                                  # noqa: BLE001 (no extra evidence: the first failure still stands)
+        return []
+    from agent.graph import services as S
+    return S.failing_tests(d, ("build", "services", "icarus"))
+
+
+def services_failure(rt: Runtime, state: State, ev: dict, owners: dict, out: dict, sim_only_mode: bool, given_tests_mode: bool) -> dict:
+    """Brief 261: a failing check of a run with a service off. The failures that would repair a given artefact become findings: each failing check is triaged
+    (rtl_bug / test_fault / spec_gap; a suspected RTL bug is re-read independently), a test fault goes back to the Verifier while it can repair its own bench,
+    the rest are written to build/findings and end the run. Returns the owners that remain (a repair of an artefact the run itself wrote)."""
+    from agent.graph import services as S
+    given_roles = ({"rtl"} if sim_only_mode else set()) | ({"model", "tests"} if given_tests_mode else set())
+    if not (set(owners) & given_roles) and not (given_tests_mode and not sim_only_mode and "rtl" in owners):        # design on, tests given: a mismatch the Designer would repair is triaged first
+        return owners
+    rest = {r: v for r, v in owners.items() if r not in given_roles}
+    findings: list = []
+    n = 0
+    lint = ev.get("lint") or {}
+    if sim_only_mode and not lint.get("ok"):
+        n += 1
+        findings.append(S.gate_finding(rt.design, ROOT, n, "the given RTL does not pass the lint gate", str(lint.get("text") or ""), verdict="rtl_bug", kind="lint"))
+    sim = ev.get("simulate") or {}
+    tf_routed: dict[str, list[str]] = {}
+    if lint.get("ok") and not sim.get("ok"):
+        failing = S.merge_failures(S.failing_tests(rt.design), icarus_failures(rt))     # a bound checker ends a Verilator run at its first violation: one Icarus run lists the rest
+        ff = sim.get("first_failure")
+        role_of = None
+        if ff or not failing:
+            from agent.graph.repair import classify_sim
+            role_of = classify_sim(ff, str(sim.get("text") or ""))
+        if not failing and role_of is not None:
+            failing = [{"test": (ff or {}).get("test") or "build", "message": ("\n".join((ff or {}).get("message", [])) or str(sim.get("text") or "")[-700:])}]
+        if not failing and role_of == ("rtl", "code") and sim_only_mode:        # the given RTL does not elaborate: reported as it is, no triage needed
+            n += 1
+            findings.append(S.gate_finding(rt.design, ROOT, n, "the given RTL does not elaborate in the simulator", str(sim.get("text") or "")[-1500:], verdict="rtl_bug", kind="build"))
+        elif failing:
+            tri = services_triage(rt, failing)
+            rounds = int(state.get("svc_rounds") or 0)
+            can_repair_tests = "verif" in rt.cfg.services
+            for r in tri:
+                if r["verdict"] == "test_fault" and can_repair_tests and rounds < SVC_TEST_FAULT_ROUNDS:
+                    tf_routed.setdefault("tests", []).append(f"[triage: your check {r['test']} expects what the specification does not say] " + "; ".join(x.get("reason", "") for x in r["readings"])[:700] + "\n" + r["message"][:500])
+            keep = [r for r in tri if not (r["verdict"] == "test_fault" and can_repair_tests and rounds < SVC_TEST_FAULT_ROUNDS)]
+            if given_tests_mode and not sim_only_mode and any(r["verdict"] == "rtl_bug" for r in tri):
+                keep = []                                   # design on: a failure the triage blames on the RTL is the Designer's to repair; no finding yet
+            findings += S.make_findings(rt.design, ROOT, keep, existing=n)
+    if tf_routed:                                           # the Verifier repairs its own bench; the run goes on
+        out["svc_rounds"] = int(state.get("svc_rounds") or 0) + 1
+        return {**rest, **tf_routed}
+    if given_tests_mode and not sim_only_mode and not findings:
+        return owners                                       # design on, given tests: the Designer repairs the RTL
+    if rest and not findings:
+        return rest
+    services_finish(rt, ev, findings, out)
+    return {} if out.get("stop") else rest             # the run ends with the findings: no role owes a repair
+
+
 def node_gate(state: State) -> dict:
     rt, n = _rt(state), state["stage"]
     if state.get("stop"):
@@ -1881,7 +2039,28 @@ def node_gate(state: State) -> dict:
                     + "\n") if ff else ""
             detail.append(f"[{name}] " + head + (errs + "\n...\n" if errs else "") + out[-800:])
         return r
-    if n == 0:
+    svc = tuple(rt.cfg.services)                          # brief 261: the services that are on
+    sim_only_mode, given_tests_mode = "design" not in svc, "verif" not in svc
+    no_build = len(svc) < 3                               # brief 261: a run with a service off is simulation only (the build stages need every artefact)
+    if n == 0 and "req" not in svc:                       # brief 261: the specification is given and frozen: no interview, no question; an ambiguity is a finding
+        from agent.graph import services as _svc
+        ev.pop("spec_errors", None)
+        try:
+            spec = _spec(rt)
+            errs = validate(spec, allow_rates=True, need_proof=False)
+        except SpecError as e:
+            spec, errs = {}, [str(e)]
+        if errs:
+            ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, False, errs
+            detail.append("[given spec.yaml] " + "; ".join(errs))
+        else:
+            amb = _svc.ambiguity_findings(spec)
+            (rt.design / "build" / "services").mkdir(parents=True, exist_ok=True)
+            (rt.design / "build" / "services" / "ambiguities.json").write_text(json.dumps([f.as_json() for f in amb], indent=1) + "\n")
+            ev["spec"], ev["signed_off"], ev["spec_errors"] = {**spec, "open_questions": []}, True, []
+            _svc.freeze_spec(rt.design)
+            out["interview"] = {"skipped": "requirements capture is off: the given specification is frozen", "ambiguities_reported": len(amb)}
+    elif n == 0:
         ev.pop("spec_errors", None)
         try:
             spec = _spec(rt)
@@ -1926,6 +2105,13 @@ def node_gate(state: State) -> dict:
                 ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, not spec.get("open_questions"), errs
                 if errs:
                     detail.append("[spec.yaml] " + "; ".join(errs))
+    elif n == 1 and sim_only_mode:                        # brief 261: given RTL: the architecture note is written from its declarations; no design gate applies
+        from agent.graph import services as _svc
+        ev["arch"], ev["arch_check"], ev["inventory"] = True, {"ok": True, "errors": [], "given": True}, {"ok": True, "given": True}
+        miss = _svc.top_missing(rt.design, _spec(rt))
+        if miss:
+            ev["arch_check"] = {"ok": False, "errors": [miss + " (reported, not repaired)"]}
+            detail.append("[given RTL] " + miss)
     elif n == 1:
         ev["arch"] = (rt.design / "ARCHITECTURE.md").is_file()
         ev["arch_check"] = arch_mod.check_design(rt.design)
@@ -1942,7 +2128,12 @@ def node_gate(state: State) -> dict:
         ev["arch_approval"] = {"ok": True, "why": ""}
         lr = d("lint", dispatch(rt.session, "lint", {}))
         ev["lint"] = {"ok": lr.get("ok"), "text": str(lr.get("output", ""))[-1500:]}
-        ev["contract"] = _contract(rt, detail)
+        if sim_only_mode and not ev["lint"]["ok"]:       # brief 261: warnings of the house lint are the style gate's opinion of the user's code, recorded; only an error blocks
+            from agent.graph import services as _svc0
+            if not _svc0.lint_has_errors(str(lr.get("output", ""))):
+                ev["lint_info"], ev["lint"] = {"text": ev["lint"]["text"]}, {"ok": True, "text": "", "warnings_only": True}
+                detail[:] = [x for x in detail if not x.startswith("[lint]")]
+        ev["contract"] = {"ok": True, "given_tests": True} if given_tests_mode else _contract(rt, detail)      # brief 261: given tests have no blind model to load
         if ev["contract"]["ok"]:                       # fail fast: no simulate on a model the tests cannot load
             ev["simulate"] = simulate_gate(rt.session, d)
             if "R1" in rt.cfg.arms and not ev["simulate"].get("ok") and ev["simulate"].get("first_failure"):
@@ -1955,9 +2146,9 @@ def node_gate(state: State) -> dict:
                                       digest_chars=len(ev["simulate"]["first_check"]["text"]))
         else:
             ev["simulate"] = {"ok": False}
-        ev["verif"] = d("verif_gates", dispatch(rt.session, "gates", {"kind": "verif"})).get("gates") or {}
+        ev["verif"] = {} if given_tests_mode else d("verif_gates", dispatch(rt.session, "gates", {"kind": "verif"})).get("gates") or {}
         ev["verif_level"] = rt.cfg.verif_level
-        if (rt.cfg.verif_level == "V3" and ev["lint"]["ok"] and ev["simulate"]["ok"]
+        if (not given_tests_mode and rt.cfg.verif_level == "V3" and ev["lint"]["ok"] and ev["simulate"]["ok"]
                 and (ev["verif"].get("reached") or "") >= "V2"):      # 05l: V2 passed, so the harness produces the V3 evidence
             ev["v3_evidence"] = v3_evidence(rt, True)
             cov = ev["v3_evidence"]["coverage"]
@@ -1972,14 +2163,16 @@ def node_gate(state: State) -> dict:
                 and (ev["verif"].get("reached") or "") >= "V2"):        # brief 218 (off by default): a property from each requirement
             from agent.graph import covsva
             ev["req_sva"] = covsva.sva_step(rt)
-        ev["trace"] = trace_record(rt.design, rt.session.root)  # brief 53: the traceability matrix, recorded
+        ev["trace"] = {} if given_tests_mode else trace_record(rt.design, rt.session.root)  # brief 53: the traceability matrix, recorded
         std = dispatch(rt.session, "gates", {"kind": "standards"})
         ev["standards"] = std.get("gates")
         from agent.graph.stages import standards_stage
         ev["standards_fails"] = standards_stage(ev["standards"], "rtl")[1]
+        if sim_only_mode:                                      # brief 261: the given RTL's style is the user's; the findings are recorded, they do not fail the run
+            ev["standards_info"], ev["standards_fails"] = ev["standards_fails"], []
         if ev["standards_fails"]:
             detail.append("[standards] " + "\n".join(ev["standards_fails"])[:1800])
-        ev["constants"] = mark_persisted(ev.get("constants"), constants_gate(rt))   # brief 82P4: the derived-constants gate (HDL-ORC-01);
+        ev["constants"] = {"findings": []} if sim_only_mode else mark_persisted(ev.get("constants"), constants_gate(rt))   # brief 82P4: the derived-constants gate (HDL-ORC-01);
         # ev still holds the earlier visit's table here (82P6: a wrong ID that survived a visit is routed to every holder)
         if constants_blocks(ev):
             from agent.graph.stages import _spec_holder_tag
@@ -1992,7 +2185,7 @@ def node_gate(state: State) -> dict:
             spec_blocks = ev["spec_test"]["blocks"]
             if spec_blocks:
                 detail.append(ev["spec_test"]["evidence"][:3000])
-        if ev["lint"]["ok"] and ev["simulate"]["ok"] and not spec_blocks and not constants_blocks(ev):   # no Vivado time on a design that fails its tests
+        if ev["lint"]["ok"] and ev["simulate"]["ok"] and not spec_blocks and not constants_blocks(ev) and not no_build:   # no Vivado time on a design that fails its tests (brief 261: none with a service off: simulation only)
             ev["gates_base"] = _build(rt, "synth")["gates"]
             ev["report_gates"] = report_gates_eval(rt)           # brief 209a: the synthesis report is the first the build writes
             report_gates_detail(ev, detail, rt)
@@ -2051,6 +2244,9 @@ def node_gate(state: State) -> dict:
             ok, fails = False, ["hardware: awaiting approval before programming"]
     else:
         checked = dataclasses.replace(st, gates=tuple(g for g in st.gates if g != "bitstream_ila")) if (n == 9 and transport_of(rt) == "jtag_bus") else st
+        if n == 2 and no_build:      # brief 261: only the gates of the services that are on; given artefacts are simulated, never built here
+            drop = ({"stage_rtl", "report_gates"} if no_build else set()) | ({"standards_rtl", "constants"} if sim_only_mode else set()) | ({"model_contract", "verif_v3"} if given_tests_mode else set())
+            checked = dataclasses.replace(st, gates=tuple(g for g in st.gates if g not in drop))
         ok, fails = exit_check(checked, ev)
     fail_gates = [] if ok else failed_gates(checked, ev)       # brief 246: the names of the gates that failed, for the failure signature (brief 214's escalation streak)
     if n == 2 and ok and (ev.get("spec_test") or {}).get("blocks"):      # 08f: the independent bench failed and triage blamed the design
@@ -2076,6 +2272,8 @@ def node_gate(state: State) -> dict:
     if n == 2:                                   # 05c2 fix 1: the roles that own this visit's failures, and the repeat count
         if ok:
             out.update(owners={}, sig="", repeat=0)
+            if no_build and (sim_only_mode or given_tests_mode):
+                services_finish(rt, ev, [], out)             # brief 261: nothing failed: the findings file says so (and carries the spec ambiguities, if any)
         else:
             prev, rep = state.get("sig") or "", state.get("repeat") or 0
             _, sig = stage2_owners(ev)                       # this failure's signature
@@ -2085,6 +2283,8 @@ def node_gate(state: State) -> dict:
             for e in events:
                 log_routing_event(rt, e.pop("event"), repeat=rep, **e)
             out.update(owners=owners, sig=sig, repeat=rep)
+            if no_build and (sim_only_mode or given_tests_mode):
+                out["owners"] = owners = services_failure(rt, state, ev, owners, out, sim_only_mode, given_tests_mode)     # brief 261: a failure of a given artefact is a finding, never a repair
             if "R2" in rt.cfg.arms:
                 from agent.graph import feedback as _fb
                 entry = _fb.ledger_entry(rt.visit, sig, owners, ev, fails, _fb.changed_files(state.get("fp"), out["fp"]),
@@ -2589,6 +2789,11 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
             (design / HDL_MARKER).write_text("vhdl\n")
         if cfg.data_dir:
             install_data_files(design, Path(cfg.data_dir))
+        from agent.graph import services as _svc
+        if not _svc.is_default(tuple(cfg.services), _svc.Given(cfg.given_spec, cfg.given_rtl, cfg.given_tests)):    # brief 261: the given artefacts, locked from the first moment
+            _svc.install(design, tuple(cfg.services), _svc.Given(cfg.given_spec, cfg.given_rtl, cfg.given_tests, cfg.hdl))
+            if "verif" not in cfg.services:
+                _svc.write_verification_label(design)
         from agent.graph.role_models import describe
         with (design / "BUILD_NOTE.md").open("a") as f:      # 05f: who ran which role, from the first snapshot on
             f.write(f"\n## models by role (profile {cfg.profile})\n\n{describe(cfg.role_models())}. "
@@ -2846,7 +3051,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "knowledge_use": knowledge_use(rt), "knowledge_bank": knowledge_bank_status(rt),
             "turn_trace": usage_trace(usage),
             "per_role": usage_by(usage, "role"), "per_stage": usage_by(usage, "stage"),
-            "interview": rt.cfg.interview, "requirements": _requirements_summary(rt),
+            "interview": rt.cfg.interview, "requirements": _requirements_summary(rt), "services": services_summary(rt),
             "user_requests": __import__("agent.graph.requests", fromlist=["x"]).counts(rt.run_dir),     # brief 182: mid-run requests and questions
             "review": rt.cfg.review, "stages_visited": [h["n"] for h in hist],
             "loops": sum(1 for a, b in zip(hist, hist[1:]) if b["n"] <= a["n"] and not a.get("rewind")),
@@ -2861,7 +3066,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             **({"repair_feedback": {"arms": [a for a in rt.cfg.arms if a in ("R1", "R2", "R3", "R4")], "ledger": state.get("ledger") or [],
                                     "regrade": (((state.get("evidence") or {}).get("regrade")) or None)}}
                if any(a in rt.cfg.arms for a in ("R1", "R2", "R3", "R4")) else {}),
-            "clean_stop": state.get("stop") == "done",
+            "clean_stop": state.get("stop") == "done" or str(state.get("stop") or "").startswith("findings:"),
             "verification_profile": {**_profile_record(rt.cfg), "policy_breaches": __import__("agent.graph.profiles", fromlist=["x"]).check_pin(
                 rt.run_dir, rt.cfg.verif_profile, rt.cfg.verif_sets, rt.design)},
             "constants": constants_summary(rt),

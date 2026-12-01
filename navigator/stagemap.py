@@ -22,6 +22,8 @@ Key names avoid the words ``redact.scrub`` drops (text, message, key ...): the p
 
 from __future__ import annotations
 
+import re
+
 import json
 import time
 from pathlib import Path
@@ -260,6 +262,23 @@ def _fold(events: list[dict[str, Any]], mach: list[dict[str, Any]], mode: str) -
     return frames
 
 
+def _services_block(rd: Path, cfg: dict[str, Any]) -> dict[str, Any] | None:
+    """Brief 261: a run with a service off lists which ones, the label of each skipped stage ('given (locked)') and the verification label; ``None`` for an ordinary run."""
+    name = cfg.get("name") if isinstance(cfg.get("name"), str) else None
+    if not name or not re.fullmatch(r"[A-Za-z0-9_.-]{1,80}", name):
+        return None
+    rec = PG._json(rd / name / "build" / "services" / "services.json")
+    if not isinstance(rec, dict) or not isinstance(rec.get("services"), list):
+        return None
+    from agent.graph import services as SV
+    svc = tuple(x for x in rec["services"] if x in SV.SERVICES)
+    found = PG._json(rd / name / "build" / "findings" / "findings.json")
+    counts = found.get("counts") if isinstance(found, dict) else None
+    fl = ", ".join(f"{n} {k}" for k, n in (counts or {}).items() if n) if isinstance(counts, dict) else ""
+    return {"services": list(svc), "off": [s for s in SV.SERVICES if s not in svc], "labels": {str(k): v for k, v in SV.stage_labels(svc).items()},
+            "verification": redact.text(str(rec.get("verification_label") or ""))[:120] or None, "findings": (fl or ("none" if counts is not None else None))}
+
+
 def stage_map(runs_dir: Path, run_id: str, now: float | None = None) -> dict[str, Any] | None:
     p = PG.run_progress(runs_dir, run_id, tail=1, now=now)
     if p is None:
@@ -278,7 +297,7 @@ def stage_map(runs_dir: Path, run_id: str, now: float | None = None) -> dict[str
     finished = isinstance(summary, dict)
     if finished:
         stop = summary.get("stop") if isinstance(summary.get("stop"), str) else "stop reason not recorded"
-        events.append({"kind": "end", "n": None, "stop": redact.text(stop)[:300], "ok": stop == "done"})
+        events.append({"kind": "end", "n": None, "stop": redact.text(stop)[:300], "ok": stop == "done" or stop.startswith("findings:")})
     else:
         pend = _pending(rd)
         if pend is not None:
@@ -290,6 +309,7 @@ def stage_map(runs_dir: Path, run_id: str, now: float | None = None) -> dict[str
     cut = max(0, len(frames) - MAX_FRAMES)
     files = ["config.json", "role_usage.jsonl", "summary.json", "pending.json"] + (["trace.jsonl", "<design>/build/audit.jsonl"] if mode == "trace" else ["routing_events.jsonl"])
     return {"id": run_id, "status": p["status"], "age_s": p["last_write_age_s"], "active_s": PG.ACTIVE_S, "stop": p["stop"], "machine": mach, "frames": frames[cut:], "dropped_frames": cut,
+            "services": _services_block(rd, cfg),
             "can_replay": finished and len(frames) > 1,
             "source": {"mode": mode, "dir": f"runs/{run_id}/", "files": files,
                        "note": ("Events come from trace.jsonl, the audit log and role_usage.jsonl." if mode == "trace" else

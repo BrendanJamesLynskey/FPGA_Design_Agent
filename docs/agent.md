@@ -179,6 +179,32 @@ They add no prompt text: the text is generated from evidence and placed in the e
   `read_file` and `list_checks` (what each check stands for) on a copy of the folder, with no write tools; `--skills <bank>` adds `skills_markdown` (the bank's skills as Markdown;
   private content, off by default).
 
+## Services: any combination of requirements, design and verification (brief 261, `--services`)
+
+The three sub-agent groups are three services, and a run takes any subset of them. `--services req,design,verif` is the default and today's behaviour. A service that is off takes a **given artefact**, which is locked for the whole run exactly as a spec return locks a kept file (`agent/graph/services.py`, enforced in `RoleJail.resolve`, so every role and both harnesses are refused). The lock never lapses; a new file under a locked folder is refused as well as an edit.
+
+| Service off | You supply | What the run does with it |
+|---|---|---|
+| `req` (requirements capture) | `--given-spec FILE` (`spec.md` or `spec.yaml`) | Frozen. No interview is held. A `spec.yaml` skips stage 0; a `spec.md` is structured once by the Clarifier and then frozen. An open question the spec leaves is written as a `spec_gap` finding, never asked and never edited. |
+| `design` | `--given-rtl DIR` (`.sv`/`.v` or `.vhd`, one language; read from the files) | Copied to `rtl/` and locked. Stage 1 writes `ARCHITECTURE.md` from the files' module (entity) declarations: nothing is designed. A failure is a finding, never a repair. The run ends after stage 2 (`--stop-after 2` is required). |
+| `verif` | `--given-tests DIR` (a cocotb, SystemVerilog or VHDL bench; an explicitly empty folder is allowed) | Copied to `tests/` and locked (with `verif/` and `model.py`). Run as the verification gate. Output is labelled `unverified` (an empty folder) or `thinly verified: k of N requirements exercised` (k counts the requirement ids a given test file cites, or `tests/covers.yaml` lists; a claim by the tests' author, not coverage). The label is on the stage map, the run page and `summary.json`. |
+
+A disabled service without its artefact is refused with a plain reason; so is an artefact given for a service that is on, a symbolic link, a file of another kind, mixed languages and a language that disagrees with `--hdl`. All three off is accepted when all three artefacts are given (a run of the given spec, RTL and tests). Any run with a service off is **simulation only** (no Vivado); the build stages need constraints and build files that the design role writes, so they are not part of this version.
+
+### Verify existing RTL (`--services req,verif --given-rtl DIR`)
+
+Stage 0 (requirements, with the interview and the readiness gate when asked) and stage 2 (the Modeller and the Verifier write the blind model and the bench from the specification alone, as always) run. The Designer never runs. The Verifier stays blind to the RTL: a test derived from the code confirms the code's bugs. Behaviour comes only from the specification and the interview; the port list, widths and top name may be read from the files' declarations (`flow/sva_req.py` `rtl_modules()` for SystemVerilog, `flow/vhdl.py` `entity_ports()` for VHDL), and nothing of a body is read.
+
+A failing check is triaged, once per failing test, as `rtl_bug`, `test_fault` or `spec_gap` (`agent.graph.services.triage`: the specification, the bench's checks and the failure message; the RTL is never an input). A suspected `rtl_bug` gets a second, independent reading that is not shown the first answer; it stays `rtl_bug` only if both agree, becomes `test_fault` if the second says so, and `spec_gap` otherwise. A `test_fault` goes back to the Verifier (at most twice, then it is reported as it stands). The rest are written to `build/findings/findings.json` and `FINDINGS.md`: per finding the requirement, the failing test, a replay command (simulation only), the verdict, the two readings and the evidence. A lint or elaboration failure of the given RTL is a finding of kind `lint` or `build`. The run ends with the stop reason `findings: ...` (a clean stop, exit status 0). `summary.json` has a `services` block: the given files, the number edited by the run (the headline, expected 0), the writes the jail refused, the verification label and the findings' counts.
+
+What a user could get wrong: a spec gap found by the triage is a finding; the spec-return pause (`--spec-return on`) is not wired to it in this version, so the question is not asked. The given RTL's coding style (the standards gate) is recorded, not enforced. `--no-shell` is passed by the Navigator for a given block.
+
+Measured on three small designs with planted bugs: [results/261_rtl_given](../results/261_rtl_given/README.md).
+
+### Navigator
+
+The Start page offers "Build from a spec", "Verify existing RTL" (requirements and verification on, design off), "Choose services" (three switches) and the managed-project change. Each switch that is off shows a chooser for its artefact (a list built from `inputs/`, never a typed path), a line saying what you supply and what happens, a live line of what the run will do, and a disabled Start button with the reason while a required artefact is missing. The command is built in `navigator/runctl.py` from fields looked up in those lists. The stage map shows a skipped service as `given (locked)`, with the verification label and the findings' counts.
+
 ## Separation (`agent/graph/roles.py`)
 
 | Sub-agent | Reads | Writes |

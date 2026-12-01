@@ -76,6 +76,12 @@ class RoleJail(PathJail):
                 and (self.root / "build" / "approvals" / "architecture.json").is_file():
             raise SecurityError("role", f"{inside} is approved and frozen; a change goes back to the architecture stage "
                                         f"for a new approval (brief 05d)")
+        if write:                                              # brief 261: an artefact the user gave (a service is off) is locked for the whole run, in every role
+            from agent.graph import services as _svc
+            why = _svc.is_locked(self.root, inside)
+            if why:
+                _svc.note_refused(self.root, self.role, inside)
+                raise SecurityError("role", f"the {self.role} sub-agent may not write {inside}: {why}")
         if write and inside in self.locked():                  # brief 256: a file the spec return kept stays kept
             raise SecurityError("role", f"{inside} was kept by a spec return (the rewind lists it as unchanged, its hash is locked) and may not be written; "
                                         f"if it must change, write {GAP_REPORT} saying which requirement needs it, so a later return can list it as redone")

@@ -1,0 +1,11 @@
+--- clean/irq_regs.vhd
++++ R1/irq_regs.vhd
+@@ -38,7 +38,7 @@
+         if bus_we = '1' then
+           case idx is
+             when 0 => enable <= bus_wdata(0);
+-            when 1 => status <= (status and not bus_wdata(3 downto 0)) or irq_in;
++            when 1 => status <= (status and bus_wdata(3 downto 0)) or irq_in;
+             when 2 => mask <= bus_wdata(3 downto 0);
+             when others => null;
+           end case;

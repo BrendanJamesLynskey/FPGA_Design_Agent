@@ -1,0 +1,11 @@
+--- clean/sync_fifo.sv
++++ F1/sync_fifo.sv
+@@ -40,7 +40,7 @@
+             end
+             if (do_rd) rptr <= rptr + 1'b1;
+             count       <= next_count;
+-            almost_full <= (next_count >= AF_LEVEL);
++            almost_full <= (next_count > AF_LEVEL);
+         end
+     end
+ endmodule

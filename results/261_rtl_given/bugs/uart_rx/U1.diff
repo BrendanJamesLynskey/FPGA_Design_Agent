@@ -1,0 +1,11 @@
+--- clean/uart_rx.sv
++++ U1/uart_rx.sv
+@@ -48,7 +48,7 @@
+                     end else cnt <= cnt + 1'b1;
+                 end
+                 DATA: begin
+-                    if (cnt == CLKS_PER_BIT - 1) begin
++                    if (cnt == CLKS_PER_BIT) begin
+                         cnt     <= '0;
+                         shreg   <= {rx_s, shreg[7:1]};
+                         bit_idx <= bit_idx + 1'b1;

@@ -1,0 +1,142 @@
+schema: fpga-design-agent/testplan/v0
+design: r1d_uart_clean
+spec: spec.yaml
+model: model.py
+bench:
+  modules: [test_uart_rx_bench]
+  dir: tests
+checkers: verif/checkers
+formal_dir: verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 0
+  cover_properties_pct: 0
+  line_pct: 80
+  toggle_pct: 50
+  mutation_score_pct: 60
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+requirements:
+  - id: REQ-01
+    spec: ["behaviour.stop[1]", "behaviour.start[0]", "behaviour.start[1]"]
+    tests: [test_uart_rx_bench.test_good_frames, test_uart_rx_bench.test_random_traffic]
+  - id: REQ-01b
+    spec: []
+    tests: [test_uart_rx_bench.test_good_frames, test_uart_rx_bench.test_lsb_first_one_hot]
+  - id: REQ-02
+    spec: ["behaviour.stop[2]", "behaviour.stop[4]"]
+    tests: [test_uart_rx_bench.test_frame_error]
+  - id: REQ-02b
+    spec: []
+    tests: [test_uart_rx_bench.test_frame_error]
+  - id: REQ-02c
+    spec: []
+    tests: [test_uart_rx_bench.test_frame_error]
+  - id: REQ-03
+    spec: []
+    tests: [test_uart_rx_bench.test_frame_error, test_uart_rx_bench.test_random_traffic]
+  - id: REQ-04
+    spec: ["behaviour.start[2]"]
+    tests: [test_uart_rx_bench.test_glitch]
+  - id: REQ-04b
+    spec: []
+    tests: [test_uart_rx_bench.test_glitch]
+  - id: REQ-04c
+    spec: []
+    tests: [test_uart_rx_bench.test_glitch]
+  - id: REQ-05
+    spec: ["behaviour.data_bits[0]"]
+    tests: [test_uart_rx_bench.test_bit_timing_skew, test_uart_rx_bench.test_good_frames]
+  - id: REQ-05b
+    spec: ["behaviour.data_bits[1]"]
+    tests: [test_uart_rx_bench.test_lsb_first_one_hot]
+  - id: REQ-06
+    spec: ["behaviour.stop[0]", "behaviour.stop[3]", "timing.latency.valid_pulse", "timing.latency.frame_err_pulse"]
+    tests: [test_uart_rx_bench.test_frame_error, test_uart_rx_bench.test_good_frames]
+  - id: REQ-07
+    spec: ["behaviour.after_frame[0]", "behaviour.after_frame[1]"]
+    tests: [test_uart_rx_bench.test_back_to_back]
+  - id: REQ-08
+    spec: []
+    tests: [test_uart_rx_bench.test_idle_gaps, test_uart_rx_bench.test_good_frames]
+  - id: REQ-09
+    spec: ["registers.map.data", "registers.unmapped", "behaviour.reset_behaviour[0]", "reset"]
+    tests: [test_uart_rx_bench.test_reset_state]
+  - id: REQ-10
+    spec: []
+    tests: [test_uart_rx_bench.test_frame_error, test_uart_rx_bench.test_random_traffic]
+  - id: REQ-11
+    spec: ["behaviour.reset_behaviour[1]"]
+    tests: [test_uart_rx_bench.test_reset_state]
+  - id: REQ-11b
+    spec: []
+    tests: [test_uart_rx_bench.test_reset_state]
+  - id: REQ-11c
+    spec: []
+    tests: [test_uart_rx_bench.test_reset_state]
+  - id: REQ-11d
+    spec: []
+    tests: [test_uart_rx_bench.test_reset_state]
+  - id: REQ-12
+    spec: ["behaviour.reset_behaviour[2]"]
+    tests: [test_uart_rx_bench.test_reset_mid_frame]
+  - id: REQ-12b
+    spec: []
+    tests: [test_uart_rx_bench.test_reset_mid_frame]
+  - id: REQ-13
+    spec: ["behaviour.synchroniser[0]", "behaviour.synchroniser[1]", "timing.latency.synchroniser"]
+    tests: [test_uart_rx_bench.test_good_frames, test_uart_rx_bench.test_glitch]
+  - id: REQ-14
+    spec: []
+    tests: [test_uart_rx_bench.test_good_frames]
+  - id: REQ-14b
+    spec: []
+    tests: [test_uart_rx_bench.test_good_frames]
+  - id: REQ-14c
+    spec: []
+    tests: [test_uart_rx_bench.test_good_frames]
+proof:
+  - {requirement: REQ-01, method: simulation, artefact: test_uart_rx_bench.test_good_frames}
+  - {requirement: REQ-01b, method: simulation, artefact: test_uart_rx_bench.test_good_frames}
+  - {requirement: REQ-02, method: simulation, artefact: test_uart_rx_bench.test_frame_error}
+  - {requirement: REQ-02b, method: simulation, artefact: test_uart_rx_bench.test_frame_error}
+  - {requirement: REQ-02c, method: simulation, artefact: test_uart_rx_bench.test_frame_error}
+  - {requirement: REQ-03, method: simulation, artefact: test_uart_rx_bench.test_random_traffic}
+  - {requirement: REQ-04, method: simulation, artefact: test_uart_rx_bench.test_glitch}
+  - {requirement: REQ-04b, method: simulation, artefact: test_uart_rx_bench.test_glitch}
+  - {requirement: REQ-04c, method: simulation, artefact: test_uart_rx_bench.test_glitch}
+  - {requirement: REQ-05, method: simulation, artefact: test_uart_rx_bench.test_bit_timing_skew}
+  - {requirement: REQ-05b, method: simulation, artefact: test_uart_rx_bench.test_lsb_first_one_hot}
+  - {requirement: REQ-06, method: simulation, artefact: test_uart_rx_bench.test_frame_error}
+  - {requirement: REQ-07, method: simulation, artefact: test_uart_rx_bench.test_back_to_back}
+  - {requirement: REQ-08, method: simulation, artefact: test_uart_rx_bench.test_idle_gaps}
+  - {requirement: REQ-09, method: simulation, artefact: test_uart_rx_bench.test_reset_state}
+  - {requirement: REQ-10, method: simulation, artefact: test_uart_rx_bench.test_frame_error}
+  - {requirement: REQ-11, method: simulation, artefact: test_uart_rx_bench.test_reset_state}
+  - {requirement: REQ-11b, method: simulation, artefact: test_uart_rx_bench.test_reset_state}
+  - {requirement: REQ-11c, method: simulation, artefact: test_uart_rx_bench.test_reset_state}
+  - {requirement: REQ-11d, method: simulation, artefact: test_uart_rx_bench.test_reset_state}
+  - {requirement: REQ-12, method: simulation, artefact: test_uart_rx_bench.test_reset_mid_frame}
+  - {requirement: REQ-12b, method: simulation, artefact: test_uart_rx_bench.test_reset_mid_frame}
+  - {requirement: REQ-13, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-13, method: simulation, artefact: test_uart_rx_bench.test_glitch}
+  - {requirement: REQ-14, method: simulation, artefact: test_uart_rx_bench.test_good_frames}
+  - {requirement: REQ-14b, method: simulation, artefact: test_uart_rx_bench.test_good_frames}
+  - {requirement: REQ-14c, method: simulation, artefact: test_uart_rx_bench.test_good_frames}
+replan:
+  - {requirement: REQ-01, method: formal, replaced_by: simulation, artefact: test_uart_rx_bench.test_random_traffic, why: SymbiYosys is not installed, so the property is checked by constrained-random simulation against the model.}
+  - {requirement: REQ-01b, method: formal, replaced_by: simulation, artefact: test_uart_rx_bench.test_lsb_first_one_hot, why: SymbiYosys is not installed, so data value is checked by one-hot simulation.}
+  - {requirement: REQ-02, method: formal, replaced_by: simulation, artefact: test_uart_rx_bench.test_frame_error, why: SymbiYosys is not installed, so frame_err is checked in simulation.}
+  - {requirement: REQ-02b, method: formal, replaced_by: simulation, artefact: test_uart_rx_bench.test_frame_error, why: SymbiYosys is not installed, so the absence of valid is checked in simulation.}
+  - {requirement: REQ-02c, method: formal, replaced_by: simulation, artefact: test_uart_rx_bench.test_frame_error, why: SymbiYosys is not installed, so data stability is checked in simulation.}
+  - {requirement: REQ-03, method: formal, replaced_by: simulation, artefact: test_uart_rx_bench.test_random_traffic, why: SymbiYosys is not installed, so mutual exclusion is monitored on every clock of random simulation.}
+  - {requirement: REQ-09, method: formal, replaced_by: simulation, artefact: test_uart_rx_bench.test_reset_state, why: SymbiYosys is not installed, so reset value is checked in simulation.}
+  - {requirement: REQ-10, method: formal, replaced_by: simulation, artefact: test_uart_rx_bench.test_random_traffic, why: SymbiYosys is not installed, so data changes are monitored on every clock of random simulation.}
+  - {requirement: REQ-11, method: formal, replaced_by: simulation, artefact: test_uart_rx_bench.test_reset_state, why: SymbiYosys is not installed, so outputs in reset are checked in simulation.}
+  - {requirement: REQ-11b, method: formal, replaced_by: simulation, artefact: test_uart_rx_bench.test_reset_state, why: SymbiYosys is not installed, so outputs in reset are checked in simulation.}
+  - {requirement: REQ-11c, method: formal, replaced_by: simulation, artefact: test_uart_rx_bench.test_reset_state, why: SymbiYosys is not installed, so post-reset outputs are checked in simulation.}
+  - {requirement: REQ-11d, method: formal, replaced_by: simulation, artefact: test_uart_rx_bench.test_reset_state, why: SymbiYosys is not installed, so post-reset outputs are checked in simulation.}
+  - {requirement: REQ-12, method: formal, replaced_by: simulation, artefact: test_uart_rx_bench.test_reset_mid_frame, why: SymbiYosys is not installed, so reset abandonment is checked in simulation.}
+  - {requirement: REQ-12b, method: formal, replaced_by: simulation, artefact: test_uart_rx_bench.test_reset_mid_frame, why: SymbiYosys is not installed, so return to idle is checked in simulation.}
