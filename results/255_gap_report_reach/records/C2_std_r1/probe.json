@@ -1,0 +1,95 @@
+{
+ "design": "b255_C2std_p3_r1",
+ "inputs": [
+  "build_word",
+  "h_addr",
+  "h_re",
+  "h_wdata",
+  "h_we"
+ ],
+ "counts": {
+  "requirements": 31,
+  "window": 4,
+  "coincidence": 2,
+  "assessed": 1,
+  "covered": 1,
+  "candidate": 0,
+  "not_assessed": 5,
+  "no_bench": 0
+ },
+ "findings": [
+  {
+   "id": "REQ-06",
+   "text": "INIT in the same clock as a push drops the push.",
+   "kind": "coincidence",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-07",
+   "text": "INIT sets CRC state to 0xFFFFFFFF one clock after the write.",
+   "kind": "window",
+   "n": 1,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-13",
+   "text": "h_rdata shows the addressed register at most 2 clocks after h_re.",
+   "kind": "window",
+   "n": 2,
+   "anchors": [
+    "h_re"
+   ],
+   "verdict": "covered",
+   "traced_tests": [
+    "b255_bench.test_registers",
+    "b255_bench.test_random_bus_traffic"
+   ],
+   "evidence": [
+    "b255_bench.test_registers: h_we driven at clock 62 (line 38), anchor h_re at clock 61 (line 39)"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "REQ-22",
+   "text": "INIT sets BYTE_COUNT to 0 one clock after the write.",
+   "kind": "window",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-23",
+   "text": "INIT sets BUSY_CYCLES to 0 one clock after the write.",
+   "kind": "window",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-28",
+   "text": "The CRC read excludes a push in the same clock.",
+   "kind": "coincidence",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  }
+ ]
+}

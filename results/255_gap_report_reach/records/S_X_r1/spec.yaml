@@ -1,0 +1,353 @@
+name: p3_crc_engine
+title: P3 Ethernet CRC-32 engine, 4 bytes per clock, JTAG register bus
+board: kr260
+part: xck26-sfvc784-2LV-c
+top: p3_crc_engine_top
+clocks:
+- name: clk
+  source: '25 MHz board clock on pin C3, multiplied by an MMCM to 156.25 MHz (user
+    answer: data clock is the register bus clock)'
+  pin: C3
+  freq_note: 156.25 MHz, must be at least 100 MHz
+reset:
+  name: rst
+  polarity: active_high
+  note: synchronous, held for a few clocks at start; derived inside top from MMCM
+    lock; core input rst
+parameters:
+  DESIGN_ID: 546504705
+  CRC_POLY: 79764919
+  CRC_INIT: 4294967295
+  CRC_XOROUT: 4294967295
+  TAIL_LEN_WIDTH: 2
+  COUNTER_WIDTH: 32
+ports:
+- name: clk_25
+  direction: input
+  width: 1
+  role: 25 MHz board clock, pin C3
+- name: led
+  direction: output
+  width: 2
+  role: user LEDs led[1:0]
+- name: sfp_tx_disable
+  direction: output
+  width: 1
+  role: SFP+ tx disable, held at 1
+- name: clk
+  direction: internal
+  width: 1
+- name: rst
+  direction: internal
+  width: 1
+- name: h_we
+  direction: internal
+  width: 1
+- name: h_re
+  direction: internal
+  width: 1
+- name: h_addr
+  direction: internal
+  width: 12
+- name: h_wdata
+  direction: internal
+  width: 32
+- name: h_rdata
+  direction: internal
+  width: 32
+behaviour:
+  crc:
+  - CRC-32 reflected, polynomial 0x04C11DB7, initial state 0xFFFFFFFF, final XOR 0xFFFFFFFF
+    applied on read; equals zlib.crc32 of the bytes pushed since INIT.
+  - PUSH4 (write 0x014) consumes 4 bytes of h_wdata, bits 7:0 first, in one clock.
+  - PUSH_N (write 0x018) consumes the low TAIL_LEN bytes of h_wdata, bits 7:0 first,
+    in one clock; TAIL_LEN 0 pushes nothing.
+  - One push is accepted per clock, back to back, with no busy or back-pressure signal.
+  - A write takes effect the clock after h_we.
+  - CRC read shows all pushes up to the previous clock, not one in the same clock.
+  init:
+  - CTRL bit 0 written as 1 clears CRC state to 0xFFFFFFFF, BYTE_COUNT and BUSY_CYCLES
+    in the clock after the write; CTRL bit 0 self-clears.
+  - INIT wins over a push in the same clock (the push is dropped).
+  counters:
+  - BYTE_COUNT adds 4 per PUSH4 and TAIL_LEN per PUSH_N, 32 bits.
+  - BUSY_CYCLES adds 1 per clock in which a PUSH4 or a PUSH_N with TAIL_LEN>0 is processed,
+    32 bits; PUSH_N with N=0 does not count.
+  register_port:
+  - After h_re, h_rdata shows the addressed register within 2 clocks and holds it.
+  - Unmapped addresses read 0 and ignore writes; writes to read-only registers are
+    ignored.
+  - TAIL_LEN stores only bits 1:0 of the written value.
+  - BUILD reads the USR_ACCESS word (USR_ACCESSE2) in the top; the core receives it
+    as an input.
+  board:
+  - sfp_tx_disable is driven 1 at all times; no GT transceiver channel is used.
+  - jtag_bus (data/jtag_bus.sv, unchanged) in the top connects the JTAG USER4 chain
+    to the core's h_* port.
+  - 'led[1:0] drive: unspecified by the request, default shows heartbeat and MMCM
+    lock.'
+registers:
+  map:
+  - offset: 0
+    name: ID
+    access: RO
+    reset: 546504705
+    bits: 31:0 design ID
+  - offset: 4
+    name: BUILD
+    access: RO
+    reset: 0
+    bits: 31:0 USR_ACCESS word
+  - offset: 8
+    name: SCRATCH
+    access: RW
+    reset: 0
+    bits: 31:0 data
+  - offset: 16
+    name: CTRL
+    access: RW
+    reset: 0
+    bits: 0 INIT self-clearing; 31:1 reserved
+  - offset: 20
+    name: PUSH4
+    access: WO
+    reset: 0
+    bits: 31:0 four bytes, bits 7:0 first; reads 0
+  - offset: 24
+    name: PUSH_N
+    access: WO
+    reset: 0
+    bits: 31:0 low TAIL_LEN bytes used; reads 0
+  - offset: 28
+    name: TAIL_LEN
+    access: RW
+    reset: 0
+    bits: 1:0 N (0 to 3); 31:2 ignored, read 0
+  - offset: 32
+    name: CRC
+    access: RO
+    reset: 0
+    bits: 31:0 finished CRC-32
+  - offset: 36
+    name: BYTE_COUNT
+    access: RO
+    reset: 0
+    bits: 31:0 bytes pushed
+  - offset: 40
+    name: BUSY_CYCLES
+    access: RO
+    reset: 0
+    bits: 31:0 busy clocks
+timing:
+  clock_note: 156.25 MHz data clock (6.4 ns period), at least 100 MHz
+  throughput: 4 bytes per clock, one push per clock
+  latency:
+    write_effect: 1 clock after h_we
+    read_data: h_rdata valid within 2 clocks of h_re and held
+    crc_visibility: push at clock t is visible in CRC read from clock t+1
+resources_expected:
+  luts: about 600
+  ffs: about 400
+  bram: 0
+  dsp: 0
+  mmcm: 1
+  bscane2: 1
+  usr_access: 1
+assumptions:
+- assumption: Data clock is 156.25 MHz from an MMCM fed by the 25 MHz C3 pin.
+  reason: User states the data clock is 156.25 MHz and the board clock is 25 MHz.
+- assumption: Top-level pins are only clk_25, led[1:0] and sfp_tx_disable; the h_*
+    port is internal between jtag_bus and the core.
+  reason: The request says the bench drives the core and jtag_bus provides the port.
+- assumption: Register map offsets as in the request table are final.
+  reason: The request lists every offset.
+- assumption: A 4-byte CRC update is a parallel XOR network over 32 data bits and
+    32 state bits, one clock.
+  reason: Needed to meet 4 bytes per clock.
+- assumption: Reads of write-only registers PUSH4 and PUSH_N return 0.
+  reason: Request says unmapped reads 0 and does not define WO reads; 0 is safe.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: CRC after any message of 0 to a few hundred bytes equals zlib.crc32 of the
+    bytes.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-02
+  text: CRC reads 0x00000000 after INIT with no bytes pushed.
+  proof:
+  - simulation
+- id: REQ-03
+  text: BYTE_COUNT equals the number of bytes pushed since INIT.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-04
+  text: BUSY_CYCLES equals N for a message of N full PUSH4 words.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-05
+  text: PUSH_N with TAIL_LEN 0 leaves CRC unchanged.
+  proof:
+  - simulation
+  - formal
+- id: REQ-06
+  text: PUSH_N with TAIL_LEN 0 leaves BYTE_COUNT unchanged.
+  proof:
+  - simulation
+  - formal
+- id: REQ-07
+  text: PUSH_N with TAIL_LEN 0 leaves BUSY_CYCLES unchanged.
+  proof:
+  - simulation
+  - formal
+- id: REQ-08
+  text: INIT written in the same clock as a push drops the push.
+  proof:
+  - simulation
+  - formal
+- id: REQ-09
+  text: Back-to-back PUSH4 writes in consecutive clocks are all processed.
+  proof:
+  - simulation
+- id: REQ-10
+  text: A push at clock t is visible in a CRC read at clock t+1.
+  proof:
+  - simulation
+- id: REQ-11
+  text: A push at clock t is not visible in a CRC read at clock t.
+  proof:
+  - simulation
+- id: REQ-12
+  text: TAIL_LEN stores only bits 1:0, so a written 0x7 reads back 3.
+  proof:
+  - simulation
+- id: REQ-13
+  text: ID register at 0x000 reads 0x20930001.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-14
+  text: SCRATCH reads back the written 32-bit value.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-15
+  text: SCRATCH reads 0 after reset.
+  proof:
+  - simulation
+- id: REQ-16
+  text: BUILD reads the USR_ACCESS word of the bitstream.
+  proof:
+  - hardware
+- id: REQ-17
+  text: h_rdata shows the addressed register within 2 clocks of h_re.
+  proof:
+  - simulation
+  - formal
+- id: REQ-18
+  text: h_rdata holds the value shown until the next h_re.
+  proof:
+  - simulation
+  - formal
+- id: REQ-19
+  text: Unmapped addresses read 0.
+  proof:
+  - simulation
+  - formal
+- id: REQ-20
+  text: Writes to unmapped addresses change no register.
+  proof:
+  - simulation
+  - formal
+- id: REQ-21
+  text: Writes to RO registers leave their value unchanged.
+  proof:
+  - simulation
+- id: REQ-22
+  text: The data clock frequency is at least 100 MHz.
+  proof:
+  - analysis
+- id: REQ-23
+  text: Timing closes with WNS of at least 0 ns at 156.25 MHz.
+  proof:
+  - analysis
+- id: REQ-24
+  text: sfp_tx_disable is 1 at all times.
+  proof:
+  - hardware
+  - analysis
+- id: REQ-25
+  text: The design uses 0 GT transceiver channels.
+  proof:
+  - analysis
+- id: REQ-26
+  text: data/jtag_bus.sv is instantiated unchanged.
+  proof:
+  - analysis
+- id: REQ-27
+  text: CRC of each of 1,000 random messages with lengths 0, 1, 2, 3, 4, 5, 7, 8,
+    63, 64, 65, several hundred and random equals zlib.crc32.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-28
+  text: BYTE_COUNT of each of the 1,000 random messages equals the message length.
+  proof:
+  - simulation
+  - hardware
+resolved_questions:
+- question: What should led[1:0] show?
+  answer: led[0] heartbeat from the data clock, led[1] MMCM locked
+  status: defaulted
+  by: default
+  default_reason: The request names the LEDs but gives no behaviour.
+  risk: high
+- question: What do reads of PUSH4 and PUSH_N return?
+  answer: '0'
+  status: defaulted
+  by: default
+  default_reason: They are write-only and the request does not say.
+  risk: medium
+- question: Is the CRC of a push of N bytes with upper bytes nonzero using only the
+    low N bytes?
+  answer: Yes, upper bytes ignored
+  status: defaulted
+  by: default
+  default_reason: Request says the low N bytes are pushed.
+  risk: medium
+- question: Which bits of CTRL besides bit 0 are stored?
+  answer: None; CTRL reads 0 in bits 31:1 and bit 0 reads 0 after the clear
+  status: defaulted
+  by: default
+  default_reason: Only INIT is defined.
+  risk: medium
+- question: Counter overflow behaviour of BYTE_COUNT and BUSY_CYCLES?
+  answer: Wrap at 2^32
+  status: defaulted
+  by: default
+  default_reason: Not stated.
+  risk: high
+- question: Does a read of BUILD in simulation return a fixed value?
+  answer: Core takes build word as an input; bench drives any value
+  status: defaulted
+  by: default
+  default_reason: USR_ACCESSE2 is a primitive absent in simulation.
+  risk: medium
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Every reset is a reconfiguration of the FPGA (reset model: reprogram):
+    registers get initial values, control state included, and the design has no reset
+    input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts
+    while it runs is reset: {model: reset} with a reset port.'
+  status: defaulted
+  by: default
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high

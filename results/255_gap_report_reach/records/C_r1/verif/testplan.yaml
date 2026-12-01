@@ -1,0 +1,164 @@
+schema: fpga-design-agent/testplan/v0
+design: b255_C_p3_r1
+spec: runs/20261130-233334-5687/b255_C_p3_r1/spec.yaml
+model: runs/20261130-233334-5687/b255_C_p3_r1/model.py
+bench:
+  modules: [p3_bench, p3_analysis_links]
+  dir: runs/20261130-233334-5687/b255_C_p3_r1/tests
+checkers: runs/20261130-233334-5687/b255_C_p3_r1/verif/checkers
+formal_dir: runs/20261130-233334-5687/b255_C_p3_r1/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 90
+  toggle_pct: 70
+  mutation_score_pct: 60
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+requirements:
+  - id: REQ-01
+    spec: ["registers.map.ID"]
+    tests: [p3_bench.test_reset_values]
+  - id: REQ-02
+    spec: ["registers.map.BUILD"]
+    tests: [p3_bench.test_reset_values]
+  - id: REQ-03
+    spec: ["registers.map.SCRATCH"]
+    tests: [p3_bench.test_reset_values, p3_bench.test_scratch_ro_unmapped_tail]
+  - id: REQ-22
+    spec: ["reset"]
+    tests: [p3_bench.test_reset_values]
+  - id: REQ-04
+    spec: ["behaviour.crc[0]", "registers.map.CRC"]
+    tests: [p3_bench.test_init]
+  - id: REQ-23
+    spec: ["registers.map.BYTE_COUNT", "behaviour.counters[0]"]
+    tests: [p3_bench.test_init]
+  - id: REQ-05
+    spec: ["behaviour.crc[1]", "behaviour.crc[2]", "behaviour.crc[3]", "registers.map.PUSH4", "registers.map.PUSH_N"]
+    tests: [p3_bench.test_message_lengths, p3_bench.test_random_messages]
+  - id: REQ-06
+    spec: ["behaviour.counters[0]"]
+    tests: [p3_bench.test_message_lengths, p3_bench.test_random_messages]
+  - id: REQ-07
+    spec: ["behaviour.crc[3]"]
+    tests: [p3_bench.test_message_lengths]
+  - id: REQ-08
+    spec: ["behaviour.crc[3]"]
+    tests: [p3_bench.test_pushn_tail0]
+  - id: REQ-09
+    spec: ["behaviour.control[2]", "registers.map.TAIL_LEN"]
+    tests: [p3_bench.test_scratch_ro_unmapped_tail]
+  - id: REQ-10
+    spec: ["behaviour.bus[1]", "timing.latency.write_effect", "behaviour.control[0]", "registers.map.CTRL"]
+    tests: [p3_bench.test_init, p3_bench.test_init_vs_push]
+  - id: REQ-24
+    spec: ["behaviour.control[0]"]
+    tests: [p3_bench.test_init]
+  - id: REQ-25
+    spec: ["behaviour.control[0]"]
+    tests: [p3_bench.test_init]
+  - id: REQ-26
+    spec: ["behaviour.control[0]", "behaviour.counters[1]", "registers.map.BUSY_CYCLES"]
+    tests: [p3_bench.test_init, p3_bench.test_message_lengths]
+  # REQ-11 (v2): a push in the clock immediately after the INIT write is counted.
+  - id: REQ-11
+    spec: ["behaviour.control[1]"]
+    tests: [p3_bench.test_init_vs_push, p3_bench.test_init, p3_bench.test_random_messages]
+  - id: REQ-12
+    spec: ["behaviour.crc[4]"]
+    tests: [p3_bench.test_message_lengths, p3_bench.test_random_messages]
+  - id: REQ-13
+    spec: ["behaviour.counters[1]"]
+    tests: [p3_bench.test_message_lengths, p3_bench.test_random_messages]
+  - id: REQ-14
+    spec: ["timing.latency.crc_visibility"]
+    tests: [p3_bench.test_crc_visibility]
+  - id: REQ-27
+    spec: ["behaviour.crc[5]"]
+    tests: [p3_bench.test_crc_visibility]
+  - id: REQ-15
+    spec: ["behaviour.bus[2]", "timing.latency.read_data"]
+    tests: [p3_bench.test_read_latency_hold, p3_bench.test_random_ops]
+  - id: REQ-28
+    spec: ["behaviour.bus[2]"]
+    tests: [p3_bench.test_read_latency_hold]
+  - id: REQ-16
+    spec: ["registers.unmapped", "behaviour.bus[3]"]
+    tests: [p3_bench.test_scratch_ro_unmapped_tail, p3_bench.test_random_ops]
+  - id: REQ-29
+    spec: ["behaviour.bus[3]"]
+    tests: [p3_bench.test_scratch_ro_unmapped_tail, p3_bench.test_random_ops]
+  - id: REQ-17
+    spec: ["behaviour.bus[3]"]
+    tests: [p3_bench.test_scratch_ro_unmapped_tail]
+  - id: REQ-18
+    spec: ["behaviour.counters[0]"]
+    tests: [p3_bench.test_counter_width]
+  - id: REQ-30
+    spec: ["behaviour.counters[1]"]
+    tests: [p3_bench.test_counter_width]
+  - id: REQ-19
+    spec: ["reset"]
+    tests: [p3_analysis_links.test_analysis_smoke]
+  - id: REQ-20
+    spec: ["behaviour.pins[0]"]
+    tests: [p3_bench.test_reset_values, p3_analysis_links.test_analysis_smoke]
+  - id: REQ-31
+    spec: ["behaviour.pins[0]"]
+    tests: [p3_analysis_links.test_analysis_smoke]
+  - id: REQ-21
+    spec: ["behaviour.bus[0]"]
+    tests: [p3_analysis_links.test_analysis_smoke]
+proof:
+  - {requirement: REQ-01, method: simulation, artefact: p3_bench.test_reset_values}
+  - {requirement: REQ-01, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-02, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-03, method: simulation, artefact: p3_bench.test_scratch_ro_unmapped_tail}
+  - {requirement: REQ-22, method: simulation, artefact: p3_bench.test_reset_values}
+  - {requirement: REQ-04, method: simulation, artefact: p3_bench.test_init}
+  - {requirement: REQ-23, method: simulation, artefact: p3_bench.test_init}
+  - {requirement: REQ-05, method: simulation, artefact: p3_bench.test_random_messages}
+  - {requirement: REQ-05, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-06, method: simulation, artefact: p3_bench.test_random_messages}
+  - {requirement: REQ-06, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-07, method: simulation, artefact: p3_bench.test_message_lengths}
+  - {requirement: REQ-08, method: simulation, artefact: p3_bench.test_pushn_tail0}
+  - {requirement: REQ-09, method: simulation, artefact: p3_bench.test_scratch_ro_unmapped_tail}
+  - {requirement: REQ-10, method: simulation, artefact: p3_bench.test_init}
+  - {requirement: REQ-24, method: simulation, artefact: p3_bench.test_init}
+  - {requirement: REQ-25, method: simulation, artefact: p3_bench.test_init}
+  - {requirement: REQ-26, method: simulation, artefact: p3_bench.test_init}
+  - {requirement: REQ-11, method: simulation, artefact: p3_bench.test_init_vs_push}
+  - {requirement: REQ-12, method: simulation, artefact: p3_bench.test_message_lengths}
+  - {requirement: REQ-13, method: simulation, artefact: p3_bench.test_message_lengths}
+  - {requirement: REQ-13, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-14, method: simulation, artefact: p3_bench.test_crc_visibility}
+  - {requirement: REQ-27, method: simulation, artefact: p3_bench.test_crc_visibility}
+  - {requirement: REQ-15, method: simulation, artefact: p3_bench.test_read_latency_hold}
+  - {requirement: REQ-28, method: simulation, artefact: p3_bench.test_read_latency_hold}
+  - {requirement: REQ-16, method: simulation, artefact: p3_bench.test_scratch_ro_unmapped_tail}
+  - {requirement: REQ-29, method: simulation, artefact: p3_bench.test_scratch_ro_unmapped_tail}
+  - {requirement: REQ-17, method: simulation, artefact: p3_bench.test_scratch_ro_unmapped_tail}
+  - {requirement: REQ-19, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-20, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-20, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-31, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-21, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+replan:
+  - {requirement: REQ-04, method: formal, replaced_by: simulation, artefact: p3_bench.test_init, why: SymbiYosys is not installed, so the check is by simulation against the model}
+  - {requirement: REQ-23, method: formal, replaced_by: simulation, artefact: p3_bench.test_init, why: SymbiYosys is not installed, so the check is by simulation against the model}
+  - {requirement: REQ-08, method: formal, replaced_by: simulation, artefact: p3_bench.test_pushn_tail0, why: SymbiYosys is not installed, so the check is by simulation against the model}
+  - {requirement: REQ-09, method: formal, replaced_by: simulation, artefact: p3_bench.test_scratch_ro_unmapped_tail, why: SymbiYosys is not installed, so the check is by simulation against the model}
+  - {requirement: REQ-10, method: formal, replaced_by: simulation, artefact: p3_bench.test_init, why: SymbiYosys is not installed, so the check is by simulation against the model}
+  - {requirement: REQ-24, method: formal, replaced_by: simulation, artefact: p3_bench.test_init, why: SymbiYosys is not installed, so the check is by simulation against the model}
+  - {requirement: REQ-25, method: formal, replaced_by: simulation, artefact: p3_bench.test_init, why: SymbiYosys is not installed, so the check is by simulation against the model}
+  - {requirement: REQ-26, method: formal, replaced_by: simulation, artefact: p3_bench.test_init, why: SymbiYosys is not installed, so the check is by simulation against the model}
+  - {requirement: REQ-11, method: formal, replaced_by: simulation, artefact: p3_bench.test_init_vs_push, why: SymbiYosys is not installed, so the check is by simulation against the model}
+  - {requirement: REQ-16, method: formal, replaced_by: simulation, artefact: p3_bench.test_scratch_ro_unmapped_tail, why: SymbiYosys is not installed, so the check is by simulation against the model}
+  - {requirement: REQ-29, method: formal, replaced_by: simulation, artefact: p3_bench.test_scratch_ro_unmapped_tail, why: SymbiYosys is not installed, so the check is by simulation against the model}
+  - {requirement: REQ-18, method: formal, replaced_by: simulation, artefact: p3_bench.test_counter_width, why: SymbiYosys is not installed; simulation checks the counter past 16 bits and the 2^32 wrap is not reachable in simulation}
+  - {requirement: REQ-30, method: formal, replaced_by: simulation, artefact: p3_bench.test_counter_width, why: SymbiYosys is not installed; simulation checks the counter past 16 bits and the 2^32 wrap is not reachable in simulation}

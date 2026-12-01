@@ -1,0 +1,72 @@
+{
+ "design": "b255_clar_Xpin_r1",
+ "inputs": [
+  "build_word",
+  "h_addr",
+  "h_re",
+  "h_wdata",
+  "h_we"
+ ],
+ "counts": {
+  "requirements": 40,
+  "window": 1,
+  "coincidence": 3,
+  "assessed": 1,
+  "covered": 0,
+  "candidate": 1,
+  "not_assessed": 3,
+  "no_bench": 1
+ },
+ "findings": [
+  {
+   "id": "REQ-22",
+   "text": "INIT wins over a PUSH4 in the same clock.",
+   "kind": "coincidence",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-23",
+   "text": "INIT wins over a PUSH_N in the same clock.",
+   "kind": "coincidence",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-25",
+   "text": "A push in the same clock as a CRC read is excluded from the value read.",
+   "kind": "coincidence",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-26",
+   "text": "h_rdata shows the addressed register within 2 clocks of h_re.",
+   "kind": "window",
+   "n": 2,
+   "anchors": [
+    "h_re"
+   ],
+   "verdict": "candidate",
+   "traced_tests": [
+    "every test of the bench (the requirement is traced to none)"
+   ],
+   "evidence": [
+    "0 test(s) read, 0 drive h_re; closest other input after a drive of the anchor: none"
+   ],
+   "reason": ""
+  }
+ ]
+}

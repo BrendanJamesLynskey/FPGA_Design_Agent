@@ -38,7 +38,7 @@ def copy(run: Path, label: str) -> None:
     (dst / "gap_candidates.yaml").write_text(yaml.safe_dump({"candidates": bp.candidates(res)}, sort_keys=False))
     c = res["counts"]
     print(label, design.name, f"window {c['window']} assessed {c['assessed']} covered {c['covered']} candidate {c['candidate']}",
-          "GAP_REPORT.yaml present" if (design / "GAP_REPORT.yaml").is_file() or (design / "gaps").is_dir() else "no gap report")
+          "gap report present" if (design / "GAP_REPORT.yaml").is_file() or (design / "gaps").is_dir() or (design / "build" / "requirements" / "gaps").is_dir() else "no gap report")
 
 
 if __name__ == "__main__":

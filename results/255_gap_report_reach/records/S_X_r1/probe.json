@@ -1,0 +1,50 @@
+{
+ "design": "b255_S_p3_X_r1",
+ "inputs": [
+  "build_sig",
+  "h_addr",
+  "h_re",
+  "h_wdata",
+  "h_we"
+ ],
+ "counts": {
+  "requirements": 28,
+  "window": 1,
+  "coincidence": 1,
+  "assessed": 1,
+  "covered": 0,
+  "candidate": 1,
+  "not_assessed": 1,
+  "no_bench": 0
+ },
+ "findings": [
+  {
+   "id": "REQ-08",
+   "text": "INIT written in the same clock as a push drops the push.",
+   "kind": "coincidence",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-17",
+   "text": "h_rdata shows the addressed register within 2 clocks of h_re.",
+   "kind": "window",
+   "n": 2,
+   "anchors": [
+    "h_re"
+   ],
+   "verdict": "candidate",
+   "traced_tests": [
+    "crc_bench.test_read_latency_hold"
+   ],
+   "evidence": [
+    "1 test(s) read, 1 drive h_re; closest other input after a drive of the anchor: h_we at +2 clocks in crc_bench.test_read_latency_hold (line 81; anchor h_re line 82), the window is 0..1"
+   ],
+   "reason": ""
+  }
+ ]
+}
