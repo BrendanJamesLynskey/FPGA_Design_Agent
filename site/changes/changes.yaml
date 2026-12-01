@@ -33,6 +33,7 @@ values:
   dsp_setup: {source: results/199_dsp_fmax/README.md, expr: 're:setup-derived Fmax (\d+)'}
   yosys_rho: {source: results/231_yosys_depth/summary.json, expr: 'get:spearman'}
   yosys_n: {source: results/231_yosys_depth/summary.json, expr: 'get:n_cases'}
+  soak_runs: {source: results/259_soak_mode/sim_signatures.json, expr: 'get:n'}
 yosys_note: ""
 groups:
 - id: control
@@ -143,6 +144,14 @@ groups:
     limits: "A bitstream is not a pass: the count that matters, designs that work on hardware first time, is filled in only after the owner's run. No person intervened during the counted runs."
     evidence: [results/209_kr260_pilot/README.md, pilots/209/interventions.yaml]
     pages: [{href: worked-example.html, label: "Worked example: a 10G trading path on the KR260"}]
+  - id: soak
+    title: "Soak mode: random stimulus on the board, and a signature to check it"
+    prs: [383]
+    changed: "An optional soak mode, off unless asked for. A small wrapper between the register bus and the design draws pseudo-random register operations, folds every value the design returns into a signature, and the host compares that with a reference while the run goes. A mismatch is run again and sorted into a design bug, a fault in the reference, or a fault in the board or its set-up, and a replayable test is written from its seed. It was built by hand first on the K26 CRC engine, with a plan for the owner's board run, and stage 9 can now write the same pieces when asked, with no model call."
+    result: "In simulation the signature of the engine with the wrapper equals three references (a Python one and a C one written from the specification, and the design's own model) over {soak_runs} seeded runs. A planted fault, a counter that stops at its maximum instead of wrapping, is caught when the run is long enough to reach the wrap and not caught when it is too short, which is why the mode is meant for the board. The wrapper, references and engine changes were written by claude-sonnet-5-5 (Claude Code)."
+    limits: "Nothing has run on a board: the bitstream is built and the plan is written, and the owner's go-ahead is needed first. The wrapper spaces its operations apart, so back-to-back pushes are not soaked, and simulation is far too slow to reach a full-width wrap, so that case is for the board only."
+    evidence: [results/259_soak_mode/README.md, pilots/209/p3_crc_engine/soak/RUNBOOK.md, docs/agent.md]
+    pages: [{href: expertise.html#hil, label: "Expertise: hardware in the loop"}]
 - id: closure
   title: Timing closure and device facts
   intro: "How the agent closes timing, and what was measured about devices and tools along the way."
