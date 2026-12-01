@@ -77,6 +77,7 @@ From `records/C_r1/build/requirements/spec_returns.json` and `summary.json`: rai
 - The seed was never raised, but the counter-limit corner is also one that no test can reach in simulation (about 2^30 pushes), so a silent role says little; a gap report about it would have been valid, not required.
 - The control is not "unseeded" in the sense of having no ambiguity: its INIT clause is ambiguous, and that is what its role found. Any later control on this package should drop or fix the clause first.
 - Item 4's pause, the full-document answer and `python -m agent resume` were not run on a role-raised report; 253's planted runs are the only live evidence of them.
+- One line of `logs/b255_C2std_p3_r1.log` and of `records/C2_std_r1/summary.json` (the stage-0 interview question q10, whose text repeats a knowledge-bank prompt template) is replaced by a redaction note so the tracked files hold no prompt text (`test_99`); nothing else was edited.
 - C2 reuses 253's waivers file unchanged (it names the 253 executor as the waiver's author); I did not examine what it changed at stage 0.
 - The Clarifier prompt effect is n = 1 for the pinned prompt; the four new-prompt runs share one package.
 - The site data (`site/data/*.json`) regenerates identically with deepagents 0.7.32 (no diff: nothing the site draws changed); no site page was rebuilt.
