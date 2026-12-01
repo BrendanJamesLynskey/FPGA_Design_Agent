@@ -82,7 +82,7 @@ jobs:
       - name: Generated documents (brief 267) - every committed REQUIREMENTS.md, VERIFICATION_PLAN.md and DESIGN_SPEC.md equals what the records give (the doc gate)
         run: |
           for f in $(ls designs/*/docs/REQUIREMENTS.md arith/*/docs/REQUIREMENTS.md 2>/dev/null); do
-            python -m agent.graph.gendocs "$(dirname "$(dirname "$f")")" --check
+            python -m flow.gendocs "$(dirname "$(dirname "$f")")" --check
           done
       - name: Verification records current (brief 144) - VERIFIED.md and verified.json of every design and ip_lib entry equal the generator's output
         run: python -m flow.verified --check

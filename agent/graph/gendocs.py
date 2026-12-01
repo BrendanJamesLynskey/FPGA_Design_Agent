@@ -899,30 +899,3 @@ def to_blocks(md: str) -> list[dict[str, Any]]:
             out.append({"k": "p", "s": ln.replace("`", "")})
         i += 1
     return out
-
-
-# --------------------------------------------------------------------------------------------------------------------------------------------
-# the command line
-# --------------------------------------------------------------------------------------------------------------------------------------------
-def main(argv: list[str] | None = None) -> int:
-    import argparse
-    ap = argparse.ArgumentParser(prog="python -m agent.graph.gendocs", description="Generate or check the three documents of a design folder (no model call).")
-    ap.add_argument("design", type=Path)
-    ap.add_argument("--kind", choices=KINDS + ("all",), default="all")
-    ap.add_argument("--check", action="store_true", help="run the doc gate on the committed documents; exit 1 on a problem")
-    a = ap.parse_args(argv)
-    kinds = KINDS if a.kind == "all" else (a.kind,)
-    bad = 0
-    for k in kinds:
-        if a.check:
-            why = gate(a.design, k)
-            print(f"{FILES[k]}: " + ("ok" if not why else "; ".join(why)))
-            bad += bool(why)
-        else:
-            r = generate(a.design, k)
-            print(f"{r['file']}: version {r['version']}")
-    return 1 if bad else 0
-
-
-if __name__ == "__main__":
-    raise SystemExit(main())
