@@ -1,0 +1,365 @@
+{
+ "cell_words": {
+  "none": "none",
+  "r": "read",
+  "rw": "read and write",
+  "w": "write"
+ },
+ "columns": [
+  {
+   "gloss": "your plain-English request",
+   "id": "request",
+   "label": "Request",
+   "probe": "spec.md"
+  },
+  {
+   "gloss": "the structured, signed-off requirements (the Clarifier also reads the plain request, spec.md)",
+   "id": "spec",
+   "label": "Spec",
+   "probe": "spec.yaml"
+  },
+  {
+   "gloss": "the SystemVerilog the Designer writes",
+   "id": "rtl",
+   "label": "RTL",
+   "probe": "rtl/top.sv"
+  },
+  {
+   "gloss": "the short Python model written from the spec alone",
+   "id": "model",
+   "label": "Model",
+   "probe": "model.py"
+  },
+  {
+   "gloss": "the tests and checkers the Verifier writes",
+   "id": "tests",
+   "label": "Own tests",
+   "probe": "tests/test_design.py"
+  },
+  {
+   "gloss": "the hidden spec and tests, kept outside the design folder",
+   "id": "hidden",
+   "label": "Hidden tests",
+   "probe": "../hidden/acceptance.py"
+  },
+  {
+   "gloss": "what Vivado, the simulators and the gates wrote (build/)",
+   "id": "reports",
+   "label": "Build reports",
+   "probe": "build/reports/timing.rpt"
+  },
+  {
+   "gloss": "a role's note that the requirements have a gap",
+   "id": "gap",
+   "label": "Gap report",
+   "probe": "GAP_REPORT.yaml"
+  }
+ ],
+ "flows": [
+  {
+   "artefact": "spec",
+   "from": "spec",
+   "id": "spec_to_design",
+   "label": "the spec goes to the Designer, read-only",
+   "mode": "read",
+   "reason": "",
+   "status": "allowed",
+   "to": "design"
+  },
+  {
+   "artefact": "spec",
+   "from": "spec",
+   "id": "spec_to_verif",
+   "label": "the spec goes to the Verifier, read-only",
+   "mode": "read",
+   "reason": "",
+   "status": "allowed",
+   "to": "verif"
+  },
+  {
+   "artefact": "spec",
+   "from": "design",
+   "id": "design_writes_spec",
+   "label": "the Designer writing the spec",
+   "mode": "write",
+   "reason": "the Designer may not write spec.yaml",
+   "status": "blocked",
+   "to": "spec"
+  },
+  {
+   "artefact": "model",
+   "from": "verif",
+   "id": "checks_to_design",
+   "label": "the model and tests, read-only to the Designer",
+   "mode": "read",
+   "reason": "",
+   "status": "allowed",
+   "to": "design"
+  },
+  {
+   "artefact": "tests",
+   "from": "design",
+   "id": "design_writes_checks",
+   "label": "the Designer writing the model or tests",
+   "mode": "write",
+   "reason": "the Designer may not write tests/test_design.py",
+   "status": "blocked",
+   "to": "verif"
+  },
+  {
+   "artefact": "rtl",
+   "from": "design",
+   "id": "verif_reads_rtl",
+   "label": "the Verifier reading the RTL",
+   "mode": "read",
+   "reason": "the Verifier may not read rtl/top.sv",
+   "status": "blocked",
+   "to": "verif"
+  },
+  {
+   "artefact": "gap",
+   "from": "design",
+   "id": "gap_from_design",
+   "label": "a gap report, which becomes a question for you",
+   "mode": "write",
+   "reason": "",
+   "status": "allowed",
+   "to": "spec"
+  },
+  {
+   "artefact": "gap",
+   "from": "verif",
+   "id": "gap_from_verif",
+   "label": "a gap report, which becomes a question for you",
+   "mode": "write",
+   "reason": "",
+   "status": "allowed",
+   "to": "spec"
+  },
+  {
+   "artefact": "hidden",
+   "from": "design",
+   "id": "hidden_judges",
+   "label": "the grader runs the hidden tests on the RTL",
+   "mode": "judged",
+   "reason": "",
+   "status": "allowed",
+   "to": "hidden",
+   "walled": true
+  }
+ ],
+ "lanes": [
+  {
+   "human": "spec owner",
+   "id": "spec",
+   "inputs": [
+    "Request"
+   ],
+   "name": "Requirements agent, with you",
+   "outputs": [
+    "Spec"
+   ],
+   "role_ids": [
+    "clarify"
+   ],
+   "roles": [
+    "Clarifier"
+   ]
+  },
+  {
+   "human": "designer",
+   "id": "design",
+   "inputs": [
+    "Request",
+    "Spec",
+    "Model",
+    "Own tests",
+    "Build reports"
+   ],
+   "name": "Designer",
+   "outputs": [
+    "RTL",
+    "Gap report"
+   ],
+   "role_ids": [
+    "rtl"
+   ],
+   "roles": [
+    "Designer"
+   ]
+  },
+  {
+   "human": "verification engineer",
+   "id": "verif",
+   "inputs": [
+    "Spec"
+   ],
+   "name": "Verifier",
+   "outputs": [
+    "Model",
+    "Own tests",
+    "Gap report"
+   ],
+   "role_ids": [
+    "model",
+    "tests"
+   ],
+   "roles": [
+    "Modeller",
+    "Verifier"
+   ]
+  }
+ ],
+ "open": [
+  {
+   "id": "designer_reads_all",
+   "text": "The Designer can read the model and the agent's tests (its read list is every file in the design folder). The wall is one way: it can read them and cannot change them."
+  },
+  {
+   "id": "prompt_only",
+   "text": "How a role uses what it may read is a prompt instruction, not a jail setting. For example, nothing in code stops a Designer from shaping RTL to pass a visible test; the hidden tests are what check that it did not."
+  },
+  {
+   "id": "a2",
+   "text": "The independent spec reviewer (A2) is an experimental arm: a second agent, on another model, that challenges the signed-off spec before any RTL. Its status: not yet measured."
+  }
+ ],
+ "outside": [
+  {
+   "id": "readiness",
+   "path": "agent/graph/readiness.py",
+   "text": "Before any design work, the requirements are frozen only when two fresh readers who share no history predict the same behaviour on the same probe set and no question is open. Code compares the answers; no model gives the verdict. None of these roles sees RTL."
+  },
+  {
+   "id": "spec_return",
+   "path": "agent/graph/specreturn.py",
+   "text": "When a role raises a gap report, a fresh checker that is not the raising role reads the frozen requirements. The claim is either rejected (the requirements already cover it) or becomes one question to the person. The answer amends the requirements as a new version, and the run rewinds only as far as the earliest artefact that cites a changed requirement."
+  },
+  {
+   "id": "flow",
+   "path": "agent/graph/run.py",
+   "text": "Lint, simulation, Vivado and every gate are run by the deterministic flow, never by a role. A model cannot report a gate as passed."
+  },
+  {
+   "id": "hidden_runner",
+   "path": "benchmark/tools/run_task.py",
+   "text": "The hidden tests are run by the benchmark grader after a run. The agent's own tests, written by the Verifier, never count as a pass."
+  }
+ ],
+ "rows": [
+  {
+   "cells": {
+    "gap": "none",
+    "hidden": "none",
+    "model": "none",
+    "reports": "none",
+    "request": "r",
+    "rtl": "none",
+    "spec": "rw",
+    "tests": "none"
+   },
+   "id": "clarify",
+   "label": "Clarifier",
+   "stages": [
+    0
+   ],
+   "what": "Turns the plain-English request into a structured spec, asking about what it leaves open."
+  },
+  {
+   "cells": {
+    "gap": "rw",
+    "hidden": "none",
+    "model": "rw",
+    "reports": "none",
+    "request": "none",
+    "rtl": "none",
+    "spec": "r",
+    "tests": "none"
+   },
+   "id": "model",
+   "label": "Modeller",
+   "stages": [
+    2
+   ],
+   "what": "Writes a short Python reference model of the design from the spec alone. Blind to the RTL: never sees it."
+  },
+  {
+   "cells": {
+    "gap": "rw",
+    "hidden": "none",
+    "model": "r",
+    "reports": "none",
+    "request": "none",
+    "rtl": "none",
+    "spec": "r",
+    "tests": "rw"
+   },
+   "id": "tests",
+   "label": "Verifier",
+   "stages": [
+    2,
+    9
+   ],
+   "what": "Writes the tests and the test plan from the spec and the model. Never sees the RTL. Its own tests never decide a result; the hidden tests do."
+  },
+  {
+   "cells": {
+    "gap": "rw",
+    "hidden": "none",
+    "model": "r",
+    "reports": "r",
+    "request": "r",
+    "rtl": "rw",
+    "spec": "r",
+    "tests": "r"
+   },
+   "id": "rtl",
+   "label": "Designer",
+   "stages": "every other stage and every repair",
+   "what": "Writes the architecture, SystemVerilog, constraints and probes, and does every repair. Vivado implementation is run by the deterministic flow, not by this role."
+  }
+ ],
+ "source": "agent/graph/roles.py",
+ "walls": [
+  {
+   "holds": true,
+   "id": "designer_cannot_write_spec",
+   "text": "The Designer cannot write the spec. Only the Clarifier can, and only in stage 0."
+  },
+  {
+   "holds": true,
+   "id": "blind_to_rtl",
+   "text": "The Clarifier, the Modeller and the Verifier cannot read the RTL, so none of them can copy a misreading out of it."
+  },
+  {
+   "holds": true,
+   "id": "model_sees_only_spec",
+   "text": "The Modeller reads only the spec, so the reference model comes from the requirements alone."
+  },
+  {
+   "holds": true,
+   "id": "designer_cannot_write_checks",
+   "text": "The Designer cannot write the model or the tests that judge its RTL."
+  },
+  {
+   "holds": true,
+   "id": "hidden_unreachable",
+   "text": "No role can read or write the hidden spec or hidden tests: they sit outside the design folder, which is all a role's file tools can reach."
+  },
+  {
+   "holds": true,
+   "id": "reports_flow_only",
+   "text": "No role can write a build report or a gate result; the deterministic flow writes them (the jail's build/ is read-only to every role)."
+  },
+  {
+   "holds": true,
+   "id": "gap_not_edit",
+   "text": "A role that finds a gap in the requirements raises a gap report. It cannot edit the spec to match what it built."
+  },
+  {
+   "holds": true,
+   "id": "kept_file_lock",
+   "text": "A file that a spec return kept (its hash is locked) cannot be written by any role until a later return lists it as redone."
+  }
+ ]
+}

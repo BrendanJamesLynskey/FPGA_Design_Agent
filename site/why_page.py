@@ -81,9 +81,9 @@ def drawer(d: dict) -> str:
     return f'<details class="area why" id="{e(d["id"])}">{head}{body}</details>'
 
 
-def body(W: dict) -> str:
+def body(W: dict, sep: str = "") -> str:
     ctl = ('<div class="areactl" id="areactl" hidden><button type="button" id="expand-all">Expand all</button>'
            '<button type="button" id="collapse-all">Collapse all</button></div>')
     hero = (f'<section class="hero whyhero"><p class="eyebrow">Why FPGA Force: the one-page summary</p><h1>{e(W["intro"]["answer"])}</h1>'
             f'<p class="lede">{e(W["intro"]["note"])}</p></section>')
-    return hero + figure(W["caption"]) + '<h2 id="drawers">What makes it different</h2>' + ctl + "".join(drawer(d) for d in W["drawers"])
+    return hero + sep + figure(W["caption"]) + '<h2 id="drawers">What makes it different</h2>' + ctl + "".join(drawer(d) for d in W["drawers"])
