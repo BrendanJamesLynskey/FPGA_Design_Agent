@@ -478,6 +478,8 @@ def main():
            "skills": expertise.skills_doc(), "expertise": expertise.build()}
     out["dev"]["rebuild_vivado"] = jload(REBUILDS)["vivado"] if REBUILDS.exists() else None   # the release the saved designs were rebuilt on
     out["agent_graph"] = agent_arch.build(out["replay"], out["skills"])     # brief 43: the agent's graph, roles and two replays, from the code
+    import separation
+    out["separation"] = separation.build()                              # brief 263: the who-sees-what matrix, from the role jails
     import loop
     out["loop"] = loop.build(dict(out["agent_graph"], vivado=out["board"]["vivado"]))     # brief 47: the home page's feedback loop
     import showcase

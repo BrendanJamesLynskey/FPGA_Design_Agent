@@ -208,9 +208,16 @@ def block(name, d):
     if name == "traceability_body":
         import traceability_page
         return traceability_page.body(d["traceability"])
+    if name == "separation_summary":
+        import separation_page
+        return separation_page.summary(d["separation"])
+    if name == "separation_section":
+        import separation_page
+        return separation_page.section(d["separation"])
     if name == "why_body":
         import why_page
-        return why_page.body(d["why"]["content"])
+        import separation_page
+        return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]))
     if name == "changes_body":
         import changes_page
         return changes_page.body(d["changes"]["content"])
@@ -398,7 +405,7 @@ def _trace_summary(rest):
 
 # brief 237: the pages whose sections become drawers (site/drawers.py): which drawers are open on load, and (only) which headings are drawn as drawers
 DRAWERS = {
-    "agent.html": {"open_ids": {"architecture"}},
+    "agent.html": {"open_ids": {"architecture", "separation"}},
     "story.html": {"open_ids": {"lessons", "limits"}},
     "verification.html": {"open_ids": {"map", "catches", "limits"}},
     "flow-notes.html": {"articles": True},

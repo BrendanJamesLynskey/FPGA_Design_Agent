@@ -718,3 +718,31 @@ details.area.sec[open] > summary .as { display: none; }
 details.area.sec > .abody > h3:first-child { margin-top: .6em; }
 .toc span { color: var(--ink-3); }
 main#main { padding-top: 18px; }
+
+/* role separation (brief 263): the three lanes, the who-sees-what matrix */
+.sepsum { margin: 18px 0 8px; }
+.sepsum .who p { margin: .2em 0; font-size: .94rem; }
+.seplanes li { margin: .3em 0; }
+.sepfig { margin: 14px 0; }
+.sepfig .lay-w svg { max-width: 960px; }
+.sepmx th, .sepmx td { font-size: .85rem; }
+.sepmx td.sep-none { color: var(--ink-3); }
+.sepmx td.sep-rw { font-weight: 600; }
+.sepfig svg { max-width: 100%; }
+.sepfig:not(.big) .lay-w svg { max-width: 820px; }
+.sepfig .lay-n svg { max-width: 400px; }
+.sepsvg .sepwall { stroke: var(--ink); stroke-width: 5; stroke-linecap: butt; }
+.sepsvg .ed.gap { stroke-dasharray: 5 4; }
+.sepsvg .sepx-line { stroke: var(--ink-3); stroke-width: 1.5; stroke-dasharray: 4 3; fill: none; }
+.sepsvg .sepx { stroke: var(--warn); stroke-width: 2.5; fill: none; }
+.sepsvg .sepbadge { fill: var(--bg); stroke: var(--ink); stroke-width: 1.5; }
+.sepsvg text.sepn { font-size: 11px; font-weight: 600; fill: var(--ink); }
+.sepsvg .sepflow:focus { outline: none; }
+.sepsvg .sepflow:focus-visible .sepbadge, .sepsvg .sepflow:hover .sepbadge { stroke: var(--accent); stroke-width: 2.5; }
+.sepsvg .sepdot { display: none; fill: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .sepsvg .sepdot { display: block; offset-distance: 0%; animation: sepmove 4.5s linear infinite; }
+  @keyframes sepmove { 0% { offset-distance: 0%; opacity: 0; } 10% { opacity: 1; } 90% { opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+}
+.sepcross { font-size: .92rem; padding-left: 1.6em; max-width: var(--measure); }
+.sepcross li { margin: .25em 0; }
