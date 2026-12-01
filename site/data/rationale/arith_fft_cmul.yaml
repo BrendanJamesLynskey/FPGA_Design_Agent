@@ -1,0 +1,26 @@
+example: arith_fft_cmul
+requirements:
+  - id: FCMUL-F-MODEL
+    text: "The model is the one written reference for the complex multiplier: the RTL, the tests and the proofs are all judged against it. If the model itself were wrong, every later check would agree with a wrong answer, so it is checked on its own first."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FCMUL-F-EXACT
+    text: "The RTL has to do exactly what the model does, because the model is what the specification defines. A single differing bit would pass unnoticed by a user who relies on the stated function, so equality is checked in every clock rather than by eye."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FCMUL-F-LAT
+    text: "A user of the complex multiplier builds the surrounding pipeline around the stated latency, so a wrong figure shifts every downstream valid bit. Running the bench with a deliberately wrong latency shows that a pass is evidence of the right latency and not an assumption."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FCMUL-F-EQUIV
+    text: "Simulation only covers the inputs that were tried. Formal checks of the multiplier's properties cover every input at the parameters listed in the job file, and the file states where a check is only bounded."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FCMUL-F-BENCH
+    text: "A bench that never fails proves nothing. Seeding known faults into the RTL shows that the bench would notice the kinds of mistake a real change could introduce."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FCMUL-F-PACKAGE
+    text: "The RTL, the specification and the Vivado build files are three descriptions of one block. If they drift apart, a user could build something other than what the specification promises, and lint warnings often mark real bugs."
+    source: post_hoc
+    written: "2026-12-01"

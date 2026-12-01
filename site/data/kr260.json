@@ -140,6 +140,11 @@
     }
    },
    "id": "R1",
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The path carries prices in and orders out, so a block or frame that differs from what an independent reference model computes would send a wrong order or corrupt a frame on the wire. Only a model written apart from the RTL can catch a misreading shared by the design and its own bench.",
+    "written": "2026-12-01"
+   },
    "text": "Blocks and frames are exactly what an independent reference model says"
   },
   {
@@ -156,6 +161,11 @@
     }
    },
    "id": "R2",
+   "rationale": {
+    "source": "post_hoc",
+    "text": "An order that leaves the block is an action on a market. A wrong or stale order that is sent without a flag cannot be told apart from a good one downstream, so the requirement is that such an order is either never sent or is marked.",
+    "written": "2026-12-01"
+   },
    "text": "A wrong or stale order is never sent unflagged"
   },
   {
@@ -172,6 +182,11 @@
     }
    },
    "id": "R3",
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The rate-match option was added after the default build was already verified. Requiring the default build to be unchanged means the earlier evidence for it still holds, instead of being re-argued after every new option.",
+    "written": "2026-12-01"
+   },
    "text": "The default build is unchanged by the new rate-match option"
   },
   {
@@ -183,6 +198,11 @@
     }
    },
    "id": "R4",
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The design runs in the transmit user clock of the 10G link. A path that misses setup at that clock can work in simulation and fail on the board, so timing is met at the clock the link actually uses.",
+    "written": "2026-12-01"
+   },
    "text": "Timing is met at the transmit user clock, 161.13 MHz"
   },
   {
@@ -194,6 +214,11 @@
     }
    },
    "id": "R5",
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A clock crossing that the tools do not report is not checked by the tools either, and a waiver hides a crossing instead of fixing it. The requirement is that no such crossing exists and that no waiver is needed.",
+    "written": "2026-12-01"
+   },
    "text": "No clock crossing the tools cannot see, and no waiver"
   },
   {
@@ -210,6 +235,11 @@
     }
    },
    "id": "R6",
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A latency figure with no stated start and end events cannot be compared with another, and the page's builds are compared with each other. Every latency is therefore given with its definition and the way it was measured.",
+    "written": "2026-12-01"
+   },
    "text": "Every latency is stated with its definition"
   },
   {
@@ -221,6 +251,11 @@
     }
    },
    "id": "R7",
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A 10G serial receiver works only while the eye after the equaliser is open enough for the sampling point. Margin in the eye is what tells a link that works on one module from one that happens to work.",
+    "written": "2026-12-01"
+   },
    "text": "The receiver has margin (eye after the equaliser)"
   }
  ],

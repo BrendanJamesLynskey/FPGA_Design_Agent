@@ -1,0 +1,26 @@
+example: t1_bcd_updown
+requirements:
+  - id: "REQ-01"
+    text: "Without a defined step and a wrap at 10000 the counter would overflow past four decimal digits or go negative, and the display could show values that are not decimal. The model fixes the behaviour at both ends so a user sees the same result every time."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-02"
+    text: "Mechanical switch contacts bounce, so a raw edge can count several times for one press. Ignoring changes shorter than the debounce time, and not repeating while held, makes one physical press equal one count."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-03"
+    text: "A four-digit display is multiplexed, so only one digit is lit at a time, and blanking leading zeros keeps the number readable as a plain decimal. Without this rule the user would see zero-padded or mis-ordered digits."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-04"
+    text: "Software reaches the design only through the register window, so the map, reset values and the rule for out-of-range writes must be fixed. Otherwise a write can leave COUNT in a state the display cannot represent."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-05"
+    text: "The board clock is 100 MHz, so the design must meet that period to work reliably on the device. A path with no constraint is not checked at all, so a timing failure could go unnoticed."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-06"
+    text: "Simulation uses the model's own view of the registers, so a check on the real board confirms the synthesised design behaves the same way. It guards against differences between simulation and the device."
+    source: post_hoc
+    written: "2026-12-01"

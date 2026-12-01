@@ -1,0 +1,21 @@
+example: t2_spi_master_modes
+requirements:
+  - id: REQ-01
+    text: "SPI parts differ in clock polarity and phase, and a master that is to work with a part plugged in later must support all four modes with the data on the right edges."
+    source: benchmark/tasks/t2_spi_master_modes/spec.md
+  - id: REQ-02
+    text: "Different parts use 8- or 16-bit frames and either bit order, so the master supports both, and the received frame is stored in the same order as it was sent."
+    source: benchmark/tasks/t2_spi_master_modes/spec.md
+  - id: REQ-03
+    text: "The divisor sets the SCLK half period, so edges must be exactly that many clocks apart for the clock rate to be what the user chose. A divisor below 2 is not accepted because it does not give a usable clock."
+    source: benchmark/tasks/t2_spi_master_modes/spec.md
+  - id: REQ-04
+    text: "Some parts need a command and then data in a single chip select, so the hold setting keeps CS_N low across frames, and clearing it releases the chip."
+    source: benchmark/tasks/t2_spi_master_modes/spec.md
+  - id: REQ-05
+    text: "With nothing plugged in the master can still be tested on the board, because the internal loopback feeds MOSI back to MISO and each frame returns its own data."
+    source: benchmark/tasks/t2_spi_master_modes/spec.md
+  - id: REQ-06
+    text: "A design that misses timing at the 100 MHz board clock can work in simulation and fail on the board, and an unconstrained path hides such a failure from the timing report. The requirement keeps the build honest about the clock it runs at."
+    source: post_hoc
+    written: "2026-12-01"

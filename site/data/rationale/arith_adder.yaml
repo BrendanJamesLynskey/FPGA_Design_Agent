@@ -1,0 +1,42 @@
+example: arith_adder
+requirements:
+  - id: ADD-F-MODEL
+    text: "The model is the one written reference for the adder and subtractor: the RTL, the tests and the proofs are all judged against it. If the model itself were wrong, every later check would agree with a wrong answer, so it is checked on its own first."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ADD-F-EXACT
+    text: "The RTL has to do exactly what the model does, because the model is what the specification defines. A single differing bit would pass unnoticed by a user who relies on the stated function, so equality is checked in every clock rather than by eye."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ADD-F-LAT
+    text: "A user of the adder and subtractor builds the surrounding pipeline around the stated latency, so a wrong figure shifts every downstream valid bit. Running the bench with a deliberately wrong latency shows that a pass is evidence of the right latency and not an assumption."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ADD-F-EQUIV
+    text: "Simulation only covers the inputs that were tried. A formal check against an independent description covers every input at the widths where the tools finish, and it states honestly where a check is only bounded."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ADD-F-BENCH
+    text: "A bench that never fails proves nothing. Seeding known faults into the RTL shows that the bench would notice the kinds of mistake a real change could introduce."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ADD-F-HARNESS
+    text: "A user who instantiates the adder and subtractor in their own design needs to rerun the checks on their instance without the rest of this repository. A standalone harness that also catches faults makes that practical and trustworthy."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ADD-F-PACKAGE
+    text: "The RTL, the specification and the Vivado build files are three descriptions of one block. If they drift apart, a user could build something other than what the specification promises, and lint warnings often mark real bugs."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ADD-F-LEAN-CS
+    text: "A proof for every block width and operand pair covers what simulation and fixed-width formal checks cannot. It shows the carry-select composition equals plain addition in general."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ADD-F-LEAN-SUB
+    text: "Every variant's subtract path depends on this identity, so it is worth proving for every width. It is what lets one adder serve both operations."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ADD-P-OOC
+    text: "Synthesis and placement-and-routing out of context show whether each library point really fits and meets timing on Artix-7 and K26. Only an implemented result, not an estimate, tells a user what the block costs in a design."
+    source: post_hoc
+    written: "2026-12-01"

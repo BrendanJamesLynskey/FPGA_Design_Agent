@@ -1,0 +1,38 @@
+example: arith_fft_bfp
+requirements:
+  - id: FBFP-F-MODEL
+    text: "The model is the one written reference for the block-floating-point FFT: the RTL, the tests and the proofs are all judged against it. If the model itself were wrong, every later check would agree with a wrong answer, so it is checked on its own first."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FBFP-F-EXACT
+    text: "The RTL and its exponent word must equal the model, because the model defines the specified result. A single differing bit would go unnoticed by a user relying on the stated function."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FBFP-F-LAT
+    text: "A user of the block-floating-point FFT builds the surrounding pipeline around the stated latency, so a wrong figure shifts every downstream valid bit. Running the bench with a deliberately wrong latency shows that a pass is evidence of the right latency and not an assumption."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FBFP-F-BENCH
+    text: "A bench that never fails proves nothing. Seeding known faults into the RTL shows that the bench would notice the kinds of mistake a real change could introduce."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FBFP-F-PACKAGE
+    text: "The RTL, the specification and the Vivado build files are three descriptions of one block. If they drift apart, a user could build something other than what the specification promises, and lint warnings often mark real bugs."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FBFP-F-ACCURACY
+    text: "Block floating point trades a stored exponent for dynamic range, so its error depends on the input level. It is measured against NumPy beside the scaled and unscaled modes so a user can compare the three modes."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FBFP-F-LEVELS
+    text: "Block floating point exists to cope with signals of very different level. Frames across the range, including extreme cases, check that each exponent range is reached and that the exponent word is correct and travels with its frame."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FBFP-F-BACKPRESSURE
+    text: "A consumer that cannot always take data must be able to stall the block without corrupting the output. Checking the output frames and the held signals under random stalls shows that stalling changes only the timing."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FBFP-F-HARNESS
+    text: "A user who instantiates the block-floating-point FFT in their own design needs to rerun the checks on their instance without the rest of this repository. A standalone harness that also catches faults makes that practical and trustworthy."
+    source: post_hoc
+    written: "2026-12-01"

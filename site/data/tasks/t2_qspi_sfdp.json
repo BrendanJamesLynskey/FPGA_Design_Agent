@@ -353,6 +353,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_qspi_sfdp/spec.md",
+    "text": "The JEDEC ID and SFDP reads have to follow the flash's command format exactly: opcode, address, the dummy clocks the SFDP read needs, then data, in SPI mode 0."
+   },
    "text": "RDID and RSFDP (address 0, 8 dummy cycles, 16 bytes) are sent exactly as listed, in mode 0"
   },
   {
@@ -361,6 +365,10 @@
     "simulation",
     "analysis"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_qspi_sfdp/spec.md",
+    "text": "The flash holds the board's bitstream, so the design must never send anything but the two read commands. Any other opcode could erase or write the configuration."
+   },
    "text": "No opcode other than 0x9F and 0x5A ever reaches the flash"
   },
   {
@@ -368,6 +376,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_qspi_sfdp/spec.md",
+    "text": "The registers are how the user sees what the flash returned, so they must hold exactly the returned bytes, and the signature flag must reflect whether they spell the SFDP signature."
+   },
    "text": "ID, SFDP0-3 and SIG_OK hold what the flash returned"
   },
   {
@@ -376,6 +388,10 @@
     "simulation",
     "analysis"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_qspi_sfdp/spec.md",
+    "text": "After configuration the flash clock pin belongs to the configuration logic, so the clock has to leave through the STARTUPE2 primitive, with start-up cycles. WP# low and HOLD# high keep the flash from being write protected or paused during a read."
+   },
    "text": "SCK leaves through STARTUPE2 USRCCLKO, with start-up cycles; WP# low, HOLD# high"
   },
   {
@@ -383,6 +399,11 @@
    "proof": [
     "hardware"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The flash on the board should return its real ID, 01 20 18, which shows the whole path (STARTUPE2 clock, chip select and data lines) works on the board.",
+    "written": "2026-12-01"
+   },
    "text": "On the board the ID reads 01 20 18"
   },
   {
@@ -390,6 +411,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A design that misses timing at the 100 MHz board clock can work in simulation and fail on the board, and an unconstrained path hides such a failure from the timing report. The requirement keeps the build honest about the clock it runs at.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   }
  ],

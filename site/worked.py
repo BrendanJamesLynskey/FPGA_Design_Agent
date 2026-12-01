@@ -13,6 +13,7 @@ from pathlib import Path
 
 import yaml
 
+import rationale
 from agent_page import E, box, defs, lines, text, wrap
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -84,7 +85,8 @@ def build():
             cells[kid] = {"state": c["state"], "text": c["text"].format(**{k: _fmt(v) for k, v in facts.items()}), "file": c["file"]}
             assert (ROOT / c["file"]).exists(), c["file"]
         reqs.append({"id": r["id"], "text": r["text"], "cells": cells})
-    return {"facts": facts, "sources": src, "builds": builds, "kinds": kinds, "requirements": reqs}
+    import rationale                                    # brief 264
+    return {"facts": facts, "sources": src, "builds": builds, "kinds": kinds, "requirements": rationale.attach("worked_kr260", reqs)}
 
 
 # ------------------------------------------------------------------ the flow figure (home page)
@@ -180,7 +182,7 @@ def matrix(d):
             label = {"pass": "passed", "measured": "measured"}[c["state"]]
             cells.append(f'<td class="ev {c["state"]}" data-order="{ki}"><details><summary><span class="mk" aria-hidden="true">{"+" if c["state"]=="pass" else "~"}</span><span class="vh">{label}: </span>'
                          f'<span class="sw">{label}</span></summary><p>{E(c["text"])} <a href="{blob(c["file"])}">record</a></p></details></td>')
-        rows.append(f'<tr><th scope="row"><span class="rid">{r["id"]}</span> {E(r["text"])}</th>{"".join(cells)}</tr>')
+        rows.append(f'<tr><th scope="row"><span class="rid">{r["id"]}</span> {E(r["text"])}{rationale.drawers(r["id"], r["rationale"])}</th>{"".join(cells)}</tr>')
     return (f'<div class="tablewrap" tabindex="0"><table class="evm" id="evm"><caption class="vh">Requirements of the KR260 10G design against kinds of evidence</caption>'
             f'<thead><tr><th scope="col">Requirement</th>{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
 

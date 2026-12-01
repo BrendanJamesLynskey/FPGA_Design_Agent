@@ -321,6 +321,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c11_nco_mixer/spec.md",
+    "text": "A down-converter is only useful if the mixer products are exact for the stated tone table, sign convention and rounding. Comparing every output pair with the model catches a wrong table index, sign or truncation."
+   },
    "text": "every (i_out, q_out) equals the model's"
   },
   {
@@ -328,6 +332,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c11_nco_mixer/spec.md",
+    "text": "The oscillator phase must stand still when no sample is presented, otherwise the tone would drift against the sample stream. The result must also come exactly one clock after each enabled clock and on no other clock, so the output stays aligned with the input."
+   },
    "text": "the phase advances only on enabled clocks; a result appears one clock after each enabled clock"
   },
   {
@@ -335,6 +343,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Without a closed timing check at the 100 MHz board clock the block could pass simulation yet fail on the real Nexys A7-100T, where the oscillator runs at 100 MHz; the requirement makes the speed part of what is proved. The spec says the block must close timing at 100 MHz.",
+    "written": "2026-12-01"
+   },
    "text": "timing closes at 100 MHz"
   }
  ],

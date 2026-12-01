@@ -1,0 +1,17 @@
+example: c14_int8_dot_requant
+requirements:
+  - id: REQ-01
+    text: "The block feeds a quantised neural-network layer, and the spec says every output is compared exactly with the owner's own calculation. Extremes, saturation at both ends and exact halves are where rounding and clamping mistakes show up."
+    source: benchmark/course/tasks/c14_int8_dot_requant/spec.md
+  - id: REQ-02
+    text: "The result flag tells the shell when y and acc can be read. If READY were high too early or stayed high from an earlier result, a read would return stale or half-computed values."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-03
+    text: "The relu switch changes the lower limit of the answer, and mult is an unsigned 16-bit scale. A wrong limit or a signed treatment of mult gives wrong answers only for particular inputs, so the requirement covers each case."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-04
+    text: "A design that misses 100 MHz, or leaves a path without a timing constraint, can work in simulation and still fail on the board, because the tools would not have checked that path. The 100 MHz figure is the Nexys A7 board clock."
+    source: post_hoc
+    written: "2026-12-01"

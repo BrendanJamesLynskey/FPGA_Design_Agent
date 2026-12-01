@@ -284,6 +284,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c13_hough_lines/spec.md",
+    "text": "The block is useful only if the counts it holds are exactly the votes of the model for each direction and distance. Single lines and several lines at once test that the accumulation is right and that lines do not disturb each other."
+   },
    "text": "the counts read back equal the model's accumulator for pictures of single lines (diagonal, vertical) and for several lines at once"
   },
   {
@@ -291,6 +295,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c13_hough_lines/spec.md",
+    "text": "A new picture must start from zero, so that votes from an earlier picture do not appear as false lines. The spec states that the clear command starts a new picture by zeroing all counts."
+   },
    "text": "CLEAR zeroes all counts and a new picture starts from zero"
   },
   {
@@ -298,6 +306,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c13_hough_lines/hidden/spec.yaml",
+    "text": "The distance table has 96 entries from -48 to +47, and the requirement shows it is large enough for every vote a 32 x 32 picture can cast, so no real vote is lost. Votes outside it would be dropped."
+   },
    "text": "the 96-entry distance table (-48 to +47) covers every vote of a 32 x 32 picture, and votes outside it would be dropped"
   },
   {
@@ -305,6 +317,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Without a closed timing check at the 100 MHz board clock the block could pass simulation yet fail on the real Nexys A7-100T, where the oscillator runs at 100 MHz; the requirement makes the speed part of what is proved. Having no unconstrained path means every path is covered by the timing check, so a passing result cannot hide an unchecked one.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   }
  ],

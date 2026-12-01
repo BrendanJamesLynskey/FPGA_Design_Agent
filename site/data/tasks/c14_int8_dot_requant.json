@@ -314,6 +314,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c14_int8_dot_requant/spec.md",
+    "text": "The block feeds a quantised neural-network layer, and the spec says every output is compared exactly with the owner's own calculation. Extremes, saturation at both ends and exact halves are where rounding and clamping mistakes show up."
+   },
    "text": "Y and ACC equal the model for every tested case, including extremes, both saturations and exact halves"
   },
   {
@@ -321,6 +325,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The result flag tells the shell when y and acc can be read. If READY were high too early or stayed high from an earlier result, a read would return stale or half-computed values.",
+    "written": "2026-12-01"
+   },
    "text": "READY is 0 after GO is written and 1 when the result is available"
   },
   {
@@ -328,6 +337,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The relu switch changes the lower limit of the answer, and mult is an unsigned 16-bit scale. A wrong limit or a signed treatment of mult gives wrong answers only for particular inputs, so the requirement covers each case.",
+    "written": "2026-12-01"
+   },
    "text": "relu limits the answer at 0; without relu the lower limit is -128; mult is unsigned"
   },
   {
@@ -335,6 +349,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A design that misses 100 MHz, or leaves a path without a timing constraint, can work in simulation and still fail on the board, because the tools would not have checked that path. The 100 MHz figure is the Nexys A7 board clock.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   }
  ],

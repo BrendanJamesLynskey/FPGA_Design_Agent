@@ -1,0 +1,30 @@
+example: t1_gray_stepper
+requirements:
+  - id: "REQ-01"
+    text: "The point of a Gray code is that only one bit changes per step, so no reader can see a wrong intermediate value. If any step, including the wrap from the last value to the first, changed two bits, that property would be lost."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-02"
+    text: "GRAY must always be the Gray encoding of BIN, and BIN must move by one in the direction set by SW[15]. Otherwise the two views of the count could disagree or the stepper could skip values."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-03"
+    text: "The automatic rate is set by RATE and TICK_CYCLES, so the spacing between steps must be exact to be a usable timing reference. RATE = 0 gives software a way to stop the automatic steps."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-04"
+    text: "A mechanical button bounces, so without debouncing one press could step the count several times. One debounced press must give exactly one step."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-05"
+    text: "Software reads and controls the stepper only through the register window, so its map and reset values must be fixed. Without them the registers could start in an unknown state."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-06"
+    text: "The board clock is 100 MHz, so the design must meet that period to work reliably on the device. A path with no constraint is not checked at all, so a timing failure could go unnoticed."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-07"
+    text: "Reading the registers and seeing automatic steps on the real board confirms that the synthesised design, clocking and register window behave as the model predicts."
+    source: post_hoc
+    written: "2026-12-01"

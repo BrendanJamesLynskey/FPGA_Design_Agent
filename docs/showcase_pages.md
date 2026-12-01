@@ -189,3 +189,16 @@ at 390 and 1280 px, light and dark, with and without reduced motion. It fails on
 Each published project can add an entry to `site/portfolio/portfolio.json` in the same shape as the main entry: a
 title, one sentence, three facts each with its `source` in `site/data`, a still and a short silent animation recorded
 from the page's own hero, and the canonical URL.
+
+## Every published requirement carries a rationale (brief 264)
+
+Wherever the site lists an example's requirements (a problem page, the traceability page, the worked example), each requirement is its own
+item with a closed drawer, "Why this requirement". The text comes from `site/data/rationale/<example>.yaml` (format and rules in the
+docstring of `site/rationale.py`), never from the page code. `<example>` is the task id, the design name or `worked_kr260`.
+
+- `id`, `text` (why the requirement exists) and `source`: a repo file that states the reason, or `post_hoc` with `written: <date>`; the
+  page then says "Rationale written after the fact". Never invent a design decision or a user statement; cite standards by clause, never quote.
+- A requirement that bundles conditions may be split on the page only, with `parts` (`a`, `b`, shown as `REQ-03a`); the frozen spec is untouched.
+- `site/export.py` fails if a published requirement has no entry or an entry names a requirement that does not exist, and
+  `site/tests/test_rationale.py` checks the same. A new example must add its rationale file before its page can be built.
+- The showcase pages list no requirements yet ("Requirements traced" says so); when one does, it follows this rule.

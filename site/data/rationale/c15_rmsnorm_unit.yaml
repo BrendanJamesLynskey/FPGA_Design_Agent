@@ -1,0 +1,16 @@
+example: c15_rmsnorm_unit
+requirements:
+  - id: REQ-01
+    text: "The spec sets an accuracy of 1 unit of the last place (1/256) against the true real-number result, over inputs from a few units in the last place up to full scale. Small inputs make the square root and division approximations hardest, so both ends are tested."
+    source: benchmark/course/tasks/c15_rmsnorm_unit/spec.md
+  - id: REQ-02
+    text: "The spec names these two cases: sixteen numbers of very different sizes, and an all-zero input, where the tiny added constant keeps the output at zero and avoids a division by zero."
+    source: benchmark/course/tasks/c15_rmsnorm_unit/spec.md
+  - id: REQ-03
+    text: "The result flag tells the shell when the 16 outputs can be read. If READY were high too early or stayed high from an earlier result, a read would return stale or partial values."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-04
+    text: "A design that misses 100 MHz, or leaves a path without a timing constraint, can work in simulation and still fail on the board, because the tools would not have checked that path. The 100 MHz figure is the Nexys A7 board clock."
+    source: post_hoc
+    written: "2026-12-01"

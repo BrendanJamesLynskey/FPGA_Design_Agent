@@ -1,0 +1,42 @@
+example: arith_fft
+requirements:
+  - id: FFT-F-MODEL
+    text: "The model is the one written reference for the FFT: the RTL, the tests and the proofs are all judged against it. If the model itself were wrong, every later check would agree with a wrong answer, so it is checked on its own first."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFT-F-EXACT
+    text: "The RTL has to do exactly what the model does, because the model is what the specification defines. A single differing bit would pass unnoticed by a user who relies on the stated function, so equality is checked in every clock rather than by eye."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFT-F-LAT
+    text: "A user of the FFT builds the surrounding pipeline around the stated latency, so a wrong figure shifts every downstream valid bit. Running the bench with a deliberately wrong latency shows that a pass is evidence of the right latency and not an assumption."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFT-F-EQUIV
+    text: "Simulation only covers the inputs that were tried. Formal checks of the properties named in the job file cover every input at the listed parameters, and the file states where a check is only bounded."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFT-F-BENCH
+    text: "A bench that never fails proves nothing. Seeding known faults into the RTL shows that the bench would notice the kinds of mistake a real change could introduce."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFT-F-PACKAGE
+    text: "The RTL, the specification and the Vivado build files are three descriptions of one block. If they drift apart, a user could build something other than what the specification promises, and lint warnings often mark real bugs."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFT-F-BACKPRESSURE
+    text: "A consumer that cannot always take data must be able to stall the block without corrupting the output. Checking the output frames and the held signals under random stalls shows that stalling changes only the timing."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFT-F-ACCURACY
+    text: "A transform in fixed-point arithmetic differs from the ideal one because of twiddle quantisation and rounding. The error against a double-precision reference is measured and stated so a user can judge whether the block suits their precision need."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFT-F-ROUNDTRIP
+    text: "A forward transform followed by an inverse one is a basic test of correctness for any user of a transform pair. It shows that the two directions are consistent and the stated scaling is as documented."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFT-F-FASTCONV
+    text: "Fast convolution is the main use of an FFT pair, so checking it against direct convolution tests the transforms in a realistic use. It is stated as a model-only check at this stage."
+    source: post_hoc
+    written: "2026-12-01"

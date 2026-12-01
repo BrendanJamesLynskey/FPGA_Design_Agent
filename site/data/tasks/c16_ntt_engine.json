@@ -302,6 +302,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c16_ntt_engine/spec.md",
+    "text": "The spec says the forward transform is exactly algorithm 9 of FIPS 203 (ML-KEM), checked on a single coefficient, all coefficients 3328 and a random polynomial. The transform is arithmetic modulo 3329, so any slip in a twiddle factor or reduction changes the result."
+   },
    "text": "the forward transform of each tested polynomial equals FIPS 203 algorithm 9"
   },
   {
@@ -309,6 +313,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c16_ntt_engine/spec.md",
+    "text": "The spec says the inverse is exactly algorithm 10 of FIPS 203, including the final multiplication by 3303. Leaving that factor out gives a result that differs from the standard by a constant scale."
+   },
    "text": "the inverse transform of a random polynomial equals FIPS 203 algorithm 10 including the multiplication by 3303"
   },
   {
@@ -316,6 +324,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c16_ntt_engine/spec.md",
+    "text": "The spec sets a limit of 1,200 clocks from the start request to the clock before done, in either direction, and says it can be read back. The spec does not state why that figure was chosen."
+   },
    "text": "a transform takes at most 1200 busy clocks in either direction"
   },
   {
@@ -323,6 +335,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A design that misses 100 MHz, or leaves a path without a timing constraint, can work in simulation and still fail on the board, because the tools would not have checked that path. The 100 MHz figure is the Nexys A7 board clock.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   }
  ],

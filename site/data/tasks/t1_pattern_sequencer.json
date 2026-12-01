@@ -345,6 +345,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A sequencer is only useful if each entry lasts the programmed time and the entries appear in order. Counting running clocks and treating DUR 0 as 256 ticks gives every duration value a defined meaning.",
+    "written": "2026-12-01"
+   },
    "text": "Each entry is shown for exactly DUR * TICK_CYCLES running clocks (DUR 0 = 256 ticks) in index order"
   },
   {
@@ -352,6 +357,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Loop mode and one-shot mode have different end behaviour, and the user needs to know when a show has finished. DONE with the last pattern held tells software and the viewer that a one-shot has ended.",
+    "written": "2026-12-01"
+   },
    "text": "Loop mode wraps after LENGTH entries; one-shot stops on the last entry with DONE and the pattern held"
   },
   {
@@ -359,6 +369,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A pause must stop the show without losing its place, and time spent paused must not count towards the entry duration. Otherwise resuming would cut an entry short.",
+    "written": "2026-12-01"
+   },
    "text": "BTNC pauses and resumes; paused time does not count"
   },
   {
@@ -366,6 +381,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Editing the entry that is playing should show at once so the user sees the effect of the write. Starting always at entry 0 gives a repeatable start point.",
+    "written": "2026-12-01"
+   },
    "text": "A pattern write to the playing entry shows at once; start always begins at entry 0"
   },
   {
@@ -373,6 +393,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Software programs the sequencer only through the register window, so the listed map and rules must be fixed. Otherwise a write could be interpreted differently by the design and by software.",
+    "written": "2026-12-01"
+   },
    "text": "The register window has the listed map and rules"
   },
   {
@@ -380,6 +405,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The board clock is 100 MHz, so the design must meet that period to work reliably on the device. A path with no constraint is not checked at all, so a timing failure could go unnoticed.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   },
   {
@@ -387,6 +417,11 @@
    "proof": [
     "hardware"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Running a programmed one-shot show on the board and checking the end state and time confirms that timing, DONE and the held pattern work on the real device.",
+    "written": "2026-12-01"
+   },
    "text": "On the board a programmed one-shot show ends DONE on the last entry after the expected time"
   }
  ],

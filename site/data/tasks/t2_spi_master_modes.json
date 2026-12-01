@@ -378,6 +378,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_spi_master_modes/spec.md",
+    "text": "SPI parts differ in clock polarity and phase, and a master that is to work with a part plugged in later must support all four modes with the data on the right edges."
+   },
    "text": "All four CPOL/CPHA modes put out and sample data on the edges listed, with SCLK idle at CPOL"
   },
   {
@@ -385,6 +389,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_spi_master_modes/spec.md",
+    "text": "Different parts use 8- or 16-bit frames and either bit order, so the master supports both, and the received frame is stored in the same order as it was sent."
+   },
    "text": "8- and 16-bit frames, MSB or LSB first, with RXDATA filled in the same order"
   },
   {
@@ -392,6 +400,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_spi_master_modes/spec.md",
+    "text": "The divisor sets the SCLK half period, so edges must be exactly that many clocks apart for the clock rate to be what the user chose. A divisor below 2 is not accepted because it does not give a usable clock."
+   },
    "text": "SCLK edges are exactly DIV clocks apart; DIV writes below 2 are ignored"
   },
   {
@@ -399,6 +411,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_spi_master_modes/spec.md",
+    "text": "Some parts need a command and then data in a single chip select, so the hold setting keeps CS_N low across frames, and clearing it releases the chip."
+   },
    "text": "CS_HOLD keeps CS_N low across frames and clearing it releases CS_N"
   },
   {
@@ -407,6 +423,10 @@
     "simulation",
     "hardware"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_spi_master_modes/spec.md",
+    "text": "With nothing plugged in the master can still be tested on the board, because the internal loopback feeds MOSI back to MISO and each frame returns its own data."
+   },
    "text": "Loopback returns each frame's data in RXDATA"
   },
   {
@@ -414,6 +434,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A design that misses timing at the 100 MHz board clock can work in simulation and fail on the board, and an unconstrained path hides such a failure from the timing report. The requirement keeps the build honest about the clock it runs at.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   }
  ],

@@ -328,6 +328,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A switch that is still settling can look like several changes. Requiring a steady difference for DEBOUNCE_CYCLES, and ignoring shorter glitches at any phase of the clock, stops contact noise from reaching the clean level.",
+    "written": "2026-12-01"
+   },
    "text": "Each clean level follows its switch after DEBOUNCE_CYCLES of steady difference and never for a shorter glitch, at any phase"
   },
   {
@@ -335,6 +340,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Each switch is a separate physical input, so a bounce or change on one must not delay or alter the filtering of another. Independence is what lets the bank be used as 16 separate inputs.",
+    "written": "2026-12-01"
+   },
    "text": "The switches are debounced independently"
   },
   {
@@ -342,6 +352,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The counters report how many clean changes each switch has made, so they must count each one once and wrap at 8 bits. Clearing four at a time by one write matches the packing of the register window.",
+    "written": "2026-12-01"
+   },
    "text": "COUNT[k] counts every clean change, 8-bit wrapping, cleared four at a time by a write"
   },
   {
@@ -349,6 +364,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Software must be able to see which edge kinds have happened without missing one that occurs between reads. Sticky bits that are cleared by writing 1 (W1C) keep an event until software has acknowledged it.",
+    "written": "2026-12-01"
+   },
    "text": "EDGES are sticky, W1C, set by the selected edge kinds per switch"
   },
   {
@@ -356,6 +376,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The LEDs let a user see the debounced state of every switch directly on the board. The register window must match the listed map so software and the checks agree on where each value is.",
+    "written": "2026-12-01"
+   },
    "text": "LED[15:0] show the clean levels; the register window has the listed map"
   },
   {
@@ -363,6 +388,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The board clock is 100 MHz, so the design must meet that period to work reliably on the device. A path with no constraint is not checked at all, so a timing failure could go unnoticed.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   },
   {
@@ -370,6 +400,11 @@
    "proof": [
     "hardware"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A switch input is the one place where the real world meets the design, so reading the actual switch positions on the board checks that the synthesised debouncer and registers behave as the model says.",
+    "written": "2026-12-01"
+   },
    "text": "On the board LEVEL reads the switch positions and the register rules hold"
   }
  ],

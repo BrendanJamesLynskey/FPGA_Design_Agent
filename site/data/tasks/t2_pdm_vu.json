@@ -304,6 +304,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The PDM microphone needs a clock of the right rate and a steady duty cycle, and M_LRSEL high selects the channel the design reads.",
+    "written": "2026-12-01"
+   },
    "text": "M_CLK has period 2 * CLK_HALF clocks with 50 % duty; M_LRSEL is always 1"
   },
   {
@@ -311,6 +316,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_pdm_vu/spec.md",
+    "text": "A PDM microphone with a given M_LRSEL setting puts its data out on one clock edge and leaves the line high impedance on the other, so sampling on the wrong edge reads nothing useful."
+   },
    "text": "Data is taken at M_CLK falling edges (the channel M_LRSEL = 1 selects)"
   },
   {
@@ -318,6 +327,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_pdm_vu/spec.md",
+    "text": "The level is derived from how far the count of ones in each block is from half the block size, so the ones count, the level and the block counter must be updated for every block."
+   },
    "text": "ONES, LEVEL and BLOCKS follow every block"
   },
   {
@@ -325,6 +338,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_pdm_vu/spec.md",
+    "text": "A peak that holds for a while and then falls slowly is easier to read than the raw level. The hold, decay and clear behaviour is what the user sets and observes."
+   },
    "text": "PEAK holds for HOLD blocks and then decays by DECAY per block; a write clears it"
   },
   {
@@ -333,6 +350,10 @@
     "simulation",
     "hardware"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_pdm_vu/spec.md",
+    "text": "The LED bar is the user-visible meter, so it must follow the level against the listed thresholds, with all 16 LEDs lit at full scale."
+   },
    "text": "The LED bar shows LEVEL against the listed thresholds"
   },
   {
@@ -340,6 +361,11 @@
    "proof": [
     "hardware"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "In a quiet room the level should be low while the bit stream still toggles, and a clap should raise the peak. This shows the microphone path works on the real board and not only in a model.",
+    "written": "2026-12-01"
+   },
    "text": "On the board a quiet room gives a low level with bit activity, and a clap raises the peak"
   },
   {
@@ -347,6 +373,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A design that misses timing at the 100 MHz board clock can work in simulation and fail on the board, and an unconstrained path hides such a failure from the timing report. The requirement keeps the build honest about the clock it runs at.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   }
  ],

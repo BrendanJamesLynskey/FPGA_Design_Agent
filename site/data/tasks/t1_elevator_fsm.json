@@ -343,6 +343,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A lift that picks calls in an arbitrary order would reverse needlessly and leave some floors waiting. Serving in SCAN order, keeping direction while calls remain ahead, is the stated scheduling policy and makes the behaviour predictable.",
+    "written": "2026-12-01"
+   },
    "text": "The car serves calls in SCAN order - it keeps its direction while calls remain ahead, then turns"
   },
   {
@@ -350,6 +355,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Fixed travel and door times make the behaviour match the model cycle for cycle, so passengers see the same timing every run. Without exact counts the design could stop early or hold the door for the wrong time.",
+    "written": "2026-12-01"
+   },
    "text": "Travel takes exactly FLOOR_CYCLES a floor and each stop opens the door for exactly DOOR_CYCLES"
   },
   {
@@ -357,6 +367,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Calls can arrive from switch edges or from the shell register, and both must register a call once. Ignoring a call for the floor where the door is already open avoids a pointless second door cycle.",
+    "written": "2026-12-01"
+   },
    "text": "Calls are switch 0 -> 1 edges or shell W1S writes; a call for the open-door floor is ignored"
   },
   {
@@ -364,6 +379,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The status registers and LEDs are how a user or software observes the car. They must follow the model so that what is displayed is what the car is actually doing.",
+    "written": "2026-12-01"
+   },
    "text": "FLOOR, DIR, PENDING, STATE, MOVES and the LEDs follow the model"
   },
   {
@@ -372,6 +392,11 @@
     "simulation",
     "formal"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A car outside floors 0 to 3 or a door open while the car moves are unsafe states for a lift. The rule is checked both by simulation and by a formal proof so it holds for every input sequence, not only the tested ones.",
+    "written": "2026-12-01"
+   },
    "text": "The car never leaves floors 0..3 and the door is never open while moving"
   },
   {
@@ -379,6 +404,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The board clock is 100 MHz, so the design must meet that period to work reliably on the device. A path with no constraint is not checked at all, so a timing failure could go unnoticed.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   },
   {
@@ -386,6 +416,11 @@
    "proof": [
     "hardware"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A call made through the shell and the resulting change in MOVES and FLOOR confirm on the real board that the call path, state machine and registers work together as modelled.",
+    "written": "2026-12-01"
+   },
    "text": "On the board a shell call is served and MOVES and FLOOR change as the model predicts"
   }
  ],

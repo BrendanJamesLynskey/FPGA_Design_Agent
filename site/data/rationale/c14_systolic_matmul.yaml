@@ -1,0 +1,15 @@
+example: c14_systolic_matmul
+requirements:
+  - id: REQ-01
+    text: "The spec says results are compared exactly with the owner's own calculation. The burst sizes cover the full parked set of 16 rows, a short burst and a single row, so ordering and row counting errors show."
+    source: benchmark/course/tasks/c14_systolic_matmul/spec.md
+  - id: REQ-02
+    text: "The spec requires results within 8 clocks of a row being presented and no row lost when rows come on consecutive clocks. This is what makes the block usable at one row per clock."
+    source: benchmark/course/tasks/c14_systolic_matmul/spec.md
+  - id: REQ-03
+    text: "The spec allows a new table to be loaded later. If part of the old table stayed in use, rows after the second load would give results for a mixture of tables."
+    source: benchmark/course/tasks/c14_systolic_matmul/spec.md
+  - id: REQ-04
+    text: "A design that misses 100 MHz, or leaves a path without a timing constraint, can work in simulation and still fail on the board, because the tools would not have checked that path. The 100 MHz figure is the Nexys A7 board clock."
+    source: post_hoc
+    written: "2026-12-01"

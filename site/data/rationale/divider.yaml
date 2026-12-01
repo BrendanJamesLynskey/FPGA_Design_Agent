@@ -1,0 +1,50 @@
+example: divider
+requirements:
+  - id: DIV-F-MODEL
+    text: "The model is the one written reference for the divider and is required to equal integer arithmetic, so a user gets the quotient and remainder they expect. The RTL and proofs are judged against it, so it is checked first."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIV-F-RTL-EXH
+    text: "At small widths every input can be tried, which leaves no untested corner. Exhaustive agreement with the model at those widths is the strongest simulation evidence available."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIV-F-RTL-RAND
+    text: "Exhaustive testing is impossible at the widths a real design uses. Random and extreme-value inputs at large widths check that the design holds where it will actually be used."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIV-F-LAT
+    text: "A user builds the surrounding pipeline around the stated latency and throughput, so a wrong figure shifts every downstream valid bit or loses operands. The bench checks both against the specification for every variant."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIV-F-LINT
+    text: "Lint warnings in SystemVerilog often mark real problems such as width mismatches or undriven signals, and a clean result keeps later warnings visible. It also keeps the files usable in tool flows that treat warnings as errors."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIV-F-MUTANT
+    text: "A bench that never fails proves nothing. Seeding known faults into the RTL shows that the bench would notice the kinds of mistake a real change could introduce."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIV-F-FORMAL-REF
+    text: "A reference that shares no code with the RTL catches errors that a model written by the same hand could repeat. A proof from reset covers every input sequence, not only the ones simulated."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIV-F-FORMAL-PAIR
+    text: "Two variants that implement the same function should agree in every clock. Comparing them with no reference involved gives a check that cannot inherit a mistake from a reference."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIV-F-LEAN-RESTORING
+    text: "A proof for every width covers what simulation and fixed-width formal checks cannot. It shows the recurrence the RTL implements is correct in general, not only at the widths tried."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIV-F-LEAN-NONRESTORING
+    text: "A proof for every width covers what simulation and fixed-width formal checks cannot. The final correction step is the part most easily got wrong, so it is stated and proved explicitly."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIV-F-BUILD
+    text: "Out-of-context Vivado build descriptions for Artix-7 and K26 let the block be synthesised and placed for both parts the library targets, and keep the stated primitive use checkable against the RTL. Preparing them before any run avoids tuning expectations to the result."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIV-P-OOC
+    text: "Synthesis and placement-and-routing out of context show whether each library point really fits and meets timing on Artix-7 and K26. Only an implemented result, not an estimate, tells a user what the block costs in a design."
+    source: post_hoc
+    written: "2026-12-01"

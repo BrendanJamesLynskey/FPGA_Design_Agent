@@ -1,0 +1,15 @@
+example: c15_pq_search
+requirements:
+  - id: REQ-01
+    text: "The search keeps the eight closest entries of a compressed database, and the spec says every place of the result is checked exactly for several queries: distance, entry number and filled flag."
+    source: benchmark/course/tasks/c15_pq_search/spec.md
+  - id: REQ-02
+    text: "The spec fixes the tie rule (smaller entry number first) and says a start command forgets the previous result and restarts the numbering. Without the tie rule the order of equal-distance entries would be arbitrary, and without the restart a second query would mix in the first."
+    source: benchmark/course/tasks/c15_pq_search/spec.md
+  - id: REQ-03
+    text: "The spec says entries arrive one per clock in bursts, and the result must be right at the moment done is high. Dropping an entry during a burst, or raising done early, would give a wrong or incomplete result."
+    source: benchmark/course/tasks/c15_pq_search/spec.md
+  - id: REQ-04
+    text: "A design that misses 100 MHz, or leaves a path without a timing constraint, can work in simulation and still fail on the board, because the tools would not have checked that path. The 100 MHz figure is the Nexys A7 board clock."
+    source: post_hoc
+    written: "2026-12-01"

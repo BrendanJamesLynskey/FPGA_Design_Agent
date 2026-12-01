@@ -1,0 +1,32 @@
+example: arith_fft_real_axis
+requirements:
+  - id: FRAXIS-F-MODEL
+    text: "Every other check compares the AXI4-Stream wrapper of the real-input FFT with the model, so the model must itself be right. It is checked against an independent formulation (the wrapped core model and the AXI word packing) and the conventions a user could guess wrong are pinned by examples; a swapped sample order in the AXI word would make every frame wrong."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FRAXIS-F-EXACT
+    text: "The specification promises bit-exact results for the AXI4-Stream wrapper of the real-input FFT, and an arithmetic block that is only nearly right is hard to debug downstream. Comparing every variant with the model at the listed parameter points shows the promise holds across the supported parameters."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FRAXIS-F-LAT
+    text: "The specification states the latency in clocks so that a user can align the AXI4-Stream wrapper of the real-input FFT with other streams, and a latency figure nobody has checked would be easy to get wrong. The bench is also run with the latency two clocks off so that it is shown to notice, not to pass whatever the latency."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FRAXIS-F-BENCH
+    text: "A test bench that cannot fail would make every passing result meaningless for the AXI4-Stream wrapper of the real-input FFT. Planting one-line faults and requiring each to be caught shows the bench can fail, and any survivor marks a gap in checking."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FRAXIS-F-PACKAGE
+    text: "Users take the RTL, the specification and the Vivado build files together, so lint warnings or a specification that disagrees with the ports, parameters or build files would cause integration surprises that no simulation reveals."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FRAXIS-F-HARNESS
+    text: "The specification tells users to rerun the packaged harness against their own instance of the wrapper after integration. That only works if the harness runs on its own, passes on the shipped variants and fails on a planted fault."
+    source: "arith/fft_real_axis/spec.md"
+  - id: FRAXIS-F-GAP
+    text: "The real-input core needs at least N/8 idle clocks between frames, and the specification says the wrapper provides this by lowering tready after each tlast beat, so a user's source cannot break the rule. Measuring exactly N/8 idle clocks for a source that never pauses shows the back-pressure is neither missing nor wasteful."
+    source: "arith/fft_real_axis/spec.md"
+  - id: FRAXIS-F-AXIS
+    text: "Standard AXI4-Stream behaviour lets the wrapper connect to other stream blocks without surprises: a valid held until accepted, stable data while stalled, no unknowns after reset and tlast on the right beat. Checkers that are shown to fail when a rule is broken give weight to the passing runs."
+    source: post_hoc
+    written: "2026-12-01"

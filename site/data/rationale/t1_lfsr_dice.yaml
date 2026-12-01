@@ -1,0 +1,30 @@
+example: t1_lfsr_dice
+requirements:
+  - id: "REQ-01"
+    text: "The dice rely on one defined LFSR step per press and a fixed rule that turns the new state into a number from 1 to 6. HISTORY and ROLLS record the outcome so a user can check what was rolled."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-02"
+    text: "An LFSR whose state becomes 0 stays at 0 for ever, so it would stop producing new rolls. Replacing a zero result with 0x0001 prevents that lock-up, and it is checked by simulation and by a formal proof for all inputs."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-03"
+    text: "TAPS, SEED and STEP are the controls software uses to configure and drive the generator. The period of 65535 with the reset taps shows the generator visits every non-zero state before repeating."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-04"
+    text: "The display shows the roll on one digit only and leaves the others dark, so the number is unambiguous. Dark before the first roll avoids showing a value that was never rolled."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-05"
+    text: "A bouncing button would roll the dice several times for one press and distort the sequence. Ignoring bounces shorter than the debounce time keeps one press equal to one roll."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-06"
+    text: "The board clock is 100 MHz, so the design must meet that period to work reliably on the device. A path with no constraint is not checked at all, so a timing failure could go unnoticed."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-07"
+    text: "A seeded sequence and a burst read back on the real board confirm that the synthesised design reproduces the model, including the exact order of rolls."
+    source: post_hoc
+    written: "2026-12-01"

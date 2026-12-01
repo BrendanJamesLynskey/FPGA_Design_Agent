@@ -301,6 +301,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c12_adsr_envelope/spec.md",
+    "text": "An envelope is defined by its segment rules, priorities and limits, such as the re-trigger from the present level and the clamp at 65535. Checking level and state after every tick catches any wrong transition or boundary case."
+   },
    "text": "level and state after every tick equal the model"
   },
   {
@@ -308,6 +312,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The envelope steps once per sample tick, so on clocks without a tick the outputs must hold. Otherwise the envelope would not be tied to the sample tick.",
+    "written": "2026-12-01"
+   },
    "text": "outputs hold on clocks where there is no tick"
   },
   {
@@ -315,6 +324,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Without a closed timing check at the 100 MHz board clock the block could pass simulation yet fail on the real Nexys A7-100T, where the oscillator runs at 100 MHz; the requirement makes the speed part of what is proved. The spec says the block must close timing at 100 MHz.",
+    "written": "2026-12-01"
+   },
    "text": "timing closes at 100 MHz"
   }
  ],

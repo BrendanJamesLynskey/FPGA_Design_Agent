@@ -1,0 +1,30 @@
+example: t1_elevator_fsm
+requirements:
+  - id: "REQ-01"
+    text: "A lift that picks calls in an arbitrary order would reverse needlessly and leave some floors waiting. Serving in SCAN order, keeping direction while calls remain ahead, is the stated scheduling policy and makes the behaviour predictable."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-02"
+    text: "Fixed travel and door times make the behaviour match the model cycle for cycle, so passengers see the same timing every run. Without exact counts the design could stop early or hold the door for the wrong time."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-03"
+    text: "Calls can arrive from switch edges or from the shell register, and both must register a call once. Ignoring a call for the floor where the door is already open avoids a pointless second door cycle."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-04"
+    text: "The status registers and LEDs are how a user or software observes the car. They must follow the model so that what is displayed is what the car is actually doing."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-05"
+    text: "A car outside floors 0 to 3 or a door open while the car moves are unsafe states for a lift. The rule is checked both by simulation and by a formal proof so it holds for every input sequence, not only the tested ones."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-06"
+    text: "The board clock is 100 MHz, so the design must meet that period to work reliably on the device. A path with no constraint is not checked at all, so a timing failure could go unnoticed."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-07"
+    text: "A call made through the shell and the resulting change in MOVES and FLOOR confirm on the real board that the call path, state machine and registers work together as modelled."
+    source: post_hoc
+    written: "2026-12-01"

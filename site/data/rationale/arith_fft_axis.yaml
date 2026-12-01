@@ -1,0 +1,26 @@
+example: arith_fft_axis
+requirements:
+  - id: FAXIS-F-MODEL
+    text: "The model is the one written reference for the AXI4-Stream FFT wrapper: the RTL, the tests and the proofs are all judged against it. If the model itself were wrong, every later check would agree with a wrong answer, so it is checked on its own first."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FAXIS-F-EXACT
+    text: "The wrapper must pass the FFT's results through unchanged, so every output beat has to equal the model. A single differing bit would go unnoticed by a user relying on the stated function."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FAXIS-F-LAT
+    text: "A user of the AXI4-Stream FFT wrapper builds the surrounding pipeline around the stated latency, so a wrong figure shifts every downstream valid bit. Running the bench with a deliberately wrong latency shows that a pass is evidence of the right latency and not an assumption."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FAXIS-F-BENCH
+    text: "A bench that never fails proves nothing. Seeding known faults into the RTL shows that the bench would notice the kinds of mistake a real change could introduce."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FAXIS-F-PACKAGE
+    text: "The RTL, the specification and the Vivado build files are three descriptions of one block. If they drift apart, a user could build something other than what the specification promises, and lint warnings often mark real bugs."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FAXIS-F-AXIS
+    text: "AXI4-Stream peers rely on the handshake rules, such as valid staying high until accepted and data being stable while stalled. A block that breaks them can lose or corrupt data when connected to other IP, so protocol checkers are run and shown to be able to fail."
+    source: post_hoc
+    written: "2026-12-01"

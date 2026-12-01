@@ -248,6 +248,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c15_softmax_unit/spec.md",
+    "text": "The spec sets the accuracy the user needs: each probability within 1/128 of the true value and the eight summing to 1 within 1/128. The check is made on a few dozen score sets against real-number results."
+   },
    "text": "every probability is within 1/128 of the true value and the eight sum to 1 within 1/128, for each tested score set"
   },
   {
@@ -255,6 +259,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c15_softmax_unit/spec.md",
+    "text": "The spec says large scores must not overflow a naive calculation and that adding the same amount to every score must not change the answer. Subtracting the largest score before the exponential is the usual way to keep that true."
+   },
    "text": "large scores and all-equal scores do not overflow, and a common offset on all scores does not change the answer"
   },
   {
@@ -262,6 +270,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The result flag tells the shell when the eight probabilities can be read. If READY were high too early or stayed high from an earlier result, a read would return stale or partial values.",
+    "written": "2026-12-01"
+   },
    "text": "READY is 0 after GO is written and 1 when OUT is valid"
   },
   {
@@ -269,6 +282,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A design that misses 100 MHz, or leaves a path without a timing constraint, can work in simulation and still fail on the board, because the tools would not have checked that path. The 100 MHz figure is the Nexys A7 board clock.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   }
  ],

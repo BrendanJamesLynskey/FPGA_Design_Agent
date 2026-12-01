@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import html
 
+import rationale
 from story_page import REPO
 
 E = html.escape
@@ -66,7 +67,7 @@ def matrix(g: dict) -> str:
                 for i in its) + "</td>")
         ext = f'<br><span class="muted small">Depends on {E(r["external"])}; hardware verification {r["hardware_closure"]}.</span>' if r.get("external") else ""
         st = "" if r["state"] == "verified" else " muted"
-        rows.append(f'<tr id="{E(g["design"])}-{E(r["id"])}"><th scope="row"><b>{E(r["id"])}</b> {E(r["title"])}{ext}</th><td>{E(r["kind"])}</td>'
+        rows.append(f'<tr id="{E(g["design"])}-{E(r["id"])}"><th scope="row"><b>{E(r["id"])}</b> {E(r["title"])}{ext}{rationale.drawers(r["id"], r["rationale"])}</th><td>{E(r["kind"])}</td>'
                     f'<td class="{st.strip()}">{E(state_text(r))}</td>{"".join(cells)}</tr>')
     return ('<div class="tablewrap" tabindex="0"><table class="mx trm"><thead><tr><th scope="col">Requirement</th><th scope="col">Kind</th><th scope="col">State</th>'
             f'{head}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
@@ -97,7 +98,7 @@ def requirement(g: dict, r: dict) -> str:
     b = (f'<p>Bound: {E(pf["quantity"])} {OPW.get(pf["op"], E(pf["op"]))} {E(str(pf["bound"]))} {E(pf["unit"])}. Condition: {E(pf["condition"])}.</p>' if pf else "")
     ext = f'<p>External element: {E(r["external"])}. Hardware verification: {E(r["hardware_closure"])}.</p>' if r.get("external") else ""
     return (f'<details class="more"><summary><b>{E(r["id"])}</b> {E(r["title"])}: {E(state_text(r))}</summary><p>{E(r.get("text", ""))}</p>{b}{ext}'
-            f'<p class="muted small">Specification status: {E(r.get("spec_status", "unspecified"))}. Source: {E(r.get("source", ""))}</p><ul>{"".join(li)}</ul></details>')
+            f'{rationale.drawers(r["id"], r["rationale"])}<p class="muted small">Specification status: {E(r.get("spec_status", "unspecified"))}. Source: {E(r.get("source", ""))}</p><ul>{"".join(li)}</ul></details>')
 
 
 def body(S: dict) -> str:

@@ -347,6 +347,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Each command must put the standard I2C waveform on the bus, or a real slave will not respond. A START while the master already owns the bus has to be a repeated START, because that is how a read follows a register-pointer write without releasing the bus.",
+    "written": "2026-12-01"
+   },
    "text": "START, repeated START, WRITE, READ and STOP produce the listed waveforms; a START on an owned bus is a repeated START"
   },
   {
@@ -354,6 +359,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The user needs to know whether a slave acknowledged a written byte, and a read must answer ACK for more data or NACK for the last byte, as the I2C protocol requires to end a read.",
+    "written": "2026-12-01"
+   },
    "text": "WRITE records ACK/NACK; READ returns the byte and answers ACK or NACK as told"
   },
   {
@@ -361,6 +371,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "I2C slaves may hold SCL low to ask the master to wait, so the master must count each high time from the moment SCL is actually seen high. Without it the bus timing is wrong whenever a slave stretches the clock.",
+    "written": "2026-12-01"
+   },
    "text": "Clock stretching is honoured - every SCL high time counts from SCL seen high"
   },
   {
@@ -369,6 +384,10 @@
     "simulation",
     "analysis"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_i2c_cmd_master/spec.md",
+    "text": "I2C lines are open drain with pull-ups on the board, so a device may only pull a line low or release it. Driving a line high would fight a slave that is pulling it low."
+   },
    "text": "The lines are never driven high"
   },
   {
@@ -376,6 +395,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A command that arrives at the wrong time (while busy, with an invalid operation, or a data command on a free bus) must not disturb a transfer in progress or start an undefined bus operation.",
+    "written": "2026-12-01"
+   },
    "text": "Commands while busy, invalid OPs and data commands on a free bus are ignored"
   },
   {
@@ -383,6 +407,11 @@
    "proof": [
     "hardware"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Reading the ADT7420 ID register and getting 0xCB shows the master works on the real board with the real sensor, including the pointer write and repeated START that a read needs.",
+    "written": "2026-12-01"
+   },
    "text": "On the board the ADT7420 at 0x4B answers its ID 0xCB through a pointer write, repeated START and read"
   },
   {
@@ -390,6 +419,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A design that misses timing at the 100 MHz board clock can work in simulation and fail on the board, and an unconstrained path hides such a failure from the timing report. The requirement keeps the build honest about the clock it runs at.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   }
  ],

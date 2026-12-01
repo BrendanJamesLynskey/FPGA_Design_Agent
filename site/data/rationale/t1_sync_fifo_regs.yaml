@@ -1,0 +1,30 @@
+example: t1_sync_fifo_regs
+requirements:
+  - id: "REQ-01"
+    text: "First-word-fall-through means the next byte is already visible at HEAD and POP returns it, so software never reads a stale byte after a push. A lagged read would return the wrong data."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-02"
+    text: "A FIFO exists to keep arrival order, including when its read and write pointers wrap round the storage. LEVEL and the flags must follow the model so software can rely on them to know how much is stored."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-03"
+    text: "Pushing into a full FIFO or popping an empty one is a software error that must not corrupt the stored data. Dropping the push, returning 0, and recording the event in sticky W1C flags lets software notice the error afterwards."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-04"
+    text: "ALMOST_FULL warns software before the FIFO is full, so the comparison against AF_THRESH must be exact for every threshold. An off-by-one would warn too late or too early."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-05"
+    text: "The LED thermometer shows how full the FIFO is at a glance on the board. It must match LEVEL so the display and the register agree."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-06"
+    text: "The board clock is 100 MHz, so the design must meet that period to work reliably on the device. A path with no constraint is not checked at all, so a timing failure could go unnoticed."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: "REQ-07"
+    text: "A push and pop sequence through the shell on the real board confirms that the synthesised FIFO and its registers behave as the model predicts."
+    source: post_hoc
+    written: "2026-12-01"
