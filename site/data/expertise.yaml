@@ -23,6 +23,10 @@ areas:
   - {file: agent/core/constraints.py, gate: FDA-CON-10, enforced: false, what: "Before Vivado: a -setup N multicycle needs its -hold N-1, and a multicycle or datapath-only max delay needs a comment naming the enable or the synchroniser."}
   - {file: flow/io_check.py, gate: io_timing_clean, gate_in: flow/gates.py, enforced: true, what: "After synthesis and after routing: no made-up delay on a button, switch, LED or UART pin, every delay explained by its data-sheet formula, -min not above -max, no delay replaced for want of -add_delay; for the interfaces a design declares, both -min and -max, the data sheet's values, the right reference clock, and the registers in the I/O blocks."}
   - {file: agent/core/constraints.py, gate: FDA-CON-11, enforced: false, what: "Before Vivado: the same made-up, unexplained, swapped or replaced I/O delays, and a virtual clock used before it is defined."}
+  - {file: agent/core/constraints.py, gate: FDA-CON-16, enforced: false, what: "Before Vivado: a clock made with create_clock on a register output; a clock made in fabric is a generated clock of its source, and a new primary clock starts an unrelated domain."}
+  - {file: agent/core/constraints.py, gate: FDA-CON-17, enforced: false, what: "Before Vivado: a register-to-register false path whose comment says the path is sampled every few clocks or stable for some cycles; that is a multicycle path, and a false path removes it from timing and optimisation."}
+  - {file: agent/core/constraints.py, gate: FDA-CON-18, enforced: false, what: "Before Vivado: a multicycle path between clocks of different periods with neither -start nor -end, because the cycle count is then taken on a default clock that differs between fast-to-slow and slow-to-fast."}
+  - {file: flow/known_constraints.py, enforced: false, what: "writes the clock groups and crossing-delay bounds from the clock relations and crossings the architecture declares; refuses one for a crossing that is not declared or is not made through a known synchroniser, and the exceptions check then reads what was written against the macros' own exceptions."}
   evidence:
   - kind: measured
     source: results/20_timing_exceptions_2026_1/exceptions_table.json
@@ -68,6 +72,9 @@ areas:
   - {file: flow/gates.py, gate: cdc_no_critical, enforced: true, what: "report_cdc must have no Critical row, after synthesis and after routing."}
   - {file: flow/xpm_cdc.tcl, enforced: false, what: "Exceptions for AMD's crossing macros; the handshake bound is AMD's own: destination period times its sync stages, with a bus skew."}
   - {file: flow/cdc_margin.py, gate: post_route_bus_skew_met, gate_in: flow/gates.py, enforced: true, what: "After routing, every set_bus_skew must be met; a hand-built bus with no bus skew, a loose datapath-only bound, a missing or low MTBF (UltraScale+) and user clock uncertainty are warnings."}
+  - {file: flow/cdc_margin.py, gate: CDCM-MTBF-LOW, enforced: false, what: "when the spec states an MTBF requirement (years, per chain or whole system) the check becomes a gate: on UltraScale+ from Vivado's report_synchronizer_mtbf, on 7-series, where Vivado gives no figure, from the settling slack of every synchroniser stage."}
+  - {file: flow/standards_check.py, gate: STD-CDC-03, enforced: false, what: "Advisory: a multi-bit configuration value that crosses into the design must take effect at a defined point (an explicit commit, a frame boundary, or stated static or immediate)."}
+  - {file: flow/standards_check.py, gate: STD-CDC-04, enforced: false, what: "a pulse crossing must state the closest spacing of its source pulses and the spacing must be long enough for the destination clock; an unknown or too short spacing fails, an unstated one warns."}
   evidence:
   - kind: measured
     source: results/207_cdc_margin/headline.json
@@ -88,6 +95,8 @@ areas:
   - {href: "flow-notes.html#pblock", label: "Beyond the flow: placement regions made after synthesis"}
   gaps:
   - "No agent run has used the stronger crossing gate yet."
+  - "The clock-enabled synchroniser ce_sync (ip_lib/ce_sync) buys settling time at the cost of latency, but at the same worst-case latency a four-stage XPM chain is better in the one measurement (one part, one clock rate); the time-value block ts_cross is simulated and synthesised out of context only."
+  - "STD-CDC-04 warns on every pulse crossing in the committed designs, because none states its pulse spacing."
   - "A reset cleared on one side only, in an asynchronous FIFO or a handshake, gets past the gate; only the rig's simulation catches it."
   - "The gate's simulation works cycle by cycle, so it finds lost pulses and bits crossed separately but not route skew, glitches or true metastability."
   - "The bus-skew gate has no failing case from our own designs: neither tested part could be routed past a realistic bound; its negative case is a recorded over-tight bound."
@@ -533,6 +542,7 @@ areas:
   gaps:
   - "No USB scope, logic analyser, spectrum analyser, Red Pitaya or video capture was connected on the day, so those paths are drivers tested on synthetic data, not measurements."
   - "The soak's hardware logs are not among the committed results; the builds and simulations are."
+  - "Red Pitaya: the first image the agent built for it loaded at the board, but both agent blocks read zero; the cause (the vendor shell's clock-crossing bridge) was found offline, a bus adapter and loader fixes were made and the rebuilt image meets timing, but it has not been loaded on the board since, so its bring-up is still pending."
   - "Unattended soaks and board runs need the owner's approval."
   - "Agent-built bitstreams have been programmed on the board, but no agent-built design has yet passed every test on the board."
 - id: power
