@@ -12,7 +12,6 @@ ROOT = Path(__file__).resolve().parents[2]
 P3 = ROOT / "pilots" / "209" / "p3_crc_engine"
 SOAKDIR = P3 / "soak"
 sys.path.insert(0, str(SOAKDIR))
-sys.path.insert(0, str(P3 / "run3" / "design"))
 import p3_soak  # noqa: E402
 from make_soak import table  # noqa: E402
 

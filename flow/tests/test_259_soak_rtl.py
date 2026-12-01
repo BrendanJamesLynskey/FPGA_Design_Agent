@@ -7,7 +7,6 @@ from flow import soak
 
 P3 = Path(__file__).resolve().parents[2] / "pilots" / "209" / "p3_crc_engine"
 sys.path.insert(0, str(P3 / "soak"))
-sys.path.insert(0, str(P3 / "run3" / "design"))
 import p3_soak  # noqa: E402
 
 SEEDS = [1, 2, 3, 0xDEADBEEFCAFE, 0]          # 0 is replaced by the wrapper's own constant

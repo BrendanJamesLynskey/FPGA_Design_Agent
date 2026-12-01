@@ -8,7 +8,6 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
 sys.path.insert(0, str(ROOT))
-sys.path.insert(0, str(HERE.parent / "run3" / "design"))
 from flow import cocotb_run, soak  # noqa: E402
 from make_soak import table  # noqa: E402  (this directory)
 
@@ -50,12 +49,22 @@ class ZlibRef:
         return {SCR: self.scr, TAIL: self.tail, CRC: self.crc, BCNT: self.bytes, BUSY: self.busy}.get(a & 0xFFF, 0)
 
 
+def _p3_model():
+    """run3's model.py loaded by path under its own name (a bare ``import model`` finds whichever design's model a test imported first)."""
+    import importlib.util
+    if "p3_run3_model" not in sys.modules:
+        spec = importlib.util.spec_from_file_location("p3_run3_model", HERE.parent / "run3" / "design" / "model.py")
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["p3_run3_model"] = mod
+        spec.loader.exec_module(mod)
+    return sys.modules["p3_run3_model"]
+
+
 class ModelRef:
     """The design's own model.py, with its two counters held to ``cnt_w`` bits (model.py is 32-bit only)."""
 
     def __init__(self, cnt_w: int = 32):
-        import model
-        self.cls, self.w = model.Model, (1 << cnt_w) - 1
+        self.cls, self.w = _p3_model().Model, (1 << cnt_w) - 1
         self.reset()
 
     def reset(self):
