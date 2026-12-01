@@ -1,0 +1,350 @@
+{
+ "spec_md": "/home/brendan/Claude_sandbox/_scratch_256/pilots/p3_X_std/spec.md",
+ "name": "b256_X1",
+ "board": "kr260",
+ "interview": "oracle",
+ "requirements": "standard",
+ "review": "off",
+ "model": "openai/gpt-6-luna",
+ "hidden_spec": "/home/brendan/Claude_sandbox/_scratch_256/pilots/p3_X_std/hidden_spec.md",
+ "run_limits": {
+  "turns": 300,
+  "seconds": 21600,
+  "usd": 10.5,
+  "visits_per_stage": 4
+ },
+ "stop_after": "2",
+ "harness": "claude_code",
+ "cc_model": "claude-sonnet-5-5",
+ "cc_effort": "medium",
+ "verif_level": "V2",
+ "profile": "single",
+ "roles": {},
+ "no_shell": "True",
+ "block_shell": "",
+ "data_dir": "/home/brendan/Claude_sandbox/_scratch_256/pilots/p3_X_std/data",
+ "oracle": "claude_code",
+ "oracle_cc_model": "claude-sonnet-5-5",
+ "spec_tests": "False",
+ "spectest_model": "claude-sonnet-5-5",
+ "spectest_effort": "medium",
+ "spectest_max_loops": "2",
+ "skill_routing": "off",
+ "router_model": "None",
+ "router_k": "8",
+ "harness_arms": "H1",
+ "hdl": "sv",
+ "design_plan": "False",
+ "closure": "off",
+ "coverage_loop": "off",
+ "req_sva": "off",
+ "readiness": "off",
+ "readiness_limits": "{'max_rounds': 4, 'max_calls': 60}",
+ "spec_return": "on",
+ "spec_return_cap": "3",
+ "spec_return_calls": "12",
+ "docs": "off",
+ "models_file": null,
+ "model_config": {
+  "budget_scale": 3.5
+ },
+ "explicit": [
+  "cc_effort",
+  "cc_model",
+  "harness",
+  "oracle",
+  "oracle_cc_model"
+ ],
+ "allow_fable": false,
+ "replay_run": "False",
+ "verif_profile": "standard",
+ "verif_sets": "{'verif_level': 'V2'}",
+ "settings_flags": "{'board': 'kr260'}",
+ "settings_file": "None",
+ "verif_ask": "False",
+ "level1_seed": "None",
+ "permissions": {
+  "mode": "auto",
+  "overrides": {},
+  "source": "default (auto: the behaviour before brief 222)",
+  "ask_above_usd": 1.0
+ },
+ "routing": "off",
+ "kway": "0",
+ "role_models": {
+  "clarify": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  },
+  "model": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  },
+  "tests": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  },
+  "rtl": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  }
+ },
+ "oracle_model": "claude-sonnet-5-5",
+ "models": {
+  "purposes": {
+   "interpret": {
+    "purpose": "interpret",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "options": {
+     "effort": "medium"
+    },
+    "deployment_note": ""
+   },
+   "oracle": {
+    "purpose": "oracle",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "options": {},
+    "deployment_note": ""
+   },
+   "model": {
+    "purpose": "model",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "options": {
+     "effort": "medium"
+    },
+    "deployment_note": ""
+   },
+   "tests": {
+    "purpose": "tests",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "options": {
+     "effort": "medium"
+    },
+    "deployment_note": ""
+   },
+   "spectest": {
+    "purpose": "spectest",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "options": {
+     "effort": "medium",
+     "timeout_s": 900
+    },
+    "deployment_note": ""
+   },
+   "rtl": {
+    "purpose": "rtl",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "options": {
+     "effort": "medium"
+    },
+    "deployment_note": ""
+   },
+   "constraints": {
+    "purpose": "constraints",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "options": {
+     "effort": "medium"
+    },
+    "deployment_note": ""
+   },
+   "closure": {
+    "purpose": "closure",
+    "endpoint": "openrouter",
+    "kind": "openrouter",
+    "model": "openai/gpt-6-luna",
+    "options": {
+     "retries": 1,
+     "temperature": 0.2,
+     "timeout_s": 180
+    },
+    "deployment_note": "",
+    "base_url": "https://openrouter.ai/api/v1",
+    "key_env": "OPENROUTER_API_KEY"
+   },
+   "latency": {
+    "purpose": "latency",
+    "endpoint": "openrouter",
+    "kind": "openrouter",
+    "model": "openai/gpt-6-luna",
+    "options": {
+     "retries": 1,
+     "temperature": 0.2,
+     "timeout_s": 180
+    },
+    "deployment_note": "",
+    "base_url": "https://openrouter.ai/api/v1",
+    "key_env": "OPENROUTER_API_KEY"
+   },
+   "assertgen": {
+    "purpose": "assertgen",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "options": {
+     "effort": "low",
+     "timeout_s": 300
+    },
+    "deployment_note": ""
+   },
+   "assertback": {
+    "purpose": "assertback",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-haiku-5-5",
+    "options": {
+     "effort": "low",
+     "timeout_s": 300
+    },
+    "deployment_note": ""
+   },
+   "reqreview": {
+    "purpose": "reqreview",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "options": {
+     "effort": "medium",
+     "timeout_s": 600
+    },
+    "deployment_note": ""
+   },
+   "reqreader": {
+    "purpose": "reqreader",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "options": {
+     "effort": "low",
+     "timeout_s": 600
+    },
+    "deployment_note": ""
+   },
+   "reqreader3": {
+    "purpose": "reqreader3",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-haiku-5-5",
+    "options": {
+     "effort": "low",
+     "timeout_s": 600
+    },
+    "deployment_note": ""
+   },
+   "review": {
+    "purpose": "review",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "options": {
+     "effort": "medium",
+     "timeout_s": 900
+    },
+    "deployment_note": ""
+   },
+   "doc": {
+    "purpose": "doc",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "options": {
+     "effort": "medium"
+    },
+    "deployment_note": ""
+   },
+   "route": {
+    "purpose": "route",
+    "endpoint": "openrouter",
+    "kind": "openrouter",
+    "model": null,
+    "options": {
+     "retries": 1,
+     "temperature": 0.2,
+     "timeout_s": 180
+    },
+    "deployment_note": "",
+    "base_url": "https://openrouter.ai/api/v1",
+    "key_env": "OPENROUTER_API_KEY"
+   },
+   "options": {
+    "purpose": "options",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "options": {
+     "effort": "medium",
+     "timeout_s": 900
+    },
+    "deployment_note": ""
+   },
+   "proof": {
+    "purpose": "proof",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "options": {
+     "effort": "medium",
+     "timeout_s": 1500
+    },
+    "deployment_note": ""
+   },
+   "doc_crossread": {
+    "purpose": "doc_crossread",
+    "endpoint": "claude_code",
+    "kind": "claude_code",
+    "model": "claude-sonnet-5-5",
+    "options": {
+     "effort": "medium",
+     "timeout_s": 900
+    },
+    "deployment_note": ""
+   },
+   "embed": {
+    "purpose": "embed",
+    "endpoint": "openrouter",
+    "kind": "openrouter",
+    "model": null,
+    "options": {
+     "retries": 1,
+     "temperature": 0.2,
+     "timeout_s": 180
+    },
+    "deployment_note": "",
+    "base_url": "https://openrouter.ai/api/v1",
+    "key_env": "OPENROUTER_API_KEY"
+   }
+  },
+  "layers": [
+   {
+    "layer": "cli",
+    "source": "command line",
+    "sha256": null
+   },
+   {
+    "layer": "cli",
+    "source": "command line",
+    "sha256": null
+   }
+  ],
+  "budget_scale": 3.5,
+  "hash": "1be83ca6c8742cce"
+ },
+ "isolation": "ContainerRunner"
+}
