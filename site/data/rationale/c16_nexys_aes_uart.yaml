@@ -1,0 +1,15 @@
+example: c16_nexys_aes_uart
+requirements:
+  - id: REQ-01
+    text: "The spec asks for AES-128 exactly as published in FIPS 197, with bytes in the order the standard writes them. The two FIPS 197 examples are the published reference vectors, and the further requests catch errors the two examples do not."
+    source: benchmark/course/tasks/c16_nexys_aes_uart/spec.md
+  - id: REQ-02
+    text: "The spec says nothing is remembered from one request to the next and every request carries its own key. A design that expanded the key once and kept it would answer later requests with the wrong key."
+    source: benchmark/course/tasks/c16_nexys_aes_uart/spec.md
+  - id: REQ-03
+    text: "The spec says CPU_RESETN returns the board to waiting for the first byte of a request and LED0 shows busy from the 32nd byte until the reply is sent. Without the reset, a part-received request would put every later request out of step by some bytes."
+    source: benchmark/course/tasks/c16_nexys_aes_uart/spec.md
+  - id: REQ-04
+    text: "A design that misses 100 MHz, or leaves a path without a timing constraint, can work in simulation and still fail on the board, because the tools would not have checked that path. The 100 MHz figure is the Nexys A7 board clock."
+    source: post_hoc
+    written: "2026-12-01"

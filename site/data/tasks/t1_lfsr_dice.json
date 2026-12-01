@@ -400,6 +400,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The dice rely on one defined LFSR step per press and a fixed rule that turns the new state into a number from 1 to 6. HISTORY and ROLLS record the outcome so a user can check what was rolled.",
+    "written": "2026-12-01"
+   },
    "text": "Each press steps the Galois LFSR once and rolls (S mod 6) + 1 from the new state; HISTORY and ROLLS follow"
   },
   {
@@ -408,6 +413,11 @@
     "simulation",
     "formal"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "An LFSR whose state becomes 0 stays at 0 for ever, so it would stop producing new rolls. Replacing a zero result with 0x0001 prevents that lock-up, and it is checked by simulation and by a formal proof for all inputs.",
+    "written": "2026-12-01"
+   },
    "text": "S is never 0 - a step or SEED write that would give 0 gives 0x0001"
   },
   {
@@ -415,6 +425,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "TAPS, SEED and STEP are the controls software uses to configure and drive the generator. The period of 65535 with the reset taps shows the generator visits every non-zero state before repeating.",
+    "written": "2026-12-01"
+   },
    "text": "TAPS, SEED and STEP bursts behave as listed; with the reset taps the period is 65535"
   },
   {
@@ -422,6 +437,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The display shows the roll on one digit only and leaves the others dark, so the number is unambiguous. Dark before the first roll avoids showing a value that was never rolled.",
+    "written": "2026-12-01"
+   },
    "text": "Digit 0 shows the roll (dark before the first); other digits are dark"
   },
   {
@@ -429,6 +449,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A bouncing button would roll the dice several times for one press and distort the sequence. Ignoring bounces shorter than the debounce time keeps one press equal to one roll.",
+    "written": "2026-12-01"
+   },
    "text": "Bounces shorter than the debounce time never roll"
   },
   {
@@ -436,6 +461,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The board clock is 100 MHz, so the design must meet that period to work reliably on the device. A path with no constraint is not checked at all, so a timing failure could go unnoticed.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   },
   {
@@ -443,6 +473,11 @@
    "proof": [
     "hardware"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A seeded sequence and a burst read back on the real board confirm that the synthesised design reproduces the model, including the exact order of rolls.",
+    "written": "2026-12-01"
+   },
    "text": "On the board the register window answers as the model predicts (seeded sequence and burst)"
   }
  ],

@@ -292,6 +292,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c15_pq_search/spec.md",
+    "text": "The search keeps the eight closest entries of a compressed database, and the spec says every place of the result is checked exactly for several queries: distance, entry number and filled flag."
+   },
    "text": "the eight places (distance and entry number) equal the model for each tested query"
   },
   {
@@ -299,6 +303,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c15_pq_search/spec.md",
+    "text": "The spec fixes the tie rule (smaller entry number first) and says a start command forgets the previous result and restarts the numbering. Without the tie rule the order of equal-distance entries would be arbitrary, and without the restart a second query would mix in the first."
+   },
    "text": "entries with equal distance are ordered by entry number, and START restarts the numbering and forgets the previous result"
   },
   {
@@ -306,6 +314,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c15_pq_search/spec.md",
+    "text": "The spec says entries arrive one per clock in bursts, and the result must be right at the moment done is high. Dropping an entry during a burst, or raising done early, would give a wrong or incomplete result."
+   },
    "text": "bursts of entries on consecutive clocks lose none and DONE is high only when the result is final"
   },
   {
@@ -313,6 +325,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A design that misses 100 MHz, or leaves a path without a timing constraint, can work in simulation and still fail on the board, because the tools would not have checked that path. The 100 MHz figure is the Nexys A7 board clock.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   }
  ],

@@ -1,0 +1,16 @@
+example: c9_nexys_vga_720p
+requirements:
+  - id: REQ-01
+    text: "A monitor or capture device locks onto the line and frame periods and the sync widths and polarity, so any deviation from the stated 1280x720 at 60 Hz timing (CEA-861) can leave the picture unlocked. The spec states that the capture dongle rejects other modes."
+    source: "benchmark/course/tasks/c9_nexys_vga_720p/spec.md"
+  - id: REQ-02
+    text: "The picture must sit at the right place relative to the sync pulses and the bar colours must be exact, otherwise the image is shifted, cropped or wrongly coloured. Black outside the active area keeps the blanking intervals dark."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-03
+    text: "The spec asks that no picture is shown while the reset button is held, so the user can blank the output on demand and no unstable image is sent to the display."
+    source: "benchmark/course/tasks/c9_nexys_vga_720p/spec.md"
+  - id: REQ-04
+    text: "The 1280x720 picture needs a 74.25 MHz pixel clock, so the pixel-clock logic must close timing at that rate or the picture will glitch on the board. The spec says timing must close at the pixel clock."
+    source: post_hoc
+    written: "2026-12-01"

@@ -1,0 +1,26 @@
+example: arith_fft_twiddle
+requirements:
+  - id: FTW-F-MODEL
+    text: "Every other check compares the twiddle-factor generator with the model, so the model must itself be right. It is checked against an independent formulation (high-precision cosines and sines) and the conventions a user could guess wrong are pinned by examples; a wrong table entry or quadrant sign would corrupt every FFT that uses the factors."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FTW-F-EXACT
+    text: "The specification promises bit-exact results for the twiddle-factor generator, and an arithmetic block that is only nearly right is hard to debug downstream. Comparing every variant with the model at the listed parameter points shows the promise holds across the supported parameters."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FTW-F-LAT
+    text: "The specification states the latency in clocks so that a user can align the twiddle-factor generator with other streams, and a latency figure nobody has checked would be easy to get wrong. The bench is also run with the latency two clocks off so that it is shown to notice, not to pass whatever the latency."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FTW-F-BENCH
+    text: "A test bench that cannot fail would make every passing result meaningless for the twiddle-factor generator. Planting one-line faults and requiring each to be caught shows the bench can fail, and any survivor marks a gap in checking."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FTW-F-PACKAGE
+    text: "Users take the RTL, the specification and the Vivado build files together, so lint warnings or a specification that disagrees with the ports, parameters or build files would cause integration surprises that no simulation reveals."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FTW-F-EQUIV
+    text: "Simulation reaches only the points that were driven. A SymbiYosys proof by k-induction covers all inputs and any run length at the stated parameters, so the properties of the twiddle-factor generator are not left to the stimulus; where a check is only bounded, the claim is limited to its stated depth."
+    source: post_hoc
+    written: "2026-12-01"

@@ -1,0 +1,38 @@
+example: arith_atan2_mag
+requirements:
+  - id: ATN-F-MODEL
+    text: "The model is the one written reference for the atan2 and magnitude block: the RTL, the tests and the proofs are all judged against it. If the model itself were wrong, every later check would agree with a wrong answer, so it is checked on its own first."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ATN-F-EXACT
+    text: "The RTL has to do exactly what the model does, because the model is what the specification defines. A single differing bit would pass unnoticed by a user who relies on the stated function, so equality is checked in every clock rather than by eye."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ATN-F-ACC
+    text: "The block is an approximation, so the user must be told how far it can be from the exact function. Checking the stated bound at every input of each listed point shows the figure is neither false nor loose."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ATN-F-LAT
+    text: "A user of the atan2 and magnitude block builds the surrounding pipeline around the stated latency, so a wrong figure shifts every downstream valid bit. Running the bench with a deliberately wrong latency shows that a pass is evidence of the right latency and not an assumption."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ATN-F-EQUIV
+    text: "Simulation only covers the inputs that were tried. A formal check against an independent description covers every input at the widths where the tools finish, and it states honestly where a check is only bounded."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ATN-F-BENCH
+    text: "A bench that never fails proves nothing. Seeding known faults into the RTL shows that the bench would notice the kinds of mistake a real change could introduce."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ATN-F-HARNESS
+    text: "A user who instantiates the atan2 and magnitude block in their own design needs to rerun the checks on their instance without the rest of this repository. A standalone harness that also catches faults makes that practical and trustworthy."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ATN-F-PACKAGE
+    text: "The RTL, the specification and the Vivado build files are three descriptions of one block. If they drift apart, a user could build something other than what the specification promises, and lint warnings often mark real bugs."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: ATN-F-LEAN-CIRC
+    text: "The CORDIC output is only usable if the gain of each step is a fixed constant that the design can compensate. Proving the squared length scales by a data-independent factor for every width checks that property in general."
+    source: post_hoc
+    written: "2026-12-01"

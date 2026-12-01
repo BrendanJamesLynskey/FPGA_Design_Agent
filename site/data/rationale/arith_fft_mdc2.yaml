@@ -1,0 +1,28 @@
+example: arith_fft_mdc2
+requirements:
+  - id: FMDC-F-MODEL
+    text: "Every other check compares the 2-parallel FFT core (two samples per clock) with the model, so the model must itself be right. It is checked against an independent formulation (NumPy FFT and the pair-order identities) and the conventions a user could guess wrong are pinned by examples; a swapped pair, a wrong output order or a wrong scaling would give a wrong spectrum that still looks plausible."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FMDC-F-EXACT
+    text: "The specification promises bit-exact results for the 2-parallel FFT core (two samples per clock), and an arithmetic block that is only nearly right is hard to debug downstream. Comparing every variant with the model at the listed parameter points shows the promise holds across the supported parameters."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FMDC-F-LAT
+    text: "The specification states the latency in clocks so that a user can align the 2-parallel FFT core (two samples per clock) with other streams, and a latency figure nobody has checked would be easy to get wrong. The bench is also run with the latency two clocks off so that it is shown to notice, not to pass whatever the latency."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FMDC-F-BENCH
+    text: "A test bench that cannot fail would make every passing result meaningless for the 2-parallel FFT core (two samples per clock). Planting one-line faults and requiring each to be caught shows the bench can fail, and any survivor marks a gap in checking."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FMDC-F-PACKAGE
+    text: "Users take the RTL, the specification and the Vivado build files together, so lint warnings or a specification that disagrees with the ports, parameters or build files would cause integration surprises that no simulation reveals."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FMDC-F-GAPS
+    text: "The core silently corrupts the previous frame's last outputs when frames are separated by 1 to N/8 - 1 idle clocks, and nothing flags it. The specification gives the reason (the two sub-pipelines are N/2-point cores whose own gap rule is N'/4), and measuring N/8 against N/8 - 1 shows the stated rule is the real minimum."
+    source: "arith/fft_mdc2/spec.md"
+  - id: FMDC-F-HARNESS
+    text: "The specification tells users to rerun the packaged harness against their own instance of the core after integration. That only works if the harness runs on its own, passes on the shipped variants and fails on a planted fault."
+    source: "arith/fft_mdc2/spec.md"

@@ -341,6 +341,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_i2c_scanner/spec.md",
+    "text": "The scan follows the usual i2cdetect behaviour: only the normal 7-bit addresses are probed, and each probe is a write address, the ACK bit and a STOP. No data byte is sent, so a probe cannot change the state of the device it finds."
+   },
    "text": "A scan probes exactly 0x08-0x77 in order, each with START, a write address, the ACK bit and STOP, and no data byte"
   },
   {
@@ -348,6 +352,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The map, count, lowest address and done flag are what the user reads to see what answered, so they must match the ACKs seen. A new scan starts from a clean map so that results from an earlier scan do not remain.",
+    "written": "2026-12-01"
+   },
    "text": "MAP, COUNT, LOWEST and DONE report the addresses that ACKed; a new scan clears them first"
   },
   {
@@ -355,6 +364,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_i2c_scanner/spec.md",
+    "text": "A slave may stretch the clock, so the scanner waits for SCL to be high. The lines are open drain with pull-ups on the board, so they are never driven high."
+   },
    "text": "Clock stretching is honoured and the lines are never driven high"
   },
   {
@@ -363,6 +376,10 @@
     "simulation",
     "hardware"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_i2c_scanner/spec.md",
+    "text": "The LEDs give a quick view of how many devices answered, without reading the registers."
+   },
    "text": "LED shows COUNT"
   },
   {
@@ -370,6 +387,11 @@
    "proof": [
     "hardware"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The ADT7420 sits on this bus at 0x4B, so finding it shows the scan works on the real board.",
+    "written": "2026-12-01"
+   },
    "text": "On the board the scan finds the ADT7420 at 0x4B"
   },
   {
@@ -377,6 +399,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A design that misses timing at the 100 MHz board clock can work in simulation and fail on the board, and an unconstrained path hides such a failure from the timing report. The requirement keeps the build honest about the clock it runs at.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   }
  ],

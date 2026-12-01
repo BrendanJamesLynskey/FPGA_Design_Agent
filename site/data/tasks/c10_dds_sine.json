@@ -269,6 +269,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c10_dds_sine/spec.md",
+    "text": "The oscillator is checked sample by sample against the stated phase accumulator and table, so that any error in the table, the phase update or the dropped low bits shows up as a wrong sample. The spec fixes the table contents and that the top 8 bits address it with no interpolation."
+   },
    "text": "every sample equals the table entry addressed by the top 8 bits of the accumulated phase"
   },
   {
@@ -276,6 +280,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Without a closed timing check at the 100 MHz board clock the block could pass simulation yet fail on the real Nexys A7-100T, where the oscillator runs at 100 MHz; the requirement makes the speed part of what is proved. The spec says the block must close timing at 100 MHz.",
+    "written": "2026-12-01"
+   },
    "text": "timing closes at 100 MHz"
   }
  ],

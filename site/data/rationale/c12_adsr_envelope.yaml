@@ -1,0 +1,13 @@
+example: c12_adsr_envelope
+requirements:
+  - id: REQ-01
+    text: "An envelope is defined by its segment rules, priorities and limits, such as the re-trigger from the present level and the clamp at 65535. Checking level and state after every tick catches any wrong transition or boundary case."
+    source: "benchmark/course/tasks/c12_adsr_envelope/spec.md"
+  - id: REQ-02
+    text: "The envelope steps once per sample tick, so on clocks without a tick the outputs must hold. Otherwise the envelope would not be tied to the sample tick."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-03
+    text: "Without a closed timing check at the 100 MHz board clock the block could pass simulation yet fail on the real Nexys A7-100T, where the oscillator runs at 100 MHz; the requirement makes the speed part of what is proved. The spec says the block must close timing at 100 MHz."
+    source: post_hoc
+    written: "2026-12-01"

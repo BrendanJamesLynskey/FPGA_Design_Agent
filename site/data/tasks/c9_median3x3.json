@@ -294,6 +294,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c9_median3x3/spec.md",
+    "text": "A median filter removes speckle noise only if it returns the true middle value of the nine pixels; a wrong rank or an order-dependent result would pass noise through or alter good pixels. The spec states that the window order is irrelevant and the result is the fifth smallest."
+   },
    "text": "every median equals the fifth smallest of the window"
   },
   {
@@ -301,6 +305,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c9_median3x3/spec.md",
+    "text": "The block sits in a video stream, so the result must arrive at a fixed, known delay and must not appear when no window was presented. A late, early or spurious result would misalign the filtered pixels with the stream."
+   },
    "text": "a result appears exactly one clock after the window and never otherwise"
   },
   {
@@ -308,6 +316,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Without a closed timing check at the 100 MHz board clock the block could pass simulation yet fail on the real Nexys A7-100T, where the oscillator runs at 100 MHz; the requirement makes the speed part of what is proved. The spec asks for pure logic that runs at 100 MHz.",
+    "written": "2026-12-01"
+   },
    "text": "timing closes at 100 MHz"
   }
  ],

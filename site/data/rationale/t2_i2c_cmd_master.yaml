@@ -1,0 +1,29 @@
+example: t2_i2c_cmd_master
+requirements:
+  - id: REQ-01
+    text: "Each command must put the standard I2C waveform on the bus, or a real slave will not respond. A START while the master already owns the bus has to be a repeated START, because that is how a read follows a register-pointer write without releasing the bus."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-02
+    text: "The user needs to know whether a slave acknowledged a written byte, and a read must answer ACK for more data or NACK for the last byte, as the I2C protocol requires to end a read."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-03
+    text: "I2C slaves may hold SCL low to ask the master to wait, so the master must count each high time from the moment SCL is actually seen high. Without it the bus timing is wrong whenever a slave stretches the clock."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-04
+    text: "I2C lines are open drain with pull-ups on the board, so a device may only pull a line low or release it. Driving a line high would fight a slave that is pulling it low."
+    source: benchmark/tasks/t2_i2c_cmd_master/spec.md
+  - id: REQ-05
+    text: "A command that arrives at the wrong time (while busy, with an invalid operation, or a data command on a free bus) must not disturb a transfer in progress or start an undefined bus operation."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-06
+    text: "Reading the ADT7420 ID register and getting 0xCB shows the master works on the real board with the real sensor, including the pointer write and repeated START that a read needs."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-07
+    text: "A design that misses timing at the 100 MHz board clock can work in simulation and fail on the board, and an unconstrained path hides such a failure from the timing report. The requirement keeps the build honest about the clock it runs at."
+    source: post_hoc
+    written: "2026-12-01"

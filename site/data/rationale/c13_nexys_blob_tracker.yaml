@@ -1,0 +1,12 @@
+example: c13_nexys_blob_tracker
+requirements:
+  - id: REQ-01
+    text: "The report of area and middle point is what the user reads, so it must match the reference for every picture, including the tie-break rule and the rounding down of the average."
+    source: "benchmark/course/tasks/c13_nexys_blob_tracker/spec.md"
+  - id: REQ-02
+    text: "The spec defines an object as pixels touching along their sides, so two groups meeting only at a corner are two objects. Joining them would give a wrong area and middle point."
+    source: "benchmark/course/tasks/c13_nexys_blob_tracker/spec.md"
+  - id: REQ-03
+    text: "A U-shaped object is one object even though its two arms are only joined further down. Treating the arms as separate objects would give the wrong area and middle point."
+    source: post_hoc
+    written: "2026-12-01"

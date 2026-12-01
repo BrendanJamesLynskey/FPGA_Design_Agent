@@ -1,0 +1,25 @@
+example: t2_adt7420_alarm
+requirements:
+  - id: REQ-01
+    text: "The sensor must be in 16-bit comparator mode with its limits loaded before the alarm output means anything, so the configuration is written in a fixed order that a bench can check byte by byte."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-02
+    text: "The ADT7420 temperature register is read by writing a pointer and then reading with a repeated START, so a plain STOP-then-START would not follow the sensor's read sequence. Dropping bits of the 16-bit value would lose the resolution the high-resolution mode was configured for."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-03
+    text: "The summary registers are what the user reads, so they must follow the readings actually taken. A reading made during a NACK is not a temperature, so it is reported as a failure and kept out of the maximum, minimum and count."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-04
+    text: "The alarm is the sensor's own TMP_INT pin, active low, so the status bit and LED0 must mirror that pin rather than a value computed in the FPGA."
+    source: benchmark/tasks/t2_adt7420_alarm/spec.md
+  - id: REQ-05
+    text: "A plausible room temperature shows that the whole path works against the real sensor: bus, addressing, configuration and byte order. Low bits that change over time show the full 16-bit resolution is being read and not a truncated value."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-06
+    text: "A design that misses timing at the 100 MHz board clock can work in simulation and fail on the board, and an unconstrained path hides such a failure from the timing report. The requirement keeps the build honest about the clock it runs at."
+    source: post_hoc
+    written: "2026-12-01"

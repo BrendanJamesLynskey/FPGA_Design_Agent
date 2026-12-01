@@ -1,0 +1,49 @@
+example: fxp_round
+requirements:
+  - id: FXR-F-MODEL
+    text: "Every comparison with the hardware uses the model, so the model must be right. It is checked against the plain definitions on exact fractions and integer arithmetic, because truncate (floor, not toward zero), half up and convergent rounding differ in ways a user could easily guess wrong."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FXR-F-RTL-EXH
+    text: "Rounding and saturation are full of corner cases (ties, the largest input rounding one past the range, saturating after rounding). Driving every input at small widths for every shift, mode and output width leaves no corner untested for each variant."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FXR-F-RTL-RAND
+    text: "Exhaustive tests are impossible at large widths. Edge, tie-pattern and random values at 16 to 48 bits check that the behaviour proved small also holds at the widths users are likely to instantiate."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FXR-F-LAT
+    text: "The specification states the latency and one result per clock, and a user aligns the block with other streams on that figure. Measuring it for every variant ensures the figure is not assumed."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FXR-F-LINT
+    text: "Lint warnings in RTL that users drop into larger designs would cause noise or hide real problems. Checking the corner configurations (shift 0, 1, W_IN - 1 and the output narrower, equal and wider) covers the cases where width-related warnings appear."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FXR-F-MUTANT
+    text: "A test bench that cannot fail would make every passing result meaningless for the rounding block. Planting one-line faults and requiring each to be caught shows the bench can fail, and any survivor marks a gap in checking."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FXR-F-FORMAL-REF
+    text: "Simulation reaches only the inputs that were driven. Comparing each variant with a reference written from the definitions with wide signed arithmetic, for all input sequences from reset, removes that limit at the listed configurations; the seeded faults show the proof can fail."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FXR-F-FORMAL-PAIR
+    text: "The three variants implement the same function with different structures, so they must agree on every input. Proving pairs equal without a reference gives a second check that does not depend on the reference being right."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FXR-F-LEAN-CONV
+    text: "Convergent rounding computed with one addition and the result's LSB as a carry-in is the trick the fold-add variant relies on. A Lean proof states that this form equals the definition, its error is at most half a unit and a tie rounds to even, for every shift."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FXR-F-LEAN-HALFUP
+    text: "Round half up and truncation have stated error bounds (at most half a unit, and less than one unit never upward). A Lean proof states them for every shift, which no finite simulation can, though the statements are not yet approved by a human."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FXR-F-BUILD
+    text: "Users need to know the block's area and timing on the boards in use before they instantiate it. Current build descriptions and clock constraints for the Artix-7 and K26 parts, consistent with the RTL, are the precondition for the routed results."
+    source: "arith/fxp_round/spec.md"
+  - id: FXR-P-OOC
+    text: "Resource use, worst negative slack and Fmax are only known after place and route, and a simulation-correct block can still fail timing at the clock a user needs. Recording the routed result for every prepared point on both parts gives users measured figures instead of estimates."
+    source: post_hoc
+    written: "2026-12-01"

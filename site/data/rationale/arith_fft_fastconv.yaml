@@ -1,0 +1,46 @@
+example: arith_fft_fastconv
+requirements:
+  - id: FFC-F-MODEL
+    text: "The model is the one written reference for the fast-convolution filter: the RTL, the tests and the proofs are all judged against it. If the model itself were wrong, every later check would agree with a wrong answer, so it is checked on its own first."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFC-F-EXACT
+    text: "The RTL has to do exactly what the model does, because the model is what the specification defines. A single differing bit would pass unnoticed by a user who relies on the stated function, so equality is checked in every clock rather than by eye."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFC-F-LAT
+    text: "A user of the fast-convolution filter builds the surrounding pipeline around the stated latency, so a wrong figure shifts every downstream valid bit. Running the bench with a deliberately wrong latency shows that a pass is evidence of the right latency and not an assumption."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFC-F-EQUIV
+    text: "Simulation only covers the inputs that were tried. Formal checks of the properties named in the job file cover every input at the listed parameters, and the file states where a check is only bounded."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFC-F-BENCH
+    text: "A bench that never fails proves nothing. Seeding known faults into the RTL shows that the bench would notice the kinds of mistake a real change could introduce."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFC-F-PACKAGE
+    text: "The RTL, the specification and the Vivado build files are three descriptions of one block. If they drift apart, a user could build something other than what the specification promises, and lint warnings often mark real bugs."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFC-F-AXIL
+    text: "Software configures the block through the register map, so reads, writes and error responses must follow the documented contract (AMBA AXI4-Lite). Bad accesses must be refused without side effects so a software mistake cannot corrupt the filter."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFC-F-SAT
+    text: "A filter output can exceed the output word. Clamping exactly as the model says, and reporting it in a status bit, keeps the result predictable and lets software notice that the gain was too high."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFC-F-AXIS
+    text: "AXI4-Stream peers rely on the handshake rules, such as valid staying high until accepted and data being stable while stalled. A block that breaks them can lose or corrupt data when connected to other IP, so protocol checkers are run and shown to be able to fail."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFC-F-ACCURACY
+    text: "A fixed-point filter differs from ideal convolution because of quantised taps, twiddles and rounding. The error against numpy.convolve is recorded over a range of frame and tap lengths so a user can judge whether the precision suits them."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FFC-F-HARNESS
+    text: "A user who instantiates the fast-convolution filter in their own design needs to rerun the checks on their instance without the rest of this repository. A standalone harness that also catches faults makes that practical and trustworthy."
+    source: post_hoc
+    written: "2026-12-01"

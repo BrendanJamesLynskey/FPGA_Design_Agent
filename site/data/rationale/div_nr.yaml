@@ -1,0 +1,38 @@
+example: div_nr
+requirements:
+  - id: DIVNR-F-MODEL
+    text: "The reciprocal-multiply divider is approximate, so the model has to show that both variants stay within the stated error bound. The RTL and proofs are judged against the model, so the bound is checked on it first."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIVNR-F-RTL-EXH
+    text: "At small widths every input can be tried, which leaves no untested corner. Exhaustive agreement with the model at those widths is the strongest simulation evidence available."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIVNR-F-RTL-RAND
+    text: "Exhaustive testing is impossible at the widths a real design uses. Random and extreme-value inputs at large widths check that the design holds where it will actually be used."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIVNR-F-LAT
+    text: "A user builds the surrounding pipeline around the stated latency and throughput, so a wrong figure shifts every downstream valid bit or loses operands. The bench checks both against the specification for every variant."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIVNR-F-LINT
+    text: "Lint warnings in SystemVerilog often mark real problems such as width mismatches or undriven signals, and a clean result keeps later warnings visible. It also keeps the files usable in tool flows that treat warnings as errors."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIVNR-F-MUTANT
+    text: "A bench that never fails proves nothing. Seeding known faults into the RTL shows that the bench would notice the kinds of mistake a real change could introduce."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIVNR-F-FORMAL-BOUND
+    text: "The error bound is part of what the user is promised. Proving it for all input sequences, with a characterisation that shares no code with the RTL, backs the promise beyond the inputs that were simulated."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIVNR-F-LEAN-GS
+    text: "The Goldschmidt iteration is only useful if it keeps the quotient intact and converges without overshooting 1.0. Proving these facts for all integers checks the algebra behind the design, apart from the RTL's truncations."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: DIVNR-F-BUILD
+    text: "Out-of-context Vivado build descriptions for Artix-7 and K26 let the block be synthesised and placed for both parts the library targets, and keep the stated primitive use checkable against the RTL. Preparing them before any run avoids tuning expectations to the result."
+    source: post_hoc
+    written: "2026-12-01"

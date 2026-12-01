@@ -346,6 +346,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The point of a Gray code is that only one bit changes per step, so no reader can see a wrong intermediate value. If any step, including the wrap from the last value to the first, changed two bits, that property would be lost.",
+    "written": "2026-12-01"
+   },
    "text": "Every step (press or automatic, either direction, wrap included) changes exactly one bit of LED[9:0] and of GRAY"
   },
   {
@@ -353,6 +358,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "GRAY must always be the Gray encoding of BIN, and BIN must move by one in the direction set by SW[15]. Otherwise the two views of the count could disagree or the stepper could skip values.",
+    "written": "2026-12-01"
+   },
    "text": "GRAY = BIN xor (BIN >> 1) at all times and a step moves BIN by one modulo 1024 in the SW[15] direction"
   },
   {
@@ -360,6 +370,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The automatic rate is set by RATE and TICK_CYCLES, so the spacing between steps must be exact to be a usable timing reference. RATE = 0 gives software a way to stop the automatic steps.",
+    "written": "2026-12-01"
+   },
    "text": "Automatic steps are exactly RATE * TICK_CYCLES clocks apart; RATE = 0 stops them"
   },
   {
@@ -367,6 +382,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A mechanical button bounces, so without debouncing one press could step the count several times. One debounced press must give exactly one step.",
+    "written": "2026-12-01"
+   },
    "text": "One debounced press gives one step; bounces shorter than the debounce time do nothing"
   },
   {
@@ -374,6 +394,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Software reads and controls the stepper only through the register window, so its map and reset values must be fixed. Without them the registers could start in an unknown state.",
+    "written": "2026-12-01"
+   },
    "text": "The register window has the listed map and reset values"
   },
   {
@@ -381,6 +406,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The board clock is 100 MHz, so the design must meet that period to work reliably on the device. A path with no constraint is not checked at all, so a timing failure could go unnoticed.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   },
   {
@@ -388,6 +418,11 @@
    "proof": [
     "hardware"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Reading the registers and seeing automatic steps on the real board confirms that the synthesised design, clocking and register window behave as the model predicts.",
+    "written": "2026-12-01"
+   },
    "text": "On the board the register window answers as the model predicts and automatic mode steps"
   }
  ],

@@ -322,6 +322,9 @@ def check_result(tid):
             "mutants": {m["name"]: {"killed": bool(m.get("killed")), "failed_tests": m.get("failed_tests", [])} for m in r.get("mutants", [])}}
 
 
+import rationale  # noqa: E402  (brief 264: every published requirement carries a rationale)
+
+
 def task_page(setname, tier, tid, tdir, cat, desc, runs):
     from traces import build as build_trace
     y = _yaml(tdir / "hidden" / "spec.yaml")
@@ -344,7 +347,7 @@ def task_page(setname, tier, tid, tdir, cat, desc, runs):
         "difficulty": y.get("difficulty"), "what": desc["what"].strip(), "where": desc["where"].strip(),
         "spec_md": spec_md, "data_files": data_files, "path": rel,
         "interface": interface(y), "behaviour": flat_behaviour(y.get("behaviour")),
-        "requirements": [{"id": r["id"], "text": r["text"], "proof": r.get("proof", [])} for r in y["requirements"]],
+        "requirements": rationale.attach(tid, [{"id": r["id"], "text": r["text"], "proof": r.get("proof", [])} for r in y["requirements"]]),   # brief 264
         "assumptions": [{"assumption": a.get("assumption", ""), "reason": a.get("reason", "")} for a in (y.get("assumptions") or [])],
         "resources_expected": y.get("resources_expected"), "scope": y.get("scope"),
         "bench_parameters": bench.get("parameters") or {}, "no_shell": bool(bench.get("no_shell")),

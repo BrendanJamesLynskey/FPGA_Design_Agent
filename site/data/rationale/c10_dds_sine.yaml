@@ -1,0 +1,9 @@
+example: c10_dds_sine
+requirements:
+  - id: REQ-01
+    text: "The oscillator is checked sample by sample against the stated phase accumulator and table, so that any error in the table, the phase update or the dropped low bits shows up as a wrong sample. The spec fixes the table contents and that the top 8 bits address it with no interpolation."
+    source: "benchmark/course/tasks/c10_dds_sine/spec.md"
+  - id: REQ-02
+    text: "Without a closed timing check at the 100 MHz board clock the block could pass simulation yet fail on the real Nexys A7-100T, where the oscillator runs at 100 MHz; the requirement makes the speed part of what is proved. The spec says the block must close timing at 100 MHz."
+    source: post_hoc
+    written: "2026-12-01"

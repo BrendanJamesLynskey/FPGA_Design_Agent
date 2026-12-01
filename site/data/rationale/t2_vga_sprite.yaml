@@ -1,0 +1,22 @@
+example: t2_vga_sprite
+requirements:
+  - id: REQ-01
+    text: "A monitor only locks to the 640x480, 60 Hz mode if the sync pulses and blanking are at the standard positions and polarity."
+    source: benchmark/tasks/t2_vga_sprite/spec.md
+  - id: REQ-02
+    text: "The sprite is one bit per pixel with 1 as the sprite colour and 0 as transparent, so each pixel must follow that rule. Clipping and the enable bit make a sprite that is partly or fully off screen, or switched off, behave sensibly."
+    source: benchmark/tasks/t2_vga_sprite/spec.md
+  - id: REQ-03
+    text: "The bounce mode moves the sprite one pixel each way per frame and turns round at the screen edges, like an old screen saver, so the turning points must match the limits for a 16 x 16 sprite on a 640 x 480 screen."
+    source: benchmark/tasks/t2_vga_sprite/spec.md
+  - id: REQ-04
+    text: "A frame counter lets the user check that the video logic is running."
+    source: benchmark/tasks/t2_vga_sprite/spec.md
+  - id: REQ-05
+    text: "Seeing the sprite move on a real monitor shows the timing and colour outputs work on the board."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-06
+    text: "A design that misses timing at the 100 MHz board clock can work in simulation and fail on the board, and an unconstrained path hides such a failure from the timing report. The requirement keeps the build honest about the clock it runs at."
+    source: post_hoc
+    written: "2026-12-01"

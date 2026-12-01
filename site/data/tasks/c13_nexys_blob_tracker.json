@@ -341,6 +341,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c13_nexys_blob_tracker/spec.md",
+    "text": "The report of area and middle point is what the user reads, so it must match the reference for every picture, including the tie-break rule and the rounding down of the average."
+   },
    "text": "for every picture the reported area, x and y equal the reference"
   },
   {
@@ -348,6 +352,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c13_nexys_blob_tracker/spec.md",
+    "text": "The spec defines an object as pixels touching along their sides, so two groups meeting only at a corner are two objects. Joining them would give a wrong area and middle point."
+   },
    "text": "two objects that touch only diagonally are reported separately"
   },
   {
@@ -355,6 +363,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A U-shaped object is one object even though its two arms are only joined further down. Treating the arms as separate objects would give the wrong area and middle point.",
+    "written": "2026-12-01"
+   },
    "text": "the U-shaped object is one object"
   }
  ],

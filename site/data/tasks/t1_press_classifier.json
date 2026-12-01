@@ -329,6 +329,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The classifier decides whether a press is short or long using the threshold LONG_CYCLES. The boundary must be exact so a press is counted in one class only and a hold equal to the threshold is long.",
+    "written": "2026-12-01"
+   },
    "text": "A release with H >= LONG_CYCLES counts as LONG and never as SHORT; H < LONG_CYCLES counts as SHORT"
   },
   {
@@ -336,6 +341,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "LAST reports the held time in ticks and the class of the last press, so software can read exactly what was measured. Saturating at 0xFFFF stops a very long press wrapping round and looking short.",
+    "written": "2026-12-01"
+   },
    "text": "LAST holds floor(H / TICK_CYCLES), saturating at 0xFFFF, and LAST_LONG the class"
   },
   {
@@ -343,6 +353,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A bouncing button would appear as several short presses, or end a long press early. Ignoring bounces shorter than the debounce time means a press starts and ends only when the user really presses and releases.",
+    "written": "2026-12-01"
+   },
    "text": "Bounces shorter than the debounce time neither start nor end a press"
   },
   {
@@ -350,6 +365,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The LEDs give the user immediate feedback on each press class and the low byte of the short count. Without a defined rule the display could disagree with the registers.",
+    "written": "2026-12-01"
+   },
    "text": "LED[0], LED[1] toggle per short and long press; LED[15:8] show SHORT_COUNT[7:0]"
   },
   {
@@ -357,6 +377,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Software reads the counts and last-press values through the register window, so the map, reset values and write-to-clear rule must be fixed. The clear rule lets software restart the counts without a reset.",
+    "written": "2026-12-01"
+   },
    "text": "The register window has the listed map, reset values and write-to-clear rule"
   },
   {
@@ -364,6 +389,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The board clock is 100 MHz, so the design must meet that period to work reliably on the device. A path with no constraint is not checked at all, so a timing failure could go unnoticed.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   },
   {
@@ -371,6 +401,11 @@
    "proof": [
     "hardware"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Reading the register window on the real board confirms that the synthesised design matches the model that simulation was checked against.",
+    "written": "2026-12-01"
+   },
    "text": "On the board the register window answers as the model predicts"
   }
  ],

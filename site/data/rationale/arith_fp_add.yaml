@@ -1,0 +1,41 @@
+example: arith_fp_add
+requirements:
+  - id: FPADD-F-MODEL
+    text: "Every other check compares the floating-point adder with the model, so the model must itself be right. It is checked against independent formulations (NumPy float32 addition and an enumeration of a tiny format), because a rounding or special-case mistake in the model would be copied faithfully into the hardware."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FPADD-F-EXACT
+    text: "Floating-point rounding and special cases (zeros, infinities, not-a-number, subnormals) are easy to get one bit wrong, and the specification promises bit-exact addition. Driving every input at small formats and edge and random values at large ones, in every clock, shows each variant matches the model."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FPADD-F-LAT
+    text: "The specification states the latency in clocks so that a user can align the unit with other streams, and a latency figure nobody has checked would be easy to get wrong. The bench is also run with the latency two clocks off so that it is shown to notice, not to pass whatever the latency."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FPADD-F-EQUIV
+    text: "Simulation reaches only the inputs that were driven. Proving the variants equivalent to a plain reference (or to the specification written as RTL) at the listed widths covers all inputs there, so one variant cannot differ from another unnoticed."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FPADD-F-BENCH
+    text: "A test bench that cannot fail would make every passing result meaningless for the unit. Planting one-line faults and requiring each to be caught shows the bench can fail, and any survivor marks a gap in checking."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FPADD-F-HARNESS
+    text: "The specification tells users to rerun the packaged harness against their own instance of the unit after integration. That only works if the harness runs on its own, passes on the shipped variants and fails on a planted fault."
+    source: "arith/fp_add/spec.md"
+  - id: FPADD-F-PACKAGE
+    text: "Users take the RTL, the specification and the Vivado build files together, so lint warnings or a specification that disagrees with the ports, parameters or build files would cause integration surprises that no simulation reveals."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FPADD-F-LEAN-CARRY
+    text: "A rounding increment that overflows the fraction must carry into the exponent, or the largest fractions round to a wrong, much smaller value. A Lean proof states this for every width, which a simulation at chosen widths cannot do."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FPADD-F-LEAN-NORM
+    text: "The normalisation shift decides where the leading one sits before rounding, so a wrong shift amount corrupts the rounding for every result. A Lean proof states the shift puts the leading one at the top for every width."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: FPADD-F-LEAN-RNE
+    text: "Round-to-nearest with ties to even is the rounding the specification promises, and the guard-and-sticky rule is where implementations most often go wrong. A Lean proof states the rule gives the nearest value, tie to even, for every width."
+    source: post_hoc
+    written: "2026-12-01"

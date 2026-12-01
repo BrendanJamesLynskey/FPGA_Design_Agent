@@ -308,6 +308,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c9_nexys_vga_720p/spec.md",
+    "text": "A monitor or capture device locks onto the line and frame periods and the sync widths and polarity, so any deviation from the stated 1280x720 at 60 Hz timing (CEA-861) can leave the picture unlocked. The spec states that the capture dongle rejects other modes."
+   },
    "text": "line period 1650, hs width 40, frame 750 lines, vs width 5 lines, both positive"
   },
   {
@@ -315,6 +319,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The picture must sit at the right place relative to the sync pulses and the bar colours must be exact, otherwise the image is shifted, cropped or wrongly coloured. Black outside the active area keeps the blanking intervals dark.",
+    "written": "2026-12-01"
+   },
    "text": "picture 220 clocks and 20 lines after the end of the sync pulses; eight 160-pixel bars with the stated colours; black outside the active area"
   },
   {
@@ -322,6 +331,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/course/tasks/c9_nexys_vga_720p/spec.md",
+    "text": "The spec asks that no picture is shown while the reset button is held, so the user can blank the output on demand and no unstable image is sent to the display."
+   },
    "text": "colours are 0 while BTNC is pressed"
   },
   {
@@ -329,6 +342,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The 1280x720 picture needs a 74.25 MHz pixel clock, so the pixel-clock logic must close timing at that rate or the picture will glitch on the board. The spec says timing must close at the pixel clock.",
+    "written": "2026-12-01"
+   },
    "text": "timing closes at 74.25 MHz"
   }
  ],

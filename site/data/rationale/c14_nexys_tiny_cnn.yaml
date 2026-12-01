@@ -1,0 +1,16 @@
+example: c14_nexys_tiny_cnn
+requirements:
+  - id: REQ-01
+    text: "The owner will check the letter and the digit for each of the eight pictures, so the board must give the class that the specified network computes."
+    source: benchmark/course/tasks/c14_nexys_tiny_cnn/spec.md
+  - id: REQ-02
+    text: "The spec asks for a blank display before the first answer and the answer only on the right-hand digit. Without this the board could show a stale or meaningless digit before any picture is classified."
+    source: benchmark/course/tasks/c14_nexys_tiny_cnn/spec.md
+  - id: REQ-03
+    text: "The class is only the largest of four scores, so a wrong score can be hidden by a correct class. The exact scores show that the network arithmetic follows the specification and not merely that it happens to pick the right letter. The bench cannot see the scores, so this is checked in the designer's own simulation."
+    source: post_hoc
+    written: "2026-12-01"
+  - id: REQ-04
+    text: "A design that misses 100 MHz or does not fit the XC7A100T cannot be built for the board, which carries that part. The 100 MHz figure is the Nexys A7 board clock."
+    source: post_hoc
+    written: "2026-12-01"

@@ -1,0 +1,15 @@
+example: c16_montgomery_mult
+requirements:
+  - id: REQ-01
+    text: "The spec says the product is checked exactly, for 64-bit and 40-bit moduli, which also tests that the design handles a modulus shorter than the word. Zero, one and n-1 are the operands where reduction mistakes show."
+    source: benchmark/course/tasks/c16_montgomery_mult/spec.md
+  - id: REQ-02
+    text: "The spec calls equal timing for every input a security requirement: the time from start to done must not tell an observer anything about the numbers. The 100-clock limit is stated in the spec as well."
+    source: benchmark/course/tasks/c16_montgomery_mult/spec.md
+  - id: REQ-03
+    text: "The shell reads r after done, and the spec says a new start will not arrive while busy and r keeps its value until the next start. Wrong flag behaviour would let the shell read r before it is ready or after it has changed."
+    source: benchmark/course/tasks/c16_montgomery_mult/spec.md
+  - id: REQ-04
+    text: "A design that misses 100 MHz, or leaves a path without a timing constraint, can work in simulation and still fail on the board, because the tools would not have checked that path. The 100 MHz figure is the Nexys A7 board clock."
+    source: post_hoc
+    written: "2026-12-01"

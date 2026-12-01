@@ -1,0 +1,12 @@
+example: c12_nexys_pwm_audio
+requirements:
+  - id: REQ-01
+    text: "The volume control is meant to be safe: the gain starts at a quiet default and any written value above 8192 is limited to 8192 (about -12 dBFS), so the output can never be louder than that whatever is written. The spec states this reason."
+    source: "benchmark/course/tasks/c12_nexys_pwm_audio/spec.md"
+  - id: REQ-02
+    text: "The audio output must follow the stated gain and PWM rules exactly: the sample after the gain, the number of clocks the pin is pulled low in each period, and the amplifier enable. The spec describes the pin as open-drain style with a board pull-up that floats it high, never driven high by the design, and requires the amplifier enable to stay high."
+    source: "benchmark/course/tasks/c12_nexys_pwm_audio/spec.md"
+  - id: REQ-03
+    text: "Without a closed timing check at the 100 MHz board clock the block could pass simulation yet fail on the real Nexys A7-100T, where the oscillator runs at 100 MHz; the requirement makes the speed part of what is proved. The spec says the block must close timing at 100 MHz."
+    source: post_hoc
+    written: "2026-12-01"

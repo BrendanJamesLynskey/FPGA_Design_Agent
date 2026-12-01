@@ -343,6 +343,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_vga_sprite/spec.md",
+    "text": "A monitor only locks to the 640x480, 60 Hz mode if the sync pulses and blanking are at the standard positions and polarity."
+   },
    "text": "640x480 timing with negative syncs at the listed positions"
   },
   {
@@ -350,6 +354,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_vga_sprite/spec.md",
+    "text": "The sprite is one bit per pixel with 1 as the sprite colour and 0 as transparent, so each pixel must follow that rule. Clipping and the enable bit make a sprite that is partly or fully off screen, or switched off, behave sensibly."
+   },
    "text": "Sprite pixels, bit order, transparency, clipping and EN follow the listed rule"
   },
   {
@@ -357,6 +365,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_vga_sprite/spec.md",
+    "text": "The bounce mode moves the sprite one pixel each way per frame and turns round at the screen edges, like an old screen saver, so the turning points must match the limits for a 16 x 16 sprite on a 640 x 480 screen."
+   },
    "text": "Bounce moves X and Y by one per frame and reverses at 0 and 624 / 464 exactly as listed"
   },
   {
@@ -365,6 +377,10 @@
     "simulation",
     "hardware"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_vga_sprite/spec.md",
+    "text": "A frame counter lets the user check that the video logic is running."
+   },
    "text": "FRAME counts completed frames"
   },
   {
@@ -372,6 +388,11 @@
    "proof": [
     "hardware"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Seeing the sprite move on a real monitor shows the timing and colour outputs work on the board.",
+    "written": "2026-12-01"
+   },
    "text": "On the board a monitor shows the sprite moving"
   },
   {
@@ -379,6 +400,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A design that misses timing at the 100 MHz board clock can work in simulation and fail on the board, and an unconstrained path hides such a failure from the timing report. The requirement keeps the build honest about the clock it runs at.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   }
  ],

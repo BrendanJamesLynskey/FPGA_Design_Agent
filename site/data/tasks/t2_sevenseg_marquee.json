@@ -354,6 +354,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_sevenseg_marquee/spec.md",
+    "text": "The display is meant for odd symbols and letters, so each digit shows the segment byte the user wrote and the FPGA does no character decoding."
+   },
    "text": "Every digit shows its window byte's raw segments with no decoding"
   },
   {
@@ -361,6 +365,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_sevenseg_marquee/spec.md",
+    "text": "The message wraps round continuously, so the window position is taken modulo the message length. The scroll step and direction are what make the message move."
+   },
    "text": "The window wraps modulo LENGTH; POS steps every SCROLL_CYCLES in the chosen direction"
   },
   {
@@ -368,6 +376,10 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_sevenseg_marquee/spec.md",
+    "text": "The digits share segment lines and are multiplexed, so only one may be lit at a time. Shortening how long each digit is lit is how the display is dimmed."
+   },
    "text": "Each digit is lit for exactly (DIM + 1)/8 of its slot, one digit at a time"
   },
   {
@@ -375,6 +387,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "Writes to the length and position registers must keep the window inside the message, so values outside the allowed range cannot leave the display showing bytes beyond it.",
+    "written": "2026-12-01"
+   },
    "text": "LENGTH and POS write rules hold"
   },
   {
@@ -382,6 +399,11 @@
    "proof": [
     "hardware"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The message should scroll at a speed the eye can follow and the brightness setting should visibly dim it, which only the real display shows.",
+    "written": "2026-12-01"
+   },
    "text": "On the board the message scrolls visibly and DIM dims it"
   },
   {
@@ -389,6 +411,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A design that misses timing at the 100 MHz board clock can work in simulation and fail on the board, and an unconstrained path hides such a failure from the timing report. The requirement keeps the build honest about the clock it runs at.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   }
  ],

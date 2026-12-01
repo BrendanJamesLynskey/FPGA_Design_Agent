@@ -6,6 +6,8 @@ import html
 import json
 import re
 
+import rationale
+
 REPO = "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent"
 BLOB = REPO + "/blob/main/"
 E = html.escape
@@ -226,8 +228,14 @@ def task_body(T, C, prev, nxt):
                 (f'<p class="small muted">{E(I["unmapped"])}</p>' if I["unmapped"] else ""))
     params = ", ".join(f"<code>{E(k)}</code> = {E(str(v))}" for k, v in I["parameters"].items())
     bparams = ", ".join(f"<code>{E(k)}</code> = {E(str(v))}" for k, v in T["bench_parameters"].items())
-    reqs = "".join(f'<li><span class="mono">{E(r["id"])}</span> {E(r["text"])} <span class="muted">(shown by {E(", ".join(PROOF.get(p, p) for p in r["proof"]))})</span></li>'
-                   for r in T["requirements"])
+    def _req(r):
+        shown = f'<span class="muted">(shown by {E(", ".join(PROOF.get(p, p) for p in r["proof"]))})</span>'
+        rat = r["rationale"]
+        if "parts" in rat:
+            sub = rationale.parts(r["id"], rat, lambda i, t, d: f'<li><span class="mono">{E(i)}</span> {E(t)}{d}</li>')
+            return f'<li><span class="mono">{E(r["id"])}</span> {E(r["text"])} {shown}{sub}</li>'
+        return f'<li><span class="mono">{E(r["id"])}</span> {E(r["text"])} {shown}{rationale.drawers(r["id"], rat)}</li>'
+    reqs = "".join(_req(r) for r in T["requirements"])
     beh = "".join(f"<h4>{E(h)}</h4><ul>" + "".join(f"<li>{E(x)}</li>" for x in lines) + "</ul>" for h, lines in T["behaviour"])
     assum = ""
     if T["assumptions"]:

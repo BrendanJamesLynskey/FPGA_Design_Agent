@@ -361,6 +361,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The sensor must be in 16-bit comparator mode with its limits loaded before the alarm output means anything, so the configuration is written in a fixed order that a bench can check byte by byte.",
+    "written": "2026-12-01"
+   },
    "text": "Configure writes CONFIG 0x90, T_HIGH and T_LOW in that order"
   },
   {
@@ -368,6 +373,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The ADT7420 temperature register is read by writing a pointer and then reading with a repeated START, so a plain STOP-then-START would not follow the sensor's read sequence. Dropping bits of the 16-bit value would lose the resolution the high-resolution mode was configured for.",
+    "written": "2026-12-01"
+   },
    "text": "Readings use a repeated START and keep the full 16-bit value"
   },
   {
@@ -375,6 +385,11 @@
    "proof": [
     "simulation"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "The summary registers are what the user reads, so they must follow the readings actually taken. A reading made during a NACK is not a temperature, so it is reported as a failure and kept out of the maximum, minimum and count.",
+    "written": "2026-12-01"
+   },
    "text": "MAX, MIN, SAMPLES and VALID follow the readings; NACKs are reported and discard the reading"
   },
   {
@@ -383,6 +398,10 @@
     "simulation",
     "hardware"
    ],
+   "rationale": {
+    "source": "benchmark/tasks/t2_adt7420_alarm/spec.md",
+    "text": "The alarm is the sensor's own TMP_INT pin, active low, so the status bit and LED0 must mirror that pin rather than a value computed in the FPGA."
+   },
    "text": "ALARM and LED0 follow TMP_INT, active low"
   },
   {
@@ -390,6 +409,11 @@
    "proof": [
     "hardware"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A plausible room temperature shows that the whole path works against the real sensor: bus, addressing, configuration and byte order. Low bits that change over time show the full 16-bit resolution is being read and not a truncated value.",
+    "written": "2026-12-01"
+   },
    "text": "On the board the reading is a plausible room temperature with odd low bits seen over time"
   },
   {
@@ -397,6 +421,11 @@
    "proof": [
     "analysis"
    ],
+   "rationale": {
+    "source": "post_hoc",
+    "text": "A design that misses timing at the 100 MHz board clock can work in simulation and fail on the board, and an unconstrained path hides such a failure from the timing report. The requirement keeps the build honest about the clock it runs at.",
+    "written": "2026-12-01"
+   },
    "text": "The design closes timing at 100 MHz with no unconstrained path"
   }
  ],
