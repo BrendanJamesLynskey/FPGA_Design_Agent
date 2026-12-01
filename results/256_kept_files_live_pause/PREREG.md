@@ -18,14 +18,14 @@ Configuration: as 255's C2 run: Claude Code 2.1.321 (pinned binary), Sonnet 5.5 
 --max-usd 12 --budget-scale 3.5`, 253's package waivers file in the pilot directory, agent code of this brief's branch, prompts from the KB checkout at the pin dc55feb. No gap report is planted.
 `run256.sh` has the exact command.
 
-- **Run 1 (seed Y).** Package p3_crc_engine. Visible spec: the complete document of 253/254/255 without the clause "A PUSH_N written in the clock right after a TAIL_LEN write uses the
-  TAIL_LEN value in force before that write." (the oracle's hidden document has it). Why this seed: 255 found that the INIT clause is unobservable (and the checker now rejects it), so it
+- **Run 1 (seed Y).** Package p3_crc_engine. Visible spec **and the oracle's hidden document**: the complete document of 253/254/255 without the clause "A PUSH_N written in the clock right after a TAIL_LEN write uses the
+  TAIL_LEN value in force before that write." (neither has it, so the oracle cannot settle the corner and a confirmed gap pauses; if the hidden document had it the oracle would answer and nothing would pause). Why this seed: 255 found that the INIT clause is unobservable (and the checker now rejects it), so it
   is not used; seed Y is a corner that can occur (a TAIL_LEN write followed by a PUSH_N on the next clock is two writes in consecutive clocks), the usual default (the new value, since a write
   takes effect the clock after h_we) is the opposite of the clause, and no earlier run has used it. A role may raise it from the Verifier's test of PUSH_N, the Modeller, or the Designer.
-- **Run 2, only if run 1 has no pause** (no report, or a report rejected as covered or impossible): seed X (the counter limit of 255, "and wraps" removed from both sentences), same arguments. 255 saw
+- **Run 2, only if run 1 has no pause** (no report, or a report rejected as covered or impossible): seed X (the counter limit of 255, "and wraps" removed from both sentences, from the visible spec and the hidden document alike), same arguments. 255 saw
   no role report about it; it is the second choice because it is a limit no simulation reaches. At most two live runs in total; no third whatever happens.
 - A report is **a pause** if a role writes `GAP_REPORT.yaml`, the checker says gap, the oracle's answer is "not specified", and the run stops with exit status 3 and `REQUIREMENTS_NEEDED.md`.
-  If the oracle answers from the hidden document the run does not pause; that is recorded as "answered by the oracle" and counts as no pause (253 has that path). Then run 2 is used as above.
+  If the oracle answers anyway the run does not pause; that is recorded as "answered by the oracle" and counts as no pause. Then run 2 is used as above.
 
 If a pause happens: the answer is written by me as the owner's stand-in from the complete document (the full answer document quoted in the README, as 253 did), then
 `python -m agent resume <run> --stop-after 2` to the end; recorded: the pause, files kept and redone (`spec_returns.json` impact), whether any kept file was written
@@ -34,8 +34,7 @@ If no role raises a report in either run, that is the result.
 
 ## Predictions (registered now)
 
-- Run 1: a role raises a report about the seed: about 25 %. A pause given a report: about 70 % (the oracle may answer from the hidden clause: it did in 253's planted runs when asked directly;
-  with `standard` it is asked, and the oracle has the document, so it may well answer; then no pause).
+- Run 1: a role raises a report about the seed: about 25 %. A pause given a confirmed report: about 85 % (the hidden document is silent on the corner).
 - `locked_edits_flagged` is empty in every run (the refusal holds): 90 %.
 - Run 2 is used: about 75 %.
 
