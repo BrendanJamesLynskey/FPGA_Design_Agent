@@ -510,3 +510,12 @@ def test_a_test_that_only_says_the_simulator_shut_down_is_not_evidence(tmp_path)
     assert [f["test"] for f in S.failing_tests(d)] == ["b.t1"] and "255 == 0" in S.failing_tests(d)[0]["message"]
     assert [f["test"] for f in S.failing_tests(d, genuine_only=False)] == ["b.t1", "b.t2"]
     assert [f["test"] for f in S.merge_failures(S.failing_tests(d), [{"test": "b.t1", "message": "x"}, {"test": "b.t9", "message": "y"}])] == ["b.t1", "b.t9"]
+
+
+def test_the_checker_macro_file_the_harness_seeds_is_not_counted_as_a_role_write(tmp_path, given):
+    d = install(tmp_path, given, svc=("req", "design"))
+    (d / "verif" / "checkers").mkdir(parents=True)
+    (d / "verif" / "checkers" / "v_macros.svh").write_text("// seeded")
+    assert S.added_under_locked(d) == []
+    (d / "verif" / "checkers" / "mine.sv").write_text("x")
+    assert S.added_under_locked(d) == ["verif/checkers/mine.sv"]

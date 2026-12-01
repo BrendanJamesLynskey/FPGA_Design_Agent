@@ -199,9 +199,11 @@ A failing check is triaged, once per failing test, as `rtl_bug`, `test_fault` or
 
 What a user could get wrong: a spec gap found by the triage is a finding; the spec-return pause (`--spec-return on`) is not wired to it in this version, so the question is not asked. The given RTL's coding style (the standards gate) is recorded, not enforced. `--no-shell` is passed by the Navigator for a given block.
 
+Measured on three small designs with planted bugs: [results/261_rtl_given](../results/261_rtl_given/README.md).
+
 ### Navigator
 
-The Start page offers "Build from a spec", "Verify existing RTL" (requirements and verification on, design off), "Choose services" (three switches) and the managed-project change. Each switch that is off shows a chooser for its artefact (a list built from `designs/inputs/`, never a typed path), a line saying what you supply and what happens, a live line of what the run will do, and a disabled Start button with the reason while a required artefact is missing. The command is built in `navigator/runctl.py` from fields looked up in those lists. The stage map shows a skipped service as `given (locked)`, with the verification label and the findings' counts.
+The Start page offers "Build from a spec", "Verify existing RTL" (requirements and verification on, design off), "Choose services" (three switches) and the managed-project change. Each switch that is off shows a chooser for its artefact (a list built from `inputs/`, never a typed path), a line saying what you supply and what happens, a live line of what the run will do, and a disabled Start button with the reason while a required artefact is missing. The command is built in `navigator/runctl.py` from fields looked up in those lists. The stage map shows a skipped service as `given (locked)`, with the verification label and the findings' counts.
 
 ## Separation (`agent/graph/roles.py`)
 

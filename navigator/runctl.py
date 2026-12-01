@@ -57,7 +57,7 @@ NAV_STOP_AFTER = 8
 
 #: Brief 261: the user's inputs area. A given specification, RTL folder or test folder is chosen from what is in here (the service lists it; a path the browser
 #: sends is looked up in that list and never used as text), so nothing outside it can be handed to a run.
-INPUTS_REL = ("designs", "inputs")
+INPUTS_REL = ("inputs",)
 INPUT_DEPTH = 4
 
 
@@ -319,14 +319,14 @@ class RunControl:
                 return None
             v = p.get(field)
             if not isinstance(v, str) or v not in have[lst]:
-                raise Refused(f"the {key} service is off, so you supply its artefact: choose {field} from what is in designs/inputs ({flag})")
+                raise Refused(f"the {key} service is off, so you supply its artefact: choose {field} from what is in inputs ({flag})")
             return self.inputs_root() / v
         gs, gr_, gt = pick("req", "given_spec", "specs", "--given-spec"), pick("design", "given_rtl", "rtl", "--given-rtl"), pick("verif", "given_tests", "tests", "--given-tests")
         spec_rel = None
         if sv["req"]:
             v = p.get("spec_file")
             if not isinstance(v, str) or v not in have["specs"]:
-                raise Refused("the requirements service is on: choose the plain-English specification to capture the requirements from, from designs/inputs")
+                raise Refused("the requirements service is on: choose the plain-English specification to capture the requirements from, from inputs")
             spec_rel = (self.inputs_root() / v).relative_to(self.root).as_posix()
         elif p.get("spec_file") not in (None, ""):
             raise Refused("spec_file is given but the requirements service is off: use the given specification")

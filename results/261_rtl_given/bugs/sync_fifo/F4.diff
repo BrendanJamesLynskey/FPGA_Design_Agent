@@ -1,0 +1,11 @@
+--- clean/sync_fifo.sv
++++ F4/sync_fifo.sv
+@@ -23,7 +23,7 @@
+     assign full    = (count == DEPTH);
+     assign empty   = (count == 0);
+     assign do_wr   = wr_en && !full;
+-    assign do_rd   = rd_en && !empty;
++    assign do_rd   = rd_en && (!empty || wr_en);
+     assign rd_data = mem[rptr];
+     assign next_count = count + ($bits(count))'(do_wr) - ($bits(count))'(do_rd);
+ 

@@ -1,0 +1,125 @@
+schema: fpga-design-agent/testplan/v0
+design: irq_regs
+spec: runs/20261201-202238-6a35/r6_irq_buggy/spec.yaml
+model: runs/20261201-202238-6a35/r6_irq_buggy/model.py
+bench:
+  modules: [irq_bench]
+  dir: runs/20261201-202238-6a35/r6_irq_buggy/tests
+checkers: runs/20261201-202238-6a35/r6_irq_buggy/verif/checkers
+formal_dir: runs/20261201-202238-6a35/r6_irq_buggy/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 80
+  cover_properties_pct: 80
+  line_pct: 80
+  toggle_pct: 60
+  mutation_score_pct: 70
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+requirements:
+  - id: REQ-01
+    spec: ["behaviour.reset[0]", reset, registers.map.CTRL]
+    tests: [irq_bench.test_reset]
+  - id: REQ-02
+    spec: [registers.map.STATUS]
+    tests: [irq_bench.test_reset]
+  - id: REQ-03
+    spec: [registers.map.MASK]
+    tests: [irq_bench.test_reset]
+  - id: REQ-04
+    spec: []
+    tests: [irq_bench.test_reset]
+  - id: REQ-05
+    spec: [registers.map.ID]
+    tests: [irq_bench.test_id_unmapped_and_re_low]
+  - id: REQ-06
+    spec: ["behaviour.read[0]", timing.latency.bus_rdata]
+    tests: [irq_bench.test_id_unmapped_and_re_low, irq_bench.test_read_no_side_effect]
+  - id: REQ-07
+    spec: ["behaviour.read[1]", registers.unmapped]
+    tests: [irq_bench.test_id_unmapped_and_re_low]
+  - id: REQ-08
+    spec: ["behaviour.write[0]", "behaviour.write[2]", timing.latency.register_write]
+    tests: [irq_bench.test_ctrl_mask_write]
+  - id: REQ-09
+    spec: []
+    tests: [irq_bench.test_ctrl_mask_write]
+  - id: REQ-10
+    spec: ["behaviour.write[3]"]
+    tests: [irq_bench.test_ctrl_mask_write]
+  - id: REQ-11
+    spec: []
+    tests: [irq_bench.test_ctrl_mask_write]
+  - id: REQ-12
+    spec: ["behaviour.write[1]"]
+    tests: [irq_bench.test_ignored_writes]
+  - id: REQ-13
+    spec: []
+    tests: [irq_bench.test_ignored_writes]
+  - id: REQ-14
+    spec: ["behaviour.status[0]"]
+    tests: [irq_bench.test_status, irq_bench.test_random_traffic]
+  - id: REQ-15
+    spec: []
+    tests: [irq_bench.test_status]
+  - id: REQ-16
+    spec: ["behaviour.status[1]"]
+    tests: [irq_bench.test_status]
+  - id: REQ-17
+    spec: []
+    tests: [irq_bench.test_status]
+  - id: REQ-18
+    spec: ["behaviour.status[2]"]
+    tests: [irq_bench.test_status, irq_bench.test_random_traffic]
+  - id: REQ-19
+    spec: ["behaviour.interrupt[0]"]
+    tests: [irq_bench.test_irq_out, irq_bench.test_random_traffic]
+  - id: REQ-20
+    spec: ["behaviour.interrupt[1]", timing.latency.irq_out]
+    tests: [irq_bench.test_irq_out]
+  - id: REQ-21
+    spec: ["behaviour.read[2]"]
+    tests: [irq_bench.test_read_no_side_effect]
+  - id: REQ-22
+    spec: []
+    tests: [irq_bench.test_random_traffic]
+proof:
+  - {requirement: REQ-01, method: simulation, artefact: irq_bench.test_reset}
+  - {requirement: REQ-02, method: simulation, artefact: irq_bench.test_reset}
+  - {requirement: REQ-03, method: simulation, artefact: irq_bench.test_reset}
+  - {requirement: REQ-04, method: simulation, artefact: irq_bench.test_reset}
+  - {requirement: REQ-05, method: simulation, artefact: irq_bench.test_id_unmapped_and_re_low}
+  - {requirement: REQ-06, method: simulation, artefact: irq_bench.test_id_unmapped_and_re_low}
+  - {requirement: REQ-07, method: simulation, artefact: irq_bench.test_id_unmapped_and_re_low}
+  - {requirement: REQ-08, method: simulation, artefact: irq_bench.test_ctrl_mask_write}
+  - {requirement: REQ-09, method: simulation, artefact: irq_bench.test_ctrl_mask_write}
+  - {requirement: REQ-10, method: simulation, artefact: irq_bench.test_ctrl_mask_write}
+  - {requirement: REQ-11, method: simulation, artefact: irq_bench.test_ctrl_mask_write}
+  - {requirement: REQ-12, method: simulation, artefact: irq_bench.test_ignored_writes}
+  - {requirement: REQ-13, method: simulation, artefact: irq_bench.test_ignored_writes}
+  - {requirement: REQ-14, method: simulation, artefact: irq_bench.test_status}
+  - {requirement: REQ-15, method: simulation, artefact: irq_bench.test_status}
+  - {requirement: REQ-16, method: simulation, artefact: irq_bench.test_status}
+  - {requirement: REQ-17, method: simulation, artefact: irq_bench.test_status}
+  - {requirement: REQ-18, method: simulation, artefact: irq_bench.test_status}
+  - {requirement: REQ-19, method: simulation, artefact: irq_bench.test_irq_out}
+  - {requirement: REQ-20, method: simulation, artefact: irq_bench.test_irq_out}
+  - {requirement: REQ-21, method: simulation, artefact: irq_bench.test_read_no_side_effect}
+  - {requirement: REQ-22, method: analysis, artefact: "post_route:setup"}
+replan:
+  - {requirement: REQ-01, method: formal, replaced_by: simulation, artefact: irq_bench.test_reset, why: SymbiYosys is not installed so the formal job is re-planned to the directed reset simulation test.}
+  - {requirement: REQ-02, method: formal, replaced_by: simulation, artefact: irq_bench.test_reset, why: SymbiYosys is not installed so the formal job is re-planned to simulation.}
+  - {requirement: REQ-03, method: formal, replaced_by: simulation, artefact: irq_bench.test_reset, why: SymbiYosys is not installed so the formal job is re-planned to simulation.}
+  - {requirement: REQ-04, method: formal, replaced_by: simulation, artefact: irq_bench.test_reset, why: SymbiYosys is not installed so the formal job is re-planned to simulation.}
+  - {requirement: REQ-06, method: formal, replaced_by: simulation, artefact: irq_bench.test_id_unmapped_and_re_low, why: SymbiYosys is not installed so the formal job is re-planned to simulation.}
+  - {requirement: REQ-12, method: formal, replaced_by: simulation, artefact: irq_bench.test_ignored_writes, why: SymbiYosys is not installed so the formal job is re-planned to simulation.}
+  - {requirement: REQ-13, method: formal, replaced_by: simulation, artefact: irq_bench.test_ignored_writes, why: SymbiYosys is not installed so the formal job is re-planned to simulation.}
+  - {requirement: REQ-14, method: formal, replaced_by: simulation, artefact: irq_bench.test_status, why: SymbiYosys is not installed so the formal job is re-planned to simulation.}
+  - {requirement: REQ-15, method: formal, replaced_by: simulation, artefact: irq_bench.test_status, why: SymbiYosys is not installed so the formal job is re-planned to simulation.}
+  - {requirement: REQ-16, method: formal, replaced_by: simulation, artefact: irq_bench.test_status, why: SymbiYosys is not installed so the formal job is re-planned to simulation.}
+  - {requirement: REQ-17, method: formal, replaced_by: simulation, artefact: irq_bench.test_status, why: SymbiYosys is not installed so the formal job is re-planned to simulation.}
+  - {requirement: REQ-18, method: formal, replaced_by: simulation, artefact: irq_bench.test_status, why: SymbiYosys is not installed so the formal job is re-planned to simulation.}
+  - {requirement: REQ-19, method: formal, replaced_by: simulation, artefact: irq_bench.test_irq_out, why: SymbiYosys is not installed so the formal job is re-planned to simulation.}
+  - {requirement: REQ-21, method: formal, replaced_by: simulation, artefact: irq_bench.test_read_no_side_effect, why: SymbiYosys is not installed so the formal job is re-planned to simulation.}

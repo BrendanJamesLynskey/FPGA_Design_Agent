@@ -356,6 +356,10 @@ def _lock_map(design: Path) -> dict[str, str]:
         return {}
 
 
+#: files the harness itself writes under a locked folder in every run (the checker macro file of brief 05i), never a role
+HARNESS_SEEDED = ("verif/checkers/v_macros.svh",)
+
+
 def added_under_locked(design: Path) -> list[str]:
     """New files under a locked folder (a role wrote one although the jail refuses it; expected none)."""
     design = Path(design)
@@ -364,7 +368,7 @@ def added_under_locked(design: Path) -> list[str]:
         if pre.endswith("/") and (design / pre).is_dir():
             for p in (design / pre).rglob("*"):
                 rel = str(p.relative_to(design))
-                if p.is_file() and "__pycache__" not in p.parts and rel not in _lock_map(design) and not rel.startswith(pre + "build"):
+                if p.is_file() and "__pycache__" not in p.parts and rel not in _lock_map(design) and rel not in HARNESS_SEEDED:
                     out.append(rel)
     return sorted(out)
 

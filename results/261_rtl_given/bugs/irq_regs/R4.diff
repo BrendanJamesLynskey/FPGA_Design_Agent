@@ -1,0 +1,20 @@
+--- clean/irq_regs.vhd
++++ R4/irq_regs.vhd
+@@ -32,7 +32,7 @@
+         status <= (others => '0');
+         mask   <= (others => '0');
+       else
+-        idx := to_integer(unsigned(bus_addr));
++        idx := to_integer(unsigned(bus_addr(1 downto 0)));
+         -- new events set their flag; a flag set and cleared in the same clock stays set
+         status <= status or irq_in;
+         if bus_we = '1' then
+@@ -52,7 +52,7 @@
+   begin
+     r := (others => '0');
+     if bus_re = '1' then
+-      case to_integer(unsigned(bus_addr)) is
++      case to_integer(unsigned(bus_addr(1 downto 0))) is
+         when 0 => r(0) := enable;
+         when 1 => r(3 downto 0) := status;
+         when 2 => r(3 downto 0) := mask;

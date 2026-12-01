@@ -1,7 +1,7 @@
 #!/bin/bash
 # Brief 261: one live run.   run261.sh <tag> <design> <variant: clean|buggy|none> <services> [extra agent flags...]
-#   services req,verif   : --given-rtl designs/inputs/b261/<design>/rtl_<variant>   (verify existing RTL)
-#   services req,design  : --given-tests designs/inputs/b261/<design>/tests_badbench (the Designer writes the RTL)
+#   services req,verif   : --given-rtl inputs/b261/<design>/rtl_<variant>   (verify existing RTL)
+#   services req,design  : --given-tests inputs/b261/<design>/tests_badbench (the Designer writes the RTL)
 # Stages 0 to 2, simulation only (a run with a service off takes no Vivado), Claude Code on the plan, pinned CLI. Paths are this machine's.
 # Prompts: the knowledge branch b261-kb through FDA_PROMPTS_DIR (FDA_PROMPTS_UNPINNED=1: its manifest is not the pinned one).
 set -u
@@ -17,7 +17,7 @@ echo "$(date '+%F %T') $TAG weekly_before=${pct}%" | tee -a $L
 [ "${pct:-100}" -ge 28 ] && { echo "weekly usage >= 28: no new live run" | tee -a $L; touch $S/STOP; exit 5; }
 load=$(cut -d' ' -f1 /proc/loadavg | cut -d. -f1); free=$(free -g | awk '/Mem:/{print $7}')
 [ "$load" -ge 6 ] || [ "$free" -le 12 ] && echo "note: load=$load free=${free}G (sim-only exemption needs load<6 and >12 GB free)" | tee -a $L
-IN=designs/inputs/b261/$D
+IN=inputs/b261/$D
 case "$SVC" in
   req,verif)   FLAGS="--given-rtl $IN/rtl_$V --no-shell"; SPEC=$IN/spec.md;;
   req,design)  FLAGS="--given-tests $IN/tests_badbench --no-shell"; SPEC=$IN/spec.md;;

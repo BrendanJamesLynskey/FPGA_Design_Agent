@@ -1,0 +1,11 @@
+--- clean/irq_regs.vhd
++++ R3/irq_regs.vhd
+@@ -30,7 +30,7 @@
+       if rst = '1' then
+         enable <= '0';
+         status <= (others => '0');
+-        mask   <= (others => '0');
++        mask   <= (others => '1');
+       else
+         idx := to_integer(unsigned(bus_addr));
+         -- new events set their flag; a flag set and cleared in the same clock stays set

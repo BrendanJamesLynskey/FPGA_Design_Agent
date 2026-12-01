@@ -1,0 +1,12 @@
+--- clean/uart_rx.sv
++++ U4/uart_rx.sv
+@@ -43,8 +43,7 @@
+                 START: begin
+                     if (cnt == HALF - 1) begin
+                         cnt <= '0;
+-                        if (rx_s) state <= IDLE;  // glitch: the line is high again at the centre of the start bit
+-                        else      state <= DATA;
++                        state <= DATA;
+                     end else cnt <= cnt + 1'b1;
+                 end
+                 DATA: begin

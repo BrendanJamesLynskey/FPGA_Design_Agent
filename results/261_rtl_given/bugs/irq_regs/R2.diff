@@ -1,0 +1,13 @@
+--- clean/irq_regs.vhd
++++ R2/irq_regs.vhd
+@@ -34,7 +34,9 @@
+       else
+         idx := to_integer(unsigned(bus_addr));
+         -- new events set their flag; a flag set and cleared in the same clock stays set
+-        status <= status or irq_in;
++        if not (bus_re = '1' and idx = 1) then
++          status <= status or irq_in;
++        end if;
+         if bus_we = '1' then
+           case idx is
+             when 0 => enable <= bus_wdata(0);

@@ -17,7 +17,7 @@ BASE = {"kind": "given", "board": "nexys_a7_100t", "harness": "claude_code", "mo
 @pytest.fixture()
 def rc(env):
     root = env["tmp"] / "repo"
-    inp = root / "designs" / "inputs" / "u"
+    inp = root / "inputs" / "u"
     (inp / "rtl").mkdir(parents=True)
     (inp / "rtl" / "m.sv").write_text("module m(); endmodule\n")
     (inp / "tests").mkdir()
@@ -61,10 +61,10 @@ def test_argv_for_each_of_the_eight_combinations(rc, svc):
     argv, summary = rc.build(req(svc))
     assert argv[1:4] == ["-m", "agent", "run"]
     assert val(argv, "--services") == (",".join(svc) or "none")
-    assert (argv[4] == "designs/inputs/u/spec.md") == ("req" in svc)                      # the positional spec only when requirements capture is on
-    assert (val(argv, "--given-spec") == "designs/inputs/u/spec.md") == ("req" not in svc)
-    assert (val(argv, "--given-rtl") == "designs/inputs/u/rtl") == ("design" not in svc)
-    assert (val(argv, "--given-tests") == "designs/inputs/u/tests") == ("verif" not in svc)
+    assert (argv[4] == "inputs/u/spec.md") == ("req" in svc)                      # the positional spec only when requirements capture is on
+    assert (val(argv, "--given-spec") == "inputs/u/spec.md") == ("req" not in svc)
+    assert (val(argv, "--given-rtl") == "inputs/u/rtl") == ("design" not in svc)
+    assert (val(argv, "--given-tests") == "inputs/u/tests") == ("verif" not in svc)
     assert val(argv, "--stop-after") == ("2" if "design" not in svc else str(R.NAV_STOP_AFTER))
     assert val(argv, "--interview") == ("on" if "req" in svc else "off") and ("--no-shell" in argv) == ("design" not in svc or "verif" not in svc)
     assert summary["services"] == list(svc) and summary["what"] and "--allow-fable" not in argv
@@ -114,12 +114,12 @@ def test_the_services_object_and_other_fields_are_validated(rc):
 
 def test_an_empty_test_folder_is_accepted_and_means_unverified(rc):
     argv, _ = rc.build(req(("req", "design"), given_tests="u/none"))
-    assert val(argv, "--given-tests") == "designs/inputs/u/none"
+    assert val(argv, "--given-tests") == "inputs/u/none"
 
 
 def test_the_options_list_what_is_in_the_inputs_area_and_say_what_each_off_switch_needs(rc):
     o = rc.options()
-    assert o["inputs"]["rtl"] == ["u/rtl"] and "u/spec.md" in o["inputs"]["specs"] and "u/none" in o["inputs"]["tests"] and o["inputs_dir"] == "designs/inputs"
+    assert o["inputs"]["rtl"] == ["u/rtl"] and "u/spec.md" in o["inputs"]["specs"] and "u/none" in o["inputs"]["tests"] and o["inputs_dir"] == "inputs"
     assert set(o["services"]["supply"]) == set(SV.SERVICES) and "locked" in o["services"]["supply"]["design"]
 
 
