@@ -121,6 +121,20 @@ shell (`.no_shell` is set by the board, so `--no-shell` is not needed), the Desi
 `designs/b58a_trigger/host/jtag_regs.tcl` in a Vivado hardware-manager child; it needs the board and is never used in CI.
 Tests: `flow/tests/test_209a_jtag_bringup.py`.
 
+### Soak mode (brief 259, `--soak on`, off by default)
+
+A short bring-up check cannot reach a counter that wraps after 2^32 pushes (a 100 MHz board gets there in minutes; simulation never does). With `--soak on`,
+stage 9 also writes, with no model call (`flow/soak_gen.py`, `run.write_soak`), `soak/` next to the design's `rtl/`: `soak_wrap.sv` (an LFSR-class stimulus
+generator, xorshift64, drawing register operations from a 16-slot table; a 32-bit signature register that folds every value the design returns; registers at
+0x800 for seed, count, start, status, signature, a checkpoint latch and a table identity), the design's top with the wrapper between the register bus and the core
+(module `<top>_soak`; the design's own top is untouched), `ops.json` (the table and the default seeds), `host_soak.py` and `SOAK.md`, and a `SOAK` section in
+`BRINGUP.md`. The table comes from `spec.yaml` `registers.map` (never the common map's ID or BUILD, never a reserved bit, a self-clearing bit only rarely) or
+from a `soak:` stanza in the spec; `soak/status.json` says why nothing was written (a UART board, a top the generator does not understand, a map with nothing
+to write or read). `flow/soak.py` is the host half: the same operation stream and signature in Python, `run_soak` (N seeds, a checkpoint while the run goes, a
+re-run of a mismatching seed, `triage` into design bug, reference fault, board fault or unresolved) and `directed_test` (a replayable test written from a
+seed). Prefer an independent reference (the spec-test reference, or plain Python) over the design's own `model.py`. Worked example, tests and limits:
+[results/259_soak_mode](../results/259_soak_mode/README.md). Tests: `flow/tests/test_259_soak.py`, `flow/tests/test_259_soak_rtl.py`, `agent/tests/test_259_soak_stage.py`.
+
 ## Constraints complete before synthesis (brief 230)
 
 `flow/known_constraints.py` gives every top port one class (clock, forwarded clock, transceiver reference clock, transceiver serial pad, reset, slow or `async: true`, timed input, timed output) from the RTL, `spec.yaml` and the board file, and
