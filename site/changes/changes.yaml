@@ -33,6 +33,10 @@ values:
   dsp_setup: {source: results/199_dsp_fmax/README.md, expr: 're:setup-derived Fmax (\d+)'}
   yosys_rho: {source: results/231_yosys_depth/summary.json, expr: 'get:spearman'}
   yosys_n: {source: results/231_yosys_depth/summary.json, expr: 'get:n_cases'}
+  wc_records: {source: results/260_sva_width_check/backtest_summary.md, expr: 're:property records: (\d+) \('}
+  wc_flagged: {source: results/260_sva_width_check/backtest_summary.md, expr: 're:properties flagged by any rule: (\d+)'}
+  wc_ok: {source: results/260_sva_width_check/backtest_summary.md, expr: 're:proved-OK records \(status proved or bounded\): (\d+)'}
+  wc_ok_flagged: {source: results/260_sva_width_check/backtest_summary.md, expr: 're:flagged among them: (\d+)'}
   soak_runs: {source: results/259_soak_mode/sim_signatures.json, expr: 'get:n'}
   sr_found: {source: results/229_spec_return/README.md, expr: 're:\((\d+) of \d+ runs with'}
   sr_found_of: {source: results/229_spec_return/README.md, expr: 're:\(\d+ of (\d+) runs with'}
@@ -294,6 +298,14 @@ groups:
     limits: "The designs were only built, never programmed. Nothing was measured against an attacker and no certification or side-channel claim is made."
     evidence: [designs/b196_secure_demo/README.md, docs/assurance.md]
     pages: []
+  - id: width_check
+    title: A width check on assertions written from requirements
+    prs: [384]
+    changed: "A property a model writes from a requirement is now also checked by rule against the width of each port in the design's own interface: a bit select outside the port, a sized number that does not fit its size, and a port compared with a number of another width or one too big for it are refused, as a name that is not a port already was. The refused row is recorded as unusable with the reason. No request to a model changed."
+    result: "Run over every committed assertion the agent has written ({wc_records} property records from the coverage-and-assertions runs and one fixture), the rules flag {wc_flagged} of them, and {wc_ok_flagged} of the {wc_ok} that were proved or bounded-checked. Each rule is shown on test cases that pass before the change and fail after it; the code was written by claude-sonnet-5-5 (Claude Code)."
+    limits: "No committed assertion has a width error, so the count says the rules raise no false alarm on those, not how often a model gets a width wrong. Expressions, concatenations, a past value of an expression and parameters are skipped, not guessed. Assertions across two clocks are not covered."
+    evidence: [results/260_sva_width_check/README.md, results/260_sva_width_check/backtest_summary.md, docs/coverage_sva.md]
+    pages: [{href: verification.html#techniques, label: "Verification: the techniques"}]
 - id: hardware
   title: Hardware, instruments and the first pilot
   intro: "The board is the last judge; these changes bring more of the bench into the agent's plan, and report plainly how far the first pilot got."

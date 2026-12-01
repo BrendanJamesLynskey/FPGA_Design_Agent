@@ -111,12 +111,13 @@
    379,
    380,
    381,
-   383
+   383,
+   384
   ],
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 71,
+   "changes_n": 72,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -159,6 +160,10 @@
    "sva_designs": "three pilot designs",
    "tour_cpu": 14.3,
    "tour_seed_runs": 43,
+   "wc_flagged": 0,
+   "wc_ok": 13,
+   "wc_ok_flagged": 0,
+   "wc_records": 39,
    "yosys_n": 55,
    "yosys_rho": 0.749
   }
@@ -1081,6 +1086,40 @@
       ],
       "result": "A demonstration design for the K26 part, b196_secure_demo, is built with the setting on, and the same design with one logic analyser (ILA) core added is built to show the check failing.",
       "title": "Design security for a production build"
+     },
+     {
+      "changed": "A property a model writes from a requirement is now also checked by rule against the width of each port in the design's own interface: a bit select outside the port, a sized number that does not fit its size, and a port compared with a number of another width or one too big for it are refused, as a name that is not a port already was. The refused row is recorded as unusable with the reason. No request to a model changed.",
+      "evidence": [
+       {
+        "path": "results/260_sva_width_check/README.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/260_sva_width_check/README.md"
+       },
+       {
+        "path": "results/260_sva_width_check/backtest_summary.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/260_sva_width_check/backtest_summary.md"
+       },
+       {
+        "path": "docs/coverage_sva.md",
+        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/coverage_sva.md"
+       }
+      ],
+      "id": "width_check",
+      "limits": "No committed assertion has a width error, so the count says the rules raise no false alarm on those, not how often a model gets a width wrong. Expressions, concatenations, a past value of an expression and parameters are skipped, not guessed. Assertions across two clocks are not covered.",
+      "pages": [
+       {
+        "href": "verification.html#techniques",
+        "label": "Verification: the techniques"
+       }
+      ],
+      "prs": [
+       {
+        "date": "2026-12-01",
+        "n": 384,
+        "title": "260: a deterministic width check on generated SVA (select, literal fit, bare port against a literal)"
+       }
+      ],
+      "result": "Run over every committed assertion the agent has written (39 property records from the coverage-and-assertions runs and one fixture), the rules flag 0 of them, and 0 of the 13 that were proved or bounded-checked. Each rule is shown on test cases that pass before the change and fail after it; the code was written by claude-sonnet-5-5 (Claude Code).",
+      "title": "A width check on assertions written from requirements"
      }
     ],
     "title": "Requirements, verification and assurance"
@@ -2311,6 +2350,18 @@
     ],
     "pr": 383,
     "title": "Soak mode: random stimulus on the board, and a signature to check it"
+   },
+   {
+    "group": "requirements",
+    "item": "width_check",
+    "pages": [
+     {
+      "href": "verification.html#techniques",
+      "label": "Verification: the techniques"
+     }
+    ],
+    "pr": 384,
+    "title": "A width check on assertions written from requirements"
    }
   ],
   "smaller": {
@@ -2553,12 +2604,12 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 71 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 72 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 71,
+   "changes_n": 72,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -2601,6 +2652,10 @@
    "sva_designs": "three pilot designs",
    "tour_cpu": 14.3,
    "tour_seed_runs": 43,
+   "wc_flagged": 0,
+   "wc_ok": 13,
+   "wc_ok_flagged": 0,
+   "wc_records": 39,
    "yosys_n": 55,
    "yosys_rho": 0.749
   }
