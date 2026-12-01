@@ -381,7 +381,7 @@ def stage_labels(services: tuple[str, ...]) -> dict[int, str]:
         lab[0] = "given (locked): the specification is yours and frozen; no interview"
     if "design" not in services:
         lab[1] = "given (locked): the RTL is yours; the architecture note lists its modules, nothing is designed"
-        lab[2] = "given RTL (locked) is simulated; a failure is a finding, never a repair"
+        lab[2] = "given (locked): the RTL is simulated; a failure is a finding, never a repair"
     return lab
 
 

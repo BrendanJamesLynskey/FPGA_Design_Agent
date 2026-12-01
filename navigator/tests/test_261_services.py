@@ -129,3 +129,20 @@ def test_a_started_run_records_what_it_will_do(rc):
     s = r["record"]["summary"]
     assert s["services"] == ["req", "verif"] and s["given"] == {"rtl": "u/rtl"} and "simulation only" in s["hardware"]
     assert rc.sp.calls[0]["argv"][-1] != "--allow-fable"
+
+
+def test_the_stage_map_names_skipped_services_given_locked_and_the_verification_label(tmp_path):
+    import json
+    from navigator import stagemap as SM
+    rd = tmp_path / "r1"
+    d = rd / "m"
+    (d / "build" / "services").mkdir(parents=True)
+    (d / "build" / "findings").mkdir(parents=True)
+    (d / "build" / "services" / "services.json").write_text(json.dumps({"services": ["req", "design"], "verification_label": "thinly verified: 2 of 16 requirements exercised"}))
+    (d / "build" / "findings" / "findings.json").write_text(json.dumps({"counts": {"rtl_bug": 0, "test_fault": 3, "spec_gap": 0, "rtl_error": 0}}))
+    b = SM._services_block(rd, {"name": "m"})
+    assert b["off"] == ["verif"] and b["labels"] == {} and b["verification"].startswith("thinly verified: 2 of 16") and b["findings"] == "3 test_fault"
+    (d / "build" / "services" / "services.json").write_text(json.dumps({"services": ["req", "verif"]}))
+    b = SM._services_block(rd, {"name": "m"})
+    assert b["off"] == ["design"] and set(b["labels"]) == {"1", "2"} and all("given (locked)" in v for v in b["labels"].values())
+    assert SM._services_block(rd, {"name": "../x"}) is None and SM._services_block(tmp_path / "none", {"name": "m"}) is None
