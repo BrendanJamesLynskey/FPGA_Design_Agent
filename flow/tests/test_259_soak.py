@@ -165,7 +165,10 @@ def test_write_pieces_on_a_copy_of_the_p3_design(tmp_path):
     d = tmp_path / "design"
     shutil.copytree(P3 / "run3" / "design", d, ignore=shutil.ignore_patterns("build", "__pycache__"))
     spec = yaml.safe_load((d / "spec.yaml").read_text())
+    from flow import hw_dry_check
+    assert hw_dry_check.check_design(d, "jtag_bus")["problems"] == []
     r = soak_gen.write_pieces(d, spec, "crc32_top", n_ops=5000)
+    assert hw_dry_check.check_design(d, "jtag_bus")["problems"] == []           # the bring-up gate accepts the extra SOAK section
     assert r["top"] == "crc32_top_soak"
     assert (d / "soak" / "soak_wrap.sv").is_file() and (d / "soak" / "host_soak.py").is_file() and (d / "soak" / "SOAK.md").is_file()
     ops = json.loads((d / "soak" / "ops.json").read_text())

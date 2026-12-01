@@ -20,7 +20,8 @@ from flow import soak  # noqa: E402
 OUT = ROOT / "results" / "259_soak_mode"
 OUT.mkdir(exist_ok=True)
 ents = p3_soak.table()
-RUN, AT = p3_soak.c_ref(8)
+RUN8, _ = p3_soak.c_ref(8)
+RUN32, _ = p3_soak.c_ref(32)
 
 
 def sigs(res, cnt_w, n, rare):
@@ -30,8 +31,7 @@ def sigs(res, cnt_w, n, rare):
         row = {"seed": s, "n_ops": n, "rare_mask": rare, "cnt_w": cnt_w, "rtl_sig": v["sig"], "refs": py,
                "trace_equal": all([tuple(t[1:]) for t in v["trace"]] == [tuple(t[1:]) for t in f(s, n, rare)[1]] for f in p3_soak.refs(cnt_w, ents).values()),
                "checkpoint": {"ops": v["snap"][0], "rtl_sig": v["snap"][1], "ref_sig": soak.run_ref_at(p3_soak.ZlibRef(cnt_w), ents, s, [v["snap"][0]], rare)[v["snap"][0]]}}
-        if cnt_w == 8:
-            row["refs"]["p3_ref.c"] = RUN(s, n, rare)[0]
+        row["refs"]["p3_ref.c"] = (RUN8 if cnt_w == 8 else RUN32)(s, n, rare)[0]
         row["all_equal"] = len({row["rtl_sig"], *row["refs"].values()}) == 1 and row["trace_equal"] and row["checkpoint"]["rtl_sig"] == row["checkpoint"]["ref_sig"]
         rows.append(row)
     return rows
