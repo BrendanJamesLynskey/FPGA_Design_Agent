@@ -189,7 +189,8 @@ _LINT_ERROR = re.compile(r"%Error|\berror\b\s*:|: error\b|\bERROR\b")
 
 def lint_has_errors(text: str) -> bool:
     """Whether a lint log holds a real error (a syntax or elaboration failure), as opposed to warnings only. Warnings are the house style gate's opinion of the user's code."""
-    return bool(_LINT_ERROR.search(text or ""))
+    text = re.sub(r"%Error: Exiting due to \d+ warning\(s\)", "", text or "")       # Verilator's own summary of a run that had warnings only
+    return bool(_LINT_ERROR.search(text))
 
 
 def sim_only(services: tuple[str, ...] | None) -> bool:

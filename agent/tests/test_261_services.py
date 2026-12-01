@@ -492,3 +492,8 @@ def test_the_triage_request_is_the_dated_golden_and_names_no_rtl():
 def test_lint_warnings_alone_do_not_fail_given_rtl_but_an_error_does():
     assert not S.lint_has_errors("%Warning-WIDTHEXPAND: Operator EQ expects 32 bits\n ... For warning description see https://verilator.org")
     assert S.lint_has_errors("%Error: x.sv:3:1: syntax error, unexpected endmodule") and S.lint_has_errors("foo.vhd:12:3:error: unit not found")
+
+
+def test_verilators_summary_of_warnings_only_is_not_an_error():
+    assert not S.lint_has_errors("%Warning-WIDTHEXPAND: x\n%Error: Exiting due to 3 warning(s)\n")
+    assert S.lint_has_errors("%Warning-WIDTHEXPAND: x\n%Error: x.sv:1:1: syntax error\n%Error: Exiting due to 1 error(s)")

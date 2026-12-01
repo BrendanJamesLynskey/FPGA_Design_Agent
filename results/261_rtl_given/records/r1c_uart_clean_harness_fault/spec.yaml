@@ -1,0 +1,277 @@
+name: uart_rx
+title: UART receiver, 8N1
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: uart_rx
+clocks:
+- name: clk
+  edge: rising
+  frequency: any (block simulated on its own; 100 MHz board clock if later placed)
+reset:
+  name: rst
+  type: synchronous
+  polarity: active_high
+  note: high for at least one clock returns the receiver to idle from any state
+parameters:
+  CLKS_PER_BIT: 16
+ports:
+- name: clk
+  direction: in
+  width: 1
+  board_pin_role: none (block has no board pins)
+- name: rst
+  direction: in
+  width: 1
+  board_pin_role: none (block has no board pins)
+- name: rx
+  direction: in
+  width: 1
+  board_pin_role: none (block has no board pins)
+- name: data
+  direction: out
+  width: 8
+  board_pin_role: none (block has no board pins)
+- name: valid
+  direction: out
+  width: 1
+  board_pin_role: none (block has no board pins)
+- name: frame_err
+  direction: out
+  width: 1
+  board_pin_role: none (block has no board pins)
+behaviour:
+  synchroniser:
+  - rx is asynchronous and is passed through a two-flop synchroniser to clk
+  - timing is measured from the clock edge at which the synchronised line is seen
+    low, plus or minus 2 clocks
+  start:
+  - a frame begins when synchronised rx falls from high to low while idle
+  - CLKS_PER_BIT/2 clocks later (plus or minus 2) the line is checked; if high the
+    frame is abandoned, nothing is output and the receiver returns to idle
+  data_bits:
+  - each data bit is sampled at its centre, CLKS_PER_BIT clocks after the previous
+    sample (plus or minus 2 in total over the frame)
+  - bit 0 is received first, bit 7 last
+  stop:
+  - the stop bit is sampled at its centre
+  - if high, valid pulses for exactly one clock and data takes the received byte
+  - if low, frame_err pulses for exactly one clock, valid stays low and data keeps
+    its previous value
+  - the pulse occurs from centre of stop bit minus 1 clock to the end of the stop
+    bit
+  - a frame yields one pulse of one kind or none, never both
+  idle:
+  - after the stop bit centre the receiver is idle again
+  - a start bit directly after the stop bit (back-to-back) is received correctly,
+    as is one after any idle time
+  reset:
+  - data is 8'h00 after reset and unchanged until a good frame is received
+  - valid and frame_err are low during and after reset until a frame ends
+  - rst high for at least one clock returns the receiver to idle from any state, abandoning
+    a frame in progress
+registers:
+  map:
+  - offset: none
+    name: data
+    access: ro
+    reset: '0x00'
+    bits: 7:0 last good byte; this is the data output port, not a shell register (the
+      block has no register interface)
+timing:
+  CLKS_PER_BIT_cycles: bit period = CLKS_PER_BIT clk cycles (default 16)
+  frame_cycles: 10 * CLKS_PER_BIT clk cycles per frame
+  latency:
+    start_check: CLKS_PER_BIT/2 clocks after synchronised falling edge, plus or minus
+      2
+    data_sample: CLKS_PER_BIT clocks after previous sample
+    pulse: 'valid or frame_err within stop bit: centre minus 1 clock to end of stop
+      bit'
+resources_expected:
+  luts: under 60
+  ffs: under 50
+  bram: 0
+  dsp: 0
+requirements:
+- id: REQ-01
+  text: rx is passed through a synchroniser of at least 2 flip-flops before use
+  proof:
+  - simulation
+  - analysis
+- id: REQ-02
+  text: a frame starts on a high-to-low transition of synchronised rx while idle
+  proof:
+  - simulation
+  - formal
+- id: REQ-03
+  text: if rx is high CLKS_PER_BIT/2 clocks (plus or minus 2) after the start edge,
+    no valid pulse occurs
+  proof:
+  - simulation
+  - formal
+- id: REQ-04
+  text: each data bit is sampled CLKS_PER_BIT clocks after the previous sample, plus
+    or minus 2 clocks in total over the frame
+  proof:
+  - simulation
+- id: REQ-05
+  text: data bit 0 is received first
+  proof:
+  - simulation
+- id: REQ-06
+  text: data bit 7 is received last
+  proof:
+  - simulation
+- id: REQ-07
+  text: with a high stop bit valid is high for exactly 1 clock
+  proof:
+  - simulation
+  - formal
+- id: REQ-08
+  text: with a high stop bit data equals the received byte after the valid pulse
+  proof:
+  - simulation
+  - formal
+- id: REQ-09
+  text: with a low stop bit frame_err is high for exactly 1 clock
+  proof:
+  - simulation
+  - formal
+- id: REQ-10
+  text: with a low stop bit valid stays low
+  proof:
+  - simulation
+  - formal
+- id: REQ-11
+  text: with a low stop bit data keeps its previous value
+  proof:
+  - simulation
+  - formal
+- id: REQ-12
+  text: the valid pulse or the frame_err pulse occurs no earlier than stop bit centre
+    minus 1 clock and no later than the end of the stop bit
+  proof:
+  - simulation
+- id: REQ-13
+  text: at most one of the two outputs valid, frame_err is high in any clock
+  proof:
+  - formal
+  - simulation
+- id: REQ-14
+  text: a start bit following the stop bit with 0 idle clocks is received correctly
+  proof:
+  - simulation
+- id: REQ-15
+  text: a start bit following any idle time is received correctly
+  proof:
+  - simulation
+- id: REQ-16
+  text: data is 8'h00 after reset
+  proof:
+  - simulation
+  - formal
+- id: REQ-17
+  text: valid is low during reset
+  proof:
+  - simulation
+  - formal
+- id: REQ-18
+  text: frame_err is low during reset
+  proof:
+  - simulation
+  - formal
+- id: REQ-19
+  text: valid stays low after reset until a frame ends
+  proof:
+  - simulation
+  - formal
+- id: REQ-20
+  text: rst high for 1 clock returns the receiver to idle from any state
+  proof:
+  - simulation
+  - formal
+- id: REQ-21
+  text: rst high for 1 clock abandons a frame in progress with no pulse output
+  proof:
+  - simulation
+  - formal
+- id: REQ-22
+  text: the design works for every even CLKS_PER_BIT of 4 or more
+  proof:
+  - simulation
+- id: REQ-23
+  text: frame_err stays low after reset until a frame ends
+  proof:
+  - simulation
+  - formal
+assumptions:
+- assumption: rx idles high after reset release
+  reason: the request states the line idles high
+- assumption: CLKS_PER_BIT is even and at least 4
+  reason: stated parameter constraint
+- assumption: a falling edge while the receiver is not idle is ignored
+  reason: the request defines frames only from idle
+open_questions: []
+resolved_questions:
+- question: Which ports reach board pins?
+  answer: none; the block is simulated alone, so all ports carry board_pin_role none
+  status: defaulted
+  by: default
+  default_reason: the request says the design has no board pins and no test shell
+  risk: high
+- question: Is a register map needed (offset, width, reset value and access of every
+    register)?
+  answer: no; the only entry is the data output port, with no offset, because there
+    are no registers or shell access
+  status: defaulted
+  by: default
+  default_reason: the request names no registers and no offsets
+  risk: high
+- question: What happens when rst is high at the same clock as a pulse would occur?
+  answer: reset wins; no pulse is output
+  status: defaulted
+  by: default
+  default_reason: the request says valid and frame_err are low during reset
+  risk: high
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA, or does something restart the running design?
+  answer: 'Every reset is a reconfiguration of the FPGA (reset model: reprogram):
+    registers get initial values, control state included, and the design has no reset
+    input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts
+    while it runs is reset: {model: reset} with a reset port.'
+  status: defaulted
+  by: default
+  default_reason: With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration. A design that must restart while
+    running needs a reset input and resets its control state (STD-INIT-02).
+  risk: high
+- question: How long must a synchroniser run, on average, between failures (MTBF,
+    in YEARS)?
+  answer: 1e9 years per chain (a chain is one synchroniser on one crossing), checked
+    after routing.
+  status: defaulted
+  by: default
+  default_reason: The flow checks the requirement after routing. On 7-series the check
+    is on the settling slack of every synchroniser stage, with no MTBF figure.
+  risk: high
+- question: What is the closest spacing of two one-off events crossing between unrelated
+    clocks?
+  answer: 'unknown: pulses may come back to back, so each such event crosses by a
+    counter or an asynchronous FIFO, never a pulse synchroniser.'
+  status: defaulted
+  by: default
+  default_reason: A pulse synchroniser is correct only when two source pulses are
+    at least a minimum time apart; a counter or FIFO crossing has no such limit.
+  risk: high
+mtbf_requirement:
+  years: 1000000000.0
+  scope: per_chain
+  unit: years
+  source: default
+  answer: 1e9 years per chain (a chain is one synchroniser on one crossing), checked
+    after routing.
+pulse_spacing:
+  unknown: true
+  source: default
+  answer: 'unknown: pulses may come back to back, so each such event crosses by a
+    counter (the source counts events, the destination sees the difference) or an
+    asynchronous FIFO, never a pulse synchroniser.'
