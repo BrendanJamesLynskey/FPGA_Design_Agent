@@ -1,0 +1,6 @@
+- kind: conflict
+  ids: []
+  situation: "spec resources_expected says ff under 400, but jtag_bus alone is about 413 FF (measured), and the core adds about 200 more."
+  why_blocks: "The expected-resource figure cannot be met with the mandated jtag_bus; the architecture prediction has to differ from it."
+  proposed: "Treat spec resources_expected ff as a rough guide; predict FF 560-800 and LUT 250-520."
+  evidence: "spec.yaml resources_expected.ff; data/jtag_bus.sv (64+46+46+40 TCK/clk registers)"

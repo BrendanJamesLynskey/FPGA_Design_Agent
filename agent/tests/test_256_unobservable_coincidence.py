@@ -60,6 +60,7 @@ def test_handle_rejects_it_with_no_model_call(tmp_path):
     assert out.action == "rejected" and "cannot occur" in out.note and Llm.calls == 0
     st = S.read_state(tmp_path)
     assert st["events"][-1]["verdict"] == "impossible" and not st.get("pending") and st.get("returns", 0) == 0
+    assert S.summary(tmp_path)["claims_rejected"] == 1      # planner, 2026-12-01: run Y1's record showed 0 although the log has the rejection
 
 
 def test_the_version_2_rewording_is_not_refused():

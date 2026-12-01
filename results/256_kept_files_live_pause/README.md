@@ -46,6 +46,8 @@ The answer is mine as a stand-in for the owner, not the owner's. The amender add
 
 ## Known gaps and limits
 
+- Planner, 2026-12-01: `summary.json` counted only `covered` and `unreadable` as rejected claims, so `records/Y1/summary.json` shows `claims_rejected: 0` although `spec_returns.json` records the `impossible` rejection. Fixed in `agent/graph/specreturn.py` (`impossible` now counts) with a test; the committed record predates the fix. `paused` in `summary.json` is the state at the end of the run, so X1's shows `false` after its resume; the pause is in `logs/b256_X1.log`.
+
 - n = 1 per seed; no rate. Two role reports in two runs, neither about its seed.
 - The kept-file refusal was only exercised offline: the live rewind was at stage 1 with nothing rewritten, so no live role tried a kept file.
 - The impossible-corner rule is narrow (one strobe, one latency, "same clock" naming two registers). Other unobservable shapes still reach the model checker.
