@@ -1774,7 +1774,9 @@ def _documents_summary(rt: Runtime) -> dict:
     """Brief 267: the status of the three generated documents; the verification plan's approval is advisory (a run continues unapproved, and says so)."""
     try:
         from agent.graph import gendocs
-        return gendocs.summary_block(rt.design)
+        b = gendocs.summary_block(rt.design)
+        b["documents"] = [{k: v for k, v in d.items() if k != "version"} for d in b["documents"]]      # summary.json is frozen before the final refresh: versions are in doc.json
+        return b
     except Exception as e:                                 # noqa: BLE001
         return {"error": f"{type(e).__name__}: {e}"[:200]}
 
@@ -2549,7 +2551,6 @@ def _doc_step(rt: Runtime, state: dict, stop: str, paused: dict | None = None) -
     (rt.run_dir / "summary.json").write_text(json.dumps(s, indent=1))
     from agent.graph import document
     gl = gates_last(state)
-    generate_documents(rt, state, None, final=True)
     try:
         llm = rt.doc_llm or document.designer_llm(rt)
         res = document.document(rt.design, rt.run_dir, llm, run_id=rt.run_id, board=rt.cfg.board, gates_last=gl,
@@ -2558,6 +2559,12 @@ def _doc_step(rt: Runtime, state: dict, stop: str, paused: dict | None = None) -
                                 log=rt.run_dir / "doc_calls.jsonl")
     except Exception as e:                                 # noqa: BLE001 (the run has ended; record why the docs did not)
         res = {"ok": False, "passes": 0, "problems": [f"DOC step error: {type(e).__name__}: {e}"[:600]]}
+    generate_documents(rt, state, None, final=True)         # brief 267: after the handover, so the design specification sees handover.yaml; the final versions go to doc.json (summary.json was frozen first)
+    try:
+        from agent.graph import gendocs
+        res["documents"] = gendocs.summary_block(rt.design)
+    except Exception as e:                                 # noqa: BLE001
+        res["documents"] = {"error": f"{type(e).__name__}: {e}"[:200]}
     res["signed_off"] = bool(not paused and res["ok"] and gl.get(MACHINE[-1].name) is True and all(
         gl.get(s.name) is True or s.name in (state.get("carried") or ()) for s in MACHINE))
     if paused:
