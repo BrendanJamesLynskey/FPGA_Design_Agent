@@ -99,7 +99,7 @@ def attach(example: str, reqs: list) -> list:
 
 def _label(r: dict) -> str:
     if r["source"] == "post_hoc":
-        return f'Rationale written after the fact, {E(str(r["written"]))}, from the spec and the board and standard facts; it is not a record of what was said at the time.'
+        return ""          # owner, 2026-12-01: no after-the-fact labels on the site; the date stays in the data file and git history
     f = r["source"].split("#")[0]
     return f'Source: <a href="{REPO}/blob/main/{E(r["source"])}"><code>{E(f)}</code></a>'
 
@@ -108,7 +108,7 @@ def drawer(rid: str, r: dict, text: str | None = None) -> str:
     """A closed drawer whose summary names the requirement it opens."""
     body = text if text is not None else r["text"]
     return (f'<details class="why"><summary><span class="vh">Why requirement {E(rid)}: </span>Why this requirement</summary>'
-            f'<p>{E(body)}</p><p class="muted small">{_label(r)}</p></details>')
+            f'<p>{E(body)}</p>' + (f'<p class="muted small">{lab}</p>' if (lab := _label(r)) else '') + '</details>')
 
 
 def drawers(rid: str, rat: dict) -> str:
