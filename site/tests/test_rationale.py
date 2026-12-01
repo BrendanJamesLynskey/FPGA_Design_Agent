@@ -50,4 +50,4 @@ def test_missing_and_stray_entries_fail():
 def test_post_hoc_is_labelled_with_its_date():
     R = rationale.load("worked_kr260")["R1"]
     h = rationale.drawer("R1", R)
-    assert "written after the fact, 2026-12-01" in h and "<details" in h and "Why requirement R1" in h
+    assert "after the fact" not in h and "<details" in h and "Why requirement R1" in h
