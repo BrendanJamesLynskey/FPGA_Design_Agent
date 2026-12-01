@@ -140,6 +140,7 @@ NOT_RUNNING_THE_AGENT = {
     "flow/managed_rtl_import.py": "import checks of a managed project's third-party RTL blocks (brief 102 stage 3); no model, no tools",
     "flow/managed_placed.py": "import check and placement evidence of a managed project's placed-and-routed block (brief 102, stage 2); no model, no tools",
     "flow/prepare.py": "writes a build directory's Tcl; reads the managed-project manifest only to check build coverage (brief 102)",
+    "flow/gendocs.py": "writes or checks the three documents of a design folder from its records (brief 267); no model, no tools",
     "site/export.py": "site build", "site/build.py": "site build", "agent/tests/test_mcp.py": "a test module",
 }
 GATED_NAMES = ("require_or_exit", "require", "_gate")
