@@ -154,10 +154,10 @@ def test_the_answer_amends_validates_and_refreezes_with_a_version_and_the_reason
     assert ev["changed_ids"] == ["REQ-02"] and ev["answer"] == "ignore a start while busy" and ev["version"] == 2 and S.read_state(d)["returns"] == 1
 
 
-def test_an_answer_that_changes_no_requirement_is_not_frozen(tmp_path):
+def test_an_answer_whose_change_is_refused_is_not_frozen(tmp_path):      # brief 257: an amender that reads the answer and changes nothing is a no-change answer (test_257)
     d = make_design(tmp_path)
     gap_yaml(d)
-    o = S.handle(d, spec_of(d), 2, [], None, llm=LLM(amend={"upsert": [], "delete": []}), answerer=Oracle(), raised_by="rtl")
+    o = S.handle(d, spec_of(d), 2, [], None, llm=LLM(amend={"upsert": [{"id": "", "text": ""}], "delete": []}), answerer=Oracle(), raised_by="rtl")
     assert o.action == "pause" and "conflicts" in o.stop
     assert S.read_state(d)["returns"] == 0 and R.read_frozen(d)["version"] == 1
 

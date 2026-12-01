@@ -31,6 +31,9 @@ GAP_FILE = "GAP_REPORT.yaml"
 STATE_DIR = ("build", "requirements")
 RETURNS_FILE = "spec_returns.json"
 LOCK_FILE = "locked_files.json"
+LAPSED_FILE = "locked_files.lapsed.json"       # brief 257 (tt): the lock after it lapsed (kept for the record; the role jail reads only LOCK_FILE)
+#: the verdicts of a claim that was rejected: the situation is covered, the checker could not be read, the case cannot occur, or the answer said the requirements stand
+REJECTED_VERDICTS = ("covered", "unreadable", "impossible", "answered_no_change")
 GAPS_DIR = "gaps"
 DEFAULT_CAP = 3                       # spec returns per run
 DEFAULT_CALLS = 12                    # model calls spec returns may use per run (checker + amender): their own share, not the stage's
@@ -302,17 +305,34 @@ def next_gap_id(st: dict[str, Any]) -> str:
     return f"G{len(st.get('events') or []) + 1}"
 
 
+def pause_count(st: dict[str, Any]) -> int:
+    """How many times the run paused for an answer (brief 257, uu): the number of ``set_pending`` calls, not the end state, so a run that paused and was
+    resumed still shows it and an answer refused as conflicting counts as a second pause. A record written before 257 has no ``pause_log``; its pauses are
+    read from the events: a gap answered by a person (no quote from an oracle, not the derived default) was paused once for the answer, and a gap whose
+    answer was refused (``why`` starts "the answer was refused") once more per refusal; a gap still pending counts one. ``paused`` stays the end state."""
+    log = st.get("pause_log")
+    if log is not None:
+        return len(log)
+    n = 1 if st.get("pending") else 0
+    for e in st.get("events") or []:
+        if e.get("answer") and not e.get("quote") and e.get("answered_by") != "default":
+            n += 1
+        if str(e.get("why") or "").startswith("the answer was refused"):
+            n += 1
+    return n
+
+
 def summary(design: Path) -> dict[str, Any]:
     """What goes in the run record, the handover and 227's requirements-quality score: returns, confirmed against rejected, the stage each was found
     at, and what was kept and redone."""
     st = read_state(design)
     ev = st.get("events") or []
     conf = [e for e in ev if e.get("verdict") in ("gap", "tool")]
-    edited = set(locked_edits(design))      # brief 253: a file the return said was kept but a role changed anyway counts as rewritten, not kept (a new requirement no file cites locks every file)
+    edited = set(locked_edits(design)) | set(st.get("locked_edits_flagged") or [])      # (257: after the lock lapsed the flagged list is what remains) # brief 253: a file the return said was kept but a role changed anyway counts as rewritten, not kept (a new requirement no file cites locks every file)
     return {"returns": int(st.get("returns", 0)), "cap": st.get("cap"), "gaps_confirmed": len(conf),
-            "claims_rejected": sum(1 for e in ev if e.get("verdict") in ("covered", "unreadable", "impossible")),
+            "claims_rejected": sum(1 for e in ev if e.get("verdict") in REJECTED_VERDICTS),
             "found_at_stage": [e["gap"]["stage"] for e in conf], "model_calls": int(st.get("calls", 0)),
-            "paused": bool(st.get("pending")), "planted": st.get("planted"), "locked_edits_flagged": list(st.get("locked_edits_flagged") or []),
+            "paused": bool(st.get("pending")), "pauses": pause_count(st), "lock_lapses": len(st.get("lock_lapses") or []), "planted": st.get("planted"), "locked_edits_flagged": list(st.get("locked_edits_flagged") or []),
             "redone": [{"gap": e["gap"]["id"], "rewound_to": (e.get("impact") or {}).get("rewind_to"),
                         "kept_files": len(set((e.get("impact") or {}).get("keep") or []) - edited),
                         "rewritten_files": len((e.get("impact") or {}).get("redo") or []) + len(set((e.get("impact") or {}).get("keep") or []) & edited),
@@ -364,7 +384,9 @@ def answer_conflicts(st: dict[str, Any], gap: Gap, changed: list[str], spec_afte
 def apply_answer(design: Path, spec: dict[str, Any], gap: Gap, answer: str, llm: LLM, *, by: str, level: str = "standard", derived: bool = False,
                  ) -> tuple[dict[str, Any], dict[str, Any]]:
     """Amend or add requirements from the answer, validate, re-freeze as a new version with the gap as the reason. Returns ``(spec, record)``;
-    ``record['problems']`` non-empty means nothing was frozen (the caller pauses with the problem as the question)."""
+    ``record['problems']`` non-empty means nothing was frozen (the caller pauses with the problem as the question). ``record['no_change']``
+    (brief 257): the answer says the requirements stand as written (the amender returned a readable reply that changes nothing and refused nothing); nothing
+    is frozen and that is not a problem. An unreadable reply, or one whose every change was refused, still is."""
     from agent.graph.readiness import Q, amend, apply_amendment
     design = Path(design)
     st = read_state(design)
@@ -377,7 +399,10 @@ def apply_answer(design: Path, spec: dict[str, Any], gap: Gap, answer: str, llm:
     spec2, revised, refused = apply_amendment(spec, led, am)
     after = {str(r["id"]): R.norm(r.get("text")) for r in R.reqs_of(spec2)}
     changed = sorted({i for i in set(before) | set(after) if before.get(i) != after.get(i)})
-    rec: dict[str, Any] = {"changed_ids": changed, "revised": revised, "refused": refused, "problems": []}
+    rec: dict[str, Any] = {"changed_ids": changed, "revised": revised, "refused": refused, "problems": [], "no_change": False}
+    if not changed and am and not refused:          # brief 257 (ss): the amender read the answer and found nothing to change: the requirements stand as written
+        rec["no_change"] = True
+        return spec, rec
     if not changed:
         rec["problems"] = ["the answer changed no requirement (the amender returned no usable change)" + (": " + "; ".join(refused) if refused else "")]
         return spec, rec
@@ -499,13 +524,42 @@ def sha(p: Path) -> str:
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
-def lock_files(design: Path, keep: list[str]) -> dict[str, str]:
-    """Record the hash of every kept file; an edit to one is flagged by :func:`locked_edits`."""
+def lock_files(design: Path, keep: list[str], *, rewind_to: int | None = None, gap: str | None = None) -> dict[str, str]:
+    """Record the hash of every kept file; an edit to one is flagged by :func:`locked_edits`. ``rewind_to`` (brief 257, tt) is the stage the rewind went back
+    to: the lock lapses once that stage has passed its gate again (:func:`lapse_lock`)."""
     m = {rel: sha(Path(design) / rel) for rel in keep if (Path(design) / rel).is_file()}
     p = Path(design).joinpath(*STATE_DIR, LOCK_FILE)
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(m, indent=1, sort_keys=True) + "\n")
+    if rewind_to is not None:
+        st = read_state(design)
+        if st.get("locked_edits_flagged"):                       # the earlier lock's edits stay on record; the new lock starts clean
+            st["locked_edits_flagged_earlier"] = sorted(set(st.get("locked_edits_flagged_earlier") or []) | set(st["locked_edits_flagged"]))
+            st["locked_edits_flagged"] = []
+        st["lock"] = {"gap": gap, "rewind_to": int(rewind_to), "files": len(m), "active": True, "since": R.now()}
+        write_state(design, st)
     return m
+
+
+def lapse_lock(design: Path, stage: int, passed: bool) -> bool:
+    """Brief 257 (tt): the kept-file lock lapses once the stage the rewind went back to has passed its gate again (``passed``: the visit just ended with no
+    failure). From then on a later failure that is not about the specification (a latency report, say) may edit those files; a new rewind locks again.
+    Edits made while the lock held are flagged first (``locked_edits_flagged``), then the lock file is renamed to ``locked_files.lapsed.json`` (the role
+    jail reads only ``locked_files.json``). Returns whether a lock lapsed."""
+    st = read_state(design)
+    lk = st.get("lock")
+    if not passed or not isinstance(lk, dict) or not lk.get("active") or int(stage) < int(lk.get("rewind_to", 0)):
+        return False
+    p = Path(design).joinpath(*STATE_DIR, LOCK_FILE)
+    edited = locked_edits(design)
+    if edited:
+        st["locked_edits_flagged"] = sorted(set(st.get("locked_edits_flagged") or []) | set(edited))
+    if p.is_file():
+        p.replace(p.with_name(LAPSED_FILE))
+    st["lock"] = {**lk, "active": False, "lapsed_at_stage": int(stage), "lapsed": R.now()}
+    st.setdefault("lock_lapses", []).append({"gap": lk.get("gap"), "rewind_to": lk.get("rewind_to"), "at_stage": int(stage)})
+    write_state(design, st)
+    return True
 
 
 def locked_edits(design: Path) -> list[str]:
@@ -550,6 +604,7 @@ def record_event(design: Path, ev: dict[str, Any], *, count_return: bool, calls:
 def set_pending(design: Path, gap: Gap, why: str) -> None:
     st = read_state(design)
     st["pending"] = {"gap": gap.as_dict(), "why": why, "since": R.now()}
+    st.setdefault("pause_log", []).append({"gap": gap.id, "stage": gap.stage, "why": why[:200], "when": st["pending"]["since"]})     # brief 257 (uu)
     write_state(design, st)
     (Path(design) / "REQUIREMENTS_NEEDED.md").write_text(needed_markdown(gap, why))
 
@@ -557,7 +612,7 @@ def set_pending(design: Path, gap: Gap, why: str) -> None:
 # ---- one spec return -----------------------------------------------------------------------------------------------------------------
 @dataclass
 class Outcome:
-    action: str                                  # none | rejected | rewind | pause | cap
+    action: str                                  # none | rejected | no_change | rewind | pause | cap
     stop: str | None = None
     rewind_to: int | None = None
     owners: dict[str, list[str]] = field(default_factory=dict)
@@ -643,8 +698,14 @@ def handle(design: Path, spec: dict[str, Any], stage: int, fails: list[str], cau
         set_pending(design, gap2, "the answer was refused: " + "; ".join(rec["problems"])[:200])
         return Outcome("pause", stop=f"{STOP_PREFIX} spec return {gap.id}: the answer conflicts with the requirements (see REQUIREMENTS_NEEDED.md)",
                        record={"gap": gap.as_dict(), "problems": rec["problems"]})
+    if rec["no_change"]:                                              # brief 257 (ss): the requirements stand as written; a rejected claim, no rewind
+        ev = {"gap": gap.as_dict(), "verdict": "answered_no_change", "by": None, "why": (verdict.why if verdict else "") or "the answer leaves the requirements as written",
+              "question": q.text, "answer": ans, "answered_by": by, "quote": quote, "derived": derived, "when": R.now()}
+        record_event(design, ev, count_return=False, calls=calls)
+        (design / "REQUIREMENTS_NEEDED.md").unlink(missing_ok=True)
+        return Outcome("no_change", note=f"Spec return {gap.id} was answered ({by}): the requirements stand as written. Carry on as a normal repair, reading them as written.", record=ev)
     imp = impact(design, rec["changed_ids"], new_ids=[i for i, t in rec["old_text"].items() if t is None], found_at=stage, related_ids=gap.ids)
-    lock_files(design, imp["keep"])
+    lock_files(design, imp["keep"], rewind_to=imp["rewind_to"], gap=gap.id)
     owners = diff_task(gap, rec, imp)
     ev = {"gap": gap.as_dict(), "verdict": verdict.verdict if verdict else "gap", "why": verdict.why if verdict else "", "question": q.text, "default": q.default,
           "answer": ans, "answered_by": by, "quote": quote, "derived": derived, "version": rec["version"], "changed_ids": rec["changed_ids"], "impact": imp,
