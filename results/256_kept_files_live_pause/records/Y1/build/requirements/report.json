@@ -1,0 +1,1660 @@
+{
+ "schema": "fpga-force/requirements-report/v1",
+ "design": "b256_Y1",
+ "vcrm": null,
+ "generated": "2026-12-01T03:05:18Z",
+ "level": "standard",
+ "level_source": "command line",
+ "total": 37,
+ "passed": 26,
+ "pending": 7,
+ "failed": 4,
+ "unconfirmed_passes": 0,
+ "headline": "26 of 37 requirements verified and passed; 7 pending; 4 failed",
+ "assertions": {
+  "tried": 0,
+  "with_evidence": 0,
+  "ids_with_evidence": [],
+  "by_status": {}
+ },
+ "unverified": [],
+ "requirements": [
+  {
+   "id": "REQ-01",
+   "text": "ID register at 0x000 reads 0x20930001.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_reset_smoke",
+       "link": "tests/crc_bench.py#L136",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_scratch",
+       "link": "tests/crc_bench.py#L176",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_unmapped_and_ro",
+       "link": "tests/crc_bench.py#L425",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-02",
+   "text": "BUILD register at 0x004 reads the USR_ACCESSE2 word.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-03",
+   "text": "SCRATCH at 0x008 reads back the written 32-bit value.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_reset_smoke",
+       "link": "tests/crc_bench.py#L136",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_scratch",
+       "link": "tests/crc_bench.py#L176",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-04",
+   "text": "CRC after a message equals zlib.crc32 of the same bytes for 1000 random messages.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 24",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_crc_directed",
+       "link": "tests/crc_bench.py#L210",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_random_messages",
+       "link": "tests/crc_bench.py#L288",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_random_traffic",
+       "link": "tests/crc_bench.py#L477",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-05",
+   "text": "CRC reads 0x00000000 after reset with no bytes pushed.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_reset_smoke",
+       "link": "tests/crc_bench.py#L136",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_init",
+       "link": "tests/crc_bench.py#L319",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_reset_smoke",
+       "link": "tests/crc_bench.py#L136",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed, so the reset value is checked in simulation including a mid-run reset.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-36",
+   "text": "CRC reads 0x00000000 after INIT with no bytes pushed.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_init",
+       "link": "tests/crc_bench.py#L319",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_init",
+       "link": "tests/crc_bench.py#L319",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed, so the post-INIT CRC value is checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-06",
+   "text": "BYTE_COUNT equals the number of bytes pushed since INIT for lengths 0, 1, 2, 3, 4, 5, 7, 8, 63, 64, 65 and random.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 24",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_lengths",
+       "link": "tests/crc_bench.py#L253",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_counters_long_burst",
+       "link": "tests/crc_bench.py#L458",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_random_traffic",
+       "link": "tests/crc_bench.py#L477",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-07",
+   "text": "PUSH4 consumes the four bytes of the written word, bits 7:0 first.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 17",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_crc_directed",
+       "link": "tests/crc_bench.py#L210",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-08",
+   "text": "PUSH_N consumes the low TAIL_LEN bytes of the written word, bits 7:0 first.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 18",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_crc_directed",
+       "link": "tests/crc_bench.py#L210",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_tail_len",
+       "link": "tests/crc_bench.py#L300",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-09",
+   "text": "PUSH_N with TAIL_LEN 0 changes neither CRC, BYTE_COUNT nor BUSY_CYCLES.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_lengths",
+       "link": "tests/crc_bench.py#L253",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_lengths",
+       "link": "tests/crc_bench.py#L253",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed, so PUSH_N with TAIL_LEN 0 is checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-10",
+   "text": "TAIL_LEN stores bits 1:0 of the written value only.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_tail_len",
+       "link": "tests/crc_bench.py#L300",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_random_traffic",
+       "link": "tests/crc_bench.py#L477",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-11",
+   "text": "INIT written in clock t sets CRC state to 0xFFFFFFFF in clock t+1.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: This design has no reset input. Is every reset a reconfiguration of the FPGA (the device i",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_init",
+       "link": "tests/crc_bench.py#L319",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_init_then_push_adjacent",
+       "link": "tests/crc_bench.py#L368",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_init",
+       "link": "tests/crc_bench.py#L319",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed; the INIT effect is checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-12",
+   "text": "INIT in the same clock as a PUSH4 or PUSH_N drops the push.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_init",
+       "link": "tests/crc_bench.py#L319",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_init_then_push_adjacent",
+       "link": "tests/crc_bench.py#L368",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_init",
+       "link": "tests/crc_bench.py#L319",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed; INIT dropping a push is checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-13",
+   "text": "CTRL bit 0 reads 0 in the clock after the INIT write.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_init",
+       "link": "tests/crc_bench.py#L319",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-14",
+   "text": "Pushes in consecutive clocks are all accepted with no gap.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 54",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_crc_directed",
+       "link": "tests/crc_bench.py#L210",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_counters_long_burst",
+       "link": "tests/crc_bench.py#L458",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_random_traffic",
+       "link": "tests/crc_bench.py#L477",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-15",
+   "text": "BUSY_CYCLES equals N for a message of N full words pushed by PUSH4.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 10",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_lengths",
+       "link": "tests/crc_bench.py#L253",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_counters_long_burst",
+       "link": "tests/crc_bench.py#L458",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-16",
+   "text": "BUSY_CYCLES counts 1 for a PUSH_N with TAIL_LEN above 0.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_lengths",
+       "link": "tests/crc_bench.py#L253",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_tail_len",
+       "link": "tests/crc_bench.py#L300",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-17",
+   "text": "BYTE_COUNT is 32 bits wide.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "post_synth:post_synth_resources_in_range",
+       "link": "",
+       "result": "pass",
+       "how": "replan formal->analysis",
+       "detail": "re-planned (SymbiYosys is not installed and a 32-bit counter cannot be filled in simulation; width is taken from synthesis.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-34",
+   "text": "BYTE_COUNT wraps modulo 2^32.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 53",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "post_synth:post_synth_resources_in_range",
+       "link": "",
+       "result": "pass",
+       "how": "replan formal->analysis",
+       "detail": "re-planned (SymbiYosys is not installed and 2^32 pushes are too long to simulate; wrap follows from the 32-bit register.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-18",
+   "text": "The CRC read shows a push of the previous clock.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_crc_directed",
+       "link": "tests/crc_bench.py#L210",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_read_timing_hold",
+       "link": "tests/crc_bench.py#L381",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_random_traffic",
+       "link": "tests/crc_bench.py#L477",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-37",
+   "text": "The CRC read does not show a push of the same clock.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_read_timing_hold",
+       "link": "tests/crc_bench.py#L381",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-19",
+   "text": "h_rdata shows the addressed register within 2 clocks of h_re.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 32",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_reset_smoke",
+       "link": "tests/crc_bench.py#L136",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_read_timing_hold",
+       "link": "tests/crc_bench.py#L381",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_random_traffic",
+       "link": "tests/crc_bench.py#L477",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_read_timing_hold",
+       "link": "tests/crc_bench.py#L381",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed; read latency is checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-20",
+   "text": "Unmapped addresses read 0.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_reset_smoke",
+       "link": "tests/crc_bench.py#L136",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_unmapped_and_ro",
+       "link": "tests/crc_bench.py#L425",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_random_traffic",
+       "link": "tests/crc_bench.py#L477",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_unmapped_and_ro",
+       "link": "tests/crc_bench.py#L425",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed; unmapped reads are checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-21",
+   "text": "Writes to RO registers (ID, BUILD, CRC, BYTE_COUNT, BUSY_CYCLES) are ignored.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_scratch",
+       "link": "tests/crc_bench.py#L176",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_unmapped_and_ro",
+       "link": "tests/crc_bench.py#L425",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_random_traffic",
+       "link": "tests/crc_bench.py#L477",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-22",
+   "text": "The clock frequency is 156.25 MHz, which is at least 100 MHz.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 56",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "fail",
+   "reason": "analysis: a verification failed",
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "fail",
+     "evidence": [
+      {
+       "name": "post_route:setup",
+       "link": "build/base/gates.json",
+       "result": "fail",
+       "how": "testplan proof",
+       "detail": "gate post_route:setup = None"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-23",
+   "text": "The CRC datapath processes 4 bytes in one clock cycle.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 10",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "fail",
+   "reason": "the fix for RPT-LL-02 (pipeline) was taken although it conflicts with this requirement (waived by executor 253 (planted-path check): These conflicts are the output-delay finding of the pilot designs seen in brief 229, not the spec-return path under test; waived so the run can reach the end of stage 2.)",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_crc_directed",
+       "link": "tests/crc_bench.py#L210",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_counters_long_burst",
+       "link": "tests/crc_bench.py#L458",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "fail",
+     "evidence": [
+      {
+       "name": "post_route:setup",
+       "link": "build/base/gates.json",
+       "result": "fail",
+       "how": "testplan proof",
+       "detail": "gate post_route:setup = None"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-24",
+   "text": "sfp_tx_disable is 1 at all times.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_reset_smoke",
+       "link": "tests/crc_bench.py#L136",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_sfp_tx_disable",
+       "link": "tests/crc_bench.py#L164",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-25",
+   "text": "The design uses 0 GT transceiver channels.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 44",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "post_synth:post_synth_resources_in_range",
+       "link": "build/base/gates.json",
+       "result": "pass",
+       "how": "testplan proof",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-26",
+   "text": "data/jtag_bus.sv is instantiated unchanged.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 29",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "post_synth:post_synth_resources_in_range",
+       "link": "build/base/gates.json",
+       "result": "pass",
+       "how": "testplan proof",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-27",
+   "text": "SCRATCH resets to 0.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_reset_smoke",
+       "link": "tests/crc_bench.py#L136",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_scratch",
+       "link": "tests/crc_bench.py#L176",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-28",
+   "text": "INIT written in clock t clears BYTE_COUNT to 0 in clock t+1.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_init",
+       "link": "tests/crc_bench.py#L319",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_init",
+       "link": "tests/crc_bench.py#L319",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed; BYTE_COUNT clearing is checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-29",
+   "text": "INIT written in clock t clears BUSY_CYCLES to 0 in clock t+1.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_init",
+       "link": "tests/crc_bench.py#L319",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_init",
+       "link": "tests/crc_bench.py#L319",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed; BUSY_CYCLES clearing is checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-30",
+   "text": "BUSY_CYCLES is 32 bits wide.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "post_synth:post_synth_resources_in_range",
+       "link": "",
+       "result": "pass",
+       "how": "replan formal->analysis",
+       "detail": "re-planned (SymbiYosys is not installed and a 32-bit counter cannot be filled in simulation.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-35",
+   "text": "BUSY_CYCLES wraps modulo 2^32.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 53",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "post_synth:post_synth_resources_in_range",
+       "link": "",
+       "result": "pass",
+       "how": "replan formal->analysis",
+       "detail": "re-planned (SymbiYosys is not installed and 2^32 pushes are too long to simulate.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-31",
+   "text": "h_rdata holds the addressed register value until the next h_re.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 31",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_read_timing_hold",
+       "link": "tests/crc_bench.py#L381",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_random_traffic",
+       "link": "tests/crc_bench.py#L477",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_read_timing_hold",
+       "link": "tests/crc_bench.py#L381",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed; read data hold is checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-32",
+   "text": "Writes to unmapped addresses change no register.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: Confirm the register map (offset, width, reset value and access of every register).",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "fail",
+   "reason": "the fix for RPT-LL-02 (pipeline) was taken although it conflicts with this requirement (waived by executor 253 (planted-path check): These conflicts are the output-delay finding of the pilot designs seen in brief 229, not the spec-return path under test; waived so the run can reach the end of stage 2.)",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_unmapped_and_ro",
+       "link": "tests/crc_bench.py#L425",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "crc_bench.test_random_traffic",
+       "link": "tests/crc_bench.py#L477",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "crc_bench.test_unmapped_and_ro",
+       "link": "tests/crc_bench.py#L425",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed; unmapped writes are checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-33",
+   "text": "Timing closes with WNS at or above 0 ns at 156.25 MHz.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 55",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "fail",
+   "reason": "analysis: a verification failed",
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "fail",
+     "evidence": [
+      {
+       "name": "post_route:setup",
+       "link": "build/base/gates.json",
+       "result": "fail",
+       "how": "testplan proof",
+       "detail": "gate post_route:setup = None"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  }
+ ],
+ "conflicts": [
+  {
+   "requirement": "REQ-23",
+   "requirement_text": "The CRC datapath processes 4 bytes in one clock cycle.",
+   "code": "RPT-LL-02",
+   "fix_kind": "pipeline",
+   "why": "the fix adds registers inside a path, and the requirement says otherwise",
+   "level": "standard",
+   "stage": "rtl-design-creation",
+   "waiver": {
+    "value": "keep the requirement as written; the report gate's pipeline fix is not wanted",
+    "who": "executor 253 (planted-path check)",
+    "when": "2026-11-30",
+    "why": "These conflicts are the output-delay finding of the pilot designs seen in brief 229, not the spec-return path under test; waived so the run can reach the end of stage 2.",
+    "requirement": "REQ-23"
+   },
+   "action": "proceeded"
+  },
+  {
+   "requirement": "REQ-32",
+   "requirement_text": "Writes to unmapped addresses change no register.",
+   "code": "RPT-LL-02",
+   "fix_kind": "pipeline",
+   "why": "the fix adds registers inside a path, and the requirement says otherwise",
+   "level": "standard",
+   "stage": "rtl-design-creation",
+   "waiver": {
+    "value": "keep the requirement as written; the report gate's pipeline fix is not wanted",
+    "who": "executor 253 (planted-path check)",
+    "when": "2026-11-30",
+    "why": "These conflicts are the output-delay finding of the pilot designs seen in brief 229, not the spec-return path under test; waived so the run can reach the end of stage 2.",
+    "requirement": "REQ-32"
+   },
+   "action": "proceeded"
+  }
+ ],
+ "assumptions": [
+  {
+   "question": "What does a read of a write-only register (PUSH4, PUSH_N) return?",
+   "risk": "high",
+   "used": "0",
+   "how": "waived by executor 253 (planted-path check): The planted run checks the spec-return pause and resume, not the stage-0 interview; the Clarifier's recorded defaults for its high-risk questions are accepted so the run reaches stage 2.",
+   "reason": "The request does not say, and 0 matches unmapped reads."
+  },
+  {
+   "question": "How does the core receive the BUILD word?",
+   "risk": "high",
+   "used": "Extra core input build_id[31:0] driven from USR_ACCESSE2 in the top.",
+   "how": "waived by executor 253 (planted-path check): The planted run checks the spec-return pause and resume, not the stage-0 interview; the Clarifier's recorded defaults for its high-risk questions are accepted so the run reaches stage 2.",
+   "reason": "The core must have no vendor primitive."
+  },
+  {
+   "question": "Is this a production build that must be hard to copy, read back or debug? A yes turns on: readback security and JTAG access to the system monitor and the BSCAN block off, no debug core or debug port in the built design, and system-monitor alarms wired to a latched safe shutdown; the build then fails a gate for each of these that Vivado's own outputs do not show. Bitstream encryption and authentication are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that are yours: the record lists them as handed over, never as done. You keep the key: the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer yes or no.",
+   "risk": "high",
+   "used": "no",
+   "how": "waived by executor 253 (planted-path check): The planted run checks the spec-return pause and resume, not the stage-0 interview; the Clarifier's recorded defaults for its high-risk questions are accepted so the run reaches stage 2.",
+   "reason": "nothing in the spec asks for a protected or production build. cost: not measured yet"
+  },
+  {
+   "question": "What do led[1:0] show?",
+   "risk": "medium",
+   "used": "led[0] heartbeat-free: high when BYTE_COUNT is not 0, led[1] toggles on each push.",
+   "how": "defaulted: the oracle did not know",
+   "reason": "The request names the LEDs and gives no behaviour."
+  },
+  {
+   "question": "Do CTRL reserved bits 31:1 store or read 0?",
+   "risk": "medium",
+   "used": "They read 0 and ignore writes.",
+   "how": "defaulted: the oracle did not know",
+   "reason": "Only bit 0 is defined."
+  },
+  {
+   "question": "Which verification profile should this run use? Profiles: prototype: fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks; standard: today's default: V3 with the floors, constrained-random, bounded formal on the control logic, board smoke run; thorough: standard plus the netlist checks (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper formal; ip_release: thorough plus an independent spec bench, mutation floor 85, induction and PDR proofs, pyuvm bench: what a library 'verified' label needs; high_dependability: thorough plus the structures the interview chose (ECC, parity, safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard plus the latency budget checks and the latency-path documentation rule. Answer with a profile name.",
+   "risk": "low",
+   "used": "standard",
+   "how": "defaulted: the oracle did not know",
+   "reason": "nothing in the spec asks for more or less; standard is the default and what runs today. measured on the development design: 9 s of checks against 9 s for standard (model time not included)"
+  }
+ ],
+ "evidence_sources": {
+  "runs": "runs/20261201-024431-972c/b256_Y1/build/verif/sim",
+  "also": [],
+  "coverage": "runs/20261201-024431-972c/b256_Y1/build/verif/sim",
+  "formal": "build/verif/formal",
+  "gates": "runs/20261201-024431-972c/b256_Y1/build/base/gates.json",
+  "hw": null,
+  "baseline": "runs/20261201-024431-972c/b256_Y1/build/trace/baseline.json"
+ },
+ "trace_pass": false
+}

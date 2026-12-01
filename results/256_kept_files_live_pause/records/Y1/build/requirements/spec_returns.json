@@ -1,0 +1,31 @@
+{
+ "schema": "fpga-design-agent/spec-return/v1",
+ "cap": 3,
+ "calls_cap": 12,
+ "returns": 0,
+ "calls": 0,
+ "events": [
+  {
+   "gap": {
+    "id": "G1",
+    "stage": 2,
+    "raised_by": "rtl-design-creation",
+    "kind": "not_covered",
+    "ids": [
+     "REQ-12",
+     "REQ-11"
+    ],
+    "situation": "INIT written at clock t and a PUSH4/PUSH_N written at clock t+1. The bus has one write port, so INIT and a push never share an h_we clock. Reading A: writes apply in order, the push at t+1 is kept (model.py). Reading B: INIT is a one-clock pending flag that takes effect at t+1 and drops a push decoded at t+1.",
+    "why_blocks": "\"Same clock\" in REQ-12 cannot be produced from the register port; the adjacent case decides which reading the RTL implements.",
+    "proposed": "Reading A (model.py). test_init_then_push_adjacent only compares against the model; all other tests leave one idle clock after INIT before a push.",
+    "evidence": "tests/crc_bench.py test_init_then_push_adjacent",
+    "origin": "role"
+   },
+   "verdict": "impossible",
+   "by": null,
+   "why": "REQ-12 puts writes to INIT, PUSH4, PUSH_N in the same clock, but the register port has one write strobe (h_we), so at most one register is written per clock, and every write takes effect 1 clock after h_we: two writes cannot take effect in the same clock, so the case cannot occur (a write in the next clock is a later write with the same latency, not the same clock).",
+   "when": "2026-12-01T02:55:06Z"
+  }
+ ],
+ "pending": null
+}

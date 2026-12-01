@@ -15,6 +15,7 @@ exactly what each sub-agent was given.
 from __future__ import annotations
 
 import fnmatch
+import json
 from dataclasses import replace
 from pathlib import Path
 
@@ -53,6 +54,14 @@ class RoleJail(PathJail):
         if role == "tests":     # brief 05g: the test shell's protocol and host classes (what the hw tests import), not its RTL
             self.READ_ONLY_ENTRIES = TESTS_SHELL_VIEW
 
+    def locked(self) -> set[str]:
+        """The files the last spec return kept (``build/requirements/locked_files.json``, written at each rewind and replaced by the next one, so a file
+        a later rewind lists as redone is no longer in it). Empty when there was no rewind or the file cannot be read."""
+        try:
+            return set(json.loads((self.root / "build" / "requirements" / "locked_files.json").read_text()))
+        except (OSError, ValueError, TypeError):
+            return set()
+
     def _ok(self, rel: str, pats: tuple[str, ...]) -> bool:
         return any(fnmatch.fnmatch(rel, p) for p in pats)
 
@@ -67,6 +76,9 @@ class RoleJail(PathJail):
                 and (self.root / "build" / "approvals" / "architecture.json").is_file():
             raise SecurityError("role", f"{inside} is approved and frozen; a change goes back to the architecture stage "
                                         f"for a new approval (brief 05d)")
+        if write and inside in self.locked():                  # brief 256: a file the spec return kept stays kept
+            raise SecurityError("role", f"{inside} was kept by a spec return (the rewind lists it as unchanged, its hash is locked) and may not be written; "
+                                        f"if it must change, write {GAP_REPORT} saying which requirement needs it, so a later return can list it as redone")
         if not self._ok(inside, self.rules["write" if write else "read"]):
             raise SecurityError("role", f"the {self.role} sub-agent may not {'write' if write else 'read'} {inside}")
         return real

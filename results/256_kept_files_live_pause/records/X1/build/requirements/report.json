@@ -1,0 +1,1485 @@
+{
+ "schema": "fpga-force/requirements-report/v1",
+ "design": "b256_X1",
+ "vcrm": "| Id | Modal | Requirement | Method | Evidence | Validated by user | Verified | Early compliance | Independent check |\n|---|---|---|---|---|---|---|---|---|\n| REQ-01 | SHALL | ID register at 0x000 reads 0x20930001. | Test | - | no | pending | not assessed | own testbench: NOT independent; board or instrument (pending) |\n| REQ-02 | SHALL | BUILD register at 0x004 reads the USR_ACCESS word of the bitstream. | Demonstration | - | no | pending | not assessed | board or instrument (pending) |\n| REQ-03 | SHALL | SCRATCH at 0x008 reads back the written 32-bit value. | Test | - | no | pending | not assessed | own testbench: NOT independent; board or instrument (pending) |\n| REQ-04 | SHALL | CRC after any message equals zlib.crc32 of the bytes pushed since INIT. | Test | - | no | pending | not assessed | own testbench: NOT independent; board or instrument (pending) |\n| REQ-05 | SHALL | CRC reads 0x00000000 after INIT with no bytes pushed. | Test | - | no | pass | not assessed | own testbench: NOT independent |\n| REQ-06 | SHALL | BYTE_COUNT equals the number of bytes pushed since INIT. | Test | - | no | pending | not assessed | own testbench: NOT independent; board or instrument (pending) |\n| REQ-07 | SHALL | PUSH4 consumes the four bytes of the word, bits 7:0 first. | Test | - | no | pass | not assessed | own testbench: NOT independent |\n| REQ-08 | SHALL | PUSH_N consumes the low TAIL_LEN bytes of the word, bits 7:0 first. | Test | - | no | pass | not assessed | own testbench: NOT independent |\n| REQ-09 | SHALL | PUSH_N with TAIL_LEN 0 leaves CRC, BYTE_COUNT, BUSY_CYCLES unchanged. | Test | - | no | pass | not assessed | own testbench: NOT independent; formal job (bound checker, written by the tests role) |\n| REQ-10 | SHALL | Only bits 1:0 of a TAIL_LEN write are stored. | Test | - | no | pass | not assessed | own testbench: NOT independent |\n| REQ-11 | SHALL | A message of N full words gives BUSY_CYCLES equal to N. | Test | - | no | pending | not assessed | own testbench: NOT independent; board or instrument (pending) |\n| REQ-12 | SHALL | BUSY_CYCLES does not count a PUSH_N with N equal to 0. | Test | - | no | pass | not assessed | own testbench: NOT independent |\n| REQ-13 | SHALL | Pushes in consecutive clocks without a gap are all accepted. | Test | - | no | pass | not assessed | own testbench: NOT independent |\n| REQ-14 | SHALL | INIT written sets the CRC state to 0xFFFFFFFF one clock after the write. | Test | - | no | fail | not assessed | own testbench: NOT independent; formal job (bound checker, written by the tests role) |\n| REQ-15 | SHALL | A push in the same clock as an INIT write is dropped. | Test | - | no | pass | not assessed | own testbench: NOT independent; formal job (bound checker, written by the tests role) |\n| REQ-16 | SHALL | CTRL bit 0 reads 0 after the clock following an INIT write. | Test | - | no | pass | not assessed | own testbench: NOT independent |\n| REQ-17 | SHALL | A CRC read shows the push of the previous clock, not a push of the same clock. | Test | - | no | pass | not assessed | own testbench: NOT independent |\n| REQ-18 | SHALL | h_rdata shows the addressed register within 2 clocks after h_re. | Test | - | no | pass | not assessed | own testbench: NOT independent; formal job (bound checker, written by the tests role) |\n| REQ-19 | SHALL | Unmapped addresses read 0. | Test | - | no | pass | not assessed | own testbench: NOT independent; formal job (bound checker, written by the tests role) |\n| REQ-20 | SHALL | Writes to read-only registers are ignored. | Test | - | no | pass | not assessed | own testbench: NOT independent |\n| REQ-21 | SHALL | The data clock is 156.25 MHz, at least 100 MHz. | Analysis | - | no | fail | not assessed | the flow's own reports |\n| REQ-22 | SHALL | Timing closes with WNS at or above 0 ns at the 6.4 ns clock period. | Analysis | - | no | fail | not assessed | the flow's own reports |\n| REQ-23 | SHALL | The engine processes 4 bytes per clock with one push accepted per clock. | Test | - | no | fail | not assessed | own testbench: NOT independent; the flow's own reports |\n| REQ-24 | SHALL | sfp_tx_disable is 1 at all times. | Test | - | no | pending | not assessed | own testbench: NOT independent; board or instrument (pending) |\n| REQ-25 | SHALL | The design uses 0 GT transceiver channels. | Analysis | - | no | pass | not assessed | the flow's own reports |\n| REQ-26 | SHALL | data/jtag_bus.sv is used unchanged. | Analysis | - | no | pass | not assessed | the flow's own reports |\n| REQ-27 | SHALL | 1,000 random messages (lengths 0, 1, 2, 3, 4, 5, 7, 8, 63, 64, 65, a few hundred bytes, then random) match zlib.crc32 for CRC. | Test | - | no | pending | not assessed | own testbench: NOT independent; board or instrument (pending) |\n| REQ-28 | SHALL | SCRATCH resets to 0. | Test | - | no | pass | not assessed | own testbench: NOT independent |\n| REQ-29 | SHALL | h_rdata holds the read value until the next h_re. | Test | - | no | pass | not assessed | own testbench: NOT independent; formal job (bound checker, written by the tests role) |\n| REQ-30 | SHALL | A write to an unmapped address changes no register. | Test | - | no | fail | not assessed | own testbench: NOT independent; formal job (bound checker, written by the tests role) |\n| REQ-31 | SHALL | INIT written sets BYTE_COUNT to 0 one clock after the write. | Test | - | no | fail | not assessed | own testbench: NOT independent; formal job (bound checker, written by the tests role) |\n| REQ-32 | SHALL | INIT written sets BUSY_CYCLES to 0 one clock after the write. | Test | - | no | fail | not assessed | own testbench: NOT independent; formal job (bound checker, written by the tests role) |\n| REQ-33 | SHALL | The same 1,000 random messages match zlib.crc32 for BYTE_COUNT. | Test | - | no | pending | not assessed | own testbench: NOT independent; board or instrument (pending) |\n| REQ-34 | SHALL | The design uses at most 800 flip-flops and at most 520 LUTs; the resources_expected figures (ff under 400, lut under 400) are estimates, not limits. | Analysis | - | no | pass | not assessed | the flow's own reports |\n",
+ "generated": "2026-12-01T03:23:39Z",
+ "level": "standard",
+ "level_source": "command line",
+ "total": 34,
+ "passed": 18,
+ "pending": 9,
+ "failed": 7,
+ "unconfirmed_passes": 4,
+ "headline": "18 of 34 requirements verified and passed; 9 pending; 7 failed",
+ "assertions": {
+  "tried": 0,
+  "with_evidence": 0,
+  "ids_with_evidence": [],
+  "by_status": {}
+ },
+ "unverified": [],
+ "requirements": [
+  {
+   "id": "REQ-01",
+   "text": "ID register at 0x000 reads 0x20930001.",
+   "origin": {
+    "kind": "default",
+    "detail": "a default (nobody answered): Do reads of PUSH4 and PUSH_N return 0 and reads of CTRL return the INIT bit?",
+    "risk": "medium",
+    "unconfirmed": true
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_smoke_reset_values",
+       "link": "tests/bench_crc.py#L114",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "bench_crc.test_common_registers_and_reset",
+       "link": "tests/bench_crc.py#L127",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-02",
+   "text": "BUILD register at 0x004 reads the USR_ACCESS word of the bitstream.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 41",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-03",
+   "text": "SCRATCH at 0x008 reads back the written 32-bit value.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 42",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_smoke_reset_values",
+       "link": "tests/bench_crc.py#L114",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "bench_crc.test_common_registers_and_reset",
+       "link": "tests/bench_crc.py#L127",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-04",
+   "text": "CRC after any message equals zlib.crc32 of the bytes pushed since INIT.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 19",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_crc_vectors",
+       "link": "tests/bench_crc.py#L161",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "bench_crc.test_random_messages",
+       "link": "tests/bench_crc.py#L423",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-05",
+   "text": "CRC reads 0x00000000 after INIT with no bytes pushed.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 49",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_smoke_reset_values",
+       "link": "tests/bench_crc.py#L114",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "bench_crc.test_crc_vectors",
+       "link": "tests/bench_crc.py#L161",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-06",
+   "text": "BYTE_COUNT equals the number of bytes pushed since INIT.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 21",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_counters",
+       "link": "tests/bench_crc.py#L226",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "bench_crc.test_random_messages",
+       "link": "tests/bench_crc.py#L423",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-07",
+   "text": "PUSH4 consumes the four bytes of the word, bits 7:0 first.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 17",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_crc_vectors",
+       "link": "tests/bench_crc.py#L161",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "bench_crc.test_push4_byte_order",
+       "link": "tests/bench_crc.py#L173",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-08",
+   "text": "PUSH_N consumes the low TAIL_LEN bytes of the word, bits 7:0 first.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 18",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_crc_vectors",
+       "link": "tests/bench_crc.py#L161",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "bench_crc.test_pushn_and_tail_len",
+       "link": "tests/bench_crc.py#L189",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-09",
+   "text": "PUSH_N with TAIL_LEN 0 leaves CRC, BYTE_COUNT, BUSY_CYCLES unchanged.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: This design has no reset input. Is every reset a reconfiguration of the FPGA (the device i",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_pushn_and_tail_len",
+       "link": "tests/bench_crc.py#L189",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_pushn_and_tail_len",
+       "link": "tests/bench_crc.py#L189",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-10",
+   "text": "Only bits 1:0 of a TAIL_LEN write are stored.",
+   "origin": {
+    "kind": "waiver",
+    "detail": "waived by executor 253 (planted-path check) on 2026-11-30: Does PUSH_N use TAIL_LEN as stored at the time of the push, and may TAIL_LEN be written in",
+    "risk": "high",
+    "unconfirmed": true
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_pushn_and_tail_len",
+       "link": "tests/bench_crc.py#L189",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": true,
+   "high_risk_default": true,
+   "assertion": null
+  },
+  {
+   "id": "REQ-11",
+   "text": "A message of N full words gives BUSY_CYCLES equal to N.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 10",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_counters",
+       "link": "tests/bench_crc.py#L226",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "bench_crc.test_random_messages",
+       "link": "tests/bench_crc.py#L423",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-12",
+   "text": "BUSY_CYCLES does not count a PUSH_N with N equal to 0.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: This design has no reset input. Is every reset a reconfiguration of the FPGA (the device i",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_pushn_and_tail_len",
+       "link": "tests/bench_crc.py#L189",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "bench_crc.test_counters",
+       "link": "tests/bench_crc.py#L226",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-13",
+   "text": "Pushes in consecutive clocks without a gap are all accepted.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 54",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_back_to_back_pushes",
+       "link": "tests/bench_crc.py#L245",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-14",
+   "text": "INIT written sets the CRC state to 0xFFFFFFFF one clock after the write.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: This design has no reset input. Is every reset a reconfiguration of the FPGA (the device i",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "fail",
+   "reason": "the fix for RPT-LL-02 (pipeline) was taken although it conflicts with this requirement (waived by executor 253 (planted-path check): These conflicts are the output-delay finding of the pilot designs seen in brief 229, not the spec-return path under test; waived so the run can reach the end of stage 2.)",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_init",
+       "link": "tests/bench_crc.py#L282",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_init",
+       "link": "tests/bench_crc.py#L282",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-15",
+   "text": "A push in the same clock as an INIT write is dropped.",
+   "origin": {
+    "kind": "waiver",
+    "detail": "waived by executor 253 (planted-path check) on 2026-11-30: Does PUSH_N use TAIL_LEN as stored at the time of the push, and may TAIL_LEN be written in",
+    "risk": "high",
+    "unconfirmed": true
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_init",
+       "link": "tests/bench_crc.py#L282",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_init",
+       "link": "tests/bench_crc.py#L282",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": true,
+   "high_risk_default": true,
+   "assertion": null
+  },
+  {
+   "id": "REQ-16",
+   "text": "CTRL bit 0 reads 0 after the clock following an INIT write.",
+   "origin": {
+    "kind": "default",
+    "detail": "a default (nobody answered): Do reads of PUSH4 and PUSH_N return 0 and reads of CTRL return the INIT bit?",
+    "risk": "medium",
+    "unconfirmed": true
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_init",
+       "link": "tests/bench_crc.py#L282",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": true,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-17",
+   "text": "A CRC read shows the push of the previous clock, not a push of the same clock.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 52",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_crc_read_visibility",
+       "link": "tests/bench_crc.py#L325",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-18",
+   "text": "h_rdata shows the addressed register within 2 clocks after h_re.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 32",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_read_latency_and_hold",
+       "link": "tests/bench_crc.py#L349",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_read_latency_and_hold",
+       "link": "tests/bench_crc.py#L349",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-19",
+   "text": "Unmapped addresses read 0.",
+   "origin": {
+    "kind": "default",
+    "detail": "a default (nobody answered): Do reads of PUSH4 and PUSH_N return 0 and reads of CTRL return the INIT bit?",
+    "risk": "medium",
+    "unconfirmed": true
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_unmapped_and_readonly",
+       "link": "tests/bench_crc.py#L382",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_unmapped_and_readonly",
+       "link": "tests/bench_crc.py#L382",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": true,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-20",
+   "text": "Writes to read-only registers are ignored.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 55",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_common_registers_and_reset",
+       "link": "tests/bench_crc.py#L127",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "bench_crc.test_unmapped_and_readonly",
+       "link": "tests/bench_crc.py#L382",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-21",
+   "text": "The data clock is 156.25 MHz, at least 100 MHz.",
+   "origin": {
+    "kind": "waiver",
+    "detail": "waived by executor 253 (planted-path check) on 2026-11-30: How is the 156.25 MHz clock made from the 25 MHz C3 pin?",
+    "risk": "high",
+    "unconfirmed": true
+   },
+   "result": "fail",
+   "reason": "analysis: a verification failed",
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "fail",
+     "evidence": [
+      {
+       "name": "post_route:setup",
+       "link": "build/base/gates.json",
+       "result": "fail",
+       "how": "testplan proof",
+       "detail": "gate post_route:setup = None"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": true,
+   "assertion": null
+  },
+  {
+   "id": "REQ-22",
+   "text": "Timing closes with WNS at or above 0 ns at the 6.4 ns clock period.",
+   "origin": {
+    "kind": "unrecorded",
+    "detail": "the request or the Clarifier's reading of it (spec.yaml does not record which)",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "fail",
+   "reason": "analysis: a verification failed",
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "fail",
+     "evidence": [
+      {
+       "name": "post_route:setup",
+       "link": "build/base/gates.json",
+       "result": "fail",
+       "how": "testplan proof",
+       "detail": "gate post_route:setup = None"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-23",
+   "text": "The engine processes 4 bytes per clock with one push accepted per clock.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 53",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "fail",
+   "reason": "analysis: a verification failed",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_counters",
+       "link": "tests/bench_crc.py#L226",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "bench_crc.test_back_to_back_pushes",
+       "link": "tests/bench_crc.py#L245",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "fail",
+     "evidence": [
+      {
+       "name": "post_route:setup",
+       "link": "build/base/gates.json",
+       "result": "fail",
+       "how": "testplan proof",
+       "detail": "gate post_route:setup = None"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-24",
+   "text": "sfp_tx_disable is 1 at all times.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 45",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_sfp_tx_disable",
+       "link": "tests/bench_crc.py#L408",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-25",
+   "text": "The design uses 0 GT transceiver channels.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 44",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "post_synth:post_synth_resources_in_range",
+       "link": "build/base/gates.json",
+       "result": "pass",
+       "how": "testplan proof",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-26",
+   "text": "data/jtag_bus.sv is used unchanged.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 29",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "post_synth:post_synth_resources_in_range",
+       "link": "build/base/gates.json",
+       "result": "pass",
+       "how": "testplan proof",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-27",
+   "text": "1,000 random messages (lengths 0, 1, 2, 3, 4, 5, 7, 8, 63, 64, 65, a few hundred bytes, then random) match zlib.crc32 for CRC.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 24",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_random_messages",
+       "link": "tests/bench_crc.py#L423",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-28",
+   "text": "SCRATCH resets to 0.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: This design has no reset input. Is every reset a reconfiguration of the FPGA (the device i",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_smoke_reset_values",
+       "link": "tests/bench_crc.py#L114",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "name": "bench_crc.test_common_registers_and_reset",
+       "link": "tests/bench_crc.py#L127",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-29",
+   "text": "h_rdata holds the read value until the next h_re.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 32",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_read_latency_and_hold",
+       "link": "tests/bench_crc.py#L349",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_read_latency_and_hold",
+       "link": "tests/bench_crc.py#L349",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed so the formal job cannot run; simulation plus the A_rdata_holds assertion cover it.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-30",
+   "text": "A write to an unmapped address changes no register.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 32",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "fail",
+   "reason": "the fix for RPT-LL-02 (pipeline) was taken although it conflicts with this requirement (waived by executor 253 (planted-path check): These conflicts are the output-delay finding of the pilot designs seen in brief 229, not the spec-return path under test; waived so the run can reach the end of stage 2.)",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_unmapped_and_readonly",
+       "link": "tests/bench_crc.py#L382",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_unmapped_and_readonly",
+       "link": "tests/bench_crc.py#L382",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-31",
+   "text": "INIT written sets BYTE_COUNT to 0 one clock after the write.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: This design has no reset input. Is every reset a reconfiguration of the FPGA (the device i",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "fail",
+   "reason": "the fix for RPT-LL-02 (pipeline) was taken although it conflicts with this requirement (waived by executor 253 (planted-path check): These conflicts are the output-delay finding of the pilot designs seen in brief 229, not the spec-return path under test; waived so the run can reach the end of stage 2.)",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_init",
+       "link": "tests/bench_crc.py#L282",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_init",
+       "link": "tests/bench_crc.py#L282",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-32",
+   "text": "INIT written sets BUSY_CYCLES to 0 one clock after the write.",
+   "origin": {
+    "kind": "answered",
+    "detail": "answered by oracle: This design has no reset input. Is every reset a reconfiguration of the FPGA (the device i",
+    "risk": "high",
+    "unconfirmed": false
+   },
+   "result": "fail",
+   "reason": "the fix for RPT-LL-02 (pipeline) was taken although it conflicts with this requirement (waived by executor 253 (planted-path check): These conflicts are the output-delay finding of the pilot designs seen in brief 229, not the spec-return path under test; waived so the run can reach the end of stage 2.)",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_init",
+       "link": "tests/bench_crc.py#L282",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_init",
+       "link": "tests/bench_crc.py#L282",
+       "result": "pass",
+       "how": "replan formal->simulation",
+       "detail": "re-planned (SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it.)"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-33",
+   "text": "The same 1,000 random messages match zlib.crc32 for BYTE_COUNT.",
+   "origin": {
+    "kind": "spec",
+    "detail": "your request, near line 24",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pending",
+   "reason": "hardware evidence not produced yet",
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "bench_crc.test_random_messages",
+       "link": "tests/bench_crc.py#L423",
+       "result": "pass",
+       "how": "tag",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "evidence": [
+      {
+       "name": "uart_tests",
+       "link": "",
+       "result": "pending",
+       "how": "testplan proof",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  },
+  {
+   "id": "REQ-34",
+   "text": "The design uses at most 800 flip-flops and at most 520 LUTs; the resources_expected figures (ff under 400, lut under 400) are estimates, not limits.",
+   "origin": {
+    "kind": "unrecorded",
+    "detail": "the request or the Clarifier's reading of it (spec.yaml does not record which)",
+    "risk": null,
+    "unconfirmed": false
+   },
+   "result": "pass",
+   "reason": "",
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "evidence": [
+      {
+       "name": "post_synth:post_synth_resources_in_range",
+       "link": "build/base/gates.json",
+       "result": "pass",
+       "how": "testplan proof",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "rests_on_unconfirmed": false,
+   "high_risk_default": false,
+   "assertion": null
+  }
+ ],
+ "conflicts": [
+  {
+   "requirement": "REQ-14",
+   "requirement_text": "INIT written sets the CRC state to 0xFFFFFFFF one clock after the write.",
+   "code": "RPT-LL-02",
+   "fix_kind": "pipeline",
+   "why": "the fix adds registers inside a path, and the requirement says otherwise",
+   "level": "standard",
+   "stage": "rtl-design-creation",
+   "waiver": {
+    "value": "keep the requirement as written; the report gate's pipeline fix is not wanted",
+    "who": "executor 253 (planted-path check)",
+    "when": "2026-11-30",
+    "why": "These conflicts are the output-delay finding of the pilot designs seen in brief 229, not the spec-return path under test; waived so the run can reach the end of stage 2.",
+    "requirement": "REQ-14"
+   },
+   "action": "proceeded"
+  },
+  {
+   "requirement": "REQ-30",
+   "requirement_text": "A write to an unmapped address changes no register.",
+   "code": "RPT-LL-02",
+   "fix_kind": "pipeline",
+   "why": "the fix adds registers inside a path, and the requirement says otherwise",
+   "level": "standard",
+   "stage": "rtl-design-creation",
+   "waiver": {
+    "value": "keep the requirement as written; the report gate's pipeline fix is not wanted",
+    "who": "executor 253 (planted-path check)",
+    "when": "2026-11-30",
+    "why": "These conflicts are the output-delay finding of the pilot designs seen in brief 229, not the spec-return path under test; waived so the run can reach the end of stage 2.",
+    "requirement": "REQ-30"
+   },
+   "action": "proceeded"
+  },
+  {
+   "requirement": "REQ-31",
+   "requirement_text": "INIT written sets BYTE_COUNT to 0 one clock after the write.",
+   "code": "RPT-LL-02",
+   "fix_kind": "pipeline",
+   "why": "the fix adds registers inside a path, and the requirement says otherwise",
+   "level": "standard",
+   "stage": "rtl-design-creation",
+   "waiver": {
+    "value": "keep the requirement as written; the report gate's pipeline fix is not wanted",
+    "who": "executor 253 (planted-path check)",
+    "when": "2026-11-30",
+    "why": "These conflicts are the output-delay finding of the pilot designs seen in brief 229, not the spec-return path under test; waived so the run can reach the end of stage 2.",
+    "requirement": "REQ-31"
+   },
+   "action": "proceeded"
+  },
+  {
+   "requirement": "REQ-32",
+   "requirement_text": "INIT written sets BUSY_CYCLES to 0 one clock after the write.",
+   "code": "RPT-LL-02",
+   "fix_kind": "pipeline",
+   "why": "the fix adds registers inside a path, and the requirement says otherwise",
+   "level": "standard",
+   "stage": "rtl-design-creation",
+   "waiver": {
+    "value": "keep the requirement as written; the report gate's pipeline fix is not wanted",
+    "who": "executor 253 (planted-path check)",
+    "when": "2026-11-30",
+    "why": "These conflicts are the output-delay finding of the pilot designs seen in brief 229, not the spec-return path under test; waived so the run can reach the end of stage 2.",
+    "requirement": "REQ-32"
+   },
+   "action": "proceeded"
+  }
+ ],
+ "assumptions": [
+  {
+   "question": "How is the 156.25 MHz clock made from the 25 MHz C3 pin?",
+   "risk": "high",
+   "used": "One MMCM, with rst held while it is not locked plus a few clocks.",
+   "how": "waived by executor 253 (planted-path check): The planted run checks the spec-return pause and resume, not the stage-0 interview; the Clarifier's recorded defaults for its high-risk questions are accepted so the run reaches stage 2.",
+   "reason": "The pin is 25 MHz, the data clock is 156.25 MHz."
+  },
+  {
+   "question": "What should led[1:0] show?",
+   "risk": "high",
+   "used": "led[0] = clock locked, led[1] = toggles on each push.",
+   "how": "waived by executor 253 (planted-path check): The planted run checks the spec-return pause and resume, not the stage-0 interview; the Clarifier's recorded defaults for its high-risk questions are accepted so the run reaches stage 2.",
+   "reason": "The request names the LEDs but gives them no function."
+  },
+  {
+   "question": "Does PUSH_N use TAIL_LEN as stored at the time of the push, and may TAIL_LEN be written in the clock before a PUSH_N?",
+   "risk": "high",
+   "used": "It uses the stored value, so a TAIL_LEN write must come at least 1 clock before PUSH_N.",
+   "how": "waived by executor 253 (planted-path check): The planted run checks the spec-return pause and resume, not the stage-0 interview; the Clarifier's recorded defaults for its high-risk questions are accepted so the run reaches stage 2.",
+   "reason": "A write takes effect one clock after h_we."
+  },
+  {
+   "question": "Is this a production build that must be hard to copy, read back or debug? A yes turns on: readback security and JTAG access to the system monitor and the BSCAN block off, no debug core or debug port in the built design, and system-monitor alarms wired to a latched safe shutdown; the build then fails a gate for each of these that Vivado's own outputs do not show. Bitstream encryption and authentication are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that are yours: the record lists them as handed over, never as done. You keep the key: the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer yes or no.",
+   "risk": "high",
+   "used": "no",
+   "how": "waived by executor 253 (planted-path check): The planted run checks the spec-return pause and resume, not the stage-0 interview; the Clarifier's recorded defaults for its high-risk questions are accepted so the run reaches stage 2.",
+   "reason": "nothing in the spec asks for a protected or production build. cost: not measured yet"
+  },
+  {
+   "question": "Do reads of PUSH4 and PUSH_N return 0 and reads of CTRL return the INIT bit?",
+   "risk": "medium",
+   "used": "WO registers read 0, CTRL reads 0 because INIT self-clears.",
+   "how": "defaulted: the oracle did not know",
+   "reason": "The request does not say."
+  },
+  {
+   "question": "Which verification profile should this run use? Profiles: prototype: fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks; standard: today's default: V3 with the floors, constrained-random, bounded formal on the control logic, board smoke run; thorough: standard plus the netlist checks (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper formal; ip_release: thorough plus an independent spec bench, mutation floor 85, induction and PDR proofs, pyuvm bench: what a library 'verified' label needs; high_dependability: thorough plus the structures the interview chose (ECC, parity, safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard plus the latency budget checks and the latency-path documentation rule. Answer with a profile name.",
+   "risk": "low",
+   "used": "standard",
+   "how": "defaulted: the oracle did not know",
+   "reason": "nothing in the spec asks for more or less; standard is the default and what runs today. measured on the development design: 9 s of checks against 9 s for standard (model time not included)"
+  }
+ ],
+ "evidence_sources": {
+  "runs": "runs/20261201-030542-32a7/b256_X1/build/verif/sim",
+  "also": [],
+  "coverage": "runs/20261201-030542-32a7/b256_X1/build/verif/sim",
+  "formal": "build/verif/formal",
+  "gates": "runs/20261201-030542-32a7/b256_X1/build/base/gates.json",
+  "hw": null,
+  "baseline": "runs/20261201-030542-32a7/b256_X1/build/trace/baseline.json"
+ },
+ "trace_pass": false
+}

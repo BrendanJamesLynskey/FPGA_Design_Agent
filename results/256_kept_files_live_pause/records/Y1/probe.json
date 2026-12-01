@@ -1,0 +1,62 @@
+{
+ "design": "b256_Y1",
+ "inputs": [
+  "build_id",
+  "h_addr",
+  "h_re",
+  "h_wdata",
+  "h_we"
+ ],
+ "counts": {
+  "requirements": 37,
+  "window": 1,
+  "coincidence": 2,
+  "assessed": 1,
+  "covered": 1,
+  "candidate": 0,
+  "not_assessed": 2,
+  "no_bench": 0
+ },
+ "findings": [
+  {
+   "id": "REQ-12",
+   "text": "INIT in the same clock as a PUSH4 or PUSH_N drops the push.",
+   "kind": "coincidence",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-37",
+   "text": "The CRC read does not show a push of the same clock.",
+   "kind": "coincidence",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-19",
+   "text": "h_rdata shows the addressed register within 2 clocks of h_re.",
+   "kind": "window",
+   "n": 2,
+   "anchors": [
+    "h_re"
+   ],
+   "verdict": "covered",
+   "traced_tests": [
+    "crc_bench.test_read_timing_hold",
+    "crc_bench.test_reset_smoke"
+   ],
+   "evidence": [
+    "crc_bench.test_read_timing_hold: build_id driven at clock 9 (line 72), anchor h_re at clock 9 (line 68)"
+   ],
+   "reason": ""
+  }
+ ]
+}

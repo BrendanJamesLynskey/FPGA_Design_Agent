@@ -1,0 +1,94 @@
+{
+ "design": "b256_X1",
+ "inputs": [
+  "h_addr",
+  "h_re",
+  "h_wdata",
+  "h_we",
+  "usr_access"
+ ],
+ "counts": {
+  "requirements": 34,
+  "window": 4,
+  "coincidence": 2,
+  "assessed": 1,
+  "covered": 1,
+  "candidate": 0,
+  "not_assessed": 5,
+  "no_bench": 0
+ },
+ "findings": [
+  {
+   "id": "REQ-14",
+   "text": "INIT written sets the CRC state to 0xFFFFFFFF one clock after the write.",
+   "kind": "window",
+   "n": 1,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-15",
+   "text": "A push in the same clock as an INIT write is dropped.",
+   "kind": "coincidence",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-17",
+   "text": "A CRC read shows the push of the previous clock, not a push of the same clock.",
+   "kind": "coincidence",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-18",
+   "text": "h_rdata shows the addressed register within 2 clocks after h_re.",
+   "kind": "window",
+   "n": 2,
+   "anchors": [
+    "h_re"
+   ],
+   "verdict": "covered",
+   "traced_tests": [
+    "bench_crc.test_read_latency_and_hold"
+   ],
+   "evidence": [
+    "bench_crc.test_read_latency_and_hold: usr_access driven at clock 25 (line 48), anchor h_re at clock 25 (line 45)"
+   ],
+   "reason": ""
+  },
+  {
+   "id": "REQ-31",
+   "text": "INIT written sets BYTE_COUNT to 0 one clock after the write.",
+   "kind": "window",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  },
+  {
+   "id": "REQ-32",
+   "text": "INIT written sets BUSY_CYCLES to 0 one clock after the write.",
+   "kind": "window",
+   "n": 0,
+   "anchors": [],
+   "verdict": "not_assessed",
+   "traced_tests": [],
+   "evidence": [],
+   "reason": "no input port of the spec is named where the window or coincidence is stated"
+  }
+ ]
+}

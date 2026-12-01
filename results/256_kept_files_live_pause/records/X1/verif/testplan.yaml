@@ -1,0 +1,188 @@
+schema: fpga-design-agent/testplan/v0
+design: b256_X1
+spec: spec.yaml
+model: model.py
+bench:
+  modules: [bench_crc]
+  dir: tests
+checkers: verif/checkers
+formal_dir: verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 95
+  toggle_pct: 80
+  mutation_score_pct: 80
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+
+requirements:
+  - id: REQ-01
+    spec: ["registers.map.ID", "behaviour.common_registers[0]"]
+    tests: [bench_crc.test_smoke_reset_values, bench_crc.test_common_registers_and_reset]
+  - id: REQ-02
+    spec: ["registers.map.BUILD", "behaviour.common_registers[1]"]
+    tests: [bench_crc.test_build_register]
+  - id: REQ-03
+    spec: ["registers.map.SCRATCH", "behaviour.common_registers[2]"]
+    tests: [bench_crc.test_common_registers_and_reset]
+  - id: REQ-04
+    spec: ["behaviour.crc[0]", "registers.map.CRC"]
+    tests: [bench_crc.test_crc_vectors, bench_crc.test_random_messages]
+  - id: REQ-05
+    spec: ["behaviour.crc[1]", "reset"]
+    tests: [bench_crc.test_smoke_reset_values, bench_crc.test_crc_vectors]
+  - id: REQ-06
+    spec: ["behaviour.counters[0]", "registers.map.BYTE_COUNT"]
+    tests: [bench_crc.test_counters, bench_crc.test_random_messages]
+  - id: REQ-07
+    spec: ["behaviour.crc[2]", "registers.map.PUSH4"]
+    tests: [bench_crc.test_push4_byte_order, bench_crc.test_crc_vectors]
+  - id: REQ-08
+    spec: ["behaviour.crc[3]", "registers.map.PUSH_N"]
+    tests: [bench_crc.test_pushn_and_tail_len]
+    cover_props: [C_pushn]
+  - id: REQ-09
+    spec: ["behaviour.crc[3]"]
+    tests: [bench_crc.test_pushn_and_tail_len]
+  - id: REQ-10
+    spec: ["behaviour.tail_len[0]", "registers.map.TAIL_LEN"]
+    tests: [bench_crc.test_pushn_and_tail_len]
+  - id: REQ-11
+    spec: ["behaviour.counters[1]", "registers.map.BUSY_CYCLES"]
+    tests: [bench_crc.test_counters, bench_crc.test_random_messages]
+  - id: REQ-12
+    spec: ["behaviour.counters[1]"]
+    tests: [bench_crc.test_counters, bench_crc.test_pushn_and_tail_len]
+  - id: REQ-13
+    spec: ["behaviour.crc[4]"]
+    tests: [bench_crc.test_back_to_back_pushes]
+    cover_props: [C_push_b2b]
+  - id: REQ-14
+    spec: ["behaviour.crc[6]", "timing.latency.write_to_effect", "behaviour.bus[1]", "registers.map.CTRL"]
+    tests: [bench_crc.test_init]
+    cover_props: [C_init]
+  - id: REQ-15
+    spec: ["behaviour.crc[6]"]
+    tests: [bench_crc.test_init]
+  - id: REQ-16
+    spec: ["registers.map.CTRL"]
+    tests: [bench_crc.test_init]
+  - id: REQ-17
+    spec: ["behaviour.crc[5]", "timing.latency.push_to_crc_visible"]
+    tests: [bench_crc.test_crc_read_visibility]
+  - id: REQ-18
+    spec: ["behaviour.bus[2]", "timing.latency.read_to_rdata"]
+    tests: [bench_crc.test_read_latency_and_hold]
+    cover_props: [C_read]
+  - id: REQ-19
+    spec: ["registers.unmapped", "behaviour.bus[3]"]
+    tests: [bench_crc.test_unmapped_and_readonly]
+    cover_props: [C_unmapped_read]
+  - id: REQ-20
+    spec: ["behaviour.bus[3]"]
+    tests: [bench_crc.test_unmapped_and_readonly]
+  - id: REQ-21
+    spec: ["behaviour.bus[0]"]
+    tests: [bench_crc.test_smoke_reset_values]
+  - id: REQ-22
+    spec: ["timing.latency.write_to_effect"]
+    tests: [bench_crc.test_back_to_back_pushes]
+  - id: REQ-23
+    spec: ["behaviour.crc[4]", "registers.map.BUSY_CYCLES"]
+    tests: [bench_crc.test_back_to_back_pushes, bench_crc.test_counters]
+    cover_props: [C_push4]
+  - id: REQ-24
+    spec: ["behaviour.pins[0]", "behaviour.pins[1]"]
+    tests: [bench_crc.test_sfp_tx_disable]
+  - id: REQ-25
+    spec: ["behaviour.pins[0]"]
+    tests: [bench_crc.test_sfp_tx_disable]
+  - id: REQ-26
+    spec: ["behaviour.bus[0]"]
+    tests: [bench_crc.test_smoke_reset_values]
+  - id: REQ-27
+    spec: ["behaviour.crc[0]"]
+    tests: [bench_crc.test_random_messages]
+  - id: REQ-28
+    spec: ["registers.map.SCRATCH", "reset"]
+    tests: [bench_crc.test_smoke_reset_values, bench_crc.test_common_registers_and_reset]
+  - id: REQ-29
+    spec: ["behaviour.bus[2]"]
+    tests: [bench_crc.test_read_latency_and_hold]
+    assertions: [A_rdata_holds]
+  - id: REQ-30
+    spec: ["behaviour.bus[3]"]
+    tests: [bench_crc.test_unmapped_and_readonly]
+    cover_props: [C_unmapped_write]
+  - id: REQ-31
+    spec: ["behaviour.crc[6]"]
+    tests: [bench_crc.test_init]
+  - id: REQ-32
+    spec: ["behaviour.crc[6]"]
+    tests: [bench_crc.test_init]
+  - id: REQ-33
+    spec: ["behaviour.counters[0]"]
+    tests: [bench_crc.test_random_messages]
+  - id: REQ-34
+    spec: ["behaviour.bus[0]"]
+    tests: [bench_crc.test_smoke_reset_values]
+
+proof:
+  - {requirement: REQ-01, method: simulation, artefact: bench_crc.test_smoke_reset_values}
+  - {requirement: REQ-01, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-02, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-03, method: simulation, artefact: bench_crc.test_common_registers_and_reset}
+  - {requirement: REQ-03, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-04, method: simulation, artefact: bench_crc.test_crc_vectors}
+  - {requirement: REQ-04, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-05, method: simulation, artefact: bench_crc.test_smoke_reset_values}
+  - {requirement: REQ-06, method: simulation, artefact: bench_crc.test_counters}
+  - {requirement: REQ-06, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-07, method: simulation, artefact: bench_crc.test_push4_byte_order}
+  - {requirement: REQ-08, method: simulation, artefact: bench_crc.test_pushn_and_tail_len}
+  - {requirement: REQ-09, method: simulation, artefact: bench_crc.test_pushn_and_tail_len}
+  - {requirement: REQ-10, method: simulation, artefact: bench_crc.test_pushn_and_tail_len}
+  - {requirement: REQ-11, method: simulation, artefact: bench_crc.test_counters}
+  - {requirement: REQ-11, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-12, method: simulation, artefact: bench_crc.test_counters}
+  - {requirement: REQ-13, method: simulation, artefact: bench_crc.test_back_to_back_pushes}
+  - {requirement: REQ-14, method: simulation, artefact: bench_crc.test_init}
+  - {requirement: REQ-15, method: simulation, artefact: bench_crc.test_init}
+  - {requirement: REQ-16, method: simulation, artefact: bench_crc.test_init}
+  - {requirement: REQ-17, method: simulation, artefact: bench_crc.test_crc_read_visibility}
+  - {requirement: REQ-18, method: simulation, artefact: bench_crc.test_read_latency_and_hold}
+  - {requirement: REQ-19, method: simulation, artefact: bench_crc.test_unmapped_and_readonly}
+  - {requirement: REQ-20, method: simulation, artefact: bench_crc.test_unmapped_and_readonly}
+  - {requirement: REQ-21, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-22, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-23, method: simulation, artefact: bench_crc.test_back_to_back_pushes}
+  - {requirement: REQ-23, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-24, method: simulation, artefact: bench_crc.test_sfp_tx_disable}
+  - {requirement: REQ-24, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-25, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-26, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-27, method: simulation, artefact: bench_crc.test_random_messages}
+  - {requirement: REQ-27, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-28, method: simulation, artefact: bench_crc.test_common_registers_and_reset}
+  - {requirement: REQ-29, method: simulation, artefact: bench_crc.test_read_latency_and_hold}
+  - {requirement: REQ-30, method: simulation, artefact: bench_crc.test_unmapped_and_readonly}
+  - {requirement: REQ-31, method: simulation, artefact: bench_crc.test_init}
+  - {requirement: REQ-32, method: simulation, artefact: bench_crc.test_init}
+  - {requirement: REQ-33, method: simulation, artefact: bench_crc.test_random_messages}
+  - {requirement: REQ-33, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-34, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+
+replan:
+  - {requirement: REQ-09, method: formal, replaced_by: simulation, artefact: bench_crc.test_pushn_and_tail_len, why: "SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it."}
+  - {requirement: REQ-14, method: formal, replaced_by: simulation, artefact: bench_crc.test_init, why: "SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it."}
+  - {requirement: REQ-15, method: formal, replaced_by: simulation, artefact: bench_crc.test_init, why: "SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it."}
+  - {requirement: REQ-18, method: formal, replaced_by: simulation, artefact: bench_crc.test_read_latency_and_hold, why: "SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it."}
+  - {requirement: REQ-19, method: formal, replaced_by: simulation, artefact: bench_crc.test_unmapped_and_readonly, why: "SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it."}
+  - {requirement: REQ-29, method: formal, replaced_by: simulation, artefact: bench_crc.test_read_latency_and_hold, why: "SymbiYosys is not installed so the formal job cannot run; simulation plus the A_rdata_holds assertion cover it."}
+  - {requirement: REQ-30, method: formal, replaced_by: simulation, artefact: bench_crc.test_unmapped_and_readonly, why: "SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it."}
+  - {requirement: REQ-31, method: formal, replaced_by: simulation, artefact: bench_crc.test_init, why: "SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it."}
+  - {requirement: REQ-32, method: formal, replaced_by: simulation, artefact: bench_crc.test_init, why: "SymbiYosys is not installed so the formal job cannot run; directed simulation against the model covers it."}

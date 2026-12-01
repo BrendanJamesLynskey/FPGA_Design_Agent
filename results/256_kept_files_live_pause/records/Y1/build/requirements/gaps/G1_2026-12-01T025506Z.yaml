@@ -1,0 +1,14 @@
+- kind: not_covered
+  ids: [REQ-12, REQ-11]
+  situation: >
+    INIT written at clock t and a PUSH4/PUSH_N written at clock t+1. The bus has one
+    write port, so INIT and a push never share an h_we clock. Reading A: writes apply
+    in order, the push at t+1 is kept (model.py). Reading B: INIT is a one-clock
+    pending flag that takes effect at t+1 and drops a push decoded at t+1.
+  why_blocks: >
+    "Same clock" in REQ-12 cannot be produced from the register port; the adjacent
+    case decides which reading the RTL implements.
+  proposed: >
+    Reading A (model.py). test_init_then_push_adjacent only compares against the model;
+    all other tests leave one idle clock after INIT before a push.
+  evidence: tests/crc_bench.py test_init_then_push_adjacent
