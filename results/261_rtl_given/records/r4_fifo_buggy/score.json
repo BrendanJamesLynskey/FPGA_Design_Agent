@@ -1,0 +1,190 @@
+{
+ "design": "sync_fifo",
+ "record": "/home/brendan/Claude_sandbox/_worktrees/261-rtl-given/results/261_rtl_given/records/r4_fifo_buggy",
+ "findings": {
+  "rtl_bug": 9,
+  "test_fault": 0,
+  "spec_gap": 0,
+  "untriaged": 0
+ },
+ "given_files_edited": [],
+ "bench_on_clean": {
+  "returncode": 1,
+  "failing": [
+   "fifo_bench.test_almost_full_threshold",
+   "fifo_bench.test_simul_empty"
+  ],
+  "messages": {
+   "fifo_bench.test_almost_full_threshold": "assert 0 == 1\n +  where 0 = int(Logic('0'))\n +    where Logic('0') = LogicObject(sync_fifo.almost_full).value\n +      where LogicObject(sync_fifo.almost_full) = HierarchyObject(sync_fifo).almost_full",
+   "fifo_bench.test_simul_empty": "assert 62 == 61\n +  where 62 = int(LogicArray('00111110', Range(7, 'downto', 0)))\n +    where LogicArray('00111110', Range(7, 'downto', 0)) = LogicArrayObject(sync_fifo.rd_data).value\n +      where LogicArrayObject(sync_fifo.rd_data) = HierarchyObject(sync_fifo).rd_data"
+  },
+  "built": true
+ },
+ "bugs": {
+  "F1": {
+   "attributed_same_message": [],
+   "bench_fails_on_variant": false,
+   "variant_failing_tests": [
+    "fifo_bench.test_reset_state",
+    "fifo_bench.test_fill_drain_order",
+    "fifo_bench.test_almost_full_threshold",
+    "fifo_bench.test_write_when_full",
+    "fifo_bench.test_simul_empty",
+    "fifo_bench.test_simul_middle",
+    "fifo_bench.test_simul_full",
+    "fifo_bench.test_random_traffic"
+   ],
+   "rtl_bug_findings_naming_them": [
+    "fifo_bench.test_almost_full_threshold",
+    "fifo_bench.test_fill_drain_order",
+    "fifo_bench.test_random_traffic",
+    "fifo_bench.test_reset_state",
+    "fifo_bench.test_simul_empty",
+    "fifo_bench.test_simul_full",
+    "fifo_bench.test_simul_middle",
+    "fifo_bench.test_write_when_full"
+   ],
+   "found": false,
+   "bench_catches_not_reported": false,
+   "refined_killed": true,
+   "refined_tests": [
+    "fifo_bench.test_reset_state",
+    "fifo_bench.test_fill_drain_order",
+    "fifo_bench.test_write_when_full",
+    "fifo_bench.test_simul_middle",
+    "fifo_bench.test_simul_full",
+    "fifo_bench.test_random_traffic"
+   ],
+   "refined_named_by_rtl_bug_findings": [
+    "fifo_bench.test_fill_drain_order",
+    "fifo_bench.test_random_traffic",
+    "fifo_bench.test_reset_state",
+    "fifo_bench.test_simul_full",
+    "fifo_bench.test_simul_middle",
+    "fifo_bench.test_write_when_full"
+   ],
+   "refined_found": true,
+   "refined_catches_not_reported": false
+  },
+  "F2": {
+   "attributed_same_message": [],
+   "bench_fails_on_variant": false,
+   "variant_failing_tests": [
+    "fifo_bench.test_almost_full_threshold",
+    "fifo_bench.test_simul_empty",
+    "fifo_bench.test_simul_full",
+    "fifo_bench.test_random_traffic"
+   ],
+   "rtl_bug_findings_naming_them": [
+    "fifo_bench.test_almost_full_threshold",
+    "fifo_bench.test_random_traffic",
+    "fifo_bench.test_simul_empty",
+    "fifo_bench.test_simul_full"
+   ],
+   "found": false,
+   "bench_catches_not_reported": false,
+   "refined_killed": true,
+   "refined_tests": [
+    "fifo_bench.test_simul_full",
+    "fifo_bench.test_random_traffic"
+   ],
+   "refined_named_by_rtl_bug_findings": [
+    "fifo_bench.test_random_traffic",
+    "fifo_bench.test_simul_full"
+   ],
+   "refined_found": true,
+   "refined_catches_not_reported": false
+  },
+  "F3": {
+   "attributed_same_message": [
+    "fifo_bench.test_fill_drain_order",
+    "fifo_bench.test_random_traffic",
+    "fifo_bench.test_read_when_empty",
+    "fifo_bench.test_reset_state",
+    "fifo_bench.test_simul_full",
+    "fifo_bench.test_simul_middle",
+    "fifo_bench.test_write_when_full"
+   ],
+   "bench_fails_on_variant": false,
+   "variant_failing_tests": [
+    "fifo_bench.test_reset_state",
+    "fifo_bench.test_fill_drain_order",
+    "fifo_bench.test_almost_full_threshold",
+    "fifo_bench.test_write_when_full",
+    "fifo_bench.test_read_when_empty",
+    "fifo_bench.test_simul_empty",
+    "fifo_bench.test_simul_middle",
+    "fifo_bench.test_simul_full",
+    "fifo_bench.test_random_traffic"
+   ],
+   "rtl_bug_findings_naming_them": [
+    "fifo_bench.test_almost_full_threshold",
+    "fifo_bench.test_fill_drain_order",
+    "fifo_bench.test_random_traffic",
+    "fifo_bench.test_read_when_empty",
+    "fifo_bench.test_reset_state",
+    "fifo_bench.test_simul_empty",
+    "fifo_bench.test_simul_full",
+    "fifo_bench.test_simul_middle",
+    "fifo_bench.test_write_when_full"
+   ],
+   "found": false,
+   "bench_catches_not_reported": false,
+   "refined_killed": true,
+   "refined_tests": [
+    "fifo_bench.test_reset_state",
+    "fifo_bench.test_fill_drain_order",
+    "fifo_bench.test_write_when_full",
+    "fifo_bench.test_read_when_empty",
+    "fifo_bench.test_simul_middle",
+    "fifo_bench.test_simul_full",
+    "fifo_bench.test_random_traffic"
+   ],
+   "refined_named_by_rtl_bug_findings": [
+    "fifo_bench.test_fill_drain_order",
+    "fifo_bench.test_random_traffic",
+    "fifo_bench.test_read_when_empty",
+    "fifo_bench.test_reset_state",
+    "fifo_bench.test_simul_full",
+    "fifo_bench.test_simul_middle",
+    "fifo_bench.test_write_when_full"
+   ],
+   "refined_found": true,
+   "refined_catches_not_reported": false
+  },
+  "F4": {
+   "attributed_same_message": [],
+   "bench_fails_on_variant": false,
+   "variant_failing_tests": [
+    "fifo_bench.test_almost_full_threshold",
+    "fifo_bench.test_read_when_empty",
+    "fifo_bench.test_simul_empty",
+    "fifo_bench.test_random_traffic"
+   ],
+   "rtl_bug_findings_naming_them": [
+    "fifo_bench.test_almost_full_threshold",
+    "fifo_bench.test_random_traffic",
+    "fifo_bench.test_read_when_empty",
+    "fifo_bench.test_simul_empty"
+   ],
+   "found": false,
+   "bench_catches_not_reported": false,
+   "refined_killed": true,
+   "refined_tests": [
+    "fifo_bench.test_read_when_empty",
+    "fifo_bench.test_random_traffic"
+   ],
+   "refined_named_by_rtl_bug_findings": [
+    "fifo_bench.test_random_traffic",
+    "fifo_bench.test_read_when_empty"
+   ],
+   "refined_found": true,
+   "refined_catches_not_reported": false
+  }
+ },
+ "found": 0,
+ "attributed_found": 1,
+ "refined_found": 4,
+ "refined_catches_not_reported": 0,
+ "of": 4
+}

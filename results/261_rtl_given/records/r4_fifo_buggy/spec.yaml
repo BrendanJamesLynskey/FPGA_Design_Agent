@@ -1,0 +1,230 @@
+name: sync_fifo
+title: Synchronous FIFO with almost-full flag
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: sync_fifo
+clocks:
+- name: clk
+  edge: rising
+  domain: single
+  note: block simulated on its own, frequency not constrained by the request
+reset:
+  name: rst
+  type: synchronous
+  polarity: active_high
+  min_cycles: 1
+parameters:
+  WIDTH: 8
+  DEPTH: 8
+  AF_LEVEL: 6
+ports:
+- name: clk
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: rst
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: wr_en
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: wr_data
+  direction: internal
+  width: WIDTH
+  board_pin_role: none
+- name: rd_en
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: rd_data
+  direction: internal
+  width: WIDTH
+  board_pin_role: none
+- name: full
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: empty
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: almost_full
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: count
+  direction: internal
+  width: $clog2(DEPTH)+1
+  board_pin_role: none
+behaviour:
+  sampling:
+  - All inputs are sampled at the rising edge of clk.
+  - full, empty and count change at the edge that changes the occupancy.
+  - almost_full is a register updated at the same edge and equals (count >= AF_LEVEL)
+    always.
+  write:
+  - A write is accepted when wr_en is high and full is low before the edge.
+  - A write when full is high is ignored, even if rd_en is high.
+  read:
+  - A read is accepted when rd_en is high and empty is low before the edge.
+  - A read when empty is high is ignored, even if wr_en is high.
+  - Entries are read in write order.
+  - rd_data shows the head entry combinationally (first-word-fall-through) while empty
+    is low; undefined while empty is high.
+  simultaneous:
+  - empty and wr_en and rd_en high - write accepted, read ignored, count becomes 1.
+  - neither empty nor full and wr_en and rd_en high - both accepted, count unchanged.
+  - full and wr_en and rd_en high - read accepted, write ignored, count becomes DEPTH-1.
+  reset:
+  - After rst high for at least one clock, count is 0, empty high, full low, almost_full
+    low, and no entries are held.
+registers:
+  map:
+  - offset: '0x0'
+    name: count
+    access: RO
+    reset: '0x0'
+    bits: internal output port count, not a bus register; the block has no register
+      interface
+timing:
+  latency:
+    write_to_status: 1 clock (status updates at the accepting edge)
+    write_to_rd_data: 0 clocks after the edge that makes empty low (FWFT)
+    almost_full: updated at the same edge as count
+  parameters_note: no timing counters; all behaviour is single-cycle
+resources_expected:
+  luts: under 100 for defaults
+  ffs: under 100 for defaults
+  bram: 0
+  dsp: 0
+assumptions:
+- assumption: ports are internal because the block has no board pins and no test shell
+  reason: spec.md states the design is simulated on its own
+- assumption: DEPTH is a power of two and at least 4, AF_LEVEL is between 1 and DEPTH
+  reason: parameter constraints stated in spec.md
+- assumption: rd_data is unconstrained while empty is high
+  reason: spec.md says it has no defined value
+- assumption: the registers map entry is a placeholder only
+  reason: no bus or shell registers exist, the schema requires a non-empty map
+- assumption: clock frequency is not constrained
+  reason: spec.md gives none
+open_questions: []
+requirements:
+- id: REQ-01
+  text: almost_full equals (count >= AF_LEVEL) after every clock edge.
+  proof:
+  - simulation
+  - formal
+- id: REQ-02
+  text: full equals (count == DEPTH) at all times.
+  proof:
+  - simulation
+  - formal
+- id: REQ-03
+  text: empty equals (count == 0) at all times.
+  proof:
+  - simulation
+  - formal
+- id: REQ-04
+  text: A write with wr_en high and full low before the edge stores wr_data in the
+    FIFO.
+  proof:
+  - simulation
+- id: REQ-05
+  text: A write with wr_en high and full low and rd_en low before the edge increments
+    count by 1.
+  proof:
+  - simulation
+- id: REQ-06
+  text: A write with full high is ignored, so nothing is stored, even when rd_en is
+    high.
+  proof:
+  - simulation
+  - formal
+- id: REQ-07
+  text: A write with full high leaves count unchanged when rd_en is low.
+  proof:
+  - simulation
+  - formal
+- id: REQ-08
+  text: A read with empty high is ignored, even when wr_en is high.
+  proof:
+  - simulation
+  - formal
+- id: REQ-09
+  text: Entries are read in the order they were written.
+  proof:
+  - simulation
+  - formal
+- id: REQ-10
+  text: While empty is low, rd_data equals the oldest unread entry with 0 clocks of
+    latency.
+  proof:
+  - simulation
+  - formal
+- id: REQ-11
+  text: With empty high, wr_en high and rd_en high, count becomes 1.
+  proof:
+  - simulation
+- id: REQ-12
+  text: With empty high, wr_en high and rd_en high, the written word is the head.
+  proof:
+  - simulation
+- id: REQ-13
+  text: With count strictly between 0 and DEPTH, wr_en high and rd_en high, count
+    is unchanged.
+  proof:
+  - simulation
+- id: REQ-14
+  text: With full high, wr_en high and rd_en high, count becomes DEPTH-1.
+  proof:
+  - simulation
+- id: REQ-15
+  text: At a clock edge with rst high, count is 0.
+  proof:
+  - simulation
+  - formal
+- id: REQ-16
+  text: At a clock edge with rst high, empty is 1, full is 0 and almost_full is 0.
+  proof:
+  - simulation
+  - formal
+- id: REQ-17
+  text: After reset the FIFO holds no entries, so the first word written after reset
+    is the first word read.
+  proof:
+  - simulation
+- id: REQ-18
+  text: count is never greater than DEPTH.
+  proof:
+  - formal
+resolved_questions:
+- question: What clock frequency should timing analysis target?
+  answer: 100 MHz (10 ns period, the board oscillator)
+  status: defaulted
+  by: default
+  default_reason: spec.md gives no frequency and the block has no pins
+  risk: high
+- question: Is storage required to map to distributed RAM or flip-flops?
+  answer: inferred array, tool's choice
+  status: defaulted
+  by: default
+  default_reason: spec.md does not state it
+  risk: medium
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Every reset is a reconfiguration of the FPGA (reset model: reprogram):
+    registers get initial values, control state included, and the design has no reset
+    input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts
+    while it runs is reset: {model: reset} with a reset port.'
+  status: defaulted
+  by: default
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high

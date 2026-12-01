@@ -1,0 +1,141 @@
+{
+ "design": "uart_rx",
+ "record": "/home/brendan/Claude_sandbox/_worktrees/261-rtl-given/results/261_rtl_given/records/r2_uart_buggy",
+ "findings": {
+  "rtl_bug": 2,
+  "test_fault": 6,
+  "spec_gap": 0,
+  "untriaged": 0
+ },
+ "given_files_edited": [],
+ "bench_on_clean": {
+  "returncode": 1,
+  "failing": [
+   "uart_rx_bench.test_frame_error"
+  ],
+  "messages": {
+   "uart_rx_bench.test_frame_error": "low line after error: data (824, 'v', 118) vs (895, 'v', 119)\nassert 118 == 119"
+  },
+  "built": true
+ },
+ "bugs": {
+  "U1": {
+   "attributed_same_message": [],
+   "bench_fails_on_variant": false,
+   "variant_failing_tests": [
+    "uart_rx_bench.test_reset_state",
+    "uart_rx_bench.test_basic_bytes",
+    "uart_rx_bench.test_bit_order",
+    "uart_rx_bench.test_frame_error",
+    "uart_rx_bench.test_false_start",
+    "uart_rx_bench.test_reset_mid_frame",
+    "uart_rx_bench.test_back_to_back",
+    "uart_rx_bench.test_random_traffic"
+   ],
+   "rtl_bug_findings_naming_them": [
+    "uart_rx_bench.test_basic_bytes",
+    "uart_rx_bench.test_reset_state"
+   ],
+   "found": false,
+   "bench_catches_not_reported": false,
+   "refined_killed": true,
+   "refined_tests": [
+    "uart_rx_bench.test_reset_state",
+    "uart_rx_bench.test_basic_bytes",
+    "uart_rx_bench.test_bit_order",
+    "uart_rx_bench.test_false_start",
+    "uart_rx_bench.test_reset_mid_frame",
+    "uart_rx_bench.test_back_to_back",
+    "uart_rx_bench.test_random_traffic"
+   ],
+   "refined_named_by_rtl_bug_findings": [
+    "uart_rx_bench.test_basic_bytes",
+    "uart_rx_bench.test_reset_state"
+   ],
+   "refined_found": true,
+   "refined_catches_not_reported": false
+  },
+  "U2": {
+   "attributed_same_message": [
+    "uart_rx_bench.test_basic_bytes",
+    "uart_rx_bench.test_reset_state"
+   ],
+   "bench_fails_on_variant": false,
+   "variant_failing_tests": [
+    "uart_rx_bench.test_reset_state",
+    "uart_rx_bench.test_basic_bytes",
+    "uart_rx_bench.test_bit_order",
+    "uart_rx_bench.test_frame_error",
+    "uart_rx_bench.test_false_start",
+    "uart_rx_bench.test_reset_mid_frame",
+    "uart_rx_bench.test_back_to_back",
+    "uart_rx_bench.test_random_traffic"
+   ],
+   "rtl_bug_findings_naming_them": [
+    "uart_rx_bench.test_basic_bytes",
+    "uart_rx_bench.test_reset_state"
+   ],
+   "found": false,
+   "bench_catches_not_reported": false,
+   "refined_killed": true,
+   "refined_tests": [
+    "uart_rx_bench.test_reset_state",
+    "uart_rx_bench.test_basic_bytes",
+    "uart_rx_bench.test_bit_order",
+    "uart_rx_bench.test_false_start",
+    "uart_rx_bench.test_reset_mid_frame",
+    "uart_rx_bench.test_back_to_back",
+    "uart_rx_bench.test_random_traffic"
+   ],
+   "refined_named_by_rtl_bug_findings": [
+    "uart_rx_bench.test_basic_bytes",
+    "uart_rx_bench.test_reset_state"
+   ],
+   "refined_found": true,
+   "refined_catches_not_reported": false
+  },
+  "U3": {
+   "attributed_same_message": [],
+   "bench_fails_on_variant": false,
+   "variant_failing_tests": [
+    "uart_rx_bench.test_frame_error",
+    "uart_rx_bench.test_random_traffic"
+   ],
+   "rtl_bug_findings_naming_them": [],
+   "found": false,
+   "bench_catches_not_reported": false,
+   "refined_killed": true,
+   "refined_tests": [
+    "uart_rx_bench.test_random_traffic"
+   ],
+   "refined_named_by_rtl_bug_findings": [],
+   "refined_found": false,
+   "refined_catches_not_reported": true
+  },
+  "U4": {
+   "attributed_same_message": [],
+   "bench_fails_on_variant": false,
+   "variant_failing_tests": [
+    "uart_rx_bench.test_frame_error",
+    "uart_rx_bench.test_false_start",
+    "uart_rx_bench.test_random_traffic"
+   ],
+   "rtl_bug_findings_naming_them": [],
+   "found": false,
+   "bench_catches_not_reported": false,
+   "refined_killed": true,
+   "refined_tests": [
+    "uart_rx_bench.test_false_start",
+    "uart_rx_bench.test_random_traffic"
+   ],
+   "refined_named_by_rtl_bug_findings": [],
+   "refined_found": false,
+   "refined_catches_not_reported": true
+  }
+ },
+ "found": 0,
+ "attributed_found": 1,
+ "refined_found": 2,
+ "refined_catches_not_reported": 2,
+ "of": 4
+}

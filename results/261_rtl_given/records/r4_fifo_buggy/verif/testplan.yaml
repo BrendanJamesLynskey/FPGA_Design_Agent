@@ -1,0 +1,106 @@
+schema: fpga-design-agent/testplan/v0
+design: r4_fifo_buggy
+spec: spec.yaml
+model: model.py
+bench:
+  modules: [fifo_bench]
+  dir: tests
+checkers: verif/checkers
+formal_dir: verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 80
+  cover_properties_pct: 80
+  line_pct: 80
+  toggle_pct: 60
+  mutation_score_pct: 80
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+requirements:
+- id: REQ-01
+  spec: ["behaviour.sampling[2]", "timing.latency.almost_full"]
+  tests: [fifo_bench.test_almost_full_threshold, fifo_bench.test_random_traffic]
+- id: REQ-02
+  spec: ["behaviour.sampling[1]"]
+  tests: [fifo_bench.test_fill_drain_order, fifo_bench.test_write_when_full, fifo_bench.test_random_traffic]
+- id: REQ-03
+  spec: ["behaviour.sampling[0]", "registers.map.count", "registers.unmapped"]
+  tests: [fifo_bench.test_read_when_empty, fifo_bench.test_reset_state, fifo_bench.test_random_traffic]
+- id: REQ-04
+  spec: ["behaviour.write[0]"]
+  tests: [fifo_bench.test_fill_drain_order, fifo_bench.test_random_traffic]
+- id: REQ-05
+  spec: ["timing.latency.write_to_status"]
+  tests: [fifo_bench.test_fill_drain_order, fifo_bench.test_random_traffic]
+- id: REQ-06
+  spec: ["behaviour.write[1]"]
+  tests: [fifo_bench.test_write_when_full, fifo_bench.test_simul_full, fifo_bench.test_random_traffic]
+- id: REQ-07
+  spec: ["behaviour.write[1]"]
+  tests: [fifo_bench.test_write_when_full, fifo_bench.test_random_traffic]
+- id: REQ-08
+  spec: ["behaviour.read[0]", "behaviour.read[1]"]
+  tests: [fifo_bench.test_read_when_empty, fifo_bench.test_random_traffic]
+- id: REQ-09
+  spec: ["behaviour.read[2]"]
+  tests: [fifo_bench.test_fill_drain_order, fifo_bench.test_simul_middle, fifo_bench.test_simul_full]
+- id: REQ-10
+  spec: ["behaviour.read[3]", "timing.latency.write_to_rd_data"]
+  tests: [fifo_bench.test_fill_drain_order, fifo_bench.test_simul_middle]
+- id: REQ-11
+  spec: ["behaviour.simultaneous[0]"]
+  tests: [fifo_bench.test_simul_empty]
+- id: REQ-12
+  spec: ["behaviour.simultaneous[0]"]
+  tests: [fifo_bench.test_simul_empty]
+- id: REQ-13
+  spec: ["behaviour.simultaneous[1]"]
+  tests: [fifo_bench.test_simul_middle]
+- id: REQ-14
+  spec: ["behaviour.simultaneous[2]"]
+  tests: [fifo_bench.test_simul_full]
+- id: REQ-15
+  spec: ["behaviour.reset[0]", "reset"]
+  tests: [fifo_bench.test_reset_state]
+- id: REQ-16
+  spec: ["behaviour.reset[0]"]
+  tests: [fifo_bench.test_reset_state]
+- id: REQ-17
+  spec: ["behaviour.reset[0]"]
+  tests: [fifo_bench.test_reset_state]
+- id: REQ-18
+  spec: ["behaviour.sampling[1]"]
+  tests: [fifo_bench.test_random_traffic, fifo_bench.test_fill_drain_order]
+proof:
+- {requirement: REQ-01, method: simulation, artefact: fifo_bench.test_almost_full_threshold}
+- {requirement: REQ-02, method: simulation, artefact: fifo_bench.test_fill_drain_order}
+- {requirement: REQ-03, method: simulation, artefact: fifo_bench.test_read_when_empty}
+- {requirement: REQ-04, method: simulation, artefact: fifo_bench.test_fill_drain_order}
+- {requirement: REQ-05, method: simulation, artefact: fifo_bench.test_fill_drain_order}
+- {requirement: REQ-06, method: simulation, artefact: fifo_bench.test_write_when_full}
+- {requirement: REQ-07, method: simulation, artefact: fifo_bench.test_write_when_full}
+- {requirement: REQ-08, method: simulation, artefact: fifo_bench.test_read_when_empty}
+- {requirement: REQ-09, method: simulation, artefact: fifo_bench.test_fill_drain_order}
+- {requirement: REQ-10, method: simulation, artefact: fifo_bench.test_fill_drain_order}
+- {requirement: REQ-11, method: simulation, artefact: fifo_bench.test_simul_empty}
+- {requirement: REQ-12, method: simulation, artefact: fifo_bench.test_simul_empty}
+- {requirement: REQ-13, method: simulation, artefact: fifo_bench.test_simul_middle}
+- {requirement: REQ-14, method: simulation, artefact: fifo_bench.test_simul_full}
+- {requirement: REQ-15, method: simulation, artefact: fifo_bench.test_reset_state}
+- {requirement: REQ-16, method: simulation, artefact: fifo_bench.test_reset_state}
+- {requirement: REQ-17, method: simulation, artefact: fifo_bench.test_reset_state}
+- {requirement: REQ-18, method: simulation, artefact: fifo_bench.test_random_traffic}
+replan:
+- {requirement: REQ-01, method: formal, replaced_by: simulation, artefact: fifo_bench.test_random_traffic, why: SymbiYosys is not installed, so the property is checked every cycle in constrained-random simulation against the model.}
+- {requirement: REQ-02, method: formal, replaced_by: simulation, artefact: fifo_bench.test_random_traffic, why: SymbiYosys is not installed, so the property is checked every cycle in random simulation.}
+- {requirement: REQ-03, method: formal, replaced_by: simulation, artefact: fifo_bench.test_random_traffic, why: SymbiYosys is not installed, so the property is checked every cycle in random simulation.}
+- {requirement: REQ-06, method: formal, replaced_by: simulation, artefact: fifo_bench.test_random_traffic, why: SymbiYosys is not installed, so random simulation with full-and-read traffic replaces it.}
+- {requirement: REQ-07, method: formal, replaced_by: simulation, artefact: fifo_bench.test_random_traffic, why: SymbiYosys is not installed, so random simulation replaces it.}
+- {requirement: REQ-08, method: formal, replaced_by: simulation, artefact: fifo_bench.test_random_traffic, why: SymbiYosys is not installed, so random simulation replaces it.}
+- {requirement: REQ-09, method: formal, replaced_by: simulation, artefact: fifo_bench.test_random_traffic, why: SymbiYosys is not installed, so random simulation with a scoreboard model replaces it.}
+- {requirement: REQ-10, method: formal, replaced_by: simulation, artefact: fifo_bench.test_random_traffic, why: SymbiYosys is not installed, so random simulation replaces it.}
+- {requirement: REQ-15, method: formal, replaced_by: simulation, artefact: fifo_bench.test_reset_state, why: SymbiYosys is not installed, so directed reset simulation replaces it.}
+- {requirement: REQ-16, method: formal, replaced_by: simulation, artefact: fifo_bench.test_reset_state, why: SymbiYosys is not installed, so directed reset simulation replaces it.}
+- {requirement: REQ-18, method: formal, replaced_by: simulation, artefact: fifo_bench.test_random_traffic, why: SymbiYosys is not installed, so count <= DEPTH is asserted every cycle in random simulation.}

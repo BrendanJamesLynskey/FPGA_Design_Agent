@@ -1,0 +1,91 @@
+schema: fpga-design-agent/testplan/v0
+design: r3_fifo_clean
+spec: runs/20261201-194822-a21c/r3_fifo_clean/spec.yaml
+model: model.py
+bench:
+  modules: [bench_r3_fifo_clean]
+  dir: runs/20261201-194822-a21c/r3_fifo_clean/tests
+checkers: runs/20261201-194822-a21c/r3_fifo_clean/verif/checkers
+formal_dir: runs/20261201-194822-a21c/r3_fifo_clean/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 80
+  cover_properties_pct: 80
+  line_pct: 80
+  toggle_pct: 60
+  mutation_score_pct: 70
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+requirements:
+- id: REQ-01
+  spec: ["behaviour.accept[0]", "behaviour.accept[2]"]
+  tests: [bench_r3_fifo_clean.test_fill_and_full_write_ignored, bench_r3_fifo_clean.test_random_traffic]
+- id: REQ-02
+  spec: ["behaviour.accept[1]", "behaviour.accept[3]", "registers.unmapped"]
+  tests: [bench_r3_fifo_clean.test_empty_read_ignored, bench_r3_fifo_clean.test_random_traffic]
+- id: REQ-03
+  spec: ["behaviour.ordering[0]", "registers.map.wr_ptr", "registers.map.rd_ptr"]
+  tests: [bench_r3_fifo_clean.test_order_and_fwft, bench_r3_fifo_clean.test_random_traffic]
+- id: REQ-04
+  spec: ["behaviour.ordering[1]", "behaviour.ordering[2]", "timing.latency.write_to_rd_data"]
+  tests: [bench_r3_fifo_clean.test_order_and_fwft, bench_r3_fifo_clean.test_random_traffic]
+- id: REQ-05
+  spec: ["behaviour.simultaneous[0]"]
+  tests: [bench_r3_fifo_clean.test_simul_empty, bench_r3_fifo_clean.test_random_traffic]
+- id: REQ-06
+  spec: ["behaviour.simultaneous[1]"]
+  tests: [bench_r3_fifo_clean.test_simul_middle, bench_r3_fifo_clean.test_random_traffic]
+- id: REQ-07
+  spec: ["behaviour.simultaneous[2]"]
+  tests: [bench_r3_fifo_clean.test_simul_full, bench_r3_fifo_clean.test_random_traffic]
+- id: REQ-08
+  spec: ["behaviour.flags[0]", "registers.map.count"]
+  tests: [bench_r3_fifo_clean.test_flags_each_level, bench_r3_fifo_clean.test_random_traffic]
+- id: REQ-09
+  spec: ["behaviour.flags[0]"]
+  tests: [bench_r3_fifo_clean.test_flags_each_level, bench_r3_fifo_clean.test_random_traffic]
+- id: REQ-10
+  spec: ["behaviour.flags[1]", "registers.map.almost_full", "timing.latency.write_to_flags"]
+  tests: [bench_r3_fifo_clean.test_flags_each_level, bench_r3_fifo_clean.test_random_traffic]
+- id: REQ-11
+  spec: ["behaviour.reset[0]", "reset", "timing.latency.reset"]
+  tests: [bench_r3_fifo_clean.test_reset_state, bench_r3_fifo_clean.test_random_traffic]
+- id: REQ-12
+  spec: ["behaviour.accept[2]"]
+  tests: [bench_r3_fifo_clean.test_fill_and_full_write_ignored, bench_r3_fifo_clean.test_simul_full]
+- id: REQ-13
+  spec: ["behaviour.accept[3]"]
+  tests: [bench_r3_fifo_clean.test_empty_read_ignored, bench_r3_fifo_clean.test_random_traffic]
+- id: REQ-14
+  spec: []
+  tests: [bench_r3_fifo_clean.test_random_traffic]
+proof:
+- {requirement: REQ-01, method: simulation, artefact: bench_r3_fifo_clean.test_fill_and_full_write_ignored}
+- {requirement: REQ-02, method: simulation, artefact: bench_r3_fifo_clean.test_empty_read_ignored}
+- {requirement: REQ-03, method: simulation, artefact: bench_r3_fifo_clean.test_order_and_fwft}
+- {requirement: REQ-04, method: simulation, artefact: bench_r3_fifo_clean.test_order_and_fwft}
+- {requirement: REQ-05, method: simulation, artefact: bench_r3_fifo_clean.test_simul_empty}
+- {requirement: REQ-06, method: simulation, artefact: bench_r3_fifo_clean.test_simul_middle}
+- {requirement: REQ-07, method: simulation, artefact: bench_r3_fifo_clean.test_simul_full}
+- {requirement: REQ-08, method: simulation, artefact: bench_r3_fifo_clean.test_flags_each_level}
+- {requirement: REQ-09, method: simulation, artefact: bench_r3_fifo_clean.test_flags_each_level}
+- {requirement: REQ-10, method: simulation, artefact: bench_r3_fifo_clean.test_flags_each_level}
+- {requirement: REQ-11, method: simulation, artefact: bench_r3_fifo_clean.test_reset_state}
+- {requirement: REQ-12, method: simulation, artefact: bench_r3_fifo_clean.test_simul_full}
+- {requirement: REQ-13, method: simulation, artefact: bench_r3_fifo_clean.test_empty_read_ignored}
+- {requirement: REQ-14, method: analysis, artefact: "post_route:setup"}
+replan:
+- {requirement: REQ-01, method: formal, replaced_by: simulation, artefact: bench_r3_fifo_clean.test_random_traffic, why: SymbiYosys is not installed, so the property is checked by model-compared random simulation.}
+- {requirement: REQ-02, method: formal, replaced_by: simulation, artefact: bench_r3_fifo_clean.test_random_traffic, why: SymbiYosys is not installed, so the property is checked by model-compared random simulation.}
+- {requirement: REQ-03, method: formal, replaced_by: simulation, artefact: bench_r3_fifo_clean.test_random_traffic, why: SymbiYosys is not installed, so the property is checked by model-compared random simulation.}
+- {requirement: REQ-04, method: formal, replaced_by: simulation, artefact: bench_r3_fifo_clean.test_random_traffic, why: SymbiYosys is not installed, so the property is checked by model-compared random simulation.}
+- {requirement: REQ-06, method: formal, replaced_by: simulation, artefact: bench_r3_fifo_clean.test_random_traffic, why: SymbiYosys is not installed, so the property is checked by model-compared random simulation.}
+- {requirement: REQ-07, method: formal, replaced_by: simulation, artefact: bench_r3_fifo_clean.test_random_traffic, why: SymbiYosys is not installed, so the property is checked by model-compared random simulation.}
+- {requirement: REQ-08, method: formal, replaced_by: simulation, artefact: bench_r3_fifo_clean.test_random_traffic, why: SymbiYosys is not installed, so the property is checked by model-compared random simulation.}
+- {requirement: REQ-09, method: formal, replaced_by: simulation, artefact: bench_r3_fifo_clean.test_random_traffic, why: SymbiYosys is not installed, so the property is checked by model-compared random simulation.}
+- {requirement: REQ-10, method: formal, replaced_by: simulation, artefact: bench_r3_fifo_clean.test_random_traffic, why: SymbiYosys is not installed, so the property is checked by model-compared random simulation.}
+- {requirement: REQ-11, method: formal, replaced_by: simulation, artefact: bench_r3_fifo_clean.test_random_traffic, why: SymbiYosys is not installed, so the property is checked by model-compared random simulation.}
+- {requirement: REQ-12, method: formal, replaced_by: simulation, artefact: bench_r3_fifo_clean.test_fill_and_full_write_ignored, why: SymbiYosys is not installed, so the property is checked by directed simulation.}
+- {requirement: REQ-13, method: formal, replaced_by: simulation, artefact: bench_r3_fifo_clean.test_random_traffic, why: SymbiYosys is not installed, so the property is checked by model-compared random simulation.}
