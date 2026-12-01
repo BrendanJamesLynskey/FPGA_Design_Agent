@@ -207,6 +207,52 @@ def check_gap(llm: LLM, gap: Gap, spec: dict[str, Any], *, retries: int = 1) -> 
     return Verdict("unreadable", None, "the checker gave no usable verdict twice")
 
 
+# ---- a corner that cannot occur (brief 256) -------------------------------------------------------------------------------------------
+_WE_PORT = re.compile(r"(^|_)(we|wen|wr_en|write_en|write_enable)$", re.I)
+_SAME_CLOCK = re.compile(r"\b(same|simultaneous)\s+(clock|cycle)\b|\bat the same time\b", re.I)
+
+
+def _write_targets(spec: dict[str, Any]) -> dict[str, str]:
+    """Token (a writable register name, or a field named in its ``bits`` text in capitals) to the register's offset."""
+    out: dict[str, str] = {}
+    regs = ((spec.get("registers") or {}).get("map")) or []
+    for r in regs:
+        if not isinstance(r, dict) or str(r.get("access", "")).upper() in ("RO", "R", ""):
+            continue
+        off = str(r.get("offset"))
+        out[str(r.get("name"))] = off
+        for m in re.finditer(r"\b\d+(?::\d+)?\s+([A-Z][A-Z0-9_]{2,})\b", str(r.get("bits", ""))):
+            out.setdefault(m.group(1), off)
+    return out
+
+
+def unobservable_coincidence(gap: Gap, spec: dict[str, Any]) -> str | None:
+    """Brief 256: why a report cannot be about a real case, or None. The corner is two register writes in one clock (a cited requirement says
+    "in the same clock" and names two writes to different registers) on a port with one write strobe and one write latency
+    (``timing.latency.write_effect``): at most one register is written per clock and every write takes effect the clock after ``h_we``, so two writes
+    cannot take effect in the same clock. A role (and a checker that reads only the requirement rows) can still see an ambiguity in such a clause
+    (brief 255, arm C); the port facts settle it. Only this exact shape is refused; two bits of one register, or a port with two strobes, are not."""
+    ports = [p for p in spec.get("ports") or [] if isinstance(p, dict) and p.get("direction") in ("input", "internal") and _WE_PORT.search(str(p.get("name", "")))]
+    lat = (((spec.get("timing") or {}).get("latency")) or {}).get("write_effect")
+    if len(ports) != 1 or not lat:
+        return None
+    targets = _write_targets(spec)
+    for r in R.reqs_of(spec):
+        if str(r["id"]) not in {str(i) for i in gap.ids}:
+            continue
+        text = R.norm(r.get("text"))
+        if not _SAME_CLOCK.search(text):
+            continue
+        hit = {t: o for t, o in targets.items() if re.search(rf"\b{re.escape(t)}\b", text)}
+        offs = sorted(set(hit.values()))
+        if len(offs) >= 2:
+            return (f"{r['id']} puts writes to {', '.join(sorted(hit))} in the same clock, but the register port has one write strobe ({ports[0]['name']}), so at most one "
+                    f"register is written per clock, and every write takes effect {lat}: two writes cannot take effect in the same clock, so the case cannot occur "
+                    "(a write in the next clock is a later write with the same latency, not the same clock).")
+    return None
+
+
+
 def _parse(text: Any) -> dict[str, Any] | None:
     from agent.graph.readiness import parse_json
     return parse_json(text)
@@ -486,7 +532,7 @@ def diff_task(gap: Gap, rec: dict[str, Any], imp: dict[str, Any]) -> dict[str, l
             owners[role][0] += f"\n  change: {rel}"
     if imp["keep"]:
         for r in owners:
-            owners[r][0] += f"\nLocked (their hashes are recorded, an edit is flagged): {len(imp['keep'])} other files, among them " + ", ".join(imp["keep"][:6])
+            owners[r][0] += f"\nLocked (their hashes are recorded and a write to one is refused; if one must change, write GAP_REPORT.yaml): {len(imp['keep'])} other files, among them " + ", ".join(imp["keep"][:6])
     return owners
 
 
@@ -548,6 +594,12 @@ def handle(design: Path, spec: dict[str, Any], stage: int, fails: list[str], cau
             archive_gap_file(design, gap.id)
             return Outcome("cap", stop=CAP_STOP.format(cap=st.get("cap", DEFAULT_CAP)), record={"gap": gap.as_dict()})
         if gap.origin == "role":
+            why_not = unobservable_coincidence(gap, spec)
+            if why_not:                                                # brief 256: no model call; the claim stands rejected and the run carries on
+                archive_gap_file(design, gap.id)
+                record_event(design, {"gap": gap.as_dict(), "verdict": "impossible", "by": None, "why": why_not, "when": R.now()}, count_return=False, calls=0)
+                return Outcome("rejected", note=f"A gap you raised ({gap.id}) was checked and rejected: the case cannot occur. {why_not} Carry on as a normal repair.",
+                               record={"gap": gap.as_dict(), "verdict": {"verdict": "impossible", "by": None, "why": why_not}})
             if not calls_left(st, calls):
                 archive_gap_file(design, gap.id)
                 return Outcome("cap", stop=f"requirements: the model calls for spec returns ({st.get('calls_cap')}) are used up", record={"gap": gap.as_dict()})
