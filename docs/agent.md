@@ -323,21 +323,29 @@ visit limit stopped the run. With `--spec-return on` any role at stages 1 to 9 m
 3. **Amend and re-freeze.** The amender changes only the rows the answer settles; the set is checked (brief 227's consistency check, and a check that the answer does not change a row an *earlier* answer set)
    and frozen as a new version (`build/requirements/frozen.json`, `why` = the gap). A set that was never frozen is first frozen as version 1.
 4. **Rewind only as far as needed.** Every design file that cites a changed requirement is found (architecture to stage 1, RTL, model, tests and assertions to stage 2, constraints to stage 3) and the run goes to
-   the earliest of them. All other files are **locked** (hash in `locked_files.json`, an edit is flagged in the run record). The repair roles are given a diff task ("REQ-02 was ... now ...; change these files"),
+   the earliest of them. All other files are **locked** (hash in `locked_files.json`; a role's write to one is refused by the role jail, brief 256, and an edit made another way is flagged in the run record).
+   **The lock lapses (brief 257)** once the stage the rewind went back to has passed its gate again (`specreturn.lapse_lock`, at the end of that visit): `locked_files.json` is renamed `locked_files.lapsed.json`,
+   `lock` in `spec_returns.json` shows `active: false` with `lapsed_at_stage`, and a later failure that is not about the specification (a latency report, say) may edit those files. A new rewind locks again with
+   its own keep list. Edits made while the lock held stay in `locked_edits_flagged`. A rewind to stage 0 lapses at the end of stage 1 (stage 0 does not reach this step). The repair roles are given a diff task ("REQ-02 was ... now ...; change these files"),
    not a rewrite. The tests that cite a changed requirement, or that exercise a module in the cone of an impacted module, are listed as the ones to re-run; the final gate still runs the whole regression once
    on the final RTL. Vivado: a build of the same sources is reused (`build_cache`), so a kept design re-synthesises only when a file it reads changed; incremental implementation is refused under the Basic
    licence (`Vivado 12-29181`, results/b100b), so place and route runs in full.
 5. **Pause, never guess.** With nobody to answer, the run stops with `REQUIREMENTS_NEEDED.md` and exit status 3 and `python -m agent resume <run-id>` continues from the saved state once the answer is in
    `requirements_answers.yaml`. With `--requirements loose` the proposed reading is taken as a recorded, derived default (`derived: true`, never `validated_by_user`).
+   **An answer may say the requirements stand as written (brief 257):** when the amender reads the answer and returns a change that is empty (and refuses nothing), the answer is accepted, not asked again. It is
+   recorded as a rejected claim with verdict `answered_no_change` (`claims_rejected` counts it, `returns` does not), nothing is re-frozen or locked, the run does not rewind and goes on as it would have. An amender
+   reply that cannot be read, or whose every change was refused, is still a conflict and the question is asked again.
 6. **Limits.** `--spec-return-cap` (default 3) spec returns and `--spec-return-calls` (default 12) model calls per run, outside every stage's visit counter (`stages.visits_after_spec_return` gives the visit back).
    At the cap the stop reason is `requirements: still changing after 3 spec returns`, a requirements stop (exit status 3), never a stage failure.
 7. **It is measured.** `summary.json` carries returns, gaps confirmed against claims rejected, the stage each was found at, and the files kept against rewritten and the tests re-run against kept. Each confirmed
+   `paused` is the state at the end of the run; `pauses` (brief 257) counts the times it paused (a refused answer is a second pause), from `pause_log` in `spec_returns.json`, or from the events for a record that
+   predates it; `lock_lapses` counts the lapsed locks. Each confirmed
    gap is also a candidate question for the requirements reviewer (`specreturn.checklist_candidates`): proposed only, never merged automatically.
 
 What a user could get wrong: answering a gap question in a way that silently conflicts with an earlier answer (the check in step 3 refuses it and asks again, naming the earlier question); accepting the
 default without reading it (the answer is then the role's own proposal, recorded `by default` when `--requirements loose`); expecting the rewind to be exact where files do not cite requirement ids (the
 trace is the `req:` tags and ids written in the files, so an untagged file is kept, and a new requirement no file cites yet rewinds to the architecture); expecting a stage's earlier passes to count as final
-evidence (they do not: the final gate runs everything once). Tests: `agent/tests/test_229_spec_return.py` (no model).
+evidence (they do not: the final gate runs everything once). Tests: `agent/tests/test_229_spec_return.py`, `agent/tests/test_257_spec_return_tidy.py` (no model).
 
 **Planting a gap report to check the path live (brief 253, a test hook, off by default).** Set `FDA_SPEC_RETURN_PLANT=<file>` (a hand-written `GAP_REPORT.yaml`) and optionally
 `FDA_SPEC_RETURN_PLANT_STAGE=<n>` (default 2): at the end of that stage the file is copied into the design directory once, unless the design already has a report. The record says so
