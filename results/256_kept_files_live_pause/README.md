@@ -48,6 +48,7 @@ The answer is mine as a stand-in for the owner, not the owner's. The amender add
 
 - Planner, 2026-12-01: `summary.json` counted only `covered` and `unreadable` as rejected claims, so `records/Y1/summary.json` shows `claims_rejected: 0` although `spec_returns.json` records the `impossible` rejection. Fixed in `agent/graph/specreturn.py` (`impossible` now counts) with a test; the committed record predates the fix. `paused` in `summary.json` is the state at the end of the run, so X1's shows `false` after its resume; the pause is in `logs/b256_X1.log`.
 
+- Brief 257 (2026-12-01) changed the four points above: a no-change answer is now accepted (`answered_no_change`), the kept-file lock lapses once the rewound stage passes its gate again, `summary()` counts pauses (`pauses`; X1's committed record reads 2), and the waivers file used here (253's, whose reasons say "the planted run checks ...") has a neutral copy for unplanted runs, `results/257_spec_return_tidy/package_requirements_waivers_unplanted.yaml`. The runs here (and 255's) used the 253 file, so their records carry that wording; they were unplanted.
 - n = 1 per seed; no rate. Two role reports in two runs, neither about its seed.
 - The kept-file refusal was only exercised offline: the live rewind was at stage 1 with nothing rewritten, so no live role tried a kept file.
 - The impossible-corner rule is narrow (one strobe, one latency, "same clock" naming two registers). Other unobservable shapes still reach the model checker.

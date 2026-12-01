@@ -1742,7 +1742,7 @@ def _requirements_summary(rt: Runtime) -> dict:
             out["readiness"] = {"frozen": False, "note": "no readiness record"}
     if getattr(rt.cfg, "spec_return", "off") == "on":                  # brief 229: returns per run, confirmed against rejected, the stage found at, what was redone
         out["spec_return"] = SR.summary(rt.design)
-        out["spec_return"]["locked_file_edits"] = SR.locked_edits(rt.design)
+        out["spec_return"]["locked_file_edits"] = sorted(set(SR.locked_edits(rt.design)) | set(SR.read_state(rt.design).get("locked_edits_flagged") or []))   # brief 257: the flagged list outlives a lapsed lock
     return out
 
 
@@ -2384,6 +2384,8 @@ def spec_return_step(rt: Runtime, n: int, state: State) -> dict | None:
             st_["locked_edits_flagged"] = edited
             SR.write_state(rt.design, st_)
             log_routing_event(rt, "spec_return_locked_file_edited", files=edited)
+    if SR.lapse_lock(rt.design, n, passed=not (state.get("fails") or [])):       # brief 257 (tt): the stage the rewind went back to has passed its gate again
+        log_routing_event(rt, "spec_return_lock_lapsed", stage=n)
     log = rt.run_dir / "claude_code_calls.jsonl"
     llm = rt.resolver.text("reqreview", label="reqreview", claude_log=log)
     # the oracle answers a spec-return question from the hidden full spec when one is given (``--hidden-spec``), also with ``--interview off``: a run whose stage 0
@@ -2398,6 +2400,8 @@ def spec_return_step(rt: Runtime, n: int, state: State) -> dict | None:
     log_routing_event(rt, "spec_return", action=out.action, stage=n, rewind_to=out.rewind_to, gap=(out.record.get("gap") or {}).get("id"))
     _run_event(rt, "spec_return", MACHINE[n].name, action=out.action, rewind_to=out.rewind_to)
     rec = {"action": out.action, "gap": (out.record.get("gap") or {}).get("id"), "rewind_to": out.rewind_to}
+    if out.action == "no_change":          # brief 257 (ss): an answer that leaves the requirements as written: a rejected claim, no rewind; the stage goes on as it would have
+        return {"note": out.note, "note_role": state.get("note_role") or ("rtl" if n >= 2 else "clarify"), "spec_return": rec} if fails else None
     if out.action == "rejected":
         return {"note": out.note, "note_role": state.get("note_role") or ("rtl" if n >= 2 else "clarify"), "spec_return": rec} if fails else {"spec_return": rec}
     if out.action in ("pause", "cap"):
