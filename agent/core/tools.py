@@ -1474,6 +1474,46 @@ def bringup(s: Session) -> dict:
     return {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "bringup": res, **pre}
 
 
+@tool("bus", "The checkpoint bus of a run with concurrent roles (brief 265): the other roles' milestones, and short notes between roles. "
+             "action=read: the checkpoints you may see (each has an id, who posted it, its kind and fields: RTL snapshot ids and port lists, test counts, pass or fail per "
+             "requirement id, never any role's working files; a note is shown only to its addressee). action=post_note: a short question or note (at most 300 characters, "
+             "no pasted code) to another role (requirements, modeller, verifier, designer) or the user; a note that quotes a file you may not share is refused. "
+             "action=wait: wait up to timeout_s seconds (at most 120) for a checkpoint of a kind (for example rtl_snapshot or tests_ready); it says so when none came. "
+             "Everything is logged to build/checkpoints/.",
+      {"action": {"type": "string", "enum": ["read", "post_note", "wait"]},
+       "to": {"type": "string", "enum": ["requirements", "modeller", "verifier", "designer", "user"]},
+       "text": {"type": "string", "maxLength": 300},
+       "kind": {"type": "string", "maxLength": 40},
+       "snapshot": {"type": "string", "pattern": "^[0-9a-f]{8,64}$"},
+       "since": {"type": "number", "minimum": 0},
+       "timeout_s": {"type": "integer", "minimum": 1, "maximum": 120}},
+      ["action"])
+def bus_tool(s: Session, action: str, to: str = "", text: str = "", kind: str = "", snapshot: str = "", since: float = 0.0, timeout_s: int = 30) -> dict:
+    from agent.graph import bus as B
+    actor = B.JAIL_ROLE.get(getattr(s.jail, "role", None) or "")
+    if actor is None:
+        return {"ok": False, "output": "the bus is for the requirements, modeller, verifier and designer roles"}
+    b = B.Bus(s.design)
+
+    def show(rows: list[dict]) -> str:
+        return "\n".join(f"[{r['id']} ts={r['ts']}] {r['role']} {r['kind']}" + (f" snapshot={r['snapshot']}" if r.get("snapshot") else "") + (f" to={r['to']}" if r.get("to") else "")
+                         + " " + json.dumps(r["fields"], sort_keys=True) + (f" (cut: {', '.join(r['redacted'])})" if r.get("redacted") else "") for r in rows[-40:]) or "(no checkpoints you may see yet)"
+    if action == "read":
+        return {"output": show(b.read(actor, since=since, kind=kind or None, snapshot=snapshot or None))}
+    if action == "post_note":
+        if not to or not text.strip():
+            return {"ok": False, "output": "post_note needs to and text"}
+        try:
+            row = b.post(actor, "note", {"text": text.strip()}, to=to)
+        except B.BusRefused as e:
+            return {"ok": False, "output": f"refused: {e}"}
+        return {"output": f"posted {row['id']} to {to}"}
+    if kind not in B.KINDS:
+        return {"ok": False, "output": "wait needs a kind: " + ", ".join(sorted(B.KINDS))}
+    got = b.wait(actor, kind, snapshot=snapshot or None, timeout=float(timeout_s), poll=2.0)
+    return {"output": show([got]) if got else f"no {kind} checkpoint within {timeout_s} s (this is not an error: carry on with what you have)"}
+
+
 # brief 50A: the debug tools (debug_plan, debug_capture, debug_query) register themselves on import
 from agent.core import debug_tools as _debug_tools  # noqa: E402,F401
 from agent.core import axi_tools as _axi_tools  # noqa: E402,F401  (brief 59A: registers axi_program_check, axi_simulate, axi_board_run)

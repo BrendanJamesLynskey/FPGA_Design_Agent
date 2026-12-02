@@ -307,6 +307,7 @@ def config_from_json(c: dict):
                   readiness=c.get("readiness", "off") or "off", readiness_limits=dict(_literal(c.get("readiness_limits")) or {}),   # brief 227
                   spec_return=c.get("spec_return", "off") or "off", spec_return_cap=int(c.get("spec_return_cap") or 3), spec_return_calls=int(c.get("spec_return_calls") or 12),   # brief 229
                   soak=c.get("soak", "off") or "off",       # brief 259
+                  concurrency=c.get("concurrency", "off") or "off",       # brief 265
                   services=tuple(_literal(c.get("services")) or ("req", "design", "verif")),     # brief 261
                   given_spec=Path(c["given_spec"]) if c.get("given_spec") not in (None, "None") else None,
                   given_rtl=Path(c["given_rtl"]) if c.get("given_rtl") not in (None, "None") else None,
@@ -707,6 +708,10 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--soak", choices=["on", "off"], default="off",
                    help="brief 259: on = stage 9 also writes the optional soak mode (an on-chip random-stimulus wrapper with a signature register, a host "
                         "script that compares the signature with a reference and sorts a mismatch, a SOAK section in BRINGUP.md). Off by default; JTAG-bus boards only")
+    r.add_argument("--concurrency", choices=["on", "off"], default="off",
+                   help="brief 265: on = the Modeller and Verifier work at the same time as the Designer in stage 2 (two lanes, joined before the gate), verification of an RTL "
+                        "snapshot goes on while it is synthesised, and the roles post typed checkpoints to build/checkpoints/ that the others read through the walls; a bitstream is "
+                        "accepted only when its own snapshot's verification passed. Off by default (roles run in turn). Not combined with --routing on or --kway")
     r.add_argument("--spec-return", choices=["on", "off"], default="off",
                    help="brief 229: a role at any stage may raise a gap report (GAP_REPORT.yaml: a case no requirement covers, two that conflict, a value never given). "
                         "A fresh-context checker reads the frozen requirements: covered by one, the claim is rejected and the stage goes on as a normal repair; a real gap "
@@ -914,6 +919,8 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
         sa = _svc.stop_after_refusal(svc_on, a.stop_after)
         if sa:
             why.append(sa)
+        if a.concurrency == "on" and (a.routing == "on" or a.kway > 1):
+            why.append("--concurrency on is not combined with --routing on or --kway (their per-call state is not shared between two lanes)")
         if why:
             ap.error("; ".join(w for w in why if w))
         if given.rtl is not None:
@@ -957,6 +964,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      readiness=a.readiness, readiness_limits={"max_rounds": a.readiness_rounds, "max_calls": a.readiness_calls},   # brief 227
                      spec_return=a.spec_return, spec_return_cap=a.spec_return_cap, spec_return_calls=a.spec_return_calls,   # brief 229
                      soak=a.soak,                                                         # brief 259
+                     concurrency=a.concurrency,                                           # brief 265
                      services=svc_on, given_spec=given.spec, given_rtl=given.rtl, given_tests=given.tests,    # brief 261
                      routing=a.routing, kway=a.kway,                                     # brief 214
                      **{**model_kwargs(a, args), "models_file": a.models_file or project_models_file(a.spec)})

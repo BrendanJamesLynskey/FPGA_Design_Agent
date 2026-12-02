@@ -36,6 +36,7 @@ import json
 import os
 import shutil
 import subprocess
+import threading
 import sys
 import tempfile
 import time
@@ -171,6 +172,9 @@ def init_report(init: dict | None) -> dict[str, Any]:
                                   "permissionMode", "claude_code_version", "apiKeySource", "output_style") if k in i}
 
 
+_TAG_LOCK = threading.Lock()
+
+
 def run_subagent_cc(rt, plan: dict[str, Any]) -> dict[str, str]:
     """One sub-agent turn through ``claude -p``. Raises ArmBlocked when it cannot run at all."""
     from agent.access import require_or_exit
@@ -196,8 +200,10 @@ def run_subagent_cc(rt, plan: dict[str, Any]) -> dict[str, str]:
         if plan["role"] == "tests" and not plan.get("repair") else []     # 05g: a repair edits; it never deletes
     out_dir = rt.run_dir / "claude_code"
     out_dir.mkdir(exist_ok=True)
-    n = len(list(out_dir.glob("*.jsonl"))) + 1
-    tag = f"{n:03d}_{plan['role']}_{plan['stage']}"
+    with _TAG_LOCK:                                              # brief 265: two lanes call at once: the number is taken and the file claimed under one lock
+        n = len(list(out_dir.glob("*.jsonl"))) + 1
+        tag = f"{n:03d}_{plan['role']}_{plan['stage']}"
+        (out_dir / f"{tag}.jsonl").touch()
     work = Path(tempfile.mkdtemp(prefix="fda_cc_"))              # HOME, config dir and cwd: all empty, outside the repo
     mcp_file = work / "mcp.json"
     mcp_file.write_text(json.dumps(mcp_config(rt, plan)))
@@ -237,9 +243,7 @@ def run_subagent_cc(rt, plan: dict[str, Any]) -> dict[str, str]:
     if res.get("is_error") and any(k in text.lower() + err.lower() for k in ("login", "authenticat", "oauth", "401")):
         raise ArmBlocked("Claude Code could not authenticate: " + text[:200])
     turns = int(res.get("num_turns") or 0)
-    for d in (rt.meter.stage, rt.meter.run):
-        d["turns"] += turns
-        d["tokens"] += info["tokens"]["input"] + info["tokens"]["output"]
+    rt.meter.add_turns(turns, info["tokens"]["input"] + info["tokens"]["output"])     # brief 265: under the meter's lock
     rec = {"tag": tag, "role": plan["role"], "stage": plan["stage"], "model_requested": model,
            "models_served": info["served_models"], "effort": effort or "cli-default", "claude_code_version": ver,
            "turns": turns, "max_turns": left, "tool_calls": info["tool_calls"], "wall_s": secs, "timed_out": timed_out,

@@ -68,7 +68,7 @@ CODE_RUNNING_TOOLS = frozenset({"simulate", "mutate", "formal", "build", "gates"
 #: brief 102F: every tool except these runs under ``ManagedPolicy.write_lock`` (frozen, excluded and waiver files read-only while it runs).
 #: These only read or write through the path jail, which already refuses a protected path. A tool added later is locked by default.
 NO_WRITE_LOCK_TOOLS = frozenset({"read_file", "write_file", "list_files", "stage_note", "board_constraints", "search_docs", "load_skill",
-                                 "skill_index", "skill_excerpt", "spec_items", "design_analysis"})
+                                 "skill_index", "skill_excerpt", "spec_items", "design_analysis", "bus"})
 
 
 def tool_list(refined: bool = True) -> list[dict[str, Any]]:

@@ -62,7 +62,7 @@ from flow import srcorder
 RUNS = ROOT / "runs"
 FLOW_TOOLS = ("read_file", "list_files", "lint", "simulate", "formal", "mutate", "build", "gates", "report", "check_constraints", "search_docs",
               "load_skill", "board_constraints", "spec_items", "skill_index", "skill_excerpt", "report_digest",
-              "check", "gt_plan", "ip_lookup")           # brief 71; brief 150: the IP-library query (stage 1): the check suite; the 56A link planner
+              "check", "gt_plan", "ip_lookup", "bus")           # brief 265: bus (offered only with --concurrency on, stage 2); brief 71; brief 150: the IP-library query (stage 1): the check suite; the 56A link planner
 
 
 class ArmBlocked(Exception):
@@ -162,6 +162,7 @@ class Config:
     given_spec: Path | None = None  # brief 261: --given-spec (req off): frozen, no interview
     given_rtl: Path | None = None   # brief 261: --given-rtl (design off): copied into rtl/ and locked; a failure is a finding, never a repair
     given_tests: Path | None = None  # brief 261: --given-tests (verif off): copied into tests/ and locked; run as the verification gate
+    concurrency: str = "off"        # brief 265: on = stage 2's Modeller/Verifier lane runs beside the Designer, verification overlaps synthesis, roles post checkpoints (agent.graph.bus); off = roles in turn
     kway: int = 0                   # brief 214: k > 1 = after two failed visits of stage 2, k independent attempts, the best kept (agent.models.routing); 0 = off
 
     @property
@@ -239,6 +240,8 @@ class Runtime:
     route_reasons: Any = None                               # brief 214: the failure texts the current stage-2 role call repairs (decides the visit kind)
     attempt: int = 0                                        # brief 214: k-way attempt number while one runs (0 = a normal visit)
     kway_rounds: dict = field(default_factory=dict)         # brief 214: stage -> k-way rounds run so far
+    bus: Any = None                                         # brief 265: the checkpoint bus (agent.graph.bus.Bus) when --concurrency on
+    lanes_running: int = 0                                  # brief 265: how many lanes are running now (per-role turn and token deltas are shared between them while it is above 1)
 
 
 _RT: dict[str, Runtime] = {}
@@ -803,7 +806,7 @@ def run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] =
         ended = f"error:{type(e).__name__}"
         raise
     finally:
-        new_cc = _cc_calls(rt)[n_cc:]
+        new_cc = [c for c in _cc_calls(rt)[n_cc:] if c.get("role") in (role, None)]       # brief 265: with two lanes the file also holds the other lane's calls
         rows = [r for r in rt.session.audit.records[a0:] if r.get("role") in (role, None)]
         tools: dict[str, int] = {}
         refused: dict[str, int] = {}
@@ -821,6 +824,7 @@ def run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] =
                "effort": spec["effort"], "repair": repair,
                **({"routing": {k: v for k, v in rinfo.items() if k != "spec"}} if rinfo else {}),
                **({"kway_attempt": rt.attempt} if rt.attempt else {}),
+               **({"lane_shared": True} if rt.lanes_running > 1 else {}),      # brief 265: turns, tokens and USD below include the other lane's calls made in the same interval
                "turns": int(rt.meter.run["turns"] - m0["turns"]), "turns_allowed": allowed_turns, "ended": ended,
                "tokens": int(rt.meter.run["tokens"] - m0["tokens"]),
                "wall_s": round(time.monotonic() - t0, 1),
@@ -910,6 +914,8 @@ def run_role(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (),
     n = next((st.n for st in MACHINE if st.name == rt.session.stage), -1)
     allowed = role_tools(role, n, rt.cfg.verif_level, allowed)
     allowed, prompt = with_skill_routing(rt, allowed, prompt)
+    if getattr(rt.cfg, "concurrency", "off") == "on" and n == 2 and role in ("model", "tests", "rtl"):
+        allowed = tuple(dict.fromkeys([*allowed, "bus"]))       # brief 265: read the others' checkpoints, post a note, wait for one
     if "H9" in rt.cfg.arms and "report" in allowed:          # brief 42 H9: typed digests beside the raw report tool
         allowed = tuple(dict.fromkeys([*allowed, "report_digest"]))
     rt.meter.reserved = ROLE_TURN_RESERVE.get(n, {}).get(role, 0)
@@ -1149,6 +1155,241 @@ def scale_turn_cap(rt: Runtime, n: int) -> None:
         log_routing_event(rt, "run_turn_cap_scaled", blocks=len(_arch_blocks(rt.design)), turns_cap=cap)
 
 
+# --- brief 265: concurrent roles ----------------------------------------------------------------------------------
+
+def bus_ports(rt: Runtime) -> list[str]:
+    try:
+        return [str(p.get("name")) for p in (_spec(rt).get("ports") or []) if isinstance(p, dict) and p.get("name")][:200]
+    except Exception:                                              # noqa: BLE001 (a checkpoint must never stop the run)
+        return []
+
+
+def bus_requirement_ids(rt: Runtime) -> list[str]:
+    try:
+        return [str(r.get("id")) for r in (_spec(rt).get("requirements") or []) if isinstance(r, dict) and r.get("id")][:200]
+    except Exception:                                              # noqa: BLE001
+        return []
+
+
+def bus_post(rt: Runtime, actor: str, kind: str, fields: dict | None = None, snapshot: str | None = None, **kw: Any) -> dict | None:
+    """Post one checkpoint; a refusal is already logged by the bus (``refused.jsonl``) and never stops the run."""
+    from agent.graph import bus as _bus
+    b = _bus.for_runtime(rt)
+    if b is None:
+        return None
+    try:
+        return b.post(actor, kind, fields, snapshot=snapshot, **kw)
+    except _bus.BusRefused:
+        return None
+
+
+def bus_open_stage2(rt: Runtime, bus: Any) -> None:
+    """The specification and its port list are frozen when stage 2 starts (once per spec hash)."""
+    from agent.graph import bus as _bus
+    h = _bus.file_hash(rt.design, ("spec.yaml",))
+    if any(r["kind"] == "spec_frozen" and r["fields"].get("spec_hash") == h for r in bus.read_all()):
+        return
+    bus_post(rt, "flow", "spec_frozen", {"spec_hash": h, "requirement_ids": bus_requirement_ids(rt)})
+    bus_post(rt, "flow", "port_list_frozen", {"ports": bus_ports(rt)})
+
+
+def bus_after_role(rt: Runtime, bus: Any, role: str) -> None:
+    from agent.graph import bus as _bus
+    from flow import sources
+    if role == "model" and (rt.design / "model.py").is_file():
+        bus_post(rt, "modeller", "model_ready", {"model_hash": _bus.file_hash(rt.design, ("model.py",))})
+    elif role == "tests":
+        n = len(list((rt.design / "tests").glob("test_*_rtl.py"))) if (rt.design / "tests").is_dir() else 0
+        bus_post(rt, "verifier", "tests_ready", {"tests_hash": _bus.file_hash(rt.design, ("tests/**/*", "verif/**/*")), "count": n})
+    elif role == "rtl":
+        files = sources.design_rtl(rt.design)
+        if files:
+            bus.post_snapshot("designer", "written", bus_ports(rt), len(files))
+
+
+def run_stage2_lanes(rt: Runtime, bus: Any, plan: dict[str, list[str] | None], one: Callable[[str, list[str] | None], None]) -> None:
+    """Brief 265: stage 2's roles in two lanes at once. The verification lane runs the Modeller then the Verifier, the design lane runs the Designer; each posts
+    its checkpoints as it goes and they are joined before the gate. A lane's exception is held until the other lane's current call ends, then raised
+    (a run-level stop first). One lane alone (a repair visit that only the Designer owns) runs in the calling thread, with the same checkpoints."""
+    from agent.graph import lanes as _lanes
+    bus_open_stage2(rt, bus)
+
+    def lane(roles: list[str]):
+        def go(abort):
+            for role in roles:
+                if abort.is_set():
+                    return
+                if role == "tests":
+                    bus_post(rt, "verifier", "test_plan_ready", {"requirement_ids": bus_requirement_ids(rt)})
+                one(role, plan[role])
+                bus_after_role(rt, bus, role)
+        return go
+
+    jobs = {name: lane(roles) for name, roles in (("verification", [r for r in ("model", "tests") if r in plan]), ("design", ["rtl"] if "rtl" in plan else [])) if roles}
+    rt.lanes_running = len(jobs)
+    try:
+        res = _lanes.run_concurrently(jobs)
+    finally:
+        rt.lanes_running = 0
+    row = _lanes.record(rt.design, f"stage2_visit{rt.visit}", res, {"roles": {k: [r for r in v] for k, v in (("verification", [r for r in ("model", "tests") if r in plan]), ("design", ["rtl"] if "rtl" in plan else [])) if v}})
+    _run_event(rt, "lanes", "rtl-design-creation", overlap_s=row["overlap_s"], wall_s=row["wall_s"], sum_of_lanes_s=row["sum_of_lanes_s"])
+    err = _lanes.first_error(res)
+    if err is not None:
+        raise err
+
+
+class OverlapJob:
+    """Brief 265: a build that runs while the rest of the verification gate runs, on the snapshot that was sim-ready when it started."""
+
+    def __init__(self, rt: Runtime, fn: Callable[[], dict], snapshot: str):
+        import threading
+        self.rt, self.snapshot, self.res, self.err, self.t0, self.t1 = rt, snapshot, None, None, time.time(), None
+        self.th = threading.Thread(target=self._run, args=(fn,), name="overlap-synth")
+        self.th.start()
+
+    def _run(self, fn: Callable[[], dict]) -> None:
+        try:
+            self.res = fn()
+        except BaseException as e:                                  # noqa: BLE001 (re-raised in the gate thread by result())
+            self.err = e
+        finally:
+            self.t1 = time.time()
+
+    def result(self) -> dict:
+        self.th.join()
+        if self.err is not None:
+            raise self.err
+        return self.res
+
+    def discard(self, why: str) -> None:
+        """The verification did not pass while the build was running: the build is not used, and the bus records that nothing of it is credited."""
+        self.th.join()
+        _run_event(self.rt, "overlap_discarded", "rtl-design-creation", snapshot=self.snapshot, why=why, build_s=round((self.t1 or time.time()) - self.t0, 1))
+
+
+def bus_gate_nums(gates: dict | None) -> dict:
+    """lut, ff and wns_ns of the post-synthesis stage record, when the record has them (best effort; a missing figure is left out)."""
+    st = (((gates or {}).get("stages") or {}).get("post_synth") or {})
+    util = st.get("utilization") or {}
+    out: dict = {}
+    for k in ("lut", "ff"):
+        v = util.get(k)
+        v = v.get("used") if isinstance(v, dict) else v
+        if isinstance(v, (int, float)) and not isinstance(v, bool):
+            out[k] = int(v)
+    w = (st.get("timing") or {}).get("wns_ns") if isinstance(st.get("timing"), dict) else st.get("wns_ns")
+    if isinstance(w, (int, float)) and not isinstance(w, bool):
+        out["wns_ns"] = float(w)
+    return out
+
+
+def bus_gate_snapshot(rt: Runtime, state: str) -> str | None:
+    """Stage-2 gate (concurrency on): the RTL on disk is a snapshot; a changed RTL supersedes the last one on the bus."""
+    from agent.graph import bus as _bus
+    from flow import sources
+    b = _bus.for_runtime(rt)
+    files = sources.design_rtl(rt.design)
+    if b is None or not files:
+        return None
+    return b.post_snapshot("flow", state, bus_ports(rt), len(files))
+
+
+def bus_gate_sim_start(rt: Runtime) -> str | None:
+    snap = bus_gate_snapshot(rt, "sim_ready")
+    if snap:
+        bus_post(rt, "flow", "verification_started", {}, snapshot=snap)
+    return snap
+
+
+def bus_gate_overlap(rt: Runtime, snap: str | None, ev: dict, no_build: bool) -> "OverlapJob | None":
+    """The simulation passed: start the synthesis of this snapshot now, while the rest of the verification gate (coverage, mutation, standards, constants, spec test)
+    runs. Its result is used only if that gate then passes; otherwise it is discarded and nothing of it is credited."""
+    if not snap or no_build or not (ev.get("lint") or {}).get("ok") or not (ev.get("simulate") or {}).get("ok"):
+        return None
+    bus_post(rt, "flow", "implementation_started", {"stage": "synthesis"}, snapshot=snap)
+    return OverlapJob(rt, lambda: _build(rt, "synth"), snap)
+
+
+def bus_gate_results(rt: Runtime, snap: str | None, ev: dict, ok: bool) -> None:
+    """The verification of ``snap`` is over: pass or fail per requirement id (a failure is attributed to a requirement id when the failing test names one),
+    and the replay is the failing check's name and message, the stimulus the Designer is shown today, clipped."""
+    if not snap:
+        return
+    ids = bus_requirement_ids(rt)
+    ff = (ev.get("simulate") or {}).get("first_failure") or {}
+    text = " ".join([str(ff.get("test") or ""), *[str(x) for x in (ff.get("message") or [])]]) if isinstance(ff, dict) else str(ff)
+    named = [i for i in ids if re.search(rf"\b{re.escape(i)}\b", text)]
+    fails = [] if ok else (named or ["unattributed"])
+    fields = {"passes": [i for i in ids if i not in fails] if ok else [i for i in ids if i not in fails and ev.get("simulate", {}).get("ok")], "fails": fails, "all_pass": bool(ok)}
+    from agent.graph import bus as _bus
+    if bus_post(rt, "flow", "results", {**fields, "replay": text[:280]} if text.strip() and not ok else fields, snapshot=snap) is None and text.strip():
+        bus_post(rt, "flow", "results", fields, snapshot=snap)       # the replay quoted a file a reader may not see: post the ids alone
+    if (ev.get("gates_base") or None) and ok:
+        bus_post(rt, "flow", "synthesis_done", bus_gate_nums(ev.get("gates_base")), snapshot=snap)
+    del _bus
+
+
+class ReverifyJob:
+    """Brief 265: stages 3 to 9, concurrency on: the RTL on disk is a snapshot nobody has verified (a closure step changed it), so the simulation of it runs
+    in a thread while the stage's own build runs."""
+
+    def __init__(self, rt: Runtime, snap: str, n: int):
+        import threading
+        self.rt, self.snap, self.res, self.t0 = rt, snap, None, time.time()
+        bus_post(rt, "flow", "verification_started", {}, snapshot=snap)
+        bus_post(rt, "flow", "implementation_started", {"stage": MACHINE[n].name[:40]}, snapshot=snap)
+        self.th = threading.Thread(target=self._run, name="reverify")
+        self.th.start()
+
+    def _run(self) -> None:
+        try:
+            self.res = simulate_gate(self.rt.session)
+        except BaseException as e:                                  # noqa: BLE001 (reported as a failed verification)
+            self.res = {"ok": False, "first_failure": None, "text": f"{type(e).__name__}: {e}"}
+
+
+def bus_reverify_start(rt: Runtime, n: int) -> "ReverifyJob | None":
+    from agent.graph import bus as _bus
+    b = _bus.for_runtime(rt)
+    if b is None or n < 3:
+        return None
+    snap = _bus.snapshot_hash(rt.design)
+    from flow import sources
+    if not sources.design_rtl(rt.design) or b.verification(snap) in ("passed", "failed"):
+        return None
+    if snap not in {r.get("snapshot") for r in b.snapshots()}:
+        b.post_snapshot("flow", "sim_ready", bus_ports(rt), len(sources.design_rtl(rt.design)))      # the RTL changed after stage 2: a new snapshot supersedes the old
+    return ReverifyJob(rt, snap, n)
+
+
+def bus_reverify_finish(rt: Runtime, job: "ReverifyJob | None", ok: bool, fails: list[str], detail: list[str]) -> tuple[bool, list[str]]:
+    """Join the verification thread, post its results, and fail the stage when the snapshot it was building does not pass."""
+    if job is None:
+        return ok, fails
+    job.th.join()
+    res = job.res or {"ok": False, "text": "no result"}
+    bus_gate_results(rt, job.snap, {"simulate": res}, bool(res.get("ok")))
+    _run_event(rt, "reverify", getattr(rt.session, "stage", None), snapshot=job.snap, ok=bool(res.get("ok")), seconds=round(time.time() - job.t0, 1))
+    if res.get("ok"):
+        return ok, fails
+    msg = "snapshot verification: the simulation of the RTL snapshot " + job.snap + " fails while this stage was building it; the build of it is not credited"
+    detail.append("[" + msg + "] " + str(res.get("text") or "")[-800:])
+    return False, [*fails, msg]
+
+
+def bus_accept_bitstream(rt: Runtime, ok: bool, fails: list[str]) -> tuple[bool, list[str]]:
+    """Stage 9, concurrency on: the bitstream is accepted only with a passing verification of its own snapshot."""
+    from agent.graph import bus as _bus
+    b = _bus.for_runtime(rt)
+    if b is None or not ok:
+        return ok, fails
+    try:
+        b.accept_bitstream(_bus.snapshot_hash(rt.design))
+    except _bus.BusRefused as e:
+        return False, [*fails, "snapshot verification: " + str(e)]
+    return ok, fails
+
+
 def node_work(state: State) -> dict:
     rt, n = _rt(state), state["stage"]
     if state.get("hand_edit_only"):                    # the owner edited by hand: gate their files, do not rewrite them
@@ -1223,8 +1464,7 @@ def node_work(state: State) -> dict:
                          + ("\nGate message: " + state["detail"][:3000] if state.get("detail") else ""),
                          role_allowed("clarify", 0))
         elif n == 2:
-            for role, reasons in stage2_plan(rt, state).items():
-                rt.route_reasons = reasons
+            def stage2_one(role: str, reasons: list[str] | None) -> None:
                 repair = reasons is not None
                 note = repair_note(role, reasons) if repair else ""
                 if role == "model":
@@ -1241,6 +1481,15 @@ def node_work(state: State) -> dict:
                         "; ".join(state.get("fails") or []) or "none")
                     run_writing_role(rt, "rtl", PROMPTS["rtl"].format(**{**fmt, "fails": own})
                                      + (note if repair else "") + prompt_note("rtl") + conv0 + stage2_rules_note() + FILE_BY_FILE_NOTE, role_allowed("rtl", 2), repair)
+            plan2 = stage2_plan(rt, state)
+            from agent.graph import bus as _bus
+            bus = _bus.for_runtime(rt)
+            if bus is None:
+                for role, reasons in plan2.items():
+                    rt.route_reasons = reasons
+                    stage2_one(role, reasons)
+            else:
+                run_stage2_lanes(rt, bus, plan2, stage2_one)         # brief 265: the verification lane and the design lane at the same time
         else:           # stage 9 too: the model writes probes.yaml and BRINGUP.md BEFORE the builds and the hardware pause
             run_role(rt, "rtl", PROMPTS["rtl"].format(**fmt) + gap_note(rt.cfg, n) + conv + ((JTAG_HW_FORMAT if jtag else _p("graph/run/hw_format").format(**fmt)) if n == 9 else ""),
                          role_allowed("rtl", n))
@@ -2039,6 +2288,8 @@ def node_gate(state: State) -> dict:
     rt.session.stage = st.name
     detail: list[str] = []
     hw_ok = False
+    bus_snap: str | None = None
+    rv = bus_reverify_start(rt, n) if not state.get("stop") else None      # brief 265 (concurrency on, stages 3 to 9): an unverified snapshot is simulated while the stage builds it
 
     def d(name, r):
         if not r.get("ok"):
@@ -2139,6 +2390,8 @@ def node_gate(state: State) -> dict:
         ev["arch_approval"] = {"ok": True, "why": ""}
         lr = d("lint", dispatch(rt.session, "lint", {}))
         ev["lint"] = {"ok": lr.get("ok"), "text": str(lr.get("output", ""))[-1500:]}
+        bus_snap = bus_gate_snapshot(rt, "lint_clean") if ev["lint"]["ok"] else None        # brief 265 (concurrency on): the RTL on disk is a snapshot
+        synth_job = None
         if sim_only_mode and not ev["lint"]["ok"]:       # brief 261: warnings of the house lint are the style gate's opinion of the user's code, recorded; only an error blocks
             from agent.graph import services as _svc0
             if not _svc0.lint_has_errors(str(lr.get("output", ""))):
@@ -2146,7 +2399,9 @@ def node_gate(state: State) -> dict:
                 detail[:] = [x for x in detail if not x.startswith("[lint]")]
         ev["contract"] = {"ok": True, "given_tests": True} if given_tests_mode else _contract(rt, detail)      # brief 261: given tests have no blind model to load
         if ev["contract"]["ok"]:                       # fail fast: no simulate on a model the tests cannot load
+            bus_snap = bus_gate_sim_start(rt) if bus_snap else bus_snap
             ev["simulate"] = simulate_gate(rt.session, d)
+            synth_job = bus_gate_overlap(rt, bus_snap, ev, no_build)         # brief 265: synthesis starts now and runs beside the rest of the verification gate
             if "R1" in rt.cfg.arms and not ev["simulate"].get("ok") and ev["simulate"].get("first_failure"):
                 from agent.graph.repair import classify_sim
                 if classify_sim(ev["simulate"]["first_failure"], str(ev["simulate"].get("text") or ""))[1] == "mismatch":
@@ -2197,10 +2452,12 @@ def node_gate(state: State) -> dict:
             if spec_blocks:
                 detail.append(ev["spec_test"]["evidence"][:3000])
         if ev["lint"]["ok"] and ev["simulate"]["ok"] and not spec_blocks and not constants_blocks(ev) and not no_build:   # no Vivado time on a design that fails its tests (brief 261: none with a service off: simulation only)
-            ev["gates_base"] = _build(rt, "synth")["gates"]
+            ev["gates_base"] = (synth_job.result() if synth_job is not None else _build(rt, "synth"))["gates"]
             ev["report_gates"] = report_gates_eval(rt)           # brief 209a: the synthesis report is the first the build writes
             report_gates_detail(ev, detail, rt)
             requirements_conflict_gate(rt, ev, out, detail)
+        elif synth_job is not None:
+            synth_job.discard("a verification gate after the simulation did not pass; the synthesis of this snapshot is not used")
     elif n in (3, 4):
         if n == 3:
             ev["constants"] = constants_gate(rt)                 # brief 82P4: the board clock period against the XDC
@@ -2259,6 +2516,9 @@ def node_gate(state: State) -> dict:
             drop = ({"stage_rtl", "report_gates"} if no_build else set()) | ({"standards_rtl", "constants"} if sim_only_mode else set()) | ({"model_contract", "verif_v3"} if given_tests_mode else set())
             checked = dataclasses.replace(st, gates=tuple(g for g in st.gates if g not in drop))
         ok, fails = exit_check(checked, ev)
+    ok, fails = bus_reverify_finish(rt, rv, ok, fails, detail)           # brief 265
+    if n == 9:
+        ok, fails = bus_accept_bitstream(rt, ok, fails)                  # brief 265: no bitstream without a passing verification of its own snapshot
     fail_gates = [] if ok else failed_gates(checked, ev)       # brief 246: the names of the gates that failed, for the failure signature (brief 214's escalation streak)
     if n == 2 and ok and (ev.get("spec_test") or {}).get("blocks"):      # 08f: the independent bench failed and triage blamed the design
         ok, fails = False, ["spec test: an independent bench written from the request alone fails against the design"]
@@ -2280,6 +2540,8 @@ def node_gate(state: State) -> dict:
         from agent.graph import feedback as _fb
         fp = _fb.fingerprint(rt.design)
         out["fp"] = fp
+    if n == 2:
+        bus_gate_results(rt, bus_snap, ev, ok)                           # brief 265: pass or fail per requirement id against the snapshot
     if n == 2:                                   # 05c2 fix 1: the roles that own this visit's failures, and the repeat count
         if ok:
             out.update(owners={}, sig="", repeat=0)

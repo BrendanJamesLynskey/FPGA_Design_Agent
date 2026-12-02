@@ -15,6 +15,7 @@ provider-reported cost rule, and the LangChain adapter for Deep Agents), MIT.
 from __future__ import annotations
 
 import json
+import threading
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -98,7 +99,17 @@ class Meter:
     usd_scale: float = 1.0     # brief 209b: multiplies every stage USD limit (the run cap is scaled by the caller); recorded in the run summary
     split: dict[str, int] = field(default_factory=lambda: {"input": 0, "output": 0, "cache_write": 0, "cache_read": 0})
     turns_auto: int = 0        # brief 234: the run turn cap last set from the design's size (0: the cap is as configured)
-    reserved: int = 0          # brief 05g: turns held back for the roles that run after the current one
+    lock: Any = field(default_factory=threading.RLock, repr=False, compare=False)           # brief 265: two lanes add to the same counters; every update holds it
+    _tl: Any = field(default_factory=threading.local, repr=False, compare=False)
+
+    @property
+    def reserved(self) -> int:
+        """Brief 05g: turns held back for the roles that run after the current one. Per thread (brief 265): each lane holds back its own."""
+        return getattr(self._tl, "reserved", 0)
+
+    @reserved.setter
+    def reserved(self, n: int) -> None:
+        self._tl.reserved = int(n)
 
     def start_stage(self, limits: dict[str, float]) -> None:
         self.stage_limits = {**limits, **({"usd": round(limits["usd"] * self.usd_scale, 6)} if "usd" in limits else {})}
@@ -125,16 +136,24 @@ class Meter:
 
     def add(self, r: Reply) -> None:
         usd = r.cost if r.cost is not None else UNREPORTED_COST_CEILING
-        self.unreported += r.cost is None
-        self.truncated += getattr(r, "stop_reason", None) == "max_tokens"
-        for d in (self.stage, self.run):
-            d["turns"] += 1
-            d["usd"] = round(d["usd"] + usd, 6)
-            d["tokens"] += r.prompt_tokens + r.completion_tokens
-        self.split["input"] += getattr(r, "input_tokens", 0) or 0
-        self.split["output"] += r.completion_tokens
-        self.split["cache_write"] += getattr(r, "cache_write_tokens", 0) or 0
-        self.split["cache_read"] += getattr(r, "cache_read_tokens", 0) or 0
+        with self.lock:
+            self.unreported += r.cost is None
+            self.truncated += getattr(r, "stop_reason", None) == "max_tokens"
+            for d in (self.stage, self.run):
+                d["turns"] += 1
+                d["usd"] = round(d["usd"] + usd, 6)
+                d["tokens"] += r.prompt_tokens + r.completion_tokens
+            self.split["input"] += getattr(r, "input_tokens", 0) or 0
+            self.split["output"] += r.completion_tokens
+            self.split["cache_write"] += getattr(r, "cache_write_tokens", 0) or 0
+            self.split["cache_read"] += getattr(r, "cache_read_tokens", 0) or 0
+
+    def add_turns(self, turns: int, tokens: int) -> None:
+        """A Claude Code call's turns and tokens, added to the stage and run counters (brief 265: under the lock)."""
+        with self.lock:
+            for d in (self.stage, self.run):
+                d["turns"] += turns
+                d["tokens"] += tokens
 
 
 def chat_model(client, meter: Meter, log: list):
