@@ -268,7 +268,7 @@ def add_parser(sub) -> None:
             "  * --dry-run prints the plan and exits 0; a goal that cannot be read, or an unknown part, exits 2 with what to write instead."))
     p.add_argument("design", type=Path, help="a design directory with handover.yaml and AGENT.md (spec.md and spec.yaml to run it)")
     p.add_argument("--goal", action="append", default=[], metavar="GOAL",
-                   help="a typed goal, repeatable: lut<=700, ff<=900, bram<=2, dsp<=0, fmax>=150MHz, power<=0.5W, latency<=22clk, latency.echo<=22clk")
+                   help="a typed goal, repeatable: lut<=700, ff<=900, bram<=2, dsp<=0, fmax>=150MHz, power<=0.5W, latency<=22clk, latency.echo<=22clk, power<=2mW@saif (power for a stated switching activity), idle_power<=0.2mW@saif")
     p.add_argument("--retarget", metavar="PART_OR_BOARD", help="a part number (xc7a200tfbg484-1) or a board directory under boards/")
     p.add_argument("--dry-run", action="store_true", help="print the plan and stop (no run, no files written)")
     p.add_argument("--source", default="agent revise --goal", help="the source recorded in each goal (default: %(default)s)")

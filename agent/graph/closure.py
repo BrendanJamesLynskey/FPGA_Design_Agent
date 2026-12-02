@@ -833,7 +833,9 @@ def _small(dg: dict[str, Any] | None) -> dict[str, Any] | None:
             "power": {k: (dg.get("power") or {}).get(k) for k in ("total_w", "dynamic_w", "junction_c")},
             "setup_path": {k: p.get(k) for k in ("slack_ns", "source", "destination", "data_path_ns", "logic_levels",
                                                  "levels_by_type", "route_pct")} if p else None,
-            "setup_features": dg.get("setup_features"), "synth": dg.get("synth")}
+            "setup_features": dg.get("setup_features"), "synth": dg.get("synth"),
+            # brief 266: which low-power levers the design uses (flow/power_levers.py, advisory); no key without the build's power_levers.json
+            **({"power_levers": {i["id"]: i["status"] for i in dg["power_levers"].get("items", [])}} if dg.get("power_levers") else {})}
 
 
 # --- the agent-graph hook (stage 6, --closure on) ----------------------------------------------------------------

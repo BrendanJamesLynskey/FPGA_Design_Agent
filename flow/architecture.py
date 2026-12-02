@@ -50,6 +50,9 @@ RESET_MODELS = ("reset", "reprogram")
 #: acceptable (Altera Design Recommendations 18.1, 1.2.2.4: fixed after configuration, test only, the clocked logic is
 #: reset on every switch, or a wrong response just after a switch is harmless)
 CLOCK_MUX_PRIMITIVES = ("BUFGMUX_CTRL", "BUFGCTRL")
+#: ``clock_gates`` (brief 266): the clock-buffer primitives that gate one clock for power (glitch-free: the enable is sampled while the
+#: clock is low); a declared gate's output is the same clock domain as its input, so registers on it are not a derived clock
+CLOCK_GATE_PRIMITIVES = ("BUFGCE", "BUFHCE")
 CLOCK_MUX_CONDITIONS = ("static", "test_only", "reset_on_switch", "tolerant")
 #: ``clock_relations`` (brief 242): how each pair of clock domains relates; the flow writes set_clock_groups from it (never for ``related``)
 CLOCK_RELATION_KINDS = ("async", "related", "exclusive", "logically_exclusive")
@@ -158,6 +161,18 @@ def check_architecture(data: Any) -> list[str]:
                     elif dnames and d not in dnames:
                         errs.append(f"clock_muxes[{i}] ({m['instance']}): {d!r} is not a declared clock domain "
                                     f"({', '.join(sorted(dnames))})")
+    cg = data.get("clock_gates")
+    if cg is not None:
+        if not isinstance(cg, list):
+            errs.append("'clock_gates' must be a list (brief 266): each {instance, primitive, enable, reason}, primitive one of "
+                        f"{', '.join(CLOCK_GATE_PRIMITIVES)}")
+        else:
+            for i, g in enumerate(cg):
+                if not (isinstance(g, dict) and g.get("instance") and g.get("reason") and g.get("enable")
+                        and g.get("primitive") in CLOCK_GATE_PRIMITIVES):
+                    errs.append(f"clock_gates[{i}] must be a mapping with 'instance', 'primitive' in {', '.join(CLOCK_GATE_PRIMITIVES)}, "
+                                "'enable' (the signal that drives CE, from a register on the free-running clock) and a 'reason' "
+                                "(the requirement that allows a gated clock, for example a power goal)")
     cr = data.get("clock_relations")
     if cr is not None:
         if not isinstance(cr, list):

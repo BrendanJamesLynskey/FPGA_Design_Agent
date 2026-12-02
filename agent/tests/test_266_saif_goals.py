@@ -75,3 +75,9 @@ def test_build_tool_sets_the_lever_switch_for_a_power_goal(tmp_path: Path) -> No
     assert tools._power_goal(tmp_path) is True
     (tmp_path / "spec.yaml").write_text("budget: {power_w: 0.5}\n")
     assert tools._power_goal(tmp_path) is True
+
+
+def test_closure_history_records_the_levers_when_present() -> None:
+    assert "power_levers" not in closure._small({**DG})
+    dg = {**DG, "power_levers": {"advisory": True, "items": [{"id": "clock_gating", "status": "used"}, {"id": "bram_enable", "status": "n/a"}]}}
+    assert closure._small(dg)["power_levers"] == {"clock_gating": "used", "bram_enable": "n/a"}
