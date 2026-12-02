@@ -1,0 +1,1579 @@
+{
+ "designs": {
+  "b100_rapidwright": {
+   "checked": {
+    "files": 8,
+    "gate_equivalents_illustrative": null,
+    "generic_synthesis": "not_run (no top named)",
+    "netlist": "not run: module 'mac64_tx' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-PRIM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-PRIM rtl/chain_top.sv:20: instance of vendor primitive or macro BUFG",
+     "PORT-PRIM rtl/chain_top.sv:26: instance of vendor primitive or macro GTHE4_CHANNEL",
+     "PORT-ATTR rtl/chain_top.sv:25: synthesis attribute (DONT_TOUCH): read by one tool only",
+     "PORT-ATTR rtl/pcs_unit_bb.sv:3: synthesis attribute (black_box): read by one tool only",
+     "PORT-ATTR rtl/pcs_unit_e_bb.sv:3: synthesis attribute (black_box): read by one tool only"
+    ],
+    "status": "no"
+   },
+   "reason_count": 5,
+   "top": null
+  },
+  "b102_managed_ext": {
+   "checked": {
+    "files": 3,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'lfsr' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT rtl/crc32_d16.sv:38: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-SYNTH-UNKNOWN: module lfsr is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 2,
+   "top": "fcs_top"
+  },
+  "b102_managed_fcs": {
+   "checked": {
+    "files": 2,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'crc32_d16' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [],
+   "portable": {
+    "reasons": [
+     "PORT-SYNTH-UNKNOWN: module crc32_d16 is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module heartbeat is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 2,
+   "top": "fcs_top"
+  },
+  "b102_managed_pr": {
+   "checked": {
+    "files": 3,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'pcs_unit' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [],
+   "portable": {
+    "reasons": [
+     "PORT-SYNTH-UNKNOWN: module pcs_unit is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 1,
+   "top": "pr_top"
+  },
+  "b110_itch_ouch": {
+   "checked": {
+    "files": 9,
+    "gate_equivalents_illustrative": null,
+    "generic_synthesis": "not_run (no top named)",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-MEM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/book_core.sv:159: synthesis attribute (ram_style): read by one tool only",
+     "PORT-MEM rtl/book_core.sv:96: memory g_lv[0].lm, g_lv[1].lm, g_lv[2].lm is in module book_core, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)",
+     "PORT-MEM rtl/risk_glue.sv:192: memory dq, ho_cnt, pos is in module risk_glue, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 3,
+   "top": null
+  },
+  "b119_tcp_fast": {
+   "checked": {
+    "files": 2,
+    "gate_equivalents_illustrative": null,
+    "generic_synthesis": "not_run (no top named)",
+    "netlist": "not run: module 'book_core' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [],
+   "portable": {
+    "reasons": [],
+    "status": "yes"
+   },
+   "reason_count": 0,
+   "top": null
+  },
+  "b191_ps_axi_lat": {
+   "checked": {
+    "files": 2,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'psu_lat' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-PRIM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-PRIM rtl/ps_axi_lat_top.sv:45: instance of vendor primitive or macro xpm_cdc_sync_rst",
+     "PORT-SYNTH-UNKNOWN: module psu_lat is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module xpm_cdc_sync_rst is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 3,
+   "top": "ps_axi_lat_top"
+  },
+  "b194_assurance": {
+   "checked": {
+    "files": 4,
+    "gate_equivalents_illustrative": null,
+    "generic_synthesis": "not_run (no top named)",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-MEM",
+    "PORT-PRIM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/a194_ctrl.sv:88: synthesis attribute (fsm_safe_state): read by one tool only",
+     "PORT-ATTR rtl/a194_ctrl.sv:99: synthesis attribute (dont_touch): read by one tool only",
+     "PORT-PRIM rtl/a194_fifo.sv:53: instance of vendor primitive or macro RAMB36E1",
+     "PORT-ATTR rtl/a194_fifo.sv:72: synthesis attribute (ram_style): read by one tool only",
+     "PORT-ATTR rtl/a194_fifo.sv:83: synthesis attribute (ram_style): read by one tool only",
+     "PORT-MEM rtl/a194_fifo.sv:86: memory g_plain.mem is in module a194_fifo, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 6,
+   "top": null
+  },
+  "b196_secure_demo": {
+   "checked": {
+    "files": 4,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'a194_core' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT",
+    "PORT-PRIM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-PRIM rtl/b196_sysmon_guard.sv:24: instance of vendor primitive or macro SYSMONE4",
+     "PORT-INIT rtl/b196_top.sv:12: initial value on por (power-up state is not portable)",
+     "PORT-INIT rtl/b196_top.sv:23: initial value on tick (power-up state is not portable)",
+     "PORT-INIT rtl/b196_top.sv:24: initial value on lfsr (power-up state is not portable)",
+     "PORT-INIT rtl/b196_top.sv:57: initial value on led_q (power-up state is not portable)",
+     "PORT-SYNTH-UNKNOWN: module SYSMONE4 is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module a194_core is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 7,
+   "top": "b196_top"
+  },
+  "b2_acl_adxl362": {
+   "checked": {
+    "files": 3,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'fpga_shell' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [],
+   "portable": {
+    "reasons": [
+     "PORT-SYNTH-UNKNOWN: module fpga_shell is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module reset_sync is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module sync2 is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 3,
+   "top": "b2_acl_adxl362_top"
+  },
+  "b2_mic_pdm": {
+   "checked": {
+    "files": 3,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'fpga_shell' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [],
+   "portable": {
+    "reasons": [
+     "PORT-SYNTH-UNKNOWN: module fpga_shell is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module reset_sync is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module sync2 is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 3,
+   "top": "b2_mic_pdm_top"
+  },
+  "b2_qspi_jedec": {
+   "checked": {
+    "files": 3,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'fpga_shell' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-PRIM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-PRIM rtl/b2_qspi_jedec_top.sv:64: instance of vendor primitive or macro STARTUPE2",
+     "PORT-SYNTH-UNKNOWN: module STARTUPE2 is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module fpga_shell is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module reset_sync is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module sync2 is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 5,
+   "top": "b2_qspi_jedec_top"
+  },
+  "b2_tmp_adt7420": {
+   "checked": {
+    "files": 3,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'fpga_shell' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-TRISTATE"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-TRISTATE rtl/b2_tmp_adt7420_top.sv:17: tri-state or inout (inout)",
+     "PORT-TRISTATE rtl/b2_tmp_adt7420_top.sv:18: tri-state or inout (inout)",
+     "PORT-TRISTATE rtl/b2_tmp_adt7420_top.sv:39: tri-state or inout (1'bz)",
+     "PORT-TRISTATE rtl/b2_tmp_adt7420_top.sv:40: tri-state or inout (1'bz)",
+     "PORT-SYNTH-UNKNOWN: module fpga_shell is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module reset_sync is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module sync2 is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 7,
+   "top": "b2_tmp_adt7420_top"
+  },
+  "b30_hil_audio": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'dds_awg' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT",
+    "PORT-PRIM",
+    "PORT-TRISTATE"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-PRIM rtl/b30_hil_audio_top.sv:126: instance of vendor primitive or macro XADC",
+     "PORT-INIT rtl/b30_hil_audio_top.sv:44: initial value on tone_on (power-up state is not portable)",
+     "PORT-INIT rtl/b30_hil_audio_top.sv:45: initial value on step (power-up state is not portable)",
+     "PORT-INIT rtl/b30_hil_audio_top.sv:46: initial value on wave (power-up state is not portable)",
+     "PORT-INIT rtl/b30_hil_audio_top.sv:47: initial value on amp (power-up state is not portable)",
+     "PORT-INIT rtl/b30_hil_audio_top.sv:48: initial value on fc_expect (power-up state is not portable)",
+     "PORT-INIT rtl/b30_hil_audio_top.sv:61: initial value on tcnt (power-up state is not portable)",
+     "PORT-INIT rtl/b30_hil_audio_top.sv:62: initial value on tick (power-up state is not portable)",
+     "PORT-INIT rtl/b30_hil_audio_top.sv:72: initial value on pwm_cnt (power-up state is not portable)",
+     "PORT-INIT rtl/b30_hil_audio_top.sv:82: initial value on beat (power-up state is not portable)",
+     "PORT-INIT rtl/b30_hil_audio_top.sv:99: initial value on fcnt (power-up state is not portable)",
+     "PORT-INIT rtl/b30_hil_audio_top.sv:100: initial value on lfsr (power-up state is not portable)",
+     "PORT-INIT rtl/b30_hil_audio_top.sv:120: initial value on daddr (power-up state is not portable)",
+     "PORT-INIT rtl/b30_hil_audio_top.sv:122: initial value on xsel (power-up state is not portable)",
+     "PORT-INIT rtl/b30_hil_audio_top.sv:123: initial value on xpc (power-up state is not portable)",
+     "PORT-INIT rtl/b30_hil_audio_top.sv:124: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-TRISTATE rtl/b30_hil_audio_top.sv:80: tri-state or inout (1'bz)",
+     "PORT-SYNTH-UNKNOWN: module XADC is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module dds_awg is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module fpga_shell is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module frame_crc is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module freq_duty_counter is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module logic_analyser is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 23,
+   "top": "b30_hil_audio_top"
+  },
+  "b56a_gth_serdes": {
+   "checked": {
+    "files": 3,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'gth_wiz' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT",
+    "PORT-PRIM",
+    "PORT-TRISTATE"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-PRIM rtl/gth_serdes_core.sv:132: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:133: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:134: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:135: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:136: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:137: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:138: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:140: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:141: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:142: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:143: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:144: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:145: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:146: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:147: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:150: instance of vendor primitive or macro xpm_cdc_array_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:153: instance of vendor primitive or macro xpm_cdc_array_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:155: instance of vendor primitive or macro xpm_cdc_array_single",
+     "PORT-PRIM rtl/gth_serdes_core.sv:157: instance of vendor primitive or macro xpm_cdc_pulse",
+     "PORT-PRIM rtl/gth_serdes_core.sv:159: instance of vendor primitive or macro xpm_cdc_pulse",
+     "PORT-PRIM rtl/gth_serdes_core.sv:161: instance of vendor primitive or macro xpm_cdc_pulse",
+     "PORT-PRIM rtl/gth_serdes_core.sv:197: instance of vendor primitive or macro xpm_cdc_handshake",
+     "PORT-INIT rtl/gth_serdes_core.sv:95: initial value on wz_utx (power-up state is not portable)",
+     "PORT-INIT rtl/gth_serdes_core.sv:201: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-PRIM rtl/kr260_gth_top.sv:29: instance of vendor primitive or macro MMCME4_BASE",
+     "PORT-PRIM rtl/kr260_gth_top.sv:33: instance of vendor primitive or macro BUFG",
+     "PORT-PRIM rtl/kr260_gth_top.sv:34: instance of vendor primitive or macro IBUFDS_GTE4",
+     "PORT-PRIM rtl/kr260_gth_top.sv:42: instance of vendor primitive or macro xpm_cdc_sync_rst",
+     "PORT-PRIM rtl/kr260_gth_top.sv:57: instance of vendor primitive or macro SYSMONE4",
+     "PORT-TRISTATE rtl/kr260_gth_top.sv:23: tri-state or inout (inout)",
+     "PORT-TRISTATE rtl/kr260_gth_top.sv:24: tri-state or inout (inout)",
+     "PORT-TRISTATE rtl/kr260_gth_top.sv:47: tri-state or inout (1'bz)",
+     "PORT-TRISTATE rtl/kr260_gth_top.sv:48: tri-state or inout (1'bz)",
+     "PORT-SYNTH-UNKNOWN: module gth_wiz is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module xpm_cdc_array_single is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module xpm_cdc_pulse is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module xpm_cdc_single is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 37,
+   "top": "kr260_gth_top"
+  },
+  "b58a_trigger": {
+   "checked": {
+    "files": 11,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'rgmii_rx' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-INIT",
+    "PORT-PRIM",
+    "PORT-TRISTATE"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/book.sv:43: synthesis attribute (ram_style): read by one tool only",
+     "PORT-INIT rtl/book.sv:37: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-PRIM rtl/jtag_bus.sv:22: instance of vendor primitive or macro BSCANE2",
+     "PORT-PRIM rtl/jtag_bus.sv:45: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/jtag_bus.sv:47: instance of vendor primitive or macro xpm_cdc_array_single",
+     "PORT-PRIM rtl/jtag_bus.sv:65: instance of vendor primitive or macro xpm_cdc_array_single",
+     "PORT-PRIM rtl/kr260_top.sv:44: instance of vendor primitive or macro MMCME4_BASE",
+     "PORT-PRIM rtl/kr260_top.sv:49: instance of vendor primitive or macro BUFG",
+     "PORT-PRIM rtl/kr260_top.sv:50: instance of vendor primitive or macro BUFG",
+     "PORT-PRIM rtl/kr260_top.sv:56: instance of vendor primitive or macro BUFG",
+     "PORT-PRIM rtl/kr260_top.sv:57: instance of vendor primitive or macro BUFG",
+     "PORT-PRIM rtl/kr260_top.sv:61: instance of vendor primitive or macro BUFG",
+     "PORT-PRIM rtl/kr260_top.sv:62: instance of vendor primitive or macro xpm_cdc_async_rst",
+     "PORT-PRIM rtl/kr260_top.sv:64: instance of vendor primitive or macro IDELAYCTRL",
+     "PORT-PRIM rtl/kr260_top.sv:74: instance of vendor primitive or macro xpm_cdc_sync_rst",
+     "PORT-PRIM rtl/kr260_top.sv:80: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/kr260_top.sv:83: instance of vendor primitive or macro xpm_cdc_sync_rst",
+     "PORT-PRIM rtl/kr260_top.sv:85: instance of vendor primitive or macro xpm_cdc_sync_rst",
+     "PORT-PRIM rtl/kr260_top.sv:120: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/kr260_top.sv:122: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/kr260_top.sv:133: instance of vendor primitive or macro SYSMONE4",
+     "PORT-ATTR rtl/kr260_top.sv:64: synthesis attribute (IODELAY_GROUP): read by one tool only",
+     "PORT-TRISTATE rtl/kr260_top.sv:28: tri-state or inout (inout)",
+     "PORT-TRISTATE rtl/kr260_top.sv:38: tri-state or inout (inout)",
+     "PORT-TRISTATE rtl/kr260_top.sv:118: tri-state or inout (1'bz)",
+     "PORT-TRISTATE rtl/kr260_top.sv:119: tri-state or inout (1'bz)",
+     "PORT-ATTR rtl/lat_hist.sv:31: synthesis attribute (ram_style): read by one tool only",
+     "PORT-INIT rtl/lat_hist.sv:27: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/mdio_master.sv:26: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/order_ctl.sv:104: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/rules.sv:54: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/trigger_core.sv:214: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/trigger_core.sv:215: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/trigger_core.sv:216: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-SYNTH-UNKNOWN: module BSCANE2 is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module BUFG is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module IDELAYCTRL is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module MMCME4_BASE is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module rgmii_rx is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module rgmii_tx is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 40,
+   "top": "kr260_top"
+  },
+  "b59a_axi_tx": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'amd_axi_pc' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT",
+    "PORT-PRIM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-PRIM rtl/b59a_axi_tx_top.sv:102: instance of vendor primitive or macro XADC",
+     "PORT-INIT rtl/b59a_axi_tx_top.sv:94: initial value on daddr (power-up state is not portable)",
+     "PORT-INIT rtl/b59a_axi_tx_top.sv:98: initial value on xsel (power-up state is not portable)",
+     "PORT-INIT rtl/b59a_axi_tx_top.sv:99: initial value on xpc (power-up state is not portable)",
+     "PORT-INIT rtl/b59a_axi_tx_top.sv:100: initial value on alarms (power-up state is not portable)",
+     "PORT-INIT rtl/b59a_axi_tx_top.sv:130: initial value on viol_seen (power-up state is not portable)",
+     "PORT-INIT rtl/b59a_axi_tx_top.sv:135: initial value on a_q (power-up state is not portable)",
+     "PORT-INIT rtl/b59a_axi_tx_top.sv:136: initial value on top_q (power-up state is not portable)",
+     "PORT-INIT rtl/b59a_axi_tx_top.sv:101: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-SYNTH-UNKNOWN: module XADC is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module amd_axi_pc is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module amd_bram is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module amd_bram_ctrl is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module axi_tx_sys is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module fpga_shell is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 15,
+   "top": "b59a_axi_tx_top"
+  },
+  "b63d_nexys_net": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'arp_responder' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-INIT",
+    "PORT-PRIM",
+    "PORT-TRISTATE"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-PRIM rtl/b63d_nexys_net_top.sv:65: instance of vendor primitive or macro MMCME2_BASE",
+     "PORT-PRIM rtl/b63d_nexys_net_top.sv:70: instance of vendor primitive or macro BUFG",
+     "PORT-PRIM rtl/b63d_nexys_net_top.sv:71: instance of vendor primitive or macro BUFG",
+     "PORT-PRIM rtl/b63d_nexys_net_top.sv:72: instance of vendor primitive or macro ODDR",
+     "PORT-PRIM rtl/b63d_nexys_net_top.sv:420: instance of vendor primitive or macro XADC",
+     "PORT-ATTR rtl/b63d_nexys_net_top.sv:128: synthesis attribute (ASYNC_REG): read by one tool only",
+     "PORT-ATTR rtl/b63d_nexys_net_top.sv:443: synthesis attribute (ASYNC_REG): read by one tool only",
+     "PORT-INIT rtl/b63d_nexys_net_top.sv:414: initial value on daddr (power-up state is not portable)",
+     "PORT-INIT rtl/b63d_nexys_net_top.sv:416: initial value on xsel (power-up state is not portable)",
+     "PORT-INIT rtl/b63d_nexys_net_top.sv:417: initial value on xpc (power-up state is not portable)",
+     "PORT-INIT rtl/b63d_nexys_net_top.sv:450: initial value on beat (power-up state is not portable)",
+     "PORT-INIT rtl/b63d_nexys_net_top.sv:451: initial value on rx_led (power-up state is not portable)",
+     "PORT-INIT rtl/b63d_nexys_net_top.sv:418: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-TRISTATE rtl/b63d_nexys_net_top.sv:51: tri-state or inout (inout)",
+     "PORT-TRISTATE rtl/b63d_nexys_net_top.sv:135: tri-state or inout (1'bz)",
+     "PORT-SYNTH-UNKNOWN: module BUFG is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module MMCME2_BASE is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module ODDR is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module XADC is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module arp_responder is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module eth_mac_rmii is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 21,
+   "top": "b63d_nexys_net_top"
+  },
+  "b64b_zedboard": {
+   "checked": {
+    "files": 2,
+    "gate_equivalents_illustrative": null,
+    "generic_synthesis": "not_run (no top named)",
+    "netlist": "not run: module 'axil_xbar' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/zb_accel.sv:19: synthesis attribute (X_INTERFACE_INFO): read by one tool only",
+     "PORT-ATTR rtl/zb_accel.sv:20: synthesis attribute (X_INTERFACE_PARAMETER): read by one tool only",
+     "PORT-ATTR rtl/zb_accel.sv:22: synthesis attribute (X_INTERFACE_INFO): read by one tool only",
+     "PORT-ATTR rtl/zb_accel.sv:23: synthesis attribute (X_INTERFACE_PARAMETER): read by one tool only",
+     "PORT-ATTR rtl/zb_ctrl.sv:16: synthesis attribute (X_INTERFACE_INFO): read by one tool only",
+     "PORT-ATTR rtl/zb_ctrl.sv:17: synthesis attribute (X_INTERFACE_PARAMETER): read by one tool only",
+     "PORT-ATTR rtl/zb_ctrl.sv:19: synthesis attribute (X_INTERFACE_INFO): read by one tool only",
+     "PORT-ATTR rtl/zb_ctrl.sv:20: synthesis attribute (X_INTERFACE_PARAMETER): read by one tool only"
+    ],
+    "status": "no"
+   },
+   "reason_count": 8,
+   "top": null
+  },
+  "b87_ml_trading": {
+   "checked": {
+    "files": 3,
+    "gate_equivalents_illustrative": null,
+    "generic_synthesis": "not_run (no top named)",
+    "netlist": "not run: module 'mlp_hls4ml' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [],
+   "portable": {
+    "reasons": [],
+    "status": "yes"
+   },
+   "reason_count": 0,
+   "top": null
+  },
+  "b89_lutnet_gen": {
+   "checked": {
+    "files": 0,
+    "gate_equivalents_illustrative": null,
+    "generic_synthesis": "not_run (no top named)",
+    "netlist": "ran",
+    "text_scan": "not run: no HDL source files"
+   },
+   "codes": [],
+   "portable": {
+    "reasons": [],
+    "status": "yes"
+   },
+   "reason_count": 0,
+   "top": null
+  },
+  "b91_lowbit": {
+   "checked": {
+    "files": 0,
+    "gate_equivalents_illustrative": null,
+    "generic_synthesis": "not_run (no top named)",
+    "netlist": "ran",
+    "text_scan": "not run: no HDL source files"
+   },
+   "codes": [],
+   "portable": {
+    "reasons": [],
+    "status": "yes"
+   },
+   "reason_count": 0,
+   "top": null
+  },
+  "b92_history_attention": {
+   "checked": {
+    "files": 0,
+    "gate_equivalents_illustrative": null,
+    "generic_synthesis": "not_run (no top named)",
+    "netlist": "ran",
+    "text_scan": "not run: no HDL source files"
+   },
+   "codes": [],
+   "portable": {
+    "reasons": [],
+    "status": "yes"
+   },
+   "reason_count": 0,
+   "top": null
+  },
+  "b93_precompute": {
+   "checked": {
+    "files": 2,
+    "gate_equivalents_illustrative": null,
+    "generic_synthesis": "not_run (no top named)",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-MEM",
+    "PORT-RST"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-RST rtl/ml_feat_pre.sv:94: state register c_tr in ml_feat_pre has no reset (its next value depends on its own value): a portable block cannot rely on power-up state",
+     "PORT-RST rtl/ml_feat_pre.sv:94: state register c_ofi in ml_feat_pre has no reset (its next value depends on its own value): a portable block cannot rely on power-up state",
+     "PORT-RST rtl/ml_feat_pre.sv:94: state register c_dir in ml_feat_pre has no reset (its next value depends on its own value): a portable block cannot rely on power-up state",
+     "PORT-MEM rtl/ml_feat_pre.sv:97: memory ofi_w, tr_w is in module ml_feat_pre, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 4,
+   "top": null
+  },
+  "b96_kr260_10g": {
+   "checked": {
+    "files": 16,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'gth_wiz' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT",
+    "PORT-PRIM",
+    "PORT-TRISTATE"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-PRIM rtl/b96_core.sv:124: instance of vendor primitive or macro xpm_cdc_array_single",
+     "PORT-PRIM rtl/b96_core.sv:125: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/b96_core.sv:126: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/b96_core.sv:129: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/b96_core.sv:130: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/b96_core.sv:131: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/b96_core.sv:132: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/b96_core.sv:133: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/b96_core.sv:134: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/b96_core.sv:135: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/b96_core.sv:140: instance of vendor primitive or macro xpm_cdc_array_single",
+     "PORT-PRIM rtl/b96_core.sv:142: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/b96_core.sv:143: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/b96_core.sv:144: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/b96_core.sv:145: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/b96_core.sv:146: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/b96_core.sv:147: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/b96_core.sv:157: instance of vendor primitive or macro xpm_cdc_pulse",
+     "PORT-PRIM rtl/b96_core.sv:158: instance of vendor primitive or macro xpm_cdc_pulse",
+     "PORT-PRIM rtl/b96_core.sv:159: instance of vendor primitive or macro xpm_cdc_pulse",
+     "PORT-PRIM rtl/b96_core.sv:160: instance of vendor primitive or macro xpm_cdc_pulse",
+     "PORT-PRIM rtl/b96_core.sv:191: instance of vendor primitive or macro xpm_cdc_pulse",
+     "PORT-PRIM rtl/b96_core.sv:204: instance of vendor primitive or macro xpm_cdc_pulse",
+     "PORT-PRIM rtl/b96_core.sv:205: instance of vendor primitive or macro xpm_cdc_pulse",
+     "PORT-PRIM rtl/b96_core.sv:206: instance of vendor primitive or macro xpm_cdc_pulse",
+     "PORT-PRIM rtl/b96_core.sv:207: instance of vendor primitive or macro xpm_cdc_pulse",
+     "PORT-PRIM rtl/b96_core.sv:208: instance of vendor primitive or macro xpm_cdc_pulse",
+     "PORT-PRIM rtl/b96_core.sv:209: instance of vendor primitive or macro xpm_cdc_array_single",
+     "PORT-INIT rtl/b96_core.sv:80: initial value on wz_utx (power-up state is not portable)",
+     "PORT-INIT rtl/b96_core.sv:259: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-PRIM rtl/hs_vec.sv:19: instance of vendor primitive or macro xpm_cdc_handshake",
+     "PORT-INIT rtl/hs_vec.sv:14: initial value on send (power-up state is not portable)",
+     "PORT-INIT rtl/hs_vec.sv:22: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-PRIM rtl/kr260_10g_top.sv:34: instance of vendor primitive or macro MMCME4_BASE",
+     "PORT-PRIM rtl/kr260_10g_top.sv:38: instance of vendor primitive or macro BUFG",
+     "PORT-PRIM rtl/kr260_10g_top.sv:39: instance of vendor primitive or macro IBUFDS_GTE4",
+     "PORT-PRIM rtl/kr260_10g_top.sv:47: instance of vendor primitive or macro xpm_cdc_sync_rst",
+     "PORT-PRIM rtl/kr260_10g_top.sv:60: instance of vendor primitive or macro SYSMONE4",
+     "PORT-TRISTATE rtl/kr260_10g_top.sv:28: tri-state or inout (inout)",
+     "PORT-TRISTATE rtl/kr260_10g_top.sv:29: tri-state or inout (inout)",
+     "PORT-TRISTATE rtl/kr260_10g_top.sv:51: tri-state or inout (1'bz)",
+     "PORT-TRISTATE rtl/kr260_10g_top.sv:52: tri-state or inout (1'bz)",
+     "PORT-PRIM rtl/rate_match.sv:51: instance of vendor primitive or macro xpm_fifo_async",
+     "PORT-PRIM rtl/rate_match.sv:64: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-INIT rtl/rate_match.sv:35: initial value on n_ovf (power-up state is not portable)",
+     "PORT-PRIM rtl/rate_match_gp.sv:78: instance of vendor primitive or macro xpm_cdc_gray",
+     "PORT-PRIM rtl/rate_match_gp.sv:81: instance of vendor primitive or macro xpm_cdc_gray",
+     "PORT-PRIM rtl/rate_match_gp.sv:86: instance of vendor primitive or macro xpm_cdc_array_single",
+     "PORT-PRIM rtl/rate_match_gp.sv:93: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-INIT rtl/rate_match_gp.sv:39: initial value on n_ovf (power-up state is not portable)",
+     "PORT-INIT rtl/rate_match_gp.sv:57: initial value on wbin (power-up state is not portable)",
+     "PORT-INIT rtl/rate_match_gp.sv:80: initial value on rbin (power-up state is not portable)",
+     "PORT-PRIM rtl/rx_path.sv:84: instance of vendor primitive or macro xpm_cdc_gray",
+     "PORT-INIT rtl/rx_path.sv:82: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/rx_path.sv:99: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/rx_path.sv:116: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/rx_path_legacy.sv:52: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/trade64.sv:121: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-SYNTH-UNKNOWN: module gth_wiz is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module xpm_cdc_array_single is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 62,
+   "top": "kr260_10g_top"
+  },
+  "m141_ddr2_sched": {
+   "checked": {
+    "files": 2,
+    "gate_equivalents_illustrative": null,
+    "generic_synthesis": "not_run (no top named)",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-RST"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-RST rtl/ddr2_sched.sv:282: state register q_tag in ddr2_sched has no reset (its next value depends on its own value): a portable block cannot rely on power-up state",
+     "PORT-RST rtl/ddr2_sched.sv:282: state register q_row in ddr2_sched has no reset (its next value depends on its own value): a portable block cannot rely on power-up state",
+     "PORT-RST rtl/ddr2_sched.sv:282: state register q_col in ddr2_sched has no reset (its next value depends on its own value): a portable block cannot rely on power-up state",
+     "PORT-RST rtl/ddr2_sched.sv:282: state register q_bank in ddr2_sched has no reset (its next value depends on its own value): a portable block cannot rely on power-up state",
+     "PORT-RST rtl/ddr2_sched.sv:282: state register orow in ddr2_sched has no reset (its next value depends on its own value): a portable block cannot rely on power-up state"
+    ],
+    "status": "no"
+   },
+   "reason_count": 5,
+   "top": null
+  },
+  "t1_dimmer_counter": {
+   "checked": {
+    "files": 4,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: module 'fpga_shell' is instantiated but not defined in the build's sources (and is not a recognised AMD primitive, XPM macro or build IP): its body is not judged",
+    "text_scan": "ran"
+   },
+   "codes": [],
+   "portable": {
+    "reasons": [
+     "PORT-SYNTH-UNKNOWN: module fpga_shell is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module reset_sync is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module sync2 is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 3,
+   "top": "t1_dimmer_counter_top"
+  }
+ },
+ "designs_counts": {
+  "no": 22,
+  "yes": 5
+ },
+ "ip_lib": {
+  "adc_histogram": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 63382.0,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-INIT",
+    "PORT-MEM",
+    "PORT-RST"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/adc_histogram.sv:53: synthesis attribute (ram_style): read by one tool only",
+     "PORT-ATTR rtl/adc_histogram.sv:54: synthesis attribute (ram_style): read by one tool only",
+     "PORT-ATTR rtl/adc_histogram.sv:61: synthesis attribute (ram_style): read by one tool only",
+     "PORT-INIT rtl/adc_histogram.sv:26: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-RST rtl/adc_histogram.sv:70: state register cw in adc_histogram has no reset (its next value depends on its own value): a portable block cannot rely on power-up state",
+     "PORT-MEM rtl/adc_histogram.sv:63: memory g_dist.mem is in module adc_histogram, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 6,
+   "top": "adc_histogram"
+  },
+  "arp_responder": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 10042.2,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT",
+    "PORT-MEM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT rtl/arp_responder.sv:57: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-MEM rtl/arp_responder.sv:114: memory c_ip, c_mac, c_v is in module arp_responder, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 2,
+   "top": "arp_responder"
+  },
+  "axi_reg_slice": {
+   "checked": {
+    "files": 4,
+    "gate_equivalents_illustrative": 2427.3,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT pipe_reg.sv:58: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT pipe_reg.sv:61: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT pipe_reg.sv:64: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT pipe_reg.sv:123: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT pipe_reg.sv:126: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT pipe_reg.sv:129: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT pipe_reg_slice.sv:41: initial value on f_init (power-up state is not portable)",
+     "PORT-INIT pipe_reg_slice.sv:100: initial value on f_init (power-up state is not portable)",
+     "PORT-INIT pipe_reg_slice.sv:171: initial value on f_init (power-up state is not portable)",
+     "PORT-INIT pipe_reg_slice.sv:252: initial value on f_init (power-up state is not portable)",
+     "PORT-INIT pipe_reg_slice.sv:327: initial value on f_init (power-up state is not portable)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 11,
+   "top": "axil_reg_slice"
+  },
+  "axil_table_ctrl": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 6109.1,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [],
+   "portable": {
+    "reasons": [],
+    "status": "yes"
+   },
+   "reason_count": 0,
+   "top": "axil_table_ctrl"
+  },
+  "axil_xbar": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 1317.9,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT",
+    "PORT-MEM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT rtl/axil_xbar.sv:78: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/axil_xbar.sv:99: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-MEM rtl/axil_xbar.sv:139: memory r_addr, r_ardone, r_data is in module axil_xbar, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 3,
+   "top": "axil_xbar"
+  },
+  "ce_sync": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 20.0,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-INIT"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/ce_sync.sv:36: synthesis attribute (DONT_TOUCH): read by one tool only",
+     "PORT-ATTR rtl/ce_sync.sv:44: synthesis attribute (ASYNC_REG): read by one tool only",
+     "PORT-INIT rtl/ce_sync.sv:27: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 3,
+   "top": "ce_sync"
+  },
+  "crc32_step": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 914.6,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT rtl/crc32_step.sv:21: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 1,
+   "top": "crc32_step"
+  },
+  "credit_chan": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 2702.4,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT",
+    "PORT-MEM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT rtl/credit_chan.sv:226: initial value on f_init (power-up state is not portable)",
+     "PORT-INIT rtl/credit_chan.sv:56: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/credit_chan.sv:59: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/credit_chan.sv:62: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/credit_chan.sv:120: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/credit_chan.sv:123: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/credit_chan.sv:126: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/credit_chan.sv:129: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-MEM rtl/credit_chan.sv:187: memory mem is in module credit_core, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 9,
+   "top": "credit_chan"
+  },
+  "dds_awg": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 1963.3,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-INIT",
+    "PORT-MEM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/dds_awg.sv:61: synthesis attribute (rom_style): read by one tool only",
+     "PORT-ATTR rtl/dds_awg.sv:65: synthesis attribute (rom_style): read by one tool only",
+     "PORT-INIT rtl/dds_awg.sv:23: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/dds_awg.sv:62: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/dds_awg.sv:66: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-MEM rtl/dds_awg.sv:66: memory g_bram.rom is in module dds_awg, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 6,
+   "top": "dds_awg"
+  },
+  "eth_mac_rgmii": {
+   "checked": {
+    "files": 13,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-INIT",
+    "PORT-PRIM",
+    "PORT-RST",
+    "PORT-SYNC"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/rgmii_rx.sv:10: synthesis pragma comment (uses): read by one tool only",
+     "PORT-PRIM rtl/rgmii_rx.sv:38: instance of vendor primitive or macro IDELAYE3",
+     "PORT-PRIM rtl/rgmii_rx.sv:48: instance of vendor primitive or macro IDDR",
+     "PORT-PRIM rtl/rgmii_rx.sv:51: instance of vendor primitive or macro IDDRE1",
+     "PORT-ATTR rtl/rgmii_rx.sv:38: synthesis attribute (IODELAY_GROUP): read by one tool only",
+     "PORT-INIT rtl/rgmii_rx.sv:28: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-PRIM rtl/rgmii_tx.sv:79: instance of vendor primitive or macro ODDR",
+     "PORT-PRIM rtl/rgmii_tx.sv:82: instance of vendor primitive or macro ODDR",
+     "PORT-PRIM rtl/rgmii_tx.sv:84: instance of vendor primitive or macro ODDR",
+     "PORT-PRIM rtl/rgmii_tx.sv:88: instance of vendor primitive or macro ODDRE1",
+     "PORT-PRIM rtl/rgmii_tx.sv:90: instance of vendor primitive or macro ODDRE1",
+     "PORT-PRIM rtl/rgmii_tx.sv:91: instance of vendor primitive or macro ODDRE1",
+     "PORT-INIT rtl/rgmii_tx.sv:33: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-PRIM rtl/gmii_cdc.sv:31: instance of vendor primitive or macro xpm_fifo_async",
+     "PORT-PRIM rtl/gmii_cdc.sv:49: instance of vendor primitive or macro xpm_cdc_pulse",
+     "PORT-PRIM rtl/gmii_cdc.sv:54: instance of vendor primitive or macro xpm_cdc_gray",
+     "PORT-INIT rtl/mac_rx.sv:43: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/mac_tx.sv:42: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-ATTR rtl/eth_rx_sf.sv:120: synthesis attribute (ram_style): read by one tool only",
+     "PORT-ATTR rtl/eth_rx_sf.sv:126: synthesis attribute (ram_style): read by one tool only",
+     "PORT-INIT rtl/eth_rx_sf.sv:41: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/eth_rx_classify.sv:56: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/eth_mac_stats.sv:66: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-PRIM rtl/eth_mac_rgmii.sv:146: instance of vendor primitive or macro xpm_cdc_sync_rst",
+     "PORT-PRIM rtl/eth_mac_rgmii.sv:149: instance of vendor primitive or macro xpm_cdc_array_single",
+     "PORT-INIT rtl/eth_mac_rgmii.sv:127: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rmii_rx.sv:37: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rmii_tx.sv:30: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-RST rtl/rgmii_rx.sv:63: state register lo in rgmii_rx has no reset (its next value depends on its own value): a portable block cannot rely on power-up state",
+     "PORT-SYNC rtl/rgmii_tx.sv:70: k1 (clock clk) feeds register k1_90 (clock tclk) in rgmii_tx without a module named <name>_sync between them (an integrator swaps a library cell for the wrapper)",
+     "PORT-SYNC rtl/rgmii_tx.sv:70: k2 (clock clk) feeds register k2_90 (clock tclk) in rgmii_tx without a module named <name>_sync between them (an integrator swaps a library cell for the wrapper)",
+     "PORT-SYNTH-UNKNOWN: module IDDRE1 is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module ODDRE1 is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module xpm_cdc_array_single is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module xpm_cdc_gray is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module xpm_cdc_pulse is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module xpm_cdc_sync_rst is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 37,
+   "top": "eth_mac_rgmii"
+  },
+  "eth_mac_rmii": {
+   "checked": {
+    "files": 4,
+    "gate_equivalents_illustrative": 3242.5,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT",
+    "PORT-MEM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT rtl/rmii_rx.sv:37: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/rmii_tx.sv:30: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-MEM rtl/rmii_rx.sv:135: memory hold is in module rmii_rx, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 3,
+   "top": "eth_mac_rmii"
+  },
+  "fir": {
+   "checked": {
+    "files": 5,
+    "gate_equivalents_illustrative": 23556.3,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-INIT",
+    "PORT-MEM",
+    "PORT-RST"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT rtl/fir.sv:51: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-ATTR rtl/fir_fold.sv:174: synthesis attribute (use_dsp): read by one tool only",
+     "PORT-ATTR rtl/fir_parallel.sv:9: synthesis attribute (use_dsp): read by one tool only",
+     "PORT-ATTR rtl/fir_ram.sv:22: synthesis attribute (ram_style): read by one tool only",
+     "PORT-ATTR rtl/fir_ram.sv:28: synthesis attribute (ram_style): read by one tool only",
+     "PORT-MEM rtl/fir_fold.sv:188: memory q, tree is in module fir_fold, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)",
+     "PORT-RST rtl/fir_mac.sv:21: state register acc in fir_mac has no reset (its next value depends on its own value): a portable block cannot rely on power-up state",
+     "PORT-MEM rtl/fir_ram.sv:24: memory g_block.mem is in module fir_ram, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 8,
+   "top": "fir"
+  },
+  "frame_crc": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 3766.6,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT rtl/frame_crc.sv:21: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 1,
+   "top": "frame_crc"
+  },
+  "freq_duty_counter": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 1529.3,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-INIT"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/freq_duty_counter.sv:22: synthesis attribute (ASYNC_REG): read by one tool only",
+     "PORT-INIT rtl/freq_duty_counter.sv:16: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 2,
+   "top": "freq_duty_counter"
+  },
+  "icmp_echo": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 162695.0,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-INIT",
+    "PORT-MEM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/icmp_echo.sv:136: synthesis attribute (ram_style): read by one tool only",
+     "PORT-ATTR rtl/icmp_echo.sv:142: synthesis attribute (ram_style): read by one tool only",
+     "PORT-INIT rtl/icmp_echo.sv:40: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-MEM rtl/icmp_echo.sv:144: memory g_bram.mem is in module icmp_echo, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 4,
+   "top": "icmp_echo"
+  },
+  "igmp_join": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 11435.6,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT",
+    "PORT-MEM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT rtl/igmp_join.sv:47: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-MEM rtl/igmp_join.sv:132: memory rq, tmr is in module igmp_join, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 2,
+   "top": "igmp_join"
+  },
+  "ipv4_udp_rx": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 7646.1,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT",
+    "PORT-RST"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT rtl/ipv4_udp_rx.sv:50: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-RST rtl/ipv4_udp_rx.sv:120: state register verd in ipv4_udp_rx has no reset (its next value depends on its own value): a portable block cannot rely on power-up state"
+    ],
+    "status": "no"
+   },
+   "reason_count": 2,
+   "top": "ipv4_udp_rx"
+  },
+  "ipv4_udp_tx": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 117481.8,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-INIT",
+    "PORT-MEM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/ipv4_udp_tx.sv:124: synthesis attribute (ram_style): read by one tool only",
+     "PORT-ATTR rtl/ipv4_udp_tx.sv:130: synthesis attribute (ram_style): read by one tool only",
+     "PORT-INIT rtl/ipv4_udp_tx.sv:42: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-MEM rtl/ipv4_udp_tx.sv:132: memory g_bram.mem is in module ipv4_udp_tx, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 4,
+   "top": "ipv4_udp_tx"
+  },
+  "jtag_regs": {
+   "checked": {
+    "files": 3,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-PRIM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-PRIM rtl/jtag_bus.sv:22: instance of vendor primitive or macro BSCANE2",
+     "PORT-PRIM rtl/jtag_bus.sv:45: instance of vendor primitive or macro xpm_cdc_single",
+     "PORT-PRIM rtl/jtag_bus.sv:47: instance of vendor primitive or macro xpm_cdc_array_single",
+     "PORT-PRIM rtl/jtag_bus.sv:65: instance of vendor primitive or macro xpm_cdc_array_single",
+     "PORT-PRIM rtl/jtag_regs.sv:19: instance of vendor primitive or macro USR_ACCESSE2",
+     "PORT-SYNTH-UNKNOWN: module BSCANE2 is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module USR_ACCESSE2 is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module xpm_cdc_array_single is not known to Yosys: a vendor primitive or a missing file",
+     "PORT-SYNTH-UNKNOWN: module xpm_cdc_single is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 9,
+   "top": "jtag_regs"
+  },
+  "l2_switch": {
+   "checked": {
+    "files": 3,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: ip_lib/l2_switch/rtl/l2_switch.sv:65: ERROR: unroll limit of 4000 exhausted [--unroll-limit=]; ERROR: Design elaboration failed; see full log for details",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-INIT"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/l2_switch.sv:81: synthesis attribute (ram_style): read by one tool only",
+     "PORT-INIT rtl/l2_switch.sv:52: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/l2_switch.sv:65: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-ATTR match_exact.sv:67: synthesis attribute (ram_style): read by one tool only",
+     "PORT-ATTR match_exact.sv:68: synthesis attribute (ram_style): read by one tool only",
+     "PORT-INIT match_exact.sv:46: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT match_exact.sv:73: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-ATTR pkt_queue_sched.sv:59: synthesis attribute (ram_style): read by one tool only",
+     "PORT-INIT pkt_queue_sched.sv:44: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-SYNTH-CHECK: ../../home/brendan/Claude_sandbox/_worktrees/268-portable/ip_lib/l2_switch/rtl/l2_switch.sv:65: ERROR: unroll limit of 4000 exhausted [--unroll-limit=]; ERROR: Design elaboration failed; see full log for details"
+    ],
+    "status": "no"
+   },
+   "reason_count": 10,
+   "top": "l2_switch"
+  },
+  "logic_analyser": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 151579.9,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT",
+    "PORT-MEM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT rtl/logic_analyser.sv:33: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-MEM rtl/logic_analyser.sv:112: memory mem is in module logic_analyser, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 2,
+   "top": "logic_analyser"
+  },
+  "match_exact": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 1605592.1,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-INIT",
+    "PORT-MEM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/match_exact.sv:67: synthesis attribute (ram_style): read by one tool only",
+     "PORT-ATTR rtl/match_exact.sv:68: synthesis attribute (ram_style): read by one tool only",
+     "PORT-INIT rtl/match_exact.sv:46: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/match_exact.sv:73: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-MEM rtl/match_exact.sv:74: memory bank0, bank1, s_act is in module match_exact, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 5,
+   "top": "match_exact"
+  },
+  "match_lpm": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "not run: ip_lib/match_lpm/rtl/match_lpm.sv:56: ERROR: unroll limit of 4000 exhausted [--unroll-limit=]; ip_lib/match_lpm/rtl/match_lpm.sv:57: ERROR: unroll limit of 4000 exhausted [--unroll-limit=]",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-INIT"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/match_lpm.sv:50: synthesis attribute (ram_style): read by one tool only",
+     "PORT-ATTR rtl/match_lpm.sv:51: synthesis attribute (ram_style): read by one tool only",
+     "PORT-ATTR rtl/match_lpm.sv:52: synthesis attribute (ram_style): read by one tool only",
+     "PORT-ATTR rtl/match_lpm.sv:53: synthesis attribute (ram_style): read by one tool only",
+     "PORT-INIT rtl/match_lpm.sv:38: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/match_lpm.sv:54: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-SYNTH-CHECK: ../../home/brendan/Claude_sandbox/_worktrees/268-portable/ip_lib/match_lpm/rtl/match_lpm.sv:56: ERROR: unroll limit of 4000 exhausted [--unroll-limit=]; ../../home/brendan/Claude_sandbox/_worktrees/268-portable/ip_lib/match_lpm/rtl/match_lpm.sv:57: ERROR: unroll limit of 4000 exhausted [--unroll-limit=]; ../../home/brendan/Claude_sandbox/_worktrees/268-portable/ip_lib/match_lpm/rtl/match_lpm.sv:58: ERROR: unroll limit of 4000 exhausted [--unroll-limit=]"
+    ],
+    "status": "no"
+   },
+   "reason_count": 7,
+   "top": "match_lpm"
+  },
+  "match_ternary": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 83119.8,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-INIT",
+    "PORT-MEM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/match_ternary.sv:55: synthesis attribute (ram_style): read by one tool only",
+     "PORT-ATTR rtl/match_ternary.sv:116: synthesis attribute (ram_style): read by one tool only",
+     "PORT-INIT rtl/match_ternary.sv:42: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/match_ternary.sv:57: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/match_ternary.sv:117: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-MEM rtl/match_ternary.sv:57: memory act_ram, g_e[0].g_c[0].r, g_e[0].g_c[1].r is in module match_ternary, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 6,
+   "top": "match_ternary"
+  },
+  "mdio_master": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 1603.8,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT rtl/mdio_master.sv:72: initial value on f_init (power-up state is not portable)",
+     "PORT-INIT rtl/mdio_master.sv:73: initial value on f_busy_q (power-up state is not portable)",
+     "PORT-INIT rtl/mdio_master.sv:29: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 3,
+   "top": "mdio_master"
+  },
+  "pipe_reg": {
+   "checked": {
+    "files": 2,
+    "gate_equivalents_illustrative": 542.4,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT rtl/pipe_reg.sv:58: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/pipe_reg.sv:61: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/pipe_reg.sv:64: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/pipe_reg.sv:123: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/pipe_reg.sv:126: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/pipe_reg.sv:129: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-INIT rtl/pipe_reg_slice.sv:41: initial value on f_init (power-up state is not portable)",
+     "PORT-INIT rtl/pipe_reg_slice.sv:100: initial value on f_init (power-up state is not portable)",
+     "PORT-INIT rtl/pipe_reg_slice.sv:171: initial value on f_init (power-up state is not portable)",
+     "PORT-INIT rtl/pipe_reg_slice.sv:252: initial value on f_init (power-up state is not portable)",
+     "PORT-INIT rtl/pipe_reg_slice.sv:327: initial value on f_init (power-up state is not portable)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 11,
+   "top": "pipe_reg"
+  },
+  "pkt_parser": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 11947.2,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT rtl/pkt_parser.sv:38: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 1,
+   "top": "pkt_parser"
+  },
+  "pkt_queue_sched": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 649365.8,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-ATTR",
+    "PORT-INIT",
+    "PORT-MEM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-ATTR rtl/pkt_queue_sched.sv:59: synthesis attribute (ram_style): read by one tool only",
+     "PORT-INIT rtl/pkt_queue_sched.sv:44: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-MEM rtl/pkt_queue_sched.sv:72: memory deficit, dmem, drp is in module pkt_queue_sched, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 3,
+   "top": "pkt_queue_sched"
+  },
+  "pkt_rewrite": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 4919.8,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [],
+   "portable": {
+    "reasons": [],
+    "status": "yes"
+   },
+   "reason_count": 0,
+   "top": "pkt_rewrite"
+  },
+  "sg_dma": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 5927.7,
+    "generic_synthesis": "pass",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT",
+    "PORT-MEM"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-INIT rtl/sg_dma.sv:109: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-MEM rtl/sg_dma.sv:167: memory bq_last, bq_n is in module sg_dma, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+    ],
+    "status": "no"
+   },
+   "reason_count": 2,
+   "top": "sg_dma"
+  },
+  "ts_cross": {
+   "checked": {
+    "files": 1,
+    "gate_equivalents_illustrative": 0.0,
+    "generic_synthesis": "fail",
+    "netlist": "ran",
+    "text_scan": "ran"
+   },
+   "codes": [
+    "PORT-INIT",
+    "PORT-PRIM",
+    "PORT-RST"
+   ],
+   "portable": {
+    "reasons": [
+     "PORT-PRIM rtl/ts_cross.sv:62: instance of vendor primitive or macro xpm_cdc_handshake",
+     "PORT-INIT rtl/ts_cross.sv:46: initial value on hold (power-up state is not portable)",
+     "PORT-INIT rtl/ts_cross.sv:47: initial value on send (power-up state is not portable)",
+     "PORT-INIT rtl/ts_cross.sv:61: initial value on dack (power-up state is not portable)",
+     "PORT-INIT rtl/ts_cross.sv:72: initial value on acc (power-up state is not portable)",
+     "PORT-INIT rtl/ts_cross.sv:73: initial value on ep (power-up state is not portable)",
+     "PORT-INIT rtl/ts_cross.sv:74: initial value on vld (power-up state is not portable)",
+     "PORT-INIT rtl/ts_cross.sv:36: initial block outside `ifndef SYNTHESIS (power-up state and simulation setup are not portable)",
+     "PORT-RST rtl/ts_cross.sv:49: state register send in ts_cross has no reset (its next value depends on its own value): a portable block cannot rely on power-up state",
+     "PORT-RST rtl/ts_cross.sv:77: state register ep in ts_cross has no reset (its next value depends on its own value): a portable block cannot rely on power-up state",
+     "PORT-RST rtl/ts_cross.sv:77: state register acc in ts_cross has no reset (its next value depends on its own value): a portable block cannot rely on power-up state",
+     "PORT-SYNTH-UNKNOWN: module xpm_cdc_handshake is not known to Yosys: a vendor primitive or a missing file"
+    ],
+    "status": "no"
+   },
+   "reason_count": 12,
+   "top": "ts_cross"
+  }
+ },
+ "ip_lib_counts": {
+  "no": 29,
+  "yes": 2
+ },
+ "schema": "fpga-design-agent/portable/v1"
+}

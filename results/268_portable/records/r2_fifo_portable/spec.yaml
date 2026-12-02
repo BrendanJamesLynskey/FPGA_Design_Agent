@@ -1,0 +1,275 @@
+name: sync_fifo
+title: Synchronous FIFO with almost-full flag
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: sync_fifo
+clocks:
+- name: clk
+  edge: rising
+  frequency_mhz: 100
+  note: single clock domain; block is simulated standalone, no board pin
+reset:
+  name: rst
+  type: synchronous
+  polarity: active_high
+  min_cycles: 1
+parameters:
+  WIDTH: 8
+  DEPTH: 8
+  AF_LEVEL: 6
+ports:
+- name: clk
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: rst
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: wr_en
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: wr_data
+  direction: internal
+  width: WIDTH
+  board_pin_role: none
+- name: rd_en
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: rd_data
+  direction: internal
+  width: WIDTH
+  board_pin_role: none
+- name: full
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: empty
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: almost_full
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: count
+  direction: internal
+  width: $clog2(DEPTH)+1
+  board_pin_role: none
+behaviour:
+  write:
+  - A write is accepted at a rising edge when wr_en is high and full is low before
+    the edge.
+  - A write while full is high is ignored, even if rd_en is high.
+  read:
+  - A read is accepted at a rising edge when rd_en is high and empty is low before
+    the edge.
+  - A read while empty is high is ignored, even if wr_en is high.
+  - Entries are read in write order.
+  - rd_data shows the head entry combinationally (first-word-fall-through) while empty
+    is low.
+  - rd_data is undefined while empty is high.
+  simultaneous:
+  - 'empty, wr_en and rd_en high: write accepted, read ignored, count becomes 1.'
+  - 'Neither empty nor full, wr_en and rd_en high: both accepted, count unchanged.'
+  - 'full, wr_en and rd_en high: read accepted, write ignored, count becomes DEPTH-1.'
+  flags:
+  - full is high exactly when count == DEPTH.
+  - empty is high exactly when count == 0.
+  - almost_full is a register updated at the same edge as count and is high exactly
+    when count >= AF_LEVEL.
+  reset:
+  - With rst high at a rising edge, count is 0, empty high, full low, almost_full
+    low, and no entries are held.
+registers:
+  map:
+  - offset: 0
+    name: none
+    access: none
+    reset: 0
+    bits: no software registers; count is a plain output port
+timing:
+  latency:
+    write_to_count: count, full, empty and almost_full update at the edge that accepts
+      the write (visible after that edge).
+    head_to_rd_data: 0 clocks; rd_data is the head combinationally from the storage.
+    reset: flags are at reset values after the first edge with rst high.
+  clock_period_ns: 10
+resources_expected:
+  luts: under 100
+  ffs: under 60
+  bram: 0
+  dsp: 0
+assumptions:
+- assumption: DEPTH is a power of two at least 4; AF_LEVEL is between 1 and DEPTH.
+  reason: Stated by the request; pointers wrap naturally.
+- assumption: Storage is distributed RAM or registers, not block RAM.
+  reason: First-word-fall-through with zero-latency head needs asynchronous read.
+- assumption: Clock is 100 MHz for any timing check.
+  reason: The request gives no frequency; the Nexys A7 oscillator is 100 MHz.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: A write is accepted at a rising edge when wr_en is high, with full low before
+    the edge.
+  proof:
+  - simulation
+  - formal
+- id: REQ-02
+  text: An accepted write with no accepted read increases count by 1.
+  proof:
+  - simulation
+  - formal
+- id: REQ-03
+  text: A write with full high leaves count unchanged, even when rd_en is high.
+  proof:
+  - simulation
+  - formal
+- id: REQ-04
+  text: A write with full high stores nothing, even when rd_en is high.
+  proof:
+  - simulation
+  - formal
+- id: REQ-05
+  text: An accepted read (rd_en high, empty low) decreases count by 1 when no write
+    is accepted.
+  proof:
+  - simulation
+  - formal
+- id: REQ-06
+  text: A read with empty high is ignored, even when wr_en is high.
+  proof:
+  - simulation
+  - formal
+- id: REQ-07
+  text: Entries are read in the order written.
+  proof:
+  - simulation
+  - formal
+- id: REQ-08
+  text: While empty is low, rd_data equals the oldest unread entry with 0 clocks of
+    latency.
+  proof:
+  - simulation
+  - formal
+- id: REQ-09
+  text: With empty high, wr_en high, rd_en high, count becomes 1 after the edge.
+  proof:
+  - simulation
+  - formal
+- id: REQ-10
+  text: With empty high, wr_en high, rd_en high, the written word is the head after
+    the edge.
+  proof:
+  - simulation
+  - formal
+- id: REQ-11
+  text: With count in the range 1 to DEPTH-1, wr_en high, rd_en high, count is unchanged.
+  proof:
+  - simulation
+  - formal
+- id: REQ-12
+  text: With full high, wr_en high, rd_en high, count becomes DEPTH-1.
+  proof:
+  - simulation
+  - formal
+- id: REQ-13
+  text: full is high exactly when count equals DEPTH.
+  proof:
+  - simulation
+  - formal
+- id: REQ-14
+  text: empty is high exactly when count equals 0.
+  proof:
+  - simulation
+  - formal
+- id: REQ-15
+  text: almost_full is a register updated at the same edge as count.
+  proof:
+  - simulation
+  - formal
+- id: REQ-16
+  text: almost_full is high exactly when count is at least AF_LEVEL, at every clock
+    edge.
+  proof:
+  - simulation
+  - formal
+- id: REQ-17
+  text: After an edge with rst high, count is 0.
+  proof:
+  - simulation
+  - formal
+- id: REQ-18
+  text: After an edge with rst high, empty is high.
+  proof:
+  - simulation
+  - formal
+- id: REQ-19
+  text: After an edge with rst high, full is low.
+  proof:
+  - simulation
+  - formal
+- id: REQ-20
+  text: After an edge with rst high, almost_full is low.
+  proof:
+  - simulation
+  - formal
+- id: REQ-21
+  text: After reset the FIFO holds 0 entries.
+  proof:
+  - simulation
+  - formal
+- id: REQ-22
+  text: count is never greater than DEPTH.
+  proof:
+  - formal
+- id: REQ-23
+  text: The design meets timing at a 10 ns clock period.
+  proof:
+  - analysis
+resolved_questions:
+- question: Is rd_data required to hold any value while empty is high?
+  answer: No; it shows whatever the storage holds.
+  status: defaulted
+  by: default
+  default_reason: The request says it has no defined value.
+  risk: medium
+- question: Which parameter values should be verified besides the defaults?
+  answer: Defaults plus DEPTH=4 with AF_LEVEL=1 and AF_LEVEL=DEPTH.
+  status: defaulted
+  by: default
+  default_reason: Boundary values of AF_LEVEL and minimum DEPTH are the risky cases.
+  risk: high
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Every reset is a reconfiguration of the FPGA (reset model: reprogram):
+    registers get initial values, control state included, and the design has no reset
+    input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts
+    while it runs is reset: {model: reset} with a reset port.'
+  status: defaulted
+  by: default
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'Which reset style should the portable RTL use? ''sync'': synchronous
+    resets (the house rule for FPGAs). ''async_assert_sync_release'': asynchronous
+    assert, synchronous release through one reset-synchroniser module (standard-cell
+    libraries often prefer it). Answer ''sync'' or ''async_assert_sync_release''.'
+  answer: sync
+  status: defaulted
+  by: default
+  default_reason: rtl.reset_style (brief 268). The FPGA house rule stays the default;
+    portable asks because ASIC libraries often prefer an asynchronous assert. With
+    the second style every state register has an asynchronous reset behind one reset
+    synchroniser, which is the one place an asynchronous reset is allowed.
+  risk: high
+rtl:
+  target: portable
+  source:
+    target: command line

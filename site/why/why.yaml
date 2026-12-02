@@ -34,6 +34,13 @@ values:
   rs_runs_high: {source: results/210_requirements/rescore.json, expr: 'get:groups.all.runs_with_a_high_default'}
   rs_def: {source: results/210_requirements/rescore.json, expr: 'get:groups.all.questions_defaulted'}
   rs_def_high: {source: results/210_requirements/rescore.json, expr: 'get:groups.all.defaulted_by_class.high'}
+  # portable RTL (brief 268)
+  pt_ip_yes: {source: results/268_portable/library_scan.json, expr: 'get:ip_lib_counts.yes'}
+  pt_ip_no: {source: results/268_portable/library_scan.json, expr: 'get:ip_lib_counts.no'}
+  pt_runs: {source: results/268_portable/summary.json, expr: 'get:portable_runs'}
+  pt_clean: {source: results/268_portable/summary.json, expr: 'get:portable_runs_clean_portable_and_yosys'}
+  pt_fpga_runs: {source: results/268_portable/summary.json, expr: 'get:fpga_runs'}
+  pt_fpga_clean: {source: results/268_portable/summary.json, expr: 'get:fpga_runs_clean_portable_and_yosys'}
   # verification: the clock-crossing example and the formal count
   c_mut: {source: results/16_cdc_gate_2026_1/mutant_table.json, expr: 'count@rows:kind=mutant'}
   c_ok: {source: results/16_cdc_gate_2026_1/mutant_table.json, expr: 'count@rows:kind=correct'}
@@ -196,14 +203,14 @@ drawers:
     link: {href: inspect.html, label: "Where the implementation is and how to open it"}
   - id: ipblocks
     title: IP blocks for any system, not only an FPGA
-    claim: "The agent can design and verify a sub-block on its own: requirements, a reference model, a test bench and the RTL in plain SystemVerilog or VHDL, verified in simulation, ready to be placed in a larger system, including one that is not an FPGA."
+    claim: "The agent can design and verify a sub-block on its own: requirements, a reference model, a test bench and the RTL in plain SystemVerilog or VHDL, verified in simulation, ready to be placed in a larger system. A portable setting asks for RTL with no vendor primitives, attributes or initial values, which open tools check."
     means:
       - "The requirements, the model, the tests and the RTL are written and checked in simulation before any FPGA tool runs, and a run can stop there. The Vivado and board stages then add evidence an FPGA user needs; for a block going into another kind of system they are an optional sanity check on timing and size."
       - "Design and verification are separate services that can be switched on or off. The agent can verify a block someone else wrote, from its specification and without editing it, or design a block against a test bench you supply."
     example:
-      text: "The project's own IP library holds {ip_n} blocks, each with its RTL, a README and a verification record. Across the repository's designs, {rtl_vendor_n} of {rtl_sv_n} SystemVerilog RTL files use an FPGA vendor primitive or synthesis attribute; the others use neither, though some set register initial values."
-      sources: [ip_lib/axi_reg_slice/ip.yaml, results/261_rtl_given/README.md]
-    not_yet: "There is no setting for a target that is not an FPGA yet. The designer writes for FPGAs and follows AMD's guidance, so some blocks use vendor memories or DSP slices, synthesis attributes or register initial values that another flow would not accept, and such a block needs a portable variant. No block has been through ASIC synthesis or a standard-cell flow."
+      text: "The same four requests were run twice, with the portable setting and without it. {pt_clean} of {pt_runs} portable runs passed the portable check and Yosys generic synthesis and their tests; of the {pt_fpga_runs} runs without the setting, {pt_fpga_clean} did. Across the project's IP library, {pt_ip_yes} of {ip_n} blocks pass the same check today and {pt_ip_no} do not, mostly for initial values, synthesis attributes and memories written inside the block."
+      sources: [results/268_portable/README.md, results/268_portable/library_scan.json, ip_lib/axi_reg_slice/ip.yaml]
+    not_yet: "This is portable, synthesisable RTL that open tools accept and simulation verifies, not ASIC sign-off: no scan or test insertion, no power intent, no library-cell clock-crossing sign-off, no physical design and no foundry process kit. No area or clock estimate on an open process kit has been run, because none is on the build machine. The checks are structural and have stated limits, and the setting was measured on a few small blocks, one run each."
     link: {href: agent.html, label: "How the agent's roles and services work"}
   - id: improves
     title: It gets better with each project

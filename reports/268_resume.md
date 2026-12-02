@@ -1,0 +1,6 @@
+# 268 resume note (executor), 2026-12-02 12:50:17
+Worktrees: agent ~/Claude_sandbox/_worktrees/268-portable (branch b268-portable, pushed WIP 29a16749); KB ~/Claude_sandbox/_worktrees/268-kb (branch b268-portable-skill, uncommitted: procedures/portable-rtl, prompts/graph/run/portable_note.txt, manifests).
+Done: setting (flow/portable_setting.py), checks (flow/checks/portable.py), gate (stages.portable_stage, run.portable_gate), interview, --target, Navigator switch, library scan (ip_lib/*/portable.json + results/268_portable/library_scan.json), tests (flow/tests/test_268_portable.py, agent/tests/test_268_portable.py), docs/agent.md section, PREREG stamped before runs.
+Next: 8 live runs with results/268_portable/run268.sh (order in PREREG), collect268.py, eval268.py, ooc268.py (Vivado slot 2 only), summarise268.py; README, README row, site drawer ipblocks + changes.yaml + merged_prs.json, golden check, KB PR + pending golden, agent PR, CI, report, remove worktrees.
+Usage 31% at start; stop starting live runs at 45%, all work at 50%.
+- two Yosys-rejected patterns (async-reset block with an or-condition, hierarchical reference): portable_synth fails on both (fixture tests added; message names the portable form)

@@ -1,0 +1,203 @@
+name: fir4
+title: Four-tap FIR filter (fir4)
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: fir4
+clocks:
+- name: clk
+  edge: rising
+  frequency_note: 100 MHz assumed (board oscillator); not given by the request
+  role: none, block has no board pins
+reset:
+  name: rst
+  polarity: active_high
+  synchronous: true
+  note: clears sample history and in-flight results
+parameters:
+  C0: 3
+  C1: -7
+  C2: 7
+  C3: -3
+  IN_WIDTH: 12
+  OUT_WIDTH: 26
+  LATENCY_CYCLES: 3
+ports:
+- name: clk
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: rst
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: in_valid
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: in_data
+  direction: internal
+  width: 12
+  signed: true
+  board_pin_role: none
+- name: out_valid
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: out_data
+  direction: internal
+  width: 26
+  signed: true
+  board_pin_role: none
+behaviour:
+  input:
+  - Each rising clk edge with in_valid high accepts in_data as the newest sample x[n];
+    samples may come every clock or with gaps.
+  - The sample history shifts only on accepted samples, so gaps do not insert zeros
+    into the history.
+  filter:
+  - y[n] = C0*x[n] + C1*x[n-1] + C2*x[n-2] + C3*x[n-3] in full precision, no rounding,
+    no saturation.
+  - Samples before the first accepted after reset count as 0.
+  output:
+  - out_valid is high for exactly one clock per accepted sample, with out_data = y[n],
+    3 clock edges after the accepting edge.
+  - A gap of g clocks between samples gives a gap of g clocks between results.
+  - out_data is undefined while out_valid is low.
+  reset:
+  - rst high for at least one clock clears the history to 0.
+  - out_valid is low during reset and for results in flight when rst was asserted.
+registers:
+  map:
+  - name: none
+    offset: n/a
+    access: none
+    reset: 0
+    bits: The block has no registers and no test shell; this entry is a placeholder
+      only.
+timing:
+  throughput: One sample per clock.
+  latency:
+    in_to_out: '3 clock cycles fixed: in_valid at edge k, out_valid visible after
+      edge k+3.'
+    reset_to_out_valid_low: out_valid low from the first clock edge with rst high.
+resources_expected:
+  dsp48: up to 4 (one multiply per tap), or fabric multipliers for small constants
+  bram: 0
+  luts: under 200
+  ffs: under 200
+assumptions:
+- text: Clock is 100 MHz.
+  reason: The request gives no frequency; 100 MHz is the Nexys A7 oscillator.
+- text: All ports are internal; the bench drives the block and no pins are assigned.
+  reason: The request says the block has no board pins.
+- text: History shifts only on accepted samples.
+  reason: x[n-1] is the previous accepted sample, per the definition of y[n].
+- text: Coefficients are fixed at elaboration time as parameters.
+  reason: The request says fixed coefficients supplied as parameters.
+requirements:
+- id: REQ-01
+  text: out_valid is high for exactly one clock per accepted sample.
+  proof:
+  - simulation
+  - formal
+- id: REQ-02
+  text: out_valid rises exactly 3 clock edges after the edge that accepted the sample.
+  proof:
+  - simulation
+  - formal
+- id: REQ-03
+  text: out_data equals C0*x[n] + C1*x[n-1] + C2*x[n-2] + C3*x[n-3] with 26-bit signed
+    full precision when out_valid is high.
+  proof:
+  - simulation
+- id: REQ-04
+  text: Samples before the first accepted sample after reset count as 0.
+  proof:
+  - simulation
+- id: REQ-05
+  text: A gap of g clocks between samples gives a gap of g clocks between results.
+  proof:
+  - simulation
+- id: REQ-06
+  text: Back-to-back samples at one per clock all produce a result.
+  proof:
+  - simulation
+- id: REQ-07
+  text: out_valid is low in every clock where rst is high.
+  proof:
+  - simulation
+  - formal
+- id: REQ-08
+  text: Results in flight when rst is asserted never raise out_valid.
+  proof:
+  - simulation
+  - formal
+- id: REQ-09
+  text: After rst, the history counts as 0 for all earlier samples.
+  proof:
+  - simulation
+- id: REQ-10
+  text: With four consecutive samples of -2048 and coefficients all -2048, out_data
+    equals 16777216 exactly.
+  proof:
+  - simulation
+- id: REQ-11
+  text: With four consecutive samples of 2047 and coefficients all -2048, out_data
+    equals -16769024 exactly.
+  proof:
+  - simulation
+- id: REQ-12
+  text: The design closes timing at the 100 MHz clock.
+  proof:
+  - analysis
+open_questions: []
+resolved_questions:
+- question: What clock frequency must the design meet?
+  answer: 100 MHz
+  status: defaulted
+  by: default
+  default_reason: Not stated; 100 MHz is the Nexys A7 board clock.
+  risk: high
+- question: Is the history frozen during gaps (shifts only on in_valid)?
+  answer: Yes, shifts only when in_valid is high
+  status: defaulted
+  by: default
+  default_reason: The request defines x[n-1] as the previous accepted sample.
+  risk: medium
+- question: Does a sample accepted on the same edge as rst high count?
+  answer: No, rst wins and the sample is discarded
+  status: defaulted
+  by: default
+  default_reason: The request does not say; reset priority is the usual choice.
+  risk: medium
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Every reset is a reconfiguration of the FPGA (reset model: reprogram):
+    registers get initial values, control state included, and the design has no reset
+    input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts
+    while it runs is reset: {model: reset} with a reset port.'
+  status: defaulted
+  by: default
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'Which reset style should the portable RTL use? ''sync'': synchronous
+    resets (the house rule for FPGAs). ''async_assert_sync_release'': asynchronous
+    assert, synchronous release through one reset-synchroniser module (standard-cell
+    libraries often prefer it). Answer ''sync'' or ''async_assert_sync_release''.'
+  answer: sync
+  status: defaulted
+  by: default
+  default_reason: rtl.reset_style (brief 268). The FPGA house rule stays the default;
+    portable asks because ASIC libraries often prefer an asynchronous assert. With
+    the second style every state register has an asynchronous reset behind one reset
+    synchroniser, which is the one place an asynchronous reset is allowed.
+  risk: high
+rtl:
+  target: portable
+  source:
+    target: command line

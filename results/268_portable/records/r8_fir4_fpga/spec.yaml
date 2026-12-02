@@ -1,0 +1,179 @@
+name: fir4
+title: Four-tap FIR filter (fir4)
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: fir4
+clocks:
+- name: clk
+  edge: rising
+  note: single clock domain; frequency not given in the request (100 MHz board clock
+    assumed)
+reset:
+  name: rst
+  model: reset
+  type: synchronous
+  polarity: active_high
+parameters:
+  C0: 3
+  C1: -7
+  C2: 7
+  C3: -3
+ports:
+- name: clk
+  direction: input
+  width: 1
+  board_pin_role: none
+- name: rst
+  direction: input
+  width: 1
+  board_pin_role: none
+- name: in_valid
+  direction: input
+  width: 1
+  board_pin_role: none
+- name: in_data
+  direction: input
+  width: 12
+  signed: true
+  board_pin_role: none
+- name: out_valid
+  direction: output
+  width: 1
+  board_pin_role: none
+- name: out_data
+  direction: output
+  width: 26
+  signed: true
+  board_pin_role: none
+behaviour:
+  input:
+  - Each clock edge with in_valid high accepts in_data as the newest sample x[n];
+    samples may arrive every clock or with gaps.
+  - The history of x[n-1], x[n-2], x[n-3] shifts only on accepted samples, not on
+    idle clocks.
+  compute:
+  - y[n] = C0*x[n] + C1*x[n-1] + C2*x[n-2] + C3*x[n-3] in full precision, with no
+    rounding and no saturation.
+  - Samples before the first one accepted after reset count as 0.
+  output:
+  - out_valid is high for exactly one clock per accepted sample, with out_data = y[n],
+    visible after clock edge k+3 for in_valid at edge k.
+  - A gap of g clocks between samples gives a gap of g clocks between results.
+  - out_data has no defined value while out_valid is low.
+  reset:
+  - rst high for at least one clock clears the sample history to 0.
+  - out_valid is low during reset and for results in flight when rst was asserted.
+registers:
+  map:
+  - offset: none
+    name: no_registers
+    access: none
+    reset: 0
+    bits: the block has no registers and no test shell
+timing:
+  latency:
+    sample_to_result: 3 clock cycles from accepting edge k to out_valid visible after
+      edge k+3
+  throughput: one sample per clock
+  clock_note: single clock clk, rising edge
+resources_expected:
+  dsp48: up to 4 (one multiplier per tap)
+  lut: under 200
+  ff: under 250
+  bram: 0
+assumptions:
+- assumption: Coefficients are elaboration-time parameters and stay within -2048..2047.
+  reason: The request states this range and fixes them as parameters.
+- assumption: The 3-cycle pipeline advances through idle clocks so gaps are preserved.
+  reason: Fixed latency and equal-length gaps are required.
+- assumption: A sample presented on the same edge as rst is discarded.
+  reason: Reset clears history and in-flight results take priority.
+- assumption: Ports are not mapped to board pins.
+  reason: The request says the design has no board pins.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: With in_valid high, in_data is accepted as x[n] on each rising clk edge.
+  proof:
+  - simulation
+- id: REQ-02
+  text: out_data equals C0*x[n] + C1*x[n-1] + C2*x[n-2] + C3*x[n-3] with no rounding
+    and no saturation.
+  proof:
+  - simulation
+  - formal
+- id: REQ-03
+  text: Samples before the first one accepted after reset count as 0.
+  proof:
+  - simulation
+- id: REQ-04
+  text: out_valid is visible after clock edge k+3 for in_valid at edge k.
+  proof:
+  - simulation
+  - formal
+- id: REQ-05
+  text: out_valid is high for exactly one clock per accepted sample.
+  proof:
+  - simulation
+  - formal
+- id: REQ-06
+  text: A gap of g clocks between accepted samples gives a gap of g clocks between
+    results.
+  proof:
+  - simulation
+- id: REQ-07
+  text: One sample is accepted on every clock for back-to-back input with no stall.
+  proof:
+  - simulation
+- id: REQ-08
+  text: rst high for at least one clock clears the sample history to 0.
+  proof:
+  - simulation
+  - formal
+- id: REQ-09
+  text: out_valid is low while rst is high.
+  proof:
+  - simulation
+  - formal
+- id: REQ-10
+  text: Results in flight when rst is asserted never raise out_valid.
+  proof:
+  - simulation
+  - formal
+- id: REQ-11
+  text: out_data is 26 bits wide and signed.
+  proof:
+  - analysis
+- id: REQ-12
+  text: out_data holds every result between -2^24 and 2^24 without overflow.
+  proof:
+  - simulation
+  - formal
+- id: REQ-13
+  text: The design meets timing with a 10 ns clk period.
+  proof:
+  - analysis
+resolved_questions:
+- question: Is a sample presented on in_data in the same clock as rst high accepted?
+  answer: No, reset has priority and the sample is dropped.
+  status: defaulted
+  by: default
+  default_reason: The request does not say; priority to reset is the usual synchronous
+    behaviour.
+  risk: high
+- question: Is a clock frequency target required for timing closure?
+  answer: 100 MHz (10 ns period) on the Nexys A7 oscillator.
+  status: defaulted
+  by: default
+  default_reason: No frequency is given; the board clock is 100 MHz.
+  risk: high
+- question: Must out_data hold a defined value such as 0 while out_valid is low?
+  answer: No, it is a don't-care and tests ignore it.
+  status: defaulted
+  by: default
+  default_reason: The request states it has no defined value.
+  risk: high
+rtl:
+  target: fpga
+  source:
+    target: command line

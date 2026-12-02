@@ -119,12 +119,13 @@
    388,
    390,
    391,
-   393
+   393,
+   395
   ],
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 78,
+   "changes_n": 79,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -2411,6 +2412,13 @@
     "pages": [],
     "pr": 393,
     "title": "An opt-in mode where the verification lane (the Modeller and the Verifier) works at the same time as the Designer in stage 2"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 395,
+    "title": "A portable setting for IP blocks that are not for an FPGA"
    }
   ],
   "smaller": {
@@ -2756,17 +2764,33 @@
       }
      ],
      "text": "An opt-in mode where the verification lane (the Modeller and the Verifier) works at the same time as the Designer in stage 2, with a checkpoint bus: each role posts ids, hashes, counts and pass or fail per requirement, never a working file, and reads only what its walls allow, generated from the same read lists as the file jail. A new RTL snapshot supersedes the old one, a result for a superseded snapshot is not credited, and a bitstream needs a passing verification of its own snapshot. Measured on three small designs, one run of each arm: the effect on time to a stage-2 pass is smaller than the run-to-run variation, and the walls held. The Navigator shows both lanes."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/268_portable/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/268_portable/README.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-02",
+       "n": 395,
+       "title": "268: portable target (rtl.target portable): checks, gate, interview, Navigator switch, library scan, measured runs"
+      }
+     ],
+     "text": "A portable setting for IP blocks that are not for an FPGA: --target portable (also an interview question and a Start-page switch) asks for RTL with no vendor primitives, attributes or initial values, a reset on every state register, and memories and clock crossings behind swappable wrappers. Open tools check it: a source scan, a Yosys elaboration and Yosys generic synthesis. Four portable runs passed; the same scan finds one of four runs made without the setting portable. Not ASIC sign-off."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 78 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 79 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 78,
+   "changes_n": 79,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,

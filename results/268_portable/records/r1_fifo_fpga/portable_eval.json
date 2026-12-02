@@ -1,0 +1,48 @@
+{
+ "arm": "fpga",
+ "design": "sync_fifo",
+ "files": [
+  "sync_fifo.sv"
+ ],
+ "findings": [
+  {
+   "code": "PORT-MEM",
+   "file": "rtl/sync_fifo.sv",
+   "line": 54,
+   "message": "memory mem is in module sync_fifo, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+  }
+ ],
+ "generic_synthesis": {
+  "cells": {
+   "$_ANDNOT_": 9,
+   "$_AND_": 41,
+   "$_DFFE_PP_": 64,
+   "$_MUX_": 33,
+   "$_NAND_": 35,
+   "$_NOR_": 7,
+   "$_NOT_": 3,
+   "$_ORNOT_": 15,
+   "$_OR_": 10,
+   "$_SDFFE_PP0P_": 6,
+   "$_SDFF_PP0_": 5,
+   "$_XNOR_": 2,
+   "$_XOR_": 4
+  },
+  "findings": [],
+  "ge": 735.5,
+  "memories": {},
+  "memory_bits": 64,
+  "status": "pass",
+  "why": "",
+  "yosys": "Yosys 0.70+385 (git sha1 098e46a36, Release, Clang /usr/bin/clang++ 21.1.8)"
+ },
+ "parts": {
+  "netlist": "ran",
+  "source": "ran"
+ },
+ "portable_blocking": 1,
+ "portable_codes": {
+  "PORT-MEM": 1
+ },
+ "top": "sync_fifo"
+}

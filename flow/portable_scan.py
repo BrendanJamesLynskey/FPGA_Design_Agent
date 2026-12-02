@@ -1,0 +1,138 @@
+"""The portable library scan (brief 268, check 4): run the ``portable`` check and generic synthesis over every ``ip_lib/*`` block and every ``designs/*`` folder.
+
+    python3 -m flow.portable_scan [--ip-lib] [--designs] [--write] [--out results/268_portable/library_scan.json] [NAME ...]
+
+For each ip_lib block it writes a generated ``ip_lib/<name>/portable.json`` (``--write``; never by hand) with ``portable: {status: yes | no | variant, reasons: [...]}``:
+
+- ``yes``: no finding under the portable rules, and generic synthesis passed or could not run for a stated reason (``checked`` says which);
+- ``no``: a finding the block cannot avoid (a vendor primitive, an initial value, a state register without a reset, ... in the files every variant uses);
+- ``variant``: the block's ``ip.yaml`` declares implementation ``variants`` and every finding sits in a file that only some variants use, so a portable variant exists.
+
+A design folder's result goes to the summary file only. A block's own files are scanned (``ip.yaml`` ``rtl`` list and ``depends``); a design's own ``rtl/`` folder is.
+The result is open-tool evidence of portability, not ASIC sign-off; the generic-synthesis gate-equivalent figure uses illustrative weights (flow/checks/portable.py).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+import yaml
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from flow import portable_setting as PS  # noqa: E402
+from flow.checks import elab  # noqa: E402
+from flow.checks import portable as P  # noqa: E402
+
+SCHEMA = "fpga-design-agent/portable/v1"
+FILE = "portable.json"
+
+
+def _ip_files(ip: Path, seen: set[str] | None = None) -> tuple[list[Path], str | None, list[str]]:
+    """The block's files (its own ``rtl`` list, then those of each ``depends`` block), its top and the dependencies named."""
+    seen = seen if seen is not None else set()
+    d = yaml.safe_load((ip / "ip.yaml").read_text()) or {}
+    files = [ip / str(f) for f in d.get("rtl") or [] if (ip / str(f)).is_file()]
+    deps = [str(x) for x in d.get("depends") or []]
+    for n in deps:
+        if n in seen or not (ROOT / "ip_lib" / n / "ip.yaml").is_file():
+            continue
+        seen.add(n)
+        files += _ip_files(ROOT / "ip_lib" / n, seen)[0]
+    return files, str(d.get("top") or "") or None, deps
+
+
+def _judge(findings: list[dict[str, Any]], synth: dict[str, Any], files: list[Path], variants: bool, top_file: str | None) -> dict[str, Any]:
+    by_file: dict[str, set[str]] = {}
+    for f in findings:
+        by_file.setdefault(Path(f["file"]).name, set()).add(f["code"])
+    reasons: list[str] = []
+    for f in findings:
+        r = f"{f['code']} {f['file']}:{f['line']}: {f['message']}"
+        if r not in reasons:
+            reasons.append(r)
+    for f in synth.get("findings") or []:
+        reasons.append(f"{f['code']}: {f['message']}")
+    status = "yes"
+    if findings or synth.get("status") == "fail":
+        status = "no"
+        if variants and findings and top_file and top_file not in by_file and not (synth.get("findings")):
+            status = "variant"
+    return {"status": status, "reasons": reasons[:60], "reason_count": len(reasons), "codes": sorted({f["code"] for f in findings})}
+
+
+def scan_dir(d: Path, files: list[Path], top: str | None, variants: bool = False, top_file: str | None = None) -> dict[str, Any]:
+    parts: dict[str, str] = {}
+    fs = P.scan(d, files, top, ROOT, {"rtl.target": "portable"}, True, parts)
+    fs = [f for f in fs if f["code"] != "PORT-OVERRIDE"]
+    synth = P.generic_synth(files, top, ROOT) if top else {"status": "not_run", "why": "no top named", "findings": []}
+    j = _judge(fs, synth, files, variants, top_file)
+    return {"portable": {"status": j["status"], "reasons": j["reasons"]}, "reason_count": j["reason_count"], "codes": j["codes"],
+            "checked": {"text_scan": parts.get("source"), "netlist": parts.get("netlist"),
+                        "generic_synthesis": synth.get("status") + (f" ({synth['why']})" if synth.get("why") else ""),
+                        "gate_equivalents_illustrative": synth.get("ge"), "files": len(files)}}
+
+
+def scan_ip(name: str) -> dict[str, Any]:
+    ip = ROOT / "ip_lib" / name
+    files, top, deps = _ip_files(ip)
+    d = yaml.safe_load((ip / "ip.yaml").read_text()) or {}
+    top_file = None
+    for f in files:
+        if top and f"module {top}" in f.read_text(errors="replace"):
+            top_file = f.name
+            break
+    out = scan_dir(ip, files, top, variants=bool(d.get("variants")), top_file=top_file)
+    return {"schema": SCHEMA, "block": name, "tool": {"yosys": elab.version() or "not found", "check": "flow/checks/portable.py (FDA-HDL HDL-PORT-01 to HDL-PORT-06)"},
+            "top": top, "depends": deps, **out,
+            "note": "open-tool evidence of portability (a text scan, Yosys elaboration, Yosys generic synthesis), not ASIC sign-off; generated by python3 -m flow.portable_scan --write, never edited by hand"}
+
+
+def scan_design(name: str) -> dict[str, Any]:
+    d = ROOT / "designs" / name
+    files, top = P.design_sources(d, ROOT)
+    return {"design": name, "top": top, **scan_dir(d, files, top)}
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument("names", nargs="*", help="ip_lib block or designs folder names (default: all of the chosen kind)")
+    ap.add_argument("--ip-lib", action="store_true")
+    ap.add_argument("--designs", action="store_true")
+    ap.add_argument("--write", action="store_true", help="write ip_lib/<name>/portable.json")
+    ap.add_argument("--out", type=Path, default=ROOT / "results" / "268_portable" / "library_scan.json")
+    a = ap.parse_args(argv)
+    if not (a.ip_lib or a.designs):
+        a.ip_lib = a.designs = True
+    res: dict[str, Any] = {"schema": SCHEMA, "ip_lib": {}, "designs": {}}
+    if a.ip_lib:
+        for p in sorted((ROOT / "ip_lib").iterdir()):
+            if (p / "ip.yaml").is_file() and (not a.names or p.name in a.names):
+                r = scan_ip(p.name)
+                res["ip_lib"][p.name] = {k: r[k] for k in ("portable", "reason_count", "codes", "checked", "top")}
+                if a.write:
+                    (p / FILE).write_text(json.dumps(r, indent=1, sort_keys=True) + "\n")
+                print(f"ip_lib/{p.name}: {r['portable']['status']} ({r['reason_count']} reasons)", flush=True)
+    if a.designs:
+        for p in sorted((ROOT / "designs").iterdir()):
+            if p.is_dir() and (p / "rtl").is_dir() and (not a.names or p.name in a.names):
+                r = scan_design(p.name)
+                res["designs"][p.name] = {k: r[k] for k in ("portable", "reason_count", "codes", "checked", "top")}
+                print(f"designs/{p.name}: {r['portable']['status']} ({r['reason_count']} reasons)", flush=True)
+    for k in ("ip_lib", "designs"):
+        c: dict[str, int] = {}
+        for v in res[k].values():
+            c[v["portable"]["status"]] = c.get(v["portable"]["status"], 0) + 1
+        res[f"{k}_counts"] = c
+    a.out.parent.mkdir(parents=True, exist_ok=True)
+    a.out.write_text(json.dumps(res, indent=1, sort_keys=True) + "\n")
+    print(json.dumps({"ip_lib": res["ip_lib_counts"], "designs": res["designs_counts"]}))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

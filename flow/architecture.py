@@ -96,6 +96,10 @@ def check_architecture(data: Any) -> list[str]:
     if rtl is not None and (not isinstance(rtl, dict) or str(rtl.get("initial_values", "allow")) not in INITIAL_VALUES_MODES):
         errs.append(f"'rtl' must be a mapping whose 'initial_values' is one of {', '.join(INITIAL_VALUES_MODES)} "
                     "(brief 205: how the design's initial values are treated; the flow default is in flow/gates.yaml)")
+    elif isinstance(rtl, dict) and str(rtl.get("target", "fpga")) not in ("fpga", "portable"):
+        errs.append("'rtl.target' must be fpga or portable (brief 268: portable RTL for systems that are not FPGAs)")
+    elif isinstance(rtl, dict) and str(rtl.get("reset_style", "sync")) not in ("sync", "async_assert_sync_release"):
+        errs.append("'rtl.reset_style' must be sync or async_assert_sync_release (brief 268)")
     elif isinstance(rtl, dict) and str(rtl.get("reset_model", "reset")) not in RESET_MODELS:
         errs.append(f"'rtl.reset_model' must be one of {', '.join(RESET_MODELS)} (brief 231: reprogram when every reset reconfigures the FPGA)")
     ifs = data.get("interfaces")

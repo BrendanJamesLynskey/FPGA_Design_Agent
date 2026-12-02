@@ -15,7 +15,7 @@
 # A finding that no rule maps lands in the catch-all rule of its tool (HDL-LINT-00, HDL-VIV-00, HDL-STD-00), so nothing is lost.
 # Waivers: designs/<d>/lint/waivers.yaml, {rule, match (a glob over the finding key), reason, owner, date}.
 standard: FDA-HDL
-version: "1.17"            # 1.0 2026-11-12 (first release); 1.1 2026-11-14 (brief 71: reset rules split into HDL-RST-01..05,
+version: "1.18"            # 1.0 2026-11-12 (first release); 1.1 2026-11-14 (brief 71: reset rules split into HDL-RST-01..05,
                           # HDL-CLK-02, HDL-VER-01, HDL-IF-02/03, HDL-GT-01, HDL-DOC-01; check-suite tool keys; fix and skill);
                           # 1.2 2026-11-14 (brief 73: HDL-IF-04..06, the axi_profile check);
                           # 1.3 2026-11-14 (brief 70: REQP-1840 in HDL-RST-03, HDL-RST-06 AMD IP resets);
@@ -33,9 +33,10 @@ version: "1.17"            # 1.0 2026-11-12 (first release); 1.1 2026-11-14 (bri
                           # 1.13 2026-11-25 (brief 185: HDL-DSP-01, the dsp_regs check, advisory)
                           # 1.16 2026-11-27 (brief 246, HDL-STY-02 always @(*), HDL-STY-03 primitive-named stubs (advisory); HDL-RST-01 gains STD-RST-02, the board async reset boundary; HDL-CDC-03 gates a skew that is unbounded or above 10 x its bound)
                           # 1.17 2026-11-30 (brief 252: HDL-CDC-04 a configuration value takes effect at a defined point, HDL-CDC-05 the closest spacing of pulses across a crossing; STD-CDC-03 advisory, STD-CDC-04)
+                          # 1.18 2026-12-02 (brief 268: HDL-PORT-01 to HDL-PORT-06, the portable target rules and the portable and portable_synth checks)
                           # 1.15 2026-11-26 (brief 241: HDL-DMA-01 non-coherent PS port without a software cache contract, advisory)
                           # 1.14 2026-11-26 (brief 231: STD-INIT-02 in HDL-SYN-06, the setting rtl.reset_model; HDL-STY-01 file named after its module)
-date: 2026-11-30
+date: 2026-12-02
 rules:
   - id: HDL-SYN-01
     title: No latches
@@ -278,6 +279,50 @@ rules:
     checks: {standards: [STD-CDC-04]}
     fix: "state min_spacing_ns or min_spacing_src_cycles on the pulse crossing (flow/pulse_spacing.py gives the minimum), or cross the event by a counter or an asynchronous FIFO"
     skill: clock-domain-crossing
+  - id: HDL-PORT-01
+    title: Portable target - no vendor primitive, macro, attribute or package in synthesisable RTL
+    rationale: With rtl.target portable (brief 268) the block is meant for a system whose tools and library are not known. An instance of a vendor primitive or macro,
+      a synthesis attribute (it means something to one tool only) and a vendor package tie the RTL to one vendor and do not elaborate in another flow. Behavioural RTL says
+      the same thing; the integrator's flow maps it. Advisory when the target is fpga.
+    checks: {portable: [PORT-PRIM, PORT-ATTR]}
+    fix: write the function behaviourally and put a memory or synchroniser in its own <name>_mem / <name>_sync module; remove the attribute or package
+    skill: portable-rtl-coding
+  - id: HDL-PORT-02
+    title: Portable target - no initial values and no simulation-only constructs in synthesisable RTL
+    rationale: A power-up value is a property of one FPGA's configuration, not of silicon in general, and simulation-only code (delays, $display, $random, file access, initial blocks)
+      is not synthesised. rtl.target portable implies rtl.initial_values deny; a design may override it only with a reason recorded in rtl.overrides.
+    checks: {portable: [PORT-INIT, PORT-SIMONLY, PORT-OVERRIDE]}
+    fix: give every state register a reset and keep simulation-only code inside `ifndef SYNTHESIS or in the bench; record a reason in rtl.overrides to keep an initial value
+    skill: portable-rtl-coding
+  - id: HDL-PORT-03
+    title: Portable target - every state register has a reset, in the chosen reset style
+    rationale: Silicon has no configuration step that loads a start value, so a register whose next value depends on its own value (a counter, a state machine, a flag) starts at an
+      unknown value without a reset. A register that only copies other registers and inputs, with no loop back to itself, holds data rather than state. The style is rtl.reset_style (sync, the FPGA house
+      rule, or async_assert_sync_release, which standard-cell libraries often prefer); the choice is asked, never assumed.
+    checks: {portable: [PORT-RST, PORT-RSTSTYLE]}
+    fix: give the register a reset in the design's reset style, or restructure so it holds data only
+    skill: portable-rtl-coding
+  - id: HDL-PORT-04
+    title: Portable target - memories and clock-domain synchronisers behind swappable wrapper modules; no clock gates
+    rationale: An integrator replaces behavioural memory with a compiled SRAM macro and a synchroniser with a library cell. Each sits behind one module with documented ports (<name>_mem, <name>_sync) so
+      the swap is one file; a register-to-register path between two clocks outside such a module cannot be swapped and is a crossing nobody reviewed. A clock made in logic is a clock gate, which is an
+      integrator's cell, so the block uses a clock enable instead.
+    checks: {portable: [PORT-MEM, PORT-SYNC, PORT-CLKGATE]}
+    fix: move the memory into <name>_mem, pass the crossing through <name>_sync, and use a clock enable rather than a gated clock
+    skill: portable-rtl-coding
+  - id: HDL-PORT-05
+    title: Portable target - no tri-state or inout inside the block
+    rationale: A tri-state bus inside a block depends on a pad cell or an on-chip bus that the integrator may not have. The block exposes input, output and output-enable at its boundary and the pad ring owns the tri-state.
+    checks: {portable: [PORT-TRISTATE]}
+    fix: split the pin into input, output and output-enable at the block boundary
+    skill: portable-rtl-coding
+  - id: HDL-PORT-06
+    title: Portable target - generic synthesis by open tools is clean
+    rationale: Yosys generic synthesis (no FPGA mapping) is the open tools' view of the block. It must read every module (a vendor primitive is unknown to it), build no latch, map every cell to a generic gate,
+      and find no multiple driver, combinational loop or $initstate. Cell counts and a gate-equivalent estimate are recorded; they are an estimate, not a library figure.
+    checks: {portable_synth: [PORT-SYNTH-NOTRUN, PORT-SYNTH-UNKNOWN, PORT-SYNTH-LATCH, PORT-SYNTH-UNMAPPED, PORT-SYNTH-CHECK, PORT-SYNTH-INITSTATE]}
+    fix: fix what Yosys names (unknown module, latch, driver or loop); a vendor primitive is a PORT-PRIM finding
+    skill: portable-rtl-coding
   - id: HDL-FAST-01
     title: No data-dependent wide shift or index on a fast path
     rationale: A shift by a signal, or an index by a signal, of a wide vector is a barrel shifter or wide multiplexer; it reads as one line and costs

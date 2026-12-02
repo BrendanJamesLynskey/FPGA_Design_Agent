@@ -43,6 +43,12 @@
    "pred96c_lo": 52,
    "pred97_all3": 47,
    "prereg": 16,
+   "pt_clean": 4,
+   "pt_fpga_clean": 1,
+   "pt_fpga_runs": 4,
+   "pt_ip_no": 29,
+   "pt_ip_yes": 2,
+   "pt_runs": 4,
    "refused": 7,
    "rq_before_pass": 7,
    "rq_before_pending": 4,
@@ -340,19 +346,23 @@
     "title": "Works on your design, not only from scratch"
    },
    {
-    "claim": "The agent can design and verify a sub-block on its own: requirements, a reference model, a test bench and the RTL in plain SystemVerilog or VHDL, verified in simulation, ready to be placed in a larger system, including one that is not an FPGA.",
+    "claim": "The agent can design and verify a sub-block on its own: requirements, a reference model, a test bench and the RTL in plain SystemVerilog or VHDL, verified in simulation, ready to be placed in a larger system. A portable setting asks for RTL with no vendor primitives, attributes or initial values, which open tools check.",
     "example": {
      "sources": [
       {
-       "path": "ip_lib/axi_reg_slice/ip.yaml",
-       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/ip_lib/axi_reg_slice/ip.yaml"
+       "path": "results/268_portable/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/268_portable/README.md"
       },
       {
-       "path": "results/261_rtl_given/README.md",
-       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/261_rtl_given/README.md"
+       "path": "results/268_portable/library_scan.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/268_portable/library_scan.json"
+      },
+      {
+       "path": "ip_lib/axi_reg_slice/ip.yaml",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/ip_lib/axi_reg_slice/ip.yaml"
       }
      ],
-     "text": "The project's own IP library holds 31 blocks, each with its RTL, a README and a verification record. Across the repository's designs, 17 of 95 SystemVerilog RTL files use an FPGA vendor primitive or synthesis attribute; the others use neither, though some set register initial values."
+     "text": "The same four requests were run twice, with the portable setting and without it. 4 of 4 portable runs passed the portable check and Yosys generic synthesis and their tests; of the 4 runs without the setting, 1 did. Across the project's IP library, 2 of 31 blocks pass the same check today and 29 do not, mostly for initial values, synthesis attributes and memories written inside the block."
     },
     "id": "ipblocks",
     "link": {
@@ -363,7 +373,7 @@
      "The requirements, the model, the tests and the RTL are written and checked in simulation before any FPGA tool runs, and a run can stop there. The Vivado and board stages then add evidence an FPGA user needs; for a block going into another kind of system they are an optional sanity check on timing and size.",
      "Design and verification are separate services that can be switched on or off. The agent can verify a block someone else wrote, from its specification and without editing it, or design a block against a test bench you supply."
     ],
-    "not_yet": "There is no setting for a target that is not an FPGA yet. The designer writes for FPGAs and follows AMD's guidance, so some blocks use vendor memories or DSP slices, synthesis attributes or register initial values that another flow would not accept, and such a block needs a portable variant. No block has been through ASIC synthesis or a standard-cell flow.",
+    "not_yet": "This is portable, synthesisable RTL that open tools accept and simulation verifies, not ASIC sign-off: no scan or test insertion, no power intent, no library-cell clock-crossing sign-off, no physical design and no foundry process kit. No area or clock estimate on an open process kit has been run, because none is on the build machine. The checks are structural and have stated limits, and the setting was measured on a few small blocks, one run each.",
     "title": "IP blocks for any system, not only an FPGA"
    },
    {
@@ -437,6 +447,12 @@
    "pred96c_lo": 52,
    "pred97_all3": 47,
    "prereg": 16,
+   "pt_clean": 4,
+   "pt_fpga_clean": 1,
+   "pt_fpga_runs": 4,
+   "pt_ip_no": 29,
+   "pt_ip_yes": 2,
+   "pt_runs": 4,
    "refused": 7,
    "rq_before_pass": 7,
    "rq_before_pending": 4,

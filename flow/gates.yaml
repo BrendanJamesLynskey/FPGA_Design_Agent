@@ -16,6 +16,11 @@ resource_sanity:
 # Initial values are a power-up state, not a reset: the reset rules do not change.
 # rtl.reset_model (brief 231, owner 2026-11-26): reset (the default) or reprogram (every reset reconfigures the FPGA, so the initial values
 # are the reset values). See docs/design_standards.md, STD-INIT-02.
+# rtl.target (brief 268): fpga (the default) or portable (RTL for systems that are not FPGAs: flow/portable_setting.py);
+# portable implies rtl.initial_values: deny unless the design records an override with a reason. rtl.reset_style: sync (the default) or
+# async_assert_sync_release (portable designs ask).
 rtl:
   initial_values: allow
   reset_model: reset
+  target: fpga
+  reset_style: sync

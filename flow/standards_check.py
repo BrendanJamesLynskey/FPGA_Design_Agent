@@ -503,12 +503,21 @@ class Check:
         except (OSError, yaml.YAMLError, AttributeError):
             return None
 
+    def _portable_initial_values(self, settings: dict[str, str]) -> str | None:
+        """brief 268: ``rtl.target: portable`` implies ``deny``; an explicit ``architecture.yaml`` / ``--set`` value above it is the recorded override."""
+        try:
+            from flow import portable_setting
+        except ImportError:
+            import portable_setting                 # type: ignore[no-redef]
+        return "deny" if portable_setting.resolve(self.design, settings, self.root)["target"] == "portable" else None
+
     def resolve_initial_values(self, settings: dict[str, str]) -> tuple[str, str]:
         """The effective ``rtl.initial_values`` and where it came from: the run's ``--set`` > the design's
         ``architecture.yaml`` (``rtl: {initial_values: ...}``) > the flow default in ``flow/gates.yaml`` > ``allow``."""
         cands: list[tuple[str, Any]] = [("--set", settings.get(SETTING_INITIAL_VALUES)),
                                          ("architecture.yaml", (self.arch.get("rtl") or {}).get("initial_values")
                                           if isinstance(self.arch.get("rtl"), dict) else None),
+                                         ("rtl.target: portable", self._portable_initial_values(settings)),
                                          ("flow/gates.yaml", self._gates_initial_values())]
         for src, v in cands:
             if v is not None:

@@ -1,0 +1,47 @@
+{
+ "arm": "fpga",
+ "design": "uart_rx",
+ "files": [
+  "uart_rx.sv",
+  "xilinx_sim_stubs.sv"
+ ],
+ "findings": [
+  {
+   "code": "PORT-PRIM",
+   "file": "rtl/uart_rx.sv",
+   "line": 19,
+   "message": "instance of vendor primitive or macro xpm_cdc_single"
+  },
+  {
+   "code": "PORT-RST",
+   "file": "rtl/uart_rx.sv",
+   "line": 96,
+   "message": "state register shift in uart_rx has no reset (its next value depends on its own value): a portable block cannot rely on power-up state"
+  }
+ ],
+ "generic_synthesis": {
+  "cells": {},
+  "findings": [
+   {
+    "code": "PORT-SYNTH-UNKNOWN",
+    "message": "module xpm_cdc_single is not known to Yosys: a vendor primitive or a missing file"
+   }
+  ],
+  "ge": 0.0,
+  "memories": {},
+  "memory_bits": null,
+  "status": "fail",
+  "why": "",
+  "yosys": null
+ },
+ "parts": {
+  "netlist": "ran",
+  "source": "ran"
+ },
+ "portable_blocking": 2,
+ "portable_codes": {
+  "PORT-PRIM": 1,
+  "PORT-RST": 1
+ },
+ "top": "uart_rx"
+}

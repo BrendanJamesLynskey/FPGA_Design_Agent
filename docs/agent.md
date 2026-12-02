@@ -516,6 +516,41 @@ Today (`--concurrency off`) stage 2's roles run in turn: the Modeller, the Verif
 
 Measured: [results/265_concurrent_roles](../results/265_concurrent_roles/README.md).
 
+## Portable RTL for systems that are not FPGAs (brief 268, `--target portable`, `rtl.target`; `fpga` is the default)
+
+`rtl.target: fpga | portable` is a setting. `fpga` is today's behaviour, byte for byte (the request goldens are unchanged): the Designer writes for an FPGA and follows AMD's guidance. `portable` asks for
+synthesisable RTL an integrator can take into another system: an ASIC or standard-cell flow, or another vendor's FPGA. It implies, each shown in the interview and overridable with a reason recorded in
+`rtl.overrides`:
+
+- no vendor primitive, XPM macro, synthesis attribute (`(* ... *)`, pragma comment) or vendor package in synthesisable RTL;
+- `rtl.initial_values: deny` (an explicit value needs a recorded reason, finding `PORT-OVERRIDE`), no `initial` block outside `ifndef SYNTHESIS`, and a reset on every state register;
+- the reset style `rtl.reset_style: sync` (the FPGA house rule and the default) or `async_assert_sync_release` (asynchronous assert, synchronous release through one reset-synchroniser module; ASIC libraries often prefer it), asked in the interview;
+- each memory alone in a module named `<name>_mem` and each clock-domain crossing in a module named `<name>_sync`, so an integrator swaps a compiled SRAM macro or a library cell for one file; no clock gate (a clock enable instead); no tri-state or `inout` inside the block.
+
+**Where the setting comes from** (`flow/portable_setting.py`, first one set wins): `--set rtl.target=...`, `rtl_settings.yaml` (written by the harness from `--target` or the interview's answer; a role cannot write it), `spec.yaml` `rtl:`,
+`architecture.yaml` `rtl:`, `flow/gates.yaml`, then `fpga`. **How to set it:** `python -m agent run spec.md --target portable`; the Navigator's Start page has a Target switch ("FPGA" / "Portable RTL for any system") with a one-line note; the
+interview asks `rtl.target` once when the request mentions an ASIC, a standard-cell flow, another vendor or IP for another system (default `portable`, the reason names what it is and is not), and asks the reset style whenever the target is
+portable. The answers are recorded in `spec.yaml` (`rtl:` with who gave each) and `rtl_settings.yaml`, and the grill-me phase shows them with the other settings.
+
+**What is checked, all by code and with open tools** (rule family HDL-PORT-01 to HDL-PORT-06 in [hdl_coding_standard.md](hdl_coding_standard.md), `flow/checks/portable.py`):
+
+| Check | What it does | Finding codes |
+|---|---|---|
+| `portable` | A text scan (comments, strings and `ifndef SYNTHESIS` regions blanked; SystemVerilog and VHDL), then a Yosys elaboration (slang for SystemVerilog, the ghdl plugin for VHDL) read through the netlist | `PORT-PRIM`, `PORT-ATTR`, `PORT-INIT`, `PORT-SIMONLY`, `PORT-TRISTATE`, `PORT-OVERRIDE` (text); `PORT-RST` (a register on a feedback cycle with no reset), `PORT-RSTSTYLE`, `PORT-MEM` (a memory outside `*_mem`), `PORT-SYNC` (a register-to-register path between two clocks outside `*_sync`), `PORT-CLKGATE` (a clock made in logic) |
+| `portable_synth` | `synth -top <top>` with no FPGA technology mapping, then `check -assert`; cell counts and a gate-equivalent estimate | `PORT-SYNTH-UNKNOWN` (a module the open tools do not know: a vendor primitive), `PORT-SYNTH-LATCH`, `PORT-SYNTH-UNMAPPED`, `PORT-SYNTH-CHECK` (multiple driver, combinational loop, undriven used signal), `PORT-SYNTH-INITSTATE`, `PORT-SYNTH-NOTRUN` |
+
+Both are gates when the target is portable and advisory otherwise: an `all` run on an FPGA design leaves them out (the digest names the reason); run by name they give the advisory view. Under `portable`, stage 2's exit requires no blocking finding
+(`ev["portable"]`, `agent/graph/stages.py` `portable_stage`; the stage machine's gate list is unchanged, so a default run has no such gate), and the Designer's conventions gain the guidance text (a private prompt, `graph/run/portable_note`, and the KB skill
+`portable-rtl-coding`). The run summary says which evidence applies to a user whose system is not an FPGA: the portable check, Yosys generic synthesis (illustrative gate equivalents, not a library figure) and the simulation results; Vivado numbers are an FPGA cross-check only
+and can be skipped with `--stop-after`.
+
+**Library scan** (`python -m flow.portable_scan --write`): the same checks over every `ip_lib/*` block (a generated `ip_lib/<name>/portable.json` with `portable: {status: yes | no | variant, reasons: [...]}`; never edited by hand) and every `designs/*` folder (the summary
+file only). `variant` means the block's `ip.yaml` declares implementation variants and every finding sits in a file the top does not hold, so a portable variant exists.
+
+**What it does not do.** Not ASIC sign-off: no scan or DFT insertion, no power intent (UPF), no library-cell clock-crossing sign-off, no physical design, no foundry PDK. The claim is portable, synthesisable RTL that open tools accept, verified in simulation, and nothing more. The structural rules are
+heuristics with stated limits: a state register is one on a feedback cycle through its own data inputs (a pipeline register is data), a reset's style is judged from the net's name when it comes from outside the module, an asynchronous *input* taken by an unwrapped register is not seen (only a path between two internal clocks is), an
+open-PDK area and timing estimate (Yosys `abc -liberty`, OpenSTA) was not run because no liberty file is on the build machine, and a mixed SystemVerilog and VHDL design is judged one language at a time. Measured: [results/268_portable](../results/268_portable/README.md).
+
 ## Review and rewind (`agent/graph/review.py`, `snapshot.py`)
 
 Each stage end writes a self-contained page (light and dark, no external assets): gates, inputs and outputs, the
