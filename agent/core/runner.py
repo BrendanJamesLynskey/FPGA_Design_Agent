@@ -14,6 +14,7 @@ import os
 import shutil
 import signal
 import subprocess
+import threading
 import time
 import uuid
 from dataclasses import dataclass, field
@@ -103,6 +104,17 @@ def resolve_tool(argv0: str, env: dict[str, str]) -> str:
 
 
 class LocalRunner:
+    #: brief 265: the console's tee file is per thread (two lanes run tools through one runner at once; a shared attribute made one tool write into the other's file)
+    _tee_local = threading.local()
+
+    @property
+    def _tee_to(self):
+        return getattr(self._tee_local, "path", None)
+
+    @_tee_to.setter
+    def _tee_to(self, v):
+        self._tee_local.path = v
+
     def run(self, kind, argv, cwd, env=None, timeout=600):
         t0 = time.monotonic()
         full_env = scrubbed_env(env)

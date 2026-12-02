@@ -1183,6 +1183,19 @@ def bus_post(rt: Runtime, actor: str, kind: str, fields: dict | None = None, sna
         return None
 
 
+def bus_snapshot(rt: Runtime, actor: str, state: str) -> str | None:
+    """``Bus.post_snapshot`` that never stops a run: a refused post (already logged) leaves the snapshot id from the files and no checkpoint."""
+    from agent.graph import bus as _bus
+    from flow import sources
+    b = _bus.for_runtime(rt)
+    if b is None or not sources.design_rtl(rt.design):
+        return None
+    try:
+        return b.post_snapshot(actor, state, bus_ports(rt), len(sources.design_rtl(rt.design)))
+    except _bus.BusRefused:
+        return _bus.snapshot_hash(rt.design)
+
+
 def bus_open_stage2(rt: Runtime, bus: Any) -> None:
     """The specification and its port list are frozen when stage 2 starts (once per spec hash)."""
     from agent.graph import bus as _bus
@@ -1204,7 +1217,7 @@ def bus_after_role(rt: Runtime, bus: Any, role: str) -> None:
     elif role == "rtl":
         files = sources.design_rtl(rt.design)
         if files:
-            bus.post_snapshot("designer", "written", bus_ports(rt), len(files))
+            bus_snapshot(rt, "designer", "written")
 
 
 def run_stage2_lanes(rt: Runtime, bus: Any, plan: dict[str, list[str] | None], one: Callable[[str, list[str] | None], None]) -> None:
@@ -1285,13 +1298,7 @@ def bus_gate_nums(gates: dict | None) -> dict:
 
 def bus_gate_snapshot(rt: Runtime, state: str) -> str | None:
     """Stage-2 gate (concurrency on): the RTL on disk is a snapshot; a changed RTL supersedes the last one on the bus."""
-    from agent.graph import bus as _bus
-    from flow import sources
-    b = _bus.for_runtime(rt)
-    files = sources.design_rtl(rt.design)
-    if b is None or not files:
-        return None
-    return b.post_snapshot("flow", state, bus_ports(rt), len(files))
+    return bus_snapshot(rt, "flow", state)
 
 
 def bus_gate_sim_start(rt: Runtime) -> str | None:
@@ -1356,7 +1363,7 @@ def bus_reverify_start(rt: Runtime, n: int) -> "ReverifyJob | None":
     if not sources.design_rtl(rt.design) or b.verification(snap) in ("passed", "failed"):
         return None
     if snap not in {r.get("snapshot") for r in b.snapshots()}:
-        b.post_snapshot("flow", "sim_ready", bus_ports(rt), len(sources.design_rtl(rt.design)))      # the RTL changed after stage 2: a new snapshot supersedes the old
+        bus_snapshot(rt, "flow", "sim_ready")      # the RTL changed after stage 2: a new snapshot supersedes the old
     return ReverifyJob(rt, snap, n)
 
 

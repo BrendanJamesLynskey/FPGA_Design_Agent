@@ -8,7 +8,8 @@
    "2026-11-27",
    "2026-11-28",
    "2026-11-30",
-   "2026-12-01"
+   "2026-12-01",
+   "2026-12-02"
   ],
   "prs": [
    232,
@@ -117,12 +118,13 @@
    386,
    388,
    390,
-   391
+   391,
+   393
   ],
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 77,
+   "changes_n": 78,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -2402,6 +2404,13 @@
     "pages": [],
     "pr": 391,
     "title": "The Why page says the agent can design and verify an IP sub-block for a system that is not an FPGA"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 393,
+    "title": "An opt-in mode where the verification lane (the Modeller and the Verifier) works at the same time as the Designer in stage 2"
    }
   ],
   "smaller": {
@@ -2727,17 +2736,37 @@
       }
      ],
      "text": "The Why page says the agent can design and verify an IP sub-block for a system that is not an FPGA, with what is not portable yet: vendor primitives, attributes and initial values in some blocks, and no ASIC flow run."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/265_concurrent_roles/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/265_concurrent_roles/README.md"
+      },
+      {
+       "path": "docs/agent.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-02",
+       "n": 393,
+       "title": "265: designer and verifier at the same time (--concurrency on), with a checkpoint bus"
+      }
+     ],
+     "text": "An opt-in mode where the verification lane (the Modeller and the Verifier) works at the same time as the Designer in stage 2, with a checkpoint bus: each role posts ids, hashes, counts and pass or fail per requirement, never a working file, and reads only what its walls allow, generated from the same read lists as the file jail. A new RTL snapshot supersedes the old one, a result for a superseded snapshot is not credited, and a bitstream needs a passing verification of its own snapshot. Measured on three small designs, one run of each arm: the effect on time to a stage-2 pass is smaller than the run-to-run variation, and the walls held. The Navigator shows both lanes."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 77 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 78 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 77,
+   "changes_n": 78,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,

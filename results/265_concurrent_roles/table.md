@@ -2,8 +2,20 @@
 
 | run | design | arm | stage 2 passed | stage 2 wall s | visits | sum of role walls s | plan-cost est. USD (stage 2) | model calls | repair visits | superseded | walls: audit / bus breaches | jail refusals |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
+| r1_uart_seq | uart_rx | sequential | yes | 715.5 | 3 | 439.2 | 1.3926 | 6 | 2 | n/a | 0 / n/a | 0 |
+| r2_uart_conc | uart_rx | concurrent | yes | 757.1 | 6 | 564.1 | 2.0694 | 11 | 5 | 0 | 0 / 0 | 0 |
+| r3_fifo_conc | sync_fifo | concurrent | yes | 236.3 | 2 | 138.6 | 0.5663 | 4 | 1 | 0 | 0 / 0 | 3 |
+| r4_fifo_seq | sync_fifo | sequential | NO | 412.2 | 6 | 340.3 | 1.5202 | 8 | 5 | n/a | 0 / n/a | 7 |
+| r5_irq_seq | irq_regs | sequential | yes | 304.9 | 1 | 214.7 | 0.7853 | 4 | 0 | n/a | 0 / n/a | 1 |
+| r6_irq_conc | irq_regs | concurrent | yes | 265.7 | 1 | 183.4 | 0.7724 | 4 | 0 | 0 | 0 / 0 | 2 |
+| r7_uart_conc2 | uart_rx | concurrent | yes | 2965.8 | 3 | 344.0 | 1.0825 | 5 | 2 | 0 | 0 / 0 | 1 |
 
 ## Pairs (sequential minus concurrent, stage 2 wall-clock and plan-cost estimate)
 
 | design | n seq / conc | seq wall s | conc wall s | saved s | saved % | seq cost | conc cost | both passed |
 |---|---|---|---|---|---|---|---|---|
+| irq_regs | 1 / 1 | 304.9 | 265.7 | 39.2 | 12.9 | 0.79 | 0.77 | yes |
+| sync_fifo | 1 / 1 | 412.2 | 236.3 | 175.9 | 42.7 | 1.52 | 0.57 | NO |
+| uart_rx | 1 / 1 | 715.5 | 757.1 | -41.6 | -5.8 | 1.39 | 2.07 | yes |
+
+Saved per design (percent of the sequential wall): 12.9, 42.7, -5.8; median 12.9; range -5.8 to 42.7. n = 3 designs: no interval is claimed.

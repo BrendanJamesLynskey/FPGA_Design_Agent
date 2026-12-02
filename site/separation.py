@@ -208,6 +208,57 @@ def flows(m: dict) -> list[dict]:
     return out
 
 
+#: brief 265: the labels the bus's actors carry on the page
+ACTOR_LABELS = {"requirements": "Requirements agent", "modeller": "Modeller", "verifier": "Verifier", "designer": "Designer", "flow": "The flow", "user": "You"}
+#: the order of events the figure draws, per row: each is a checkpoint kind of agent/graph/bus.py, and a test checks that its poster may post it
+FIGURE_ROWS = (
+    ("flow_before", "The flow, before the lanes start", ("spec_frozen", "port_list_frozen")),
+    ("verification", "Verification lane: the Modeller, then the Verifier", ("model_ready", "test_plan_ready", "tests_ready")),
+    ("design", "Design lane: the Designer", ("rtl_snapshot",)),
+    ("flow_after", "The stage-2 gate and synthesis, after the lanes join", ("rtl_snapshot", "results", "synthesis_done", "bitstream")),
+)
+
+
+def concurrency() -> dict:
+    """Brief 265: which checkpoints exist and who may read each (generated from agent/graph/bus.py, itself generated from the jails' read lists), the order the
+    figure draws, and, when the measured records exist, the pairs of runs."""
+    from agent.graph import bus as B
+    mx = B.matrix()
+    kinds = [{"id": k, "what": B.KINDS[k].doc, "posters": [ACTOR_LABELS[a] for a in B.KINDS[k].posters], "cells": mx[k]} for k in B.KINDS]
+    rows = []
+    for rid, label, ks in FIGURE_ROWS:
+        for k in ks:
+            assert k in B.KINDS, k
+        rows.append({"id": rid, "label": label, "kinds": list(ks), "posters": [[ACTOR_LABELS[a] for a in B.KINDS[k].posters] for k in ks]})
+    return {"actors": [{"id": a, "label": ACTOR_LABELS[a]} for a in B.ACTORS], "kinds": kinds, "figure": rows, "source": "agent/graph/bus.py",
+            "cell_words": {"full": "everything in it", "meta": "ids and counts, not text derived from files it may not read", "none": "does not see it"},
+            "measured": measured()}
+
+
+def measured() -> dict | None:
+    """The pairs of runs of results/265_concurrent_roles, read from its records (no number typed here)."""
+    recs = sorted((ROOT / "results" / "265_concurrent_roles" / "records").glob("*/metrics.json"))
+    if not recs:
+        return None
+    rows = [json.loads(p.read_text()) | {"label": p.parent.name} for p in recs]
+    pairs = {}
+    for r in rows:
+        if (ROOT / "results" / "265_concurrent_roles" / "records" / r["label"] / "CONFOUNDED.txt").is_file():
+            continue                                    # machine-load confounded: counted in the run total, not in a pair
+        pairs.setdefault(r["design"], {}).setdefault(r["arm"], []).append(r)
+    out = []
+    for d, a in sorted(pairs.items()):
+        s, c = a.get("sequential", []), a.get("concurrent", [])
+        if not s or not c:
+            continue
+        mean = lambda xs, k: round(sum(x[k] for x in xs if x[k] is not None) / max(1, len([x for x in xs if x[k] is not None])), 2 if 'cost' in k else 1) if any(x[k] is not None for x in xs) else None   # noqa: E731
+        out.append({"design": d, "n_seq": len(s), "n_conc": len(c), "seq_wall_s": mean(s, "stage2_wall_s"), "conc_wall_s": mean(c, "stage2_wall_s"),
+                    "seq_cost": mean(s, "stage2_plan_cost_usd"), "conc_cost": mean(c, "stage2_plan_cost_usd"),
+                    "seq_passed": sum(1 for x in s if x["stage2_passed"]), "conc_passed": sum(1 for x in c if x["stage2_passed"])})
+    return {"runs": len(rows), "pairs": out, "breaches": sum(r["wall_breaches_audit"] + r.get("wall_breaches_bus", 0) for r in rows),
+            "refusals": sum(r["jail_refusals"] for r in rows), "source": "results/265_concurrent_roles/table.md"}
+
+
 def build() -> dict:
     import agent_arch
     m = matrix()
@@ -217,4 +268,5 @@ def build() -> dict:
     m["outside"] = [{"id": k, "text": t, "path": p} for k, t, p in OUTSIDE_THE_JAIL]
     m["open"] = not_enforced(agent_arch)
     m["source"] = "agent/graph/roles.py"
+    m["concurrency"] = concurrency()                    # brief 265
     return m

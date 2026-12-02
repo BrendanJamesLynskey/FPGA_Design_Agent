@@ -73,6 +73,432 @@
    "probe": "docs/DESIGN_SPEC.md"
   }
  ],
+ "concurrency": {
+  "actors": [
+   {
+    "id": "requirements",
+    "label": "Requirements agent"
+   },
+   {
+    "id": "modeller",
+    "label": "Modeller"
+   },
+   {
+    "id": "verifier",
+    "label": "Verifier"
+   },
+   {
+    "id": "designer",
+    "label": "Designer"
+   },
+   {
+    "id": "flow",
+    "label": "The flow"
+   },
+   {
+    "id": "user",
+    "label": "You"
+   }
+  ],
+  "cell_words": {
+   "full": "everything in it",
+   "meta": "ids and counts, not text derived from files it may not read",
+   "none": "does not see it"
+  },
+  "figure": [
+   {
+    "id": "flow_before",
+    "kinds": [
+     "spec_frozen",
+     "port_list_frozen"
+    ],
+    "label": "The flow, before the lanes start",
+    "posters": [
+     [
+      "Requirements agent",
+      "The flow"
+     ],
+     [
+      "Requirements agent",
+      "The flow"
+     ]
+    ]
+   },
+   {
+    "id": "verification",
+    "kinds": [
+     "model_ready",
+     "test_plan_ready",
+     "tests_ready"
+    ],
+    "label": "Verification lane: the Modeller, then the Verifier",
+    "posters": [
+     [
+      "Modeller"
+     ],
+     [
+      "Verifier"
+     ],
+     [
+      "Verifier"
+     ]
+    ]
+   },
+   {
+    "id": "design",
+    "kinds": [
+     "rtl_snapshot"
+    ],
+    "label": "Design lane: the Designer",
+    "posters": [
+     [
+      "Designer",
+      "The flow"
+     ]
+    ]
+   },
+   {
+    "id": "flow_after",
+    "kinds": [
+     "rtl_snapshot",
+     "results",
+     "synthesis_done",
+     "bitstream"
+    ],
+    "label": "The stage-2 gate and synthesis, after the lanes join",
+    "posters": [
+     [
+      "Designer",
+      "The flow"
+     ],
+     [
+      "Verifier",
+      "The flow"
+     ],
+     [
+      "Designer",
+      "The flow"
+     ],
+     [
+      "The flow"
+     ]
+    ]
+   }
+  ],
+  "kinds": [
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "full",
+     "requirements": "full",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "spec_frozen",
+    "posters": [
+     "Requirements agent",
+     "The flow"
+    ],
+    "what": "the specification is frozen (its hash); the requirement ids it holds"
+   },
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "full",
+     "requirements": "full",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "port_list_frozen",
+    "posters": [
+     "Requirements agent",
+     "The flow"
+    ],
+    "what": "the port list is frozen"
+   },
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "full",
+     "requirements": "full",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "requirement_changed",
+    "posters": [
+     "Requirements agent",
+     "The flow"
+    ],
+    "what": "a requirement was added or changed after a spec return"
+   },
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "none",
+     "requirements": "none",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "model_ready",
+    "posters": [
+     "Modeller"
+    ],
+    "what": "the blind model is written (its hash, not its text)"
+   },
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "none",
+     "requirements": "none",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "test_plan_ready",
+    "posters": [
+     "Verifier"
+    ],
+    "what": "the requirements the tests will cover"
+   },
+   {
+    "cells": {
+     "designer": "none",
+     "flow": "full",
+     "modeller": "none",
+     "requirements": "none",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "tests_compile_stub",
+    "posters": [
+     "Verifier",
+     "The flow"
+    ],
+    "what": "the tests load against a port-only stub; the problems quote the bench, so the Designer is not a reader"
+   },
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "full",
+     "requirements": "full",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "tests_ready",
+    "posters": [
+     "Verifier"
+    ],
+    "what": "the tests are written (hash, count)"
+   },
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "meta",
+     "requirements": "meta",
+     "user": "full",
+     "verifier": "meta"
+    },
+    "id": "results",
+    "posters": [
+     "Verifier",
+     "The flow"
+    ],
+    "what": "pass or fail per requirement id against the snapshot named; the replay (the failing check's name and message, which can quote RTL) is delivered only to roles that may read the RTL"
+   },
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "none",
+     "requirements": "none",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "coverage_holes",
+    "posters": [
+     "Verifier",
+     "The flow"
+    ],
+    "what": "coverage bins not hit (names)"
+   },
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "full",
+     "requirements": "full",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "rtl_snapshot",
+    "posters": [
+     "Designer",
+     "The flow"
+    ],
+    "what": "RTL snapshot `v` exists (state written | lint_clean | sim_ready) and its port list, never its text"
+   },
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "full",
+     "requirements": "full",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "synthesis_done",
+    "posters": [
+     "Designer",
+     "The flow"
+    ],
+    "what": "post-synthesis utilisation and timing"
+   },
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "full",
+     "requirements": "full",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "implementation_done",
+    "posters": [
+     "Designer",
+     "The flow"
+    ],
+    "what": "post-route timing"
+   },
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "full",
+     "requirements": "full",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "bitstream",
+    "posters": [
+     "The flow"
+    ],
+    "what": "a bitstream, accepted only with a passing verification of the same snapshot"
+   },
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "full",
+     "requirements": "full",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "verification_started",
+    "posters": [
+     "The flow"
+    ],
+    "what": "verification of the snapshot named is running"
+   },
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "full",
+     "requirements": "full",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "implementation_started",
+    "posters": [
+     "The flow"
+    ],
+    "what": "synthesis or implementation of the snapshot named is running"
+   },
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "full",
+     "requirements": "full",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "superseded",
+    "posters": [
+     "The flow"
+    ],
+    "what": "a new snapshot replaced `old`: in-flight work on `old` is not credited"
+   },
+   {
+    "cells": {
+     "designer": "full",
+     "flow": "full",
+     "modeller": "full",
+     "requirements": "full",
+     "user": "full",
+     "verifier": "full"
+    },
+    "id": "note",
+    "posters": [
+     "Requirements agent",
+     "Modeller",
+     "Verifier",
+     "Designer",
+     "The flow",
+     "You"
+    ],
+    "what": "a short question or note to one role or to the user; delivered only to the addressee"
+   }
+  ],
+  "measured": {
+   "breaches": 0,
+   "pairs": [
+    {
+     "conc_cost": 0.77,
+     "conc_passed": 1,
+     "conc_wall_s": 265.7,
+     "design": "irq_regs",
+     "n_conc": 1,
+     "n_seq": 1,
+     "seq_cost": 0.79,
+     "seq_passed": 1,
+     "seq_wall_s": 304.9
+    },
+    {
+     "conc_cost": 0.57,
+     "conc_passed": 1,
+     "conc_wall_s": 236.3,
+     "design": "sync_fifo",
+     "n_conc": 1,
+     "n_seq": 1,
+     "seq_cost": 1.52,
+     "seq_passed": 0,
+     "seq_wall_s": 412.2
+    },
+    {
+     "conc_cost": 2.07,
+     "conc_passed": 1,
+     "conc_wall_s": 757.1,
+     "design": "uart_rx",
+     "n_conc": 1,
+     "n_seq": 1,
+     "seq_cost": 1.39,
+     "seq_passed": 1,
+     "seq_wall_s": 715.5
+    }
+   ],
+   "refusals": 14,
+   "runs": 7,
+   "source": "results/265_concurrent_roles/table.md"
+  },
+  "source": "agent/graph/bus.py"
+ },
  "flows": [
   {
    "artefact": "spec",

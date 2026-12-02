@@ -160,11 +160,12 @@ def test_results_attribute_a_failure_to_the_requirement_it_names_and_drop_a_quot
     R.bus_gate_results(rt, snap, {"simulate": {"ok": False, "first_failure": {"test": "test_R2_reset", "message": ["R2: q expected 0"]}}}, False)
     got = [r for r in bus.read_all() if r["kind"] == "results"][-1]
     assert got["fields"]["fails"] == ["R2"] and got["fields"]["all_pass"] is False and "test_R2_reset" in got["fields"]["replay"]
-    # a failure message that quotes RTL: the replay is refused for the Verifier's wall and the ids are posted alone
+    # a failure message that quotes RTL is posted, and is cut for every role that may not read the RTL
     R.bus_gate_results(rt, snap, {"simulate": {"ok": False, "first_failure": {"test": "t", "message": ["R1 q <= ~q & secret_internal_enable_flag;"]}}}, False)
     got = [r for r in bus.read_all() if r["kind"] == "results"][-1]
-    assert "replay" not in got["fields"] and got["fields"]["fails"] == ["R1"]
-    assert bus.summary()["refused_posts"] >= 1 and bus.summary()["wall_breaches"] == 0
+    assert got["fields"]["fails"] == ["R1"] and "secret_internal" in got["fields"]["replay"]
+    assert "replay" not in bus.read("verifier", kind="results")[-1]["fields"] and "replay" not in bus.read("modeller", kind="results")[-1]["fields"]
+    assert bus.summary()["wall_breaches"] == 0
 
 
 def test_overlap_job_uses_the_build_only_when_verification_passes(tmp_path: Path):

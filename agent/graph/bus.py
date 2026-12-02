@@ -91,8 +91,8 @@ KINDS: dict[str, Kind] = {
     "tests_compile_stub": Kind(("verifier", "flow"), ("verifier", "flow", "user"),
                                {"ok": Field("bool"), "problems": Field("text", "tests", "content", False)}, "the tests load against a port-only stub; the problems quote the bench, so the Designer is not a reader"),
     "tests_ready": Kind(("verifier",), _ALL, {"tests_hash": _H, "count": Field("int")}, "the tests are written (hash, count)"),
-    "results": Kind(("verifier", "flow"), _ALL, {"passes": _IDS, "fails": _IDS, "all_pass": Field("bool"), "replay": Field("text", "tests", "meta", False)},
-                    "pass or fail per requirement id against the snapshot named; the replay is the stimulus the Designer is already given"),
+    "results": Kind(("verifier", "flow"), _ALL, {"passes": _IDS, "fails": _IDS, "all_pass": Field("bool"), "replay": Field("text", "rtl", "content", False)},
+                    "pass or fail per requirement id against the snapshot named; the replay (the failing check's name and message, which can quote RTL) is delivered only to roles that may read the RTL"),
     "coverage_holes": Kind(("verifier", "flow"), ("designer", "verifier", "flow", "user"), {"holes": Field("names")}, "coverage bins not hit (names)"),
     "rtl_snapshot": Kind(("designer", "flow"), _ALL, {"state": Field("str"), "ports": Field("names"), "files": Field("int")},
                          "RTL snapshot `v` exists (state written | lint_clean | sim_ready) and its port list, never its text"),
@@ -218,19 +218,24 @@ class Bus:
 
     def _guard(self, actor: str, kind: str, fields: dict, to: str | None) -> None:
         """The leak guard: no string of the payload may hold a line of an artefact one of its readers may not read."""
+        hit = self._leak(kind, fields, to)
+        if hit:
+            self._refuse(actor, kind, f"the payload would carry text of the {hit[0]} files to {', '.join(hit[1])}, who may not read them (wall)")
+
+    def _leak(self, kind: str, fields: dict, to: str | None) -> tuple[str, list[str]] | None:
         k = KINDS[kind]
-        readers = [to] if kind == "note" and to else [r for r in k.readers]
-        strings = [_norm(s) for s in _strings(fields)]
-        if not strings:
-            return
-        for art in ("rtl", "tests", "model"):
-            blocked = [r for r in readers if r in LANES and not can_read(r, art)]
-            if not blocked:
-                continue
-            corpus = _corpus(self.design, art)
-            hit = _quotes(strings, corpus)
-            if hit:
-                self._refuse(actor, kind, f"the payload would carry text of the {art} files to {', '.join(blocked)}, who may not read them (wall)")
+        for n, v in fields.items():
+            f = k.fields.get(n)
+            if f is None or f.type in ("ids", "names"):
+                continue                                          # identifiers, which RTL lines legitimately contain
+            to_all = [to] if kind == "note" and to else list(k.readers)
+            readers = [r for r in to_all if f.level == "meta" or can_read(r, f.source)]       # a content field is cut for the others
+            strings = [_norm(x) for x in _strings(v)]
+            for art in ("rtl", "tests", "model"):
+                blocked = [r for r in readers if r in LANES and not can_read(r, art)]
+                if blocked and strings and _quotes(strings, _corpus(self.design, art)):
+                    return art, blocked
+        return None
 
     def post(self, actor: str, kind: str, fields: dict | None = None, snapshot: str | None = None, to: str | None = None) -> dict:
         fields = dict(fields or {})
@@ -317,7 +322,15 @@ class Bus:
         return [r for r in self.read_all() if r["kind"] == "rtl_snapshot"]
 
     def superseded(self) -> set[str]:
-        return {r["fields"]["old"] for r in self.read_all() if r["kind"] == "superseded"}
+        """Snapshots replaced by a later one. A snapshot the RTL went back to (A, B, A) is current again: a supersession older than its latest snapshot row is void."""
+        rows = self.read_all()
+        out: set[str] = set()
+        for r in rows:
+            if r["kind"] == "superseded":
+                old = r["fields"]["old"]
+                if not any(x["kind"] == "rtl_snapshot" and x.get("snapshot") == old and (x["ts"], x["id"]) > (r["ts"], r["id"]) for x in rows):
+                    out.add(old)
+        return out
 
     def post_snapshot(self, actor: str, state: str, ports: list[str], files: int) -> str:
         """Post ``rtl_snapshot`` for the RTL on disk. When the RTL differs from the last posted snapshot, that snapshot is superseded first (recorded, with the
@@ -379,11 +392,8 @@ class Bus:
             if k is None or r["role"] not in k.posters or set(r["fields"]) - set(k.fields):
                 n += 1
                 continue
-            for art in ("rtl", "tests", "model"):
-                blocked = [x for x in ([r.get("to")] if r["kind"] == "note" else k.readers) if x in LANES and not can_read(x, art)]
-                if blocked and _quotes([_norm(s) for s in _strings(r["fields"])], _corpus(self.design, art)):
-                    n += 1
-                    break
+            if self._leak(r["kind"], r["fields"], r.get("to")):
+                n += 1
         return n
 
 

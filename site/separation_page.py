@@ -174,6 +174,72 @@ def summary(D):
             '<a href="agent.html#separation">The matrix of who sees what, and why each wall is there &rarr;</a></p></section>')
 
 
+def _conc_wide(C):
+    p = "concw"
+    rows = {r["id"]: r for r in C["figure"]}
+    b, y0, bar_h, gap = [], 46, 34, 70
+    xs = {"flow_before": (40, 200), "verification": (230, 640), "design": (230, 640), "flow_after": (670, 960)}
+    names = {k["id"]: k["id"].replace("_", " ") for k in C["kinds"]}
+    for i, rid in enumerate(("flow_before", "verification", "design", "flow_after")):
+        r, y = rows[rid], y0 + i * gap
+        x1, x2 = xs[rid]
+        b.append(ap.text(x1 if rid != "flow_after" else 40, y - 14, r["label"], "s"))
+        b.append(ap.box(x1, y, x2 - x1, bar_h, "nd"))
+        n = len(r["kinds"])
+        for j, k in enumerate(r["kinds"]):
+            cx = x1 + (x2 - x1) * (j + 1) / (n + 1) if rid != "design" else x2 - 24
+            b.append(f'<circle class="sepbadge" cx="{cx:g}" cy="{y + bar_h / 2:g}" r="7"/>')
+            b.append(ap.text(cx, y + bar_h + 14, names[k], "s", "middle"))
+    ymid = y0 + 3 * gap
+    b.append(ap.text(40, ymid + 4, "The synthesis of the snapshot starts when the simulation passes and runs beside the rest of the gate; it is used only if the gate then passes.", "s"))
+    jx = 655
+    b.append(f'<line class="sepwall" x1="{jx}" y1="{y0 - 22}" x2="{jx}" y2="{y0 + 3 * gap - 20}"/>')
+    b.append(ap.text(jx, y0 - 28, "joined before the gate", "s", "middle"))
+    return ap.svg(p, 1000, ymid + 20, "".join(b), "Stage 2 with two lanes at once: the verification lane and the design lane post checkpoints in order, are joined before the gate, then the gate, its synthesis and the bitstream acceptance", "sepsvg")
+
+
+def _conc_narrow(C):
+    p = "concn"
+    rows = {r["id"]: r for r in C["figure"]}
+    b, y = [], 14
+    for rid in ("flow_before", "verification", "design", "flow_after"):
+        r = rows[rid]
+        h = 36 + 18 * len(r["kinds"])
+        b.append(ap.box(14, y, 342, h, "nd") + ap.text(26, y + 22, r["label"], "s"))
+        for j, k in enumerate(r["kinds"]):
+            b.append(f'<circle class="sepbadge" cx="34" cy="{y + 40 + 18 * j}" r="5"/>' + ap.text(46, y + 44 + 18 * j, k.replace("_", " "), "s"))
+        y += h + 12
+    return ap.svg(p, 370, y + 4, "".join(b), "Stage 2 with two lanes at once, stacked: the checkpoints each lane posts, in order", "sepsvg")
+
+
+def concurrency_block(D):
+    C = D["concurrency"]
+    head = "".join(f'<th scope="col">{E(a["label"])}</th>' for a in C["actors"])
+    def cell(v):
+        return f'<td class="sep-{"rw" if v == "full" else "r" if v == "meta" else "none"}" title="{E(C["cell_words"][v])}">{E({"full": "sees it", "meta": "ids only", "none": "no"}[v])}</td>'
+    rows = "".join(f'<tr><th scope="row"><code>{E(k["id"])}</code><br><span class="small muted">{E(k["what"])}. Posted by {E(", ".join(k["posters"]))}.</span></th>'
+                   + "".join(cell(k["cells"][a["id"]]) for a in C["actors"]) + "</tr>" for k in C["kinds"])
+    m = C.get("measured")
+    meas = ""
+    if m and m["pairs"]:
+        pr = "".join(f'<tr><th scope="row">{E(x["design"])}</th><td>{x["seq_wall_s"]}</td><td>{x["conc_wall_s"]}</td><td>{x["seq_cost"]}</td><td>{x["conc_cost"]}</td>'
+                     f'<td>{x["seq_passed"]} of {x["n_seq"]}</td><td>{x["conc_passed"]} of {x["n_conc"]}</td></tr>' for x in m["pairs"])
+        meas = ('<h3>Measured</h3><p>Runs of the same design with the roles in turn and at the same time, stages 0 to 2, simulation and the stage-2 synthesis. Times are wall-clock seconds from the start of stage 2 to its first pass, '
+                'costs are plan-cost estimates in US dollars for the stage-2 model calls (not billed), and a pair is one run of each arm, so no interval is claimed. '
+                f'Across the {m["runs"]} runs, role-wall breaches: {m["breaches"]}; jail refusals (an attempt that was stopped): {m["refusals"]}. Records: <code>{E(m["source"])}</code>.</p>'
+                '<div class="tablewrap" tabindex="0"><table><thead><tr><th scope="col">Design</th><th scope="col">Wall s, in turn</th><th scope="col">Wall s, at once</th><th scope="col">Cost, in turn</th>'
+                f'<th scope="col">Cost, at once</th><th scope="col">Passed, in turn</th><th scope="col">Passed, at once</th></tr></thead><tbody>{pr}</tbody></table></div>')
+    return ('<h2 id="concurrency">Roles at the same time (opt-in)</h2>'
+            '<p>By default the spec, design and verification agents work in turn. With <code>--concurrency on</code> the verification lane writes the model and the tests from the frozen spec while the Designer writes the RTL, '
+            'and each lane posts checkpoints (hashes, counts, port names, pass or fail per requirement, never a working file) to a log the other role can read through the same walls. '
+            'A new RTL snapshot supersedes the old one, a result for a superseded snapshot is not credited, and a bitstream is accepted only with a passing verification of its own snapshot.</p>'
+            f'<figure class="sepfig big concfig">{ap.both(_conc_narrow(C), _conc_narrow(C))}<figcaption>The order of the checkpoints in stage 2 with two lanes. Each circle is a checkpoint kind from <code>{E(C["source"])}</code>; the figure shows order, not time.</figcaption></figure>'
+            '<h3>Who sees which checkpoint</h3>'
+            f'<div class="tablewrap" tabindex="0"><table class="sepmx"><thead><tr><th scope="col">Checkpoint</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>'
+            f'<p class="small muted">Each cell is generated from the same read lists as the table above (<code>{E(C["source"])}</code>); a site test rebuilds it from the code. A field made from the text of a file a role may not read is never delivered to it, '
+            'and a post that quotes such a file is refused and logged. The checkpoint that would carry the bench\'s own error text (<code>tests_compile_stub</code>) is defined but not posted by this version.</p>' + meas)
+
+
 def section(D):
     lanes = "".join(f'<li><b>{E(l["name"])}</b> ({E(", ".join(l["roles"]))}): the {E(l["human"])}\'s job. Takes in {E(", ".join(l["inputs"]))}; hands on {E(", ".join(l["outputs"]))}.</li>' for l in D["lanes"])
     why = "".join(f"<h3>{E(h)}</h3><p>{E(t)}</p>" for h, t in WHY)
@@ -189,4 +255,4 @@ def section(D):
         '<h3>Who sees what</h3>' + matrix(D) + why
         + f'<details class="more"><summary>Every wall the tool enforces, each checked by a probe</summary><ul>{walls}</ul></details>'
         f'<details class="more"><summary>What other code holds, outside the role jails</summary><ul>{outside}</ul></details>'
-        f'<details class="more"><summary>What is open, and what is only a prompt</summary><ul>{openl}</ul></details>')
+        f'<details class="more"><summary>What is open, and what is only a prompt</summary><ul>{openl}</ul></details>' + concurrency_block(D))

@@ -16,6 +16,8 @@ for r in rows:
                f"{r['stage2_model_calls']} | {r['rtl_repair_visits']} | {r.get('superseded_snapshots', 'n/a')} | {r['wall_breaches_audit']} / {r.get('wall_breaches_bus', 'n/a')} | {r['jail_refusals']} |")
 pairs: dict[str, dict[str, list[dict]]] = {}
 for r in rows:
+    if (HERE / "records" / r["label"] / "CONFOUNDED.txt").is_file():
+        continue                                                 # machine-load confounded: in the run table, not in the pairs
     pairs.setdefault(r["design"], {}).setdefault(r["arm"], []).append(r)
 out += ["", "## Pairs (sequential minus concurrent, stage 2 wall-clock and plan-cost estimate)", "", "| design | n seq / conc | seq wall s | conc wall s | saved s | saved % | seq cost | conc cost | both passed |", "|---|---|---|---|---|---|---|---|---|"]
 sv = []
@@ -23,7 +25,7 @@ for d, a in sorted(pairs.items()):
     s, c = a.get("sequential", []), a.get("concurrent", [])
     if not s or not c:
         continue
-    m = lambda xs, k: round(st.mean([x[k] for x in xs if x[k] is not None]), 1) if any(x[k] is not None for x in xs) else None      # noqa: E731
+    m = lambda xs, k: round(st.mean([x[k] for x in xs if x[k] is not None]), 2 if 'cost' in k else 1) if any(x[k] is not None for x in xs) else None      # noqa: E731
     sw, cw = m(s, "stage2_wall_s"), m(c, "stage2_wall_s")
     both = all(x["stage2_passed"] for x in s + c)
     if sw and cw:
