@@ -1,0 +1,271 @@
+name: async_fifo
+title: Two-clock FIFO (async_fifo)
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: async_fifo
+clocks:
+- name: wr_clk
+  edge: rising
+  frequency: unrelated to rd_clk (tested ratios 1:5 to 5:1)
+  role: write domain clock, no board pin (simulated standalone)
+- name: rd_clk
+  edge: rising
+  frequency: unrelated to wr_clk (tested ratios 1:5 to 5:1)
+  role: read domain clock, no board pin (simulated standalone)
+reset:
+- name: wr_rst
+  polarity: active high
+  type: synchronous
+  domain: wr_clk
+  min_cycles: 2
+- name: rd_rst
+  polarity: active high
+  type: synchronous
+  domain: rd_clk
+  min_cycles: 2
+parameters:
+  WIDTH: 8
+  DEPTH: 8
+ports:
+- name: wr_clk
+  direction: in
+  width: 1
+  board_pin_role: none
+- name: wr_rst
+  direction: in
+  width: 1
+  board_pin_role: none
+- name: wr_en
+  direction: in
+  width: 1
+  board_pin_role: none
+- name: wr_data
+  direction: in
+  width: WIDTH
+  board_pin_role: none
+- name: full
+  direction: out
+  width: 1
+  board_pin_role: none
+- name: rd_clk
+  direction: in
+  width: 1
+  board_pin_role: none
+- name: rd_rst
+  direction: in
+  width: 1
+  board_pin_role: none
+- name: rd_en
+  direction: in
+  width: 1
+  board_pin_role: none
+- name: rd_data
+  direction: out
+  width: WIDTH
+  board_pin_role: none
+- name: empty
+  direction: out
+  width: 1
+  board_pin_role: none
+behaviour:
+  write:
+  - A write is accepted at a wr_clk edge when wr_en is high and full is low before
+    the edge.
+  - A write while full is high is ignored and nothing is stored.
+  read:
+  - A read (pop) is accepted at a rd_clk edge when rd_en is high and empty is low
+    before the edge.
+  - A read while empty is high is ignored.
+  - rd_data shows the head entry (first-word-fall-through) with no rd_clk latency
+    while empty is low.
+  - rd_data has no defined value while empty is high.
+  ordering:
+  - Entries are read in write order, none lost or duplicated, for clock ratios 1:5
+    to 5:1.
+  - A word is never read before it was written and a write never overwrites an unread
+    entry.
+  flags:
+  - full is never low when all DEPTH entries are occupied and empty is never low when
+    no entry is available.
+  - Flags may lag the true state by a few cycles of their own clock (gray-coded pointers
+    through two-flop synchronizers).
+  - With nothing read, exactly DEPTH entries are accepted before full goes high.
+  reset:
+  - After both resets (each at least 2 cycles of its own clock, released in any order)
+    the FIFO is empty, empty is high and full is low within a few cycles of the later
+    release.
+  - A reset of one side alone while the other runs is not defined.
+registers:
+  map:
+  - offset: none
+    name: NONE
+    access: none
+    reset: 0
+    bits: no registers; standalone block without test shell
+timing:
+  latency:
+    full_deassert: full may stay high a few wr_clk cycles after a read frees an entry
+      (about 2 to 3 wr_clk cycles for synchronizer plus pointer update)
+    empty_deassert: empty may stay high a few rd_clk cycles after a write (about 2
+      to 3 rd_clk cycles)
+    rd_data: 0 rd_clk cycles of latency from head to rd_data while empty is low
+    reset_to_flags: empty high and full low within a few cycles of the later reset
+      release
+  cdc: Pointers cross domains gray-coded through 2-flop synchronizers; wr_clk and
+    rd_clk are asynchronous.
+resources_expected:
+  luts: under 100 for defaults
+  ffs: under 100 for defaults
+  bram: 0
+  dsp: 0
+assumptions:
+- assumption: DEPTH is a power of two and at least 4.
+  reason: Gray-coded pointer scheme needs a power-of-two depth; stated in the request.
+- assumption: Storage is a distributed-RAM or register array with asynchronous read.
+  reason: First-word-fall-through needs zero-latency read of the head.
+- assumption: Ports have no board pins.
+  reason: The request says the design is a block with no board pins.
+- assumption: Inputs are driven synchronously to their own clock.
+  reason: Request defines each input in its clock domain.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: A write is stored only when wr_en is high and full is low before the wr_clk
+    edge.
+  proof:
+  - simulation
+  - formal
+- id: REQ-02
+  text: A write while full is high stores nothing.
+  proof:
+  - simulation
+  - formal
+- id: REQ-03
+  text: A read pops only when rd_en is high and empty is low before the rd_clk edge.
+  proof:
+  - simulation
+  - formal
+- id: REQ-04
+  text: A read while empty is high changes no state.
+  proof:
+  - simulation
+  - formal
+- id: REQ-05
+  text: Entries leave in write order with none lost or duplicated at wr_clk:rd_clk
+    ratios from 1:5 to 5:1.
+  proof:
+  - simulation
+- id: REQ-06
+  text: While empty is low, rd_data equals the oldest unread entry with 0 rd_clk cycles
+    of latency.
+  proof:
+  - simulation
+  - formal
+- id: REQ-07
+  text: full is never low when all DEPTH entries are occupied.
+  proof:
+  - simulation
+  - formal
+- id: REQ-08
+  text: empty is never low when no entry is available.
+  proof:
+  - simulation
+  - formal
+- id: REQ-09
+  text: With nothing read, exactly DEPTH writes are accepted before full goes high.
+  proof:
+  - simulation
+- id: REQ-10
+  text: After both resets of at least 2 cycles each, empty is high and full is low
+    within 8 cycles of the later release.
+  proof:
+  - simulation
+- id: REQ-11
+  text: A word is never read before it was written.
+  proof:
+  - simulation
+  - formal
+- id: REQ-12
+  text: A write never overwrites an unread entry.
+  proof:
+  - simulation
+  - formal
+- id: REQ-13
+  text: Every pointer crossing between wr_clk and rd_clk passes through a 2-flop synchronizer
+    with gray-coded values.
+  proof:
+  - analysis
+- id: REQ-14
+  text: The design builds with DEPTH 4 and DEPTH 8 and WIDTH 8 without timing violations
+    on the declared clocks.
+  proof:
+  - analysis
+resolved_questions:
+- question: Should the ports be listed as internal (no pins, no constraints) rather
+    than board pins?
+  answer: Listed as in/out with board_pin_role none; no XDC pin constraints, only
+    clock constraints.
+  status: defaulted
+  by: default
+  default_reason: The request says no board pins and no test shell, so nothing reaches
+    a pin.
+  risk: high
+- question: Is a full-speed throughput requirement needed?
+  answer: No; only the exact DEPTH capacity when written until full.
+  status: defaulted
+  by: default
+  default_reason: The request says flags may lag so full speed is not required.
+  risk: high
+- question: 'How do the clocks of this design relate to each other: wr_clk, rd_clk?
+    For each pair say asynchronous (no common source), related (outputs of one MMCM
+    or PLL), or exclusive (the inputs of a clock mux).'
+  answer: Every pair is asynchronous unless both clocks come from one MMCM or PLL
+    (then related) or are the inputs of a clock mux (then exclusive).
+  status: defaulted
+  by: default
+  default_reason: 'The flow writes set_clock_groups from the declared relation of
+    each clock pair (brief 242): asynchronous, related (outputs of one MMCM, timed
+    together) or exclusive (inputs of a clock mux). Without it Vivado times unrelated
+    clocks against each other and the methodology gate (TIMING-6/7) fails; a wrong
+    answer would hide a real crossing, so the flow writes a group only where every
+    crossing goes through a recognised synchroniser.'
+  risk: high
+- question: 'This design has signals that cross between unrelated clocks, and every
+    such crossing has a failure rate: a flip-flop that samples a changing signal can
+    go metastable and pass a wrong value on. How long must a synchroniser run, on
+    average, between failures (MTBF, in YEARS), for each chain or for the whole design?
+    Answer like ''1e9 years per chain'' or ''100 years for the whole design''.'
+  answer: 1e9 years per chain (a chain is one synchroniser on one crossing), checked
+    after routing.
+  status: defaulted
+  by: default
+  default_reason: The flow checks the requirement after routing. On UltraScale and
+    UltraScale+ it reads Vivado's report_synchronizer_mtbf; on 7-series Vivado reports
+    no MTBF and AMD publishes no device constants, so the check there is on the settling
+    slack of every synchroniser stage (stated in the report as such, with no MTBF
+    figure). A low value costs nothing; a high one may need more stages, which cost
+    latency (Edwards 2026 ch. 5, AMD UG949).
+  risk: high
+- question: 'Which reset style should the portable RTL use? ''sync'': synchronous
+    resets (the house rule for FPGAs). ''async_assert_sync_release'': asynchronous
+    assert, synchronous release through one reset-synchroniser module (standard-cell
+    libraries often prefer it). Answer ''sync'' or ''async_assert_sync_release''.'
+  answer: sync
+  status: defaulted
+  by: default
+  default_reason: rtl.reset_style (brief 268). The FPGA house rule stays the default;
+    portable asks because ASIC libraries often prefer an asynchronous assert. With
+    the second style every state register has an asynchronous reset behind one reset
+    synchroniser, which is the one place an asynchronous reset is allowed.
+  risk: high
+mtbf_requirement:
+  years: 1000000000.0
+  scope: per_chain
+  unit: years
+  source: default
+  answer: 1e9 years per chain (a chain is one synchroniser on one crossing), checked
+    after routing.
+rtl:
+  target: portable
+  source:
+    target: command line

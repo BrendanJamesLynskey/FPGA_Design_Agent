@@ -1,0 +1,59 @@
+{
+ "arm": "fpga",
+ "design": "async_fifo",
+ "files": [
+  "async_fifo.sv",
+  "xilinx_sim_stubs.sv"
+ ],
+ "findings": [
+  {
+   "code": "PORT-PRIM",
+   "file": "rtl/async_fifo.sv",
+   "line": 83,
+   "message": "instance of vendor primitive or macro xpm_cdc_gray"
+  },
+  {
+   "code": "PORT-PRIM",
+   "file": "rtl/async_fifo.sv",
+   "line": 92,
+   "message": "instance of vendor primitive or macro xpm_cdc_gray"
+  },
+  {
+   "code": "PORT-PRIM",
+   "file": "rtl/async_fifo.sv",
+   "line": 101,
+   "message": "instance of vendor primitive or macro xpm_cdc_gray"
+  },
+  {
+   "code": "PORT-MEM",
+   "file": "rtl/async_fifo.sv",
+   "line": 66,
+   "message": "memory mem is in module async_fifo, not behind a wrapper named <name>_mem (an integrator swaps a compiled SRAM macro for the wrapper)"
+  }
+ ],
+ "generic_synthesis": {
+  "cells": {},
+  "findings": [
+   {
+    "code": "PORT-SYNTH-UNKNOWN",
+    "message": "module xpm_cdc_gray is not known to Yosys: a vendor primitive or a missing file"
+   }
+  ],
+  "ge": 0.0,
+  "memories": {},
+  "memory_bits": null,
+  "status": "fail",
+  "why": "",
+  "yosys": null
+ },
+ "parts": {
+  "netlist": "ran",
+  "source": "ran"
+ },
+ "portable_blocking": 4,
+ "portable_codes": {
+  "PORT-MEM": 1,
+  "PORT-PRIM": 3
+ },
+ "top": "async_fifo"
+}

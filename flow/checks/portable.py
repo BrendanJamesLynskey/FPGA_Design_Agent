@@ -76,7 +76,7 @@ FIX = {
     "PORT-SYNTH-UNKNOWN": ("HDL-PORT-06", "the open tools do not know this module: a vendor primitive (see PORT-PRIM), or a file missing from the source list"),
     "PORT-SYNTH-LATCH": ("HDL-PORT-06", "assign every output of a combinational block on every path; a latch is level-sensitive storage"),
     "PORT-SYNTH-UNMAPPED": ("HDL-PORT-06", "a cell stayed a vendor or tool primitive after generic synthesis: write the function in plain RTL"),
-    "PORT-SYNTH-CHECK": ("HDL-PORT-06", "Yosys `check -assert` found a multiple driver, a combinational loop or an undriven used signal: fix the netlist problem it names"),
+    "PORT-SYNTH-CHECK": ("HDL-PORT-06", "Yosys rejected the design or `check -assert` found a multiple driver, loop or undriven signal: fix what it names (two common causes: an asynchronous-reset block written `if (!rst_n || flush)`, so test the reset first and the synchronous flush after; and a hierarchical reference such as u_x.sig, so use a real port)"),
     "PORT-SYNTH-INITSTATE": ("HDL-PORT-06", "$initstate is a formal-verification construct: keep it in the verification bench, outside the synthesised block"),
 }
 RULE_OF = {c: v[0] for c, v in FIX.items()}

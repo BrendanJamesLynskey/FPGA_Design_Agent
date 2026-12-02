@@ -300,3 +300,20 @@ def test_scan_dir_writes_the_expected_shape(tmp_path: Path, monkeypatch) -> None
     r = PSC.scan_dir(d, sorted((d / "rtl").glob("*.sv")), "top")
     assert r["portable"]["status"] == "yes" and r["checked"]["generic_synthesis"] == "pass" and r["portable"]["reasons"] == []
     json.dumps(r)
+
+
+# ---- two patterns Vivado accepts and Yosys rejects (found by the Arm lane, 2026-12-02) -------------------------------------------------
+@NEEDS_YOSYS
+def test_portable_synth_rejects_an_async_reset_block_with_an_or_condition(tmp_path: Path) -> None:
+    t = ("module top(input logic clk, rst_n, flush, d, output logic q);\n  always_ff @(posedge clk or negedge rst_n) begin\n"
+         "    if (!rst_n || flush) q <= 1'b0; else q <= d;\n  end\nendmodule\n")      # portable form: test rst_n first, then the synchronous flush
+    r = P.generic_synth([_w(tmp_path / "a", "t.sv", t)], "top")
+    assert r["status"] == "fail" and "PORT-SYNTH-CHECK" in {f["code"] for f in r["findings"]} and "event list" in r["findings"][0]["message"]
+
+
+@NEEDS_YOSYS
+def test_portable_synth_rejects_a_hierarchical_reference(tmp_path: Path) -> None:
+    t = ("module sub(input logic clk, d, output logic q); logic sig; always_ff @(posedge clk) begin sig <= d; q <= sig; end endmodule\n"
+         "module top(input logic clk, d, output logic y);\n  logic q; sub u_x(.clk, .d, .q);\n  assign y = u_x.sig ^ q;\nendmodule\n")   # portable form: a real port
+    r = P.generic_synth([_w(tmp_path / "b", "t.sv", t)], "top")
+    assert r["status"] == "fail" and "hierarchical reference" in r["findings"][0]["message"]

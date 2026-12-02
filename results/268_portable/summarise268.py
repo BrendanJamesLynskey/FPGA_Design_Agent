@@ -36,7 +36,7 @@ for r in rows:
     o = r["ooc"]
     if o:
         by.setdefault(r["design"], {})[r["arm"]] = o
-        out.append(f"| {r['design']} | {r['arm']} | " + " | ".join(str(o.get(k, "n/a")) for k in ("lut", "ff", "lutram", "bram_tiles", "dsp", "wns_ns")) + f" | " if o["status"] == "ok" else f"| {r['design']} | {r['arm']} | not built: {o.get('error', '')[:80]} |")
+        out.append(f"| {r['design']} | {r['arm']} | " + " | ".join(str(o.get(k, "n/a")) for k in ("lut", "ff", "lutram", "bram_tiles", "dsp", "wns_ns")) + " |" if o["status"] == "ok" else f"| {r['design']} | {r['arm']} | not built: {o.get('error', '')[:80]} |")
 out += ["", "| design | dLUT | dFF | dLUT RAM | dBRAM | dDSP | dWNS ns |", "|---|---|---|---|---|---|---|"]
 for d, a in sorted(by.items(), key=lambda kv: order.get(kv[0], 9)):
     p, f = a.get("portable"), a.get("fpga")
@@ -45,5 +45,14 @@ for d, a in sorted(by.items(), key=lambda kv: order.get(kv[0], 9)):
         out.append(f"| {d} | " + " | ".join(str(diff(k)) for k in ("lut", "ff", "lutram", "bram_tiles", "dsp", "wns_ns")) + " |")
     else:
         out.append(f"| {d} | not both built |")
+n = lambda arm: [r for r in rows if r["arm"] == arm]                                                    # noqa: E731
+okp = lambda r: r["eval"].get("portable_blocking") == 0 and (r["eval"].get("generic_synthesis") or {}).get("status") == "pass"      # noqa: E731
+summ = {"runs": len(rows), "designs": len({r["design"] for r in rows}),
+        "portable_runs": len(n("portable")), "portable_runs_stage2_passed": sum(r["stage2_passed"] for r in n("portable")),
+        "portable_runs_clean_portable_and_yosys": sum(okp(r) for r in n("portable")),
+        "fpga_runs": len(n("fpga")), "fpga_runs_stage2_passed": sum(r["stage2_passed"] for r in n("fpga")),
+        "fpga_runs_clean_portable_and_yosys": sum(okp(r) for r in n("fpga")),
+        "vivado_pairs_built": sum(1 for a in by.values() if a.get("portable", {}).get("status") == "ok" and a.get("fpga", {}).get("status") == "ok")}
+(HERE / "summary.json").write_text(json.dumps(summ, indent=1, sort_keys=True) + "\n")
 (HERE / "table.md").write_text("\n".join(out) + "\n")
 print("\n".join(out))
