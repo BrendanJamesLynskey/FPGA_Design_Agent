@@ -274,3 +274,68 @@ def test_cli_flag_and_config_roundtrip():
     assert a.concurrency == "on" and build_parser().parse_args(["run", "x.md"]).concurrency == "off"
     cfg = config_from_json({"spec_md": "x.md", "name": "n", "board": "nexys_a7_100t", "interview": "off", "review": "off", "model": "m", "concurrency": "on"})
     assert cfg.concurrency == "on"
+
+
+# --- node_work end to end, every model call caught at run_subagent (the pattern of test_255) ---------------------------------------------------------------
+
+def _graph_rt(monkeypatch, concurrency: str):
+    import uuid
+    from agent.core.runner import RunResult
+    from agent.core.session import ROOT
+    runs = ROOT / "runs" / f"_pytest_{uuid.uuid4().hex[:8]}"
+    monkeypatch.setattr(R, "RUNS", runs)
+
+    class OkRunner:
+        def run(self, kind, argv, cwd, env=None, timeout=600):
+            return RunResult(0, f"{kind}: ok", "", 0.0)
+    cfg = R.Config(spec_md=ROOT / "designs" / "t1_dimmer_counter" / "spec.md", name="t1_dimmer_counter", interview="off", concurrency=concurrency)
+    rt = R.new_runtime(cfg, lambda *a, **k: None, runner=OkRunner())
+    from flow import architecture as am
+    monkeypatch.setattr(am, "approval_status", lambda d: (True, ""))
+    return rt, runs
+
+
+def _run_stage2(monkeypatch, concurrency: str):
+    import shutil
+    rt, runs = _graph_rt(monkeypatch, concurrency)
+    seen: list[tuple[str, bool, str]] = []
+    spans: dict[str, tuple[float, float]] = {}
+
+    def fake(rt_, role, prompt, allowed=(), repair=False):
+        t0 = time.time()
+        time.sleep(0.3)
+        d = rt_.design
+        if role == "model":
+            (d / "model.py").write_text("x = 1\n")
+        elif role == "tests":
+            (d / "tests").mkdir(exist_ok=True)
+            (d / "tests" / "test_t1_dimmer_counter_rtl.py").write_text("def test_x(): pass\n")
+        else:
+            (d / "rtl").mkdir(exist_ok=True)
+            (d / "rtl" / "a.sv").write_text("module a; endmodule\n")
+        seen.append((role, repair, prompt, tuple(allowed)))
+        spans.setdefault(role, (t0, time.time()))
+        return {}
+    monkeypatch.setattr(R, "run_subagent", fake)
+    from flow import verif_gates
+    monkeypatch.setattr(verif_gates, "static_check", lambda d, level: [])
+    try:
+        t0 = time.time()
+        R.node_work({"run_id": rt.run_id, "stage": 2, "visits": {}})
+        return seen, spans, time.time() - t0, {r["kind"] for r in B.Bus(rt.design).read_all()}, rt
+    finally:
+        shutil.rmtree(runs, ignore_errors=True)
+
+
+def test_node_work_with_concurrency_makes_the_same_calls_in_two_lanes(monkeypatch):
+    seq, seq_spans, seq_wall, _, _ = _run_stage2(monkeypatch, "off")
+    con, con_spans, con_wall, kinds, rt = _run_stage2(monkeypatch, "on")
+    # the same roles, the same prompts (no prompt text changes), the only difference is the bus tool on the tests and the other roles' tool lists
+    import re
+    norm = lambda p: re.sub(r"runs/_pytest_[0-9a-f]+/[0-9a-z-]+/", "runs/X/", p)       # noqa: E731  (the two runs have their own folders)
+    assert sorted((r, rep, norm(p)) for r, rep, p, _ in seq) == sorted((r, rep, norm(p)) for r, rep, p, _ in con)
+    assert all("bus" not in a for *_, a in seq) and all("bus" in a for *_, a in con)
+    assert [r for r, *_ in seq] == ["model", "tests", "rtl"]
+    assert con_wall < seq_wall - 0.25                                      # the Designer's call overlapped the Modeller's and the Verifier's
+    assert con_spans["rtl"][0] < con_spans["tests"][1] and con_spans["model"][0] < con_spans["rtl"][1]
+    assert kinds >= {"spec_frozen", "model_ready", "tests_ready", "rtl_snapshot"}
