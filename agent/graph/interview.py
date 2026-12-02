@@ -821,3 +821,78 @@ class SpecOracle:
             a, quote = NOT_SPECIFIED, None
         self.log.append({"question": q.text, "answer": a})
         return a, quote
+
+# ---- brief 268: the portable target (rtl.target) and its reset style (rtl.reset_style) ------------------------------------------
+REQUEST_PORTABLE = re.compile(r"(?i)\b(?:asic|standard[\s-]cell|std[\s-]cell|tape[\s-]?out|foundry|sky130|gf180|(?:another|other|different) (?:vendor|fpga vendor|system|flow)|"
+                              r"non[\s-]fpga|not (?:an? )?fpga|(?:ip|block|core)s? (?:to be used )?(?:for|in) (?:another|other|a different) system|any system|"
+                              r"portable (?:rtl|ip|block|core|design)|vendor[\s-](?:neutral|independent|agnostic))\b")
+TARGET_SEEN = r"(?i)\brtl\.target\b|\bportable rtl\b|\bportable target\b|\btarget\b.{0,40}\b(?:fpga|portable)\b"
+RESET_STYLE_SEEN = r"(?i)\brtl\.reset_style\b|\breset style\b|\bassert\b.{0,30}\brelease\b"
+TARGET_QUESTION = ("The request mentions a system other than an FPGA (an ASIC, a standard-cell flow, another vendor or IP for another system). Should the RTL be written for an "
+                   "FPGA (the default behaviour: AMD's design guidance, vendor primitives, XPM macros, synthesis attributes and initial values allowed) or as portable RTL for any system "
+                   "(no vendor primitives, macros or attributes; no initial values; a reset on every state register; memories and clock-domain synchronisers behind swappable wrapper "
+                   "modules named <name>_mem and <name>_sync; no tri-states or clock gates)? Answer 'portable' or 'fpga'.")
+TARGET_DEFAULT = "portable"
+TARGET_REASON = ("rtl.target (brief 268). Portable RTL is checked by open tools (a text scan, a Yosys elaboration and Yosys generic synthesis) and verified in simulation; it is not ASIC "
+                 "sign-off: no scan or DFT, no power intent, no library-cell clock-crossing sign-off, no physical design. The FPGA stages can still run as a cross-check of size and timing.")
+RESET_STYLE_QUESTION = ("Which reset style should the portable RTL use? 'sync': synchronous resets (the house rule for FPGAs). 'async_assert_sync_release': asynchronous assert, synchronous "
+                        "release through one reset-synchroniser module (standard-cell libraries often prefer it). Answer 'sync' or 'async_assert_sync_release'.")
+RESET_STYLE_DEFAULT = "sync"
+RESET_STYLE_REASON = ("rtl.reset_style (brief 268). The FPGA house rule stays the default; portable asks because ASIC libraries often prefer an asynchronous assert. With the second style "
+                      "every state register has an asynchronous reset behind one reset synchroniser, which is the one place an asynchronous reset is allowed.")
+
+
+def _asked(spec: dict[str, Any]) -> str:
+    return " \n ".join(str(q.get("question", "")) for q in [*(spec.get("open_questions") or []), *(spec.get("resolved_questions") or [])] if isinstance(q, dict))
+
+
+def ensure_target_question(request: str, spec: dict[str, Any], target: str = "") -> tuple[dict[str, Any], bool]:
+    """Brief 268: a request that mentions an ASIC, a standard-cell flow, another vendor or IP for another system gets ONE question about ``rtl.target``
+    (default portable), unless the spec states it or already asked. A portable target (given or answered) gets the reset-style question, default sync.
+    ``target`` is the command-line value (``--target``), which states the target and so is never asked. Returns (spec, whether anything was added)."""
+    rtl = spec.get("rtl") if isinstance(spec.get("rtl"), dict) else {}
+    text = (request or "") + " \n " + " ".join(str(v) for v in (spec.get("summary"), spec.get("description")) if v)
+    asked = _asked(spec)
+    qs: list[dict[str, Any]] = []
+    stated = target or rtl.get("target")
+    if not stated and REQUEST_PORTABLE.search(text) and not re.search(TARGET_SEEN, asked):
+        qs.append({"question": TARGET_QUESTION, "default": TARGET_DEFAULT, "reason": TARGET_REASON})
+    will_be_portable = str(stated or "") == "portable" or (not stated and qs)
+    if will_be_portable and not rtl.get("reset_style") and not re.search(RESET_STYLE_SEEN, asked):
+        qs.append({"question": RESET_STYLE_QUESTION, "default": RESET_STYLE_DEFAULT, "reason": RESET_STYLE_REASON})
+    if not qs:
+        return spec, False
+    spec = dict(spec)
+    spec["open_questions"] = [*(spec.get("open_questions") or []), *qs]
+    return spec, True
+
+
+def apply_target_answer(spec: dict[str, Any], target: str = "") -> dict[str, Any]:
+    """Record the answered (or defaulted) target and reset-style questions in spec.yaml ``rtl: {target, reset_style, source}`` (``source`` says ``human``, ``default``
+    or ``command line``). A spec that states the field is unchanged; an answer that names neither value records nothing."""
+    rtl = dict(spec["rtl"]) if isinstance(spec.get("rtl"), dict) else {}
+    src = dict(rtl.get("source") or {}) if isinstance(rtl.get("source"), dict) else {}
+    if target and not rtl.get("target"):
+        rtl["target"], src["target"] = target, "command line"
+    for q in spec.get("resolved_questions") or []:
+        if not isinstance(q, dict) or q.get("status") != "answered":
+            continue
+        who = "default" if q.get("by") in ("default", "oracle") else "human"
+        ans = str(q.get("answer") or "").lower()
+        if re.search(TARGET_SEEN, str(q.get("question", ""))) and not rtl.get("target"):
+            if "portable" in ans:
+                rtl["target"], src["target"] = "portable", who
+            elif "fpga" in ans:
+                rtl["target"], src["target"] = "fpga", who
+        elif re.search(RESET_STYLE_SEEN, str(q.get("question", ""))) and not rtl.get("reset_style"):
+            if "async" in ans:
+                rtl["reset_style"], src["reset_style"] = "async_assert_sync_release", who
+            elif "sync" in ans:
+                rtl["reset_style"], src["reset_style"] = "sync", who
+    if not rtl:
+        return spec
+    if src:
+        rtl["source"] = src
+    spec = dict(spec)
+    spec["rtl"] = rtl
+    return spec

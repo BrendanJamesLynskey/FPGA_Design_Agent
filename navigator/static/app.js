@@ -722,6 +722,13 @@
           sel("Profile", o.profiles.map(function (p) { return p.name; }), f.profile, function (v) { f.profile = v; f.switches = {}; render(); }),
           h("p", null, cur.summary), h("p", { class: "mute" }, "Expected " + cur.extra_time), drawer);
       }
+      function targetBlock() {
+        var t = o.target, cur = t.choices.filter(function (c) { return c.value === (f.target || t.default); })[0] || t.choices[0];
+        return h("fieldset", { class: "fullrow" }, h("legend", null, "Target"),
+          h("label", null, "Target ", h("select", { on: { change: function () { f.target = this.value; render(); } } },
+            t.choices.map(function (c) { return h("option", { value: c.value, selected: c.value === cur.value }, c.label); }))),
+          h("p", { class: "mute" }, cur.note));
+      }
       function setSw(name, v, base) { if (v === base) delete f.switches[name]; else f.switches[name] = v; render(); }
       function settingsNote() {
         return h("p", { class: "mute fullrow" }, "Settings (board, part, speed grade, reference clocks, I/O standards, PHYs, interfaces, profile) are proposed by the agent from the task folder and asked as the first questions of the run: each with the proposed value as the default and its source as the reason. Answer them on the Live page; a setting with no value must be given.");
@@ -784,14 +791,14 @@
             h("label", null, "Change request ", h("input", { type: "text", class: "fullw", value: f.request, maxlength: 400, on: { input: function () { f.request = this.value; } } })));
         }
         if (f.kind === "verify" || f.kind === "services") { givenFields(fields); }
-        if (f.kind === "task") { fields.push(profileBlock(), settingsNote()); }
+        if (f.kind === "task") { fields.push(profileBlock(), targetBlock(), settingsNote()); }
         fields.push(sel("Harness", ["claude_code", "deepagents"], f.harness, function (v) { f.harness = v; render(); }), sel("Model (from the resolved table)", models, f.model, function (v) { f.model = v; }),
           sel("Effort", o.efforts, f.effort, function (v) { f.effort = v; }),
           permPicker(),
           h("label", null, "Budget (USD, at most " + o.max_usd + ") ", h("input", { type: "number", min: "0.1", max: String(o.max_usd), step: "0.1", value: String(f.usd), on: { input: function () { f.usd = parseFloat(this.value); } } })));
         go = h("button", { type: "button", on: { click: function () {
           var body = { kind: f.kind, harness: f.harness, model: f.model, effort: f.effort, max_usd: f.usd, confirm: "start" };
-          if (f.kind === "task") { body.task = f.task; body.board = f.board; body.arms = f.arms; body.profile = f.profile; body.switches = f.switches; }
+          if (f.kind === "task") { body.task = f.task; body.board = f.board; body.arms = f.arms; body.profile = f.profile; body.switches = f.switches; body.target = f.target || o.target.default; }
           else if (f.kind === "project") { body.project = f.project; body.components = f.components; body.request = f.request; }
           else { body.kind = "given"; body.services = f.kind === "verify" ? { req: true, design: false, verif: true } : f.svc; body.board = f.board; body.arms = f.arms; body.verif_level = f.vlevel || "V2";
             var sv2 = body.services, pk = f.pick; if (sv2.req) body.spec_file = pk.spec_file; else body.given_spec = pk.given_spec;

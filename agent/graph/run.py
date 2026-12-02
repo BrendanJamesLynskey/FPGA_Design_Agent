@@ -44,7 +44,7 @@ from agent.core.session import ROOT
 from agent.graph import review as rv
 from agent.graph.contract import contract_argv, parse_result
 from agent.graph import specreturn as SR
-from agent.graph.interview import (apply_async_reset_answer, ensure_async_reset_question, ensure_mtbf_question, apply_mtbf_answer, ensure_pulse_spacing_question, apply_pulse_spacing_answer, Interview, Question, SpecOracle, apply_register_answer, ensure_clock_relation_question, ensure_dma_questions, ensure_protocol_questions, ensure_register_question, ensure_reset_model_question, merge_summaries,
+from agent.graph.interview import (apply_target_answer, ensure_target_question, apply_async_reset_answer, ensure_async_reset_question, ensure_mtbf_question, apply_mtbf_answer, ensure_pulse_spacing_question, apply_pulse_spacing_answer, Interview, Question, SpecOracle, apply_register_answer, ensure_clock_relation_question, ensure_dma_questions, ensure_protocol_questions, ensure_register_question, ensure_reset_model_question, merge_summaries,
                                    register_map_errors)
 from agent.graph.llm import BudgetExceeded, Meter, chat_model
 from agent.graph.roles import ROLES, RoleJail, role_inputs, role_session
@@ -162,6 +162,7 @@ class Config:
     given_spec: Path | None = None  # brief 261: --given-spec (req off): frozen, no interview
     given_rtl: Path | None = None   # brief 261: --given-rtl (design off): copied into rtl/ and locked; a failure is a finding, never a repair
     given_tests: Path | None = None  # brief 261: --given-tests (verif off): copied into tests/ and locked; run as the verification gate
+    target: str = ""                # brief 268: rtl.target given on the command line (fpga | portable); "" = not given (the interview, the spec or the default decides)
     concurrency: str = "off"        # brief 265: on = stage 2's Modeller/Verifier lane runs beside the Designer, verification overlaps synthesis, roles post checkpoints (agent.graph.bus); off = roles in turn
     kway: int = 0                   # brief 214: k > 1 = after two failed visits of stage 2, k independent attempts, the best kept (agent.models.routing); 0 = off
 
@@ -269,6 +270,16 @@ HOW TO WRITE THE FILES: one file per write_file call, smallest first (package or
 A reply has an output limit, and a reply that reaches it is cut off and its tool call is lost: a long design written in one reply is never written.
 After each file, go on to the next without summarising. Files that are already on disk stay; do not write them again unless they are wrong.
 """
+
+def portable_note(rt: Runtime) -> str:
+    """Brief 268: the guidance for ``rtl.target: portable`` (private prompt ``graph/run/portable_note``, formatted with the reset style), appended to the Designer's conventions.
+    Empty for an FPGA run, so a default request is unchanged. A pin that lacks the prompt refuses the run (agent.core.prompts.PromptUnavailable); nothing else is substituted."""
+    from flow import portable_setting as PS
+    st = PS.resolve(rt.design, root=rt.session.root)
+    if st["target"] != "portable":
+        return ""
+    return "\n" + _p("graph/run/portable_note").format(reset_style=st["reset_style"], target_source=st["target_source"])
+
 
 def stage2_rules_note() -> str:
     """Brief 239: the rules the stage-2 gates apply, with their ids and one-line fixes, shown to the Designer BEFORE it writes RTL.
@@ -1433,6 +1444,9 @@ def node_work(state: State) -> dict:
     jtag = transport_of(rt) == "jtag_bus"
     if jtag:
         conv0 += JTAG_NOTE.replace("{design_rel}", fmt["design_rel"])
+    pn = portable_note(rt)                   # brief 268: the portable target's guidance (a private prompt), only for rtl.target: portable
+    if pn:
+        conv0 += pn
     if rt.cfg.design_plan:                   # closure-loop hook: the datapaths bullet (stage 1) and the computed plan (later stages)
         from flow import timing_plan as _tp
         conv0 += _tp.DATAPATHS_CONVENTION + (("\n" + (rt.design / _tp.PLAN_MD).read_text()) if (rt.design / _tp.PLAN_MD).is_file() else "")
@@ -1703,7 +1717,8 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
         ask_one(Question(id=f"q{i + 1}", text=qt, default=qd, reason=qr, clarifier_risk=qk if qk in RQ.RANK else None))
 
     pending = iv.unresolved()
-    spec = apply_pulse_spacing_answer(apply_mtbf_answer(apply_async_reset_answer(apply_register_answer(iv.resolve_into(spec)))))               # 07a2 fix 5 C: an answered map beats the role's default
+    spec = apply_target_answer(apply_pulse_spacing_answer(apply_mtbf_answer(apply_async_reset_answer(apply_register_answer(iv.resolve_into(spec))))), rt.cfg.target)
+    write_rtl_settings(rt, spec)               # 07a2 fix 5 C: an answered map beats the role's default
     for r in rates:                                               # the answered (or defaulted) integer replaces it
         got = next((q for q in iv.questions if q.text.startswith(f"{r['name']} is given as")), None)
         m = re.search(r"\d+", got.answer or "") if got else None
@@ -1964,6 +1979,45 @@ def constants_gate(rt: Runtime) -> dict:
         return {"findings": t["findings"], "notes": t["notes"]}
     except Exception as e:                                       # noqa: BLE001 (the check must never stop a run)
         return {"findings": [], "error": f"{type(e).__name__}: {str(e)[:300]}"}
+
+
+def write_rtl_settings(rt: Runtime, spec: dict) -> None:
+    """Brief 268: the harness-owned ``rtl_settings.yaml`` (a role cannot write it): ``rtl: {target, reset_style}`` from the command line (``--target``) or the
+    interview's answers in spec.yaml, which the flow reads first (flow/portable_setting.py). Nothing is written when neither states a value."""
+    import yaml as _y
+    from flow import portable_setting as PS
+    rtl = dict(spec.get("rtl") or {}) if isinstance(spec.get("rtl"), dict) else {}
+    if rt.cfg.target:
+        rtl["target"] = rt.cfg.target
+    out = {k: rtl[k] for k in ("target", "reset_style") if rtl.get(k)}
+    if not out:
+        return
+    PS.write_settings(rt.design, out, source=rtl.get("source") if isinstance(rtl.get("source"), dict) else None, cli=bool(rt.cfg.target))
+
+
+def portable_gate(rt: Runtime) -> dict | None:
+    """Brief 268: with ``rtl.target: portable`` (spec.yaml, architecture.yaml, --target) the ``portable`` and ``portable_synth`` checks of the check suite run
+    on the design as it stands, as stage-2 evidence (rules HDL-PORT-01 to HDL-PORT-06). None for an FPGA run, so a default run is unchanged. A check that
+    could not run is recorded (``not_run``) and never passes silently: the evidence says which part did not run."""
+    from flow import portable_setting as PS
+    if PS.resolve(rt.design, root=rt.session.root)["target"] != "portable":
+        return None
+    from flow import checks as C
+    out: dict = {"target": "portable", "findings": [], "not_run": {}}
+    for name in ("portable", "portable_synth"):
+        try:
+            r = C.run_one(name, rt.design, "rtl", root=rt.session.root)
+        except Exception as e:                                      # noqa: BLE001 (a fault in the check must not stop a run)
+            out["not_run"][name] = f"{type(e).__name__}: {str(e)[:200]}"
+            continue
+        if r.get("status") == "not_run":
+            out["not_run"][name] = r.get("why") or "not run"
+        out["findings"] += [f for f in r.get("findings") or []]
+        out.setdefault("parts", {})[name] = r.get("parts") or {}
+    f = rt.design / "build" / "portable_gate.json"
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
+    return out
 
 
 def spec_constants_findings(rt: Runtime) -> list[dict]:
@@ -2348,6 +2402,7 @@ def node_gate(state: State) -> dict:
             spec, _cr = ensure_clock_relation_question(spec)         # brief 242: two or more clocks and no stated relation -> ask how they relate
             spec, _mt = ensure_mtbf_question(req, spec)             # brief 251: an asynchronous crossing -> ask the MTBF requirement (years), with a default
             spec, _ps = ensure_pulse_spacing_question(req, spec)     # brief 252: a pulse across an asynchronous crossing -> ask the closest spacing, default unknown (no pulse synchroniser)
+            spec, _tg = ensure_target_question(req, spec, rt.cfg.target)   # brief 268: an ASIC or other-system request -> ask rtl.target (portable or fpga) and the reset style
             spec, _ar = ensure_async_reset_question(req, spec)       # brief 246: an async reset on internal registers is asked once, with its cost; default synchronous
             errs = register_map_errors(req, spec)           # 07a2 fix 1: ask for the register map before the interview
             if errs:
@@ -2449,6 +2504,15 @@ def node_gate(state: State) -> dict:
             from agent.graph.stages import _spec_holder_tag
             detail.append("[constants] " + "\n".join(f["message"] + _spec_holder_tag(ev["constants"], f)
                                                     for f in ev["constants"]["findings"] if f.get("blocking"))[:1800])
+        ev.pop("portable", None)
+        if not sim_only_mode:                                   # brief 268: the portable target's gate (only when rtl.target is portable)
+            _pg = portable_gate(rt)
+            if _pg is not None:
+                ev["portable"] = _pg
+                from agent.graph.stages import portable_stage
+                _ok, _why = portable_stage(_pg)
+                if not _ok:
+                    detail.append("[portable] " + "\n".join(_why)[:1800])
         spec_blocks = False
         if (rt.cfg.spec_tests and ev["lint"]["ok"] and ev["simulate"]["ok"] and not ev["standards_fails"] and not constants_blocks(ev)
                 and (ev["verif"].get("reached") or "") >= rt.cfg.verif_level):
@@ -3358,6 +3422,27 @@ def constants_summary(rt: Runtime) -> dict:
     return {"ran": True, "blocking": [x["code"] for x in fs if x.get("blocking")], "advice": [x["code"] for x in fs if not x.get("blocking")]}
 
 
+def portable_summary(rt: Runtime) -> dict:
+    """Brief 268: for a portable run, the run summary says which evidence applies to a user whose system is not an FPGA. ``{}`` for an FPGA run (a default run record is unchanged)."""
+    from flow import portable_setting as PS
+    st = PS.resolve(rt.design, root=rt.session.root)
+    if st["target"] != "portable":
+        return {}
+    g = {}
+    try:
+        g = json.loads((rt.design / "build" / "portable_gate.json").read_text())
+    except (OSError, ValueError):
+        pass
+    open_ = [f for f in g.get("findings") or [] if f.get("blocking") and "waived" not in f]
+    return {"portable": {"target": "portable", "reset_style": st["reset_style"], "settings_source": {"target": st["target_source"], "reset_style": st["reset_style_source"]},
+                         "portable_findings_open": len(open_), "checks_not_run": g.get("not_run") or {},
+                         "applies_to_a_non_fpga_user": ["the portable check (flow/checks/portable.py: a text scan and a Yosys elaboration)",
+                                                        "Yosys generic synthesis with no FPGA mapping (cell counts and a gate-equivalent estimate, illustrative)",
+                                                        "the simulation and formal results (the design's own RTL, no vendor model)"],
+                         "fpga_only_cross_check": ["Vivado utilisation and timing on the named part (what the block costs on an FPGA, not on the user's system)"],
+                         "not_evidence": ["ASIC sign-off: no scan or DFT, no power intent, no library-cell clock-crossing sign-off, no physical design, no foundry PDK"]}}
+
+
 def summary(rt: Runtime, state: dict) -> dict:
     hist = state.get("history") or []
     roles = rt.cfg.role_models()
@@ -3399,6 +3484,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "verification_profile": {**_profile_record(rt.cfg), "policy_breaches": __import__("agent.graph.profiles", fromlist=["x"]).check_pin(
                 rt.run_dir, rt.cfg.verif_profile, rt.cfg.verif_sets, rt.design)},
             "constants": constants_summary(rt),
+            **portable_summary(rt),
             "gates_last": {h["stage"]: h["passed"] for h in hist if h.get("gated", True)},   # 68F: not an entry that ran no gate
             "approvals": [{"n": h["n"], **h["approval"]} for h in hist],
             "permissions": __import__("agent.core.permissions", fromlist=["x"]).summarise(rt.run_dir, _policy(rt)),      # brief 222: the mode and every gated decision

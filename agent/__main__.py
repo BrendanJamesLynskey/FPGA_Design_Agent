@@ -308,6 +308,7 @@ def config_from_json(c: dict):
                   spec_return=c.get("spec_return", "off") or "off", spec_return_cap=int(c.get("spec_return_cap") or 3), spec_return_calls=int(c.get("spec_return_calls") or 12),   # brief 229
                   soak=c.get("soak", "off") or "off",       # brief 259
                   concurrency=c.get("concurrency", "off") or "off",       # brief 265
+                  target=c.get("target", "") or "",                          # brief 268
                   services=tuple(_literal(c.get("services")) or ("req", "design", "verif")),     # brief 261
                   given_spec=Path(c["given_spec"]) if c.get("given_spec") not in (None, "None") else None,
                   given_rtl=Path(c["given_rtl"]) if c.get("given_rtl") not in (None, "None") else None,
@@ -712,6 +713,11 @@ def build_parser() -> argparse.ArgumentParser:
                    help="brief 265: on = the Modeller and Verifier work at the same time as the Designer in stage 2 (two lanes, joined before the gate), verification of an RTL "
                         "snapshot goes on while it is synthesised, and the roles post typed checkpoints to build/checkpoints/ that the others read through the walls; a bitstream is "
                         "accepted only when its own snapshot's verification passed. Off by default (roles run in turn). Not combined with --routing on or --kway")
+    r.add_argument("--target", choices=["fpga", "portable"], default=None,
+                   help="brief 268: rtl.target. fpga (the default behaviour) writes for an FPGA and AMD's design guidance; portable writes synthesisable RTL for any system: no vendor "
+                        "primitives, macros or attributes, no initial values, a reset on every state register, memories and synchronisers behind <name>_mem / <name>_sync wrappers, "
+                        "no tri-states or clock gates; checked by the portable and portable_synth checks (open tools: a text scan, Yosys elaboration and generic synthesis) and "
+                        "verified in simulation. The FPGA stages can still run as a cross-check; --stop-after skips them. Not ASIC sign-off")
     r.add_argument("--spec-return", choices=["on", "off"], default="off",
                    help="brief 229: a role at any stage may raise a gap report (GAP_REPORT.yaml: a case no requirement covers, two that conflict, a value never given). "
                         "A fresh-context checker reads the frozen requirements: covered by one, the claim is rejected and the stage goes on as a normal repair; a real gap "
@@ -965,6 +971,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      spec_return=a.spec_return, spec_return_cap=a.spec_return_cap, spec_return_calls=a.spec_return_calls,   # brief 229
                      soak=a.soak,                                                         # brief 259
                      concurrency=a.concurrency,                                           # brief 265
+                     target=a.target or "",                                               # brief 268
                      services=svc_on, given_spec=given.spec, given_rtl=given.rtl, given_tests=given.tests,    # brief 261
                      routing=a.routing, kway=a.kway,                                     # brief 214
                      **{**model_kwargs(a, args), "models_file": a.models_file or project_models_file(a.spec)})

@@ -224,6 +224,15 @@ def constants_stage(c: dict | None) -> tuple[bool, list[str]]:
     return not fs, [f"constants {f['code']} {f.get('where', '')}: {f['message']}" + _spec_holder_tag(c, f) for f in fs]
 
 
+def portable_stage(p: dict | None) -> tuple[bool, list[str]]:
+    """The portable gate (brief 268, rules HDL-PORT-01 to HDL-PORT-06, flow/checks/portable.py): with ``rtl.target: portable`` a blocking finding of the
+    ``portable`` or ``portable_synth`` check fails stage 2. ``ev["portable"]`` exists only for a portable run, so a default run has no such gate."""
+    if not p:
+        return True, []
+    fs = [f for f in (p.get("findings") or []) if f.get("blocking") and "waived" not in f]
+    return not fs, [f"portable {f['code']} {f.get('where', '')}: {f['message']}" + (f" Fix: {f['fix']}" if f.get("fix") else "") for f in fs]
+
+
 def _spec_holder_tag(c: dict, f: dict) -> str:
     """Brief 82P6: a CONST-ID-01 that persisted into a later visit, whose wrong value is also in spec.yaml, is the clarify stage's
     to fix (spec.yaml is its output): the failure text says so and ``classify`` routes it to stage 0."""
@@ -348,6 +357,10 @@ def exit_check(stage: Stage, ev: dict[str, Any]) -> tuple[bool, list[str]]:
             raise KeyError(g)
         if not ok:
             fails += why
+    if stage.n == 2 and ev.get("portable"):              # brief 268: only a portable run has the evidence, so a default run is unchanged
+        ok, why = portable_stage(ev["portable"])
+        if not ok:
+            fails += why
     return not fails, fails
 
 
@@ -368,6 +381,8 @@ _HARNESS_MARKERS = ("ModuleNotFoundError", "ImportError", "SyntaxError", "NameEr
 def classify(stage: Stage, fails: list[str]) -> str | None:
     """Map gate failures to the owning cause, following methodology.md's "Loops back to" column."""
     text = " ".join(fails)
+    if "portable PORT-" in text:
+        return "rtl"                     # brief 268: the portable target's rules are the RTL's
     if "snapshot verification:" in text:
         return "rtl"                     # brief 265: the simulation of the RTL snapshot being built fails: the RTL's (stage 2's repair loop)
     if "report gate RPT-" in text:

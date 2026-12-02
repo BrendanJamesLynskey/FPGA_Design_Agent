@@ -29,6 +29,7 @@ import time
 from pathlib import Path
 from typing import Any, Callable
 
+from flow import portable_setting as PS
 from agent.graph import profiles as VP
 from agent.graph import settings as VS
 from navigator import guards, redact
@@ -273,6 +274,7 @@ class RunControl:
         return {"tasks": sorted(self.tasks()), "projects": proj, "owned_components": comps, "boards": self.boards(), "arms": list(ARMS), "arm_note": "H1 is the CLI default; A0 (no arm) is chosen by ticking none; an arm applies to a task run (the resume command has no arm option)",
                 "efforts": list(EFFORTS), "models": self.allowed_models(), "model_table": mv, "max_usd": MAX_USD, "default_usd": DEFAULT_USD,
                 "profiles": self.profiles(), "switches": self.switches(),
+                "target": {"choices": [{"value": "fpga", "label": "FPGA", "note": PS.NOTE["fpga"]}, {"value": "portable", "label": "Portable RTL for any system", "note": PS.NOTE["portable"]}], "default": "fpga"},
                 "inputs": self.inputs(), "inputs_dir": "/".join(INPUTS_REL),
                 "services": {"names": list(__import__("agent.graph.services", fromlist=["x"]).SERVICES), "supply": __import__("agent.graph.services", fromlist=["x"]).WHAT_YOU_SUPPLY,
                              "on": __import__("agent.graph.services", fromlist=["x"]).WHAT_HAPPENS_ON, "off": __import__("agent.graph.services", fromlist=["x"]).WHAT_HAPPENS_OFF},
@@ -435,6 +437,14 @@ class RunControl:
         summary.update(profile=name, overrides=rec["overrides"])
         return args
 
+    def target_args(self, p: dict[str, Any], summary: dict[str, Any]) -> list[str]:
+        """Brief 268: the Target switch ("FPGA" / "Portable RTL for any system"): ``--target portable`` or nothing (fpga is the default). The value comes from the list, never from free text."""
+        t = p.get("target", "fpga")
+        if t not in PS.TARGETS:
+            raise Refused("target must be one of " + ", ".join(PS.TARGETS))
+        summary["rtl_target"] = t
+        return ["--target", "portable"] if t == "portable" else []
+
     def settings_file(self, task: str, board: str, profile: str, summary: dict[str, Any]) -> dict[str, Any]:
         """The proposals the agent reads from the task folder (brief 194). They are the spec interview's input: the run asks one question per setting,
         with the proposed value as the default and its source as the reason, and the user answers on the Live page like any other question. This
@@ -492,6 +502,7 @@ class RunControl:
             summary["settings_doc"] = self.settings_file(t, board, p.get("profile", VP.DEFAULT_PROFILE), summary)      # brief 194: the interview's input
             argv += ["run", rel, "--board", board, "--harness", harness, *mflag, "--harness-arm", arg_arms, "--max-usd", f"{usd:g}", "--stop-after", str(NAV_STOP_AFTER)]
             argv += self.verification(p, summary)
+            argv += self.target_args(p, summary)
             argv += self.permission_args(p, t, summary)
             summary.update(target=t, board=board, arm=arg_arms, spec=rel)
         elif kind == "project":

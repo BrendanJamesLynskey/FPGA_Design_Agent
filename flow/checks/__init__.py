@@ -1043,6 +1043,51 @@ def _gt_applies(design: Path) -> str | None:
     return None if _link(design)[0] is not None else _link(design)[1]
 
 
+def _portable_applies(design: Path) -> str | None:
+    from flow import portable_setting as PS
+    return None if PS.resolve(design)["target"] == "portable" else "rtl.target is fpga (name the check to see its advisory view: portable RTL for systems that are not FPGAs)"
+
+
+def _portable(ctx: Ctx) -> dict[str, Any]:
+    """The portable-RTL scan (brief 268, flow/checks/portable.py): vendor primitives and attributes, initial values, resets, memories and synchronisers
+    outside their wrappers, tri-states; blocking when rtl.target is portable, advisory otherwise."""
+    from flow.checks import portable as P
+    parts: dict[str, str] = {}
+    files, top = P.design_sources(ctx.design, ctx.root)
+    try:
+        defines = [str(x) for x in (yaml.safe_load((ctx.design / "build.yaml").read_text()) or {}).get("defines") or []]
+    except (OSError, yaml.YAMLError):
+        defines = []
+    fs = P.scan(ctx.design, files, build_top(ctx.design) or top, ctx.root, None, True, parts, _ip_names(ctx), defines)
+    return _result(fs, parts)
+
+
+def _portable_synth(ctx: Ctx) -> dict[str, Any]:
+    """Generic synthesis with Yosys, no technology mapping (brief 268): latches, unmapped cells, multiple drivers, loops, $initstate; cell counts and a
+    gate-equivalent estimate are written to build/checks/portable_synth.json."""
+    from flow import portable_setting as PS
+    from flow.checks import portable as P
+    files, top = P.design_sources(ctx.design, ctx.root)
+    top = build_top(ctx.design) or top
+    try:
+        defines = [str(x) for x in (yaml.safe_load((ctx.design / "build.yaml").read_text()) or {}).get("defines") or []]
+    except (OSError, yaml.YAMLError):
+        defines = []
+    r = P.generic_synth(files, top, ctx.root, defines)
+    out = ctx.design / "build" / "checks" / "portable_synth.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(r, indent=1, sort_keys=True) + "\n")
+    if r["status"] == "not_run":
+        return _not_run(r["why"])
+    blocking = PS.resolve(ctx.design)["target"] == "portable"
+    fs = []
+    for f in r["findings"]:
+        rule, fix = P.FIX[f["code"]]
+        fs.append({"tool": "portable_synth", "code": f["code"], "rule": rule, "severity": "error" if blocking else "advisory", "where": str(top),
+                   "key": f"portable_synth:{f['code']} {top}", "message": f["message"], "fix": fix, "blocking": blocking})
+    return _result(fs, {"generic_synthesis": "ran"}, records=[out])
+
+
 def _doc(ctx: Ctx) -> dict[str, Any]:
     """The DOC gate (brief 68 part C, agent/graph/document.py ``doc_gate``): flow.handover's problems and stale claims,
     required gaps, unwritten prose, over-claims and contradictions. The DOC step calls this check, so the gate and the
@@ -1198,6 +1243,13 @@ register(Check("constants", "source", ALL, {"constants": ("CONST-ID-01", "CONST-
 register(Check("stale", "records", POST, {"stale": ("STALE-EVID-01", "STALE-CLAIM-01")},
                "build and simulation evidence whose inputs changed since it was made, and documents citing a build that is not current "
                "(flow/stale_check.py, brief 106)", _stale, waivable=False))
+register(Check("portable", "source", ALL, {"portable": ("PORT-PRIM", "PORT-ATTR", "PORT-INIT", "PORT-SIMONLY", "PORT-OVERRIDE", "PORT-RST", "PORT-RSTSTYLE", "PORT-MEM", "PORT-SYNC", "PORT-CLKGATE", "PORT-TRISTATE")},
+               "portable RTL for systems that are not FPGAs (brief 268, flow/checks/portable.py): vendor primitives, macros, attributes and packages; initial "
+               "values; state registers without a reset; memories and synchronisers outside <name>_mem / <name>_sync wrappers; clock gates; tri-states. A gate when "
+               "rtl.target is portable; in an all run only then, and by name an advisory view", _portable, applies=_portable_applies, waivable=False))
+register(Check("portable_synth", "source", ALL, {"portable_synth": ("PORT-SYNTH-NOTRUN", "PORT-SYNTH-UNKNOWN", "PORT-SYNTH-LATCH", "PORT-SYNTH-UNMAPPED", "PORT-SYNTH-CHECK", "PORT-SYNTH-INITSTATE")},
+               "generic synthesis of the design with Yosys and no FPGA mapping (brief 268): latches, unmapped cells, multiple drivers, combinational loops, "
+               "$initstate; cell counts and a gate-equivalent estimate. A gate when rtl.target is portable", _portable_synth, applies=_portable_applies, waivable=False))
 register(Check("doc", "records", ALL, {"doc": ("DOC-PROBLEM",)},
                "the DOC gate (brief 68: flow/handover.py problems, required gaps, over-claims)", _doc, applies=_doc_applies,
                waivable=False))
