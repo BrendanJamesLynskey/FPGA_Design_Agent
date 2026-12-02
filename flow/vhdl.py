@@ -157,9 +157,9 @@ def lint_argv(files: list[Path], top: str | None, generics: dict | None = None, 
     """The GHDL commands of a lint: analysis of every file (warnings on), then synthesis-elaboration of the top."""
     exe = ghdl_exe() or "ghdl"
     wd = [f"--workdir={workdir}"] if workdir else []
-    cmds = [[exe, "-a", f"--std={STD}", *wd, "-Wall", "-Wno-default-binding", *[str(f) for f in order_vhdl(files)]]]
+    cmds = [[exe, "-a", f"--std={STD}", "-fsynopsys", *wd, "-Wall", "-Wno-default-binding", *[str(f) for f in order_vhdl(files)]]]
     if top:
-        cmds.append([exe, "--synth", f"--std={STD}", *wd, *generic_args(fit_generics(files, top, generics)), top])
+        cmds.append([exe, "--synth", f"--std={STD}", "-fsynopsys", *wd, *generic_args(fit_generics(files, top, generics)), top])
     return cmds
 
 
@@ -275,10 +275,10 @@ def to_verilog(files: list[Path], top: str, generics: dict | None, out_dir: Path
     wd.mkdir(parents=True, exist_ok=True)
     declared = dict(generics or {})                # the netlist header keeps the values as the bench gives them
     generics = fit_generics(files, top, generics)
-    a = _run([exe, "-a", f"--std={STD}", f"--workdir={wd}", *[str(f) for f in order_vhdl(files)]], cwd)
+    a = _run([exe, "-a", f"--std={STD}", "-fsynopsys", f"--workdir={wd}", *[str(f) for f in order_vhdl(files)]], cwd)
     if a.returncode != 0:
         raise RuntimeError("GHDL analysis failed:\n" + (a.stdout + a.stderr)[-4000:])
-    s = _run([exe, "--synth", f"--std={STD}", f"--workdir={wd}", "--out=verilog", *generic_args(generics), top], cwd)
+    s = _run([exe, "--synth", f"--std={STD}", "-fsynopsys", f"--workdir={wd}", "--out=verilog", *generic_args(generics), top], cwd)
     if s.returncode != 0:
         err = s.stderr
         if "GHDL Bug occurred" in err:

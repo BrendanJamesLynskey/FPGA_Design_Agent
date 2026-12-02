@@ -305,7 +305,7 @@ def compile_ok(files: list[Path], runner=None) -> bool | None:
         wd = Path(vh[0]).resolve().parent / "_ghdl_work"
         wd.mkdir(parents=True, exist_ok=True)
         try:
-            argv = [exe if runner is None else "ghdl", "-a", f"--std={vhdl.STD}", f"--workdir={wd}",
+            argv = [exe if runner is None else "ghdl", "-a", f"--std={vhdl.STD}", "-fsynopsys", f"--workdir={wd}",
                     *[str(Path(f).resolve()) for f in vhdl.order_vhdl(vh)]]
             ok = (runner.run("simulate", argv, ROOT, None, 120).returncode == 0) if runner is not None else \
                 subprocess.run(argv, capture_output=True, text=True).returncode == 0

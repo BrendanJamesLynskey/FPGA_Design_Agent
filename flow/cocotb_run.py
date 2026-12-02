@@ -249,8 +249,8 @@ def _run_vhdl(name: str, toplevel: str, sources: list[Path], test_module: str, t
         sim = get_runner("ghdl")
         ordered = vhdl.order_vhdl(vh)
         sim.build(sources=[str(s) for s in ordered], hdl_toplevel=toplevel, build_dir=build_dir, always=True,
-                  build_args=[f"--std={vhdl.STD}", "-frelaxed"])
-        targs = [f"--std={vhdl.STD}", "-frelaxed", f"--workdir={build_dir}"]   # GHDL runs in test_dir: find the library
+                  build_args=[f"--std={vhdl.STD}", "-fsynopsys", "-frelaxed"])
+        targs = [f"--std={vhdl.STD}", "-fsynopsys", "-frelaxed", f"--workdir={build_dir}"]   # GHDL runs in test_dir: find the library
         plus: list[str] = []
     else:
         top_v = vhdl.top_entity(vh, toplevel)
