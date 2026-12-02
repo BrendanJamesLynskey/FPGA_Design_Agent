@@ -36,7 +36,7 @@ from agent.graph.document import STAGE_NAMES
 from flow import handover as H
 
 #: entry stage of a goal class the evidence does not meet (brief 149's table)
-STAGE_OF_GOAL_KIND = {"area": 1, "latency": 1, "fmax": 3, "power": 3}
+STAGE_OF_GOAL_KIND = {"area": 1, "latency": 1, "fmax": 3, "power": 3, "energy": 3}
 #: a part number's prefix -> device family (the families whose advice differs: the family matrix of the knowledge bank)
 FAMILIES = (("xc7a", "artix7"), ("xc7k", "kintex7"), ("xc7z", "zynq7000"), ("xc7s", "spartan7"), ("xc7v", "virtex7"),
             ("xczu", "zynq-ultrascale+"), ("xck26", "zynq-ultrascale+"), ("xck24", "zynq-ultrascale+"),
@@ -131,6 +131,8 @@ def evidence(goal: G.Goal, h: dict, fresh: dict, ddir: Path) -> dict[str, Any]:
                         f"the committed build was timed at {f:g} MHz (WNS {wns['value']} ns); it cannot show {goal.bound:g} MHz")}
     else:
         key = G.METRICS[goal.metric]["evidence_key"]
+        if goal.metric == "power_w" and goal.activity == "saif":
+            key = "power_w_saif"                # brief 266: a vectorless measurement never shows a power goal stated for a SAIF scenario
         pick = [m for m in ms if m.get("key") == key]
         if not pick:
             return unknown(f"no measurement with key {key} in the handover")

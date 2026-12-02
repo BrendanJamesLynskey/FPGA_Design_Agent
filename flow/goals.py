@@ -25,7 +25,19 @@ Syntax of a goal string, and what a user could guess wrong (also in ``agent revi
   is a bound, not an exact value) and so is the wrong direction (``lut>=100``).
 - ``.<name>`` picks one clock (fmax) or one named latency (``latency.echo``); without it, fmax means the first clock of the design and a latency
   means the design's only measured latency (``tick_to_trade`` for the latency loop). A name that matches nothing is reported, never guessed.
-- units are converted once: GHz to MHz, mW to W. A bare number where a unit is required is an error, not a guess.
+- units are converted once: GHz to MHz, mW and uW to W, mJ/uJ/nJ/pJ to J. A bare number where a unit is required is an error, not a guess.
+
+Brief 266 (power with a stated activity). ``power`` alone is still the build's vectorless on-chip total (gate G4). Three more things:
+
+- ``power<=2mW@saif`` (or ``at: {activity: saif, ...}`` in the mapping form) is a power goal that holds **only for the stated switching
+  activity**: it is judged on a SAIF-annotated ``report_power`` of the routed design (``flow/power_saif.py``), never on a vectorless number,
+  and never on a SAIF read that annotated under 90 % of the nets. ``at`` keys: ``activity`` (``saif`` or ``vectorless``), ``clock_mhz``,
+  ``scenario`` (words: what the bench drives), ``scope`` (``dynamic`` = the Dynamic row, the default for a SAIF goal; ``total`` = Total
+  On-Chip including device static), ``hier`` (a hierarchy row name: the goal bounds that block alone), ``clk_per_op`` (clocks per operation).
+- ``idle_power<=0.2mW@saif``: the same, for a scenario in which the design is told to do nothing (the bench drives no start). It needs
+  ``activity: saif`` (a vectorless run has no idle).
+- ``energy_per_op<=50nJ@saif``: power in the scenario times the time of one operation, ``P * clk_per_op / f``; ``clk_per_op`` and
+  ``clock_mhz`` are required in ``at`` (the string form cannot carry them, so use the mapping form).
 """
 
 from __future__ import annotations
@@ -41,20 +53,29 @@ METRICS: dict[str, dict[str, Any]] = {
     "bram_tile": {"kind": "area", "unit": "tile", "ops": ("le", "lt"), "evidence_key": "bram_tile", "units": ("", "tile", "tiles", "bram")},
     "dsp": {"kind": "area", "unit": "DSP", "ops": ("le", "lt"), "evidence_key": "dsp", "units": ("", "dsp", "dsps")},
     "fmax_mhz": {"kind": "fmax", "unit": "MHz", "ops": ("ge", "gt"), "evidence_key": "wns_ns", "units": ("mhz", "ghz")},
-    "power_w": {"kind": "power", "unit": "W", "ops": ("le", "lt"), "evidence_key": "power_w", "units": ("w", "mw")},
+    "power_w": {"kind": "power", "unit": "W", "ops": ("le", "lt"), "evidence_key": "power_w", "units": ("w", "mw", "uw")},
+    "idle_power_w": {"kind": "power", "unit": "W", "ops": ("le", "lt"), "evidence_key": "idle_power_w", "units": ("w", "mw", "uw")},
+    "energy_per_op_j": {"kind": "energy", "unit": "J", "ops": ("le", "lt"), "evidence_key": "energy_per_op_j",
+                        "units": ("j", "mj", "uj", "nj", "pj")},
     "latency_clk": {"kind": "latency", "unit": "clk", "ops": ("le", "lt"), "evidence_key": None,
                     "units": ("clk", "clks", "clock", "clocks", "cycle", "cycles")},
 }
 #: the words a user types for each metric
 ALIAS = {"lut": "lut", "luts": "lut", "ff": "ff", "ffs": "ff", "bram": "bram_tile", "bram_tile": "bram_tile", "dsp": "dsp",
          "fmax": "fmax_mhz", "fmax_mhz": "fmax_mhz", "power": "power_w", "power_w": "power_w", "latency": "latency_clk",
-         "latency_clk": "latency_clk"}
+         "latency_clk": "latency_clk", "idle_power": "idle_power_w", "idle_power_w": "idle_power_w",
+         "energy_per_op": "energy_per_op_j", "energy_per_op_j": "energy_per_op_j"}
+#: one unit word -> the factor to the metric's base unit (GHz to MHz, mW to W, nJ to J)
+SCALE = {"ghz": 1000.0, "mw": 1e-3, "uw": 1e-6, "mj": 1e-3, "uj": 1e-6, "nj": 1e-9, "pj": 1e-12}
+ACTIVITIES = ("saif", "vectorless")
+SCOPES = ("dynamic", "total")
+AT_KEYS = ("activity", "clock_mhz", "scenario", "scope", "hier", "clk_per_op")
 OPS = {"<=": "le", "<": "lt", ">=": "ge", ">": "gt"}
 OP_TEXT = {"le": "<=", "lt": "<", "ge": ">=", "gt": ">"}
 PRIORITIES = ("must", "should")
-EXAMPLE = "lut<=700, fmax>=150MHz, power<=0.5W, latency<=22clk, latency.echo<=22clk"
+EXAMPLE = "lut<=700, fmax>=150MHz, power<=0.5W, latency<=22clk, latency.echo<=22clk, power<=2mW@saif"
 _RX = re.compile(r"^\s*(?P<metric>[A-Za-z_]+)(?:\.(?P<name>[A-Za-z0-9_\-]+))?\s*(?P<op><=|>=|<|>|=)\s*"
-                 r"(?P<num>[0-9]*\.?[0-9]+(?:[eE][+-]?[0-9]+)?)\s*(?P<unit>[A-Za-z]*)\s*$")
+                 r"(?P<num>[0-9]*\.?[0-9]+(?:[eE][+-]?[0-9]+)?)\s*(?P<unit>[A-Za-z]*)\s*(?:@\s*(?P<act>[A-Za-z]+))?\s*$")
 
 
 class GoalError(ValueError):
@@ -69,6 +90,20 @@ class Goal:
     name: str | None = None
     priority: str = "must"
     source: str = ""
+    at: tuple[tuple[str, Any], ...] = ()      # brief 266: the activity condition, as sorted (key, value) pairs (hashable)
+
+    @property
+    def at_dict(self) -> dict[str, Any]:
+        return dict(self.at)
+
+    @property
+    def activity(self) -> str | None:
+        """``saif`` or ``vectorless`` when the goal states one; None for a plain goal (judged as before)."""
+        return self.at_dict.get("activity")
+
+    @property
+    def needs_saif(self) -> bool:
+        return self.activity == "saif" or self.metric in ("idle_power_w", "energy_per_op_j")
 
     @property
     def kind(self) -> str:
@@ -80,20 +115,24 @@ class Goal:
 
     @property
     def key(self) -> tuple[str, str | None]:
-        return (self.metric, self.name)
+        """One bound per (metric, name); a goal with a stated activity is a different goal from the plain vectorless one."""
+        return (self.metric, self.name) if not self.activity else (self.metric, (self.name or "") + "@" + self.activity)
 
     def met_by(self, value: float) -> bool:
         return {"le": value <= self.bound, "lt": value < self.bound, "ge": value >= self.bound, "gt": value > self.bound}[self.op]
 
     def text(self) -> str:
         n = f"{self.bound:g}"
-        return f"{self.metric.removesuffix('_mhz').removesuffix('_w').removesuffix('_clk').removesuffix('_tile')}" \
-               f"{'.' + self.name if self.name else ''}{OP_TEXT[self.op]}{n}{'' if self.unit in ('LUT', 'FF', 'tile', 'DSP') else self.unit}"
+        act = f"@{self.activity}" if self.activity else ""
+        return f"{self.metric.removesuffix('_mhz').removesuffix('_w').removesuffix('_clk').removesuffix('_tile').removesuffix('_j')}" \
+               f"{'.' + self.name if self.name else ''}{OP_TEXT[self.op]}{n}{'' if self.unit in ('LUT', 'FF', 'tile', 'DSP') else self.unit}{act}"
 
     def as_dict(self) -> dict[str, Any]:
         d: dict[str, Any] = {"metric": self.metric, "op": self.op, "bound": _num(self.bound), "unit": self.unit}
         if self.name:
             d["name"] = self.name
+        if self.at:
+            d["at"] = self.at_dict
         d.update(priority=self.priority, source=self.source)
         return d
 
@@ -124,17 +163,53 @@ def parse_goal(text: str, source: str = "--goal", priority: str = "must") -> Goa
         need = [u for u in spec["units"] if u]
         raise GoalError(f"{text!r}: the unit {m['unit'] or '(none)'!r} is not one of {', '.join(need)}" +
                         ("; a unit is required for this metric" if "" not in spec["units"] else ""))
-    if unit == "ghz":
-        num *= 1000.0
-    elif unit == "mw":
-        num /= 1000.0
+    num *= SCALE.get(unit, 1.0)
     if num < 0 or (num == 0 and spec["kind"] != "area"):
         raise GoalError(f"{text!r}: the bound must be above zero (zero is allowed only for lut, ff, bram and dsp)")
     if priority not in PRIORITIES:
         raise GoalError(f"priority must be one of {', '.join(PRIORITIES)}")
-    if m["name"] and spec["kind"] not in ("fmax", "latency"):
-        raise GoalError(f"{text!r}: only fmax (a clock name) and latency (a latency name) take a .<name>")
-    return Goal(metric, op, round(num, 9), m["name"], priority, source)
+    if m["name"] and spec["kind"] not in ("fmax", "latency", "power", "energy"):
+        raise GoalError(f"{text!r}: only fmax (a clock name), latency (a latency name), power and energy (a scenario name) take a .<name>")
+    at: dict[str, Any] = {}
+    if m["act"]:
+        if spec["kind"] not in ("power", "energy"):
+            raise GoalError(f"{text!r}: only power, idle_power and energy_per_op take @<activity>")
+        if m["act"].lower() not in ACTIVITIES:
+            raise GoalError(f"{text!r}: the activity after @ is one of {', '.join(ACTIVITIES)}")
+        at["activity"] = m["act"].lower()
+    _check_at(text, metric, at, string_form=True)
+    return Goal(metric, op, float(f"{num:.9g}"), m["name"], priority, source, tuple(sorted(at.items())))
+
+
+def _check_at(where: str, metric: str, at: dict[str, Any], string_form: bool = False) -> None:
+    """Rules of the activity condition. ``idle_power`` and ``energy_per_op`` need a SAIF run; ``energy_per_op`` needs the rate."""
+    kind = METRICS[metric]["kind"]
+    if at and kind not in ("power", "energy"):
+        raise GoalError(f"{where}: only power, idle_power and energy_per_op take an activity condition (at)")
+    act = at.get("activity")
+    if metric == "idle_power_w" and act != "saif":
+        raise GoalError(f"{where}: idle_power is judged on a SAIF run of a scenario that starts nothing; write idle_power<=...@saif "
+                        "(a vectorless estimate has no idle)")
+    if metric == "energy_per_op_j":
+        if act != "saif":
+            raise GoalError(f"{where}: energy_per_op is judged on a SAIF run; write energy_per_op<=...@saif")
+        if string_form:
+            raise GoalError(f"{where}: energy_per_op needs the rate (at.clock_mhz and at.clk_per_op), which a --goal string cannot carry; "
+                            "write it in spec.yaml goals: as a mapping")
+        for k in ("clock_mhz", "clk_per_op"):
+            if not isinstance(at.get(k), (int, float)) or isinstance(at.get(k), bool) or at[k] <= 0:
+                raise GoalError(f"{where}: energy_per_op needs at.{k} (a number above zero): the energy of one operation is "
+                                "power x clk_per_op / clock_mhz")
+    if act is not None and act not in ACTIVITIES:
+        raise GoalError(f"{where}: at.activity must be one of {', '.join(ACTIVITIES)} (got {act!r})")
+    if at.get("scope", "dynamic") not in SCOPES:
+        raise GoalError(f"{where}: at.scope must be one of {', '.join(SCOPES)} (got {at.get('scope')!r})")
+    for k in ("clock_mhz", "clk_per_op"):
+        if k in at and (not isinstance(at[k], (int, float)) or isinstance(at[k], bool) or at[k] <= 0):
+            raise GoalError(f"{where}: at.{k} must be a number above zero (got {at[k]!r})")
+    for k in ("scenario", "hier"):
+        if k in at and (not isinstance(at[k], str) or not at[k].strip()):
+            raise GoalError(f"{where}: at.{k} must be a non-empty string")
 
 
 def from_dict(d: Any, i: int = 0) -> Goal:
@@ -156,9 +231,16 @@ def from_dict(d: Any, i: int = 0) -> Goal:
     if pr not in PRIORITIES:
         raise GoalError(f"{where}: priority must be one of {', '.join(PRIORITIES)} (got {pr!r})")
     name = d.get("name")
-    if name is not None and (not isinstance(name, str) or METRICS[metric]["kind"] not in ("fmax", "latency")):
-        raise GoalError(f"{where}: only fmax and latency goals take a name (a string)")
-    return Goal(metric, d["op"], float(b), name, pr, str(d.get("source") or ""))
+    if name is not None and (not isinstance(name, str) or METRICS[metric]["kind"] not in ("fmax", "latency", "power", "energy")):
+        raise GoalError(f"{where}: only fmax, latency, power and energy goals take a name (a string)")
+    at = d.get("at") or {}
+    if not isinstance(at, dict):
+        raise GoalError(f"{where}: at must be a mapping of {', '.join(AT_KEYS)}")
+    bad = sorted(set(at) - set(AT_KEYS))
+    if bad:
+        raise GoalError(f"{where}: unknown at key {bad[0]!r}; the keys are {', '.join(AT_KEYS)}")
+    _check_at(where, metric, at)
+    return Goal(metric, d["op"], float(b), name, pr, str(d.get("source") or ""), tuple(sorted(at.items())))
 
 
 def errors(spec: dict[str, Any]) -> list[str]:
@@ -176,7 +258,7 @@ def errors(spec: dict[str, Any]) -> list[str]:
             errs.append(str(e))
             continue
         if x.key in seen:
-            errs.append(f"goals[{i}]: a second goal for {x.metric}{'.' + x.name if x.name else ''}; one bound per metric and name")
+            errs.append(f"goals[{i}]: a second goal for {x.metric}{'.' + x.name if x.name else ''}{'@' + x.activity if x.activity else ''}; one bound per metric, name and activity")
         seen.add(x.key)
     return errs
 
@@ -217,6 +299,22 @@ def latency_target(goals: list[Goal], name: str = "tick_to_trade") -> Goal | Non
     return next((g for g in goals if g.metric == "latency_clk" and g.priority == "must" and g.name in (None, name)), None)
 
 
+def _condition(g: "Goal") -> str:
+    if not g.at:
+        return "the design's routed build or its named bench, as the verification item states"
+    a = g.at_dict
+    bits = [f"switching activity {a.get('activity', 'vectorless')} (SAIF read into the routed design, annotation coverage at least 90 %)"
+            if a.get("activity") == "saif" else "vectorless activity"]
+    if a.get("clock_mhz"):
+        bits.append(f"clock {a['clock_mhz']:g} MHz")
+    if a.get("scenario"):
+        bits.append(f"scenario: {a['scenario']}")
+    if a.get("hier"):
+        bits.append(f"block {a['hier']} alone")
+    bits.append(f"scope {a.get('scope', 'dynamic')} power")
+    return "; ".join(bits)
+
+
 def requirements(spec: dict[str, Any] | None) -> list[dict[str, Any]]:
     """The goals as trace-v1 ``performance`` requirements (``flow.trace_v1.load`` adds the ones the plan does not already hold)."""
     out = []
@@ -226,5 +324,5 @@ def requirements(spec: dict[str, Any] | None) -> list[dict[str, Any]]:
                     "text": f"The design meets the typed goal {g.text()} from spec.yaml goals ({g.source or 'no source named'}).",
                     "source": "spec.yaml goals", "spec_status": "draft",
                     "performance": {"quantity": g.metric + (f".{g.name}" if g.name else ""), "unit": g.unit, "op": g.op,
-                                    "bound": _num(g.bound), "condition": "the design's routed build or its named bench, as the verification item states"}})
+                                    "bound": _num(g.bound), "condition": _condition(g)}})
     return out

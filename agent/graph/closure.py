@@ -99,7 +99,7 @@ def goals_from_spec(spec: dict[str, Any], board: str = "nexys_a7_100t") -> dict[
         "G3": {"budget": g3, "why": why, "no_latches": True, "no_ram_in_registers": True},
         "G4": {"power_w": float(pw) if pw is not None else BOARD_POWER_W.get(board, 2.0),
                "why": power_why or ("spec.yaml budget" if pw is not None else f"no budget in spec.yaml: the board limit ({board})"),
-               "tj_max_c": TJ_MAX_C},
+               "tj_max_c": TJ_MAX_C, **({"saif": typed["saif"]} if typed.get("saif") else {})},
         "G5": {"what": "board checks (not run yet)"},
     }
     if typed["goals"]:
@@ -113,7 +113,7 @@ def _typed_goals(spec: dict[str, Any], g3: dict[str, float], why: dict[str, str]
     because this loop judges no latency and a ``should`` goal never fails closure. A goal that names no clock (fmax) means the first clock;
     one that names a clock the spec lacks is listed as ``unapplied``."""
     from agent.graph import goals as G
-    out: dict[str, Any] = {"goals": [], "power_w": None, "power_text": None}
+    out: dict[str, Any] = {"goals": [], "power_w": None, "power_text": None, "saif": []}
     for g in G.load(spec):
         row = {**g.as_dict(), "text": g.text(), "applied": None}
         if g.priority == "must":
@@ -129,6 +129,9 @@ def _typed_goals(spec: dict[str, Any], g3: dict[str, float], why: dict[str, str]
                     c["freq_mhz"], c["period_ns"] = g.bound, round(1000 / g.bound, 3)
                     c.pop("min_freq_mhz", None)
                     row["applied"] = f"G2 clock {c.get('name')}"
+            elif g.needs_saif:                  # brief 266: a power goal for a stated activity is judged on a SAIF run, never on the vectorless total
+                out["saif"].append(g.as_dict())
+                row["applied"] = "G4 saif (flow/power_saif.py)"
             elif g.kind == "power":
                 out["power_w"], out["power_text"] = g.bound, g.text()
                 row["applied"] = "G4 power_w"
@@ -198,6 +201,8 @@ def goal_vector(g1: dict[str, Any] | None, dg: dict[str, Any] | None, goals: dic
         v["G4"] = {"met": tot is not None and sf4 == 0, "value": {"total_w": tot, "junction_c": tj},
                    "target": {"power_w": lim, "tj_max_c": goals["G4"]["tj_max_c"]}, "shortfall": round(sf4, 5),
                    "detail": f"vectorless estimate, confidence {p.get('confidence')}"}
+        if goals["G4"].get("saif"):
+            v["G4"] = _saif_g4(v["G4"], goals["G4"]["saif"], dg.get("power_saif"))
         if plan_fails:                                  # the design-time plan: a planned DSP/BRAM missing is an area failure
             v["G3"] = {**v["G3"], "met": False, "shortfall": max(v["G3"]["shortfall"], 0.01),
                        "detail": "; ".join(x for x in (v["G3"]["detail"], *plan_fails) if x)[:600]}
@@ -210,6 +215,25 @@ def goal_vector(g1: dict[str, Any] | None, dg: dict[str, Any] | None, goals: dic
     v["G5"] = {"met": None, "value": None, "target": "board checks", "shortfall": None, "detail": "not run yet (no board in this phase)"}
     v["CHK"] = check_goal(dg)
     return v
+
+
+def _saif_g4(g4: dict[str, Any], saif_goals: list[dict[str, Any]], rec: dict[str, Any] | None) -> dict[str, Any]:
+    """Brief 266: fold the SAIF goals (``power@saif``, ``idle_power@saif``, ``energy_per_op@saif``) into G4. Each is judged by
+    ``flow.power_saif.evaluate`` on the build's ``power_saif.json``. A goal with no usable figure (no record, a coverage under 90 %, the
+    wrong clock) is not met, with the reason; it is never passed on the vectorless number. Shortfall: the worst over-use ratio."""
+    from flow import goals as GL, power_saif as PS
+    verdicts = [PS.evaluate(GL.from_dict(d, i), rec) for i, d in enumerate(saif_goals)]
+    sf = g4["shortfall"] or 0.0
+    for r in verdicts:
+        if r["met"] is False:
+            sf = max(sf, r["value"] / r["bound"] - 1 if r["bound"] else 1.0)
+        elif r["met"] is None:
+            sf = max(sf, 0.01)
+    ok = all(r["met"] for r in verdicts) and g4["met"]
+    notes = "; ".join(f"{r['goal']}: " + ("met" if r["met"] else "NOT met" if r["met"] is False else "not judged") + f" ({r['reason']})"
+                      for r in verdicts)
+    return {**g4, "met": bool(ok), "shortfall": round(sf, 5), "saif": verdicts,
+            "detail": (g4["detail"] + "; " if g4.get("detail") else "") + notes[:900]}
 
 
 def check_goal(dg: dict[str, Any] | None) -> dict[str, Any]:
