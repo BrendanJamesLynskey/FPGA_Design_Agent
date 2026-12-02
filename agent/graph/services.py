@@ -98,9 +98,15 @@ def is_default(services: tuple[str, ...], given: Given | None = None) -> bool:
     return tuple(services) == DEFAULT and not (given and (given.spec or given.rtl or given.tests))
 
 
-def _files(root: Path, exts: tuple[str, ...]) -> tuple[list[Path], list[str]]:
+#: brief 267: a document in the format of agent/graph/gendocs.py may come with the artefact it belongs to; it is read, not built from or trusted as more than it is
+DOC_OF = {"spec": ("requirements", "REQUIREMENTS.md"), "design": ("design_spec", "DESIGN_SPEC.md"), "verif": ("verification_plan", "VERIFICATION_PLAN.md")}
+
+
+def _files(root: Path, exts: tuple[str, ...], skip: tuple[str, ...] = ()) -> tuple[list[Path], list[str]]:
     out, bad = [], []
     for p in sorted(root.rglob("*")):
+        if p.parent == root and p.name in skip and p.is_file() and not p.is_symlink():
+            continue
         if p.is_symlink():
             bad.append(f"{p.relative_to(root)}: a symbolic link is refused")
         elif p.is_file():
@@ -152,13 +158,17 @@ def refusals(services: tuple[str, ...], given: Given, areas: tuple[Path, ...] | 
             why.append(f"--given-spec {p.name}: a specification is a .md, .yaml or .yml file")
         elif p.stat().st_size > MAX_BYTES:
             why.append(f"--given-spec {p.name}: larger than {MAX_BYTES // 1_000_000} MB")
+        elif is_requirements_doc(p):
+            why += _doc_refusals(p, "requirements", "--given-spec")
     if given.rtl is not None:
         p = Path(given.rtl)
         if not p.is_dir() or p.is_symlink():
             why.append(f"--given-rtl {p}: not a folder")
         else:
-            files, bad = _files(p, RTL_EXT)
+            files, bad = _files(p, RTL_EXT, skip=(DOC_OF["design"][1],))
             why += [f"--given-rtl {b}" for b in bad]
+            if (p / DOC_OF["design"][1]).is_file():
+                why += _doc_refusals(p / DOC_OF["design"][1], "design_spec", "--given-rtl")
             if not bad:
                 if not files:
                     why.append(f"--given-rtl {p}: no RTL files (.sv, .v or .vhd) in it")
@@ -175,13 +185,37 @@ def refusals(services: tuple[str, ...], given: Given, areas: tuple[Path, ...] | 
         if not p.is_dir() or p.is_symlink():
             why.append(f"--given-tests {p}: not a folder (an empty folder is allowed and means unverified; it must exist)")
         else:
-            _, bad = _files(p, TEST_EXT)
+            _, bad = _files(p, TEST_EXT, skip=(DOC_OF["verif"][1],))
             why += [f"--given-tests {b}" for b in bad]
+            if (p / DOC_OF["verif"][1]).is_file():
+                why += _doc_refusals(p / DOC_OF["verif"][1], "verification_plan", "--given-tests")
     if areas is not None:
         for flagname, pth in (("--given-spec", given.spec), ("--given-rtl", given.rtl), ("--given-tests", given.tests)):
             if pth is not None and not under(pth, areas):
                 why.append(f"{flagname} must be inside the user inputs area ({', '.join(str(a) for a in areas)})")
     return why
+
+
+def is_requirements_doc(p: Path) -> bool:
+    """A given ``.md`` specification that is a generated-format requirements document (named REQUIREMENTS.md, or opening with ``# Requirements:``)."""
+    p = Path(p)
+    if p.suffix.lower() != ".md":
+        return False
+    try:
+        head = p.read_text(errors="replace")[:200]
+    except OSError:
+        return False
+    return p.name == "REQUIREMENTS.md" or head.lstrip().startswith("# Requirements:")
+
+
+def _doc_refusals(p: Path, kind: str, flag: str) -> list[str]:
+    """A malformed document is refused with the line and the reason (agent/graph/gendocs.py ``parse``)."""
+    from agent.graph import gendocs
+    try:
+        gendocs.parse_file(p, kind)
+    except gendocs.DocError as e:
+        return [f"{flag} {e}"]
+    return []
 
 
 _LINT_ERROR = re.compile(r"%Error|\berror\b\s*:|: error\b|\bERROR\b")
@@ -239,11 +273,23 @@ def install(design: Path, services: tuple[str, ...], given: Given) -> dict[str, 
     d.mkdir(parents=True, exist_ok=True)
     locked: dict[str, str] = {}
     rec: dict[str, Any] = {"schema": "fpga-design-agent/services/v0", "services": list(services), "given": {}, "installed": time.strftime("%Y-%m-%d %H:%M:%S")}
+    from agent.graph import gendocs
+
+    def keep_document(src: Path, kind: str, key: str) -> None:
+        """brief 267: the given document is kept beside the design as ``docs/given/<NAME>.md`` (locked) and recorded; a design specification is context, not requirements."""
+        t = design / gendocs.GIVEN_DIR / src.name
+        t.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src, t)
+        rec["given"].setdefault(key, {})["document"] = gendocs.given_summary(src, kind)
+        locked[f"{gendocs.GIVEN_DIR}/{src.name}"] = sha(t)
     if given.spec is not None:
         sp = Path(given.spec)
         if sp.suffix.lower() == ".md":
             shutil.copyfile(sp, design / "spec.md")
             rec["given"]["spec"] = {"file": sp.name, "as": "spec.md", "sha256": sha(sp), "structured": False}
+            if is_requirements_doc(sp):
+                keep_document(sp, "requirements", "spec")
+                rec["given"]["spec"]["requirement_ids"] = [r["id"] for r in gendocs.parse_file(sp, "requirements")["rows"]]
         else:
             shutil.copyfile(sp, design / "spec.yaml")
             (design / "spec.md").write_text(f"# Given specification\n\nThe specification is the given file {sp.name}, installed as spec.yaml and frozen for the whole run.\n")
@@ -252,16 +298,20 @@ def install(design: Path, services: tuple[str, ...], given: Given) -> dict[str, 
             rec["frozen_spec"] = ["spec.yaml", "spec.md"]
     if given.rtl is not None:
         src = Path(given.rtl)
-        files, _ = _files(src, RTL_EXT)
+        files, _ = _files(src, RTL_EXT, skip=(DOC_OF["design"][1],))
         names = _copy_tree(src, design / "rtl", files)
         hdl = given.rtl_hdl or detect_hdl(files)
         rec["given"]["rtl"] = {"files": ["rtl/" + n for n in names], "hdl": hdl}
+        if (src / DOC_OF["design"][1]).is_file():
+            keep_document(src / DOC_OF["design"][1], "design_spec", "rtl")
         locked.update({"rtl/" + n: sha(design / "rtl" / n) for n in names})
     if given.tests is not None:
         src = Path(given.tests)
-        files, _ = _files(src, TEST_EXT)
+        files, _ = _files(src, TEST_EXT, skip=(DOC_OF["verif"][1],))
         names = _copy_tree(src, design / "tests", files)
         rec["given"]["tests"] = {"files": ["tests/" + n for n in names], "empty": not [n for n in names if n.endswith((".py", ".sv", ".vhd", ".vhdl"))]}
+        if (src / DOC_OF["verif"][1]).is_file():
+            keep_document(src / DOC_OF["verif"][1], "verification_plan", "tests")
         locked.update({"tests/" + n: sha(design / "tests" / n) for n in names})
     rec["locked_prefixes"] = list(prefixes_for(services))
     if locked:

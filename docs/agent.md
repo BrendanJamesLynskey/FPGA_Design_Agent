@@ -483,6 +483,25 @@ What a user could get wrong: loading a design and then expecting the factory osc
 reading an unmapped slot from Linux (the stub answers with a bus error and the PS's reaction is not documented); trusting the 125 MHz oscillator for a ppm claim (the vendor states no accuracy).
 Measured examples and their status: [results/225_redpitaya](../results/225_redpitaya/README.md).
 
+## Generated documents: requirements, verification plan, design specification (brief 267, `agent/graph/gendocs.py`)
+
+Three documents, one per role lane, written into `docs/` of the design folder. Code fills every number, ID, hash and status from the records; the model writes only the prose blocks; a gate refuses a document whose filled blocks disagree with the records (the pattern of the end-of-run handover, `agent/graph/document.py`).
+
+| Document | Owner | Written | Filled from |
+|---|---|---|---|
+| `docs/REQUIREMENTS.md` | Requirements agent, with the user | after stage 0 (the freeze) | `spec.yaml` (else `verif/testplan.yaml`), `verified.json`, the rationale data, `build/requirements/spec_returns.json` |
+| `docs/VERIFICATION_PLAN.md` | Verifier | after stage 2 (before its tests are trusted) | `verif/testplan.yaml`, `verif/mutants.yaml`, checkers and formal jobs, `verified.json`, `flow/verif_floors.yaml` |
+| `docs/DESIGN_SPEC.md` | Designer | after stage 2, refreshed at the end of the run | `architecture.yaml`, `spec.yaml`, `handover.yaml` |
+
+- **Format.** A header (`Owner`, `Status`, `Version`), then sections whose body sits between `<!-- filled:NAME -->` and `<!-- prose:NAME -->` markers. The requirements table has ID, SHALL/SHOULD/WILL, the requirement, the verification method (T test, A analysis, I inspection, D demonstration), the named evidence, its status and its origin (confirmed by the user, a derived default, or where it is written); a rationale table, the defaults and confirmations, the interface contract and the change record after spec returns follow. The version is a hash of every block.
+- **Gate.** `python -m flow.gendocs <design> --check` (CI runs it on the committed designs): each filled block must equal what the records give now, prose may carry no number the records do not give, the version must be the hash of the blocks, and the status line must agree with `docs/approvals.json`. A model reply is merged by `merge_prose`: only the named prose blocks are taken, a key that names a filled field is ignored, and a paragraph with a number the records do not vouch for is refused.
+- **Sign-off.** The status line reads `generated, not approved` or `approved by <user> on <date> (version <hash>)`. Approval is the Navigator's Approve button on the Live page (`navigator/docsview.py`): it needs the person's name and the version the page showed, and only a document that passes its gate can be approved. Approving the requirements document is the freeze (`build/requirements/user_freeze.json`); approving the verification plan is advisory: a run continues unapproved and its `summary.json` (`documents`) says so. No role can write `docs/approvals.json` or a document (the role jail refuses it by name), and no generator or gate writes an approval.
+- **Walls.** `DESIGN_SPEC.md` is designer-side: the Modeller and the Verifier are refused it by name. `VERIFICATION_PLAN.md` is readable by the Verifier and the Designer; `REQUIREMENTS.md` by every role. The who-sees-what matrix on the site has the three documents as columns, found by the same jail probes.
+- **Given documents** (brief 261's artefacts). `--given-spec REQUIREMENTS.md`, `--given-tests <folder with VERIFICATION_PLAN.md>` and `--given-rtl <folder with DESIGN_SPEC.md>` accept a document in these formats (written by hand in the same table shape is fine). `gendocs.parse` refuses a malformed one with the line and the reason. A given document is kept, locked, in `docs/given/`; a design specification is context, never taken as requirements.
+- **Prose.** One model call per new document (`--docs on`; prompt text in the private knowledge repository, `graph/gendocs/`); a refresh keeps the prose already there. With `--docs off` the filled blocks are still written when `gendocs` is run by hand, and the prose blocks read "Not written".
+
+Measured: [results/267_documents](../results/267_documents/README.md).
+
 ## Review and rewind (`agent/graph/review.py`, `snapshot.py`)
 
 Each stage end writes a self-contained page (light and dark, no external assets): gates, inputs and outputs, the

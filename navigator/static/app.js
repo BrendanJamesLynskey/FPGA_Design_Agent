@@ -553,6 +553,44 @@
     refresh();
     return { el: box, refresh: refresh };
   }
+  /* ---------- the generated documents of a run (brief 267) ---------- */
+  function docsPanel(runId) {
+    var list = h("div", null), view = h("div", { class: "docview", "aria-live": "polite" }), out = h("div", { "aria-live": "polite" }), nameIn = h("input", { type: "text", maxlength: 60, "aria-label": "Your name", placeholder: "your name" }), shown = null;
+    var box = h("div", { class: "panel mt2" }, h("h3", null, "Documents"),
+      h("p", { class: "mute" }, "Three documents the agent generates from the run's records: every number, ID, hash and status is filled by code; the model writes only the prose. Approving the requirements document is the freeze; approving the verification plan is advisory (the run can go on without it). Approval is yours alone: no role or script can set it."),
+      list, view, h("div", { class: "toolbar mt" }, nameIn), out);
+    function show(d) {
+      shown = d;
+      api("/api/live/doc?id=" + encodeURIComponent(runId) + "&doc=" + encodeURIComponent(d.kind)).then(function (v) {
+        view.textContent = "";
+        if (!v.exists) { add(view, h("p", { class: "mute" }, d.title + " has not been generated yet.")); return; }
+        var body = h("div", { class: "docbody" });
+        v.blocks.forEach(function (b) {
+          if (b.k === "h") body.appendChild(h("h" + Math.min(b.n, 4), null, b.s));
+          else if (b.k === "p") body.appendChild(h("p", null, b.s));
+          else if (b.k === "ul") body.appendChild(h("ul", null, b.items.map(function (x) { return h("li", null, x); })));
+          else if (b.k === "table") body.appendChild(table(b.head, b.rows));
+        });
+        var ok = d.problems && d.problems.length === 0;
+        add(view, [h("h3", null, d.title + " (version " + v.version + ")"), h("p", null, "Status: " + v.status), d.problems && d.problems.length ? h("div", { class: "banner" }, "The gate refuses this document: " + d.problems.join("; ")) : null, body,
+          v.approved ? null : h("button", { type: "button", disabled: !ok, on: { click: function () {
+            if (!nameIn.value.trim()) { out.textContent = "Type your name first."; return; }
+            if (!confirm("Approve " + d.title + " version " + v.version + " as " + nameIn.value.trim() + "? " + d.what_approval_means + ".")) return;
+            post("/api/run/approve_doc", { id: runId, doc: d.kind, name: nameIn.value.trim(), version: v.version, confirm: "approve" }).then(function (j) { out.textContent = j.ok ? "Approved by " + j.approved.by + " on " + j.approved.date + (j.frozen ? " (the requirements are frozen)" : "") : "Not approved: " + (j.refused || j.error); refresh(); });
+          } } }, "Approve this version")]);
+      }, function (e) { view.textContent = ""; add(view, fail(e)); });
+    }
+    function refresh() {
+      api("/api/live/docs?id=" + encodeURIComponent(runId)).then(function (d) {
+        list.textContent = "";
+        add(list, table(["document", "owner", "status", "version", ""], d.documents.map(function (x) {
+          return [x.title, x.owner, x.status, x.version || "", x.exists ? h("button", { type: "button", on: { click: function () { show(x); } } }, "Read") : ""]; })));
+        if (shown) { var again = d.documents.filter(function (x) { return x.kind === shown.kind; })[0]; if (again) show(again); }
+      }, function () { list.textContent = ""; add(list, h("p", { class: "mute" }, "No design folder in this run yet.")); });
+    }
+    refresh();
+    return { el: box, refresh: refresh };
+  }
   function askPanel(runId) {
     var q = h("textarea", { rows: 2, maxlength: 500, class: "fullw", "aria-label": "Your question", placeholder: "for example: why did stage 2 run twice?" }), out = h("div", { "aria-live": "polite" }), hist = h("div", null);
     var box = h("div", { class: "panel mt2" }, h("h3", null, "Ask about this run"),
@@ -607,7 +645,7 @@
     main.textContent = ""; main.appendChild(root);
     function loadDetail() {
       if (!sel) { detail.textContent = ""; statusBox.textContent = ""; panels.textContent = ""; mapBox.textContent = ""; if (mapPanel) mapPanel.destroy(); mapPanel = null; shown = null; return; }
-      if (shown !== sel) { shown = sel; if (mapPanel) mapPanel.destroy(); mapBox.textContent = ""; mapPanel = window.FdaStageMap.create({ h: h, s: s, api: api, runId: sel }); mapBox.appendChild(mapPanel.el); parts = [requestsPanel(sel), askPanel(sel), consolePanel(sel)]; panels.textContent = ""; add(panels, parts.map(function (x) { return x.el; })); }
+      if (shown !== sel) { shown = sel; if (mapPanel) mapPanel.destroy(); mapBox.textContent = ""; mapPanel = window.FdaStageMap.create({ h: h, s: s, api: api, runId: sel }); mapBox.appendChild(mapPanel.el); parts = [requestsPanel(sel), docsPanel(sel), askPanel(sel), consolePanel(sel)]; panels.textContent = ""; add(panels, parts.map(function (x) { return x.el; })); }
       else { parts.forEach(function (x) { x.refresh(); }); if (mapPanel) mapPanel.refresh(); }
       api("/api/live/summary?id=" + encodeURIComponent(sel)).then(function (s) { statusPanel(statusBox, s); }, function () {});
       api("/api/live/run?id=" + encodeURIComponent(sel)).then(function (p) { detail.textContent = ""; add(detail, [h("h2", null, p.id + (p.name ? "  " + p.name : "")), runDetail(p)]); }, function (e) { detail.textContent = ""; add(detail, fail(e)); });

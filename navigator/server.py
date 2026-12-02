@@ -34,6 +34,7 @@ from navigator import examples as EX
 from navigator import console as NC
 from navigator import stagemap as SM
 from navigator import summary as NS
+from navigator import docsview as DV
 from navigator import health as H
 from navigator import progress as PG
 from navigator import sources as S
@@ -144,6 +145,12 @@ class App:
             return self.json(200, {"id": v["id"], "requests": v["requests"], "pending": v["pending"], "mode": v["mode"], "qa": [
                 {k: r.get(k) for k in ("when", "q", "a", "cited", "records_read", "model", "cost_usd", "plan_estimate_usd")} for r in NA.history(self.runs_dir / v["id"])[-20:]],
                 "qa_spent_usd": round(NA.spent(self.runs_dir / v["id"])[0], 4), "qa_cap_usd": NA.QA_USD, "qa_max": NA.QA_MAX})
+        if path == "/api/live/docs":
+            v = DV.listing(self.runs_dir, one("id")) if self.known_run(one("id")) else None
+            return self.json(200, v) if v else self.json(404, {"error": "no design folder in that run"})
+        if path == "/api/live/doc":
+            v = DV.view(self.runs_dir, one("id"), one("doc")) if self.known_run(one("id")) else None
+            return self.json(200, v) if v else self.json(404, {"error": "no such document"})
         if path == "/api/console/steps":
             v = NC.steps(self.runs_dir, one("id")) if self.known_run(one("id")) else None
             return self.json(200, v) if v else self.json(404, {"error": "no such run"})
@@ -188,7 +195,7 @@ class App:
             return self.json(200, self.runctl.start(body))
         if path == "/api/run/stop":
             return self.json(200, self.runctl.stop(body.get("id")))
-        if path in ("/api/run/ask", "/api/run/request", "/api/run/answer"):
+        if path in ("/api/run/ask", "/api/run/request", "/api/run/answer", "/api/run/approve_doc"):
             return self.live_post(path, body)
         if path == "/api/permissions/save":
             return self.permissions_save(body)
@@ -262,7 +269,7 @@ class App:
         except Exception as e:
             return self.json(403, {"ok": False, "refused": "access gate: " + redact.text(str(e))[:160]})
         spec = {"/api/run/ask": ("ask", {"id", "question", "confirm"}), "/api/run/request": ("request", {"id", "kind", "action", "stage", "text", "confirm"}),
-                "/api/run/answer": ("answer", {"id", "answer", "confirm"})}[path]
+                "/api/run/answer": ("answer", {"id", "answer", "confirm"}), "/api/run/approve_doc": ("approve", {"id", "doc", "name", "version", "confirm"})}[path]
         extra = sorted(set(body) - spec[1])
         if extra:
             return self.json(200, {"ok": False, "refused": "the request has fields this action does not take: " + ", ".join(redact.text(str(k))[:20] for k in extra[:5])})
@@ -272,6 +279,8 @@ class App:
         if not self.known_run(rid):
             return self.json(200, {"ok": False, "refused": "pick a run from the list"})
         try:
+            if path == "/api/run/approve_doc":                     # brief 267: the user's approval of a generated document (the Navigator is the only caller)
+                return self.json(200, DV.approve(self.runs_dir, rid, body.get("doc"), body.get("name"), body.get("version")))
             if path == "/api/run/ask":
                 r = NA.ask(self.runs_dir, rid, body.get("question"), llm=self.ask_llm)
                 return self.json(200, {"ok": True, **r})
@@ -297,7 +306,7 @@ class App:
                 return self.json(200, {"ok": True, "request": {k: r.get(k) for k in ("id", "kind", "action", "stage", "status", "applies", "affects")}, "what": r.get("text")})
             r = self.runctl.start({"kind": "answer", "run": rid, "answer": body.get("answer"), "confirm": "start"})
             return self.json(200, {**r, "ok": bool(r.get("started"))})
-        except (NA.AskError, ValueError) as e:                    # AskError and RequestError (both ValueError): the reason, nothing was done
+        except (NA.AskError, DV.DocViewError, ValueError) as e:                    # AskError and RequestError (both ValueError): the reason, nothing was done
             return self.json(200, {"ok": False, "refused": redact.text(str(e))[:300]})
 
     def action(self, name: str) -> tuple[int, str, bytes, dict[str, str]]:
