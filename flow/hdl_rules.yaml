@@ -297,7 +297,7 @@ rules:
   - id: HDL-PORT-03
     title: Portable target - every state register has a reset, in the chosen reset style
     rationale: Silicon has no configuration step that loads a start value, so a register whose next value depends on its own value (a counter, a state machine, a flag) starts at an
-      unknown value without a reset. A pipeline or capture register fed only by other registers and inputs is data, not state. The style is rtl.reset_style (sync, the FPGA house
+      unknown value without a reset. A register that only copies other registers and inputs, with no loop back to itself, holds data rather than state. The style is rtl.reset_style (sync, the FPGA house
       rule, or async_assert_sync_release, which standard-cell libraries often prefer); the choice is asked, never assumed.
     checks: {portable: [PORT-RST, PORT-RSTSTYLE]}
     fix: give the register a reset in the design's reset style, or restructure so it holds data only
