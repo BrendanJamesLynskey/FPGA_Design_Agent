@@ -35,6 +35,7 @@ from navigator import console as NC
 from navigator import stagemap as SM
 from navigator import summary as NS
 from navigator import docsview as DV
+from navigator import lanesview as LV
 from navigator import health as H
 from navigator import progress as PG
 from navigator import sources as S
@@ -147,6 +148,13 @@ class App:
                 "qa_spent_usd": round(NA.spent(self.runs_dir / v["id"])[0], 4), "qa_cap_usd": NA.QA_USD, "qa_max": NA.QA_MAX})
         if path == "/api/live/docs":
             v = DV.listing(self.runs_dir, one("id")) if self.known_run(one("id")) else None
+            return self.json(200, v) if v else self.json(404, {"error": "no design folder in that run"})
+        if path == "/api/live/lanes":
+            try:
+                since = float(one("since", "0"))
+            except ValueError:
+                since = 0.0
+            v = LV.view(self.runs_dir, one("id"), since) if self.known_run(one("id")) else None
             return self.json(200, v) if v else self.json(404, {"error": "no design folder in that run"})
         if path == "/api/live/doc":
             v = DV.view(self.runs_dir, one("id"), one("doc")) if self.known_run(one("id")) else None

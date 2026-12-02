@@ -104,7 +104,8 @@ Goldens, oldest first:
 - ``b254_kbpin_request_golden.json`` (planner re-pin, 2026-11-30): prompts pinned at knowledge 0bbb4e3 (KB #118, brief 254): the Modeller, Verifier and Designer prompts gained the two-readings rule, so ``prompts``, ``prompts_formatted_noshell_False`` and ``prompts_formatted_noshell_True`` differ from the brief 254 golden; nothing else does. It equals brief 254's pending golden. Runs before this change belong to the earlier goldens.
 - ``b255_request_golden.json`` (brief 255, 2026-11-30): prompts still pinned at knowledge 0bbb4e3; the gap-report note (``agent/graph/specreturn.py`` ``GAP_NOTE``) is a hashed request path
   (``gap_note``) and ``--spec-return on`` now gives it to every role call after stage 0 (``agent/graph/run.py`` ``gap_note``): stage 1's Designer, the Verifier's self-check repair, the coverage-loop round and the stage-9 bring-up tests joined the stage-2 first calls (brief 254 found they had none; ``test_255_gap_note_reach.py`` drives them). Only the new ``gap_note`` path differs from the brief 254 pin golden. The knowledge-bank change of brief 255 (KB PR 119, the Clarifier writes internal ports) is not in this golden: it takes effect when the pin moves, and that move needs its own golden (``results/255_gap_report_reach/b255_request_golden_after_kb_pin.json``). Runs before this change belong to the earlier goldens.
-- ``b255_kbpin_request_golden.json`` (planner re-pin, 2026-12-01): prompts pinned at knowledge dc55feb (KB #119, brief 255): the Clarifier prompt gained the internal-ports paragraph, so ``prompts``, ``prompts_formatted_noshell_False`` and ``prompts_formatted_noshell_True`` differ from the brief 255 golden; nothing else does. It equals brief 255's pending golden. Runs before this change belong to the earlier goldens."""
+- ``b255_kbpin_request_golden.json`` (planner re-pin, 2026-12-01): prompts pinned at knowledge dc55feb (KB #119, brief 255): the Clarifier prompt gained the internal-ports paragraph, so ``prompts``, ``prompts_formatted_noshell_False`` and ``prompts_formatted_noshell_True`` differ from the brief 255 golden; nothing else does. It equals brief 255's pending golden. Runs before this change belong to the earlier goldens.- ``b265_request_golden.json`` (brief 265, 2026-12-02): the registry gained ``bus`` (schema 1.26.0; the checkpoint bus of a run with concurrent roles). It is offered to the Modeller, the Verifier and the Designer at stage 2 only with ``--concurrency on`` (``run_role``), so no stage tool list and no default request changes; every hash other than ``tool_registry`` equals the b255 pin golden's. Runs before this change belong to the earlier goldens.
+"""
 
 from __future__ import annotations
 
@@ -115,7 +116,7 @@ from agent.tests.request_golden import collect
 
 FIXTURES = Path(__file__).parent / "fixtures"
 EVAL1 = FIXTURES / "eval1_request_golden.json"
-GOLDEN = FIXTURES / "b255_kbpin_request_golden.json"          # the newest golden
+GOLDEN = FIXTURES / "b265_request_golden.json"          # the newest golden
 #: the hashes that differ from eval-1's, and the brief that changed each (an intended change is listed here, with why)
 CHANGED_SINCE_EVAL1 = {"arm_constants": "brief 80: Claude Code 2.1.321 accepted (ACCEPTED_CLI; the tool-text check passed)",
                        "roles_rules": "brief 254: the role jails allow GAP_REPORT.yaml (write: Modeller, Verifier, Designer; read: Modeller, Verifier)",

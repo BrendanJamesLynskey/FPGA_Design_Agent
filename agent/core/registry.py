@@ -16,7 +16,7 @@ from typing import Any, Callable
 
 from agent.core.security import SecurityError, redact, redact_obj, validate_args
 
-SCHEMA_VERSION = "1.25.0"        # bump the minor version for an added optional argument or tool, the major for a break
+SCHEMA_VERSION = "1.26.0"        # bump the minor version for an added optional argument or tool, the major for a break
 MAX_OUTPUT = 20_000             # characters of raw output returned to the model; the full text stays in build/ files
 
 
@@ -68,7 +68,7 @@ CODE_RUNNING_TOOLS = frozenset({"simulate", "mutate", "formal", "build", "gates"
 #: brief 102F: every tool except these runs under ``ManagedPolicy.write_lock`` (frozen, excluded and waiver files read-only while it runs).
 #: These only read or write through the path jail, which already refuses a protected path. A tool added later is locked by default.
 NO_WRITE_LOCK_TOOLS = frozenset({"read_file", "write_file", "list_files", "stage_note", "board_constraints", "search_docs", "load_skill",
-                                 "skill_index", "skill_excerpt", "spec_items", "design_analysis"})
+                                 "skill_index", "skill_excerpt", "spec_items", "design_analysis", "bus"})
 
 
 def tool_list(refined: bool = True) -> list[dict[str, Any]]:

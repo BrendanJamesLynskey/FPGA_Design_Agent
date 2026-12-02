@@ -368,6 +368,8 @@ _HARNESS_MARKERS = ("ModuleNotFoundError", "ImportError", "SyntaxError", "NameEr
 def classify(stage: Stage, fails: list[str]) -> str | None:
     """Map gate failures to the owning cause, following methodology.md's "Loops back to" column."""
     text = " ".join(fails)
+    if "snapshot verification:" in text:
+        return "rtl"                     # brief 265: the simulation of the RTL snapshot being built fails: the RTL's (stage 2's repair loop)
     if "report gate RPT-" in text:
         return "rtl"                     # brief 209a: a path that cannot close, too many control sets or an unused generic is the RTL's
     if "constants CONST-CLK" in text:

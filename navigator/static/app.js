@@ -591,6 +591,36 @@
     refresh();
     return { el: box, refresh: refresh };
   }
+  /* ---------- the two lanes of a run with concurrent roles (brief 265) ---------- */
+  function lanesPanel(runId) {
+    var body = h("div", null), box = h("div", { class: "panel mt2 lanes-panel" }, h("h3", null, "Roles at the same time"),
+      h("p", { class: "mute" }, "Shown only for a run started with concurrency on. The Verifier and the Modeller work beside the Designer; each posts checkpoints (ids, hashes, port lists, pass or fail per requirement, never the working files), and a role sees only the checkpoints its walls allow. This page shows all of them, as the owner."), body);
+    function card(r) {
+      var bits = [];
+      Object.keys(r.detail || {}).forEach(function (k) { var v = r.detail[k]; bits.push(k + ": " + (Array.isArray(v) ? (v.length > 6 ? v.slice(0, 6).join(", ") + " ... (" + v.length + ")" : v.join(", ")) : String(v))); });
+      return h("li", { class: "lane-card k-" + r.kind }, h("div", { class: "lane-head" }, h("strong", null, r.kind.replace(/_/g, " ")), h("span", { class: "src" }, " " + (r.at || "").slice(11) + " " + r.by + (r.snapshot ? "  snapshot " + r.snapshot : ""))),
+        r.note ? h("div", null, "to " + r.to + ": " + r.note) : h("div", { class: "src" }, bits.join("; ")));
+    }
+    function refresh() {
+      api("/api/live/lanes?id=" + encodeURIComponent(runId)).then(function (d) {
+        body.textContent = "";
+        if (!d.enabled) { add(body, h("p", { class: "mute" }, "This run has no checkpoints: it was not started with concurrency on.")); return; }
+        var cols = ["verification", "design"].map(function (l) {
+          var rows = d.checkpoints.filter(function (r) { return r.lane === l && r.kind !== "note"; });
+          return h("div", { class: "lane-col" }, h("h4", null, d.lanes[l]), rows.length ? h("ol", { class: "lane-list" }, rows.map(card)) : h("p", { class: "mute" }, "Nothing posted yet."));
+        });
+        add(body, h("div", { class: "lane-grid" }, cols));
+        var shared = d.checkpoints.filter(function (r) { return r.lane === "flow" && r.kind !== "note"; });
+        add(body, [h("h4", { class: "mt2" }, d.lanes.flow), shared.length ? h("ol", { class: "lane-list" }, shared.map(card)) : h("p", { class: "mute" }, "Nothing posted yet.")]);
+        var notes = d.checkpoints.filter(function (r) { return r.kind === "note"; });
+        add(body, [h("h4", { class: "mt2" }, "Notes between roles"), notes.length ? h("ol", { class: "lane-list" }, notes.map(card)) : h("p", { class: "mute" }, "No notes.")]);
+        var sm = d.summary || {};
+        add(body, h("p", { class: "src mt" }, "snapshots: " + (sm.snapshots || 0) + ", superseded: " + (sm.superseded || 0) + ", refused posts: " + (sm.refused_posts || 0) + ", wall breaches: " + (sm.wall_breaches || 0) + ", lanes ran at the same time for " + (d.overlap_s || 0) + " s"));
+      }, function () { body.textContent = ""; add(body, h("p", { class: "mute" }, "No design folder in this run yet.")); });
+    }
+    refresh();
+    return { el: box, refresh: refresh };
+  }
   function askPanel(runId) {
     var q = h("textarea", { rows: 2, maxlength: 500, class: "fullw", "aria-label": "Your question", placeholder: "for example: why did stage 2 run twice?" }), out = h("div", { "aria-live": "polite" }), hist = h("div", null);
     var box = h("div", { class: "panel mt2" }, h("h3", null, "Ask about this run"),
@@ -645,7 +675,7 @@
     main.textContent = ""; main.appendChild(root);
     function loadDetail() {
       if (!sel) { detail.textContent = ""; statusBox.textContent = ""; panels.textContent = ""; mapBox.textContent = ""; if (mapPanel) mapPanel.destroy(); mapPanel = null; shown = null; return; }
-      if (shown !== sel) { shown = sel; if (mapPanel) mapPanel.destroy(); mapBox.textContent = ""; mapPanel = window.FdaStageMap.create({ h: h, s: s, api: api, runId: sel }); mapBox.appendChild(mapPanel.el); parts = [requestsPanel(sel), docsPanel(sel), askPanel(sel), consolePanel(sel)]; panels.textContent = ""; add(panels, parts.map(function (x) { return x.el; })); }
+      if (shown !== sel) { shown = sel; if (mapPanel) mapPanel.destroy(); mapBox.textContent = ""; mapPanel = window.FdaStageMap.create({ h: h, s: s, api: api, runId: sel }); mapBox.appendChild(mapPanel.el); parts = [requestsPanel(sel), docsPanel(sel), lanesPanel(sel), askPanel(sel), consolePanel(sel)]; panels.textContent = ""; add(panels, parts.map(function (x) { return x.el; })); }
       else { parts.forEach(function (x) { x.refresh(); }); if (mapPanel) mapPanel.refresh(); }
       api("/api/live/summary?id=" + encodeURIComponent(sel)).then(function (s) { statusPanel(statusBox, s); }, function () {});
       api("/api/live/run?id=" + encodeURIComponent(sel)).then(function (p) { detail.textContent = ""; add(detail, [h("h2", null, p.id + (p.name ? "  " + p.name : "")), runDetail(p)]); }, function (e) { detail.textContent = ""; add(detail, fail(e)); });

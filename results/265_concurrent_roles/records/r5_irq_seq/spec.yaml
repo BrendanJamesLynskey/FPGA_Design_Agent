@@ -1,0 +1,239 @@
+name: irq_regs
+title: Interrupt register block (irq_regs), VHDL-2008
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: irq_regs
+language: VHDL-2008
+clocks:
+- name: clk
+  edge: rising
+  domain: single
+  note: block simulated on its own; no board clock pin, frequency not specified
+reset:
+  name: rst
+  polarity: active_high
+  type: synchronous
+  note: rst high for at least one clock puts every register at its reset value
+parameters:
+  ID_VALUE: 32'hA5000001
+  NUM_IRQ: 4
+  ADDR_WIDTH: 3
+  DATA_WIDTH: 32
+ports:
+- name: clk
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: rst
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: bus_we
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: bus_re
+  direction: internal
+  width: 1
+  board_pin_role: none
+- name: bus_addr
+  direction: internal
+  width: 3
+  board_pin_role: none
+- name: bus_wdata
+  direction: internal
+  width: 32
+  board_pin_role: none
+- name: bus_rdata
+  direction: internal
+  width: 32
+  board_pin_role: none
+- name: irq_in
+  direction: internal
+  width: 4
+  board_pin_role: none
+- name: irq_out
+  direction: internal
+  width: 1
+  board_pin_role: none
+behaviour:
+  write:
+  - A write happens at the rising clk edge at which bus_we is high.
+  - Write to CTRL stores bus_wdata(0) in enable; bits 31:1 ignored.
+  - Write to MASK stores bus_wdata(3:0); bits 31:4 ignored.
+  - Write to ID or to index 4 to 7 changes nothing.
+  read:
+  - 'bus_rdata is combinational: with bus_re high it shows the register at bus_addr,
+    with bus_re low it is 0.'
+  - A read of index 4 to 7 returns 0.
+  - Reading has no side effect on any register.
+  - CTRL reads enable in bit 0 and 0 in bits 31:1. STATUS reads pending in bits 3:0
+    and 0 above. MASK reads bits 3:0 and 0 above. ID reads 32'hA5000001.
+  status:
+  - STATUS bit i is set at a clk edge at which irq_in(i) is high and stays set until
+    cleared.
+  - A write to STATUS clears each bit whose bus_wdata bit is 1 and leaves each bit
+    whose bus_wdata bit is 0 unchanged.
+  - If irq_in(i) is high at the clk edge at which a write to STATUS clears bit i,
+    bit i stays set (new event wins).
+  interrupt:
+  - irq_out = enable and (or-reduce of (STATUS and MASK)), combinational from registers,
+    no extra clock.
+  reset:
+  - After rst high for at least one clk, CTRL, STATUS and MASK are 0 and irq_out is
+    low.
+registers:
+  map:
+  - offset: 0
+    name: CTRL
+    access: RW
+    reset: 0
+    bits: '0: enable; 31:1 read 0, writes ignored'
+  - offset: 1
+    name: STATUS
+    access: R/W1C
+    reset: 0
+    bits: 3:0 pending; 31:4 read 0
+  - offset: 2
+    name: MASK
+    access: RW
+    reset: 0
+    bits: 3:0 mask; 31:4 read 0, writes ignored
+  - offset: 3
+    name: ID
+    access: RO
+    reset: '0xA5000001'
+    bits: 31:0 constant
+timing:
+  latency:
+    register_write: new value visible in the register 1 clk after the write edge
+    bus_rdata: 0 clk, combinational from bus_re, bus_addr and registers
+    irq_out: 0 extra clk, changes with the register that changes it
+    irq_in_to_status: event sampled at a clk edge, STATUS bit set after that edge
+  clock_domains: single clk domain, rising edge
+resources_expected:
+  luts: under 100
+  ffs: 9 (enable, 4 pending, 4 mask)
+  bram: 0
+  dsp: 0
+assumptions:
+- assumption: Register index is the word index on bus_addr, not a byte address.
+  reason: spec.md defines bus_addr as the word index 0 to 7.
+- assumption: All ports are internal, none reaches a board pin.
+  reason: spec.md says the block has no board pins and is simulated on its own.
+- assumption: bus_we and bus_re are not asserted together in a way that matters, since
+    read has no side effect.
+  reason: reads are combinational and independent of writes.
+- assumption: STATUS write and irq_in on the same edge for a bit not being cleared
+    simply sets it.
+  reason: set has priority over clear for every bit.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: After rst high for 1 clk, CTRL, STATUS and MASK read 0.
+  proof:
+  - simulation
+  - formal
+- id: REQ-17
+  text: After rst high for 1 clk, irq_out is 0.
+  proof:
+  - simulation
+  - formal
+- id: REQ-02
+  text: A read of ID with bus_re high returns 32'hA5000001.
+  proof:
+  - simulation
+  - formal
+- id: REQ-03
+  text: A write to ID changes no register.
+  proof:
+  - simulation
+- id: REQ-04
+  text: A write to index 4 to 7 changes no register.
+  proof:
+  - simulation
+- id: REQ-05
+  text: A read of index 4 to 7 returns 0.
+  proof:
+  - simulation
+  - formal
+- id: REQ-06
+  text: bus_rdata is 0 whenever bus_re is low.
+  proof:
+  - simulation
+  - formal
+- id: REQ-07
+  text: A read changes no register.
+  proof:
+  - simulation
+  - formal
+- id: REQ-08
+  text: CTRL stores bus_wdata bit 0 on a write to index 0.
+  proof:
+  - simulation
+- id: REQ-18
+  text: CTRL reads 0 in bits 31:1.
+  proof:
+  - simulation
+  - formal
+- id: REQ-09
+  text: MASK stores bus_wdata bits 3:0 on a write to index 2.
+  proof:
+  - simulation
+- id: REQ-19
+  text: MASK reads 0 in bits 31:4.
+  proof:
+  - simulation
+  - formal
+- id: REQ-10
+  text: STATUS bit i is set at a clk edge at which irq_in(i) is 1.
+  proof:
+  - simulation
+  - formal
+- id: REQ-11
+  text: STATUS bit i stays set until a write to STATUS with bus_wdata bit i equal
+    to 1.
+  proof:
+  - simulation
+  - formal
+- id: REQ-12
+  text: A write to STATUS leaves each bit with bus_wdata bit 0 unchanged.
+  proof:
+  - simulation
+  - formal
+- id: REQ-13
+  text: When irq_in(i) is 1 at the edge of a STATUS write clearing bit i, bit i is
+    1 after the edge.
+  proof:
+  - simulation
+  - formal
+- id: REQ-14
+  text: irq_out equals enable AND (STATUS AND MASK is nonzero) at all times.
+  proof:
+  - simulation
+  - formal
+- id: REQ-15
+  text: irq_out changes at the clk edge that changes a register, with 0 extra clocks.
+  proof:
+  - simulation
+- id: REQ-16
+  text: STATUS bits 31:4 and CTRL bits 31:1 read 0.
+  proof:
+  - simulation
+  - formal
+resolved_questions:
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Every reset is a reconfiguration of the FPGA (reset model: reprogram):
+    registers get initial values, control state included, and the design has no reset
+    input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts
+    while it runs is reset: {model: reset} with a reset port.'
+  status: defaulted
+  by: default
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
