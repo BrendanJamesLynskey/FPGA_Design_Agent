@@ -88,8 +88,8 @@ def build() -> dict:
     ids = [d["id"] for d in y["drawers"]]
     if len(ids) != len(set(ids)) or not all(re.fullmatch(r"[a-z]+", i) for i in ids):
         raise ContractError("drawer ids must be unique lower-case words")
-    if not 8 <= len(ids) <= 10:
-        raise ContractError("the page has 8 to 10 drawers")
+    if not 8 <= len(ids) <= 11:
+        raise ContractError("the page has 8 to 11 drawers")
     vals = _values(y["values"])
     vals.update(_derived(len(ids)))
     F = lambda w, t: _fill(w, t, vals)
