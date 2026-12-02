@@ -339,3 +339,35 @@ def test_node_work_with_concurrency_makes_the_same_calls_in_two_lanes(monkeypatc
     assert con_wall < seq_wall - 0.25                                      # the Designer's call overlapped the Modeller's and the Verifier's
     assert con_spans["rtl"][0] < con_spans["tests"][1] and con_spans["model"][0] < con_spans["rtl"][1]
     assert kinds >= {"spec_frozen", "model_ready", "tests_ready", "rtl_snapshot"}
+
+
+def test_bus_tool_over_the_real_mcp_server_process(wd) -> None:
+    """The Claude Code arm's tool server is a separate process: a note posted through it is on the bus the run reads, filtered for the role that asks."""
+    import os
+    import sys
+    import anyio
+    import pytest as _pytest
+    from mcp import Client
+    from mcp.client.stdio import StdioServerParameters, get_default_environment
+    from agent import access
+    from agent.core.session import ROOT
+    key = os.environ.get("FDA_ACCESS_KEY") or access.read_dotenv(access.ENV_FILE)
+    if access.load_entries(None) is not None and not key:
+        _pytest.skip("access gate armed and no FDA_ACCESS_KEY here")
+    env = {**get_default_environment(), **({"FDA_ACCESS_KEY": key} if key else {})}
+    (wd / "rtl").mkdir(exist_ok=True)
+    (wd / "rtl" / "top.sv").write_text(RTL)
+
+    async def go(role, calls):
+        params = StdioServerParameters(command=sys.executable, cwd=str(ROOT), env=env,
+                                       args=["-m", "agent.mcp_server", "--design", str(wd), "--role", role, "--stage", "rtl-design-creation", "--tools", "bus,read_file"])
+        async with Client(params) as c:
+            names = [t.name for t in (await c.list_tools()).tools]
+            return names, [await c.call_tool("bus", a) for a in calls]
+    names, rs = anyio.run(go, "rtl", [{"action": "post_note", "to": "verifier", "text": "is R2 synchronous?"}])
+    assert names == ["bus", "read_file"] and not rs[0].is_error
+    _, rs = anyio.run(go, "tests", [{"action": "read", "kind": "note"}])
+    assert "is R2 synchronous?" in rs[0].content[0].text
+    _, rs = anyio.run(go, "model", [{"action": "read", "kind": "note"}])
+    assert "is R2" not in rs[0].content[0].text
+    assert B.Bus(wd).summary()["notes"] == 1

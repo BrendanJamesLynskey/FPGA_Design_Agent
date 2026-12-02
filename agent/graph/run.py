@@ -1320,13 +1320,11 @@ def bus_gate_results(rt: Runtime, snap: str | None, ev: dict, ok: bool) -> None:
     text = " ".join([str(ff.get("test") or ""), *[str(x) for x in (ff.get("message") or [])]]) if isinstance(ff, dict) else str(ff)
     named = [i for i in ids if re.search(rf"\b{re.escape(i)}\b", text)]
     fails = [] if ok else (named or ["unattributed"])
-    fields = {"passes": [i for i in ids if i not in fails] if ok else [i for i in ids if i not in fails and ev.get("simulate", {}).get("ok")], "fails": fails, "all_pass": bool(ok)}
-    from agent.graph import bus as _bus
+    fields = {"passes": [i for i in ids if i not in fails] if ok else [], "fails": fails, "all_pass": bool(ok)}     # a failing run credits no requirement as passed: the bench is one run
     if bus_post(rt, "flow", "results", {**fields, "replay": text[:280]} if text.strip() and not ok else fields, snapshot=snap) is None and text.strip():
         bus_post(rt, "flow", "results", fields, snapshot=snap)       # the replay quoted a file a reader may not see: post the ids alone
     if (ev.get("gates_base") or None) and ok:
         bus_post(rt, "flow", "synthesis_done", bus_gate_nums(ev.get("gates_base")), snapshot=snap)
-    del _bus
 
 
 class ReverifyJob:
