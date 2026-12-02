@@ -275,7 +275,7 @@ def portable_note(rt: Runtime) -> str:
     """Brief 268: the guidance for ``rtl.target: portable`` (private prompt ``graph/run/portable_note``, formatted with the reset style), appended to the Designer's conventions.
     Empty for an FPGA run, so a default request is unchanged. A pin that lacks the prompt refuses the run (agent.core.prompts.PromptUnavailable); nothing else is substituted."""
     from flow import portable_setting as PS
-    st = PS.resolve(rt.design, root=rt.session.root)
+    st = PS.resolve(getattr(rt, 'design', None), root=getattr(getattr(rt, 'session', None), 'root', ROOT))
     if st["target"] != "portable":
         return ""
     return "\n" + _p("graph/run/portable_note").format(reset_style=st["reset_style"], target_source=st["target_source"])
@@ -1717,7 +1717,7 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
         ask_one(Question(id=f"q{i + 1}", text=qt, default=qd, reason=qr, clarifier_risk=qk if qk in RQ.RANK else None))
 
     pending = iv.unresolved()
-    spec = apply_target_answer(apply_pulse_spacing_answer(apply_mtbf_answer(apply_async_reset_answer(apply_register_answer(iv.resolve_into(spec))))), rt.cfg.target)
+    spec = apply_target_answer(apply_pulse_spacing_answer(apply_mtbf_answer(apply_async_reset_answer(apply_register_answer(iv.resolve_into(spec))))), getattr(rt.cfg, 'target', ''))
     write_rtl_settings(rt, spec)               # 07a2 fix 5 C: an answered map beats the role's default
     for r in rates:                                               # the answered (or defaulted) integer replaces it
         got = next((q for q in iv.questions if q.text.startswith(f"{r['name']} is given as")), None)
@@ -1987,12 +1987,12 @@ def write_rtl_settings(rt: Runtime, spec: dict) -> None:
     import yaml as _y
     from flow import portable_setting as PS
     rtl = dict(spec.get("rtl") or {}) if isinstance(spec.get("rtl"), dict) else {}
-    if rt.cfg.target:
-        rtl["target"] = rt.cfg.target
+    if getattr(rt.cfg, 'target', ''):
+        rtl["target"] = getattr(rt.cfg, 'target', '')
     out = {k: rtl[k] for k in ("target", "reset_style") if rtl.get(k)}
     if not out:
         return
-    PS.write_settings(rt.design, out, source=rtl.get("source") if isinstance(rtl.get("source"), dict) else None, cli=bool(rt.cfg.target))
+    PS.write_settings(rt.design, out, source=rtl.get("source") if isinstance(rtl.get("source"), dict) else None, cli=bool(getattr(rt.cfg, 'target', '')))
 
 
 def portable_gate(rt: Runtime) -> dict | None:
@@ -2000,7 +2000,7 @@ def portable_gate(rt: Runtime) -> dict | None:
     on the design as it stands, as stage-2 evidence (rules HDL-PORT-01 to HDL-PORT-06). None for an FPGA run, so a default run is unchanged. A check that
     could not run is recorded (``not_run``) and never passes silently: the evidence says which part did not run."""
     from flow import portable_setting as PS
-    if PS.resolve(rt.design, root=rt.session.root)["target"] != "portable":
+    if PS.resolve(getattr(rt, 'design', None), root=getattr(getattr(rt, 'session', None), 'root', ROOT))["target"] != "portable":
         return None
     from flow import checks as C
     out: dict = {"target": "portable", "findings": [], "not_run": {}}
@@ -2402,7 +2402,7 @@ def node_gate(state: State) -> dict:
             spec, _cr = ensure_clock_relation_question(spec)         # brief 242: two or more clocks and no stated relation -> ask how they relate
             spec, _mt = ensure_mtbf_question(req, spec)             # brief 251: an asynchronous crossing -> ask the MTBF requirement (years), with a default
             spec, _ps = ensure_pulse_spacing_question(req, spec)     # brief 252: a pulse across an asynchronous crossing -> ask the closest spacing, default unknown (no pulse synchroniser)
-            spec, _tg = ensure_target_question(req, spec, rt.cfg.target)   # brief 268: an ASIC or other-system request -> ask rtl.target (portable or fpga) and the reset style
+            spec, _tg = ensure_target_question(req, spec, getattr(rt.cfg, 'target', ''))   # brief 268: an ASIC or other-system request -> ask rtl.target (portable or fpga) and the reset style
             spec, _ar = ensure_async_reset_question(req, spec)       # brief 246: an async reset on internal registers is asked once, with its cost; default synchronous
             errs = register_map_errors(req, spec)           # 07a2 fix 1: ask for the register map before the interview
             if errs:
@@ -3425,7 +3425,7 @@ def constants_summary(rt: Runtime) -> dict:
 def portable_summary(rt: Runtime) -> dict:
     """Brief 268: for a portable run, the run summary says which evidence applies to a user whose system is not an FPGA. ``{}`` for an FPGA run (a default run record is unchanged)."""
     from flow import portable_setting as PS
-    st = PS.resolve(rt.design, root=rt.session.root)
+    st = PS.resolve(getattr(rt, 'design', None), root=getattr(getattr(rt, 'session', None), 'root', ROOT))
     if st["target"] != "portable":
         return {}
     g = {}

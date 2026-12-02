@@ -506,6 +506,38 @@
    },
    {
     "by": "ours",
+    "kind": "source",
+    "name": "portable",
+    "rules": [
+     "HDL-PORT-01",
+     "HDL-PORT-02",
+     "HDL-PORT-03",
+     "HDL-PORT-04",
+     "HDL-PORT-05"
+    ],
+    "scopes": [
+     "rtl",
+     "synth",
+     "route"
+    ],
+    "what": "portable RTL for systems that are not FPGAs (brief 268, flow/checks/portable.py): vendor primitives, macros, attributes and packages; initial values; state registers without a reset; memories and synchronisers outside <name>_mem / <name>_sync wrappers; clock gates; tri-states. A gate when rtl.target is portable; in an all run only then, and by name an advisory view"
+   },
+   {
+    "by": "ours",
+    "kind": "source",
+    "name": "portable_synth",
+    "rules": [
+     "HDL-PORT-06"
+    ],
+    "scopes": [
+     "rtl",
+     "synth",
+     "route"
+    ],
+    "what": "generic synthesis of the design with Yosys and no FPGA mapping (brief 268): latches, unmapped cells, multiple drivers, combinational loops, $initstate; cell counts and a gate-equivalent estimate. A gate when rtl.target is portable"
+   },
+   {
+    "by": "ours",
     "kind": "records",
     "name": "doc",
     "rules": [
@@ -519,7 +551,7 @@
     "what": "the DOC gate (brief 68: flow/handover.py problems, required gaps, over-claims)"
    }
   ],
-  "standard": "FDA-HDL v1.17"
+  "standard": "FDA-HDL v1.18"
  },
  "closure": {
   "by_goal": {
