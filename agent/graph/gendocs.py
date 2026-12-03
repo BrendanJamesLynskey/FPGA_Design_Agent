@@ -180,6 +180,14 @@ def _letters(row: dict[str, Any], items: list[dict[str, Any]]) -> str:
     return ", ".join(sorted(got)) or "none stated"
 
 
+def _ears(text: str) -> str:
+    """The EARS pattern of a requirement (brief 269, ``flow.req_style``): ubiquitous, state, event, option, unwanted or complex; a condition that follows its response is
+    shown as ``<pattern> (condition last)``, which the interview offers to rewrite."""
+    from flow import req_style as RS
+    e = RS.classify_ears(text)
+    return e.pattern if e.form else f"{e.pattern} (condition last)"
+
+
 def facts_requirements(design: Path) -> dict[str, Any]:
     design = Path(design)
     R = _readiness()
@@ -214,7 +222,9 @@ def facts_requirements(design: Path) -> dict[str, Any]:
             origin = str(r["origin"])
         else:
             origin = f"written in {source}" + (f" ({r.get('source') or p.get('source')})" if (r.get("source") or p.get("source")) else "")
-        rows.append({"id": rid, "modal": (modal or "shall").upper(), "modal_stated": bool(modal), "text": text,
+        ears = _ears(text)
+        acc = " ".join(str(r.get("acceptance") or p.get("acceptance") or "").split())
+        rows.append({"id": rid, "modal": (modal or "shall").upper(), "modal_stated": bool(modal), "text": text, "ears": ears, "acceptance": acc or "not stated",
                      "method": _letters({**r, **{k: p[k] for k in ("method",) if k in p and "method" not in r}}, items_of.get(rid, [])),
                      "evidence": ev or [str(x) for x in (r.get("evidence") if isinstance(r.get("evidence"), list) else ([r["evidence"]] if r.get("evidence") else []))],
                      "status": str(v.get("state") or "not evaluated"),
@@ -246,6 +256,7 @@ def facts_requirements(design: Path) -> dict[str, Any]:
                                                              "status": _count([r["status"] for r in rows]),
                                                              "method": _count([x.strip() for r in rows for x in r["method"].split(",")]),
                                                              "agreed_by_a_human": sum(1 for r in rows if r["agreement"] in ("agreed", "agreed_human")),
+                                                             "ears": _count([r["ears"] for r in rows]), "acceptance_stated": sum(1 for r in rows if r["acceptance"] != "not stated"),
                                                              "with_rationale": sum(1 for r in rows if r["rationale"])}}
 
 
@@ -405,11 +416,12 @@ def blocks_requirements(f: dict[str, Any]) -> list[tuple[str, str, str, list[str
     summary = [f"- {_plural(c['requirements'], 'requirement')} for `{f['design']}`, read from {f['source']}: {_kv(c['modal'])}.",
                f"- Verification methods (T test, A analysis, I inspection, D demonstration): {_kv(c['method'])}.",
                f"- Evidence state: {_kv(c['status'])}.",
+               f"- EARS pattern (advisory, `flow/req_style.py`): {_kv(c['ears'])}. Acceptance criterion stated: {c['acceptance_stated']} of {c['requirements']}.",
                f"- Agreed by a human: {c['agreed_by_a_human']} of {c['requirements']}. With a rationale: {c['with_rationale']} of {c['requirements']}."]
     if f["label"]:
         summary.append(f"- Roll-up label: {f['label']}.")
-    req = table(["ID", "Modal", "Requirement", "Method", "Evidence", "Status", "Origin"],
-                [[r["id"], r["modal"], r["text"], r["method"], ", ".join(r["evidence"]) or "none named", r["status"], r["origin"]] for r in rows])
+    req = table(["ID", "Modal", "Requirement", "EARS", "Acceptance", "Method", "Evidence", "Status", "Origin"],
+                [[r["id"], r["modal"], r["text"], r["ears"], r["acceptance"], r["method"], ", ".join(r["evidence"]) or "none named", r["status"], r["origin"]] for r in rows])
     why = table(["ID", "Why it is a requirement"], [[r["id"], r["rationale"]] for r in rows if r["rationale"]]) if c["with_rationale"] else ["No rationale is recorded for this design."]
     dflt = table(["Question", "Answer", "Status", "Risk"], [[d["question"], d["answer"], d["status"], d["risk"]] for d in f["defaults"]]) if f["defaults"] \
         else ["No resolved questions are recorded."]
