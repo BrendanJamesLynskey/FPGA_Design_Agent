@@ -40,7 +40,7 @@ Status 2026-12-03: items 1 to 3 built and tested; item 4 (a LayerNorm unit from 
 - `records/ln_blocks_raw_names.json`: out-of-context post-route figures (LUT, FF, DSP, block RAM, WNS at 20 ns) and SAIF power of the three scored blocks with the net names as xsim wrote them (coverage 81 to 82 percent: reported, not used to pass).
 - `records/saif_names_fix.json`: the same SAIF of one block before and after renaming.
 - `records/ln_blocks_normalised.json`: the same three blocks with the SAIF net names normalised (100 percent annotated); the power figures in the headline.
-- `gate_demo/`: the public synthetic block, bench and scripts for the clock-gating demonstration (free-running, clock enable, BUFGCE; results in the headline).
+- `gate_demo/`: the public synthetic block, bench and scripts for the clock-gating demonstration (free-running, clock enable, BUFGCE); its figures are in `records/gate_demo_power.json`.
 
 ### The six runs (numbers only)
 
