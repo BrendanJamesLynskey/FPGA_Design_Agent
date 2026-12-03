@@ -550,11 +550,10 @@ areas:
   summary: Power and junction-temperature budgets for a board without a heat sink, power rails, and low-power coding.
   about: "The Nexys A7 has no heat sink, so power is a hard limit, not a nicety. Two checks in the power-closure stage gate enforce it: the junction temperature Vivado computes for the board's real cooling must stay within the limit, and the total on-chip power and temperature must fit the budget for the board's power source, which the board tools check again before programming."
   kb: [family/artix7/power-config, family/zynq_ultrascale_plus/power-config, board/nexys_a7_100t/power-config,
-       board/zedboard/power-config, board/kr260/power-config, procedures/ultrafast~power, techniques/timing-concepts,
-       vendor/vivado_power/power-analysis, family/artix7/low-power, family/zynq_ultrascale_plus/low-power]
+       board/zedboard/power-config, board/kr260/power-config, procedures/ultrafast~power, techniques/timing-concepts]
   checks:
   - {file: flow/gates.py, gate: power_junction_ok, enforced: true, what: "The junction temperature computed for the board's real cooling must fit the limit."}
-  - {file: flow/power_saif.py, gate: MIN_COVERAGE, enforced: false, what: "A power goal stated for a switching activity (power, idle power or energy per operation) is judged only on a SAIF-annotated power report of the routed netlist whose read matched at least 90 percent of the nets; a vectorless number never passes it."}
+  - {file: flow/power_saif.py, gate: MIN_COVERAGE, enforced: false, what: "A power goal stated for a switching activity (power, idle power or energy per operation) is judged only on a SAIF-annotated power report of the routed netlist whose read matched almost all of the nets (a threshold in the code); a vectorless number never passes it."}
   - {file: flow/power_levers.py, gate: clock_gating, enforced: false, what: "Advisory list of the low-power levers the finished design uses: clock gating, register enables, block RAM enables, DSP registers, and no clock built from logic."}
   - {file: agent/graph/stages.py, gate: power_ok, enforced: true, what: "Part of the power-closure stage gate: total on-chip power and junction temperature must be within the limits for the board's power source, and the board tools refuse to program a build that fails."}
   evidence:
