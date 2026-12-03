@@ -71,6 +71,9 @@ SPEC_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     (r"cache|\bdma\b", ("caches-and-dma",)),
     (r"\busb\b|keyboard|mouse", ("usb",)),
     (r"\bip core|ip catalog|clock wizard|\bmmcm\b|\bpll\b", ("ip-cores", "clocking-ip")),
+    # brief 266: a power requirement brings the ranked low-power levers and the power-analysis skills to every stage
+    (r"low[- ]power|power budget|power goal|power requirement|idle power|energy per|milliwatt|\d\s*mw\b|\bsaif\b|clock gat|\bbufgce\b",
+     ("low-power", "power-analysis")),
 )
 
 

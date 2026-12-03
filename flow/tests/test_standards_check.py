@@ -482,3 +482,42 @@ def test_rst_01_skips_a_guarded_simulation_stub_but_not_the_designs_own_logic(tm
     d2 = make(tmp_path / "b", CLEAN)
     (d2 / "rtl" / "other.sv").write_text(unguarded)
     assert {r["id"]: r for r in sc.evaluate(d2, tmp_path / "b", stages=("rtl",))["rules"]}["STD-RST-01"]["status"] == "fail"
+
+
+GATE_RTL = """module m (input clk, input en, input [7:0] d, output reg [7:0] q);
+  reg en_q;
+  wire gclk;
+  always @(posedge clk) en_q <= en;
+  BUFGCE u_gate (.I(clk), .CE(en_q), .O(gclk));
+  always @(posedge gclk) q <= d;
+endmodule
+"""
+GATE_ARCH = {"clock_domains": [{"name": "sys", "clock": "clk"}]}
+GATE_DECL = {"instance": "u_gate", "primitive": "BUFGCE", "enable": "en_q", "reason": "the power goal allows one gated clock"}
+
+
+def test_clk_01_declared_clock_gate_brief_266(tmp_path):
+    """Brief 266: a BUFGCE is refused unless architecture.yaml declares it in clock_gates (the message says how); once declared its output
+    is its input clock's domain, so registers on it are no derived clock and no second domain."""
+    undeclared = run(tmp_path / "u", GATE_RTL, GATE_ARCH)
+    assert "STD-CLK-01" in failing(undeclared)
+    assert any("clock_gates" in f["message"] for f in undeclared["STD-CLK-01"]["findings"])
+    declared = run(tmp_path / "d", GATE_RTL, {**GATE_ARCH, "clock_gates": [GATE_DECL]})
+    assert "STD-CLK-01" not in failing(declared), declared["STD-CLK-01"]["findings"]
+    assert "STD-CDC-01" not in failing(declared) and "STD-ARCH-00" not in failing(declared)
+    wrong = run(tmp_path / "w", GATE_RTL, {**GATE_ARCH, "clock_gates": [{**GATE_DECL, "instance": "other"}]})
+    assert "STD-CLK-01" in failing(wrong)
+    no_reason = run(tmp_path / "r", GATE_RTL, {**GATE_ARCH, "clock_gates": [{k: v for k, v in GATE_DECL.items() if k != "reason"}]})
+    assert "STD-ARCH-00" in failing(no_reason)
+    # a gate built from logic is still refused, declared or not
+    logic = GATE_RTL.replace("BUFGCE u_gate (.I(clk), .CE(en_q), .O(gclk));", "assign gclk = clk & en_q;")
+    assert "STD-CLK-01" in failing(run(tmp_path / "l", logic, {**GATE_ARCH, "clock_gates": [GATE_DECL]}))
+
+
+def test_clk_01_gate_waiver_with_reason_brief_266(tmp_path):
+    """The same gate is accepted by a waiver with a reason on the instance line; without a reason it is refused (and STD-WAIVE-01 says so)."""
+    ok = GATE_RTL.replace("  BUFGCE u_gate", "  // std-waive: STD-CLK-01 the power requirement allows one BUFGCE\n  BUFGCE u_gate")
+    res = run(tmp_path / "w", ok, GATE_ARCH)
+    assert "STD-CLK-01" not in failing(res) and "STD-CDC-01" not in failing(res), res["STD-CLK-01"]["findings"]
+    bare = GATE_RTL.replace("  BUFGCE u_gate", "  // std-waive: STD-CLK-01\n  BUFGCE u_gate")
+    assert "STD-CLK-01" in failing(run(tmp_path / "b", bare, GATE_ARCH))

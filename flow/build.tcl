@@ -69,6 +69,7 @@ source $flow_dir/iob_paths.tcl
 source $flow_dir/result_hash.tcl
 source $flow_dir/security.tcl     ;# brief 196: production_secure settings and the evidence dump (definitions only)
 source $flow_dir/dsp_cells.tcl
+source $flow_dir/power_levers.tcl      ;# brief 266: fda_power_levers (off unless FDA_POWER_LEVERS=1)
 # brief 140: check_timing's no_clock list at the synthesis stage names output pins of a hard block that drive nothing (measured in dbg_xvc: the
 # PS8's EMIO clock outputs, nets with no load; opt_design removes the nets and the routed check_timing lists none). A pin with no load is
 # no endpoint and nothing can be timed from it. This writes the pins of that list that are outputs with no loads, one per line, to
@@ -349,6 +350,7 @@ if {$resume_from ne "route"} {
     }
     report_drc            -file $out/drc.rpt
     catch {fda_dsp_cells $out/dsp_cells.txt}
+    if {[info exists ::env(FDA_POWER_LEVERS)] && $::env(FDA_POWER_LEVERS) eq "1"} { catch {fda_power_levers $out/power_levers.txt} }     ;# brief 266, evidence only
     fda_qor $out route
     exception_reports $out route
     io_dump_paths $out/io_paths_route.txt

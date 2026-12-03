@@ -5230,6 +5230,20 @@
      "what": "The junction temperature computed for the board's real cooling must fit the limit."
     },
     {
+     "enforced": false,
+     "file": "flow/power_saif.py",
+     "gate": "MIN_COVERAGE",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/power_saif.py",
+     "what": "A power goal stated for a switching activity (power, idle power or energy per operation) is judged only on a SAIF-annotated power report of the routed netlist whose read matched almost all of the nets (a threshold in the code); a vectorless number never passes it."
+    },
+    {
+     "enforced": false,
+     "file": "flow/power_levers.py",
+     "gate": "clock_gating",
+     "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/power_levers.py",
+     "what": "Advisory list of the low-power levers the finished design uses: clock gating, register enables, block RAM enables, DSP registers, and no clock built from logic."
+    },
+    {
      "enforced": true,
      "file": "agent/graph/stages.py",
      "gate": "power_ok",
@@ -5238,7 +5252,7 @@
     }
    ],
    "counts": {
-    "checks": 2,
+    "checks": 4,
     "enforced": 2,
     "evidence": 1,
     "sections": 7,
@@ -5314,7 +5328,8 @@
    "figures": [],
    "gaps": [
     "The power figures are Vivado's estimates, not measurements at the supply.",
-    "Low-power coding techniques have skills, but no run compares them."
+    "The low-power levers are ranked from the vendor documents; their sizes are measured on one synthetic block and one partner-lane block, not on a range of designs.",
+    "The closure loop does not yet run the power scenarios itself: the scenario bench is written for the block and run by the SAIF step."
    ],
    "id": "power",
    "level": "agent",
