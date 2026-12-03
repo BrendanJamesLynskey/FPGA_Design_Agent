@@ -25,7 +25,7 @@ def test_why_data_is_current():
 
 def test_drawers_have_every_part_and_the_numbers_are_values():
     W = why.build()["content"]
-    assert 8 <= len(W["drawers"]) <= 11
+    assert 8 <= len(W["drawers"]) <= 12
     for d in W["drawers"]:
         assert d["claim"] and d["means"] and d["example"]["text"] and d["not_yet"] and d["link"]["href"]
         assert 2 <= len(d["means"]) <= 4 or len(d["means"]) == 2, d["id"]

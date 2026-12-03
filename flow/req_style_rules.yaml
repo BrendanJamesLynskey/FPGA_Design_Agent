@@ -1,0 +1,80 @@
+# REQ-STYLE: the requirement-writing rules the code checks over frozen requirements (brief 269). Human text: docs/requirements_style.md.
+# Checked by flow/req_style.py. A change to a rule bumps `version` (and the document's version line).
+#
+# Each rule: id, title, rationale (in our own words, with the public source it follows), ask (the question put to the user, `{match}` is what the check found),
+# fix (one line, shown beside the finding) and skill (the knowledge-bank skill with the background and the fix). The rules are advisory: a finding is a question to the
+# user and is never a refusal. Sources: UNSW "Requirements Writing" (Coursera), which follows the INCOSE Guide to Writing Requirements (members only; this
+# file claims no conformance with the guide), and the EARS patterns of Mavin et al. (RE'09, doi 10.1109/RE.2009.9).
+standard: FDA-REQ-STYLE
+version: "1.0"
+date: 2026-12-03
+skill: procedures/requirements-review/requirement-writing-rules
+rules:
+  - id: REQ-STYLE-01
+    title: No vague or superfluous words
+    rationale: >-
+      A word such as "fast", "adequate" or "support" has no value a check can measure, and a word such as "basically" adds nothing; both leave two readers
+      free to pick different values (UNSW Requirements Writing, vague and superfluous words).
+    ask: "{id} uses the word {match}, which a check cannot measure. What value, count or behaviour do you mean?"
+    fix: replace the word with a value, a count of clocks or an exact behaviour; delete a word that adds nothing
+  - id: REQ-STYLE-02
+    title: No escape clause or unbounded list
+    rationale: >-
+      "Where possible", "as appropriate", "etc." and "such as" let the builder decide whether the requirement applies or what it covers, so it cannot be
+      failed (UNSW Requirements Writing, unbounded statements and escape clauses).
+    ask: "{id} says {match}, which leaves the scope open. Which cases are covered, exactly, and when does the requirement not apply?"
+    fix: state the conditions under which the requirement holds, or list every case; delete the clause
+  - id: REQ-STYLE-03
+    title: No and/or
+    rationale: >-
+      "A and/or B" does not say whether both, either or only one is meant, and a test needs one of the three (UNSW Requirements Writing, and/or).
+    ask: "{id} says {match}. Is it A or B (one of them), A and B (both), or either or both?"
+    fix: write the logical condition out (both, either one, exactly one)
+  - id: REQ-STYLE-04
+    title: One response in each requirement
+    rationale: >-
+      A statement with two responses (a second verb joined by "and", a semicolon, a second sentence) is two requirements; one test cannot pass half of it and
+      one id cannot trace both (UNSW Requirements Writing, one requirement at a time).
+    ask: "{id} joins two statements with {match}. Should it be split into one requirement for each?"
+    fix: split it into one requirement for each response, each with its own id and verification method
+  - id: REQ-STYLE-05
+    title: A quantity has a unit
+    rationale: >-
+      A number with no unit (or no stated thing counted) can be read as clocks, nanoseconds or bytes (UNSW Requirements Writing, units).
+    ask: "{id} gives the number {match} with no unit. What is it a number of (clocks, ns, bytes, bits, LUTs)?"
+    fix: write the unit (or the thing counted) after the number
+  - id: REQ-STYLE-06
+    title: A measured quantity has a range or a tolerance
+    rationale: >-
+      A frequency, a time, a voltage, a current, a power or a percentage cannot be checked to a single exact value; the requirement must say how far from the
+      figure is still a pass (UNSW Requirements Writing, range and tolerance).
+    ask: "{id} gives {match} with no range or tolerance. How far from it is still a pass (at least, at most, plus or minus, between)?"
+    fix: add the bound (at least, at most, within, between ... and ..., plus or minus)
+  - id: REQ-STYLE-07
+    title: No pronouns
+    rationale: >-
+      "It", "they" and "this" can point to more than one thing in the sentence or to another requirement, so a requirement stops being readable alone (UNSW
+      Requirements Writing, pronouns).
+    ask: "{id} uses {match}. What does it point to?"
+    fix: repeat the noun the pronoun stands for
+  - id: REQ-STYLE-08
+    title: No negative requirement
+    rationale: >-
+      "Shall not", "never" and "cannot" cannot be proved by any finite set of tests, and a reader cannot tell what is wanted instead (UNSW Requirements Writing,
+      negative requirements).
+    ask: "{id} is written as a negative ({match}). What must the design do instead, and in which cases?"
+    fix: state the behaviour that is required (what happens) instead of what must not happen, or bound the negative to a case a test can check
+  - id: REQ-STYLE-09
+    title: No cross-reference in place of the content
+    rationale: >-
+      "See section 3", "as in REQ-02" and "per the datasheet" make the requirement unreadable alone and break when the other text changes (UNSW Requirements
+      Writing, cross-references).
+    ask: "{id} refers to {match} instead of saying the content. What does that text require here?"
+    fix: write the content into the requirement (a source may still be recorded in the source field)
+  - id: REQ-STYLE-10
+    title: A verification method is stated
+    rationale: >-
+      A requirement with no way to check it (test, analysis, inspection or demonstration) cannot be closed; the method says what evidence would end the
+      argument (INCOSE requirement attributes, as the UNSW course teaches them).
+    ask: "{id} has no verification method. How will it be checked: test, analysis, inspection or demonstration?"
+    fix: name the method (T, A, I or D) in the requirement's method or proof field
