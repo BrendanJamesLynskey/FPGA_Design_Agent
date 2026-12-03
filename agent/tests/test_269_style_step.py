@@ -135,3 +135,55 @@ def test_an_unusable_judge_reply_is_recorded_not_guessed(tmp_path, prompt_here):
     llm = lambda s, u: "not json"      # noqa: E731
     _, rnd, _ = run(tmp_path, None, G.LLMs(review=llm, reader=llm, style=llm))
     assert "no usable reply" in rnd["style"]["judge"] and not [q for q in rnd["style"]["questions"] if q["source"] == "reviewer"]
+
+
+# ---- through run_stage0: the stop file, the answers file, a declined offer ------------------------------------------------------------------
+def _fixture_with_a_trailing_condition():
+    from agent.tests.test_227_readiness_rounds import spec_of_fixture
+    sp = spec_of_fixture()
+    sp["requirements"].append({"id": "REQ-90", "text": "The core shall pulse valid when busy falls.", "modal": "shall", "kind": "timing", "proof": ["simulation"], "source": "the request"})
+    return sp
+
+
+def test_a_run_with_nobody_answering_lists_the_advisory_questions_and_changes_nothing(tmp_path):
+    from agent.tests.test_227_readiness_rounds import REQUEST, Fake, fresh
+    d, f = fresh(tmp_path), Fake()
+    res = G.run_stage0(d, _fixture_with_a_trailing_condition(), REQUEST, level="standard", llms=f.llms())
+    offer = [q for q in res.advisory if q.code == "REQ-STYLE-EARS"]
+    assert len(offer) == 1 and offer[0].reason == "When busy falls, the core shall pulse valid." and offer[0].ids == ["REQ-90"]
+    assert next(r for r in res.spec["requirements"] if r["id"] == "REQ-90")["text"] == "The core shall pulse valid when busy falls."
+    G.write_records(d, res)
+    open_doc = yaml_load(d / "build" / "requirements" / "readiness_open.yaml")
+    assert [q["id"] for q in open_doc["advisory"]] == [q.id for q in res.advisory]
+    assert any(q.get("reason") == "When busy falls, the core shall pulse valid." for q in open_doc["advisory"])
+    needed = G.needed_markdown(res)
+    assert "Advisory: how the requirements are written" in needed and offer[0].id in needed
+
+
+def yaml_load(p):
+    import yaml
+    return yaml.safe_load(Path(p).read_text())
+
+
+def test_an_answers_file_applies_a_yes_by_code_and_a_no_is_not_asked_again(tmp_path):
+    from agent.tests.test_227_readiness_rounds import REQUEST, Fake, fresh
+    d = fresh(tmp_path)
+    res = G.run_stage0(d, _fixture_with_a_trailing_condition(), REQUEST, level="standard", llms=Fake().llms())
+    G.write_records(d, res)
+    offer = next(q for q in res.advisory if q.code == "REQ-STYLE-EARS")
+    f2 = Fake()
+    res2 = G.run_stage0(d, res.spec, REQUEST, level="standard", llms=f2.llms(), answers={offer.id: "yes"})
+    row = next(r for r in res2.spec["requirements"] if r["id"] == "REQ-90")
+    assert row["text"] == "When busy falls, the core shall pulse valid." and row["style_rewrite"]["accepted_by"] == "user" and not any(q.code == "REQ-STYLE-EARS" for q in res2.advisory)
+    assert f2.n["amend"] == 0                                              # code applied it: no amender call
+
+    (tmp_path / "x").mkdir()
+    d3 = fresh(tmp_path / "x")
+    res3 = G.run_stage0(d3, _fixture_with_a_trailing_condition(), REQUEST, level="standard", llms=Fake().llms())
+    G.write_records(d3, res3)
+    res4 = G.run_stage0(d3, res3.spec, REQUEST, level="standard", llms=Fake().llms(), answers={offer.id: "no"})
+    assert next(r for r in res4.spec["requirements"] if r["id"] == "REQ-90")["text"] == "The core shall pulse valid when busy falls."
+    assert [list(x) for x in res4.state["style_declined"]] == [["REQ-90", "REQ-STYLE-EARS"]]
+    G.write_records(d3, res4)
+    res5 = G.run_stage0(d3, res4.spec, REQUEST, level="standard", llms=Fake().llms(), answers={"nothing": "x"})
+    assert not any(q.code == "REQ-STYLE-EARS" for q in res5.advisory)

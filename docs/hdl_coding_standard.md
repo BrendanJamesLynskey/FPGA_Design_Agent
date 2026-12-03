@@ -13,6 +13,8 @@ Each rule has a short rationale and maps to tool checks:
   gate. `flow/lint_ruleset.py` reads the reset codes from a check-suite result (`--checks build/checks/base/synth.json`);
   rules whose checks are only other suite checks are reported by the suite, not by `lint_ruleset.py`.
 
+The writing rules for the requirements the RTL is built from are a separate family, REQ-STYLE ([requirements_style.md](requirements_style.md), `flow/req_style_rules.yaml`).
+
 The machine-readable copy is `flow/hdl_rules.yaml`. A finding no rule names lands in the catch-all rule of its tool
 (`HDL-LINT-00`, `HDL-VIV-00`, `HDL-STD-00`), so nothing is dropped.
 

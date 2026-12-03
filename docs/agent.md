@@ -551,6 +551,17 @@ file only). `variant` means the block's `ip.yaml` declares implementation varian
 heuristics with stated limits: a state register is one on a feedback cycle through its own data inputs (a pipeline register is data), a reset's style is judged from the net's name when it comes from outside the module, an asynchronous *input* taken by an unwrapped register is not seen (only a path between two internal clocks is), an
 open-PDK area and timing estimate (Yosys `abc -liberty`, OpenSTA) was not run because no liberty file is on the build machine, and a mixed SystemVerilog and VHDL design is judged one language at a time. Measured: [results/268_portable](../results/268_portable/README.md).
 
+## Requirement-writing rules and EARS patterns (brief 269, `flow/req_style.py`, advisory)
+
+Stage 0's requirements work is checked against ten writing rules that the public UNSW "Requirements Writing" course teaches (it follows the INCOSE Guide to Writing Requirements, which is members-only and not claimed here) and records each requirement's EARS pattern
+(Mavin et al., RE'09). Code finds what code can: vague and superfluous words, escape clauses, "and/or", a compound statement, a number with no unit, a measured quantity with no range or tolerance, pronouns, a negative requirement, a cross-reference in place of the
+content and a missing verification method (rule family `REQ-STYLE-01` to `REQ-STYLE-10`, [requirements_style.md](requirements_style.md), `flow/req_style_rules.yaml`, KB skill `procedures/requirements-review/requirement-writing-rules`). Words that are vague only in some
+sentences go to the reviewer's model in one call (`style_judge`, private prompts `graph/readiness/style_judge_system` and `_user`); the reply is checked in code.
+
+In round 1 each finding is an **advisory question** (not blocking, at most three for a requirement and eight in a run) to whoever answers the interview, and a requirement whose condition follows its response gets one **EARS rewrite offer**: a yes applies exactly the
+offered text and records who accepted it, a no keeps the requirement as written, and a requirement is never changed without an answer. The generated `docs/REQUIREMENTS.md` shows the pattern, the acceptance criterion and the verification method side by side.
+Not claimed: conformance with the INCOSE guide, a measure of whether a requirement is right (only how it is written), or a rewrite of any existing frozen specification. Measured: [results/269_requirements_style](../results/269_requirements_style/README.md).
+
 ## Review and rewind (`agent/graph/review.py`, `snapshot.py`)
 
 Each stage end writes a self-contained page (light and dark, no external assets): gates, inputs and outputs, the

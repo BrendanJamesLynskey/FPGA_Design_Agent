@@ -34,3 +34,14 @@ At most one before/after pair of stage-0 readiness runs on a deliberately vague 
 - 40 statements and nine rules: most rules have few positives; intervals are wide; rules that never fire in the sample cannot be assessed.
 - The corpus is mostly agent-written test-plan statements (arithmetic block library), which are long and dense with parameter lists; a user's own short requirement may behave differently.
 - The labeller reads "breaks the rule" generously for long statements that hold several clauses.
+
+## Amendment 1 (2026-12-03, after the hand labels, before any live run)
+
+- The EARS rewrite offer was changed after the sample was printed: it showed nine offers over the corpus, and two read badly (a trigger word inside a parenthesis, a word in a second clause).
+  Offers now need a single sentence, balanced brackets, one trigger word and no second clause; a keyword inside brackets no longer counts. No REQ-STYLE rule 01 to 09 was changed.
+  The EARS agreement (item 3) is therefore scored with the amended classifier, and says so.
+- The labeller made a second pass after the code findings were printed (`breaks_pass2` in the private file): it adds pronouns and one weak modal it missed on the first pass. Pass 1 is the pre-registered
+  score and is reported first; pass 2 is reported beside it and labelled as adjudicated after seeing the findings.
+- Live run: one before/after pair of stage-0 readiness runs (`python -m agent.graph.readiness`, nobody answering, Claude Code CLI, `claude-sonnet-5-5` for the reviewer and the readers,
+  `--max-rounds 1`) on `results/269_requirements_style/live/vague_blinker` (a four-row requirements set written by the executor to be vague). Before: the code at `origin/main` (29f0ca2e). After: this branch, with
+  the knowledge branch's style-judge prompt (`FDA_PROMPTS_UNPINNED=1`). One run each; nothing is scored; the two lists of questions are shown side by side. Two runs of three allowed.

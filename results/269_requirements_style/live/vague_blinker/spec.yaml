@@ -1,0 +1,47 @@
+# Written for brief 269 as a deliberately vague requirements set (the shape the Clarifier writes); not a real design.
+schema: fpga-design-agent/spec/v0
+name: vague_blinker
+top: vague_blinker
+clocks:
+  - {name: clk, port: clk, freq_mhz: 100}
+reset:
+  port: rst_n
+  polarity: active_low
+  kind: synchronous
+ports:
+  - {name: clk, dir: in, width: 1}
+  - {name: rst_n, dir: in, width: 1, clock: clk}
+  - {name: btn, dir: in, width: 1, clock: clk, note: push button, asynchronous}
+  - {name: led, dir: out, width: 8, clock: clk, reset_value: 0}
+goals:
+  - {id: G1, text: blink an LED so that a person can see it}
+  - {id: G2, text: count button presses and show the count}
+requirements:
+  - id: REQ-01
+    text: "The LED shall blink quickly and it should be easy to see."
+    modal: shall
+    kind: functional
+    proof: [simulation]
+    trace_up: G1
+    source: the request
+  - id: REQ-02
+    text: "The design shall handle button presses appropriately and/or ignore glitches where possible."
+    modal: shall
+    kind: functional
+    proof: [simulation]
+    trace_up: G2
+    source: the request
+  - id: REQ-03
+    text: "The count shall not overflow and shall be shown on the LEDs."
+    modal: shall
+    kind: functional
+    proof: [simulation]
+    trace_up: G2
+    source: the request
+  - id: REQ-04
+    text: "The LED shall toggle when the blink timer expires."
+    modal: shall
+    kind: timing
+    proof: [simulation]
+    trace_up: G1
+    source: the request

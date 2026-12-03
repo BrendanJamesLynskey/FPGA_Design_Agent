@@ -41,6 +41,16 @@ values:
   pt_clean: {source: results/268_portable/summary.json, expr: 'get:portable_runs_clean_portable_and_yosys'}
   pt_fpga_runs: {source: results/268_portable/summary.json, expr: 'get:fpga_runs'}
   pt_fpga_clean: {source: results/268_portable/summary.json, expr: 'get:fpga_runs_clean_portable_and_yosys'}
+  # requirement-writing rules and EARS patterns (brief 269)
+  rs9_total: {source: results/269_requirements_style/summary.json, expr: 'get:requirements'}
+  rs9_find: {source: results/269_requirements_style/summary.json, expr: 'get:with_a_finding'}
+  rs9_designs: {source: results/269_requirements_style/summary.json, expr: 'get:designs'}
+  rs9_compound: {source: results/269_requirements_style/summary.json, expr: 'get:rows_per_rule.REQ-STYLE-04'}
+  rs9_xref: {source: results/269_requirements_style/summary.json, expr: 'get:rows_per_rule.REQ-STYLE-09'}
+  rs9_neg: {source: results/269_requirements_style/summary.json, expr: 'get:rows_per_rule.REQ-STYLE-08'}
+  rs9_sample: {source: results/269_requirements_style/summary.json, expr: 'get:labels_pass1.sample'}
+  rs9_before_q: {source: results/269_requirements_style/summary.json, expr: 'get:live.before.style_questions'}
+  rs9_after_q: {source: results/269_requirements_style/summary.json, expr: 'get:live.after.style_questions'}
   # verification: the clock-crossing example and the formal count
   c_mut: {source: results/16_cdc_gate_2026_1/mutant_table.json, expr: 'count@rows:kind=mutant'}
   c_ok: {source: results/16_cdc_gate_2026_1/mutant_table.json, expr: 'count@rows:kind=correct'}
@@ -133,6 +143,18 @@ drawers:
       sources: [site/data/traceability.json, results/210_requirements/t1_before_board.json, results/210_requirements/t1_after_board.json]
     not_yet: "Of those {tr_reqs} requirements, {tr_agreed} have been agreed by a human so far: {tr_draft} are drafts. The matrix therefore shows what the evidence covers, not yet that a person has accepted the specification. The requirements report is shown on a reference design, not yet on a board pilot's own results: the KR260 pilot's report replaces this example once its board results are in. Where a requirement came from is found by matching words against your request and the interview, so a requirement that matches neither is shown as unrecorded, not as a guess."
     link: {href: traceability.html, label: "Every requirement against its checks"}
+  - id: reqstyle
+    title: Requirements are checked against writing rules, and you decide every change
+    claim: "Each requirement is read against ten public requirement-writing rules and an EARS pattern. A finding is a question put to you, never a refusal and never a silent edit."
+    means:
+      - "Code finds vague or filler words, escape clauses such as \"where possible\", \"and/or\", two responses in one statement, a number with no unit, a measured quantity with no tolerance, pronouns, negatives, a cross-reference in place of the content, and a missing verification method. A word that is exact in one sentence and vague in another is passed to the reviewer's model, whose reply is checked in code."
+      - "A statement whose condition follows its response can be offered in the EARS form (\"When a frame ends, the core shall pulse DONE.\"). You accept or refuse it; the requirement changes only when you say yes. The generated requirements document shows each requirement's EARS pattern beside its verification method."
+      - "The rules are the ones the public UNSW course Requirements Writing teaches, which follows the INCOSE Guide to Writing Requirements. The INCOSE guide itself is members-only and is not claimed."
+    example:
+      text: "Across the {rs9_designs} committed designs that carry requirements, {rs9_find} of {rs9_total} requirements break at least one rule as written ({rs9_compound} are compound statements, {rs9_xref} refer to other text instead of saying it, {rs9_neg} are negatives). On one deliberately vague request, stage 0 asked {rs9_before_q} writing questions before this change and {rs9_after_q} after it, naming \"quickly\", \"appropriately\", \"where possible\" and \"and/or\" and offering one EARS rewrite; one run each, so the difference in other questions is the model's variation."
+      sources: [results/269_requirements_style/summary.json, results/269_requirements_style/README.md]
+    not_yet: "This is not a claim of INCOSE conformance, and it judges how a requirement is written, not whether it is right. Against {rs9_sample} statements labelled by one model the checks agree well on compound statements, cross-references and negatives they find, and miss about half the negatives and most vague words that need context; the labels are not a human's. The corpus is mostly the agent's own long test statements, and no existing specification has been rewritten."
+    link: {href: agent.html, label: "How the requirements work runs, round by round"}
   - id: handover
     title: You choose how much to hand over
     claim: You can leave the agent to work from a specification, or steer it at every stage, and the agent keeps a record of who did what.

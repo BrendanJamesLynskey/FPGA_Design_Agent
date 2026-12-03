@@ -178,7 +178,7 @@ class Q:
 
     def as_dict(self) -> dict[str, Any]:
         return {"id": self.id, "text": self.text, "code": self.code, "topic": self.topic, "ids": self.ids, "blocking": self.blocking, "source": self.source,
-                "answer": self.answer, "by": self.by, "evidence": self.evidence}
+                "answer": self.answer, "by": self.by, "evidence": self.evidence, **({"reason": self.reason} if self.reason else {})}
 
 
 class Answerer(Protocol):
@@ -398,6 +398,20 @@ _YES = re.compile(r"^\s*(yes|y|accept|accepted|ok|okay|agreed|please do)\b", re.
 _NO = re.compile(r"^\s*(no|n|refuse|refused|keep|reject|leave it|as written)\b", re.I)
 
 
+def apply_ears_answer(spec: dict[str, Any], q: Q) -> str:
+    """A yes to an EARS offer applies exactly the offered text (``q.reason``) to the one requirement it names and records who accepted it; a no changes nothing.
+    Returns ``accepted``, ``refused`` or ``''`` (any other answer is an ordinary answer for the amender). ``spec`` is changed in place."""
+    a = str(q.answer or "")
+    row = next((r for r in R.reqs_of(spec) if q.ids and str(r["id"]) == q.ids[0]), None)
+    if _YES.match(a) and q.reason and row is not None:
+        row["text"] = q.reason
+        row["style_rewrite"] = {"pattern": "EARS", "accepted_by": q.by or "user", "when": R.now()}
+        return "accepted"
+    if _NO.match(a):
+        return "refused"
+    return ""
+
+
 def style_rows(spec: dict[str, Any]) -> list[dict[str, Any]]:
     return [{"id": str(r["id"]), "text": R.norm(r.get("text")), "method_stated": R.method_of(r) is not None} for r in R.reqs_of(spec) if R.norm(r.get("text"))]
 
@@ -432,7 +446,7 @@ def style_judge(llm: LLM, items: list[dict[str, Any]]) -> tuple[list[dict[str, A
     return out, ""
 
 
-def style_questions(spec: dict[str, Any], llm: LLM | None, budget: "Budget", rnd: dict[str, Any]) -> list[Q]:
+def style_questions(spec: dict[str, Any], llm: LLM | None, budget: "Budget", rnd: dict[str, Any], declined: set[tuple[str, str]] = frozenset()) -> list[Q]:
     """The advisory questions of round 1: one for each code finding (at most three a row), an EARS rewrite offer for a requirement whose condition follows its response,
     and a question for each doubtful word the reviewer's model judged vague. Never blocking, never a change: the user answers or declines."""
     from flow import req_style as RS
@@ -440,7 +454,7 @@ def style_questions(spec: dict[str, Any], llm: LLM | None, budget: "Budget", rnd
     res = RS.check_rows(rows)
     qs = RS.questions(rows)
     out = [Q(id="", text=q["text"], code=q["code"], topic="requirement", ids=[q["id"]], blocking=False, source="code",
-             reason=q["proposal"]) for q in qs]
+             reason=q["proposal"]) for q in qs if (q["id"], q["code"]) not in declined]
     rnd["style"] = {"counts": res["counts"], "judge": "not asked" + (": no doubtful words" if not res["counts"]["doubtful_rows"] else (": no model given" if llm is None else ": the prompt is not at the pinned knowledge commit"))}
     items = [{"id": r["id"], "text": next(x["text"] for x in rows if x["id"] == r["id"]), "words": r["doubtful"]} for r in res["rows"] if r["doubtful"]]
     if items and llm is not None and _judge_prompts_here() and budget.spend("style_judge"):
@@ -453,39 +467,46 @@ def style_questions(spec: dict[str, Any], llm: LLM | None, budget: "Budget", rnd
     return out[:STYLE_MAX]
 
 
-def style_step(design: Path, spec: dict[str, Any], llms: "LLMs", answerer: "Answerer | None", budget: "Budget", rnd: dict[str, Any], start_id: int) -> tuple[dict[str, Any], int]:
-    """Round 1's advisory pass. Put to the answerer, a yes to an EARS offer is applied by code (the offered text, nothing else); a no is recorded; any other answer is an
-    answer to the question and goes to the amender like every other. A requirement is never changed without an answer. Returns ``(spec, next question number)``."""
-    qs = style_questions(spec, llms.style, budget, rnd)
+def style_step(design: Path, spec: dict[str, Any], llms: "LLMs", answerer: "Answerer | None", budget: "Budget", rnd: dict[str, Any], start_id: int,
+               state: dict[str, Any] | None = None) -> tuple[dict[str, Any], int]:
+    """Round 1's advisory pass. Put to the answerer, a yes to an EARS offer is applied by code (the offered text, nothing else); a no is recorded and not asked again; any other
+    answer is an answer to the question and goes to the amender like every other. A requirement is never changed without an answer. What nobody answered is kept in
+    ``state['style_open']`` (listed in the stop file, answerable in ``requirements_answers.yaml``). Returns ``(spec, next question number)``."""
+    state = state if state is not None else {}
+    declined = {tuple(x) for x in state.get("style_declined") or []}
+    qs = style_questions(spec, llms.style, budget, rnd, declined)
     for q in qs:
         start_id += 1
         q.id = f"S{start_id}"
     st = rnd.setdefault("style", {})
     st["questions"] = [q.as_dict() for q in qs]
     st["accepted"], st["refused"], st["unanswered"] = [], [], 0
-    if answerer is None or not qs:
-        st["unanswered"] = len(qs)
-        return spec, start_id
+    unanswered: list[Q] = []
+    spec = json.loads(json.dumps(spec))
     to_amend: list[Q] = []
     revised: list[str] = []
-    spec = json.loads(json.dumps(spec))
-    by = {str(r["id"]): r for r in R.reqs_of(spec)}
     for q in qs:
-        a, ev = answerer.answer(q)
-        a = str(a or "")
-        if a.strip().lower() in ("", "not specified"):
+        a = ""
+        if answerer is not None:
+            a, ev = answerer.answer(q)
+            a = str(a or "")
+            if a.strip().lower() not in ("", "not specified"):
+                q.answer, q.by, q.evidence = a, getattr(answerer, "name", "answerer"), ev
+            else:
+                a = ""
+        if not a:
             st["unanswered"] += 1
+            unanswered.append(q)
             continue
-        q.answer, q.by, q.evidence = a, getattr(answerer, "name", "answerer"), ev
         if q.code == "REQ-STYLE-EARS":
-            if _YES.match(a) and q.reason and q.ids and q.ids[0] in by:
-                by[q.ids[0]]["text"] = q.reason
-                by[q.ids[0]]["style_rewrite"] = {"pattern": "EARS", "accepted_by": q.by, "when": R.now()}
+            got = apply_ears_answer(spec, q)
+            if got == "accepted":
                 revised.append(q.ids[0])
                 st["accepted"].append(q.ids[0])
                 continue
-            if _NO.match(a):
+            if got == "refused":
                 st["refused"].append(q.ids[0] if q.ids else "")
+                declined.add((q.ids[0], q.code))
                 continue
         to_amend.append(q)
     if revised:
@@ -495,6 +516,8 @@ def style_step(design: Path, spec: dict[str, Any], llms: "LLMs", answerer: "Answ
         st["amended"], st["amend_refused"] = rev, ref
         if rev or ref:
             R.update_ledger(design, spec, revised=rev)
+    state["style_open"] = [q.as_dict() for q in unanswered]
+    state["style_declined"] = sorted([list(x) for x in declined])
     return spec, start_id
 
 
@@ -506,6 +529,7 @@ class Result:
     stop: str | None
     state: dict[str, Any]
     open_questions: list[Q] = field(default_factory=list)
+    advisory: list[Q] = field(default_factory=list)          # brief 269: writing-style questions nobody answered (never blocking, never a stop)
 
 
 def _dedupe(qs: list[Q]) -> list[Q]:
@@ -532,6 +556,8 @@ def run_stage0(design: Path, spec: dict[str, Any], request: str, *, level: str, 
                              "stop": None, "answerer": getattr(answerer, "name", None)}
     prev = R.load_yaml(design / R.STATE_DIR[0] / R.STATE_DIR[1] / "readiness_open.yaml") if answers else {}
     open_qs: list[Q] = [Q(**{k: v for k, v in q.items() if k in Q.__dataclass_fields__}) for q in (prev.get("open") or [])]
+    adv_prev: list[Q] = [Q(**{k: v for k, v in q.items() if k in Q.__dataclass_fields__}) for q in (prev.get("advisory") or [])]
+    state["style_declined"] = prev.get("style_declined") or []
     probes: list[dict[str, Any]] | None = None
     probes_for = ""
     asked_total = 0
@@ -553,6 +579,29 @@ def run_stage0(design: Path, spec: dict[str, Any], request: str, *, level: str, 
                 rnd["questions"] += [q.as_dict() for q in given]
                 rnd["amendments"], rnd["refused"] = rev, ref
             open_qs = [q for q in open_qs if not q.answer]
+        # 0a. brief 269: answers to last run's advisory style questions (an EARS offer answered yes or no is applied by code, the rest go to the amender)
+        if n == 1 and answers and adv_prev:
+            for q in adv_prev:
+                a = answers.get(q.id)
+                if isinstance(a, dict):
+                    q.answer, q.by = str(a.get("answer", "")), str(a.get("who") or "user")
+                elif a:
+                    q.answer, q.by = str(a), "user"
+            spec = json.loads(json.dumps(spec))
+            amend_adv = []
+            for q in [x for x in adv_prev if x.answer]:
+                got = apply_ears_answer(spec, q) if q.code == "REQ-STYLE-EARS" else ""
+                if got == "accepted":
+                    R.update_ledger(design, spec, revised=[q.ids[0]])
+                elif got == "refused":
+                    state["style_declined"] = sorted({tuple(x) for x in state["style_declined"]} | {(q.ids[0], q.code)})
+                    state["style_declined"] = [list(x) for x in state["style_declined"]]
+                else:
+                    amend_adv.append(q)
+            if amend_adv and budget.spend("amend"):
+                spec, rev, ref = _amend_apply(design, spec, llms.review, amend_adv, rnd)
+                R.update_ledger(design, spec, revised=rev)
+            adv_prev = []
         # 0b. strict: the structure of each row (kind, modal, layer 2, worked numbers) is proposed by the agent; it is never taken for the user's confirmation
         if level == "strict" and any(r.get("l2") is None or r.get("kind") is None or r.get("modal") is None for r in R.reqs_of(spec)) and budget.spend("formalise"):
             spec, ref = apply_formalisation(spec, formalise(llms.review, request, spec))
@@ -570,7 +619,7 @@ def run_stage0(design: Path, spec: dict[str, Any], request: str, *, level: str, 
                        for p in mech if p.blocks(level)]                     # a repair that did not work is asked of the user
         # 1b. brief 269: requirement-writing style, advisory (round 1 only): findings are questions, never refusals
         if n == 1 and R.reqs_of(spec):
-            spec, style_n = style_step(design, spec, llms, answerer, budget, rnd, style_n)
+            spec, style_n = style_step(design, spec, llms, answerer, budget, rnd, style_n, state)
         # 2. the reviewer (round 1, and again when rows changed)
         if budget.spend("review"):
             want = level == "strict" and not any(isinstance(r.get("compliance"), (dict, str)) for r in R.reqs_of(spec))
@@ -684,11 +733,12 @@ def _amend_apply(design: Path, spec: dict[str, Any], llm: LLM, answered: list[Q]
 
 
 def _finish(design: Path, spec: dict[str, Any], state: dict[str, Any], open_qs: list[Q], stop: str | None, budget: Budget) -> Result:
+    adv = [Q(**{k: v for k, v in q.items() if k in Q.__dataclass_fields__}) for q in state.get("style_open") or []]
     state["finished"] = R.now()
     state["model_calls"] = budget.calls
     state["calls_by_role"] = {r: budget.log.count(r) for r in sorted(set(budget.log))}
     state["open"] = [q.as_dict() for q in open_qs]
-    return Result(spec=spec, frozen=bool(state.get("frozen")), stop=stop, state=state, open_questions=open_qs)
+    return Result(spec=spec, frozen=bool(state.get("frozen")), stop=stop, state=state, open_questions=open_qs, advisory=adv)
 
 
 # ---- records and reports -----------------------------------------------------------------------------------------------------------------
@@ -696,7 +746,8 @@ def write_records(design: Path, res: Result) -> None:
     d = Path(design).joinpath(*R.STATE_DIR)
     d.mkdir(parents=True, exist_ok=True)
     (d / R.READINESS_FILE).write_text(json.dumps(res.state, indent=1, default=str) + "\n")
-    (d / "readiness_open.yaml").write_text(yaml.safe_dump({"open": [q.as_dict() for q in res.open_questions]}, sort_keys=False))
+    (d / "readiness_open.yaml").write_text(yaml.safe_dump({"open": [q.as_dict() for q in res.open_questions], "advisory": [q.as_dict() for q in res.advisory],
+                                                          "style_declined": res.state.get("style_declined") or []}, sort_keys=False))
     (Path(design) / "spec.yaml").write_text(yaml.safe_dump(res.spec, sort_keys=False))
     (Path(design) / REPORT_FILE).write_text(report_markdown(res))
     needed = Path(design) / NEEDED_FILE
@@ -737,6 +788,12 @@ def needed_markdown(res: Result) -> str:
            "| Id | Topic | Question | Where it came from |", "|---|---|---|---|"]
     for q in res.open_questions:
         out.append(f"| {q.id} | {q.topic} | {R._c(q.text)} | {q.source} ({q.code}) |")
+    if res.advisory:
+        out += ["", "## Advisory: how the requirements are written (does not block; answer or leave)", "",
+                "Answer in the same file (`S1: <your answer>`). For an offered rewrite, `yes` applies exactly the text shown and `no` keeps the requirement as written; nothing is changed without an answer.", "",
+                "| Id | Question | Rule |", "|---|---|---|"]
+        for q in res.advisory:
+            out.append(f"| {q.id} | {R._c(q.text)} | {q.code} |")
     return "\n".join(out) + "\n"
 
 
