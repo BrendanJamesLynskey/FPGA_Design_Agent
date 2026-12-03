@@ -157,6 +157,17 @@ def _clauses_lead(text: str) -> list[str]:
             t = t[4:].lstrip(" ,")
 
 
+def _blank_parens(t: str) -> str:
+    out, depth = [], 0
+    for ch in t:
+        if ch == "(":
+            depth += 1
+        out.append(" " if depth else ch)
+        if ch == ")" and depth:
+            depth -= 1
+    return "".join(out)
+
+
 def classify_ears(text: str) -> Ears:
     """The EARS pattern of one statement, by its leading trigger clauses. A trigger keyword that comes after the main clause ('X is lit when Y') leaves the statement
     out of EARS shape: its ``hint`` is the pattern the keyword names, and a single trailing condition has an offered ``rewrite``."""
@@ -165,14 +176,18 @@ def classify_ears(text: str) -> Ears:
     lead = _clauses_lead(t)
     if lead:
         return Ears("complex" if len(lead) > 1 else LEAD[lead[0]], True)
-    mid = [m for m in _TRIGGER_RX.finditer(t)]
+    blank = _blank_parens(t)                                   # a keyword inside brackets belongs to the aside, not to the requirement
+    mid = [m for m in _TRIGGER_RX.finditer(blank)]
     if not mid:
         return Ears("ubiquitous", True)
     first = mid[0]
     hint = LEAD[first.group(1).lower()]
-    main, cond = norm(norm(text)[:first.start()]).rstrip(" ,;"), norm(norm(text)[first.end():]).rstrip(" .")
+    full = norm(text)
+    main, cond = norm(full[:first.start()]).rstrip(" ,;"), norm(full[first.end():]).rstrip(" .")
     rewrite = ""
-    if len(mid) == 1 and len(main.split()) >= 3 and cond and first.group(1).lower() not in ("where",) and "," not in cond and ";" not in main:
+    one_sentence = not re.search(r"[.;:]\s+\S", full.rstrip(" .")) and full.count("(") == full.count(")") and len(full.split()) <= 40
+    if (len(mid) == 1 and one_sentence and 3 <= len(main.split()) and cond and first.group(1).lower() != "where" and "," not in cond and "," not in main
+            and not re.search(r"\b(so|because|which|that|but)\b", main, re.I)):
         kw = {"when": "When", "whenever": "When", "upon": "Upon", "while": "While", "during": "During", "if": "If"}[first.group(1).lower()]
         rewrite = f"{kw} {cond}, " + ("then " if kw == "If" else "") + main[0].lower() + main[1:] + "."
     return Ears(hint, False, hint=hint, rewrite=rewrite)
