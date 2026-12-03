@@ -2,7 +2,7 @@
 #   vivado -mode batch -source flow/ipchar.tcl -tclargs <jobs.tcl>
 # <jobs.tcl> (written by flow/ipchar.py) sets ipchar(part), ipchar(sources) and ipchar(jobs): a list of
 #   {name top workdir clock_ns generics}
-# where generics is a flat name/value list. For each job: synth_design -mode out_of_context, clock on port clk, then
+# where generics is a flat name/value list. ipchar(clk_src) is the HD.CLK_SRC site for the clock port (flow/ooc_clock_src.py; empty: none). For each job: synth_design -mode out_of_context, clock on port clk, then
 # opt, place and route, and the utilisation, timing and vectorless power reports into the job's workdir. A failing job
 # writes <workdir>/error.txt and the next job runs.
 set_param general.maxThreads 1
@@ -25,6 +25,10 @@ foreach job $ipchar(jobs) {
         set g {}
         foreach {k v} $generics { lappend g "$k=$v" }
         synth_design -top $top -part $ipchar(part) -mode out_of_context -generic $g
+        # brief 271: model the global buffer on the clock (HD.CLK_SRC, UG905) so a path from a gated clock sees its insertion delay; ipchar(clk_src) is empty for a part not measured
+        if {$ipchar(clk_src) ne ""} {
+            if {[catch {set_property HD.CLK_SRC $ipchar(clk_src) [get_ports $clkport]} cs_err]} { puts "ipchar: clock source: $cs_err" }
+        }
         report_utilization -file $wd/utilization_synth.rpt
         opt_design
         place_design

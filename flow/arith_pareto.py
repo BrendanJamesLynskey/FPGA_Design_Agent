@@ -29,7 +29,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from flow import fmax_cap  # noqa: E402
+from flow import fmax_cap, ooc_clock_src  # noqa: E402
 RES = ROOT / "results" / "137_arith_pareto"
 
 # (id, family, params). Chosen to span the knobs, none equal to a point already in HW_Design_Space_Agent's
@@ -104,6 +104,7 @@ set_param general.maxThreads {threads}
 set_param synth.maxThreads {threads}
 set part {part}
 set clock_ns {clock}
+set clk_src {{{clk_src}}}   ;# brief 271: HD.CLK_SRC for the clock port (flow/ooc_clock_src.py; empty: none)
 foreach job {{{jobs}}} {{
     lassign $job name top
     set wd [file join [file dirname [info script]] $name]
@@ -114,6 +115,7 @@ foreach job {{{jobs}}} {{
         set f [open $wd/clock.xdc w]; puts $f "create_clock -period $clock_ns -name clk \\[get_ports clk\\]"; close $f
         read_xdc -mode out_of_context $wd/clock.xdc
         synth_design -top $top -part $part -mode out_of_context
+        if {{$clk_src ne ""}} {{ catch {{set_property HD.CLK_SRC $clk_src [get_ports clk]}} }}
         report_utilization -file $wd/utilization_synth.rpt
         report_timing_summary -max_paths 3 -file $wd/timing_synth.rpt
         write_verilog -force -mode funcsim $wd/netlist_synth.v
@@ -147,7 +149,7 @@ def export(part: str, clock: float, work: Path, threads: int, ids: list[str] | N
         d.write(wd)
         (wd / "module.txt").write_text(d.module + "\n")
         jobs.append(f"{{{pid} {d.module}}}")
-    (work / "run.tcl").write_text(TCL.format(threads=threads, part=part, clock=clock, jobs=" ".join(jobs)))
+    (work / "run.tcl").write_text(TCL.format(threads=threads, part=part, clock=clock, jobs=" ".join(jobs), clk_src=ooc_clock_src.site(part) or ""))
     print(f"exported {len(jobs)} points for {part} at {clock} ns to {work}")
 
 
