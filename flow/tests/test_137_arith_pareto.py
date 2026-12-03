@@ -65,5 +65,5 @@ def test_points_are_unique_and_k26_subset():
 
 
 def test_tcl_names_every_job():
-    t = ap.TCL.format(threads=2, part="xc7a35tcpg236-1", clock=3.5, jobs="{P01 m1} {P02 m2}")
+    t = ap.TCL.format(threads=2, part="xc7a35tcpg236-1", clock=3.5, jobs="{P01 m1} {P02 m2}", clk_src="")
     assert "foreach job {{P01 m1} {P02 m2}} {" in t and "route_design" in t and "report_power" in t and "-mode out_of_context" in t

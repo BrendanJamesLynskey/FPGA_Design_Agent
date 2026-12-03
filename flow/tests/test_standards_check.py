@@ -521,3 +521,44 @@ def test_clk_01_gate_waiver_with_reason_brief_266(tmp_path):
     assert "STD-CLK-01" not in failing(res) and "STD-CDC-01" not in failing(res), res["STD-CLK-01"]["findings"]
     bare = GATE_RTL.replace("  BUFGCE u_gate", "  // std-waive: STD-CLK-01\n  BUFGCE u_gate")
     assert "STD-CLK-01" in failing(run(tmp_path / "b", bare, GATE_ARCH))
+
+
+GATE_OUT_HIT = GATE_RTL                         # q is a register on the BUFGCE output and leaves the module
+GATE_OUT_CLEAN = """module m (input clk, input en, input [7:0] d, output reg [7:0] q);
+  reg en_q;
+  reg [7:0] qg;
+  wire gclk;
+  always @(posedge clk) en_q <= en;
+  BUFGCE u_gate (.I(clk), .CE(en_q), .O(gclk));
+  always @(posedge gclk) qg <= d;
+  always @(posedge clk) q <= qg;                // the output is re-registered on the free-running clock
+endmodule
+"""
+GATE_OUT_HIER = """module core (input gclk, input [7:0] d, output reg [7:0] q);
+  always @(posedge gclk) begin
+    q <= d;
+  end
+endmodule
+module m (input clk, input en, input [7:0] d, output [7:0] q);
+  reg en_q;
+  wire gclk;
+  always @(posedge clk) en_q <= en;
+  BUFGCE u_gate (.I(clk), .CE(en_q), .O(gclk));
+  core u_core (.gclk(gclk), .d(d), .q(q));
+endmodule
+"""
+
+
+def test_clk_04_output_on_a_gated_clock_is_an_advisory_brief_271(tmp_path):
+    """Brief 271: a module output port driven by a register on a gated clock gives a warning (never a failure); the same output re-registered on the free-running
+    clock is clean; the gate may sit above the register (a child module clocked by the gated net); a waiver with a reason silences it."""
+    hit = run(tmp_path / "h", GATE_OUT_HIT, GATE_ARCH)
+    assert hit["STD-CLK-04"]["status"] == "warn" and "STD-CLK-04" not in failing(hit)
+    msg = hit["STD-CLK-04"]["warnings"][0]["message"]
+    assert "output port q" in msg and "gclk" in msg and "free-running" in msg
+    clean = run(tmp_path / "c", GATE_OUT_CLEAN, GATE_ARCH)
+    assert clean["STD-CLK-04"]["status"] == "pass", clean["STD-CLK-04"]
+    hier = run(tmp_path / "i", GATE_OUT_HIER, GATE_ARCH)
+    assert hier["STD-CLK-04"]["status"] == "warn" and "output port q" in hier["STD-CLK-04"]["warnings"][0]["message"]
+    waived = GATE_OUT_HIT.replace("  always @(posedge gclk)", "  // std-waive: STD-CLK-04 the parent captures q on the gated clock itself\n  always @(posedge gclk)")
+    assert run(tmp_path / "w", waived, GATE_ARCH)["STD-CLK-04"]["status"] == "pass"

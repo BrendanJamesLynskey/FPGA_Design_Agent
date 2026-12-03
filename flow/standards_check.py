@@ -64,7 +64,7 @@ except ImportError:
     import config_apply                 # type: ignore[no-redef]
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.5"           # 1.5 (brief 252): STD-CDC-03 (configuration applied at a defined point, advisory), STD-CDC-04 (closest spacing of pulses); 1.4 (brief 246): STD-COMB-01, STD-STUB-01 (advisory), STD-RST-01 skips simulation stubs; 1.3 (brief 246): STD-RST-01 honours a recorded async-reset waiver, STD-RST-02; 1.2 (brief 231): STD-INIT-02, the setting rtl.reset_model
+VERSION = "1.6"           # 1.6 (brief 271): STD-CLK-04 (a module output port driven by a register on a gated clock, advisory); 1.5 (brief 252): STD-CDC-03 (configuration applied at a defined point, advisory), STD-CDC-04 (closest spacing of pulses); 1.4 (brief 246): STD-COMB-01, STD-STUB-01 (advisory), STD-RST-01 skips simulation stubs; 1.3 (brief 246): STD-RST-01 honours a recorded async-reset waiver, STD-RST-02; 1.2 (brief 231): STD-INIT-02, the setting rtl.reset_model
 #: brief 205 (owner decision 38): initial values in RTL are a setting. ``deny`` fails an initial block or a register
 #: initial value; ``warn`` reports it without failing; ``allow`` (the default) passes power-up values and still flags an
 #: initial block that does more. ROM initialisation (``$readmemh`` / ``$readmemb``) passes in every mode.
@@ -88,6 +88,11 @@ RULES: dict[str, tuple[str, str, str]] = {
                    "static scan: edge signals of every always block against ports, assigns and instance outputs; "
                    "clock-gating primitives (BUFGCE, BUFGMUX, BUFHCE) refused; a BUFGMUX_CTRL, or a BUFGCTRL with two "
                    "clock inputs, only when declared in architecture.yaml clock_muxes (brief 208)"),
+    "STD-CLK-04": ("rtl", "advisory: a module output port is driven by a register on the free-running clock, not on a gated clock (a clock-buffer gate such as BUFGCE or "
+                          "BUFGCTRL, a gate cell, or a clock made in logic); a gated clock lags the free-running clock behind its global buffer, so a path from a gated-clock "
+                          "register into the parent's clock domain loses that insertion delay (brief 271)",
+                   "static scan: nets that carry a gated clock in a module (outputs of gating primitives, of gate modules, logic-gated clocks), the registers they clock "
+                   "(through child modules), and the output ports those registers reach; // std-waive: STD-CLK-04 <reason>"),
     "STD-CLK-02": ("rtl", "every clock of the top module is declared in architecture.yaml clock_domains",
                    "static scan against architecture.yaml"),
     "STD-CLK-03": ("post_synth", "every clock source in the synthesised design's clock network is a declared domain",
@@ -844,6 +849,129 @@ class Check:
                                                        "would shadow the real primitive. Put simulation stand-ins in rtl/xilinx_sim_stubs.sv between `ifndef SYNTHESIS` and `endif`",
                          warn=True)
 
+    # -- brief 271: STD-CLK-04, outputs on a gated clock (advisory)
+    _GATE_OUT_PRIMS = re.compile(r"^(BUFGCE\w*|BUFGMUX\w*|BUFGCTRL|BUFHCE|BUFMRCE)$")
+
+    def _plain(self, mod: Module, sig: str) -> str:
+        """Follow ``assign a = b;`` aliases (not through a clock gate: the point is to keep the gated name)."""
+        for _ in range(8):
+            rhs = mod.assigns.get(sig, ("", 0))[0]
+            if re.fullmatch(r"\s*[A-Za-z_]\w*\s*", rhs):
+                sig = rhs.strip()
+            else:
+                break
+        return sig
+
+    def _gated_nets(self, mod: Module, seen: tuple[str, ...] = ()) -> set[str]:
+        """Names in ``mod`` that carry a gated clock: the O output of a clock-buffer gate, an output port of a design module that carries one
+        (a gate cell), and a name assigned from logic that some register uses as its clock (a clock gated in logic)."""
+        if mod.name in seen:
+            return set()
+        out: set[str] = set()
+        for inst in mod.instances:
+            o = (inst["conns"].get("O") or "").strip()
+            if self._GATE_OUT_PRIMS.match(inst["type"]) and re.fullmatch(r"[A-Za-z_]\w*", o):
+                out.add(o)
+                continue
+            child = self.by_name.get(inst["type"])
+            if child is not None:
+                for p in self._gated_nets(child, seen + (mod.name,)) & {k for k, v in child.ports.items() if v.get("dir") == "output"}:
+                    e = (inst["conns"].get(p) or "").strip()
+                    if re.fullmatch(r"[A-Za-z_]\w*", e):
+                        out.add(e)
+        used = {a["edges"][0][1] for a in mod.always if a["edges"]}
+        for lhs, (rhs, _) in mod.assigns.items():
+            if lhs in used and not re.fullmatch(r"\s*[A-Za-z_]\w*\s*", rhs) and re.search(r"[&|^~?]", rhs) and not mod.ports.get(lhs, {}).get("dir") == "input":
+                out.add(lhs)
+        changed = True
+        while changed:
+            changed = False
+            for lhs in mod.assigns:
+                if lhs not in out and self._plain(mod, lhs) in out:
+                    out.add(lhs)
+                    changed = True
+        return out
+
+    @staticmethod
+    def _always_targets(mod: Module, a: dict) -> set[str]:
+        """Names assigned with ``<=`` in one always block (the statement after the sensitivity list: a begin...end block or one statement)."""
+        b = mod.body
+        starts = [m.start() for m in re.finditer(r"\balways(_ff|_comb|_latch)?\b", b)]
+        pos = next((x for x in starts if _line_of(b, x, mod.body_line0) == a["line"]), None)
+        if pos is None:
+            return set()
+        m = re.compile(r"\balways(?:_ff|_comb|_latch)?\b\s*(?:@\s*(?:\*|\([^)]*\)))?\s*").match(b, pos)
+        i = m.end() if m else pos
+        if b[i:i + 5] == "begin" and not b[i + 5:i + 6].isalnum():
+            depth, j = 0, i
+            for t in re.finditer(r"\b(begin|end)\b", b[i:]):
+                depth += 1 if t.group(1) == "begin" else -1
+                if depth == 0:
+                    j = i + t.end()
+                    break
+            else:
+                j = len(b)
+            text = b[i:j]
+        else:
+            k = b.find(";", i)
+            text = b[i:(k + 1) if k >= 0 else len(b)]
+        return {t.group(1) for t in re.finditer(r"(?:^|[;)]|\bbegin\b|\belse\b)\s*([A-Za-z_]\w*)\s*(?:\[[^\]]*\]\s*)*<=", text)}
+
+    def _regs_on(self, mod: Module, clocks: set[str], seen: tuple[str, ...] = ()) -> set[str]:
+        """Names in ``mod`` driven by a register clocked by one of ``clocks`` (names in ``mod``), through child modules and aliases."""
+        if mod.name in seen:
+            return set()
+        clocks = set(clocks)
+        out: set[str] = set()
+        for a in mod.always:
+            if a["edges"] and self._plain(mod, a["edges"][0][1]) in clocks:
+                out |= self._always_targets(mod, a)
+        for inst in mod.instances:
+            child = self.by_name.get(inst["type"])
+            if child is None:
+                continue
+            ins = set()
+            for p, e in inst["conns"].items():
+                e = (e or "").strip()
+                if child.ports.get(p, {}).get("dir") == "input" and re.fullmatch(r"[A-Za-z_]\w*", e) and self._plain(mod, e) in clocks:
+                    ins.add(p)
+            if not ins:
+                continue
+            for p in self._regs_on(child, ins, seen + (mod.name,)) & {k for k, v in child.ports.items() if v.get("dir") == "output"}:
+                e = (inst["conns"].get(p) or "").strip()
+                if re.fullmatch(r"[A-Za-z_]\w*", e):
+                    out.add(e)
+        changed = True
+        while changed:
+            changed = False
+            for lhs in mod.assigns:
+                if lhs not in out and self._plain(mod, lhs) in out:
+                    out.add(lhs)
+                    changed = True
+        return out
+
+    def rule_gated_outputs(self) -> None:
+        """STD-CLK-04 (advisory, brief 271): an output port of a module that holds a clock gate is driven by a register on the gated clock. In a real design the
+        gate sits behind the free-running clock's global buffer, so the gated clock arrives about 2 ns later (measured, brief 271); a path from such a register into
+        the parent's logic, on the free-running clock, loses that time. Re-register the port on the free-running clock (a clock enable is fine)."""
+        for mod in self.modules:
+            if mod.file not in self.rtl_files:
+                continue
+            gated = self._gated_nets(mod)
+            if not gated:
+                continue
+            regs = self._regs_on(mod, gated)
+            for port in sorted(p for p, v in mod.ports.items() if v.get("dir") == "output"):
+                if port in regs or self._plain(mod, port) in regs:
+                    root = self._plain(mod, port)
+                    line = next((a["line"] for a in mod.always if a["edges"] and self._plain(mod, a["edges"][0][1]) in gated and root in self._always_targets(mod, a)), 0) or \
+                        next((i["line"] for i in mod.instances if self.by_name.get(i["type"]) is not None
+                              and any(re.fullmatch(rf"\s*{re.escape(root)}\s*", e or "") for e in i["conns"].values())), mod.line)
+                    self.add("STD-CLK-04", mod, line,
+                             f"module {mod.name}: output port {port} is driven by a register on a gated clock ({', '.join(sorted(gated))}); a gated clock lags the free-running clock "
+                             f"behind its global buffer, so a path from {port} into the parent's clock domain loses that time. Drive {port} from a flip-flop on the free-running "
+                             "clock, with no logic between the flip-flop and the port (a clock enable is allowed)", warn=True)
+
     def rule_reset(self) -> None:
         syn = set((self.arch.get("reset") or {}).get("synchronisers") or [])
         waived = self._async_waived_registers()
@@ -1216,6 +1344,7 @@ class Check:
             self.rule_reset_boundary()
             self.rule_comb()
             self.rule_stubs()
+            self.rule_gated_outputs()
             self.rule_init()
             self.rule_init_reset()
             self.rule_cdc()

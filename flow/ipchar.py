@@ -30,6 +30,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from flow import fmax_cap  # noqa: E402
+from flow import ooc_clock_src  # noqa: E402
 from flow import ipvariants as iv  # noqa: E402
 
 BUILD = ROOT / "build" / "ipchar"
@@ -86,7 +87,7 @@ def tcl_word(v) -> str:
 
 def write_jobs(js: list[dict], part: str, path: Path) -> None:
     srcs = sorted({s for j in js for s in j["sources"]})
-    lines = [f"set ipchar(part) {part}", f"set ipchar(sources) {tcl_list(srcs)}", "set ipchar(jobs) {}"]
+    lines = [f"set ipchar(part) {part}", f"set ipchar(sources) {tcl_list(srcs)}", f"set ipchar(clk_src) {{{ooc_clock_src.site(part) or ''}}}", "set ipchar(jobs) {}"]
     for j in js:
         g = [x for k, v in j["generics"].items() for x in (k, v)]
         lines.append("lappend ipchar(jobs) " + tcl_list([f"{j['block']}/{j['wd'].name}", j["top"], str(j["wd"]),
