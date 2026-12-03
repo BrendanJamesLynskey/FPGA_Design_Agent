@@ -20,7 +20,7 @@ module pwr_demo #(parameter W = 32, parameter STAGES = 64, parameter MODE = 0) (
             BUFG u_buf (.I(clk), .O(gclk));
         end
     endgenerate
-    reg [W-1:0] sr [0:STAGES-1];
+    (* shreg_extract = "no" *) reg [W-1:0] sr [0:STAGES-1];   // keep the stages as flip-flops (an SRL would hide the clock load)
     integer i;
     always @(posedge gclk) begin
         if (MODE != 1 || en_q) begin

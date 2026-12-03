@@ -266,3 +266,25 @@ def test_lever_list_unknown_and_not_applicable() -> None:
     assert by["clock_gating"]["status"] == "not_used"
     no_gate = {i["id"]: i for i in PL.inspect("", "", None, allows_clock_gating=False)["items"]}
     assert "spec does not allow" in no_gate["clock_gating"]["advice"]
+
+
+def test_normalise_saif_names(tmp_path: Path) -> None:
+    raw = "(INSTANCE dut\n   (NET\n      (beta\\[0\\] (T0 3))\n      (\\\\br\\[0\\]_i_29_n_0\\  (T0 1))\n      (\\\\v_acc_reg_n_0_\\[19\\]\\  (T0 2))\n"
+    assert PS.normalise_saif(raw).count("(br\\[0\\]_i_29_n_0  (T0 1)") == 1 and "(beta\\[0\\] (T0 3)" in PS.normalise_saif(raw)
+    assert "(\\br\\[0\\]_i_29_n_0  (T0 1)" in PS.normalise_saif(raw, "single")
+    f = tmp_path / "a.saif"
+    f.write_text(raw)
+    assert PS.normalise_files([f]) == ["a.saif: 2 net names rewritten"] and (tmp_path / "a.orig.saif").read_text() == raw
+    assert PS.normalise_files([f]) == ["a.saif: 0 net names rewritten"]          # already normal; the original is kept
+    with pytest.raises(ValueError):
+        PS.normalise_saif(raw, "other")
+
+
+def test_power_tcl_reads_raw_names_then_normalised(tmp_path: Path) -> None:
+    PS.plan(tmp_path, dcp="x.dcp", top="blk", bench="tb", dut_path="dut", clock_mhz=50.0, bench_files=[], scenarios={"active": {"scenario": "x"}})
+    t = (tmp_path / "power.tcl").read_text()
+    assert t.index("active.orig.saif") < t.index("-strip_path tb/dut active.saif") and "power_active_rawnames.rpt" in t
+    (tmp_path / "power_active.rpt").write_text(report(matched="100%   (10/10)", hier=[("blk", 1.0)]))
+    (tmp_path / "power_active_rawnames.rpt").write_text(report(matched="81%   (81/100)", dyn=8667.0))
+    run = PS.collect(tmp_path)["runs"]["active"]
+    assert run["summary"]["nets_matched"]["pct"] == 100 and run["raw_names"]["nets_matched"]["pct"] == 81

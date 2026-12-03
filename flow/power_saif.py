@@ -250,6 +250,36 @@ def evaluate_all(goals: list[G.Goal], rec: dict[str, Any] | None) -> list[dict[s
 
 # --- the scripts -----------------------------------------------------------------------------------------------------
 
+_SAIF_DBL = re.compile(r"^(\s*)\(\\\\(\S+?)\\(\s)", re.M)
+
+
+def normalise_saif(text: str, variant: str = "strip") -> str:
+    """Rewrite the net names xsim writes as ``(\\\\br\\[0\\]_i_29_n_0\\  (T0 ...`` (a doubled leading backslash and a trailing one, seen on nets whose
+    name holds a bracket before its end, such as a LUT output named after the register it feeds) into the form ``read_saif`` matched on the
+    other nets. ``strip``: ``(br\\[0\\]_i_29_n_0  (T0``; ``single``: ``(\\br\\[0\\]_i_29_n_0  (T0``. Whether either raises the annotation
+    coverage is measured, not assumed (results/266_low_power/README.md)."""
+    if variant == "strip":
+        return _SAIF_DBL.sub(lambda m: f"{m.group(1)}({m.group(2)}{m.group(3)}", text)
+    if variant == "single":
+        return _SAIF_DBL.sub(lambda m: f"{m.group(1)}(\\{m.group(2)}{m.group(3)}", text)
+    raise ValueError("variant is strip or single")
+
+
+def normalise_files(paths: list[Path]) -> list[str]:
+    """For each SAIF file: keep the xsim original as ``<name>.orig.saif`` and rewrite the file with :func:`normalise_saif`. Returns, per file, how
+    many net names were rewritten."""
+    out = []
+    for p in paths:
+        text = p.read_text()
+        new = normalise_saif(text)
+        orig = p.with_name(p.stem + ".orig.saif")
+        if not orig.exists():
+            orig.write_text(text)
+        p.write_text(new)
+        out.append(f"{p.name}: {len(_SAIF_DBL.findall(text))} net names rewritten")
+    return out
+
+
 def netlist_conn_include(netlist_text: str, top: str) -> str:
     """A port-connection list for the instance of ``top`` in a bench. A funcsim netlist declares each element of a vector port as its own
     escaped scalar (``\\x_in[63]``); the bench has ordinary vectors of the same base name, so connect ``.\\x_in[63] (x_in[63])``. Use it as
@@ -287,8 +317,13 @@ def power_tcl(dcp: str, scenarios: dict[str, dict[str, str]], strip_path: str, e
     if env_tcl:
         t.append(env_tcl)
     for name, sc in scenarios.items():
-        t += ["reset_switching_activity -all", f"puts \"FDA-SAIF-READ {name}\"",
-              f"read_saif -out_file {sc['report'].rsplit('.', 1)[0]}_unmatched.txt -strip_path {strip_path} {sc['saif']}", f"report_power -file {sc['report']}",
+        raw = sc["report"].rsplit(".", 1)[0] + "_rawnames"
+        t += ["reset_switching_activity -all", f"puts \"FDA-SAIF-READ {name} (names as xsim wrote them)\"",
+              f"read_saif -out_file {raw}_unmatched.txt -strip_path {strip_path} {sc['saif'].rsplit('.', 1)[0]}.orig.saif",
+              f"report_power -file {raw}.rpt",
+              "reset_switching_activity -all", f"puts \"FDA-SAIF-READ {name}\"",
+              f"read_saif -out_file {sc['report'].rsplit('.', 1)[0]}_unmatched.txt -strip_path {strip_path} {sc['saif']}",
+              f"report_power -file {sc['report']}",
               f"report_power -hier all -file {sc['report'].rsplit('.', 1)[0]}_hier.rpt"]
     t.append("exit")
     return "\n".join(t) + "\n"
@@ -313,6 +348,7 @@ def plan(out: Path, *, dcp: str, top: str, bench: str, dut_path: str, scenarios:
                      f"xvlog {netlist_name} $XILINX_VIVADO/data/verilog/src/glbl.v; xvlog -sv -d NETLIST -i . <bench files>",
                      f"xelab -debug typical -timescale 1ns/1ps -L unisims_ver {bench} glbl -s pwr",
                      *[f"xsim pwr -tclbatch sim_{n}.tcl -testplusarg SCENARIO={n}" for n in scenarios],
+                     "python -m flow.power_saif normalise " + " ".join(f"{n}.saif" for n in scenarios),
                      "vivado -mode batch -nojournal -source power.tcl", "python -m flow.power_saif collect <dir>"]}
     (out / "manifest.json").write_text(json.dumps(man, indent=1) + "\n")
     return files
@@ -332,6 +368,10 @@ def collect(d: Path, design: str = "", part: str = "") -> dict[str, Any]:
         runs[n] = run_entry(rp.read_text(), scenario=sc.get("scenario", ""), basis=sc.get("basis", "netlist"),
                             clock_mhz=man["clock_mhz"], clk_per_op=sc.get("clk_per_op"), sim_clocks=sc.get("sim_clocks"),
                             hier_text=hp.read_text() if hp.is_file() else None, report_file=rp.name)
+        rw = d / f"power_{n}_rawnames.rpt"
+        if rw.is_file():                      # the same SAIF with the names as xsim wrote them: shown beside the figure, never used to pass
+            r0 = parse_report(rw.read_text())
+            runs[n]["raw_names"] = {k: r0[k] for k in ("dynamic_w", "total_w", "nets_matched", "confidence")}
     vl = d / "vectorless.rpt"
     rec = record(design or man["top"], part, runs, vl.read_text() if vl.is_file() else None)
     if missing:
@@ -362,6 +402,8 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("dir", type=Path)
     c.add_argument("--design", default="")
     c.add_argument("--part", default="")
+    nm = sub.add_parser("normalise", help="rewrite the doubly escaped net names of xsim SAIF files (keeps <name>.orig.saif)")
+    nm.add_argument("files", nargs="+", type=Path)
     e = sub.add_parser("evaluate", help="judge the SAIF goals of a spec.yaml on power_saif.json")
     e.add_argument("spec", type=Path)
     e.add_argument("record", type=Path)
@@ -374,6 +416,8 @@ def main(argv: list[str] | None = None) -> int:
         plan(a.out, dcp=a.dcp, top=a.top, bench=a.bench, dut_path=a.dut_path, scenarios=sc, bench_files=a.bench_file,
              clock_mhz=a.clock_mhz)
         print(f"wrote {a.out}/manifest.json and the scripts")
+    elif a.cmd == "normalise":
+        print("\n".join(normalise_files(a.files)))
     elif a.cmd == "collect":
         rec = collect(a.dir, a.design, a.part)
         print(json.dumps({k: rec[k] for k in ("design", "runs") if k in rec} | {"runs": sorted(rec["runs"])}, indent=1))

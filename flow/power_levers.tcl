@@ -18,6 +18,12 @@ proc fda_power_levers {file} {
     foreach c [lsort [get_cells -quiet -hier -filter {REF_NAME =~ BUFGCE* || REF_NAME =~ BUFHCE*}]] {
         puts $f "BUF $c [get_property REF_NAME $c] CE=[fda_pl_net_kind [get_pins -quiet $c/CE]]"
     }
+    # 7-series: Vivado turns a BUFGCE into a BUFGCTRL (XILINX_LEGACY_PRIM = BUFGCE) whose enable is CE0 (measured, brief 266)
+    foreach c [lsort [get_cells -quiet -hier -filter {REF_NAME == BUFGCTRL}]] {
+        if {![catch {set lp [get_property XILINX_LEGACY_PRIM $c]}] && $lp eq "BUFGCE"} {
+            puts $f "BUF $c BUFGCE CE=[fda_pl_net_kind [get_pins -quiet $c/CE0]]"
+        }
+    }
     foreach c [lsort [get_cells -quiet -hier -filter {REF_NAME =~ RAMB18* || REF_NAME =~ RAMB36*}]] {
         set line "BRAM $c [get_property REF_NAME $c] ENA=[fda_pl_net_kind [get_pins -quiet $c/ENARDEN]] ENB=[fda_pl_net_kind [get_pins -quiet $c/ENBWREN]]"
         foreach p {DOA_REG DOB_REG} { if {![catch {set v [get_property $p $c]}]} { append line " $p=$v" } }
