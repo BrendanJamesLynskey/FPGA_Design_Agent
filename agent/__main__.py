@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -374,12 +375,29 @@ def document_cmd(a) -> int:
     return 0 if res["ok"] else 1
 
 
+NAME_RE = re.compile(r"[a-z0-9_]+")
+
+
+def design_name_problem(name: str) -> str | None:
+    """Brief 273: a design name is lower-case letters, digits and underscores (the handover schema's ``id`` and the doc step need it). The message
+    gives a valid name made from the bad one; None when the name is fine. Checked at the start of ``run`` and ``resume``, not in the doc step."""
+    if NAME_RE.fullmatch(name or ""):
+        return None
+    fixed = re.sub(r"_+", "_", re.sub(r"[^a-z0-9_]", "_", (name or "").lower())).strip("_") or "design"
+    return (f"the design name {name!r} is not allowed: use lower-case letters, digits and underscores only ([a-z0-9_]+). "
+            f"For example: {fixed!r} (run: --name {fixed}; resume: rename the directory)")
+
+
 def pickup_cmd(a) -> int:
     """Brief 68 D: resume a design from its handover (agent.graph.pickup)."""
     from agent.graph import pickup
     from agent.graph.role_models import parse_roles
     from agent.graph.run import Config, build_graph, checkpointer_for, new_runtime
     ddir = Path(a.run_id).resolve()
+    bad_name = design_name_problem(ddir.name)
+    if bad_name:                                     # brief 273: at the start, before anything is read or run
+        print(f"resume: {bad_name}", file=sys.stderr)
+        return 2
     try:
         ld = pickup.load(ddir)
     except pickup.PickupError as e:
@@ -401,6 +419,9 @@ def pickup_cmd(a) -> int:
     if entry.get("question"):                        # brief 149: nothing matched; a question, not stage 0
         print(json.dumps({**report, "resume": "no entry stage: a question", "question": entry["question"]}, indent=1))
         return 2
+    if ld["handover"].get("partial"):                # brief 273: written by code alone; say what is missing, so nobody trusts prose that is not there
+        report["partial_handover"] = {"reason": ld["handover"]["partial"]["reason"], "missing": ld["handover"]["partial"]["missing"],
+                                      "note": "the handover's facts are from the run records; the descriptive prose is not written (python -m agent document <run-dir> writes it)"}
     report["entry"] = {"stage": entry["stage"], "kind": entry["kind"], "notes": entry.get("notes") or [],
                        "reasons": [{"stage": s, "why": w} for s, w in entry["reasons"]]}
     scope = None
@@ -424,10 +445,12 @@ def pickup_cmd(a) -> int:
     ar = ld["handover"].get("agent_run") or {}
     old_cfg = (ROOT / ar["record"]).parent / "config.json" if ar.get("record") else None
     verif = a.verif_level or (json.loads(old_cfg.read_text()).get("verif_level") if old_cfg and old_cfg.is_file() else None) or "V3"
-    report["settings"] = {"board": board, "verif_level": verif}
+    sk_routing = getattr(a, "skill_routing", None) or "off"          # brief 273: the same option and default as `run`
+    report["settings"] = {"board": board, "verif_level": verif, "skill_routing": sk_routing}
     cfg = Config(spec_md=ddir / "spec.md", name=ddir.name, board=board, model=a.model, stop_after=a.stop_after,
                  harness=a.harness, cc_model=a.cc_model, cc_effort=a.cc_effort, verif_level=verif,
                  profile=a.profile, roles=parse_roles(a.roles), docs=a.docs, permissions=permission_spec(a, ddir.name, build_parser()),
+                 skill_routing=sk_routing, router_model=getattr(a, "router_model", None), router_k=getattr(a, "router_k", None) or 8,
                  **model_kwargs(a, sys.argv[1:]))
     cfg.role_models()
     if a.max_usd is not None:
@@ -802,6 +825,11 @@ def build_parser() -> argparse.ArgumentParser:
     rs.add_argument("--models-file", type=Path, help="design resume: the project's model table (a run resume reads the run's own)")
     rs.add_argument("--model-config", help="design resume: JSON command-line layer of the model table")
     rs.add_argument("--budget-scale", type=float, help="brief 209b: multiplies every stage USD budget and the default run cap")
+    rs.add_argument("--skill-routing", choices=["off", "router"], default="off",
+                    help="brief 273: as for `run` (same default, off): router = a skill shortlist before each stage; the run's config.json and "
+                         "resume.json record which was used")
+    rs.add_argument("--router-model", help="brief 273: as for `run`")
+    rs.add_argument("--router-k", type=int, default=8, help="brief 273: as for `run`")
     rs.add_argument("--allow-fable", action="store_true", help="the owner's flag: permits Fable on a claude_code endpoint")
     rs.add_argument("--allow-model-change", action="store_true", help="resume a run although its model table hash has changed")
     from agent.graph.revise import add_parser as _revise_parser         # brief 159
@@ -904,6 +932,9 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
         return revise_cmd(a)
     if a.cmd == "resume" and newcomer_is_design_resume(a.run_id):
         return pickup_cmd(a)
+    if a.cmd == "resume" and (Path(a.run_id) / "spec.md").is_file() and (bad_name := design_name_problem(Path(a.run_id).resolve().name)):
+        print(f"resume: {bad_name}", file=sys.stderr)      # brief 273: a design directory without a handover still gets the plain name message
+        return 2
     replies = json.loads(a.replies.read_text()) if a.replies else []
     if a.reply:
         replies.insert(0, json.loads(a.reply))
@@ -935,6 +966,9 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
         if a.spec is None:
             a.spec = given.spec
         name = a.name or a.spec.resolve().parent.name
+        bad_name = design_name_problem(name)             # brief 273: refuse at the start, not late in the doc step
+        if bad_name:
+            ap.error(bad_name)
         from agent.graph import profiles as _prof
         settings_doc = None
         if a.settings:                                        # brief 194: the proposals are the interview's input
