@@ -37,7 +37,7 @@ def test_cli_default_arm_is_h1_and_a0_is_baseline(monkeypatch, extra, want) -> N
 
     monkeypatch.setattr("agent.graph.run.Config", fake)
     with pytest.raises(_Stop):
-        m.main(["run", "spec.md", *extra])
+        m.main(["run", "spec.md", "--name", "x", *extra])   # brief 273: the name (else the folder's) must be [a-z0-9_]+
     assert seen["harness_arms"] == want
     assert Config(spec_md=Path("spec.md"), name="x", harness_arms=want).arms == (() if want == "A0" else tuple(want.split(",")))
 
