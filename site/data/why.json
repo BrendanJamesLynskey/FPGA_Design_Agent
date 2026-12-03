@@ -17,7 +17,7 @@
    "causes_n": 9,
    "direct_cdc1": 38,
    "direct_wns": 0.079,
-   "drawer_n": 11,
+   "drawer_n": 12,
    "exp_n": 13,
    "fibre_ns": 0.83,
    "findings_n": 19,
@@ -57,6 +57,15 @@
    "rq_pass": 9,
    "rq_pending": 2,
    "rq_total": 11,
+   "rs9_after_q": 8,
+   "rs9_before_q": 0,
+   "rs9_compound": 311,
+   "rs9_designs": 38,
+   "rs9_find": 343,
+   "rs9_neg": 125,
+   "rs9_sample": 40,
+   "rs9_total": 397,
+   "rs9_xref": 212,
    "rs_def": 276,
    "rs_def_high": 200,
    "rs_runs": 40,
@@ -180,6 +189,34 @@
     ],
     "not_yet": "Of those 391 requirements, 0 have been agreed by a human so far: 391 are drafts. The matrix therefore shows what the evidence covers, not yet that a person has accepted the specification. The requirements report is shown on a reference design, not yet on a board pilot's own results: the KR260 pilot's report replaces this example once its board results are in. Where a requirement came from is found by matching words against your request and the interview, so a requirement that matches neither is shown as unrecorded, not as a guess.",
     "title": "Traceable from your specification to the evidence"
+   },
+   {
+    "claim": "Each requirement is read against ten public requirement-writing rules and an EARS pattern. A finding is a question put to you, never a refusal and never a silent edit.",
+    "example": {
+     "sources": [
+      {
+       "path": "results/269_requirements_style/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/269_requirements_style/summary.json"
+      },
+      {
+       "path": "results/269_requirements_style/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/269_requirements_style/README.md"
+      }
+     ],
+     "text": "Across the 38 committed designs that carry requirements, 343 of 397 requirements break at least one rule as written (311 are compound statements, 212 refer to other text instead of saying it, 125 are negatives). On one deliberately vague request, the requirements stage asked 0 advisory writing questions before this change (its blocking questions were the same kind as now) and 8 after it, naming \"quickly\", \"appropriately\", \"where possible\" and \"and/or\" and offering one EARS rewrite; one run each, so the difference in other questions is the model's variation."
+    },
+    "id": "reqstyle",
+    "link": {
+     "href": "agent.html",
+     "label": "How the requirements work runs, round by round"
+    },
+    "means": [
+     "Code finds vague or filler words, escape clauses such as \"where possible\", \"and/or\", two responses in one statement, a number with no unit, a measured quantity with no tolerance, pronouns, negatives, a cross-reference in place of the content, and a missing verification method. A word that is exact in one sentence and vague in another is passed to the reviewer's model, whose reply is checked in code.",
+     "A statement whose condition follows its response can be offered in the EARS form (\"When a frame ends, the core shall pulse DONE.\"). You accept or refuse it; the requirement changes only when you say yes. The generated requirements document shows each requirement's EARS pattern beside its verification method.",
+     "The rules are the ones the public UNSW course Requirements Writing teaches, which follows the INCOSE Guide to Writing Requirements. The INCOSE guide itself is members-only and is not claimed."
+    ],
+    "not_yet": "This is not a claim of INCOSE conformance, and it judges how a requirement is written, not whether it is right. Against 40 statements labelled by one model the checks agree well on compound statements, cross-references and negatives they find, and miss about half the negatives and most vague words that need context; the labels are not a human's. The corpus is mostly the agent's own long test statements, and no existing specification has been rewritten.",
+    "title": "Requirements are checked against writing rules, and you decide every change"
    },
    {
     "claim": "You can leave the agent to work from a specification, or steer it at every stage, and the agent keeps a record of who did what.",
@@ -402,7 +439,7 @@
   ],
   "intro": {
    "answer": "An FPGA engineer's flow, run by an agent and judged by evidence.",
-   "note": "It does the implementation work of an FPGA engineer and shows each result against your specification, with the simulators, Vivado and, where one is attached, a board, so your time goes to what the design must do and to whether the evidence is enough. This is the one-page summary: 11 drawers, each a claim that opens to what it means, an example from this project with its numbers, what it does not do yet, and where to read more. These are development results; no held-out score exists yet."
+   "note": "It does the implementation work of an FPGA engineer and shows each result against your specification, with the simulators, Vivado and, where one is attached, a board, so your time goes to what the design must do and to whether the evidence is enough. This is the one-page summary: 12 drawers, each a claim that opens to what it means, an example from this project with its numbers, what it does not do yet, and where to read more. These are development results; no held-out score exists yet."
   },
   "values": {
    "all3_E": 20.0,
@@ -421,7 +458,7 @@
    "causes_n": 9,
    "direct_cdc1": 38,
    "direct_wns": 0.079,
-   "drawer_n": 11,
+   "drawer_n": 12,
    "exp_n": 13,
    "fibre_ns": 0.83,
    "findings_n": 19,
@@ -461,6 +498,15 @@
    "rq_pass": 9,
    "rq_pending": 2,
    "rq_total": 11,
+   "rs9_after_q": 8,
+   "rs9_before_q": 0,
+   "rs9_compound": 311,
+   "rs9_designs": 38,
+   "rs9_find": 343,
+   "rs9_neg": 125,
+   "rs9_sample": 40,
+   "rs9_total": 397,
+   "rs9_xref": 212,
    "rs_def": 276,
    "rs_def_high": 200,
    "rs_runs": 40,
