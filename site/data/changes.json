@@ -9,7 +9,8 @@
    "2026-11-28",
    "2026-11-30",
    "2026-12-01",
-   "2026-12-02"
+   "2026-12-02",
+   "2026-12-03"
   ],
   "prs": [
    232,
@@ -120,12 +121,13 @@
    390,
    391,
    393,
-   395
+   395,
+   397
   ],
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 79,
+   "changes_n": 80,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -2419,6 +2421,13 @@
     "pages": [],
     "pr": 395,
     "title": "A portable setting for IP blocks that are not for an FPGA"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 397,
+    "title": "A power requirement can now be stated for a switching activity (power"
    }
   ],
   "smaller": {
@@ -2780,17 +2789,37 @@
       }
      ],
      "text": "A portable setting for IP blocks that are not for an FPGA: --target portable (also an interview question and a Start-page switch) asks for RTL with no vendor primitives, attributes or initial values, a reset on every state register, and memories and clock crossings behind swappable wrappers. Open tools check it: a source scan, a Yosys elaboration and Yosys generic synthesis. Four portable runs passed; the same scan finds one of four runs made without the setting portable. Not ASIC sign-off."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/266_low_power/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/266_low_power/README.md"
+      },
+      {
+       "path": "docs/low_power.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/low_power.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-03",
+       "n": 397,
+       "title": "266: low-power expertise: SAIF power goals and flow, lever list, declared clock gates"
+      }
+     ],
+     "text": "A power requirement can now be stated for a switching activity (power, idle power, or energy per operation, each with the scenario it holds for), and it is judged only on a SAIF-annotated power report of the routed netlist that matched nearly all nets, never on the vectorless number. The flow writes the scenario scripts, renames the net names that Vivado's SAIF reader misses, and keeps the raw and renamed reads side by side. A power requirement now routes the low-power skills to the Designer, a list of the low-power levers the finished design uses is recorded (advisory), and a clock gate that the specification allows is accepted by the standards gate. A LayerNorm unit from a partner lane's private specification was run through it; no power figure from that case passes a goal yet, and the page says so in the results folder."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 79 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 80 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 79,
+   "changes_n": 80,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
