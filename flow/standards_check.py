@@ -616,9 +616,15 @@ class Check:
         return sig
 
     def declared_gate(self, module: str, inst: dict) -> dict | None:
-        """Brief 266: the ``clock_gates`` entry of architecture.yaml for this BUFGCE or BUFHCE instance (same primitive, CE connected), else None."""
+        """Brief 266: the ``clock_gates`` entry of architecture.yaml for this BUFGCE or BUFHCE instance (same primitive, CE connected), or
+        a ``// std-waive: STD-CLK-01 <reason>`` on or above the instance line (the reason names the requirement that allows the gate), else None."""
         if not re.fullmatch(r"BUFGCE|BUFHCE", inst["type"]) or not (inst["conns"].get("CE") or "").strip():
             return None
+        mod = self.by_name.get(module)
+        w = self.waivers.get(mod.file, {}) if mod else {}
+        for ln in (inst["line"], inst["line"] - 1):
+            if ln in w and w[ln][0] == "STD-CLK-01" and w[ln][1]:
+                return {"instance": inst["name"], "primitive": inst["type"], "reason": w[ln][1], "enable": inst["conns"].get("CE"), "via": "waiver"}
         for g in self.arch.get("clock_gates") or []:
             if isinstance(g, dict) and str(g.get("instance")) == inst["name"] and str(g.get("module") or module) == module \
                     and str(g.get("primitive")) == inst["type"] and g.get("reason") and g.get("enable"):
@@ -689,7 +695,10 @@ class Check:
                     continue
                 self.add("STD-CLK-01", mod, a["line"],
                          f"module {mod.name}: clock {sig} is driven inside the module ({drv}): a derived or gated "
-                         f"clock; use a clock enable on the declared clock")
+                         f"clock; use a clock enable on the declared clock"
+                         + (" (or, when the specification allows a gated clock, for example for a power goal: declare the BUFGCE in "
+                            "architecture.yaml clock_gates: {instance, primitive, enable, reason}, or put '// std-waive: STD-CLK-01 <the "
+                            "requirement that allows it>' on the instance line)" if re.search(r"BUFGCE|BUFHCE", drv) else ""))
             for pm in _POSITIONAL_CLK.finditer(mod.body):
                 self.add("STD-CLK-01", mod, _line_of(mod.body, pm.start(), mod.body_line0),
                          f"instance {pm.group(2)} ({pm.group(1)}): a clock-buffer primitive connected by position; connect "
@@ -726,7 +735,7 @@ class Check:
                     why = (" (it switches on its CE pins: use BUFGMUX_CTRL, declared in architecture.yaml clock_muxes)"
                            if inst["type"].startswith("BUFGMUX") else "; use a clock enable instead"
                            + (" (or, when the specification allows a gated clock, for example for a power goal, declare it in architecture.yaml "
-                              "clock_gates: {instance, primitive, enable, reason})" if re.fullmatch(r"BUFGCE|BUFHCE", inst["type"]) else ""))
+                              "clock_gates: {instance, primitive, enable, reason}, or put '// std-waive: STD-CLK-01 <the requirement that allows it>' on the instance line)" if re.fullmatch(r"BUFGCE|BUFHCE", inst["type"]) else ""))
                     self.add("STD-CLK-01", mod, inst["line"], f"module {mod.name}: {inst['type']} gates a clock{why}")
                     continue
                 child = self.by_name.get(inst["type"])

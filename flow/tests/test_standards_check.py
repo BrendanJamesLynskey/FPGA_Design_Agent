@@ -512,3 +512,12 @@ def test_clk_01_declared_clock_gate_brief_266(tmp_path):
     # a gate built from logic is still refused, declared or not
     logic = GATE_RTL.replace("BUFGCE u_gate (.I(clk), .CE(en_q), .O(gclk));", "assign gclk = clk & en_q;")
     assert "STD-CLK-01" in failing(run(tmp_path / "l", logic, {**GATE_ARCH, "clock_gates": [GATE_DECL]}))
+
+
+def test_clk_01_gate_waiver_with_reason_brief_266(tmp_path):
+    """The same gate is accepted by a waiver with a reason on the instance line; without a reason it is refused (and STD-WAIVE-01 says so)."""
+    ok = GATE_RTL.replace("  BUFGCE u_gate", "  // std-waive: STD-CLK-01 the power requirement allows one BUFGCE\n  BUFGCE u_gate")
+    res = run(tmp_path / "w", ok, GATE_ARCH)
+    assert "STD-CLK-01" not in failing(res) and "STD-CDC-01" not in failing(res), res["STD-CLK-01"]["findings"]
+    bare = GATE_RTL.replace("  BUFGCE u_gate", "  // std-waive: STD-CLK-01\n  BUFGCE u_gate")
+    assert "STD-CLK-01" in failing(run(tmp_path / "b", bare, GATE_ARCH))
