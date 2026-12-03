@@ -78,7 +78,7 @@ as above; block figures at the default value only.
 - **Does `report_power` credit a held-off BUFHCE? No.** Variant (a): active clock row 2.05 mW, idle 2.04 mW; held off or running, the clock row is the same, as with the BUFGCE.
 - **Does gating pay in the estimate? No: the CE-only block has the same clock row (2.37 and 2.36 mW) as the gated brief 270 block (2.34 mW idle), and is far below the gated v2.2 block (3.30 mW idle).**
 - **`power_opt_design`:** its report lists 7 of the block's 2,365 registers as tool-gated (2,352 are already gated by the user's enables) and, in the engine, 22 of 60,402 registers and 17 of 85 BRAMs, with 170 BRAM write-mode changes. Block power is unchanged to 0.1 uW; the block costs 3 LUT more.
-- Hold on paths entering the gated domain for (a): GATED_A_PLACEHOLDER
+- Hold on paths entering the gated domain for (a): worst hold +0.118 ns (inside a block, gated register to gated register, skew +0.013 ns), worst setup into it +6.080 ns; the engine's worst setup path leaves the gated domain (a LayerNorm output register to the top-k selector's enable) at 0.000 ns with clock skew -1.505 ns, so BUFHCE with pblocks cut the skew from about 2 ns to about 1.5 ns but did not remove it. 3 BUFHCE, 7,110 gated registers.
 
 ## Known gaps and limits
 
