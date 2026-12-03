@@ -125,12 +125,13 @@
    397,
    398,
    399,
-   400
+   400,
+   402
   ],
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 83,
+   "changes_n": 84,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -2452,6 +2453,13 @@
     "pages": [],
     "pr": 400,
     "title": "The agent changed its own LayerNorm block again"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 402,
+    "title": "Resuming a design the agent has just built no longer needs a hand-written handover. A run that ends at or after stage 2 writes its own handover; when documentation was off"
    }
   ],
   "smaller": {
@@ -2885,17 +2893,33 @@
       }
      ],
      "text": "The agent changed its own LayerNorm block again, this time so that its outputs come straight from flip-flops on the free-running clock (the partner lane had taken the earlier version back out of its engine because the output registers sat on the gated clock, which arrives later behind the global buffer). One live run: bit-exact at both parameter values on the partner lane's hidden vector files and unit script, latency and size unchanged; the whole engine with the block missed its clock target in the partner lane's flow by a few hundredths of a nanosecond in one run, and the block's SAIF power is above the hand-written block's. A new advisory standards check flags a module output driven by a register on a gated clock, and the out-of-context flows now model the clock buffer by default for the parts it was measured on. One block, one run; three hand-made variants are reported separately."
+    },
+    {
+     "evidence": [
+      {
+       "path": "docs/agent.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-03",
+       "n": 402,
+       "title": "273: resume works straight on a stage-2 design (own handover, skill-routing flag, early name check)"
+      }
+     ],
+     "text": "Resuming a design the agent has just built no longer needs a hand-written handover. A run that ends at or after stage 2 writes its own handover; when documentation was off, it is a partial one written by code from the run records, with every descriptive field marked as not written (nothing is invented) and a marker that resume prints. The resume command also takes the same skill-routing option as a fresh run, with the same default, and records which was used. A design name with capitals or spaces is refused at the start with a valid suggestion, instead of failing late in the documentation step. Checked by tests with no model and no Vivado."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 83 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 84 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 83,
+   "changes_n": 84,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
