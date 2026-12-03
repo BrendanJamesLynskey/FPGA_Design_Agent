@@ -1,0 +1,264 @@
+{
+ "schema": 1,
+ "what": "Numbers of brief 271: the agent's LayerNorm block changed to specification v2.2 (outputs registered on the free-running clock). Vivado 2026.1, out of context, xc7a100tcsg324-1, 20 ns. Engine: the partner lane's engine with the block in place of the fallback, clock source property BUFGCTRL_X0Y16. Block alone: power by SAIF (uW), normalised names.",
+ "agent_run": {
+  "live_runs": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "verification_level": "V2",
+  "stop_after_stage": 2,
+  "stage2_gates": "passed",
+  "plan_cost_estimate_usd": 1.789,
+  "wall_seconds": 846,
+  "turns": 53
+ },
+ "function": {
+  "vectors_each_value": 2026,
+  "unit_vectors_each_value": 10000,
+  "eps26": {
+   "vectors_mismatch": 0,
+   "unit_mismatch": 0,
+   "latency_clk": 247,
+   "valid_wide_count": 0
+  },
+  "eps30": {
+   "vectors_mismatch": 0,
+   "unit_mismatch": 0,
+   "latency_clk": 247,
+   "valid_wide_count": 0
+  }
+ },
+ "rtl_diff_against_270": {
+  "files_changed": 3,
+  "files_unchanged": 1,
+  "lines_added": 27,
+  "lines_removed": 15,
+  "by_file": {
+   "top": {
+    "added": 21,
+    "removed": 8
+   },
+   "clock_control": {
+    "added": 2,
+    "removed": 0
+   },
+   "core": {
+    "added": 4,
+    "removed": 7
+   }
+  }
+ },
+ "block_270_reference_this_session": {
+  "lut": 1167,
+  "ff": 2365,
+  "dsp": 5,
+  "wns_ns_unbuffered": 9.493,
+  "whs_ns_unbuffered": 0.037,
+  "wns_ns_clock_source": 9.766,
+  "whs_ns_clock_source": 0.011,
+  "active_uw": 2498.7,
+  "idle_uw": 2335.7
+ },
+ "block_v22": {
+  "eps26": {
+   "lut": 1166,
+   "ff": 2365,
+   "dsp": 5,
+   "bram_tile": 0,
+   "wns_ns": 9.038,
+   "whs_ns": 0.044,
+   "active_dynamic_uw": 3461.9,
+   "active_clock_uw": 3306.4,
+   "active_coverage_pct": 100,
+   "active_confidence": "High",
+   "idle_dynamic_uw": 3300.6,
+   "idle_clock_uw": 3300.5,
+   "idle_coverage_pct": 100,
+   "idle_confidence": "High"
+  },
+  "eps30": {
+   "lut": 1165,
+   "ff": 2365,
+   "dsp": 5,
+   "bram_tile": 0,
+   "wns_ns": 8.847,
+   "whs_ns": 0.024,
+   "active_dynamic_uw": 3837.1,
+   "active_clock_uw": 3681.4,
+   "active_coverage_pct": 100,
+   "active_confidence": "High",
+   "idle_dynamic_uw": 3674.7,
+   "idle_clock_uw": 3674.5,
+   "idle_coverage_pct": 100,
+   "idle_confidence": "High"
+  },
+  "timing_with_clock_source_eps26": {
+   "wns_ns": 8.754,
+   "whs_ns": 0.011
+  }
+ },
+ "fallback_same_flow": {
+  "active_uw": 3020,
+  "idle_uw": 2870
+ },
+ "engine_v22": {
+  "setup_wns_ns": -0.03,
+  "setup_tns_ns": -0.119,
+  "setup_failing_endpoints": 4,
+  "hold_whs_ns": 0.013,
+  "hold_ths_ns": 0.0,
+  "hold_failing_endpoints": 0,
+  "worst_setup": {
+   "slack_ns": "-0.030ns",
+   "start": "u_lnf/y_out_reg[73]/C",
+   "end": "tk_id_reg[1][1]/CE",
+   "logic_levels": "18",
+   "clock_skew": "-0.311ns"
+  },
+  "worst_hold": {
+   "slack_ns": "0.013ns",
+   "start": "u_core/u_decoder/u_mha/head_out_reg[2][5][5]/C",
+   "end": "u_core/u_decoder/u_mha/concat_out_reg[37][5]/D",
+   "clock_skew": "0.261ns"
+  },
+  "lut": 26765,
+  "ff": 60402,
+  "gated_registers": 4026,
+  "hold_into_gated_domain_ns": 0.017,
+  "setup_into_gated_ns": 3.875,
+  "setup_from_gated_ns": 4.536
+ },
+ "planner_variants_hand_made": {
+  "b_ce_only": {
+   "engine": {
+    "setup_wns_ns": 0.202,
+    "setup_tns_ns": 0.0,
+    "setup_failing_endpoints": 0,
+    "hold_whs_ns": 0.014,
+    "hold_ths_ns": 0.0,
+    "hold_failing_endpoints": 0,
+    "worst_setup": {
+     "slack_ns": "0.202ns",
+     "start": "j_cnt_reg[1]_rep/C",
+     "end": "tk_id_reg[0][0]/CE",
+     "logic_levels": "17",
+     "clock_skew": "-0.036ns"
+    },
+    "worst_hold": {
+     "slack_ns": "0.014ns",
+     "start": "u_core/u_decoder/u_mha/v_vec_reg[31][7]/C",
+     "end": "u_core/u_decoder/u_mha/v_cache_wr_reg[31][7]/D",
+     "clock_skew": "0.260ns"
+    },
+    "lut": 26782,
+    "ff": 60402
+   },
+   "block_eps26": {
+    "lut": 1173,
+    "ff": 2365,
+    "dsp": 5,
+    "bram_tile": 0,
+    "wns_ns": 10.691,
+    "whs_ns": 0.1,
+    "active_dynamic_uw": 2528.6,
+    "active_clock_uw": 2371.0,
+    "active_coverage_pct": 100,
+    "active_confidence": "High",
+    "idle_dynamic_uw": 2356.9,
+    "idle_clock_uw": 2356.7,
+    "idle_coverage_pct": 100,
+    "idle_confidence": "High"
+   }
+  },
+  "a_bufhce_pblocks_270_block": {
+   "engine": {
+    "setup_wns_ns": 0.0,
+    "setup_tns_ns": 0.0,
+    "setup_failing_endpoints": 0,
+    "hold_whs_ns": 0.019,
+    "hold_ths_ns": 0.0,
+    "hold_failing_endpoints": 0,
+    "worst_setup": {
+     "slack_ns": "0.000ns",
+     "start": "u_lnf/u_core/y_out_reg[740]/C",
+     "end": "tk_id_reg[0][4]/CE",
+     "logic_levels": "18",
+     "clock_skew": "-1.505ns"
+    },
+    "worst_hold": {
+     "slack_ns": "0.019ns",
+     "start": "u_core/u_decoder/u_mha/v_vec_reg[22][13]/C",
+     "end": "u_core/u_decoder/u_mha/v_cache_wr_reg[22][13]/D",
+     "clock_skew": "0.266ns"
+    },
+    "lut": 26867,
+    "ff": 60414
+   },
+   "block_eps26": {
+    "lut": 1167,
+    "ff": 2365,
+    "dsp": 5,
+    "bram_tile": 0,
+    "wns_ns": 10.292,
+    "whs_ns": 0.1,
+    "active_dynamic_uw": 2205.4,
+    "active_clock_uw": 2049.9,
+    "active_coverage_pct": 100,
+    "active_confidence": "High",
+    "idle_dynamic_uw": 2043.7,
+    "idle_clock_uw": 2043.6,
+    "idle_coverage_pct": 100,
+    "idle_confidence": "High"
+   },
+   "pblock_regions_chosen_by_executor": {
+    "u_ln1": "X1Y1",
+    "u_ln2": "X1Y2",
+    "u_lnf": "X0Y2"
+   }
+  },
+  "d_ce_only_power_opt_design": {
+   "engine": {
+    "setup_wns_ns": 0.103,
+    "setup_tns_ns": 0.0,
+    "setup_failing_endpoints": 0,
+    "hold_whs_ns": 0.012,
+    "hold_ths_ns": 0.0,
+    "hold_failing_endpoints": 0,
+    "worst_setup": {
+     "slack_ns": "0.103ns",
+     "start": "j_cnt_reg[2]/C",
+     "end": "tk_val_reg[4][10]/CE",
+     "logic_levels": "17",
+     "clock_skew": "-0.123ns"
+    },
+    "worst_hold": {
+     "slack_ns": "0.012ns",
+     "start": "u_core/u_decoder/u_mha/v_vec_reg[6][10]/C",
+     "end": "u_core/u_decoder/u_mha/v_cache_wr_reg[6][10]/D",
+     "clock_skew": "0.268ns"
+    },
+    "lut": 26804,
+    "ff": 60402
+   },
+   "block_eps26": {
+    "lut": 1176,
+    "ff": 2365,
+    "dsp": 5,
+    "bram_tile": 0,
+    "wns_ns": 10.832,
+    "whs_ns": 0.11,
+    "active_dynamic_uw": 2528.3,
+    "active_clock_uw": 2370.8,
+    "active_coverage_pct": 100,
+    "active_confidence": "High",
+    "idle_dynamic_uw": 2356.9,
+    "idle_clock_uw": 2356.7,
+    "idle_coverage_pct": 100,
+    "idle_confidence": "High"
+   },
+   "power_opt_block_tool_gated_registers": 7,
+   "power_opt_engine_tool_gated_registers": 22,
+   "power_opt_engine_tool_gated_brams": 17
+  }
+ }
+}
