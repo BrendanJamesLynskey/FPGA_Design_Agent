@@ -158,6 +158,7 @@ class LLMs:
     review: LLM
     reader: LLM
     reader3: LLM | None = None
+    style: LLM | None = None       # brief 269: the model that judges doubtful words (the reviewer's model); None leaves the judgement out
 
 
 @dataclass
@@ -389,6 +390,114 @@ def apply_amendment(spec: dict[str, Any], led: dict[str, Any], am: dict[str, Any
     return spec, revised, refused
 
 
+# ---- requirement-writing style (brief 269): REQ-STYLE rules by code, doubtful words by the reviewer's model, EARS offers --------------------------------------
+STYLE_MAX = 8                    # advisory questions put to the user in a run (the blocking questions come first and are never crowded out)
+STYLE_JUDGE_SYSTEM = "graph/readiness/style_judge_system"
+STYLE_JUDGE_USER = "graph/readiness/style_judge_user"
+_YES = re.compile(r"^\s*(yes|y|accept|accepted|ok|okay|agreed|please do)\b", re.I)
+_NO = re.compile(r"^\s*(no|n|refuse|refused|keep|reject|leave it|as written)\b", re.I)
+
+
+def style_rows(spec: dict[str, Any]) -> list[dict[str, Any]]:
+    return [{"id": str(r["id"]), "text": R.norm(r.get("text")), "method_stated": R.method_of(r) is not None} for r in R.reqs_of(spec) if R.norm(r.get("text"))]
+
+
+def _judge_prompts_here() -> bool:
+    from agent.core import prompts as P
+    try:
+        P.load(STYLE_JUDGE_SYSTEM)
+        P.load(STYLE_JUDGE_USER)
+        return True
+    except P.PromptUnavailable:
+        return False
+
+
+def style_judge(llm: LLM, items: list[dict[str, Any]]) -> tuple[list[dict[str, Any]] | None, str]:
+    """The reviewer's judgement of the doubtful words (code lists them, ``flow.req_style.doubtful_words``): is the word vague in its own sentence? Returns
+    ``(judgements, note)``; the judgements are those the reply gives for an id and a word that were asked about (anything else is dropped); None when the prompt is
+    not at the pinned knowledge commit or the reply is not usable (the note says which). The prompt text is private (``graph/readiness/style_judge_*``)."""
+    from agent.core import prompts as P
+    try:
+        system, user_t = P.load(STYLE_JUDGE_SYSTEM), P.load(STYLE_JUDGE_USER)
+    except P.PromptUnavailable:
+        return None, "the style-judge prompt is not in the pinned knowledge commit (it takes effect when the pin moves)"
+    d = parse_json(llm(system, user_t.replace("{rows}", json.dumps(items, indent=1))))
+    if d is None or not isinstance(d.get("judgements"), list):
+        return None, "the style judge returned no usable reply"
+    asked = {(str(i["id"]), w) for i in items for w in i["words"]}
+    out = []
+    for j in d["judgements"]:
+        if isinstance(j, dict) and (str(j.get("id")), str(j.get("word", "")).lower()) in asked and isinstance(j.get("vague"), bool):
+            out.append({"id": str(j["id"]), "word": str(j["word"]).lower(), "vague": j["vague"], "why": R.norm(j.get("why"))[:200], "question": R.norm(j.get("question"))[:300]})
+    return out, ""
+
+
+def style_questions(spec: dict[str, Any], llm: LLM | None, budget: "Budget", rnd: dict[str, Any]) -> list[Q]:
+    """The advisory questions of round 1: one for each code finding (at most three a row), an EARS rewrite offer for a requirement whose condition follows its response,
+    and a question for each doubtful word the reviewer's model judged vague. Never blocking, never a change: the user answers or declines."""
+    from flow import req_style as RS
+    rows = style_rows(spec)
+    res = RS.check_rows(rows)
+    qs = RS.questions(rows)
+    out = [Q(id="", text=q["text"], code=q["code"], topic="requirement", ids=[q["id"]], blocking=False, source="code",
+             reason=q["proposal"]) for q in qs]
+    rnd["style"] = {"counts": res["counts"], "judge": "not asked" + (": no doubtful words" if not res["counts"]["doubtful_rows"] else (": no model given" if llm is None else ": the prompt is not at the pinned knowledge commit"))}
+    items = [{"id": r["id"], "text": next(x["text"] for x in rows if x["id"] == r["id"]), "words": r["doubtful"]} for r in res["rows"] if r["doubtful"]]
+    if items and llm is not None and _judge_prompts_here() and budget.spend("style_judge"):
+        got, note = style_judge(llm, items)
+        rnd["style"]["judge"] = note or f"{len(got or [])} judgement(s)"
+        for j in got or []:
+            if j["vague"]:
+                out.append(Q(id="", text=f"{j['id']} uses the word {j['word']!r}, which reads as vague here ({j['why']}). " + (j["question"] or "What value or behaviour do you mean?"),
+                             code="REQ-STYLE-01", topic="requirement", ids=[j["id"]], blocking=False, source="reviewer"))
+    return out[:STYLE_MAX]
+
+
+def style_step(design: Path, spec: dict[str, Any], llms: "LLMs", answerer: "Answerer | None", budget: "Budget", rnd: dict[str, Any], start_id: int) -> tuple[dict[str, Any], int]:
+    """Round 1's advisory pass. Put to the answerer, a yes to an EARS offer is applied by code (the offered text, nothing else); a no is recorded; any other answer is an
+    answer to the question and goes to the amender like every other. A requirement is never changed without an answer. Returns ``(spec, next question number)``."""
+    qs = style_questions(spec, llms.style, budget, rnd)
+    for q in qs:
+        start_id += 1
+        q.id = f"S{start_id}"
+    st = rnd.setdefault("style", {})
+    st["questions"] = [q.as_dict() for q in qs]
+    st["accepted"], st["refused"], st["unanswered"] = [], [], 0
+    if answerer is None or not qs:
+        st["unanswered"] = len(qs)
+        return spec, start_id
+    to_amend: list[Q] = []
+    revised: list[str] = []
+    spec = json.loads(json.dumps(spec))
+    by = {str(r["id"]): r for r in R.reqs_of(spec)}
+    for q in qs:
+        a, ev = answerer.answer(q)
+        a = str(a or "")
+        if a.strip().lower() in ("", "not specified"):
+            st["unanswered"] += 1
+            continue
+        q.answer, q.by, q.evidence = a, getattr(answerer, "name", "answerer"), ev
+        if q.code == "REQ-STYLE-EARS":
+            if _YES.match(a) and q.reason and q.ids and q.ids[0] in by:
+                by[q.ids[0]]["text"] = q.reason
+                by[q.ids[0]]["style_rewrite"] = {"pattern": "EARS", "accepted_by": q.by, "when": R.now()}
+                revised.append(q.ids[0])
+                st["accepted"].append(q.ids[0])
+                continue
+            if _NO.match(a):
+                st["refused"].append(q.ids[0] if q.ids else "")
+                continue
+        to_amend.append(q)
+    if revised:
+        R.update_ledger(design, spec, revised=revised)
+    if to_amend and budget.spend("amend"):
+        spec, rev, ref = _amend_apply(design, spec, llms.review, to_amend, rnd)
+        st["amended"], st["amend_refused"] = rev, ref
+        if rev or ref:
+            R.update_ledger(design, spec, revised=rev)
+    return spec, start_id
+
+
 # ---- the loop ----------------------------------------------------------------------------------------------------------------------------
 @dataclass
 class Result:
@@ -426,6 +535,7 @@ def run_stage0(design: Path, spec: dict[str, Any], request: str, *, level: str, 
     probes: list[dict[str, Any]] | None = None
     probes_for = ""
     asked_total = 0
+    style_n = 0
     R.update_ledger(design, spec)                  # every id of the starting set is on record before any amendment: a deleted id stays retired
     for n in range(1, limits.max_rounds + 1):
         rnd: dict[str, Any] = {"n": n, "questions": [], "amendments": [], "refused": []}
@@ -458,6 +568,9 @@ def run_stage0(design: Path, spec: dict[str, Any], request: str, *, level: str, 
         rnd["mechanical"] = [p.as_dict() for p in mech]
         qs: list[Q] = [Q(id="", text=p.question, code=p.code, topic=p.topic, ids=[p.id] if p.id not in ("interface", "set", "trace") else [], blocking=p.blocks(level), source="code")
                        for p in mech if p.blocks(level)]                     # a repair that did not work is asked of the user
+        # 1b. brief 269: requirement-writing style, advisory (round 1 only): findings are questions, never refusals
+        if n == 1 and R.reqs_of(spec):
+            spec, style_n = style_step(design, spec, llms, answerer, budget, rnd, style_n)
         # 2. the reviewer (round 1, and again when rows changed)
         if budget.spend("review"):
             want = level == "strict" and not any(isinstance(r.get("compliance"), (dict, str)) for r in R.reqs_of(spec))
@@ -607,6 +720,11 @@ def report_markdown(res: Result) -> str:
         qs = r.get("questions") or []
         out.append(f"| {r['n']} | {len(qs)} | {sum(bool(q.get('answer')) for q in qs)} | {(r.get('probes') or {}).get('count', '-')} | "
                    f"{(str(round(ag['rate'] * 100)) + '%') if ag else '-'} | {len(ag.get('disagreements', []))} | {len(ag.get('gaps', []))} |")
+    sty = (rounds[0].get("style") if rounds else None) or {}
+    if sty.get("counts"):
+        c = sty["counts"]
+        out += ["", f"Writing style (advisory, `flow/req_style.py`): {c['with_a_finding']} of {c['requirements']} requirements have a finding ({c['findings']} in all); "
+                    f"{len(sty.get('questions') or [])} question(s) put forward, {len(sty.get('accepted') or [])} EARS rewrite(s) accepted, {len(sty.get('refused') or [])} refused, {sty.get('unanswered', 0)} unanswered."]
     out += ["", "A probe set can be too small to find the ambiguity that matters: the number of probes and their categories are in `build/requirements/readiness.json`. "
             "Two readers who agree have read the requirements the same way; they can share a misreading, which is why the third reader is a different model and why the user's "
             "confirmation of each requirement from its show-back packet is a separate field (`validated_by_user`), never inferred from agreement.", ""]
@@ -655,8 +773,9 @@ def gate_step(rt: Any, spec: dict[str, Any], level: str, answerer: Answerer | No
     """The stage-0 hook of ``agent run --readiness on`` (after the interview). Returns ``(spec, summary)``; ``summary['requirements_stop']`` is set when the
     gate did not pass. The models are the purposes ``reqreview``, ``reqreader`` and ``reqreader3``."""
     log = rt.run_dir / "claude_code_calls.jsonl"
-    llms = LLMs(review=rt.resolver.text("reqreview", label="reqreview", claude_log=log), reader=rt.resolver.text("reqreader", label="reqreader", claude_log=log),
-                reader3=rt.resolver.text("reqreader3", label="reqreader3", claude_log=log))
+    review_llm = rt.resolver.text("reqreview", label="reqreview", claude_log=log)
+    llms = LLMs(review=review_llm, reader=rt.resolver.text("reqreader", label="reqreader", claude_log=log),
+                reader3=rt.resolver.text("reqreader3", label="reqreader3", claude_log=log), style=review_llm)
     fr = R.read_frozen(rt.design)
     if fr and fr.get("hash"):                                   # frozen already: unchanged is ready; a change returns to stage 0 and is recorded
         ch = R.changed_since_freeze(rt.design, spec)
@@ -702,7 +821,7 @@ def main(argv: list[str] | None = None) -> int:
         def oracle_llm(system: str, user: str) -> dict[str, Any]:
             return parse_json(call(a.review_model)(system, user)) or {}
         who = SpecOracle(Path(a.hidden_spec), oracle_llm)
-    res = run_stage0(design, spec, request, level=a.level, llms=LLMs(review=call(a.review_model, "medium"), reader=call(a.reader_model), reader3=call(a.reader3_model)),
+    res = run_stage0(design, spec, request, level=a.level, llms=LLMs(review=call(a.review_model, "medium"), reader=call(a.reader_model), reader3=call(a.reader3_model), style=call(a.review_model, "medium")),
                      answerer=who, limits=R.Limits(max_rounds=a.max_rounds, max_calls=a.max_calls), answers=load_answers(design))
     write_records(design, res)
     print(("frozen" if res.frozen else "NOT ready") + f" after {len(res.state['rounds'])} round(s)" + (f": {res.stop}" if res.stop else ""))
