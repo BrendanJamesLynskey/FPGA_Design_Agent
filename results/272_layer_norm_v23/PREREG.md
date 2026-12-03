@@ -52,3 +52,11 @@ of traps, the hidden-acceptance wording and the measured columns removed (the fa
 - No new live run once the weekly usage reading is 65 percent or more; all work stops at 70 percent (`BLOCKED:`). The reading was 54 percent at the start.
 - No Vivado outside heavy slot 2. Nulls and failures first: a run that fails a check is reported as it stands, with its figures.
 - No generic-lesson pull request unless the run shows a new general lesson.
+
+## Amendment 1 (planner, owner direction of 2026-12-03; written 2026-12-03 20:23:27, after run 1 had started at 20:19:52 and before any result of run 1 was read)
+
+Run 1 is unchanged: the agent alone, no planner input, as registered above. Honest note on timing: the amendment reached the executor while run 1 was already running, so it is registered after run 1 started, not before.
+
+Conditional run 2, labelled **Designer adopting a planner suggestion**, scored separately from run 1. It happens only if run 1's block fails any hidden check, the engine timing, the clocking inspection, or power below the fallback (still at most 2 live runs in total). In it the change
+request names, in plain words, the approach of the planner's clock-enable-only candidate from brief 271 (every register on clk with enables; no clock primitive), with that candidate's diff against the brief 271 v2.2 block attached as a notes file in the design folder. The candidate's RTL is never copied into
+the design or the run folder; the Designer must review the suggestion and adopt or reject it in its own run, so the run record shows which. Same hidden scoring and pass criteria as run 1; reported next to run 1, never merged with it.
