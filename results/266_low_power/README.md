@@ -1,13 +1,16 @@
 # Brief 266: a low-power expertise (power requirement, design choices, measured check)
 
-Status 2026-12-03: items 1 to 3 built and tested; item 4 (a LayerNorm unit from a partner lane's private specification) run to stage 2 in six live runs and scored on the hidden side;
-**three steps of item 4 still wait for a heavy slot** (see Known gaps and limits). Plain headline first.
+Status 2026-12-03: items 1 to 3 built and tested; item 4 (a LayerNorm unit from a partner lane's private specification) run to stage 2 in six live runs, scored on the hidden side, and its three scored blocks measured with SAIF at full annotation (the slot job, run by the planner 07:23 to 07:36). The partner lane's own power scripts did not run on these blocks (see Known gaps and limits). Plain headline first.
 
 ## Headline
 
-- **Did the agent meet the SAIF power requirement? Not shown.** The first SAIF power figures of the three scored blocks were taken with a SAIF whose net names Vivado's `read_saif` matched only in 81 to 82 percent of the nets,
-  so none of them may be used to pass or fail the goals (rule: under 90 percent coverage a figure is reported, never used to pass). Renaming the net names xsim writes (a doubled backslash form) raised the annotation of the one block
-  tried from 81 to 100 percent and its active dynamic power from 8.67 mW to 2.50 mW (`records/saif_names_fix.json`); the other blocks' figures with normalised names are the pending slot job.
+- **Did the agent meet the SAIF power requirement? No.** With the net names xsim writes renamed (`records/saif_names_fix.json`), Vivado's `read_saif` annotated 100 percent of the nets of all three scored blocks
+  (`records/ln_blocks_normalised.json`). Active dynamic power at 50 MHz: 2.46 mW (A1), 2.50 mW (A3), 3.13 mW (B1), against a goal of at most 2 mW; idle: 2.37, 2.34 and 3.00 mW against at most 0.2 mW.
+  The clock row is almost all of it (2.38, 2.34 and 3.02 mW active). All three are below the hand-written block's published 4.11 mW active and 3.97 mW idle.
+  Before the names fix the same blocks read 81 to 82 percent annotated, and A3 read 8.67 mW active (`records/ln_blocks_raw_names.json`): an under-annotated SAIF overstated power 3.5 times here.
+- **The report gives no credit for a gated clock, measured.** In the gating demonstration (`gate_demo/`, 64 stages of 32 bits, 50 MHz) a clock enable cut dynamic power from 4.18 to 1.64 mW active and from 3.80 to 1.16 mW idle;
+  the BUFGCE version read 4.57 and 4.20 mW, and its clock row stayed at 4.20 mW even with the enable stated constant 0 by `set_case_analysis`. So a goal on idle power with the clock included cannot be shown met for a
+  BUFGCE design by Vivado's estimate; it needs another method (a board measurement or a stated clock duty), which is a follow-up.
 - **Did it meet the hidden bit-exact check? Yes, for every run scored.** 6 of 6 runs have 0 mismatches on the partner lane's 2,026 vectors (bench written for this brief, start on the falling edge) and 0 on the 10,000 vectors of its unit script when that script drives start on the falling edge and waits 10 clocks after reset.
   The unit script as written (start at the rising edge, no wait after reset) passes 2 of the 6 blocks (A1, A2) and times out on 4 (A3, A4, B1, B2) while every value is right: a start that races the block, and blocks that need clocks after reset release before they accept a start.
   Both are recorded; the specification says nothing about readiness after reset.
@@ -36,7 +39,8 @@ Status 2026-12-03: items 1 to 3 built and tested; item 4 (a LayerNorm unit from 
 - `records/agent_runs.json`: the six stage-2 runs (cost, gate result, stop reason, hidden mismatches, latency).
 - `records/ln_blocks_raw_names.json`: out-of-context post-route figures (LUT, FF, DSP, block RAM, WNS at 20 ns) and SAIF power of the three scored blocks with the net names as xsim wrote them (coverage 81 to 82 percent: reported, not used to pass).
 - `records/saif_names_fix.json`: the same SAIF of one block before and after renaming.
-- `gate_demo/`: the public synthetic block, bench and scripts for the clock-gating demonstration (not yet run on a valid design: see below).
+- `records/ln_blocks_normalised.json`: the same three blocks with the SAIF net names normalised (100 percent annotated); the power figures in the headline.
+- `gate_demo/`: the public synthetic block, bench and scripts for the clock-gating demonstration (free-running, clock enable, BUFGCE; results in the headline).
 
 ### The six runs (numbers only)
 
@@ -73,9 +77,9 @@ Power is not compared, because no block of either arm has a figure that may be u
 
 ## Known gaps and limits
 
-- **Pending heavy-slot job (about one hour in slot 2; the Arm lane held both slots from 03:25 to past 07:00):** `_scratch_266/evals2.sh`: (1) the clock-gating demonstration on the public synthetic block (the first attempt collapsed the shift register into SRLs, 64 flip-flops, and a script fault stopped mode 2; fixed
-  in this PR with `shreg_extract`), (2) the normalised-name power of the other two blocks, (3) the partner lane's own power scripts on the same routed netlist, with both annotation rates, (4) the lever dump with the BUFGCTRL fix. Until they run, no block has a power figure that passes or fails a goal, and the
-  partner lane's cross-check is not done. Their cross-check will probably show the same name problem in their 83 percent; that is a prediction, not a finding.
+- **The partner lane's own power scripts did not run on these blocks.** In the slot job their netlist simulation produced no SAIF (their power step then stopped: `ln_active.saif` does not exist), so the
+  side-by-side cross-check with their 83 percent annotation is not done. Their 83 percent probably has the same doubled-backslash name cause found here; that is a prediction, not a finding.
+- The low-power lever dump ran on the three routed blocks (private); its counts are not published.
 - The closure loop does not run the scenario benches itself. The agent runs here stopped at stage 2; the SAIF step and the scoring were run outside the loop, so the loop's closure on a SAIF goal has fixture tests only.
 - A power goal only in `spec.yaml` does not route the power skills; the spec's words do.
 - Stage 2 passed in 2 of 6 runs; n is 1 to 3 per arm. No claim about the arms rests on it. Live run 6 of at most 8; no further run was started once the weekly reading reached 45 percent.
