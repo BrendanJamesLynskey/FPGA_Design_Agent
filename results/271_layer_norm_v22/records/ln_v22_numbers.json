@@ -110,15 +110,15 @@
   "hold_failing_endpoints": 0,
   "worst_setup": {
    "slack_ns": "-0.030ns",
-   "start": "u_lnf/y_out_reg[73]/C",
-   "end": "tk_id_reg[1][1]/CE",
+   "start": "final LayerNorm output register",
+   "end": "top-k selector register enable (enable pin)",
    "logic_levels": "18",
    "clock_skew": "-0.311ns"
   },
   "worst_hold": {
    "slack_ns": "0.013ns",
-   "start": "u_core/u_decoder/u_mha/head_out_reg[2][5][5]/C",
-   "end": "u_core/u_decoder/u_mha/concat_out_reg[37][5]/D",
+   "start": "attention-block register",
+   "end": "attention-block register",
    "clock_skew": "0.261ns"
   },
   "lut": 26765,
@@ -139,15 +139,15 @@
     "hold_failing_endpoints": 0,
     "worst_setup": {
      "slack_ns": "0.202ns",
-     "start": "j_cnt_reg[1]_rep/C",
-     "end": "tk_id_reg[0][0]/CE",
+     "start": "a loop counter register",
+     "end": "top-k selector register enable (enable pin)",
      "logic_levels": "17",
      "clock_skew": "-0.036ns"
     },
     "worst_hold": {
      "slack_ns": "0.014ns",
-     "start": "u_core/u_decoder/u_mha/v_vec_reg[31][7]/C",
-     "end": "u_core/u_decoder/u_mha/v_cache_wr_reg[31][7]/D",
+     "start": "attention-block register",
+     "end": "attention-block register",
      "clock_skew": "0.260ns"
     },
     "lut": 26782,
@@ -180,15 +180,15 @@
     "hold_failing_endpoints": 0,
     "worst_setup": {
      "slack_ns": "0.000ns",
-     "start": "u_lnf/u_core/y_out_reg[740]/C",
-     "end": "tk_id_reg[0][4]/CE",
+     "start": "final LayerNorm output register",
+     "end": "top-k selector register enable (enable pin)",
      "logic_levels": "18",
      "clock_skew": "-1.505ns"
     },
     "worst_hold": {
      "slack_ns": "0.019ns",
-     "start": "u_core/u_decoder/u_mha/v_vec_reg[22][13]/C",
-     "end": "u_core/u_decoder/u_mha/v_cache_wr_reg[22][13]/D",
+     "start": "attention-block register",
+     "end": "attention-block register",
      "clock_skew": "0.266ns"
     },
     "lut": 26867,
@@ -211,9 +211,9 @@
     "idle_confidence": "High"
    },
    "pblock_regions_chosen_by_executor": {
-    "u_ln1": "X1Y1",
-    "u_ln2": "X1Y2",
-    "u_lnf": "X0Y2"
+    "first_instance": "X1Y1",
+    "second_instance": "X1Y2",
+    "final_instance": "X0Y2"
    }
   },
   "d_ce_only_power_opt_design": {
@@ -226,15 +226,15 @@
     "hold_failing_endpoints": 0,
     "worst_setup": {
      "slack_ns": "0.103ns",
-     "start": "j_cnt_reg[2]/C",
-     "end": "tk_val_reg[4][10]/CE",
+     "start": "a loop counter register",
+     "end": "top-k selector register enable (enable pin)",
      "logic_levels": "17",
      "clock_skew": "-0.123ns"
     },
     "worst_hold": {
      "slack_ns": "0.012ns",
-     "start": "u_core/u_decoder/u_mha/v_vec_reg[6][10]/C",
-     "end": "u_core/u_decoder/u_mha/v_cache_wr_reg[6][10]/D",
+     "start": "attention-block register",
+     "end": "attention-block register",
      "clock_skew": "0.268ns"
     },
     "lut": 26804,

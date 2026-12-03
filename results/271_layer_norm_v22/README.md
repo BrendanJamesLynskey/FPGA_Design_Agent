@@ -6,8 +6,7 @@ Pre-registration: [PREREG.md](PREREG.md) (written before the run). Records: [rec
 ## Headline
 
 - **Does the engine with the v2.2 block meet 50 MHz, setup and hold, in the partner lane's flow? No, by a hair.** Setup WNS -0.030 ns, TNS -0.119 ns, 4 failing endpoints; hold WHS +0.013 ns, 0 failing. The
-  v2.1 block in the same flow had -0.125 ns and 73 failing endpoints (partner lane's figure). The worst path no longer starts at the gated domain: it runs from the final LayerNorm's output register on `clk` to the top-k
-  register enable (18 logic levels, clock skew -0.311 ns), the same path family as the hand-written block's worst path (+0.067 ns in that flow, partner lane's figure). The output-register fix removed the 1.8 to 2.1 ns skew
+  v2.1 block in the same flow had -0.125 ns and 73 failing endpoints (partner lane's figure). The worst path no longer starts at the gated domain: it runs from the final LayerNorm's output register on `clk` to the top-k selector's register enable (18 logic levels, clock skew -0.311 ns), the same path family as the hand-written block's worst path (+0.067 ns in that flow, partner lane's figure). The output-register fix removed the 1.8 to 2.1 ns skew
   from the block's outputs; what is left is placement variation of about 0.1 to 0.3 ns on a path that is not the block's (hand-made variants below: +0.202, +0.103 and 0.000 ns on the same path).
 - **Both EPS_SHIFT values pass every hidden check: yes.** 0 mismatches on 2,026 of 2,026 vectors and 10,000 of 10,000 unit-script vectors at each value, latency 247 clocks, valid pulse one clock wide.
 - **What did the change cost against brief 270?** Size and latency nothing: 1,166 LUT and 2,365 FF at the default value (270: 1,167 and 2,365), 5 DSP, 0 BRAM, 247 clocks (270: 247). **Power: more, and above the fallback in this tool flow.**
@@ -31,8 +30,8 @@ Pre-registration: [PREREG.md](PREREG.md) (written before the run). Records: [rec
 |---|---|
 | Engine, v2.2 block, setup | WNS -0.030 ns, TNS -0.119 ns, 4 failing endpoints |
 | Engine, v2.2 block, hold | WHS +0.013 ns, THS 0.000 ns, 0 failing |
-| Worst setup path | `u_lnf/y_out_reg[73]` (on `clk`) to `tk_id_reg[1][1]` CE, 18 levels, skew -0.311 ns |
-| Worst hold path | `u_mha` head output register to concat register D, +0.013 ns, skew +0.261 ns (not in the block) |
+| Worst setup path | final LayerNorm output register (on `clk`) to the top-k selector's register enable, 18 levels, skew -0.311 ns |
+| Worst hold path | attention-block register to register, +0.013 ns, skew +0.261 ns (not in the block) |
 | Hold on paths into the gated domain, worst | +0.017 ns (inside a block, gated register to gated register, skew +0.273 ns); 4,026 gated registers |
 | Setup, into gated domain / out of it | +3.875 ns / +4.536 ns (the latter ends at the output register's enable) |
 | Engine size | 26,765 LUT, 60,402 FF |
@@ -70,11 +69,11 @@ as above; block figures at the default value only.
 
 | Variant | Engine setup WNS / TNS / failing | Engine hold WHS / THS / failing | Worst setup path (start to end, skew) | Block alone LUT / FF, WNS | Block power active / idle |
 |---|---|---|---|---|---|
-| (b) CE-only v2.2 block: no clock gating, the same enable applied as flip-flop clock enables | +0.202 / 0.000 / 0 ns | +0.014 / 0.000 / 0 ns | `j_cnt_reg` to `tk_id_reg` CE, 17 levels, -0.036 ns | 1,173 / 2,365, +10.691 ns | 2.53 / 2.36 mW |
-| (a) brief 270 block with the BUFGCE replaced by a BUFHCE (CE_TYPE SYNC) and one pblock per LayerNorm instance | 0.000 / 0.000 / 0 ns | +0.019 / 0.000 / 0 ns | `u_lnf` output register to `tk_id_reg` CE, 18 levels, -1.505 ns | 1,167 / 2,365, +10.292 ns | 2.21 / 2.04 mW |
-| (d) variant (b) with `power_opt_design` after `opt_design` | +0.103 / 0.000 / 0 ns | +0.012 / 0.000 / 0 ns | `j_cnt_reg` to `tk_id_reg` CE, 17 levels, -0.123 ns | 1,176 / 2,365, +10.832 ns | 2.53 / 2.36 mW |
+| (b) CE-only v2.2 block: no clock gating, the same enable applied as flip-flop clock enables | +0.202 / 0.000 / 0 ns | +0.014 / 0.000 / 0 ns | a loop counter to the top-k selector's enable, 17 levels, -0.036 ns | 1,173 / 2,365, +10.691 ns | 2.53 / 2.36 mW |
+| (a) brief 270 block with the BUFGCE replaced by a BUFHCE (CE_TYPE SYNC) and one pblock per LayerNorm instance | 0.000 / 0.000 / 0 ns | +0.019 / 0.000 / 0 ns | final LayerNorm output register to the top-k selector's enable, 18 levels, -1.505 ns | 1,167 / 2,365, +10.292 ns | 2.21 / 2.04 mW |
+| (d) variant (b) with `power_opt_design` after `opt_design` | +0.103 / 0.000 / 0 ns | +0.012 / 0.000 / 0 ns | a loop counter to the top-k selector's enable, 17 levels, -0.123 ns | 1,176 / 2,365, +10.832 ns | 2.53 / 2.36 mW |
 
-- Pblock regions for (a) were chosen by the executor, not the placer (a pblock needs a stated region): `u_ln1` X1Y1, `u_ln2` X1Y2, `u_lnf` X0Y2. Placement succeeded on the first try.
+- Pblock regions for (a) were chosen by the executor, not the placer (a pblock needs a stated region): first LayerNorm instance X1Y1, second X1Y2, final one X0Y2. Placement succeeded on the first try.
 - Latency 247 clocks and zero mismatches at both values in simulation for (a) and (b) (a behavioural BUFHCE model for (a)); (d) has the same RTL as (b).
 - **Does `report_power` credit a held-off BUFHCE? No.** Variant (a): active clock row 2.05 mW, idle 2.04 mW; held off or running, the clock row is the same, as with the BUFGCE.
 - **Does gating pay in the estimate? No: the CE-only block has the same clock row (2.37 and 2.36 mW) as the gated brief 270 block (2.34 mW idle), and is far below the gated v2.2 block (3.30 mW idle).**
