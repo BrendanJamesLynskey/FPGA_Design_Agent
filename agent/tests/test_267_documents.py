@@ -75,8 +75,8 @@ def test_every_document_is_generated_from_the_records_and_passes_its_gate(design
     assert "| REQ-01 | SHALL |" in t and "| REQ-02 | SHOULD |" in t and "| REQ-03 | WILL |" in t
     assert "confirmed by Sam on 2026-11-30" in t and "derived default, not confirmed by the user" in t
     assert "Status: generated, not approved" in t
-    m = re.search(r"\| REQ-01 \| SHALL \| [^|]* \| (\w[^|]*) \|", t)
-    assert m and m.group(1).strip() == "T"
+    m = re.search(r"\| REQ-01 \| SHALL \| [^|]* \| ([^|]*) \| ([^|]*) \| (\w[^|]*) \|", t)       # brief 269: EARS and Acceptance sit between the text and the method
+    assert m and m.group(1).strip() == "ubiquitous" and m.group(2).strip() == "not stated" and m.group(3).strip() == "T"
     plan = (design / G.FILES["verification_plan"]).read_text()
     assert "| REQ-01 | V-COUNT | sim_test | independent bench | pass |" in plan and "2 seeded faults" in plan
     spec = (design / G.FILES["design_spec"]).read_text()
