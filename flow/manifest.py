@@ -62,7 +62,7 @@ COVERS = ("schema", "design", "variant", "top", "part", "inputs", "inputs_tcl", 
 FLOW_PY = ("flow/prepare.py", "flow/srcorder.py", "flow/vhdl.py", "flow/ltx_fix.py")   # vhdl.py orders VHDL sources
 # switches that change the result (in the build ID) and switches that only add reports (recorded)
 RESULT_SWITCHES = ("FDA_INCREMENTAL", "FDA_ILA_INSERT")
-REPORT_SWITCHES = ("FDA_XPROBE", "FDA_RESULT_HASH", "FDA_BUILD_CACHE")
+REPORT_SWITCHES = ("FDA_XPROBE", "FDA_POWER_LEVERS", "FDA_RESULT_HASH", "FDA_BUILD_CACHE")
 # not hashed: where the build ran, how far it goes (a build stopped early has no bitstream, and the build cache resumes
 # a longer build from it, so the stage must not change the ID), and the cache's own resume lines (the incremental
 # reference is hashed by content in settings instead)

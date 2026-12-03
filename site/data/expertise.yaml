@@ -553,6 +553,8 @@ areas:
        board/zedboard/power-config, board/kr260/power-config, procedures/ultrafast~power, techniques/timing-concepts]
   checks:
   - {file: flow/gates.py, gate: power_junction_ok, enforced: true, what: "The junction temperature computed for the board's real cooling must fit the limit."}
+  - {file: flow/power_saif.py, gate: MIN_COVERAGE, enforced: false, what: "A power goal stated for a switching activity (power, idle power or energy per operation) is judged only on a SAIF-annotated power report of the routed netlist whose read matched almost all of the nets (a threshold in the code); a vectorless number never passes it."}
+  - {file: flow/power_levers.py, gate: clock_gating, enforced: false, what: "Advisory list of the low-power levers the finished design uses: clock gating, register enables, block RAM enables, DSP registers, and no clock built from logic."}
   - {file: agent/graph/stages.py, gate: power_ok, enforced: true, what: "Part of the power-closure stage gate: total on-chip power and junction temperature must be within the limits for the board's power source, and the board tools refuse to program a build that fails."}
   evidence:
   - kind: agent
@@ -563,7 +565,8 @@ areas:
   cards: []
   gaps:
   - "The power figures are Vivado's estimates, not measurements at the supply."
-  - "Low-power coding techniques have skills, but no run compares them."
+  - "The low-power levers are ranked from the vendor documents; their sizes are measured on one synthetic block and one partner-lane block, not on a range of designs."
+  - "The closure loop does not yet run the power scenarios itself: the scenario bench is written for the block and run by the SAIF step."
 - id: toolflow
   name: Tool flow
   summary: Non-project batch Vivado, reproducible builds, report reading, cross-probing a failing path to its source line, and what changes between Vivado versions.

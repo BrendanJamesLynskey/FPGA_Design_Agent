@@ -788,6 +788,17 @@ def gt_plan_tool(s: Session) -> dict:
 STOPS = ["synth", "place", "route", "bitstream"]
 
 
+def _power_goal(design: Path) -> bool:
+    """True when the design's spec.yaml states a power, idle-power or energy goal or a power budget (brief 266)."""
+    try:
+        import yaml
+        sp = yaml.safe_load((design / "spec.yaml").read_text()) or {}
+    except Exception:                                  # noqa: BLE001 (no spec, or one that does not parse: no goal)
+        return False
+    return bool((sp.get("budget") or {}).get("power_w")) or any(
+        isinstance(g, dict) and str(g.get("metric", "")).startswith(("power", "idle_power", "energy")) for g in sp.get("goals") or [])
+
+
 @tool("build", "Run the Vivado flow (flow/run_vivado.sh, memory-capped) up to a stage, then the stage gates. "
                "until: synth (post_synth reports), place, route (post_route reports), bitstream. "
                "variant ila (debug cores from probes.yaml) always runs to the bitstream.",
@@ -812,6 +823,8 @@ def build(s: Session, until: str = "bitstream", variant: str = "base") -> dict:
                 "output": "build not run (nothing was synthesised): constraints are incomplete before synthesis.\n" +
                           "\n".join(f"{x['rule']} {x['message']}" for x in missing) + ("\n" + "\n".join(notes) if notes else "")}
     env = {"FDA_STOP_AFTER": until}
+    if _power_goal(s.design):                          # brief 266: the build also lists the low-power levers the design uses (evidence only)
+        env["FDA_POWER_LEVERS"] = "1"
     if getattr(s, "policy_run_dir", None):             # brief 196: the run's pinned security request, which the design's build.yaml cannot override
         from agent.graph import profiles as _profiles
         env.update(_profiles.security_env(s.policy_run_dir))

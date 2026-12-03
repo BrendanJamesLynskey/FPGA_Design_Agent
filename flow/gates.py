@@ -933,11 +933,26 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         "cdc": cdc,
         "power": power,
         "power_environment": env,
+        **_power_saif_evidence(d),
         "bitstream": {"file": bit.name, "bytes": bit.stat().st_size if bit.exists() else 0} if routed else None,
         "build_stamp": prep.get("build_stamp"),
         "sources_sha256": prep.get("sources_sha256"),
         **_xprobe_evidence(d),
     }
+
+
+def _power_saif_evidence(d: Path) -> dict[str, Any]:
+    """Brief 266: the SAIF power record (``flow/power_saif.py``) and the low-power lever list (``flow/power_levers.py``) of this build when they were made, else no key (so a build without one
+    changes no result and no golden request). Evidence only; the closure loop judges the SAIF goals on it."""
+    out: dict[str, Any] = {}
+    for key, name in (("power_saif", "power_saif.json"), ("power_levers", "power_levers.json")):
+        f = d / name
+        if f.is_file():
+            try:
+                out[key] = json.loads(f.read_text())
+            except ValueError:
+                pass
+    return out
 
 
 def _xprobe_evidence(d: Path) -> dict[str, Any]:

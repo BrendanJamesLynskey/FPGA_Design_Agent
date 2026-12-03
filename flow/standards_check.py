@@ -601,13 +601,35 @@ class Check:
             return None
 
     def resolve_alias(self, mod: Module, sig: str, depth: int = 0) -> str:
-        """Follow ``assign a = b;`` where b is a plain identifier."""
+        """Follow ``assign a = b;`` where b is a plain identifier, and the output of a declared clock gate to its input clock."""
         sig = sig.split(".")[0]
         if sig in mod.assigns and depth < 8:
             rhs = mod.assigns[sig][0]
             if re.fullmatch(r"\s*[A-Za-z_]\w*\s*", rhs):
                 return self.resolve_alias(mod, rhs.strip(), depth + 1)
+        if depth < 8:
+            for inst in mod.instances:
+                if self.declared_gate(mod.name, inst) and (inst["conns"].get("O") or "").strip() == sig:
+                    src = (inst["conns"].get("I") or "").strip()
+                    if re.fullmatch(r"[A-Za-z_]\w*", src):
+                        return self.resolve_alias(mod, src, depth + 1)
         return sig
+
+    def declared_gate(self, module: str, inst: dict) -> dict | None:
+        """Brief 266: the ``clock_gates`` entry of architecture.yaml for this BUFGCE or BUFHCE instance (same primitive, CE connected), or
+        a ``// std-waive: STD-CLK-01 <reason>`` on or above the instance line (the reason names the requirement that allows the gate), else None."""
+        if not re.fullmatch(r"BUFGCE|BUFHCE", inst["type"]) or not (inst["conns"].get("CE") or "").strip():
+            return None
+        mod = self.by_name.get(module)
+        w = self.waivers.get(mod.file, {}) if mod else {}
+        for ln in (inst["line"], inst["line"] - 1):
+            if ln in w and w[ln][0] == "STD-CLK-01" and w[ln][1]:
+                return {"instance": inst["name"], "primitive": inst["type"], "reason": w[ln][1], "enable": inst["conns"].get("CE"), "via": "waiver"}
+        for g in self.arch.get("clock_gates") or []:
+            if isinstance(g, dict) and str(g.get("instance")) == inst["name"] and str(g.get("module") or module) == module \
+                    and str(g.get("primitive")) == inst["type"] and g.get("reason") and g.get("enable"):
+                return g
+        return None
 
     def clock_ports(self, mod: Module, memo: dict[str, set[str]] | None = None) -> set[str]:
         """Input ports of ``mod`` its registers (or children) use as a clock."""
@@ -673,7 +695,10 @@ class Check:
                     continue
                 self.add("STD-CLK-01", mod, a["line"],
                          f"module {mod.name}: clock {sig} is driven inside the module ({drv}): a derived or gated "
-                         f"clock; use a clock enable on the declared clock")
+                         f"clock; use a clock enable on the declared clock"
+                         + (" (or, when the specification allows a gated clock, for example for a power goal: declare the BUFGCE in "
+                            "architecture.yaml clock_gates: {instance, primitive, enable, reason}, or put '// std-waive: STD-CLK-01 <the "
+                            "requirement that allows it>' on the instance line)" if re.search(r"BUFGCE|BUFHCE", drv) else ""))
             for pm in _POSITIONAL_CLK.finditer(mod.body):
                 self.add("STD-CLK-01", mod, _line_of(mod.body, pm.start(), mod.body_line0),
                          f"instance {pm.group(2)} ({pm.group(1)}): a clock-buffer primitive connected by position; connect "
@@ -704,9 +729,13 @@ class Check:
                                          f"instance {inst['name']}: inputs {', '.join(sorted(known))} are not the declared input "
                                          f"domains' clocks ({', '.join(sorted(w for w in want if w))})")
                     continue
+                if GATING_PRIMS.match(inst["type"]) and self.declared_gate(mod.name, inst):
+                    continue                    # brief 266: a gate the architecture declares (a requirement allows it): its output is its input's domain
                 if GATING_PRIMS.match(inst["type"]):
                     why = (" (it switches on its CE pins: use BUFGMUX_CTRL, declared in architecture.yaml clock_muxes)"
-                           if inst["type"].startswith("BUFGMUX") else "; use a clock enable instead")
+                           if inst["type"].startswith("BUFGMUX") else "; use a clock enable instead"
+                           + (" (or, when the specification allows a gated clock, for example for a power goal, declare it in architecture.yaml "
+                              "clock_gates: {instance, primitive, enable, reason}, or put '// std-waive: STD-CLK-01 <the requirement that allows it>' on the instance line)" if re.fullmatch(r"BUFGCE|BUFHCE", inst["type"]) else ""))
                     self.add("STD-CLK-01", mod, inst["line"], f"module {mod.name}: {inst['type']} gates a clock{why}")
                     continue
                 child = self.by_name.get(inst["type"])

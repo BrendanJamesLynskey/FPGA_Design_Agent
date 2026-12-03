@@ -1,0 +1,93 @@
+{
+ "schema": 1,
+ "what": "Stage-2 runs (RTL and the agent's own verification, no Vivado) of a LayerNorm unit from a partner lane's private specification; numbers only. Scored on the hidden side by a bench written for this brief and by the partner lane's unit script (see README).",
+ "setup": {
+  "harness": "claude_code",
+  "model": "claude-sonnet-5-5",
+  "effort": "medium",
+  "verification_level": "V2",
+  "stop_after_stage": 2,
+  "skill_routing": "router",
+  "max_usd": 4
+ },
+ "runs": [
+  {
+   "id": "A1",
+   "arm": "A",
+   "agent_build": "ab71744c",
+   "stage2_gates": "stopped",
+   "stop": "6 visits; STD-CLK-01 and STD-CDC-01 refused the BUFGCE the spec allows",
+   "plan_cost_usd": 3.2555,
+   "hidden_vectors_2026_bad": 0,
+   "hidden_vectors_10000_bad": 0,
+   "latency_clk": 207,
+   "unit_script_as_written": "pass",
+   "unit_script_falling_edge_and_settle": "pass"
+  },
+  {
+   "id": "A2",
+   "arm": "A",
+   "agent_build": "declared clock gate in architecture.yaml accepted",
+   "stage2_gates": "stopped",
+   "stop": "6 visits; the agent did not declare the gate; STD-CLK-01 and STD-CDC-01",
+   "plan_cost_usd": 3.0804,
+   "hidden_vectors_2026_bad": 0,
+   "hidden_vectors_10000_bad": 0,
+   "latency_clk": 208,
+   "unit_script_as_written": "pass",
+   "unit_script_falling_edge_and_settle": "pass"
+  },
+  {
+   "id": "A3",
+   "arm": "A",
+   "agent_build": "reasoned waiver on the instance line accepted",
+   "stage2_gates": "passed",
+   "stop": "done",
+   "plan_cost_usd": 2.6765,
+   "hidden_vectors_2026_bad": 0,
+   "hidden_vectors_10000_bad": 0,
+   "latency_clk": 247,
+   "unit_script_as_written": "fail (needs settling clocks after reset release; passes with 10)",
+   "unit_script_falling_edge_and_settle": "pass"
+  },
+  {
+   "id": "A4",
+   "arm": "A",
+   "agent_build": "as A3",
+   "stage2_gates": "stopped",
+   "stop": "6 visits; STD-CDC-01 and one of the agent's own tests",
+   "plan_cost_usd": 4.1581,
+   "hidden_vectors_2026_bad": 0,
+   "hidden_vectors_10000_bad": 0,
+   "latency_clk": 190,
+   "unit_script_as_written": "fail (same cause as A3 or the start race)",
+   "unit_script_falling_edge_and_settle": "pass"
+  },
+  {
+   "id": "B1",
+   "arm": "B",
+   "agent_build": "as A3",
+   "stage2_gates": "passed",
+   "stop": "done",
+   "plan_cost_usd": 3.2343,
+   "hidden_vectors_2026_bad": 0,
+   "hidden_vectors_10000_bad": 0,
+   "latency_clk": 212,
+   "unit_script_as_written": "fail (start driven at the rising edge races the block; passes when driven at the falling edge)",
+   "unit_script_falling_edge_and_settle": "pass"
+  },
+  {
+   "id": "B2",
+   "arm": "B",
+   "agent_build": "as A3",
+   "stage2_gates": "stopped",
+   "stop": "6 visits; the standards gate",
+   "plan_cost_usd": 2.2074,
+   "hidden_vectors_2026_bad": 0,
+   "hidden_vectors_10000_bad": 0,
+   "latency_clk": 205,
+   "unit_script_as_written": "fail (same)",
+   "unit_script_falling_edge_and_settle": "pass"
+  }
+ ]
+}
