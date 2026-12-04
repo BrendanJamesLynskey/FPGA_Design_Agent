@@ -72,6 +72,22 @@ Rows that break each rule, old code against new ([corpus_changes.json](corpus_ch
 
 Requirements with at least one finding: 343 before, 354 now. REQ-STYLE-03 and REQ-STYLE-10 stay at 0. The negative count nearly doubles (230 of 397), consistent with the recall figure: the old rule missed half of what a reader calls a negative, mostly "no" and "not" in the arithmetic library's long test statements.
 
+## Second reader (added after merge, 2026-12-04)
+
+A second model (Haiku 5.5) labelled the same 60 statements blind: it saw only the statement texts and a short rule sheet with no word lists ([second_reader/reader_instructions.md](second_reader/reader_instructions.md)), never the first labels, the code or its findings. Still a model, not a human.
+
+| Rule | First reader positives | Second reader positives | Both | Agreement | Cohen's kappa | Code v1.1 against the second reader: TP / FP / FN |
+|---|---|---|---|---|---|---|
+| 01 vague | 5 | 5 | 3 | 0.93 | 0.56 | 0 / 4 / 5 |
+| 04 compound | 53 | 43 | 43 | 0.83 | 0.50 | 40 / 10 / 3 |
+| 05 no unit | 1 | 9 | 1 | 0.87 | 0.18 | 1 / 9 / 8 |
+| 06 no tolerance | 2 | 3 | 2 | 0.98 | 0.79 | 1 / 0 / 2 |
+| 07 pronoun | 28 | 19 | 18 | 0.82 | 0.62 | 19 / 17 / 0 |
+| 08 negative | 40 | 37 | 37 | 0.95 | 0.89 | 37 / 3 / 0 |
+| 09 cross-reference | 40 | 41 | 39 | 0.95 | 0.89 | 35 / 0 / 6 |
+
+Rules 02 and 03 had no positives from either reader. Reading: the negative-rule result holds against an independent reader (recall 1.00, precision 0.93). The vague-word rule does not: the code finds none of the second reader's five. The readers disagree most on units (05) and on what counts as a pronoun (07), so those rules' precision figures depend on the reader. Records: [second_reader/labels60_second_reader.json](second_reader/labels60_second_reader.json), [second_reader/scores_code_v1_1_vs_second_reader.json](second_reader/scores_code_v1_1_vs_second_reader.json).
+
 ## Records
 
 - [PREREG.md](PREREG.md), [labels60.json](labels60.json), [sample60.json](sample60.json): the plan, the labels (with the labelling time) and the sample.
