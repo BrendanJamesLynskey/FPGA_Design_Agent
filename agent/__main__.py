@@ -323,6 +323,7 @@ def config_from_json(c: dict):
                   allow_fable=str(c.get("allow_fable", False)) == "True",
                   level1_seed=int(c["level1_seed"]) if c.get("level1_seed") not in (None, "None") else None,
                   routing=c.get("routing", "off") or "off", kway=int(c.get("kway", 0) or 0),         # brief 214
+                  allow_mcp_pending=flag("allow_mcp_pending"),                                    # brief 282
                   permissions=_literal(c.get("permissions")))                                    # brief 222
 
 
@@ -740,6 +741,9 @@ def build_parser() -> argparse.ArgumentParser:
                         "(exit status 3) and never guesses (default off)")
     r.add_argument("--readiness-rounds", type=int, default=4, help="brief 227: the stage-0 round limit (default 4)")
     r.add_argument("--readiness-calls", type=int, default=60, help="brief 227: the stage-0 budget of model calls (default 60)")
+    r.add_argument("--allow-mcp-pending", action="store_true",
+                   help="brief 282: Claude Code arm: do not stop a run when the tool server is reported `pending` (still connecting) in the session init record. The CLI sends no "
+                        "later status event, so the model finds out from its own tool calls whether the server is up. A `failed` or any other status still stops the run (default off)")
     r.add_argument("--soak", choices=["on", "off"], default="off",
                    help="brief 259: on = stage 9 also writes the optional soak mode (an on-chip random-stimulus wrapper with a signature register, a host "
                         "script that compares the signature with a reference and sorts a mismatch, a SOAK section in BRINGUP.md). Off by default; JTAG-bus boards only")
@@ -1043,6 +1047,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      target=a.target or "",                                               # brief 268
                      services=svc_on, given_spec=given.spec, given_rtl=given.rtl, given_tests=given.tests,    # brief 261
                      routing=a.routing, kway=a.kway,                                     # brief 214
+                     allow_mcp_pending=a.allow_mcp_pending,                              # brief 282
                      **{**model_kwargs(a, args), "models_file": a.models_file or project_models_file(a.spec)})
         cfg.role_models()                                     # fail early on an unknown profile, role or forbidden model
         if a.max_usd is not None:
