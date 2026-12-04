@@ -315,7 +315,7 @@ if {$resume_from ne "route"} {
     route_design
     stage route
     write_checkpoint -force $out/post_route.dcp
-    # brief 284: the routed fingerprint (cells and the routing, so that a route-only difference shows); the net lines cost the most, see results/284_placement_fingerprint
+    # brief 284: the routed fingerprint (cells and the routing, so that a route-only difference shows); the net lines add little to the dump time (results/284_placement_fingerprint)
     placement_fingerprint $out/placement_route.txt 1
     stage placement_id_route
     if {[info exists incremental_ref] && $incremental_ref ne ""} {
