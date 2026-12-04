@@ -1,0 +1,707 @@
+{
+  "design": "t1_dimmer_counter",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "t1_dimmer_counter_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "52/52",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 95,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-01:hardware=pending",
+            "REQ-02:hardware=pending",
+            "REQ-03:hardware=pending",
+            "REQ-18:hardware=pending",
+            "REQ-19:hardware=pending",
+            "REQ-20:hardware=pending",
+            "REQ-21:hardware=pending",
+            "REQ-22:hardware=pending",
+            "REQ-23:analysis=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "A debounced up press adds STEP to COUNTER modulo 65536.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_worked_examples",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "A debounced up press adds STEP to COUNTER modulo 65536.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "A debounced down press subtracts STEP from COUNTER modulo 65536.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_worked_examples",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "A debounced down press subtracts STEP from COUNTER modulo 65536.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "A debounced centre press clears COUNTER to 0.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_simultaneous_press_priority",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "A debounced centre press clears COUNTER to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "STEP resets to 1 on CPU_RESETN.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_reset_values_and_design_id",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "STEP resets to 1 on CPU_RESETN.",
+      "method": "formal",
+      "artefact": "t1_dimmer_counter_bench.test_reset_values_and_design_id",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "A write of 0 to STEP stores 1.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_step_register_writes",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "A write of 0 to STEP stores 1.",
+      "method": "formal",
+      "artefact": "t1_dimmer_counter_bench.test_step_register_writes",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "A write of a value 1 to 15 to STEP stores that value.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_step_register_writes",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "A write of 0x1F to STEP stores 15.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_step_register_writes",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "STEP bits 31..4 read as 0.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_step_register_writes",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "UP_PRESS_COUNT and DOWN_PRESS_COUNT each increase by exactly 1 per accepted press for any STEP.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_worked_examples",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "WRAP_COUNT increases by 1 modulo 256 when an up press carries COUNTER past 0xFFFF.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_wrap_count_rules",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "WRAP_COUNT increases by 1 modulo 256 when an up press carries COUNTER past 0xFFFF.",
+      "method": "formal",
+      "artefact": "t1_dimmer_counter_bench.test_wrap_count_rules",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "WRAP_COUNT increases by 1 modulo 256 when a down press borrows COUNTER below 0.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_wrap_count_rules",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "WRAP_COUNT increases by 1 modulo 256 when a down press borrows COUNTER below 0.",
+      "method": "formal",
+      "artefact": "t1_dimmer_counter_bench.test_wrap_count_rules",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "A shell write to COUNTER never changes WRAP_COUNT.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_wrap_count_rules",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "A shell write to COUNTER never changes WRAP_COUNT.",
+      "method": "formal",
+      "artefact": "t1_dimmer_counter_bench.test_wrap_count_rules",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "A centre press never changes WRAP_COUNT.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_wrap_count_rules",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "A centre press never changes WRAP_COUNT.",
+      "method": "formal",
+      "artefact": "t1_dimmer_counter_bench.test_wrap_count_rules",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "WRAP_COUNT resets to 0 on CPU_RESETN.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_wrap_count_rules",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "WRAP_COUNT resets to 0 on CPU_RESETN.",
+      "method": "formal",
+      "artefact": "t1_dimmer_counter_bench.test_wrap_count_rules",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "No event other than CPU_RESETN clears WRAP_COUNT.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_wrap_count_rules",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "No event other than CPU_RESETN clears WRAP_COUNT.",
+      "method": "formal",
+      "artefact": "t1_dimmer_counter_bench.test_wrap_count_rules",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "A write to WRAP_COUNT leaves its value unchanged.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_unmapped_and_ro_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "A write to WRAP_COUNT completes with no error response.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_unmapped_and_ro_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "A shell write to COUNTER in the same clock as a press wins over the press.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_write_wins_over_press_same_clock",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "A shell write to COUNTER in the same clock as a press wins over the press.",
+      "method": "formal",
+      "artefact": "t1_dimmer_counter_bench.test_write_wins_over_press_same_clock",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "Simultaneous presses resolve with centre first, then up, then down.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_simultaneous_press_priority",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "The six worked examples of the change file give the listed COUNTER and WRAP_COUNT results.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_worked_examples",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "Unmapped offsets above 0x24 behave as unmapped offsets did before the change.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_unmapped_and_ro_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "DESIGN_ID reads 0x54314443.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_reset_values_and_design_id",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "DESIGN_ID reads 0x54314443.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "LED duty is brightness/255 over a 4096-cycle PWM period.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_brightness_control_display",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "LED duty is brightness/255 over a 4096-cycle PWM period.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "CONTROL bit 0 set selects SW[7:0] as brightness without changing BRIGHTNESS.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_brightness_control_display",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "CONTROL bit 0 set selects SW[7:0] as brightness without changing BRIGHTNESS.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "The display shows the counter on AN[3:0] and brightness on AN[7:6] with AN[5:4] off.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_brightness_control_display",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "The display shows the counter on AN[3:0] and brightness on AN[7:6] with AN[5:4] off.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "CONTROL bit 1 set turns all digits off.",
+      "method": "simulation",
+      "artefact": "t1_dimmer_counter_bench.test_brightness_control_display",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "CONTROL bit 1 set turns all digits off.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "The design meets timing at 100 MHz with no failing paths.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pending",
+      "detail": "no flow gates result"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "reset_and_counter_behavior",
+        "spec": [
+          "behaviour.counter[0]",
+          "behaviour.counter[1]",
+          "behaviour.counter[2]",
+          "behaviour.counter[3]",
+          "behaviour.counter[4]",
+          "behaviour.counter[5]",
+          "behaviour.counter[6]",
+          "reset",
+          "timing.latency.button_to_counter"
+        ],
+        "tests": [
+          "t1_dimmer_counter_bench.counter_reset_buttons_and_outputs_match_model",
+          "t1_dimmer_counter_bench.test_simultaneous_press_priority",
+          "t1_dimmer_counter_bench.test_write_wins_over_press_same_clock",
+          "t1_dimmer_counter_bench.test_reset_values_and_design_id",
+          "t1_dimmer_counter_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "step_register",
+        "spec": [
+          "behaviour.step[0]",
+          "behaviour.step[1]",
+          "behaviour.step[2]",
+          "behaviour.step[3]",
+          "behaviour.step[4]",
+          "registers.map.STEP"
+        ],
+        "tests": [
+          "t1_dimmer_counter_bench.test_step_register_writes",
+          "t1_dimmer_counter_bench.test_worked_examples",
+          "t1_dimmer_counter_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "wrap_count_register",
+        "spec": [
+          "behaviour.wrap_count[0]",
+          "behaviour.wrap_count[1]",
+          "behaviour.wrap_count[2]",
+          "behaviour.wrap_count[3]",
+          "behaviour.wrap_count[4]",
+          "behaviour.wrap_count[5]",
+          "registers.map.WRAP_COUNT"
+        ],
+        "tests": [
+          "t1_dimmer_counter_bench.test_wrap_count_rules",
+          "t1_dimmer_counter_bench.test_worked_examples",
+          "t1_dimmer_counter_bench.test_unmapped_and_ro_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "brightness_pwm_led_behavior",
+        "spec": [
+          "behaviour.brightness_and_leds[0]",
+          "behaviour.brightness_and_leds[1]",
+          "behaviour.brightness_and_leds[2]",
+          "behaviour.brightness_and_leds[3]",
+          "timing.latency.pwm_output"
+        ],
+        "tests": [
+          "t1_dimmer_counter_bench.counter_reset_buttons_and_outputs_match_model",
+          "t1_dimmer_counter_bench.test_brightness_control_display"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "seven_segment_display",
+        "spec": [
+          "behaviour.seven_segment_display[0]",
+          "behaviour.seven_segment_display[1]",
+          "behaviour.seven_segment_display[2]",
+          "behaviour.seven_segment_display[3]",
+          "behaviour.seven_segment_display[4]",
+          "behaviour.seven_segment_display[5]",
+          "timing.latency.display_update"
+        ],
+        "tests": [
+          "t1_dimmer_counter_bench.counter_reset_buttons_and_outputs_match_model",
+          "t1_dimmer_counter_bench.test_brightness_control_display"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "uart_and_register_map",
+        "spec": [
+          "behaviour.uart_and_register_access[0]",
+          "behaviour.uart_and_register_access[1]",
+          "behaviour.uart_and_register_access[2]",
+          "behaviour.uart_and_register_access[3]",
+          "behaviour.uart_and_register_access[4]",
+          "timing.latency.uart_read",
+          "registers.map.COUNTER",
+          "registers.map.BRIGHTNESS",
+          "registers.map.CONTROL",
+          "registers.map.INPUT_STATUS",
+          "registers.map.UP_PRESS_COUNT",
+          "registers.map.DOWN_PRESS_COUNT",
+          "registers.map.CENTRE_PRESS_COUNT",
+          "registers.map.DESIGN_ID",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "t1_dimmer_counter_bench.test_reset_values_and_design_id",
+          "t1_dimmer_counter_bench.test_unmapped_and_ro_registers",
+          "t1_dimmer_counter_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "button_press_counters",
+        "spec": [
+          "behaviour.button_press_counters[0]",
+          "behaviour.button_press_counters[1]",
+          "behaviour.button_press_counters[2]"
+        ],
+        "tests": [
+          "t1_dimmer_counter_bench.test_worked_examples",
+          "t1_dimmer_counter_bench.test_wrap_count_rules",
+          "t1_dimmer_counter_bench.test_simultaneous_press_priority",
+          "t1_dimmer_counter_bench.test_reset_values_and_design_id"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}
