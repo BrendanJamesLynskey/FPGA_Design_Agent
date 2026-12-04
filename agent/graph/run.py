@@ -2824,8 +2824,42 @@ def node_document(state: State) -> dict:
     rt = _rt(state)
     stop = state.get("stop") or ""
     if rt.cfg.docs != "on" or stop.startswith("claude_code blocked"):
+        _own_handover(rt, state, stop, "the run had documentation off (--docs off), so no Designer prose was written")
         return {}
-    return {"doc": _doc_step(rt, state, stop)}
+    out = {"doc": _doc_step(rt, state, stop)}
+    if not (rt.design / "handover.yaml").is_file():                   # brief 273: the DOC step ended without writing one
+        _own_handover(rt, state, stop, "the DOC step ended without writing a handover")
+    return out
+
+
+def reached_stage(state: dict) -> int:
+    """The latest stage the run entered (history rows, the state's own stage), or -1 when it entered none."""
+    ns = [h.get("n") for h in state.get("history") or [] if isinstance(h.get("n"), int)]
+    ns += [i for i, s in enumerate(MACHINE) if any(h.get("stage") == s.name for h in state.get("history") or [])]
+    ns += [state["stage"]] if isinstance(state.get("stage"), int) else []
+    return max(ns, default=-1)
+
+
+def _own_handover(rt: Runtime, state: dict, stop: str, why: str) -> dict | None:
+    """Brief 273: a run that ends at or after stage 2 with no handover writes one from code alone (``document.partial_handover``), so
+    ``agent resume`` works on its design without hand edits. Never raises and never replaces a handover that exists (the DOC step's
+    own, or a human's); a failure is recorded in ``handover_partial.json`` in the run directory."""
+    try:
+        if (rt.design / "handover.yaml").is_file() or reached_stage(state) < 2 or stop.startswith("claude_code blocked"):
+            return None
+        from agent.graph import document
+        s = summary(rt, state)
+        (rt.run_dir / "summary.json").write_text(json.dumps(s, indent=1))
+        res = document.partial_handover(rt.design, rt.run_dir, run_id=rt.run_id, board=rt.cfg.board, gates_last=gates_last(state),
+                                        stop=stop, verif_level=rt.cfg.verif_level, resumed_from=state.get("resumed_from"),
+                                        carried=state.get("carried"), why=why)
+    except Exception as e:                                 # noqa: BLE001 (documents never stop a run)
+        res = {"partial": False, "error": f"{type(e).__name__}: {e}"[:400]}
+    try:
+        (rt.run_dir / "handover_partial.json").write_text(json.dumps(res, indent=1))
+    except OSError:
+        pass
+    return res
 
 
 #: brief 267: the generated documents and the stage whose pass writes each: the requirements at the freeze (stage 0), the verification plan and the design

@@ -58,6 +58,20 @@ Vivado builds are reused when the sources are unchanged and the earlier build we
   note and, for stage-2 roles, as a repair reason. Only designs in the agent's layout (`spec.md` and `spec.yaml`) can be
   resumed. A changed knowledge-bank pin is reported, not re-run. The minimal stage entry is the initial graph state
   (`stage`, `owners`, `note`, `note_role`, `resumed_from`); brief 62B's closure loop should reuse it.
+- **`resume` straight on a design a run left behind (brief 273).** A run that ends at or after stage 2 writes `handover.yaml`
+  itself. With `--docs on` the DOC step writes it, with the Designer's prose. With `--docs off`, or when the DOC step ended
+  without one, the graph's last node writes a **partial** handover from code alone (`document.partial_handover`): same
+  schema, same code-owned fields (gates, evidence, files, commands, clocks from the records), and every prose field the Designer
+  would have written is an explicit "not written" (title and summary say so, `interfaces` holds one entry saying so, parameter
+  ranges are marked, a `prose` gap is added). No number is invented. The top-level `partial` block (`reason`, `missing`) marks
+  such a file; the README says so, and `resume` prints it as `partial_handover` in its report. A handover that exists is never
+  replaced. `python -m agent document <run-dir>` writes the prose afterwards (it needs a model). A run that never reached stage
+  2 writes no handover (nothing to resume from). The failure of the fallback is recorded in the run's `handover_partial.json`.
+- `resume` takes `--skill-routing off|router` (and `--router-model`, `--router-k`), the same options and default (`off`) as
+  `run`. The option used is in the resumed run's `config.json` (`skill_routing`) and in `resume.json` (`settings.skill_routing`).
+  Unlike a fresh run, `resume` does not take the earlier run's value: say it again if the change should be routed.
+- Design names are `[a-z0-9_]+`, checked at the start of `run` and of `resume` (a design directory): a name with capitals,
+  spaces or hyphens exits 2 at once with a valid suggestion, rather than failing later in the DOC step.
 - `python -m agent revise <design-dir> --goal "latency<=10clk" [--goal ...] [--retarget <part|board>] [--dry-run]` (brief 159,
   `agent/graph/revise.py`) takes goals as data (`agent/graph/goals.py`). The same `goals:` block of `spec.yaml` (a list of
   `{metric, op, bound, unit, name?, priority, source}`; metrics lut, ff, bram_tile, dsp, fmax_mhz, power_w, latency_clk; priority

@@ -128,12 +128,13 @@
    399,
    400,
    401,
+   402,
    403
   ],
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 85,
+   "changes_n": 86,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -2470,6 +2471,13 @@
     "group": "smaller",
     "item": "",
     "pages": [],
+    "pr": 402,
+    "title": "Resuming a design the agent has just built no longer needs a hand-written handover. A run that ends at or after stage 2 writes its own handover; when documentation was off"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
     "pr": 403,
     "title": "Block-alone out-of-context builds now put an input and an output delay (a quarter of the clock period by default"
    }
@@ -2925,6 +2933,22 @@
     {
      "evidence": [
       {
+       "path": "docs/agent.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-03",
+       "n": 402,
+       "title": "273: resume works straight on a stage-2 design (own handover, skill-routing flag, early name check)"
+      }
+     ],
+     "text": "Resuming a design the agent has just built no longer needs a hand-written handover. A run that ends at or after stage 2 writes its own handover; when documentation was off, it is a partial one written by code from the run records, with every descriptive field marked as not written (nothing is invented) and a marker that resume prints. The resume command also takes the same skill-routing option as a fresh run, with the same default, and records which was used. A design name with capitals or spaces is refused at the start with a valid suggestion, instead of failing late in the documentation step. Checked by tests with no model and no Vivado."
+    },
+    {
+     "evidence": [
+      {
        "path": "results/274_ooc_boundary_delays/README.md",
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/274_ooc_boundary_delays/README.md"
       }
@@ -2942,12 +2966,12 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 85 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 86 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 85,
+   "changes_n": 86,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
