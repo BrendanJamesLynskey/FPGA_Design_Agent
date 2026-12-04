@@ -173,6 +173,7 @@ class Config:
     given_tests: Path | None = None  # brief 261: --given-tests (verif off): copied into tests/ and locked; run as the verification gate
     target: str = ""                # brief 268: rtl.target given on the command line (fpga | portable); "" = not given (the interview, the spec or the default decides)
     concurrency: str = "off"        # brief 265: on = stage 2's Modeller/Verifier lane runs beside the Designer, verification overlaps synthesis, roles post checkpoints (agent.graph.bus); off = roles in turn
+    allow_mcp_pending: bool = False  # brief 282: Claude Code arm: a tool server reported `pending` in the init record is not a harness fault (the CLI sends no later status)
     kway: int = 0                   # brief 214: k > 1 = after two failed visits of stage 2, k independent attempts, the best kept (agent.models.routing); 0 = off
 
     @property

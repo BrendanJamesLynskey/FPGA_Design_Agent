@@ -125,12 +125,32 @@ status `failed` was only recorded: the role ran with no tools and the run went o
   run with no fault), `stop_detail.kind` is `harness_fault` with `visits_charged: 0`, and `claude_code_calls.jsonl` has a row with `harness_fault`, `turns: 0`.
   It is a fault of the harness, not a failure of the design: a report counts it apart from design failures.
 - **What it does not do.** It does not retry, does not repair the environment and does not look at servers started by anything but the Claude Code arm (the
-  Deep Agents arm runs its tools in the same process). A server that is slow to connect and reports `pending` in the init record is stopped too; if that
-  ever happens with a working environment, the check is in `agent/claude_code_arm/arm.py` (`mcp_fault`). A run stopped this way is resumed with
+  Deep Agents arm runs its tools in the same process). A server that is still connecting and reports `pending` is dealt with below (brief 282). A run stopped this way is resumed with
   `python -m agent resume <run-id>` after the environment is fixed.
 - **Before a run: `python -m agent doctor`.** It now also checks `tool_server_python` (a child process, started with the environment the server gets,
   imports `mcp` and `agent.mcp_server` with the interpreter that runs the agent; with `--no-probe` the modules are only located) and `venv_link`
   (a `.venv` in the checkout that is a link to nowhere, to itself or to a folder with no `bin/python` is reported as broken). Both are required checks.
+
+### `pending`, and what an aborted call cost (brief 282)
+
+- **What `pending` is.** In Claude Code 2.1.321 the CLI connects tool servers without blocking (its own default); a server it has not finished connecting
+  when it writes the session init record is listed with status `pending`. The CLI writes **no later status event** for a server: the `system` events in its
+  stream are `init`, `thinking_tokens`, `status` (compaction and permission mode, never a server) and `notification`, and the recorded real streams in the
+  repo (`agent/tests/fixtures/cc_real_stream_haiku_clarify.jsonl`, `results/b100/agent/*/stream.jsonl`) hold one init event and nothing about a server
+  afterwards. A server that is slow therefore cannot be told from one that never starts, so `pending` stays a harness fault by default. None was seen in
+  the 119 recorded inits (every server `connected`); the fault message now says so plainly.
+- **The message for `pending`** names the CLI version, says the CLI sends no later status, and gives the hint: re-run, check `python -m agent doctor`, report the
+  version, or start the run with `--allow-mcp-pending`.
+- **`--allow-mcp-pending`** (`Config.allow_mcp_pending`, saved in `config.json`, so `resume` keeps it; off by default) lets a server with status `pending` through.
+  The model then finds out from its own tool calls whether the server is up. `failed`, `needs-auth`, `disabled` and any other status still stop the run. The
+  CLI's own switch for connecting before the init record (`MCP_CONNECTION_NONBLOCKING=0`, named in the 2.1.321 binary) is not used: its effect on the init
+  status was not observed, as no live call was made.
+- **What an aborted call cost.** A call ended at the init record has usually produced no usage. When the stream file holds a usage or result event before
+  the abort, `claude_code_calls.jsonl` and `summary.json`'s `harness_fault` carry it as `aborted: true` and `aborted_usage`: `tokens` (the result event's
+  run total, else the assistant events' own usage), `plan_cost_estimate_usd` (Claude Code's own estimate, which needs a result event; the arm computes no
+  cost from tokens), and `source` (`result`, `assistant` or null). When no usage event came first, `tokens` and `plan_cost_estimate_usd` are `null`
+  (never 0) and `why_null` says why. The visit stays uncharged: the turn, token and cost meters and the visit count are not touched, so a run's totals
+  still miss this cost; read it from `aborted_usage`.
 
 ## The record set of a live run (brief 280, `python -m agent records`)
 
