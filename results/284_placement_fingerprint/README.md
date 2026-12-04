@@ -15,7 +15,7 @@ Plain headline: **placer directives do sometimes give the identical placement, s
 
 Budget rule (a choice, recommended and done): a duplicate **still counts against the search budget**, because the Vivado run was spent; it does not count as a result, cannot become the best node, and does not fill a beam place. Identity of a result is the routed placement hash plus the routing hash; a route directive on one placement is a second routing (`same_placement_as`), not a duplicate.
 
-## Measured (part 3): which settings give identical placements
+## Result of the measurement (part 3): which settings give identical placements
 
 Vivado 2026.1, xc7a100tcsg324-1, out of context, one thread, clock on `clk`, each run from one post-synthesis checkpoint (`measure.py`, `summarise.py`; per-run records in `records/`, table in `measured.md`, `measured.json`).
 
@@ -55,6 +55,22 @@ About 27 s of a 490 s run on the largest block (5 to 6 %), under 3 % on the slow
 
 These are hints, not proofs. No old result file was edited; the notes in `../178_tournament/README.md` and `../248_pblock/README.md` point here.
 
+## Records
+
+| File | What it is |
+|---|---|
+| `measure.py`, `summarise.py` | the measurement driver (synthesis once per block, then each setting from the checkpoint through the closure runner) and the script that copies the records and writes the tables |
+| `measured.json`, `measured.md` | one row per run: hashes (first 12 hex digits), WNS, cells, nets, dump and hash seconds, run seconds |
+| `records/<block>/<setting>/` | per run: `placement_id.json` (full hashes), `timing_summary.rpt`, `utilization.rpt`, `run.tcl` (what Vivado executed), `done.txt` |
+| `retro_count.py`, `retro_count.json` | the read-back of the 248, 178, 178d and 216 records, and the 248 rule recomputed on distinct settings |
+
+## Known gaps and limits
+
+* Two blocks, one run per setting, one part and one Vivado version: this shows that duplicates occur and which pairs they were here, not how often; the Vivado placer is deterministic here (the repeated default was identical), which is what makes an identical hash meaningful.
+* The retro-count is from reports, not fingerprints: an identical report is a hint, not proof.
+* The fir 64-tap timing run used a relaxed clock (8 ns) so that it times the dump and does not fight closure.
+* The route dump of a design much larger than the 20741-cell block was not timed.
+
 ## Gotchas
 
 * `flow/closure_recipes.guard_rendered_tcl` refuses `source`; it now allows exactly one fixed file (`flow/placement_id.tcl`), checked by a pattern, and `placement_fingerprint`. A default render (no fingerprint) is unchanged, so no golden moves.
@@ -62,6 +78,8 @@ These are hints, not proofs. No old result file was edited; the notes in `../178
 * A routed placement hash can differ from the placed one when `phys_opt_design` or the router moves a cell; both are recorded.
 
 ## Reproduce
+
+The tests and the read-back need no Vivado; the measurement needs Vivado 2026.1, one heavy slot declared at 4G, and about two hours (the slowest runs took 25 minutes).
 
 ```
 python3 -m pytest agent/tests/test_284_placement_fingerprint.py agent/tests/test_216_closure_recipes.py agent/tests/test_102_stage2.py
