@@ -38,8 +38,18 @@ Worst path into an output port, setup, 10 ns clock:
 Board tops (`flow/build.tcl`) are unchanged. `flow/ipchar.tcl` also writes `timing_worst_output.rpt` (worst path into an output port). Documentation:
 [docs/ooc_clock_source.md](../../docs/ooc_clock_source.md). Tests: `flow/tests/test_271_ooc_clock_src.py` (Tcl present for block-alone, absent for board tops, the setting honoured, golden reports match the records).
 
-## Known gaps
+## Known gaps and limits
 
 - One part, one clock (10 ns), one placement per row; no input-side gating fixture (the input delay is set, its paths are not examined here).
 - Block-alone numbers measured before brief 274 (the characterisation rows) had no timed boundary; they are not re-run and a re-run can read lower.
 - The property models one global buffer, not the parent's real clock tree.
+
+## Records
+
+- `records/fixtures_10ns.json`: the six runs (three fixtures, delays off and on), part, clock, fraction, clock source, with the worst output-path slack, its skew and the block WNS.
+- `golden/<fixture>_<off|on>_worst_output.rpt` and `..._timing_summary.rpt`: the Vivado 2026.1 reports the records are read from (`flow/tests/test_271_ooc_clock_src.py` checks them against the records).
+
+## Reproduce
+
+Take a heavy slot (`_handoff/take_heavy_slot.sh`), source `/opt/Xilinx/2026.1/Vivado/settings64.sh`, set `VIVADO` to that `vivado`, then
+`systemd-run --user --scope -p MemoryMax=3G python3 flow/tests/fixtures/ooc_boundary/measure.py build/274 10` (six runs, a few minutes each). Placement varies a little between runs.
