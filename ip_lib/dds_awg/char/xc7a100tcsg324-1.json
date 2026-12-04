@@ -5,8 +5,13 @@
  "part": "xc7a100tcsg324-1",
  "clock_ns": 4.0,
  "tool": "Vivado 2026.1 (build 6511674)",
- "date": "2026-11-12",
- "flow": "out-of-context synth_design, opt_design, place_design, route_design; one thread; clock on port clk only (I/O paths unconstrained); Fmax = 1000 / (period - WNS) after routing, an estimate from one run at the target clock; power: report_power, vectorless, default toggle rates",
+ "date": "2026-12-04",
+ "boundary": {
+  "timed": true,
+  "io_delay_frac": 0.25,
+  "io_ref": "insertion"
+ },
+ "flow": "out-of-context synth_design, opt_design, place_design, route_design; one thread; clock on port clk; boundary timed (brief 274 and 276): set_input_delay and set_output_delay of 0.25 of the period on every other port, relative to a virtual clock carrying the block's clock insertion (io_ref insertion); before_boundary holds the figures measured with the I/O paths unconstrained; Fmax = 1000 / (period - WNS) after routing, an estimate from one run at the target clock, capped at the part's clock-buffer minimum period (flow/fmax_cap.py); power: report_power, vectorless, default toggle rates",
  "results": [
   {
    "variant": "bram",
@@ -16,21 +21,34 @@
     "OUT_W": 16
    },
    "status": "ok",
-   "lut": 113,
-   "ff": 48,
+   "lut": 133,
+   "ff": 49,
    "lutram": 0,
    "srl": 0,
    "bram_tiles": 0.5,
    "ramb36": 0,
    "ramb18": 1,
    "dsp": 0,
-   "wns_ns": -1.452,
-   "fmax_mhz": 183.4,
+   "wns_ns": -1.551,
+   "whs_ns": 0.298,
+   "wpws_ns": 1.424,
+   "fmax_setup_mhz": 180.1,
+   "fmax_mhz": 180.1,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
-    "total": 0.094,
-    "dynamic": 0.01,
+    "total": 0.095,
+    "dynamic": 0.011,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 113,
+    "ff": 48,
+    "wns_ns": -1.452,
+    "fmax_mhz": 183.4,
+    "date": "2026-11-12"
    },
    "latency": 1,
    "ii": 1
@@ -43,21 +61,34 @@
     "OUT_W": 16
    },
    "status": "ok",
-   "lut": 113,
-   "ff": 48,
+   "lut": 137,
+   "ff": 49,
    "lutram": 0,
    "srl": 0,
    "bram_tiles": 2,
    "ramb36": 2,
    "ramb18": 0,
    "dsp": 0,
-   "wns_ns": -1.354,
-   "fmax_mhz": 186.8,
+   "wns_ns": -1.751,
+   "whs_ns": 0.285,
+   "wpws_ns": 1.424,
+   "fmax_setup_mhz": 173.9,
+   "fmax_mhz": 173.9,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
-    "total": 0.102,
-    "dynamic": 0.018,
+    "total": 0.103,
+    "dynamic": 0.019,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 113,
+    "ff": 48,
+    "wns_ns": -1.354,
+    "fmax_mhz": 186.8,
+    "date": "2026-11-12"
    },
    "latency": 1,
    "ii": 1
@@ -78,13 +109,26 @@
    "ramb36": 0,
    "ramb18": 0,
    "dsp": 0,
-   "wns_ns": -0.912,
-   "fmax_mhz": 203.6,
+   "wns_ns": -1.118,
+   "whs_ns": 0.275,
+   "wpws_ns": 1.5,
+   "fmax_setup_mhz": 195.4,
+   "fmax_mhz": 195.4,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
-    "total": 0.097,
-    "dynamic": 0.013,
+    "total": 0.098,
+    "dynamic": 0.014,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 171,
+    "ff": 56,
+    "wns_ns": -0.912,
+    "fmax_mhz": 203.6,
+    "date": "2026-11-12"
    },
    "latency": 1,
    "ii": 1
@@ -105,13 +149,26 @@
    "ramb36": 0,
    "ramb18": 0,
    "dsp": 0,
-   "wns_ns": -2.742,
-   "fmax_mhz": 148.3,
+   "wns_ns": -2.772,
+   "whs_ns": 0.262,
+   "wpws_ns": 1.5,
+   "fmax_setup_mhz": 147.7,
+   "fmax_mhz": 147.7,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
     "total": 0.164,
     "dynamic": 0.08,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 871,
+    "ff": 100,
+    "wns_ns": -2.742,
+    "fmax_mhz": 148.3,
+    "date": "2026-11-12"
    },
    "latency": 1,
    "ii": 1

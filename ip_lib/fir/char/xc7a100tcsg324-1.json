@@ -5,8 +5,13 @@
  "part": "xc7a100tcsg324-1",
  "clock_ns": 4.0,
  "tool": "Vivado 2026.1 (build 6511674)",
- "date": "2026-11-12",
- "flow": "out-of-context synth_design, opt_design, place_design, route_design; one thread; clock on port clk only (I/O paths unconstrained); Fmax = 1000 / (period - WNS) after routing, an estimate from one run at the target clock; power: report_power, vectorless, default toggle rates",
+ "date": "2026-12-04",
+ "boundary": {
+  "timed": true,
+  "io_delay_frac": 0.25,
+  "io_ref": "insertion"
+ },
+ "flow": "out-of-context synth_design, opt_design, place_design, route_design; one thread; clock on port clk; boundary timed (brief 274 and 276): set_input_delay and set_output_delay of 0.25 of the period on every other port, relative to a virtual clock carrying the block's clock insertion (io_ref insertion); before_boundary holds the figures measured with the I/O paths unconstrained; Fmax = 1000 / (period - WNS) after routing, an estimate from one run at the target clock, capped at the part's clock-buffer minimum period (flow/fmax_cap.py); power: report_power, vectorless, default toggle rates",
  "results": [
   {
    "variant": "dsp_bram",
@@ -17,7 +22,7 @@
     "FOLD": 16
    },
    "status": "ok",
-   "lut": 285,
+   "lut": 287,
    "ff": 464,
    "lutram": 0,
    "srl": 2,
@@ -25,13 +30,26 @@
    "ramb36": 2,
    "ramb18": 0,
    "dsp": 4,
-   "wns_ns": 0.326,
-   "fmax_mhz": 272.2,
+   "wns_ns": -0.148,
+   "whs_ns": 0.139,
+   "wpws_ns": 1.02,
+   "fmax_setup_mhz": 241.1,
+   "fmax_mhz": 241.1,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
-    "total": 0.137,
-    "dynamic": 0.053,
+    "total": 0.138,
+    "dynamic": 0.054,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 285,
+    "ff": 464,
+    "wns_ns": 0.326,
+    "fmax_mhz": 272.2,
+    "date": "2026-11-12"
    },
    "latency": 26,
    "ii": 19
@@ -45,7 +63,7 @@
     "FOLD": 4
    },
    "status": "ok",
-   "lut": 363,
+   "lut": 361,
    "ff": 563,
    "lutram": 0,
    "srl": 2,
@@ -53,13 +71,26 @@
    "ramb36": 2,
    "ramb18": 0,
    "dsp": 4,
-   "wns_ns": 0.256,
-   "fmax_mhz": 267.1,
+   "wns_ns": -0.147,
+   "whs_ns": 0.043,
+   "wpws_ns": 1.02,
+   "fmax_setup_mhz": 241.1,
+   "fmax_mhz": 241.1,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
     "total": 0.144,
     "dynamic": 0.06,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 363,
+    "ff": 563,
+    "wns_ns": 0.256,
+    "fmax_mhz": 267.1,
+    "date": "2026-11-12"
    },
    "latency": 14,
    "ii": 7
@@ -73,7 +104,7 @@
     "FOLD": 8
    },
    "status": "ok",
-   "lut": 375,
+   "lut": 378,
    "ff": 576,
    "lutram": 0,
    "srl": 2,
@@ -81,13 +112,26 @@
    "ramb36": 2,
    "ramb18": 0,
    "dsp": 4,
-   "wns_ns": 0.204,
-   "fmax_mhz": 263.4,
+   "wns_ns": -0.188,
+   "whs_ns": 0.049,
+   "wpws_ns": 1.02,
+   "fmax_setup_mhz": 238.8,
+   "fmax_mhz": 238.8,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
     "total": 0.145,
     "dynamic": 0.061,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 375,
+    "ff": 576,
+    "wns_ns": 0.204,
+    "fmax_mhz": 263.4,
+    "date": "2026-11-12"
    },
    "latency": 18,
    "ii": 11
@@ -101,7 +145,7 @@
     "FOLD": 16
    },
    "status": "ok",
-   "lut": 349,
+   "lut": 352,
    "ff": 464,
    "lutram": 64,
    "srl": 2,
@@ -109,13 +153,26 @@
    "ramb36": 0,
    "ramb18": 0,
    "dsp": 4,
-   "wns_ns": 0.287,
-   "fmax_mhz": 269.3,
+   "wns_ns": -0.316,
+   "whs_ns": 0.105,
+   "wpws_ns": 0.75,
+   "fmax_setup_mhz": 231.7,
+   "fmax_mhz": 231.7,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
     "total": 0.117,
     "dynamic": 0.033,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 349,
+    "ff": 464,
+    "wns_ns": 0.287,
+    "fmax_mhz": 269.3,
+    "date": "2026-11-12"
    },
    "latency": 26,
    "ii": 19
@@ -129,7 +186,7 @@
     "FOLD": 4
    },
    "status": "ok",
-   "lut": 448,
+   "lut": 449,
    "ff": 563,
    "lutram": 88,
    "srl": 2,
@@ -137,13 +194,26 @@
    "ramb36": 0,
    "ramb18": 0,
    "dsp": 4,
-   "wns_ns": 0.368,
-   "fmax_mhz": 275.3,
+   "wns_ns": -0.401,
+   "whs_ns": 0.101,
+   "wpws_ns": 0.75,
+   "fmax_setup_mhz": 227.2,
+   "fmax_mhz": 227.2,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
-    "total": 0.125,
-    "dynamic": 0.041,
+    "total": 0.126,
+    "dynamic": 0.042,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 448,
+    "ff": 563,
+    "wns_ns": 0.368,
+    "fmax_mhz": 275.3,
+    "date": "2026-11-12"
    },
    "latency": 14,
    "ii": 7
@@ -157,7 +227,7 @@
     "FOLD": 8
    },
    "status": "ok",
-   "lut": 468,
+   "lut": 467,
    "ff": 576,
    "lutram": 88,
    "srl": 2,
@@ -165,13 +235,26 @@
    "ramb36": 0,
    "ramb18": 0,
    "dsp": 4,
-   "wns_ns": 0.289,
-   "fmax_mhz": 269.5,
+   "wns_ns": -0.095,
+   "whs_ns": 0.129,
+   "wpws_ns": 0.75,
+   "fmax_setup_mhz": 244.2,
+   "fmax_mhz": 244.2,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
     "total": 0.127,
     "dynamic": 0.043,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 468,
+    "ff": 576,
+    "wns_ns": 0.289,
+    "fmax_mhz": 269.5,
+    "date": "2026-11-12"
    },
    "latency": 18,
    "ii": 11
@@ -185,7 +268,7 @@
     "FOLD": 16
    },
    "status": "ok",
-   "lut": 193,
+   "lut": 196,
    "ff": 237,
    "lutram": 32,
    "srl": 2,
@@ -193,13 +276,26 @@
    "ramb36": 0,
    "ramb18": 0,
    "dsp": 1,
-   "wns_ns": 0.748,
-   "fmax_mhz": 307.5,
+   "wns_ns": -0.095,
+   "whs_ns": 0.175,
+   "wpws_ns": 0.75,
+   "fmax_setup_mhz": 244.2,
+   "fmax_mhz": 244.2,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
     "total": 0.095,
     "dynamic": 0.011,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 193,
+    "ff": 237,
+    "wns_ns": 0.748,
+    "fmax_mhz": 307.5,
+    "date": "2026-11-12"
    },
    "latency": 72,
    "ii": 67
@@ -213,7 +309,7 @@
     "FOLD": 4
    },
    "status": "ok",
-   "lut": 181,
+   "lut": 182,
    "ff": 269,
    "lutram": 24,
    "srl": 2,
@@ -221,13 +317,26 @@
    "ramb36": 0,
    "ramb18": 0,
    "dsp": 1,
-   "wns_ns": 0.482,
-   "fmax_mhz": 284.3,
+   "wns_ns": -0.105,
+   "whs_ns": 0.162,
+   "wpws_ns": 0.75,
+   "fmax_setup_mhz": 243.6,
+   "fmax_mhz": 243.6,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
     "total": 0.096,
     "dynamic": 0.012,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 181,
+    "ff": 269,
+    "wns_ns": 0.482,
+    "fmax_mhz": 284.3,
+    "date": "2026-11-12"
    },
    "latency": 24,
    "ii": 19
@@ -241,7 +350,7 @@
     "FOLD": 8
    },
    "status": "ok",
-   "lut": 190,
+   "lut": 192,
    "ff": 279,
    "lutram": 24,
    "srl": 2,
@@ -249,13 +358,26 @@
    "ramb36": 0,
    "ramb18": 0,
    "dsp": 1,
-   "wns_ns": 0.575,
-   "fmax_mhz": 292.0,
+   "wns_ns": -0.208,
+   "whs_ns": 0.103,
+   "wpws_ns": 0.75,
+   "fmax_setup_mhz": 237.6,
+   "fmax_mhz": 237.6,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
-    "total": 0.096,
+    "total": 0.097,
     "dynamic": 0.013,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 190,
+    "ff": 279,
+    "wns_ns": 0.575,
+    "fmax_mhz": 292.0,
+    "date": "2026-11-12"
    },
    "latency": 40,
    "ii": 35
@@ -269,7 +391,7 @@
     "FOLD": 16
    },
    "status": "ok",
-   "lut": 12037,
+   "lut": 12119,
    "ff": 4818,
    "lutram": 0,
    "srl": 0,
@@ -277,13 +399,26 @@
    "ramb36": 0,
    "ramb18": 0,
    "dsp": 0,
-   "wns_ns": -3.905,
-   "fmax_mhz": 126.5,
+   "wns_ns": -3.88,
+   "whs_ns": 0.01,
+   "wpws_ns": 1.5,
+   "fmax_setup_mhz": 126.9,
+   "fmax_mhz": 126.9,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
-    "total": 0.228,
-    "dynamic": 0.143,
+    "total": 0.229,
+    "dynamic": 0.144,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 12037,
+    "ff": 4818,
+    "wns_ns": -3.905,
+    "fmax_mhz": 126.5,
+    "date": "2026-11-12"
    },
    "latency": 8,
    "ii": 1
@@ -297,7 +432,7 @@
     "FOLD": 4
    },
    "status": "ok",
-   "lut": 5377,
+   "lut": 5394,
    "ff": 1552,
    "lutram": 0,
    "srl": 0,
@@ -305,13 +440,26 @@
    "ramb36": 0,
    "ramb18": 0,
    "dsp": 0,
-   "wns_ns": -4.532,
-   "fmax_mhz": 117.2,
+   "wns_ns": -4.542,
+   "whs_ns": 0.04,
+   "wpws_ns": 1.5,
+   "fmax_setup_mhz": 117.1,
+   "fmax_mhz": 117.1,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
     "total": 0.151,
     "dynamic": 0.067,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 5377,
+    "ff": 1552,
+    "wns_ns": -4.532,
+    "fmax_mhz": 117.2,
+    "date": "2026-11-12"
    },
    "latency": 6,
    "ii": 1
@@ -325,7 +473,7 @@
     "FOLD": 8
    },
    "status": "ok",
-   "lut": 10126,
+   "lut": 10135,
    "ff": 3145,
    "lutram": 0,
    "srl": 0,
@@ -333,13 +481,26 @@
    "ramb36": 0,
    "ramb18": 0,
    "dsp": 0,
-   "wns_ns": -5.49,
-   "fmax_mhz": 105.4,
+   "wns_ns": -5.562,
+   "whs_ns": 0.042,
+   "wpws_ns": 1.5,
+   "fmax_setup_mhz": 104.6,
+   "fmax_mhz": 104.6,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
-    "total": 0.208,
-    "dynamic": 0.123,
+    "total": 0.209,
+    "dynamic": 0.125,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 10126,
+    "ff": 3145,
+    "wns_ns": -5.49,
+    "fmax_mhz": 105.4,
+    "date": "2026-11-12"
    },
    "latency": 7,
    "ii": 1

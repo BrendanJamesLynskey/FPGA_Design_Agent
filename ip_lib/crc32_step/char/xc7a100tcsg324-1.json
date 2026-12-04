@@ -5,8 +5,13 @@
  "part": "xc7a100tcsg324-1",
  "clock_ns": 4.0,
  "tool": "Vivado 2026.1 (build 6511674)",
- "date": "2026-11-13",
- "flow": "out-of-context synth_design, opt_design, place_design, route_design; one thread; clock on port clk only (I/O paths unconstrained); Fmax = 1000 / (period - WNS) after routing, an estimate from one run at the target clock; power: report_power, vectorless, default toggle rates",
+ "date": "2026-12-04",
+ "boundary": {
+  "timed": true,
+  "io_delay_frac": 0.25,
+  "io_ref": "insertion"
+ },
+ "flow": "out-of-context synth_design, opt_design, place_design, route_design; one thread; clock on port clk; boundary timed (brief 274 and 276): set_input_delay and set_output_delay of 0.25 of the period on every other port, relative to a virtual clock carrying the block's clock insertion (io_ref insertion); before_boundary holds the figures measured with the I/O paths unconstrained; Fmax = 1000 / (period - WNS) after routing, an estimate from one run at the target clock, capped at the part's clock-buffer minimum period (flow/fmax_cap.py); power: report_power, vectorless, default toggle rates",
  "results": [
   {
    "variant": "word",
@@ -20,13 +25,26 @@
    "ramb36": 0,
    "ramb18": 0,
    "dsp": 0,
-   "wns_ns": null,
-   "fmax_mhz": null,
+   "wns_ns": -0.524,
+   "whs_ns": 0.267,
+   "wpws_ns": 1.5,
+   "fmax_setup_mhz": 221.0,
+   "fmax_mhz": 221.0,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
     "total": 0.089,
     "dynamic": 0.005,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 95,
+    "ff": 33,
+    "wns_ns": null,
+    "fmax_mhz": null,
+    "date": "2026-11-13"
    },
    "latency": 1,
    "ii": 1
@@ -35,7 +53,7 @@
    "variant": "byte",
    "params": {},
    "status": "ok",
-   "lut": 96,
+   "lut": 98,
    "ff": 92,
    "lutram": 0,
    "srl": 0,
@@ -43,13 +61,26 @@
    "ramb36": 0,
    "ramb18": 0,
    "dsp": 0,
-   "wns_ns": 0.551,
-   "fmax_mhz": 289.9,
+   "wns_ns": 0.048,
+   "whs_ns": 0.203,
+   "wpws_ns": 1.5,
+   "fmax_setup_mhz": 253.0,
+   "fmax_mhz": 253.0,
+   "fmax_bound": "setup slack at the target clock",
+   "fmax_clock_buffer_mhz": 464.0,
    "power_w": {
     "total": 0.093,
     "dynamic": 0.009,
     "static": 0.084,
     "confidence": "Medium"
+   },
+   "worst_path_port": "none",
+   "before_boundary": {
+    "lut": 96,
+    "ff": 92,
+    "wns_ns": 0.551,
+    "fmax_mhz": 289.9,
+    "date": "2026-11-13"
    },
    "latency": 4,
    "ii": 4
