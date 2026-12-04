@@ -1,0 +1,517 @@
+--- ../../results/68_agent_docs/20261102-135505-a8f2/t1_dimmer_counter/tests/t1_dimmer_counter_bench.py	2026-12-04 08:26:57.750250633 +0000
++++ t1_dimmer_counter/tests/t1_dimmer_counter_bench.py	2026-12-04 09:02:32.781385091 +0000
+@@ -1,3 +1,4 @@
++import random
+ import sys
+ from pathlib import Path
+ 
+@@ -14,8 +15,29 @@
+     "DISPLAY_DIGIT_CYCLES": 5,
+     "UART_BAUD_DIVIDER_CYCLES": 8,
+ }
++B = PARAMS["UART_BAUD_DIVIDER_CYCLES"]
+ 
++# Register byte offsets (spec.yaml registers.map). The shell window address is
++# 0x80 + offset (reading: the window is byte-addressed, the offset is the byte
++# offset; the alternative word-index reading is not asserted).
++COUNTER, BRIGHT, CONTROL, INSTAT = 0, 4, 8, 12
++UPC, DNC, CENC, DID, STEP, WRAP = 16, 20, 24, 28, 32, 36
++ALL_REGS = (COUNTER, BRIGHT, CONTROL, INSTAT, UPC, DNC, CENC, DID, STEP, WRAP)
+ 
++
++def xor8(bs):
++    r = 0
++    for b in bs:
++        r ^= b
++    return r
++
++
++def make_frame(cmd, addr, data):
++    body = bytes([cmd, addr]) + (data & 0xFFFFFFFF).to_bytes(4, "little")
++    return bytes([0xA5]) + body + bytes([xor8(body)])
++
++
++# req: REQ-01, REQ-02, REQ-03, REQ-15, REQ-19, REQ-21
+ @cocotb.test()
+ async def counter_reset_buttons_and_outputs_match_model(dut):
+     m = Model(**PARAMS)
+@@ -57,9 +79,6 @@
+     for _ in range(3):
+         await cycle(resetn=1)
+ 
+-    # Walk through each button with enough stable cycles for the small test
+-    # debounce setting. Include held-button cycles (one event only), release,
+-    # counter wrap in both directions, and centre clear.
+     for _ in range(12):
+         await cycle(up=1)
+     for _ in range(12):
+@@ -73,15 +92,465 @@
+     for _ in range(12):
+         await cycle(center=0)
+ 
+-    # Simultaneous button assertion and stable switch patterns exercise the
+-    # documented clear > up > down event priority and all output scan slots.
+     for i in range(20):
+         await cycle(up=1, down=1, center=1, switches=(i * 13) & 0xFF)
+     for i in range(20):
+         await cycle(up=0, down=0, center=0, switches=(255 - i * 7) & 0xFF)
+ 
+-    # Additional deterministic variety on switches while output PWM and display
+-    # scan continue to advance. UART is held at the idle level.
+     for value in (0, 1, 127, 128, 254, 255, 0x55, 0xAA):
+         for _ in range(7):
+             await cycle(switches=value)
++
++
++class Bench:
++    """Cycle-lockstep bench: the model steps on every clock with the same inputs.
++
++    Registers are reached over the UART through the test shell (PROTOCOL.md)."""
++
++    def __init__(self, dut):
++        self.dut = dut
++        self.m = None
++        self.inp = {}
++        self.check = True
++        self.n = 0
++        self.sched = {}
++        self.hist = []
++        self.rec = False
++        self.txd = 1
++
++    async def start(self):
++        self.m = Model(**PARAMS)
++        self.inp = dict(cpu_resetn=0, btn_up=0, btn_down=0, btn_center=0,
++                        switches=0, uart_rxd=1)
++        self.check = True
++        self.sched = {}
++        self.rec = False
++        self.dut.clk.value = 0
++        for _ in range(3):
++            await self.cycle(cpu_resetn=0)
++        for _ in range(3):
++            await self.cycle(cpu_resetn=1)
++
++    async def cycle(self, **kw):
++        self.inp.update(kw)
++        sc = self.sched.pop(self.n, None)
++        if sc:
++            self.inp.update(sc)
++        d = self.dut
++        for k, v in self.inp.items():
++            getattr(d, k).value = v
++        d.clk.value = 0
++        await Timer(5, unit="ns")
++        d.clk.value = 1
++        await RisingEdge(d.clk)
++        await Timer(1, unit="ns")
++        self.n += 1
++        exp = self.m.step(dict(self.inp))
++        obs = {k: int(getattr(d, k).value) for k in ("leds", "seg", "dp", "an")}
++        self.txd = int(d.uart_txd.value)
++        if self.rec:
++            self.hist.append(obs["leds"])
++        if self.check:
++            for k, v in obs.items():
++                assert v == exp[k], f"{k}: observed 0x{v:x}, expected 0x{exp[k]:x} (cycle {self.n})"
++        # Structural display checks (always): dp inactive, AN[5:4] off,
++        # at most one digit enabled at a time.
++        assert obs["dp"] == 1
++        assert obs["an"] & 0x30 == 0x30
++        assert bin(obs["an"] ^ 0xFF).count("1") <= 1
++        return obs
++
++    async def idle(self, n):
++        for _ in range(n):
++            await self.cycle()
++
++    # ---- UART -------------------------------------------------------
++    async def send_byte(self, b):
++        bits = [0] + [(b >> i) & 1 for i in range(8)] + [1]
++        for bit in bits:
++            for _ in range(B):
++                await self.cycle(uart_rxd=bit)
++
++    async def recv_byte(self, timeout=40000):
++        n = 0
++        while self.txd == 1:
++            await self.cycle()
++            n += 1
++            assert n < timeout, "no UART response"
++        for _ in range(B // 2):
++            await self.cycle()
++        assert self.txd == 0, "bad start bit"
++        v = 0
++        for i in range(8):
++            for _ in range(B):
++                await self.cycle()
++            v |= self.txd << i
++        for _ in range(B):
++            await self.cycle()
++        assert self.txd == 1, "bad stop bit"
++        return v
++
++    async def txn(self, cmd, addr, data=0):
++        await self.idle(2 * B)
++        for b in make_frame(cmd, addr, data):
++            await self.send_byte(b)
++        resp = [await self.recv_byte() for _ in range(7)]
++        assert resp[0] == 0x5A
++        assert xor8(resp[1:6]) == resp[6]
++        return resp[1], int.from_bytes(bytes(resp[2:6]), "little")
++
++    async def rd(self, off):
++        st, dat = await self.txn(1, 0x80 + off)
++        assert st == 0, f"read 0x{off:x} status {st}"
++        exp = self.m.read_reg(off)
++        assert dat == exp, f"reg 0x{off:x}: read 0x{dat:x}, model 0x{exp:x}"
++        return dat
++
++    async def wr(self, off, val):
++        # Outputs are not compared from the start of the frame to the response:
++        # the clock of the register write inside the frame is not known here.
++        self.check = False
++        st, dat = await self.txn(2, 0x80 + off, val)
++        self.m.write_reg(off, val)
++        self.check = True
++        assert st == 0, f"write 0x{off:x} status {st}"
++        if off in (COUNTER, BRIGHT, CONTROL, STEP):
++            assert dat == val & 0xFFFFFFFF
++        return st
++
++    # ---- buttons ----------------------------------------------------
++    async def press(self, up=0, down=0, center=0, hold=12, rel=12):
++        for _ in range(hold):
++            await self.cycle(btn_up=up, btn_down=down, btn_center=center)
++        for _ in range(rel):
++            await self.cycle(btn_up=0, btn_down=0, btn_center=0)
++
++
++# req: REQ-04, REQ-12, REQ-18, REQ-17
++@cocotb.test()
++async def test_reset_values_and_design_id(dut):
++    b = Bench(dut)
++    await b.start()
++    expect = {COUNTER: 0, BRIGHT: 255, CONTROL: 0, INSTAT: 0, UPC: 0, DNC: 0,
++              CENC: 0, DID: 0x54314443, STEP: 1, WRAP: 0}
++    for off in ALL_REGS:
++        v = await b.rd(off)
++        assert v == expect[off], f"reset value of 0x{off:x}: {v:#x}"
++    # Change state, reset again, check STEP and WRAP_COUNT (and others) return.
++    await b.wr(STEP, 9)
++    await b.wr(COUNTER, 0xFFFF)
++    await b.press(up=1)
++    assert await b.rd(WRAP) == 1
++    assert await b.rd(STEP) == 9
++    for _ in range(3):
++        await b.cycle(cpu_resetn=0)
++    for _ in range(3):
++        await b.cycle(cpu_resetn=1)
++    for off in ALL_REGS:
++        v = await b.rd(off)
++        assert v == expect[off], f"post-reset 0x{off:x}: {v:#x}"
++
++
++# req: REQ-05, REQ-06, REQ-07, REQ-27, REQ-04
++@cocotb.test()
++async def test_step_register_writes(dut):
++    b = Bench(dut)
++    await b.start()
++    assert await b.rd(STEP) == 1
++    # 0 stores 1; the other 1..15 store themselves.
++    await b.wr(STEP, 5)
++    await b.wr(STEP, 0)
++    assert await b.rd(STEP) == 1
++    for v in range(1, 16):
++        await b.wr(STEP, v)
++        assert await b.rd(STEP) == v
++    # Bits 31..4 ignored, read as 0.
++    await b.wr(STEP, 0x1F)
++    assert await b.rd(STEP) == 15
++    await b.wr(STEP, 0xFFFFFFF3)
++    assert await b.rd(STEP) == 3
++    # Reading: bits 31..4 are dropped first, then a zero nibble stores 1
++    # (a write must never leave STEP at 0).
++    await b.wr(STEP, 0x10)
++    assert await b.rd(STEP) == 1
++
++
++# req: REQ-01, REQ-02, REQ-08, REQ-09, REQ-10, REQ-16
++@cocotb.test()
++async def test_worked_examples(dut):
++    b = Bench(dut)
++    await b.start()
++    # (before, step, press, after, wrap change)
++    examples = [
++        (0x0000, 1, "down", 0xFFFF, 1),
++        (0xFFFE, 3, "up", 0x0001, 1),
++        (0x0002, 5, "down", 0xFFFD, 1),
++        (0x0010, 4, "up", 0x0014, 0),
++        (0x0010, 4, "down", 0x000C, 0),
++        (0xFFFF, 1, "up", 0x0000, 1),
++    ]
++    wrap = await b.rd(WRAP)
++    counts = {"up": await b.rd(UPC), "down": await b.rd(DNC)}
++    for before, step, press, after, dw in examples:
++        await b.wr(STEP, step)
++        await b.wr(COUNTER, before)
++        await b.press(**{press: 1})
++        assert await b.rd(COUNTER) == after
++        w = await b.rd(WRAP)
++        assert w == (wrap + dw) & 0xFF
++        wrap = w
++        counts[press] += 1
++        c = await b.rd(UPC if press == "up" else DNC)
++        assert c == counts[press]  # exactly one per press, any STEP
++        other = "down" if press == "up" else "up"
++        assert await b.rd(UPC if other == "up" else DNC) == counts[other]
++
++
++# req: REQ-09, REQ-10, REQ-11, REQ-24, REQ-25, REQ-13, REQ-26, REQ-12, REQ-03
++@cocotb.test()
++async def test_wrap_count_rules(dut):
++    b = Bench(dut)
++    await b.start()
++    # Alternating up/down at the boundary wraps on every press.
++    await b.wr(COUNTER, 0xFFFF)
++    for i in range(260):
++        if i % 2 == 0:
++            await b.press(up=1, rel=0)
++        else:
++            await b.press(down=1, rel=0)
++    await b.idle(12)
++    assert await b.rd(WRAP) == 260 % 256
++    assert await b.rd(UPC) == 130
++    assert await b.rd(DNC) == 130
++    # Shell writes to COUNTER never count as wraps.
++    await b.wr(COUNTER, 5)
++    await b.wr(COUNTER, 0xFFFF)
++    await b.wr(COUNTER, 0)
++    assert await b.rd(WRAP) == 4
++    # Centre never counts, including from 0xFFFF and 0.
++    await b.wr(COUNTER, 0xFFFF)
++    await b.press(center=1)
++    assert await b.rd(COUNTER) == 0
++    await b.press(center=1)
++    assert await b.rd(WRAP) == 4
++    # Reaching 0xFFFF exactly and reaching 0 exactly is not a wrap.
++    await b.wr(COUNTER, 0xFFFE)
++    await b.press(up=1)
++    assert await b.rd(COUNTER) == 0xFFFF
++    await b.wr(COUNTER, 1)
++    await b.press(down=1)
++    assert await b.rd(COUNTER) == 0
++    assert await b.rd(WRAP) == 4
++    # Other writes and a write to WRAP_COUNT leave it alone, with no error.
++    await b.wr(WRAP, 0xFF)
++    await b.wr(WRAP, 0)
++    await b.wr(STEP, 7)
++    await b.wr(BRIGHT, 3)
++    await b.wr(CONTROL, 3)
++    await b.wr(CONTROL, 0)
++    assert await b.rd(WRAP) == 4
++    # Only reset clears it.
++    for _ in range(3):
++        await b.cycle(cpu_resetn=0)
++    for _ in range(3):
++        await b.cycle(cpu_resetn=1)
++    assert await b.rd(WRAP) == 0
++
++
++# req: REQ-15, REQ-03, REQ-24, REQ-01, REQ-02
++@cocotb.test()
++async def test_simultaneous_press_priority(dut):
++    b = Bench(dut)
++    await b.start()
++    await b.wr(STEP, 5)
++    await b.wr(COUNTER, 0x0100)
++    await b.press(center=1, up=1)        # centre beats up
++    assert await b.rd(COUNTER) == 0
++    await b.press(up=1, down=1)          # up beats down
++    assert await b.rd(COUNTER) == 5
++    await b.press(down=1, center=1)      # centre beats down
++    assert await b.rd(COUNTER) == 0
++    await b.wr(COUNTER, 0x0100)
++    await b.press(up=1, down=1, center=1)
++    assert await b.rd(COUNTER) == 0
++    await b.wr(COUNTER, 0xFFFF)
++    await b.press(up=1, down=1)          # up wins, and it wraps
++    assert await b.rd(COUNTER) == 4
++    assert await b.rd(WRAP) == 1
++    # Every accepted press is still counted per button.
++    for off in (UPC, DNC, CENC):
++        await b.rd(off)
++
++
++def _traj(b):
++    out = []
++    for v in b.hist:
++        if not out or out[-1] != v:
++            out.append(v)
++    return out
++
++
++# req: REQ-14
++@cocotb.test()
++async def test_write_wins_over_press_same_clock(dut):
++    # A press event is swept across the clock of the shell write (leds show the
++    # counter every clock at full brightness). Reading asserted: when both
++    # land in the same clock the write wins and the press is lost; the press
++    # before the write is overwritten; the press after adds STEP to the new value.
++    b = Bench(dut)
++    O, W, S = 0x1000, 0x2000, 3
++
++    async def setup():
++        await b.start()
++        await b.wr(STEP, S)
++        await b.wr(COUNTER, O)
++        b.check = False
++
++    # Latency from the press edge to the visible counter change.
++    await setup()
++    b.hist = []
++    b.rec = True
++    b.sched[b.n + 5] = {"btn_up": 1}
++    b.sched[b.n + 5 + 16] = {"btn_up": 0}
++    await b.idle(40)
++    b.rec = False
++    Lp = next(i for i, v in enumerate(b.hist) if v != O) - 5
++    assert Lp > 0
++    # Clock of the write inside the frame (index from the frame's first clock).
++    await setup()
++    b.hist = []
++    b.rec = True
++    await b.idle(2 * B)
++    for by in make_frame(2, 0x80 + COUNTER, W):
++        await b.send_byte(by)
++    # The write may land after the last stop bit has been sent: keep recording.
++    await b.idle(6 * B)
++    Tw = next(i for i, v in enumerate(b.hist) if v == W) - 2 * B
++    b.rec = False
++    assert Tw > 0
++
++    kinds = set()
++    for btn, sign, ds in (("btn_up", 1, range(-3, 4)), ("btn_down", -1, range(-1, 2))):
++        for d in ds:
++            await setup()
++            b.hist = []
++            b.rec = True
++            base = b.n + 2 * B
++            k = Tw - Lp + d
++            b.sched[base + k] = {btn: 1}
++            b.sched[base + k + 16] = {btn: 0}
++            st, _ = await b.txn(2, 0x80 + COUNTER, W)
++            assert st == 0
++            await b.idle(40)
++            b.rec = False
++            tr = _traj(b)
++            allowed = [[O, O + sign * S, W], [O, W], [O, W, W + sign * S]]
++            assert tr in allowed, f"{btn} d={d}: counter trajectory {[hex(x) for x in tr]}"
++            if btn == "btn_up":
++                kinds.add(allowed.index(tr))
++    assert 1 in kinds, "no clock where press and write coincided"
++    assert 0 in kinds and 2 in kinds
++
++
++# req: REQ-19, REQ-20, REQ-21, REQ-22
++@cocotb.test()
++async def test_brightness_control_display(dut):
++    b = Bench(dut)
++    await b.start()
++    await b.wr(COUNTER, 0xA5C3)
++    period = PARAMS["PWM_PERIOD_CYCLES"]
++
++    async def on_cycles(n):
++        c = 0
++        for _ in range(n):
++            o = await b.cycle()
++            c += 1 if o["leds"] else 0
++        return c
++
++    counts = []
++    for br in (0, 1, 64, 128, 200, 254, 255):
++        await b.wr(BRIGHT, br)
++        c = await on_cycles(2 * period)
++        counts.append(c)
++        assert abs(c / (2 * period) - br / 255) <= 1 / period + 1e-9, (br, c)
++    assert counts[0] == 0 and counts[-1] == 2 * period
++    assert counts == sorted(counts)
++    await b.idle(5 * 8 * 2)
++    # CONTROL bit 0: switches provide brightness; BRIGHTNESS is unchanged.
++    await b.wr(BRIGHT, 0x5A)
++    await b.wr(CONTROL, 1)
++    for sw in (0, 0x1F, 0x80, 0xFF, 0x33):
++        await b.cycle(switches=sw)
++        await b.idle(5 * 8 + 3)
++        assert await b.rd(BRIGHT) == 0x5A
++    await b.cycle(switches=0)
++    assert await on_cycles(2 * period) == 0
++    # CONTROL bit 1: all digits off; bit 0 clear returns to BRIGHTNESS.
++    await b.wr(CONTROL, 2)
++    for _ in range(5 * 8 * 2):
++        o = await b.cycle()
++        assert o["an"] == 0xFF
++    await b.wr(CONTROL, 3)
++    await b.idle(5 * 8)
++    await b.wr(CONTROL, 0)
++    seen = set()
++    for _ in range(5 * 8 * 2):
++        o = await b.cycle()
++        seen.add(o["an"])
++    assert seen >= {0xFE, 0xFD, 0xFB, 0xF7, 0xBF, 0x7F}
++    assert not (seen & {0xEF, 0xDF})
++    assert await b.rd(CONTROL) == 0
++    await b.wr(CONTROL, 0xFFFFFFFF)
++    assert await b.rd(CONTROL) == 3
++
++
++# req: REQ-17, REQ-13, REQ-26
++@cocotb.test()
++async def test_unmapped_and_ro_registers(dut):
++    b = Bench(dut)
++    await b.start()
++    await b.wr(COUNTER, 0x1234)
++    for off in (0x28, 0x2C, 0x3C, 0x7C):
++        assert await b.rd(off) == 0
++        await b.wr(off, 0xDEADBEEF)
++    # Writes to RO window registers: no error, no effect.
++    for off in (INSTAT, UPC, DNC, CENC, DID, WRAP):
++        await b.wr(off, 0xFFFFFFFF)
++    for off in ALL_REGS:
++        await b.rd(off)
++    # INPUT_STATUS reflects live buttons and switches (compared with the model).
++    await b.cycle(btn_up=1, btn_center=1, switches=0xA5)
++    await b.idle(8)
++    assert await b.rd(INSTAT) == 0x5A5
++    await b.cycle(btn_up=0, btn_center=0, switches=0)
++    await b.idle(14)
++
++
++# req: REQ-01, REQ-02, REQ-03, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, REQ-10, REQ-11, REQ-14, REQ-15, REQ-17, REQ-19, REQ-20, REQ-21, REQ-22, REQ-24, REQ-25
++@cocotb.test()
++async def test_random_traffic(dut):
++    rng = random.Random(cocotb.RANDOM_SEED)
++    b = Bench(dut)
++    await b.start()
++    pick = lambda xs: xs[rng.randrange(len(xs))]
++    for _ in range(40):
++        op = rng.randrange(7)
++        if op == 0:
++            await b.wr(COUNTER, pick([0, 1, 0xFFFF, 0xFFFE, 2, rng.getrandbits(16)]))
++        elif op == 1:
++            await b.wr(STEP, pick([0, 1, 2, 15, 0x1F, 0x10, rng.getrandbits(32)]))
++        elif op in (2, 3):
++            await b.press(up=rng.getrandbits(1), down=rng.getrandbits(1),
++                          center=1 if rng.random() < 0.2 else 0)
++        elif op == 4:
++            await b.rd(pick(ALL_REGS))
++        elif op == 5:
++            if rng.random() < 0.5:
++                await b.wr(pick([BRIGHT, CONTROL]), rng.getrandbits(8))
++            else:
++                await b.cycle(switches=rng.getrandbits(8))
++                await b.idle(20)
++        else:
++            await b.wr(pick([WRAP, 0x28, 0x40, DID]), rng.getrandbits(32))
++    for off in ALL_REGS:
++        await b.rd(off)

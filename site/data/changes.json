@@ -132,12 +132,16 @@
    403,
    404,
    405,
-   406
+   406,
+   407
   ],
   "values": {
+   "at278_cost": 4.0777,
+   "at278_rtl_reads": 1,
+   "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 89,
+   "changes_n": 90,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -2518,6 +2522,13 @@
     "pages": [],
     "pr": 406,
     "title": "The requirement-writing checks were extended and scored again. The negative rule now also reads \"no\""
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 407,
+    "title": "A change request with an attached file was run live for the first time. On the agent's own LED dimmer and counter design"
    }
   ],
   "smaller": {
@@ -3051,17 +3062,40 @@
       }
      ],
      "text": "The requirement-writing checks were extended and scored again. The negative rule now also reads \"no\", \"nothing\", \"none\" and \"not\" before a verb; vague words gain a short closed list of size words (small, large, short and similar); an all-caps parameter name is no longer a pronoun; \"rather than\" and the preposition \"about\" are no longer vague; numbers that are parameter settings in a list are not quantities. On a fresh sample of 60 statements, labelled by one model (not a human) before the code changed, the negative rule found 40 of 40 negatives (it found 21 before). The vague-word rule found only 1 of 5 vague statements (0 before), well short of its target, and two rules stayed below the precision floor set for them. One reader, few positives for most rules, mostly the agent's own long test statements."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/278_attach_live/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/278_attach_live/README.md"
+      },
+      {
+       "path": "results/278_attach_live/records/scores.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/278_attach_live/records/scores.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-04",
+       "n": 407,
+       "title": "278: live check that every role reads a file attached with resume --attach"
+      }
+     ],
+     "text": "A change request with an attached file was run live for the first time. On the agent's own LED dimmer and counter design, the request said only to apply the attached change; the file defined a new step register and a new wrap counter. The Clarifier, Modeller, Verifier and Designer each read the attached file (1 read each, from the tool log), the change appears in the spec, model, bench and RTL, and the agent's own checks passed through the RTL stage (103 turns, 4.0777 USD plan-cost estimate, Claude Code with claude-sonnet-5-5, effort medium). Before, only the Designer could read such a file. A first attempt failed because the test environment could not start the agent's tool server; it is recorded and not counted. One run, one design; the checks are the agent's own, no role's reply names the file, and the later stages (build, timing, board) were not run."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 89 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 90 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
+   "at278_cost": 4.0777,
+   "at278_rtl_reads": 1,
+   "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 89,
+   "changes_n": 90,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,

@@ -1,0 +1,59 @@
+--- ../../results/68_agent_docs/20261102-135505-a8f2/t1_dimmer_counter/model.py	2026-12-04 08:26:57.750250633 +0000
++++ t1_dimmer_counter/model.py	2026-12-04 08:48:24.999114167 +0000
+@@ -1,9 +1,10 @@
+ class Model:
+-    def __init__(self, *, DEBOUNCE_CYCLES=1000000, PWM_PERIOD_CYCLES=4096, DISPLAY_DIGIT_CYCLES=100000, UART_BAUD_DIVIDER_CYCLES=868):
++    def __init__(self, *, DEBOUNCE_CYCLES=1000000, PWM_PERIOD_CYCLES=4096, DISPLAY_DIGIT_CYCLES=100000, UART_BAUD_DIVIDER_CYCLES=868, STEP_RESET=1):
+         self.DEBOUNCE_CYCLES = int(DEBOUNCE_CYCLES)
+         self.PWM_PERIOD_CYCLES = int(PWM_PERIOD_CYCLES)
+         self.DISPLAY_DIGIT_CYCLES = int(DISPLAY_DIGIT_CYCLES)
+         self.UART_BAUD_DIVIDER_CYCLES = int(UART_BAUD_DIVIDER_CYCLES)
++        self.STEP_RESET = (int(STEP_RESET) & 0xf) or 1
+         self._inputs = {}
+         self.reset()
+ 
+@@ -23,6 +24,8 @@
+         self._counter = 0
+         self._brightness = 255
+         self._control = 0
++        self._step = self.STEP_RESET
++        self._wrap_count = 0
+         self._press_counts = {"up": 0, "down": 0, "center": 0}
+         self._sync_meta = {"up": 0, "down": 0, "center": 0}
+         self._sync_value = {"up": 0, "down": 0, "center": 0}
+@@ -119,9 +122,14 @@
+             if events["center"]:
+                 self._counter = 0
+             elif events["up"]:
+-                self._counter = (self._counter + 1) & 0xffff
++                total = self._counter + self._step
++                if total > 0xffff:
++                    self._wrap_count = (self._wrap_count + 1) & 0xff
++                self._counter = total & 0xffff
+             elif events["down"]:
+-                self._counter = (self._counter - 1) & 0xffff
++                if self._counter < self._step:
++                    self._wrap_count = (self._wrap_count + 1) & 0xff
++                self._counter = (self._counter - self._step) & 0xffff
+ 
+         pwm_period = max(1, self.PWM_PERIOD_CYCLES)
+         self._pwm_phase = (self._pwm_phase + 1) % pwm_period
+@@ -156,6 +164,10 @@
+             return self._press_counts["center"]
+         if offset == 28:
+             return 0x54314443
++        if offset == 32:
++            return self._step & 0xf
++        if offset == 36:
++            return self._wrap_count & 0xff
+         return 0
+ 
+     def write_reg(self, offset, value):
+@@ -168,3 +180,7 @@
+             self._brightness = value & 0xff
+         elif offset == 8:
+             self._control = value & 0x3
++        elif offset == 32:
++            # A write of 0 stores 1; only the low 4 bits are kept.
++            self._step = (value & 0xf) or 1
++        # offset 36 (WRAP_COUNT) is RO: write ignored, no error.

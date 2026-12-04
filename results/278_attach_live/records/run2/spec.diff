@@ -1,0 +1,335 @@
+--- ../../results/68_agent_docs/20261102-135505-a8f2/t1_dimmer_counter/spec.yaml	2026-12-04 08:26:57.750250633 +0000
++++ t1_dimmer_counter/spec.yaml	2026-12-04 08:43:40.246582654 +0000
+@@ -14,12 +14,13 @@
+   board_pin: C12
+   polarity: active_low
+   behavior: Asynchronous assertion with synchronized deassertion to sys_clk; resets
+-    design state and output-control registers.
++    design state and output-control registers (STEP returns to 1, WRAP_COUNT to 0).
+ parameters:
+   DEBOUNCE_CYCLES: 1000000
+   PWM_PERIOD_CYCLES: 4096
+   DISPLAY_DIGIT_CYCLES: 100000
+   UART_BAUD_DIVIDER_CYCLES: 868
++  STEP_RESET: 1
+ ports:
+ - name: clk
+   direction: input
+@@ -76,14 +77,29 @@
+ behaviour:
+   counter:
+   - Maintain a 16-bit unsigned counter initialized to zero by reset.
+-  - A debounced up-button press increments the counter exactly once, wrapping modulo
+-    65536.
+-  - A debounced down-button press decrements the counter exactly once, wrapping modulo
+-    65536.
++  - A debounced up-button press adds STEP to the counter, modulo 65536.
++  - A debounced down-button press subtracts STEP from the counter, modulo 65536.
++  - With STEP equal to 1 the counter changes by exactly one per press.
+   - A debounced centre-button press clears the counter to zero.
+   - A software write to COUNTER sets the counter to the written 16-bit value.
+   - If a software write and button event coincide, the software write takes priority;
+     for simultaneous button events, centre takes priority over up, then down.
++  step:
++  - STEP is a 4-bit RW register at offset 0x20 with reset value 1.
++  - A write of 0 stores 1, so a read after writing 0 returns 1.
++  - A write of 1 to 15 stores that value.
++  - Bits 31..4 of a write are ignored and read as 0 (a write of 0x1F stores 15).
++  - STEP does not change the press counters; each accepted press adds exactly one.
++  wrap_count:
++  - WRAP_COUNT is an 8-bit RO register at offset 0x24 with reset value 0.
++  - A write to WRAP_COUNT is ignored and gives no error.
++  - WRAP_COUNT increments by one modulo 256 when an up press carries COUNTER past
++    0xFFFF.
++  - WRAP_COUNT increments by one modulo 256 when a down press borrows COUNTER below
++    0.
++  - A software write to COUNTER never counts as a wrap, and the centre button never
++    counts as a wrap.
++  - Only reset clears WRAP_COUNT.
+   brightness_and_leds:
+   - Present the counter bits on LEDs, gated by a PWM waveform to set brightness without
+     visible flicker.
+@@ -104,8 +120,9 @@
+   uart_and_register_access:
+   - Provide a 115200-baud USB-UART interface for the standard test shell.
+   - Expose counter, brightness, button and switch status, per-button press counts,
+-    display control, and design ID through the register map.
++    display control, step, wrap count, and design ID through the register map.
+   - Permit read and write operations according to each register's access field.
++  - Unmapped offsets above WRAP_COUNT behave as unmapped offsets did before the change.
+   - UART framing and test-shell command syntax are not specified; the map defines
+     the logical device interface.
+   button_press_counters:
+@@ -154,6 +171,16 @@
+     access: RO
+     reset: 1412514883
+     bits: 32
++  - offset: 32
++    name: STEP
++    access: RW
++    reset: 1
++    bits: 4
++  - offset: 36
++    name: WRAP_COUNT
++    access: RO
++    reset: 0
++    bits: 8
+ timing:
+   units: All *_CYCLES parameters are integer counts of sys_clk cycles.
+   debounce: 1000000 sys_clk cycles of stable input, approximately 10 ms at 100 MHz.
+@@ -164,15 +191,16 @@
+   uart: 115200 baud with UART_BAUD_DIVIDER_CYCLES=868, the nearest integer divider
+     for a 100 MHz clock.
+   latency:
+-    button_to_counter: A qualified debounced press updates the counter on the next
+-      sys_clk edge.
++    button_to_counter: A qualified debounced press updates the counter and WRAP_COUNT
++      on the next sys_clk edge.
+     uart_read: Completion follows the test-shell protocol, which is not specified
+       by the request.
+     pwm_output: A brightness change affects LED duty at the next PWM comparison interval.
+     display_update: Changed display content appears on the next digit-scan slot.
+ resources_expected:
+   logic: Small design comprising control/status registers, debounce filters, UART
+-    and test-shell interface, PWM and display-scan counters, and hexadecimal decode.
++    and test-shell interface, PWM and display-scan counters, hexadecimal decode, a
++    16-bit step adder/subtractor and an 8-bit wrap counter.
+   memory: No block RAM expected; register storage uses flip-flops.
+   dsp: No DSP blocks expected.
+   io: Clock, reset, three buttons, eight switches, sixteen LEDs, seven segment outputs,
+@@ -214,93 +242,148 @@
+     convention.
+ - statement: Use conventional 8-N-1 UART framing and the nearest integer baud divider.
+   reason: The baud rate is given, but framing and divider rounding are not.
++- statement: STEP and WRAP_COUNT are placed at offsets 0x20 and 0x24 as given by the
++    change file; all other registers keep their offsets.
++  reason: The change file defines these two registers and states nothing else changes.
+ open_questions: []
++requirements:
++- id: REQ-01
++  text: A debounced up press adds STEP to COUNTER modulo 65536.
++  proof:
++  - simulation
++  - hardware
++- id: REQ-02
++  text: A debounced down press subtracts STEP from COUNTER modulo 65536.
++  proof:
++  - simulation
++  - hardware
++- id: REQ-03
++  text: A debounced centre press clears COUNTER to 0.
++  proof:
++  - simulation
++  - hardware
++- id: REQ-04
++  text: STEP resets to 1 on CPU_RESETN.
++  proof:
++  - simulation
++  - formal
++- id: REQ-05
++  text: A write of 0 to STEP stores 1.
++  proof:
++  - simulation
++  - formal
++- id: REQ-06
++  text: A write of a value 1 to 15 to STEP stores that value.
++  proof:
++  - simulation
++- id: REQ-27
++  text: A write of 0x1F to STEP stores 15.
++  proof:
++  - simulation
++- id: REQ-07
++  text: STEP bits 31..4 read as 0.
++  proof:
++  - simulation
++- id: REQ-08
++  text: UP_PRESS_COUNT and DOWN_PRESS_COUNT each increase by exactly 1 per accepted
++    press for any STEP.
++  proof:
++  - simulation
++- id: REQ-09
++  text: WRAP_COUNT increases by 1 modulo 256 when an up press carries COUNTER past
++    0xFFFF.
++  proof:
++  - simulation
++  - formal
++- id: REQ-10
++  text: WRAP_COUNT increases by 1 modulo 256 when a down press borrows COUNTER below
++    0.
++  proof:
++  - simulation
++  - formal
++- id: REQ-11
++  text: A shell write to COUNTER never changes WRAP_COUNT.
++  proof:
++  - simulation
++  - formal
++- id: REQ-24
++  text: A centre press never changes WRAP_COUNT.
++  proof:
++  - simulation
++  - formal
++- id: REQ-12
++  text: WRAP_COUNT resets to 0 on CPU_RESETN.
++  proof:
++  - simulation
++  - formal
++- id: REQ-25
++  text: No event other than CPU_RESETN clears WRAP_COUNT.
++  proof:
++  - simulation
++  - formal
++- id: REQ-13
++  text: A write to WRAP_COUNT leaves its value unchanged.
++  proof:
++  - simulation
++- id: REQ-26
++  text: A write to WRAP_COUNT completes with no error response.
++  proof:
++  - simulation
++- id: REQ-14
++  text: A shell write to COUNTER in the same clock as a press wins over the press.
++  proof:
++  - simulation
++  - formal
++- id: REQ-15
++  text: Simultaneous presses resolve with centre first, then up, then down.
++  proof:
++  - simulation
++- id: REQ-16
++  text: The six worked examples of the change file give the listed COUNTER and WRAP_COUNT
++    results.
++  proof:
++  - simulation
++- id: REQ-17
++  text: Unmapped offsets above 0x24 behave as unmapped offsets did before the change.
++  proof:
++  - simulation
++- id: REQ-18
++  text: DESIGN_ID reads 0x54314443.
++  proof:
++  - simulation
++  - hardware
++- id: REQ-19
++  text: LED duty is brightness/255 over a 4096-cycle PWM period.
++  proof:
++  - simulation
++  - hardware
++- id: REQ-20
++  text: CONTROL bit 0 set selects SW[7:0] as brightness without changing BRIGHTNESS.
++  proof:
++  - simulation
++  - hardware
++- id: REQ-21
++  text: The display shows the counter on AN[3:0] and brightness on AN[7:6] with AN[5:4]
++    off.
++  proof:
++  - simulation
++  - hardware
++- id: REQ-22
++  text: CONTROL bit 1 set turns all digits off.
++  proof:
++  - simulation
++  - hardware
++- id: REQ-23
++  text: The design meets timing at 100 MHz with no failing paths.
++  proof:
++  - analysis
+ resolved_questions:
+-- question: What exact test-shell protocol, command syntax, and register transaction
+-    framing should the USB-UART use?
+-  answer: Use the project's standard test shell over 115200-baud 8-N-1 UART with the
+-    logical register map below.
+-  status: defaulted
+-  by: oracle
+-  default_reason: The request names a standard test shell without defining its protocol;
+-    the default allows scripted access while relying on the platform convention.
+-- question: What register addresses and access semantics should the test shell expose?
+-  answer: Use the byte offsets and RW/RO semantics in registers.map.
+-  status: defaulted
+-  by: oracle
+-  default_reason: No addresses or register widths are provided, so a compact aligned
+-    map is proposed for the requested functions.
+-- question: What debounce interval should qualify a button press?
+-  answer: Require 1,000,000 consecutive stable sys_clk cycles, approximately 10 ms
+-    at 100 MHz.
+-  status: answered
+-  by: oracle
+-  default_reason: Bounce immunity is required but no interval is given; 10 ms is a
+-    practical push-button debounce interval.
+-- question: What PWM period and brightness transfer function should be used?
+-  answer: Use a 4096-cycle period and linearly map brightness 0 through 255 to off
+-    through full on.
+-  status: defaulted
+-  by: oracle
+-  default_reason: The request requires adjustable, non-flickering brightness but specifies
+-    neither frequency nor scale; this period is about 24.4 kHz and linear scaling
+-    is intuitive.
+-- question: How quickly should the display scan each digit?
+-  answer: Each digit should be lit for 2^17 sys_clk cycles (131,072 cycles, approximately
+-    1.31 ms at 100 MHz), rather than 100,000 cycles.
+-  status: answered
+-  by: oracle
+-  default_reason: No refresh timing is specified; this provides a sufficiently fast
+-    multiplexed display refresh.
+-- question: What should the brightness register reset value and numerical scale be?
+-  answer: Reset to 0xFF and map 0 to off and 255 to full brightness.
+-  status: defaulted
+-  by: oracle
+-  default_reason: Startup brightness and numerical scale are not given; full brightness
+-    makes the board visible immediately after reset.
+-- question: Which switches select brightness, and does manual selection alter the
+-    stored UART brightness?
+-  answer: SW[7:0] select the effective brightness when CTRL.DUTY_SRC is 1. Whether
+-    this changes the stored DUTY value is not specified.
+-  status: answered
+-  by: oracle
+-  default_reason: The request says the eight right-hand switches take control but
+-    does not specify the selector bit or whether the register changes.
+-- question: Which control-register bits select manual brightness and disable the display?
+-  answer: CONTROL bit 0 selects switch brightness; bit 1 disables all seven-segment
+-    digits.
+-  status: defaulted
+-  by: oracle
+-  default_reason: Both controls are requested, but their register locations and bit
+-    assignments are unspecified.
+-- question: Should press counters include the centre button, and what widths and overflow
+-    behavior should they use?
+-  answer: "Press counters include the centre (clear) button. They are separate 8-bit\
+-    \ counts for up, down, and clear presses, each wrapping at 256\u2014not 32-bit\
+-    \ counts."
+-  status: answered
+-  by: oracle
+-  default_reason: The request says each button and asks for press counts, but does
+-    not define widths or overflow behavior.
+-- question: How should the design ID T1DC be encoded in the register?
+-  answer: Return ASCII bytes packed as 0x54314443 in a 32-bit register.
++- question: What are the offset, width, reset value and access of every register in
++    the shell register map?
++  answer: Use the map in registers.map, including STEP at 0x20 and WRAP_COUNT at 0x24
++    from the change file.
+   status: defaulted
+-  by: oracle
+-  default_reason: The visible ID is specified, but no byte order or register representation
+-    is provided.
+-- question: What UART framing and exact baud-divider rounding should be used?
+-  answer: UART framing is not specified. The specified board-build bit divider is
+-    868 cycles.
+-  status: answered
+-  by: oracle
+-  default_reason: Only 115200 baud is specified; conventional framing and nearest-integer
+-    division provide a concrete implementation.
+-- question: What should happen if button events and a software counter write occur
+-    in the same cycle?
+-  answer: A software write to COUNT wins over a button press on the same clock, but
+-    the press still counts in PRESSES. If button presses coincide, priority is clear
+-    (BTNC), then up (BTNU), then down (BTND).
+-  status: answered
+-  by: oracle
+-  default_reason: The request does not define simultaneous-event arbitration; deterministic
+-    priority removes ambiguity.
++  by: default
++  default_reason: The request names shell registers but gives no offsets; the change
++    file fixes only the two new ones.
++  risk: high
