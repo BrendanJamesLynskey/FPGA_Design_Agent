@@ -130,12 +130,13 @@
    401,
    402,
    403,
-   404
+   404,
+   405
   ],
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 87,
+   "changes_n": 88,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -149,6 +150,13 @@
    "kr_runs": 18,
    "kr_second_cap": 50,
    "kr_second_spent": 51.8861,
+   "ooc276_clock": 10,
+   "ooc276_gate_loss": 1.926,
+   "ooc276_gated_new": 4.058,
+   "ooc276_input": 1,
+   "ooc276_pess": 1.6,
+   "ooc276_rereg_new": 5.984,
+   "ooc276_rereg_old": 4.364,
    "ooc_clock": 10,
    "ooc_gate_loss": 1.94,
    "ooc_insertion": 1.6,
@@ -2488,6 +2496,13 @@
     "pages": [],
     "pr": 404,
     "title": "Three small gaps in changing an existing design were closed. A file a change request points at (a diff or a note) can now be attached with `resume --attach`"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 405,
+    "title": "The block-alone boundary delays added in the previous change now carry the clock insertion. Before"
    }
   ],
   "smaller": {
@@ -2985,17 +3000,33 @@
       }
      ],
      "text": "Three small gaps in changing an existing design were closed. A file a change request points at (a diff or a note) can now be attached with `resume --attach`, and every role may read it, none may write it, and nothing outside the design folder becomes readable; before, only the Designer could read it and the other three roles had to work from the description. The handover checker, which refuses numbers that no record backs, now accepts a figure such as a build's peak memory when it is in the run's own resource record, and still refuses a number found in no record. And `resume` takes `--no-shell`, as `run` does. Checked with the model mocked, no live run."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/276_ooc_output_delay_insertion/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/276_ooc_output_delay_insertion/README.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-04",
+       "n": 405,
+       "title": "276: block-alone boundary delays carry the clock insertion (output pessimism of about 1.6 ns removed)"
+      }
+     ],
+     "text": "The block-alone boundary delays added in the previous change now carry the clock insertion. Before, they were measured from the bare port clock, so every output path read about 1.6 ns too pessimistic (negative skew even for an output on the free-running clock). They are now measured from a virtual clock whose source latency equals the clock insertion Vivado puts on the block's own flip-flops, read from the placed design (the figure before placement is a poor estimate). On the same three small blocks on an Artix part at a 10 ns clock: the re-registered output goes from +4.364 to +5.984 ns of slack with zero skew, the output on a gated clock reads +4.058 ns, and the gate still costs 1.926 ns against the others. Input paths now read about 1 ns conservative. A setting restores the earlier method. One part, one clock, one placement per row."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 87 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 88 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 87,
+   "changes_n": 88,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -3009,6 +3040,13 @@
    "kr_runs": 18,
    "kr_second_cap": 50,
    "kr_second_spent": 51.8861,
+   "ooc276_clock": 10,
+   "ooc276_gate_loss": 1.926,
+   "ooc276_gated_new": 4.058,
+   "ooc276_input": 1,
+   "ooc276_pess": 1.6,
+   "ooc276_rereg_new": 5.984,
+   "ooc276_rereg_old": 4.364,
    "ooc_clock": 10,
    "ooc_gate_loss": 1.94,
    "ooc_insertion": 1.6,

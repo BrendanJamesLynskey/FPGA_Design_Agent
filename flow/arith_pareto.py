@@ -106,6 +106,8 @@ set part {part}
 set clock_ns {clock}
 set clk_src {{{clk_src}}}   ;# brief 271: HD.CLK_SRC for the clock port (flow/ooc_clock_src.py; empty: none)
 set io_frac {io_frac}   ;# brief 274: boundary delays as a fraction of the period (flow/ooc_clock_src.py; 0: none)
+set io_ref {io_ref}   ;# brief 276: what the boundary delays are measured from (insertion | clk | ns), flow/ooc_boundary.tcl
+set boundary_tcl {{{boundary_tcl}}}
 foreach job {{{jobs}}} {{
     lassign $job name top
     set wd [file join [file dirname [info script]] $name]
@@ -117,19 +119,15 @@ foreach job {{{jobs}}} {{
         read_xdc -mode out_of_context $wd/clock.xdc
         synth_design -top $top -part $part -mode out_of_context
         if {{$clk_src ne ""}} {{ catch {{set_property HD.CLK_SRC $clk_src [get_ports clk]}} }}
-        if {{$io_frac > 0}} {{
-            set io_d [expr {{$io_frac * $clock_ns}}]
-            set io_in [get_ports -quiet -filter "DIRECTION == IN && NAME != clk" *]
-            set io_out [get_ports -quiet -filter "DIRECTION == OUT" *]
-            if {{[llength $io_in]}} {{ catch {{set_input_delay -clock clk $io_d $io_in}} }}
-            if {{[llength $io_out]}} {{ catch {{set_output_delay -clock clk $io_d $io_out}} }}
-        }}
+        if {{$io_frac > 0}} {{ source $boundary_tcl; ooc_boundary clk $clock_ns $io_frac $io_ref }}
         report_utilization -file $wd/utilization_synth.rpt
         report_timing_summary -max_paths 3 -file $wd/timing_synth.rpt
         write_verilog -force -mode funcsim $wd/netlist_synth.v
         opt_design
         place_design
+        if {{$io_frac > 0}} {{ ooc_refine clk $io_ref }}
         route_design
+        if {{$io_frac > 0}} {{ ooc_refine clk $io_ref }}
         report_utilization -file $wd/utilization.rpt
         report_timing_summary -max_paths 5 -file $wd/timing.rpt
         report_power -file $wd/power.rpt
@@ -157,7 +155,8 @@ def export(part: str, clock: float, work: Path, threads: int, ids: list[str] | N
         d.write(wd)
         (wd / "module.txt").write_text(d.module + "\n")
         jobs.append(f"{{{pid} {d.module}}}")
-    (work / "run.tcl").write_text(TCL.format(threads=threads, part=part, clock=clock, jobs=" ".join(jobs), clk_src=ooc_clock_src.site(part) or "", io_frac=ooc_clock_src.io_fraction()))
+    (work / "run.tcl").write_text(TCL.format(threads=threads, part=part, clock=clock, jobs=" ".join(jobs), clk_src=ooc_clock_src.site(part) or "", io_frac=ooc_clock_src.io_fraction(),
+                                          io_ref=ooc_clock_src.io_reference(), boundary_tcl=ooc_clock_src.tcl_boundary_file()))
     print(f"exported {len(jobs)} points for {part} at {clock} ns to {work}")
 
 

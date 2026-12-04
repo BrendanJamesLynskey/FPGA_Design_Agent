@@ -56,3 +56,31 @@ The flows now also put a boundary budget on every port but the clock, after synt
   lower than rows measured before brief 274 (those had no timed boundary). Characterisation rows made earlier are not re-run here.
 - **What it does not do.** It does not know the parent's real clock arrival or placement: the skew it exposes is the one the modelled global buffer produces.
 - Measured fixtures and numbers: [results/274_ooc_boundary_delays](../results/274_ooc_boundary_delays/README.md).
+
+Brief 276 changes what the delays are measured from (next section); `FDA_OOC_IO_REF=clk` restores the behaviour described above.
+
+## The boundary delays carry the clock insertion (brief 276)
+
+Brief 274's delays were relative to `clk` itself. The port clock has no insertion delay, while every register in the block sees the modelled buffer (`HD.CLK_SRC`, about 1.6 ns
+on 7-series), so every output path read about 1.6 ns pessimistic (skew -1.61 ns for an output on `clk`). A parent design's capturing flip-flop sees the same insertion, so the
+boundary should be timed against a clock that arrives as late as the block's own.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `FDA_OOC_IO_REF` | `insertion` | `insertion`: delays relative to a virtual clock `fda_io_ref` (same period) with `set_clock_latency -source` equal to the measured insertion; `clk`: brief 274's behaviour; a number: that many ns of source latency |
+
+- **Method and why.** A virtual clock with a source latency states "the other end of this path is clocked this long after the clock source", which is what an off-block
+  register behind the same buffer is; `set_clock_latency -source` is the documented tool for an off-block clock arrival (AMD UG903, the clock latency constraints). The out-of-context
+  property and flow are in UG905. `set_output_delay -reference_pin` was not used: in a block-alone run there is no parent pin to refer to.
+- **Where the number comes from.** `ooc_insertion` (in `flow/ooc_boundary.tcl`) reads `STARTPOINT_CLOCK_DELAY` of the worst path launched by a register whose clock pin is on the
+  clock port's own net, register-to-register where one exists. A register behind a clock gate is deliberately excluded (it sees the gate's delay too, 3.6 ns on the fixtures against
+  1.6 ns). The value is set after synthesis, re-measured after placement and again after routing (`ooc_boundary_refine:` lines in the log): before placement Vivado estimates 0.97 ns
+  on the fixtures, against 1.61 to 1.63 ns once placed, because the estimate has no routing.
+- **Block with no register on the port's net.** There is nothing to measure; the latency is 0 and the log says `none-found`. Give a number with `FDA_OOC_IO_REF=<ns>` then.
+- **What it fixes and what it does not.** Output paths from registers on the free-running clock now show zero skew; the gated output keeps the gate's own delay as negative
+  skew, which is the cost a parent would see. Input paths are timed against a slow-corner launch (insertion) and a fast-corner capture clock at setup, so they read about 1 ns
+  conservative; the latency cannot remove that difference. The insertion is for one clock buffer, not the parent's real clock tree.
+- **Where.** `flow/ooc_boundary.tcl` (sourced by `flow/ipchar.tcl` and the `run.tcl` of `flow/arith_pareto.py`, never by a board flow). `flow/ipchar.tcl` also writes
+  `timing_worst_input.rpt`.
+- Measured: [results/276_ooc_output_delay_insertion](../results/276_ooc_output_delay_insertion/README.md) (re-registered and CE-only outputs +5.984 ns, skew 0; gated output +4.058 ns,
+  skew -1.988 ns; 274's rows +4.364, +4.341 and +2.421 ns).
