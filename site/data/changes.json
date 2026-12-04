@@ -10,7 +10,8 @@
    "2026-11-30",
    "2026-12-01",
    "2026-12-02",
-   "2026-12-03"
+   "2026-12-03",
+   "2026-12-04"
   ],
   "prs": [
    232,
@@ -126,12 +127,13 @@
    398,
    399,
    400,
-   401
+   401,
+   403
   ],
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 84,
+   "changes_n": 85,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -145,6 +147,9 @@
    "kr_runs": 18,
    "kr_second_cap": 50,
    "kr_second_spent": 51.8861,
+   "ooc_clock": 10,
+   "ooc_gate_loss": 1.94,
+   "ooc_insertion": 1.6,
    "pb_hit": 0,
    "pb_n": 3,
    "pb_runs": 45,
@@ -2460,6 +2465,13 @@
     "pages": [],
     "pr": 401,
     "title": "The agent changed its own LayerNorm block once more"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 403,
+    "title": "Block-alone out-of-context builds now put an input and an output delay (a quarter of the clock period by default"
    }
   ],
   "smaller": {
@@ -2909,17 +2921,33 @@
       }
      ],
      "text": "The agent changed its own LayerNorm block once more, to a version of the partner lane's specification that allows clock enables only: one clock drives every flip-flop and no clock buffer or other clock primitive is used. One live run by the agent alone: bit-exact at both parameter values on the partner lane's hidden vector files and unit script, latency and size as before, no clock primitive in the routed netlist, and the block's SAIF power below the hand-written block's in both scenarios, with the annotation coverage printed. The whole engine with the block still missed its clock target in the partner lane's flow, by a few tenths of a nanosecond, on a path outside the block, so the engine criterion is not met. A second run, labelled as landing a known-good planner suggestion through the change path, reached the same netlist and the same engine result. One block, one run per arm."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/274_ooc_boundary_delays/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/274_ooc_boundary_delays/README.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-04",
+       "n": 403,
+       "title": "274: block-alone OOC builds constrain the block boundary; gated-output cost measured"
+      }
+     ],
+     "text": "Block-alone out-of-context builds now put an input and an output delay (a quarter of the clock period by default, and a setting) on every port but the clock, so a path from a register on a gated clock to an output port is timed instead of ignored. Measured on three small own blocks on an Artix part at a 10 ns clock: an output register on a gated clock had 1.94 ns less slack than the same output on the free-running clock or with clock enables only; before, that path was not timed at all. The absolute slack carries about 1.6 ns of clock insertion for every output, so the difference between variants is the figure to read. One part, one clock, one placement per row."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 84 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 85 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 84,
+   "changes_n": 85,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -2933,6 +2961,9 @@
    "kr_runs": 18,
    "kr_second_cap": 50,
    "kr_second_spent": 51.8861,
+   "ooc_clock": 10,
+   "ooc_gate_loss": 1.94,
+   "ooc_insertion": 1.6,
    "pb_hit": 0,
    "pb_n": 3,
    "pb_runs": 45,
