@@ -54,3 +54,13 @@ the order changes between before and after. Nulls are stated first. Every figure
 - Weekly usage 75 % (`_handoff/usage_check.sh`, checked at the start and about every 20 minutes): stop, commit and push what is measured, report `BLOCKED:` with the missing rows.
 - Slot not granted within 3 hours: `BLOCKED:`.
 - A row that errors is recorded with its error, not retried more than once, and is never replaced by another.
+
+## Amendment 1 (2026-12-04, after the main run and the first 41 control rows, before any re-run of a row)
+
+Seen: `eth_mac_rgmii` `lutram` at `SF_DEPTH` 32768 came out of the main run with 222 LUTs (the store-and-forward buffer pruned at synthesis: about 100
+"unused and will be removed" warnings for `g_sf.u_sf/g_lutram`), while the control run of the same parameters, same RTL and same synthesis input has 9024 LUTs and the old row
+9027. Synthesis does not see the boundary constraints, so this row cannot be an effect of the boundary; it is a different netlist from an unexplained tool event.
+Rule, fixed now and applied to every row without looking at its timing: **a row whose LUT count differs from the control run's by more than 5 % is re-run once with the same
+settings (boundary on), in a separate build directory; the re-run replaces the row in the characterisation file if its netlist matches the control's (within 5 %), and the first
+result stays in the records under `first_run`. If the re-run also differs, the row keeps the first result and is flagged `netlist differs from the control`.** The other rows stay
+as run. Timing never decides which rows are re-run.
