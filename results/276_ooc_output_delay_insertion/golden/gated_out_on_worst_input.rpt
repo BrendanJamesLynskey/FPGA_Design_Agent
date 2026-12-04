@@ -1,0 +1,60 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Fri Dec  4 05:44:27 2026
+| Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_timing -delay_type max -max_paths 1 -from [get_ports -quiet -filter {DIRECTION == IN && NAME != clk} *] -file /home/brendan/Claude_sandbox/_worktrees/276-agent/build/276/gated_out_on/timing_worst_input.rpt
+| Design       : gated_out
+| Device       : 7a100t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             7.577ns  (required time - arrival time)
+  Source:                 a[12]
+                            (input port clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            a_q_reg[12]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Fast Process Corner)
+  Requirement:            10.000ns  (clk rise@10.000ns - clk rise@0.000ns)
+  Data Path Delay:        0.432ns  (logic 0.000ns (0.000%)  route 0.432ns (100.000%))
+  Logic Levels:           0  
+  Input Delay:            2.500ns
+  Clock Path Skew:        0.558ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.558ns = ( 10.558 - 10.000 ) 
+    Source Clock Delay      (SCD):    0.000ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  <hidden>
+                         input delay                  2.500     2.500    <hidden>
+                                                      0.000     2.500 r  a[12]
+                         net (fo=0)                   0.432     2.932    a[12]
+    SLICE_X52Y102        FDRE                                         r  a_q_reg[12]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)       10.000    10.000 r  <hidden>
+                                                      0.000    10.000 r  clk
+                         net (fo=49, unset)           0.558    10.558    clk
+    SLICE_X52Y102        FDRE                                         r  a_q_reg[12]/C
+                         clock pessimism              0.000    10.558    <hidden>
+                         clock uncertainty           -0.035    10.523    <hidden>
+    SLICE_X52Y102        FDRE (Setup_fdre_C_D)       -0.014    10.509    a_q_reg[12]
+  -------------------------------------------------------------------
+                         required time                         10.509    <hidden>
+                         arrival time                          -2.932    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  7.577    <hidden>
+
+
+
+

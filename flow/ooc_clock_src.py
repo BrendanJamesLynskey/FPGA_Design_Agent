@@ -17,12 +17,14 @@ has BUFGCTRL_X0Y0 to X0Y31), and ``None`` for a part it was not measured on (the
 Brief 274 adds the boundary delays. A block-alone run leaves its ports unconstrained, so a path from a register on a gated clock to an output port was never timed
 against ``clk`` and the skew stayed invisible. ``io_fraction()`` gives the default budget (0.25 of the clock period, both ways); the flows (``flow/ipchar.tcl``, ``flow/arith_pareto.py``) set
 ``set_input_delay`` and ``set_output_delay`` relative to ``clk`` on every port but the clock. ``FDA_OOC_IO_DELAY_FRAC`` sets the fraction; ``0`` or ``none`` turns the
-constraints off. Board tops (``flow/build.tcl``) never use them: their ports are real pins with the board's own constraints.
+constraints off. Brief 276 changes what they are measured from: ``io_reference()`` (``FDA_OOC_IO_REF``) is ``insertion`` by default, a virtual clock whose source latency is the
+block's own clock insertion (``flow/ooc_boundary.tcl``), because a parent's flip-flop sees the same clock arrival; ``clk`` is brief 274's behaviour. Board tops (``flow/build.tcl``) never use them: their ports are real pins with the board's own constraints.
 """
 from __future__ import annotations
 
 import os
 import sys
+from pathlib import Path
 
 try:
     from flow import fmax_cap
@@ -33,6 +35,10 @@ except ImportError:                                   # run as a script
 SITES = {"a7": "BUFGCTRL_X0Y16", "z7": "BUFGCTRL_X0Y16"}
 ENV = "FDA_OOC_CLK_SRC"
 ENV_IO = "FDA_OOC_IO_DELAY_FRAC"
+ENV_REF = "FDA_OOC_IO_REF"
+#: brief 276: what the boundary delays are measured from. "insertion": a virtual clock with the block's own clock insertion as source latency (default);
+#: "clk": the port clock itself, no insertion (brief 274's behaviour); a number: that many ns of source latency.
+DEFAULT_IO_REF = "insertion"
 #: share of the clock period given to the parent design on each side of a block-alone run: the input delay is the time the parent logic takes before the port, the
 #: output delay the time it needs after it (routing, a little logic, setup). A quarter leaves the block three quarters of the period.
 DEFAULT_IO_FRACTION = 0.25
@@ -64,6 +70,25 @@ def io_fraction() -> float:
     if not 0.0 <= f < 1.0:
         raise ValueError(f"{ENV_IO} must be from 0 up to (not including) 1, got {v}")
     return f
+
+
+def io_reference() -> str:
+    """Brief 276: the reference of the boundary delays: "insertion" (default), "clk" (brief 274's behaviour) or a latency in ns as text."""
+    v = os.environ.get(ENV_REF)
+    if v is None or not v.strip():
+        return DEFAULT_IO_REF
+    v = v.strip().lower()
+    if v in ("insertion", "clk"):
+        return v
+    f = float(v)                                    # ValueError for anything else
+    if f < 0:
+        raise ValueError(f"{ENV_REF} must be insertion, clk or a latency of 0 ns or more, got {v}")
+    return repr(f)
+
+
+def tcl_boundary_file() -> str:
+    """The shared Tcl proc (``ooc_boundary``) the flows source after synthesis."""
+    return str(Path(__file__).resolve().with_name("ooc_boundary.tcl"))
 
 
 if __name__ == "__main__":

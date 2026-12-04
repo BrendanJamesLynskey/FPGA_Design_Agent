@@ -88,7 +88,8 @@ def tcl_word(v) -> str:
 def write_jobs(js: list[dict], part: str, path: Path) -> None:
     srcs = sorted({s for j in js for s in j["sources"]})
     lines = [f"set ipchar(part) {part}", f"set ipchar(sources) {tcl_list(srcs)}", f"set ipchar(clk_src) {{{ooc_clock_src.site(part) or ''}}}",
-             f"set ipchar(io_frac) {ooc_clock_src.io_fraction()}", "set ipchar(jobs) {}"]
+             f"set ipchar(io_frac) {ooc_clock_src.io_fraction()}", f"set ipchar(io_ref) {ooc_clock_src.io_reference()}",
+             f"set ipchar(boundary_tcl) {{{ooc_clock_src.tcl_boundary_file()}}}", "set ipchar(jobs) {}"]
     for j in js:
         g = [x for k, v in j["generics"].items() for x in (k, v)]
         lines.append("lappend ipchar(jobs) " + tcl_list([f"{j['block']}/{j['wd'].name}", j["top"], str(j["wd"]),
