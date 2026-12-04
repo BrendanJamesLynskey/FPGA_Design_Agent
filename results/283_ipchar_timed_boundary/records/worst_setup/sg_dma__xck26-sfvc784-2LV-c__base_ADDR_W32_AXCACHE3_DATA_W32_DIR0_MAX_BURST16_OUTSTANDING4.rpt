@@ -1,0 +1,89 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date              : Fri Dec  4 19:01:32 2026
+| Host              : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command           : report_timing -delay_type max -max_paths 1 -file /home/brendan/Claude_sandbox/_worktrees/283-ipchar/build/ipchar/sg_dma/xck26-sfvc784-2LV-c/base_ADDR_W32_AXCACHE3_DATA_W32_DIR0_MAX_BURST16_OUTSTANDING4/timing_worst_setup.rpt
+| Design            : sg_dma
+| Device            : xck26-sfvc784
+| Speed File        : -2LV  PRODUCTION 1.31 12-08-2025
+| Design State      : Routed
+| Temperature Grade : C
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             1.005ns  (required time - arrival time)
+  Source:                 tail_reg[3]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            since_irq_reg[8]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (clk rise@4.000ns - clk rise@0.000ns)
+  Data Path Delay:        2.990ns  (logic 1.230ns (41.132%)  route 1.760ns (58.868%))
+  Logic Levels:           8  (LUT5=1 LUT6=7)
+  Clock Path Skew:        -0.012ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.031ns = ( 4.031 - 4.000 ) 
+    Source Clock Delay      (SCD):    0.043ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  aclk
+                         net (fo=503, unset)          0.043     0.043    aclk
+    SLICE_X41Y67         FDRE                                         r  tail_reg[3]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X41Y67         FDRE (Prop_DFF_SLICEM_C_Q)
+                                                      0.116     0.159 r  tail_reg[3]/Q
+                         net (fo=8, routed)           0.258     0.417    tail_reg_n_0_[3]
+    SLICE_X41Y68         LUT6 (Prop_B6LUT_SLICEM_I1_O)
+                                                      0.225     0.642 r  tail[8]_i_2/O
+                         net (fo=12, routed)          0.119     0.760    tail[8]_i_2_n_0
+    SLICE_X41Y69         LUT5 (Prop_C5LUT_SLICEM_I2_O)
+                                                      0.093     0.853 f  tail[15]_i_8/O
+                         net (fo=2, routed)           0.289     1.142    tail[15]_i_8_n_0
+    SLICE_X41Y69         LUT6 (Prop_A6LUT_SLICEM_I0_O)
+                                                      0.152     1.294 f  tail[13]_i_4/O
+                         net (fo=2, routed)           0.179     1.473    tail[13]_i_4_n_0
+    SLICE_X42Y70         LUT6 (Prop_E6LUT_SLICEL_I2_O)
+                                                      0.223     1.696 r  since_irq[15]_i_39/O
+                         net (fo=6, routed)           0.114     1.809    since_irq[15]_i_39_n_0
+    SLICE_X42Y69         LUT6 (Prop_H6LUT_SLICEL_I4_O)
+                                                      0.058     1.867 r  since_irq[15]_i_15/O
+                         net (fo=1, routed)           0.104     1.971    since_irq[15]_i_15_n_0
+    SLICE_X41Y69         LUT6 (Prop_H6LUT_SLICEM_I5_O)
+                                                      0.060     2.031 r  since_irq[15]_i_7/O
+                         net (fo=1, routed)           0.222     2.253    since_irq[15]_i_7_n_0
+    SLICE_X42Y67         LUT6 (Prop_C6LUT_SLICEL_I1_O)
+                                                      0.221     2.474 r  since_irq[15]_i_5/O
+                         net (fo=17, routed)          0.397     2.871    since_irq[15]_i_5_n_0
+    SLICE_X38Y69         LUT6 (Prop_G6LUT_SLICEM_I4_O)
+                                                      0.082     2.953 r  since_irq[8]_i_1/O
+                         net (fo=1, routed)           0.080     3.033    since_irq[8]
+    SLICE_X38Y69         FDRE                                         r  since_irq_reg[8]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        4.000     4.000 r  <hidden>
+                                                      0.000     4.000 r  aclk
+                         net (fo=503, unset)          0.031     4.031    aclk
+    SLICE_X38Y69         FDRE                                         r  since_irq_reg[8]/C
+                         clock pessimism              0.000     4.031    <hidden>
+                         clock uncertainty           -0.035     3.996    <hidden>
+    SLICE_X38Y69         FDRE (Setup_GFF_SLICEM_C_D)
+                                                      0.043     4.039    since_irq_reg[8]
+  -------------------------------------------------------------------
+                         required time                          4.039    <hidden>
+                         arrival time                          -3.033    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  1.005    <hidden>
+
+
+
+

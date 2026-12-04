@@ -65,19 +65,19 @@ Measured at MAX_PAYLOAD 1472, CSUM 1, TTL 64: built alone (out of context) on an
 
 | Variant | DSP | Block RAM tiles | LUT | Fmax estimate (MHz) | II | Latency |
 |---|---|---|---|---|---|---|
-| `bram` | 0 | 0.5 | 498 | 149 | 1 | 7 |
-| `lutram` | 0 | 0 | 881 | 143 | 1 | 7 |
+| `bram` | 0 | 0.5 | 498 | 150 | 1 | 7 |
+| `lutram` | 0 | 0 | 881 | 142 | 1 | 7 |
 
-Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that frequency. WNS (worst slack against the clock) below zero means the target was missed.
+Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that frequency. WNS (worst slack against the clock) below zero means the target was missed. The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained.
 
 <details><summary>Every measured point (4 rows; source: <a href="char/xc7a100tcsg324-1.json">char/xc7a100tcsg324-1.json</a>)</summary>
 
 | Variant | MAX_PAYLOAD | CSUM | TTL | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) | Latency | II |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `bram` | 1472 | 1 | 64 | 498 | 478 | 0 | 0.5 | 0 | 1.283 | 148.9 | 0.006 | 7 | 1 |
-| `bram` | 8972 | 1 | 64 | 481 | 481 | 0 | 4 | 0 | 0.973 | 142.3 | 0.008 | 7 | 1 |
-| `lutram` | 1472 | 1 | 64 | 881 | 487 | 276 | 0 | 0 | 1.006 | 143.0 | 0.012 | 7 | 1 |
-| `lutram` | 8972 | 1 | 64 | 2654 | 509 | 1692 | 0 | 0 | 0.005 | 125.1 | 0.016 | 7 | 1 |
+| `bram` | 1472 | 1 | 64 | 498 | 478 | 0 | 0.5 | 0 | 1.344 | 150.2 | 0.006 | 7 | 1 |
+| `bram` | 8972 | 1 | 64 | 481 | 481 | 0 | 4 | 0 | 0.957 | 142.0 | 0.008 | 7 | 1 |
+| `lutram` | 1472 | 1 | 64 | 881 | 487 | 276 | 0 | 0 | 0.949 | 141.8 | 0.012 | 7 | 1 |
+| `lutram` | 8972 | 1 | 64 | 2658 | 509 | 1692 | 0 | 0 | 0.059 | 125.9 | 0.017 | 7 | 1 |
 
 Dynamic power is vectorless (default toggle rates, no simulation activity): use it to rank variants, not as a measurement. Regenerate with `python3 -m flow.ipchar ipv4_udp_tx` (Vivado, minutes per point).
 

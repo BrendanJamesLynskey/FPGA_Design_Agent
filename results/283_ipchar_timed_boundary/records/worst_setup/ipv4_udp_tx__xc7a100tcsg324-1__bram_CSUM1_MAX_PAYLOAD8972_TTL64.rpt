@@ -1,0 +1,93 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Fri Dec  4 17:46:34 2026
+| Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_timing -delay_type max -max_paths 1 -file /home/brendan/Claude_sandbox/_worktrees/283-ipchar/build/ipchar/ipv4_udp_tx/bram_CSUM1_MAX_PAYLOAD8972_TTL64/timing_worst_setup.rpt
+| Design       : ipv4_udp_tx
+| Device       : 7a100t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.957ns  (required time - arrival time)
+  Source:                 u_sum_r_reg[0]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.000ns period=8.000ns})
+  Destination:            ucs_reg[10]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.000ns period=8.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            8.000ns  (clk rise@8.000ns - clk rise@0.000ns)
+  Data Path Delay:        7.045ns  (logic 3.448ns (48.940%)  route 3.597ns (51.060%))
+  Logic Levels:           12  (CARRY4=7 LUT2=2 LUT3=1 LUT5=1 LUT6=1)
+  Clock Path Skew:        -0.039ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.527ns = ( 9.527 - 8.000 ) 
+    Source Clock Delay      (SCD):    1.645ns
+    Clock Pessimism Removal (CPR):    0.079ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=488, unset)          1.645     1.645    clk
+    SLICE_X9Y57          FDRE                                         r  u_sum_r_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X9Y57          FDRE (Prop_fdre_C_Q)         0.456     2.101 r  u_sum_r_reg[0]/Q
+                         net (fo=1, routed)           0.719     2.820    u_sum_r_reg_n_0_[0]
+    SLICE_X10Y61         LUT2 (Prop_lut2_I1_O)        0.124     2.944 r  ucs[3]_i_8/O
+                         net (fo=1, routed)           0.000     2.944    ucs[3]_i_8_n_0
+    SLICE_X10Y61         CARRY4 (Prop_carry4_S[0]_CO[3])
+                                                      0.513     3.457 r  ucs_reg[3]_i_3/CO[3]
+                         net (fo=1, routed)           0.000     3.457    ucs_reg[3]_i_3_n_0
+    SLICE_X10Y62         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     3.574 r  ucs_reg[7]_i_3/CO[3]
+                         net (fo=1, routed)           0.000     3.574    ucs_reg[7]_i_3_n_0
+    SLICE_X10Y63         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     3.691 r  ucs_reg[11]_i_3/CO[3]
+                         net (fo=1, routed)           0.000     3.691    ucs_reg[11]_i_3_n_0
+    SLICE_X10Y64         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     3.808 r  ucs_reg[15]_i_6/CO[3]
+                         net (fo=1, routed)           0.000     3.808    ucs_reg[15]_i_6_n_0
+    SLICE_X10Y65         CARRY4 (Prop_carry4_CI_CO[0])
+                                                      0.254     4.062 r  ucs_reg[3]_i_9/CO[0]
+                         net (fo=1, routed)           0.656     4.717    ucs_reg[3]_i_9_n_3
+    SLICE_X10Y57         LUT2 (Prop_lut2_I1_O)        0.367     5.084 r  ucs[3]_i_4/O
+                         net (fo=1, routed)           0.000     5.084    ucs[3]_i_4_n_0
+    SLICE_X10Y57         CARRY4 (Prop_carry4_S[0]_CO[3])
+                                                      0.513     5.597 r  ucs_reg[3]_i_2/CO[3]
+                         net (fo=1, routed)           0.000     5.597    ucs_reg[3]_i_2_n_0
+    SLICE_X10Y58         CARRY4 (Prop_carry4_CI_O[3])
+                                                      0.315     5.912 r  ucs_reg[7]_i_2/O[3]
+                         net (fo=2, routed)           1.095     7.007    ucs_reg[7]_i_2_n_4
+    SLICE_X10Y56         LUT6 (Prop_lut6_I1_O)        0.307     7.314 r  ucs[15]_i_5/O
+                         net (fo=1, routed)           0.466     7.780    ucs[15]_i_5_n_0
+    SLICE_X10Y56         LUT5 (Prop_lut5_I1_O)        0.124     7.904 r  ucs[15]_i_2/O
+                         net (fo=16, routed)          0.662     8.566    ucs[15]_i_2_n_0
+    SLICE_X10Y56         LUT3 (Prop_lut3_I1_O)        0.124     8.690 r  ucs[10]_i_1/O
+                         net (fo=1, routed)           0.000     8.690    ucs[10]_i_1_n_0
+    SLICE_X10Y56         FDRE                                         r  ucs_reg[10]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        8.000     8.000 r  <hidden>
+                                                      0.000     8.000 r  clk
+                         net (fo=488, unset)          1.527     9.527    clk
+    SLICE_X10Y56         FDRE                                         r  ucs_reg[10]/C
+                         clock pessimism              0.079     9.606    <hidden>
+                         clock uncertainty           -0.035     9.571    <hidden>
+    SLICE_X10Y56         FDRE (Setup_fdre_C_D)        0.077     9.648    ucs_reg[10]
+  -------------------------------------------------------------------
+                         required time                          9.648    <hidden>
+                         arrival time                          -8.690    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.957    <hidden>
+
+
+
+

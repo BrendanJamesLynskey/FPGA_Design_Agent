@@ -97,19 +97,19 @@ Measured at CUT_THROUGH 0, MIN_FRAME 64, MAX_FRAME 1522, MIN_DATA 60, IFG_BYTES 
 
 | Variant | DSP | Block RAM tiles | LUT | Fmax estimate (MHz) | II | Latency |
 |---|---|---|---|---|---|---|
-| `bram` | 0 | 1 | 1015 | 139 | 1 | 4 |
-| `lutram` | 0 | 0 | 1989 | 133 | 1 | 4 |
+| `bram` | 0 | 1 | 1026 | 124 | 1 | 4 |
+| `lutram` | 0 | 0 | 1998 | 124 | 1 | 4 |
 
-Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that frequency. WNS (worst slack against the clock) below zero means the target was missed.
+Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that frequency. WNS (worst slack against the clock) below zero means the target was missed. The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained.
 
 <details><summary>Every measured point (4 rows; source: <a href="char/xc7a100tcsg324-1.json">char/xc7a100tcsg324-1.json</a>)</summary>
 
 | Variant | CUT_THROUGH | MIN_FRAME | MAX_FRAME | MIN_DATA | IFG_BYTES | SF_DEPTH | FILTER | MC_EXACT | VLAN | PAUSE | STATS | STAT_W | IO_FAMILY | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) | Latency | II |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `bram` | 0 | 64 | 1522 | 60 | 12 | 4096 | 1 | 4 | 2 | 1 | 1 | 32 | 7series | 1015 | 1580 | 28 | 1 | 0 | 0.802 | 138.9 | 0.021 | 4 | 1 |
-| `bram` | 0 | 64 | 9216 | 60 | 12 | 32768 | 1 | 4 | 2 | 1 | 1 | 32 | 7series | 1028 | 1613 | 30 | 8 | 0 | 0.901 | 140.9 | 0.030 | 4 | 1 |
-| `lutram` | 0 | 64 | 1522 | 60 | 12 | 4096 | 1 | 4 | 2 | 1 | 1 | 32 | 7series | 1989 | 2108 | 796 | 0 | 0 | 0.473 | 132.9 | 0.029 | 4 | 1 |
-| `lutram` | 0 | 64 | 9216 | 60 | 12 | 32768 | 1 | 4 | 2 | 1 | 1 | 32 | 7series | 9027 | 5993 | 6174 | 0 | 0 | 0.040 | 125.6 | 0.092 | 4 | 1 |
+| `bram` | 0 | 64 | 1522 | 60 | 12 | 4096 | 1 | 4 | 2 | 1 | 1 | 32 | 7series | 1026 | 1580 | 28 | 1 | 0 | -0.033 | 124.5 | 0.021 | 4 | 1 |
+| `bram` | 0 | 64 | 9216 | 60 | 12 | 32768 | 1 | 4 | 2 | 1 | 1 | 32 | 7series | 1032 | 1613 | 30 | 8 | 0 | -0.038 | 124.4 | 0.029 | 4 | 1 |
+| `lutram` | 0 | 64 | 1522 | 60 | 12 | 4096 | 1 | 4 | 2 | 1 | 1 | 32 | 7series | 1998 | 2108 | 796 | 0 | 0 | -0.036 | 124.4 | 0.029 | 4 | 1 |
+| `lutram` | 0 | 64 | 9216 | 60 | 12 | 32768 | 1 | 4 | 2 | 1 | 1 | 32 | 7series | 222 | 177 | 0 | 0 | 0 | 0.052 | 125.8 | 0.003 | 4 | 1 |
 
 Dynamic power is vectorless (default toggle rates, no simulation activity): use it to rank variants, not as a measurement. Regenerate with `python3 -m flow.ipchar eth_mac_rgmii` (Vivado, minutes per point).
 

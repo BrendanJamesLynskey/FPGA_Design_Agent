@@ -53,12 +53,12 @@ Built alone (out of context) on an Artix-7, xc7a100tcsg324-1, for a 4.0 ns clock
 
 | DIV | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) |
 |---|---|---|---|---|---|---|---|---|
-| 2 | 101 | 167 | 0 | 0 | 0 | 0.487 | 284.7 | 0.003 |
-| 32 | 99 | 162 | 0 | 0 | 0 | 0.738 | 306.6 | 0.002 |
+| 2 | 101 | 167 | 0 | 0 | 0 | 0.196 | 262.9 | 0.003 |
+| 32 | 99 | 162 | 0 | 0 | 0 | 0.294 | 269.8 | 0.002 |
 
 Defaults: DIV 32. WNS is the worst negative slack (the timing margin at the target clock; below zero the target is missed).
 
-Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless (default toggle rates). Regenerate with `python3 -m flow.ipchar mdio_master` (Vivado, minutes per point).
+Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless (default toggle rates). The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained. Regenerate with `python3 -m flow.ipchar mdio_master` (Vivado, minutes per point).
 
 ## Boundary and reuse
 

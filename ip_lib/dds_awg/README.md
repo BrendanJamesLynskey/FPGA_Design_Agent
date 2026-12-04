@@ -63,19 +63,19 @@ Measured at PHASE_W 32, LUT_W 8, OUT_W 16: built alone (out of context) on an Ar
 
 | Variant | DSP | Block RAM tiles | LUT | Fmax estimate (MHz) | II | Latency |
 |---|---|---|---|---|---|---|
-| `bram` | 0 | 0.5 | 113 | 183 | 1 | 1 |
-| `lut` | 0 | 0 | 171 | 204 | 1 | 1 |
+| `bram` | 0 | 0.5 | 133 | 180 | 1 | 1 |
+| `lut` | 0 | 0 | 171 | 195 | 1 | 1 |
 
-Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that frequency. WNS (worst slack against the clock) below zero means the target was missed.
+Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that frequency. WNS (worst slack against the clock) below zero means the target was missed. The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained.
 
 <details><summary>Every measured point (4 rows; source: <a href="char/xc7a100tcsg324-1.json">char/xc7a100tcsg324-1.json</a>)</summary>
 
 | Variant | PHASE_W | LUT_W | OUT_W | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) | Latency | II |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `bram` | 32 | 8 | 16 | 113 | 48 | 0 | 0.5 | 0 | -1.452 | 183.4 | 0.010 | 1 | 1 |
-| `bram` | 32 | 12 | 16 | 113 | 48 | 0 | 2 | 0 | -1.354 | 186.8 | 0.018 | 1 | 1 |
-| `lut` | 32 | 8 | 16 | 171 | 56 | 0 | 0 | 0 | -0.912 | 203.6 | 0.013 | 1 | 1 |
-| `lut` | 32 | 12 | 16 | 871 | 100 | 0 | 0 | 0 | -2.742 | 148.3 | 0.080 | 1 | 1 |
+| `bram` | 32 | 8 | 16 | 133 | 49 | 0 | 0.5 | 0 | -1.551 | 180.1 | 0.011 | 1 | 1 |
+| `bram` | 32 | 12 | 16 | 137 | 49 | 0 | 2 | 0 | -1.751 | 173.9 | 0.019 | 1 | 1 |
+| `lut` | 32 | 8 | 16 | 171 | 56 | 0 | 0 | 0 | -1.118 | 195.4 | 0.014 | 1 | 1 |
+| `lut` | 32 | 12 | 16 | 871 | 100 | 0 | 0 | 0 | -2.772 | 147.7 | 0.080 | 1 | 1 |
 
 Dynamic power is vectorless (default toggle rates, no simulation activity): use it to rank variants, not as a measurement. Regenerate with `python3 -m flow.ipchar dds_awg` (Vivado, minutes per point).
 

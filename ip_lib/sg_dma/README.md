@@ -207,16 +207,16 @@ Built alone (out of context) on an Artix-7, xck26-sfvc784-2LV-c, for a 4.0 ns cl
 
 | ADDR_W | DATA_W | MAX_BURST | OUTSTANDING | DIR | AXCACHE | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 32 | 32 | 16 | 4 | 0 | 3 | 476 | 479 | 10 | 0 | 0 | 1.075 | 341.9 | 0.006 |
-| 32 | 32 | 16 | 4 | 1 | 3 | 485 | 483 | 8 | 0 | 0 | 1.038 | 337.6 | 0.006 |
-| 32 | 64 | 16 | 4 | 0 | 3 | 500 | 427 | 10 | 0 | 0 | 0.878 | 320.3 | 0.005 |
-| 32 | 64 | 16 | 4 | 1 | 3 | 502 | 431 | 8 | 0 | 0 | 1.019 | 335.5 | 0.005 |
-| 32 | 128 | 16 | 4 | 0 | 3 | 508 | 417 | 10 | 0 | 0 | 1.024 | 336.0 | 0.005 |
-| 32 | 128 | 16 | 4 | 1 | 3 | 508 | 420 | 8 | 0 | 0 | 0.733 | 306.1 | 0.006 |
+| 32 | 32 | 16 | 4 | 0 | 3 | 475 | 479 | 10 | 0 | 0 | 1.005 | 333.9 | 0.006 |
+| 32 | 32 | 16 | 4 | 1 | 3 | 484 | 483 | 8 | 0 | 0 | 0.981 | 331.2 | 0.006 |
+| 32 | 64 | 16 | 4 | 0 | 3 | 499 | 427 | 10 | 0 | 0 | 0.920 | 324.7 | 0.005 |
+| 32 | 64 | 16 | 4 | 1 | 3 | 505 | 431 | 8 | 0 | 0 | 0.970 | 330.0 | 0.005 |
+| 32 | 128 | 16 | 4 | 0 | 3 | 510 | 417 | 10 | 0 | 0 | 0.924 | 325.1 | 0.005 |
+| 32 | 128 | 16 | 4 | 1 | 3 | 509 | 420 | 8 | 0 | 0 | 0.878 | 320.3 | 0.006 |
 
 Defaults: ADDR_W 32, DATA_W 32, MAX_BURST 16, OUTSTANDING 4, DIR 0, AXCACHE 3. WNS is the worst negative slack (the timing margin at the target clock; below zero the target is missed).
 
-Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless (default toggle rates). Regenerate with `python3 -m flow.ipchar sg_dma` (Vivado, minutes per point).
+Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless (default toggle rates). The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained. Regenerate with `python3 -m flow.ipchar sg_dma` (Vivado, minutes per point).
 
 ## Boundary and reuse
 

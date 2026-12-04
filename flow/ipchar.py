@@ -160,11 +160,12 @@ def parse(wd: Path, clock_ns: float, part: str | None = None, boundary: bool = F
 
 def worst_path_port(wd: Path) -> str:
     """Brief 283: whether the worst setup path of a run with a timed boundary starts at an input port, ends at an output port, both, or neither
-    (register to register). Read from the Startpoint and Endpoint lines of timing_worst_setup.rpt."""
+    (register to register). Read from the Source and Destination lines of timing_worst_setup.rpt."""
     f = wd / "timing_worst_setup.rpt"
     t = f.read_text() if f.exists() else ""
-    ins = re.search(r"^\s*Startpoint:.*\(input port", t, re.M) is not None
-    outs = re.search(r"^\s*Endpoint:.*\(output port", t, re.M) is not None
+    # the report prints "Source:" and "Destination:" lines; the cell or port kind is on the same or the next line ("(input port clocked by ...)")
+    ins = re.search(r"^\s*Source:[^\n]*\n?[^\n]*\(input port", t, re.M) is not None
+    outs = re.search(r"^\s*Destination:[^\n]*\n?[^\n]*\(output port", t, re.M) is not None
     return "input and output" if ins and outs else "input" if ins else "output" if outs else "none"
 
 

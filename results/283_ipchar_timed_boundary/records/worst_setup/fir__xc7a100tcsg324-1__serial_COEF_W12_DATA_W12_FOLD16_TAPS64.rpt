@@ -1,0 +1,60 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Fri Dec  4 16:45:02 2026
+| Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_timing -delay_type max -max_paths 1 -file /home/brendan/Claude_sandbox/_worktrees/283-ipchar/build/ipchar/fir/serial_COEF_W12_DATA_W12_FOLD16_TAPS64/timing_worst_setup.rpt
+| Design       : fir
+| Device       : 7a100t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (VIOLATED) :        -0.095ns  (required time - arrival time)
+  Source:                 c_valid
+                            (input port clocked by fda_io_ref  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            s_ready
+                            (output port clocked by fda_io_ref  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             fda_io_ref
+  Path Type:              Max at Slow Process Corner
+  Requirement:            4.000ns  (fda_io_ref rise@4.000ns - fda_io_ref rise@0.000ns)
+  Data Path Delay:        2.070ns  (logic 0.124ns (5.990%)  route 1.946ns (94.010%))
+  Logic Levels:           1  (LUT6=1)
+  Input Delay:            1.000ns
+  Output Delay:           1.000ns
+  Clock Uncertainty:      0.025ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock fda_io_ref rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         clock source latency         1.723     1.723    <hidden>
+                         ideal clock network latency
+                                                      0.000     1.723    <hidden>
+                         input delay                  1.000     2.723    <hidden>
+                                                      0.000     2.723 f  c_valid
+                         net (fo=8, unset)            0.973     3.696    g_fold.u_core/c_valid
+    SLICE_X1Y88          LUT6 (Prop_lut6_I0_O)        0.124     3.820 r  g_fold.u_core/s_ready_INST_0/O
+                         net (fo=0)                   0.973     4.793    s_ready
+                                                                      r  s_ready
+  -------------------------------------------------------------------    -------------------
+
+                         (clock fda_io_ref rise edge)
+                                                      4.000     4.000 r  <hidden>
+                         clock source latency         1.723     5.723    <hidden>
+                         ideal clock network latency
+                                                      0.000     5.723    <hidden>
+                         clock pessimism              0.000     5.723    <hidden>
+                         clock uncertainty           -0.025     5.698    <hidden>
+                         output delay                -1.000     4.698    <hidden>
+  -------------------------------------------------------------------
+                         required time                          4.698    <hidden>
+                         arrival time                          -4.793    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -0.095    <hidden>
+
+
+
+

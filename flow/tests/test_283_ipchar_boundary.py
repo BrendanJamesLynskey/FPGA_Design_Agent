@@ -9,9 +9,9 @@ from flow import ipchar  # noqa: E402
 RPT = """Timing Report
 
 Slack (MET) :             1.234ns  (required time - arrival time)
-  Source:                 {s}
-  Startpoint:             {sp}
-  Endpoint:               {ep}
+  Source:                 {sp}
+  Destination:            {ep}
+  Path Group:             clk
 """
 
 
@@ -21,11 +21,11 @@ def _wd(tmp_path, sp, ep):
 
 
 def test_worst_path_port_reads_start_and_end(tmp_path):
-    reg = "acc_reg[3]/C (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.000ns})"
-    inp = "din[3] (input port clocked by fda_io_ref  {rise@0.000ns fall@2.000ns})"
-    out = "dout[3] (output port clocked by fda_io_ref)"
-    assert ipchar.worst_path_port(_wd(tmp_path, reg, "acc_reg[4]/D (rising edge-triggered cell FDRE clocked by clk)")) == "none"
-    assert ipchar.worst_path_port(_wd(tmp_path, inp, "acc_reg[4]/D (rising edge-triggered cell FDRE clocked by clk)")) == "input"
+    reg = "acc_reg[3]/C\n                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.000ns})"
+    inp = "din[3]\n                            (input port clocked by fda_io_ref  {rise@0.000ns fall@2.000ns})"
+    out = "dout[3]\n                            (output port clocked by fda_io_ref)"
+    assert ipchar.worst_path_port(_wd(tmp_path, reg, "acc_reg[4]/D\n                            (rising edge-triggered cell FDRE clocked by clk)")) == "none"
+    assert ipchar.worst_path_port(_wd(tmp_path, inp, "acc_reg[4]/D\n                            (rising edge-triggered cell FDRE clocked by clk)")) == "input"
     assert ipchar.worst_path_port(_wd(tmp_path, reg, out)) == "output"
     assert ipchar.worst_path_port(_wd(tmp_path, inp, out)) == "input and output"
     assert ipchar.worst_path_port(tmp_path / "missing") == "none"

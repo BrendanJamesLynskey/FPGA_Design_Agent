@@ -61,12 +61,12 @@ Built alone (out of context) on an Artix-7, xc7a100tcsg324-1, for a 8.0 ns clock
 
 | CACHE_N | HOLDOFF | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) |
 |---|---|---|---|---|---|---|---|---|---|
-| 4 | 1000 | 514 | 959 | 0 | 0 | 0 | 1.385 | 151.2 | 0.017 |
-| 16 | 1000 | 1126 | 1939 | 0 | 0 | 0 | 0.146 | 127.3 | 0.012 |
+| 4 | 1000 | 514 | 959 | 0 | 0 | 0 | 0.062 | 126.0 | 0.017 |
+| 16 | 1000 | 1127 | 1939 | 0 | 0 | 0 | -0.314 | 120.3 | 0.012 |
 
 Defaults: CACHE_N 4, HOLDOFF 1000. WNS is the worst negative slack (the timing margin at the target clock; below zero the target is missed).
 
-Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless (default toggle rates). Regenerate with `python3 -m flow.ipchar arp_responder` (Vivado, minutes per point).
+Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless (default toggle rates). The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained. Regenerate with `python3 -m flow.ipchar arp_responder` (Vivado, minutes per point).
 
 ## Boundary and reuse
 

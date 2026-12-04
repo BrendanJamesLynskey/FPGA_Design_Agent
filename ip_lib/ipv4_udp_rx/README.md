@@ -60,12 +60,12 @@ Built alone (out of context) on an Artix-7, xc7a100tcsg324-1, for a 8.0 ns clock
 
 | N_PORTS | CHECK_UDP | ACCEPT_BCAST | ACCEPT_MCAST | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 4 | 1 | 1 | 1 | 469 | 573 | 0 | 0 | 0 | 0.514 | 133.6 | 0.008 |
-| 8 | 1 | 1 | 1 | 509 | 576 | 0 | 0 | 0 | 0.459 | 132.6 | 0.008 |
+| 4 | 1 | 1 | 1 | 468 | 573 | 0 | 0 | 0 | 0.425 | 132.0 | 0.008 |
+| 8 | 1 | 1 | 1 | 508 | 576 | 0 | 0 | 0 | 0.147 | 127.3 | 0.008 |
 
 Defaults: N_PORTS 4, CHECK_UDP 1, ACCEPT_BCAST 1, ACCEPT_MCAST 1. WNS is the worst negative slack (the timing margin at the target clock; below zero the target is missed).
 
-Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless (default toggle rates). Regenerate with `python3 -m flow.ipchar ipv4_udp_rx` (Vivado, minutes per point).
+Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless (default toggle rates). The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained. Regenerate with `python3 -m flow.ipchar ipv4_udp_rx` (Vivado, minutes per point).
 
 ## Boundary and reuse
 

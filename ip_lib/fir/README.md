@@ -75,29 +75,29 @@ Measured at TAPS 16, DATA_W 16, COEF_W 16, FOLD 4: built alone (out of context) 
 
 | Variant | DSP | Block RAM tiles | LUT | Fmax estimate (MHz) | II | Latency |
 |---|---|---|---|---|---|---|
-| `dsp_bram` | 4 | 2 | 363 | 267 | 7 | 14 |
-| `dist_ram` | 4 | 0 | 448 | 275 | 7 | 14 |
-| `serial` | 1 | 0 | 181 | 284 | 19 | 24 |
-| `lut_mult` | 0 | 0 | 5377 | 117 | 1 | 6 |
+| `dsp_bram` | 4 | 2 | 361 | 241 | 7 | 14 |
+| `dist_ram` | 4 | 0 | 449 | 227 | 7 | 14 |
+| `serial` | 1 | 0 | 182 | 244 | 19 | 24 |
+| `lut_mult` | 0 | 0 | 5394 | 117 | 1 | 6 |
 
-Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that frequency. WNS (worst slack against the clock) below zero means the target was missed.
+Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that frequency. WNS (worst slack against the clock) below zero means the target was missed. The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained.
 
 <details><summary>Every measured point (12 rows; source: <a href="char/xc7a100tcsg324-1.json">char/xc7a100tcsg324-1.json</a>)</summary>
 
 | Variant | TAPS | DATA_W | COEF_W | FOLD | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) | Latency | II |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `dsp_bram` | 16 | 16 | 16 | 4 | 363 | 563 | 0 | 2 | 4 | 0.256 | 267.1 | 0.060 | 14 | 7 |
-| `dsp_bram` | 32 | 16 | 16 | 8 | 375 | 576 | 0 | 2 | 4 | 0.204 | 263.4 | 0.061 | 18 | 11 |
-| `dsp_bram` | 64 | 12 | 12 | 16 | 285 | 464 | 0 | 2 | 4 | 0.326 | 272.2 | 0.053 | 26 | 19 |
-| `dist_ram` | 16 | 16 | 16 | 4 | 448 | 563 | 88 | 0 | 4 | 0.368 | 275.3 | 0.041 | 14 | 7 |
-| `dist_ram` | 32 | 16 | 16 | 8 | 468 | 576 | 88 | 0 | 4 | 0.289 | 269.5 | 0.043 | 18 | 11 |
-| `dist_ram` | 64 | 12 | 12 | 16 | 349 | 464 | 64 | 0 | 4 | 0.287 | 269.3 | 0.033 | 26 | 19 |
-| `serial` | 16 | 16 | 16 | 4 | 181 | 269 | 24 | 0 | 1 | 0.482 | 284.3 | 0.012 | 24 | 19 |
-| `serial` | 32 | 16 | 16 | 8 | 190 | 279 | 24 | 0 | 1 | 0.575 | 292.0 | 0.013 | 40 | 35 |
-| `serial` | 64 | 12 | 12 | 16 | 193 | 237 | 32 | 0 | 1 | 0.748 | 307.5 | 0.011 | 72 | 67 |
-| `lut_mult` | 16 | 16 | 16 | 4 | 5377 | 1552 | 0 | 0 | 0 | -4.532 | 117.2 | 0.067 | 6 | 1 |
-| `lut_mult` | 32 | 16 | 16 | 8 | 10126 | 3145 | 0 | 0 | 0 | -5.490 | 105.4 | 0.123 | 7 | 1 |
-| `lut_mult` | 64 | 12 | 12 | 16 | 12037 | 4818 | 0 | 0 | 0 | -3.905 | 126.5 | 0.143 | 8 | 1 |
+| `dsp_bram` | 16 | 16 | 16 | 4 | 361 | 563 | 0 | 2 | 4 | -0.147 | 241.1 | 0.060 | 14 | 7 |
+| `dsp_bram` | 32 | 16 | 16 | 8 | 378 | 576 | 0 | 2 | 4 | -0.188 | 238.8 | 0.061 | 18 | 11 |
+| `dsp_bram` | 64 | 12 | 12 | 16 | 287 | 464 | 0 | 2 | 4 | -0.148 | 241.1 | 0.054 | 26 | 19 |
+| `dist_ram` | 16 | 16 | 16 | 4 | 449 | 563 | 88 | 0 | 4 | -0.401 | 227.2 | 0.042 | 14 | 7 |
+| `dist_ram` | 32 | 16 | 16 | 8 | 467 | 576 | 88 | 0 | 4 | -0.095 | 244.2 | 0.043 | 18 | 11 |
+| `dist_ram` | 64 | 12 | 12 | 16 | 352 | 464 | 64 | 0 | 4 | -0.316 | 231.7 | 0.033 | 26 | 19 |
+| `serial` | 16 | 16 | 16 | 4 | 182 | 269 | 24 | 0 | 1 | -0.105 | 243.6 | 0.012 | 24 | 19 |
+| `serial` | 32 | 16 | 16 | 8 | 192 | 279 | 24 | 0 | 1 | -0.208 | 237.6 | 0.013 | 40 | 35 |
+| `serial` | 64 | 12 | 12 | 16 | 196 | 237 | 32 | 0 | 1 | -0.095 | 244.2 | 0.011 | 72 | 67 |
+| `lut_mult` | 16 | 16 | 16 | 4 | 5394 | 1552 | 0 | 0 | 0 | -4.542 | 117.1 | 0.067 | 6 | 1 |
+| `lut_mult` | 32 | 16 | 16 | 8 | 10135 | 3145 | 0 | 0 | 0 | -5.562 | 104.6 | 0.125 | 7 | 1 |
+| `lut_mult` | 64 | 12 | 12 | 16 | 12119 | 4818 | 0 | 0 | 0 | -3.880 | 126.9 | 0.144 | 8 | 1 |
 
 Dynamic power is vectorless (default toggle rates, no simulation activity): use it to rank variants, not as a measurement. Regenerate with `python3 -m flow.ipchar fir` (Vivado, minutes per point).
 
