@@ -86,7 +86,7 @@ A second model (Haiku 5.5) labelled the same 60 statements blind: it saw only th
 | 08 negative | 40 | 37 | 37 | 0.95 | 0.89 | 37 / 3 / 0 |
 | 09 cross-reference | 40 | 41 | 39 | 0.95 | 0.89 | 35 / 0 / 6 |
 
-Rules 02 and 03 had no positives from either reader. Reading: the negative-rule result holds against an independent reader (recall 1.00, precision 0.93). The vague-word rule does not: the code finds none of the second reader's five. The readers disagree most on units (05) and on what counts as a pronoun (07), so those rules' precision figures depend on the reader. Records: [second_reader/labels60_second_reader.json](second_reader/labels60_second_reader.json), [second_reader/scores_code_v1_1_vs_second_reader.json](second_reader/scores_code_v1_1_vs_second_reader.json).
+Rules 02 and 03 had no positives from either reader. Reading: the negative-rule result holds against an independent reader (recall 1.00, precision 0.93). The vague-word rule does not: the code finds none of the second reader's five. The readers disagree most on units (05) and on what counts as a pronoun (07), so those rules' precision figures depend on the reader. Correction (2026-12-04, PR after #411): the second-reader label file first carried the first labeller's note fields (labelling time, code state and a list of vague positives); those fields now describe the second reader. The labels themselves are unchanged. Records: [second_reader/labels60_second_reader.json](second_reader/labels60_second_reader.json), [second_reader/scores_code_v1_1_vs_second_reader.json](second_reader/scores_code_v1_1_vs_second_reader.json).
 
 ## Records
 
