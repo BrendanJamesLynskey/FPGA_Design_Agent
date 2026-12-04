@@ -57,6 +57,13 @@
    "rq_pass": 9,
    "rq_pending": 2,
    "rq_total": 11,
+   "rs77_neg_new": 40,
+   "rs77_neg_old": 21,
+   "rs77_neg_pos": 40,
+   "rs77_sample": 60,
+   "rs77_vague_new": 1,
+   "rs77_vague_old": 0,
+   "rs77_vague_pos": 5,
    "rs9_after_q": 8,
    "rs9_before_q": 0,
    "rs9_compound": 311,
@@ -201,6 +208,14 @@
       {
        "path": "results/269_requirements_style/README.md",
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/269_requirements_style/README.md"
+      },
+      {
+       "path": "results/277_req_style_recall/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/277_req_style_recall/summary.json"
+      },
+      {
+       "path": "results/277_req_style_recall/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/277_req_style_recall/README.md"
       }
      ],
      "text": "Across the 38 committed designs that carry requirements, 343 of 397 requirements break at least one rule as written (311 are compound statements, 212 refer to other text instead of saying it, 125 are negatives). On one deliberately vague request, the requirements stage asked 0 advisory writing questions before this change (its blocking questions were the same kind as now) and 8 after it, naming \"quickly\", \"appropriately\", \"where possible\" and \"and/or\" and offering one EARS rewrite; one run each, so the difference in other questions is the model's variation."
@@ -215,7 +230,7 @@
      "A statement whose condition follows its response can be offered in the EARS form (\"When a frame ends, the core shall pulse DONE.\"). You accept or refuse it; the requirement changes only when you say yes. The generated requirements document shows each requirement's EARS pattern beside its verification method.",
      "Nine of the rules follow the topics the public UNSW course Requirements Writing lists (vague words, conjunctions, escape clauses, units and tolerances, cross-references, pronouns, negatives); the course describes itself as INCOSE-aligned. The tenth, that each requirement states how it is verified, is this project's own. The INCOSE guide itself is members-only and is not claimed."
     ],
-    "not_yet": "This is not a claim of INCOSE conformance, and it judges how a requirement is written, not whether it is right. Against 40 statements labelled by one model the checks agree well on compound statements, cross-references and negatives they find, and miss about half the negatives and most vague words that need context; the labels are not a human's. The corpus is mostly the agent's own long test statements, and no existing specification has been rewritten.",
+    "not_yet": "This is not a claim of INCOSE conformance, and it judges how a requirement is written, not whether it is right. Against 40 statements labelled by one model the checks agree well on compound statements, cross-references and negatives they find, and missed about half the negatives and most vague words that need context. The rules were then extended and scored again on a fresh sample of 60 statements (also labelled by one model, before the code changed): the negative rule found 40 of 40 negatives (it found 21 before), and the vague-word rule 1 of 5 vague statements (0 before), well short of its target, and two rules stayed below the precision floor set for them; the labels are not a human's. The corpus is mostly the agent's own long test statements, and no existing specification has been rewritten.",
     "title": "Requirements are checked against writing rules, and you decide every change"
    },
    {
@@ -498,6 +513,13 @@
    "rq_pass": 9,
    "rq_pending": 2,
    "rq_total": 11,
+   "rs77_neg_new": 40,
+   "rs77_neg_old": 21,
+   "rs77_neg_pos": 40,
+   "rs77_sample": 60,
+   "rs77_vague_new": 1,
+   "rs77_vague_old": 0,
+   "rs77_vague_pos": 5,
    "rs9_after_q": 8,
    "rs9_before_q": 0,
    "rs9_compound": 311,
