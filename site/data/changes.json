@@ -131,12 +131,13 @@
    402,
    403,
    404,
-   405
+   405,
+   406
   ],
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 88,
+   "changes_n": 89,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -172,6 +173,13 @@
    "req_t1_n": 11,
    "rp_wns_after": 0.172,
    "rp_wns_before": -0.084,
+   "rs277_neg_new": 40,
+   "rs277_neg_old": 21,
+   "rs277_neg_pos": 40,
+   "rs277_sample": 60,
+   "rs277_vague_new": 1,
+   "rs277_vague_old": 0,
+   "rs277_vague_pos": 5,
    "s239_after": 9,
    "s239_before": 4,
    "s239_n": 9,
@@ -2503,6 +2511,13 @@
     "pages": [],
     "pr": 405,
     "title": "The block-alone boundary delays added in the previous change now carry the clock insertion. Before"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 406,
+    "title": "The requirement-writing checks were extended and scored again. The negative rule now also reads \"no\""
    }
   ],
   "smaller": {
@@ -3016,17 +3031,37 @@
       }
      ],
      "text": "The block-alone boundary delays added in the previous change now carry the clock insertion. Before, they were measured from the bare port clock, so every output path read about 1.6 ns too pessimistic (negative skew even for an output on the free-running clock). They are now measured from a virtual clock whose source latency equals the clock insertion Vivado puts on the block's own flip-flops, read from the placed design (the figure before placement is a poor estimate). On the same three small blocks on an Artix part at a 10 ns clock: the re-registered output goes from +4.364 to +5.984 ns of slack with zero skew, the output on a gated clock reads +4.058 ns, and the gate still costs 1.926 ns against the others. Input paths now read about 1 ns conservative. A setting restores the earlier method. One part, one clock, one placement per row."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/277_req_style_recall/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/277_req_style_recall/README.md"
+      },
+      {
+       "path": "results/277_req_style_recall/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/277_req_style_recall/summary.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-04",
+       "n": 406,
+       "title": "277: requirement-style rules 1.1 (negatives, size words, all-caps names, list values), scored on a fresh blind sample"
+      }
+     ],
+     "text": "The requirement-writing checks were extended and scored again. The negative rule now also reads \"no\", \"nothing\", \"none\" and \"not\" before a verb; vague words gain a short closed list of size words (small, large, short and similar); an all-caps parameter name is no longer a pronoun; \"rather than\" and the preposition \"about\" are no longer vague; numbers that are parameter settings in a list are not quantities. On a fresh sample of 60 statements, labelled by one model (not a human) before the code changed, the negative rule found 40 of 40 negatives (it found 21 before). The vague-word rule found only 1 of 5 vague statements (0 before), well short of its target, and two rules stayed below the precision floor set for them. One reader, few positives for most rules, mostly the agent's own long test statements."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 88 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 89 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 88,
+   "changes_n": 89,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -3062,6 +3097,13 @@
    "req_t1_n": 11,
    "rp_wns_after": 0.172,
    "rp_wns_before": -0.084,
+   "rs277_neg_new": 40,
+   "rs277_neg_old": 21,
+   "rs277_neg_pos": 40,
+   "rs277_sample": 60,
+   "rs277_vague_new": 1,
+   "rs277_vague_old": 0,
+   "rs277_vague_pos": 5,
    "s239_after": 9,
    "s239_before": 4,
    "s239_n": 9,

@@ -1,0 +1,422 @@
+[
+ {
+  "design": "arith/exp2",
+  "id": "EXP-F-EQUIV",
+  "text": "SymbiYosys with the slang front end compares each variant, delayed by its latency, with the exact function on 8 input bits to 24 fractional bits (a reference ROM written from the maths library, formal/*_ref.sv) and asserts the error stays within the bound of the job, which is the model's measured error at that point plus one unit for the reference's own rounding. A proof is by k-induction (for all inputs, any run length) at the widths in formal/jobs.yaml; wider points are covered by the exhaustive scan of the accuracy requirement and by simulation, not by proof. The quadrant map and the variants' structural identities are inside the checks.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_mdc2",
+  "id": "FMDC-F-LAT",
+  "text": "Each variant's latency in clocks is the expression in spec.yaml (par2: (1<<LOGN)//2-1+(LOGN-1)+((LOGN-2)//2)*(TWSTAGES+MULSTAGES+1)+(0 if ORDER else (1<<LOGN)//2+1)+TWSTAGES+MULSTAGES+2), and the bench, run with a latency two clocks off, fails for every variant, so the passing runs prove the latency rather than assume it.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_real_axis",
+  "id": "FRAXIS-F-AXIS",
+  "text": "On both streams the wrapper's SystemVerilog protocol checkers (fft_common/axis_checker.sv: valid stays high until accepted, tdata and tlast stable while stalled, no unknowns after reset, tlast on every (N/2)-th beat of the input and every (N/2 + 1)-th beat of the output, no stall on the output, no pause inside an input frame) count zero violations in every run of the directed and random benches, the source of which presents the next frame at once and waits on tready. A deliberate-violation test shows each checker can fail (a pause inside a frame, a stalled sink). tvalid is registered and independent of tready by construction.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "designs/t1_dimmer_counter",
+  "id": "REQ-08",
+  "text": "On the board the register window answers as the model predicts",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/div_nr",
+  "id": "DIVNR-F-LINT",
+  "text": "Verilator -Wall --lint-only reports nothing for either variant at W = 8, 10, 16, 24 and 32 (IT = 1 to 3).",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_fastconv",
+  "id": "FFC-F-LAT",
+  "text": "Each variant's latency in clocks is the expression in spec.yaml (os: 2*(2*(1<<LOGN)+LOGN+((LOGN-1)//2)*(TWSTAGES+MULSTAGES+1))+MULSTAGES+L+7), and the bench, run with a latency two clocks off, fails for every variant, so the passing runs prove the latency rather than assume it.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/sincos",
+  "id": "SIN-F-LEAN-QUAD-SPLIT",
+  "text": "For every width k, a phase below 4 * 2^k splits into a quadrant (its top two bits) below 4 and an angle (the rest) so that quadrant * 2^k + angle is the phase again. The statement is the specification and is NOT approved by a human (verif/lean_approvals.yaml is empty), so the proof is shown but not counted as verification. The Lean text is a hand transcription of the RTL's structure; it models no timing or clocking.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "designs/b96_kr260_10g",
+  "id": "B96-F-LEAN-GRAY-DECODE",
+  "text": "For every width and value, the decoder of the pointer crossing returns the count the encoder was given; and a sampled code that is the old or the new code decodes to the old or the new count.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_axis",
+  "id": "FAXIS-F-LAT",
+  "text": "Each variant's latency in clocks is the expression in spec.yaml (sdf: (1<<LOGN)-1+LOGN+((LOGN-1)//2)*(TWSTAGES+MULSTAGES+1)+(0 if ORDER else (1<<LOGN)+1); burst: (1<<LOGN)+LOGN*((1<<LOGN)//2+MULSTAGES+3)+1), and the bench, run with a latency two clocks off, fails for every variant, so the passing runs prove the latency rather than assume it.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "designs/b96_kr260_10g",
+  "id": "B96-S-DRIVER",
+  "text": "A stale counter, a missing order, a counter that was not read, a wrong polarity or a link that never came up fails the run and names the cause; unsafe actions are refused without the lock.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/sincos",
+  "id": "SIN-F-LEAN-LERP",
+  "text": "In a rising segment with break-point value c0 and slope s, the interpolated value (c0 * 2^D + s * d) / 2^D lies between c0 and c0 + s for every position d below 2^D and every D: the table variant cannot overshoot its segment. The statement is the specification and is NOT approved by a human (verif/lean_approvals.yaml is empty), so the proof is shown but not counted as verification. The Lean text is a hand transcription of the RTL's structure; it models no timing or clocking.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fp_mul",
+  "id": "FPMUL-F-LEAN-CARRY",
+  "text": "For a packed pattern e * m + f with fraction f < m (m = 2^MAN), adding the rounding increment 1 either raises the fraction by one or, when the fraction is all ones, raises the exponent by one and leaves a zero fraction: the identity fp_pack's single add on the packed {exponent, fraction} pattern rests on, so a significand overflow, a subnormal rounding up to the smallest normal number and a largest finite number rounding up to infinity need no special case. The statement is the specification and is NOT approved by a human (verif/lean_approvals.yaml is empty), so the proof is shown but not counted as verification. The Lean text is a hand transcription of the RTL's structure; it models no timing or clocking.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "designs/b96_kr260_10g",
+  "id": "B96-F-DBGXVC",
+  "text": "Build dbg_xvc (the eyescan build plus a PS-AXI Debug Bridge and one ILA) closes timing and report_cdc, adds no cell to and removes no cell from the core's hierarchy except the read-only taps, and, on the board, Vivado finds and captures from the ILA over XVC while Linux keeps running. Never part of a build whose latency is measured.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "designs/b96_kr260_10g",
+  "id": "B96-S-ORDERS",
+  "text": "Every armed decision yields exactly one order, a poisoned order never fires, and every fault counter stays 0.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "designs/b119_tcp_fast",
+  "id": "B119-S-SEQSPACE",
+  "text": "Hardware and software share one sequence space. After a heartbeat takes it and gives it back, after an abort, after a refusal and after a retransmission, the peer's received stream has no gap and no duplicate, and nothing is sent by software while the block is armed and idle.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "designs/b110_itch_ouch",
+  "id": "B110-F-FEED-ARB",
+  "text": "With DUAL_FEED 1 and both feeds complete the parser sees each packet once; a packet lost on one feed is filled from the other (when its header is in before the next packet's); a packet lost on both is a real gap; heartbeats, another session, runts, overlap and bad frames are handled as the datasheet states; the arbiter adds a fixed 4 clocks (brief 191).",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_real",
+  "id": "FREAL-F-BENCH",
+  "text": "Every one of the mutants in verif/mutants.yaml (one exact text change each: an inverted condition, a wrong constant, a dropped connection, a wrong width) makes the cocotb bench fail, or is argued equivalent in the file's header; mutants that survive or do not build are reported, never hidden.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_real_axis",
+  "id": "FRAXIS-F-EXACT",
+  "text": "At every parameter point listed in spec.yaml (4 directed or exhaustive points, 3 random ones, across 1 variants), each variant's outputs equal the model's: the directed points send the real-FFT bench's frames as AXI4-Stream beats from a source that never pauses: the wrapper itself opens the gap, which the bench measures and requires to equal N/8 exactly, and the first-beat latency equals the formula; the random points send random real frames with random idle times up to N = 2048. Every output frame of N/2 + 1 bins equals the model bit for bit, tlast is on the right beat and the protocol checkers count no error.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_twiddle",
+  "id": "FTW-F-BENCH",
+  "text": "Every one of the mutants in verif/mutants.yaml (one exact text change each: an inverted condition, a wrong constant, a dropped connection, a wrong width) makes the cocotb bench fail, or is argued equivalent in the file's header; mutants that survive or do not build are reported, never hidden.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fp_mul",
+  "id": "FPMUL-F-LEAN-NORM",
+  "text": "For a value v with its leading one at bit k (2^k <= v < 2^(k+1)) and k < NW, shifting left by NW - 1 - k places gives a value in [2^(NW-1), 2^NW): the leading one is at bit NW - 1, which is what fp_norm's count lz = NW - 1 - msb does. The statement is the specification and is NOT approved by a human (verif/lean_approvals.yaml is empty), so the proof is shown but not counted as verification. The Lean text is a hand transcription of the RTL's structure; it models no timing or clocking.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/exp2",
+  "id": "EXP-F-LEAN-LERP",
+  "text": "In a rising segment with break-point value c0 and slope s, the interpolated value (c0 * 2^D + s * d) / 2^D lies between c0 and c0 + s for every position d below 2^D and every D: the table variant cannot overshoot its segment. The statement is the specification and is NOT approved by a human (verif/lean_approvals.yaml is empty), so the proof is shown but not counted as verification. The Lean text is a hand transcription of the RTL's structure; it models no timing or clocking.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/divider_hr",
+  "id": "DIVHR-F-FORMAL-REF",
+  "text": "SymbiYosys with the slang front end: a * 4**K = quo * b + rem with 0 <= rem < b, for all input sequences from reset, unbounded (abc pdr) at W = 7, K = 1 for all three variants (3 jobs), bounded at W = 7, K = 3 (3 jobs; nothing claimed beyond the depth). The unbounded proof does not finish at K = 2 for the pipeline (400 s): the nonlinear relation between the quotient and remainder registers is not found by abc pdr; the lemmas above and the exhaustive simulation cover the larger K.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_cmul",
+  "id": "FCMUL-F-MODEL",
+  "text": "arith/fft_cmul/model.py gives, for every input, the result that spec.md defines. It agrees with an independent formulation (a second formulation (the three-multiplication identity) in Python integers), and the conventions that a user could guess wrong (spec.md, last section) are pinned by examples.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/sincos",
+  "id": "SIN-F-ACC",
+  "text": "Each of the 9 accuracy points of spec.yaml states a bound in last places; the model's error against the exact function (the maths library, real arithmetic, unrounded) over EVERY input of that point is at most the bound and within 0.06 of it (so the bound is neither false nor loose). A point not listed has no stated bound.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/sqrt_r4",
+  "id": "SQRT4-F-FORMAL-ISQRT",
+  "text": "SymbiYosys with the slang front end, no reference involved: sqrt_r4's pipeline and arith/isqrt's restoring pipeline (a different digit recurrence, written for the same specification, at its own latency, the shorter one delayed) give the same output on the same inputs, W = 8, 10, 12; unbounded (abc pdr): 3 jobs.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft",
+  "id": "FFT-F-FASTCONV",
+  "text": "arith/fft_common/fastconv.py (overlap-save and overlap-add on the bit-exact FFT models, both variants) equals numpy.convolve of the same samples and taps to within 8 LSB of the output word (N = 128 to 512, L = 1 to 65 taps, W = 16, TW = 18, WH = 24, FH = 14), the two methods agree with each other within the same bound, a unit filter passes the signal within 3 LSB, and a complex input is filtered part by part. This is a Python model and an interface proposal (docs/fft_suite_plan.md section 5), not RTL: the fast-convolution block is the next phase.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_real",
+  "id": "FREAL-F-PACKAGE",
+  "text": "spec.yaml states an interface contract (protocol, throughput, latency, reset, clock, stalls) and integration guidance (port timing, constraints to carry). Every variant passes Verilator -Wall at every point of spec.yaml; its ports and default parameters are the ones spec.yaml states; its header states the intended primitive use before any Vivado run; spec.md is the rendering of spec.yaml; the out-of-context wrapper and the build.yaml for each variant (Artix-7 xc7a100t and K26 xck26, prepared and not run) are current and lint-clean at every point they list, so a Vivado run can start from the repository alone.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/sincos",
+  "id": "SIN-F-BENCH",
+  "text": "Every one of the mutants in verif/mutants.yaml (one exact text change each, in the variant's RTL: an inverted condition, a wrong constant, a dropped connection, a lost reset) makes the cocotb bench fail; mutants that survive or do not build are reported, never hidden.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "designs/b96_kr260_10g",
+  "id": "B96-S-LASER",
+  "text": "tx_disable is 1 at reset; the board run switches the laser on only after the polarity was read back.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/div_nr",
+  "id": "DIVNR-F-LEAN-GS",
+  "text": "For all integers: multiplying numerator and denominator by the same factor keeps n*b = d*a (so the numerator is the quotient when the denominator reaches 1.0), and the denominator update d(2S - d) has S*S - d*(2S - d) = (S - d)**2, hence never exceeds 1.0 once d <= S. Proved in Lean, statements not approved; the truncations of the RTL and the seed table's accuracy are not in Lean (they are measured and proved at fixed widths by SymbiYosys).",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/sqrt_r4",
+  "id": "SQRT4-F-RTL-EXH",
+  "text": "Simulation (Icarus 14) of both variants against the model: every radicand at W = 5 to 16 (odd and even), with input gaps; root, remainder, order and latency checked.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "designs/b110_itch_ouch",
+  "id": "B110-F-RISK",
+  "text": "Not armed, kill switch, untrusted or gap-halted, inexact book, quantity, position limit per instrument, price band and missing bid refuse a candidate exactly as the reference does; the position and the order number advance only for an accepted candidate.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_mdc2_axis",
+  "id": "FMAXIS-F-LAT",
+  "text": "Each variant's latency in clocks is the expression in spec.yaml (par2: (1<<LOGN)//2-1+(LOGN-1)+((LOGN-2)//2)*(TWSTAGES+MULSTAGES+1)+TWSTAGES+MULSTAGES+2+(1<<LOGN)//2+2), and the bench, run with a latency two clocks off, fails for every variant, so the passing runs prove the latency rather than assume it.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "showcase/pdm_decimator",
+  "id": "REQ-05",
+  "text": "The microphone clock is 3.125 MHz and M_LRSEL is low",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "showcase/pdm_decimator",
+  "id": "REQ-01",
+  "text": "The 64 captured samples equal the reference model's first 64 audio samples for the bit stream the microphone sent, bit for bit",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/divider",
+  "id": "DIV-P-OOC",
+  "text": "Each point of the build files of divider (build/<variant>/build.yaml; 28 in all, both parts) goes through Vivado 2026.1 out-of-context synthesis, placement and routing and leaves a recorded result (utilisation, WNS, WHS, Fmax, logic levels, vectorless power) in verif/results/vivado_ooc_<variant>_<part>.json. The measured values and each point's pre-stated expectation are in the Measured table of spec.md and in verif/results/vivado_surface.json; this requirement states only that the measurement exists for every point, because no Fmax or area bound has been agreed.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/sincos",
+  "id": "SIN-F-EXACT",
+  "text": "At every parameter point listed in spec.yaml (16 exhaustive points, 9 random ones, across 3 variants), each variant's outputs equal its own model's (model.py, selected by variant) in every clock: every input is driven at the small points; edge values, table break points and random inputs at the large ones. The variants round differently and are not bit-identical to each other; the model of each is the bit-exact definition of that variant, and its distance from the exact function is the accuracy requirement.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/mac",
+  "id": "MAC-F-PACKAGE",
+  "text": "spec.yaml states an interface contract (protocol, throughput, latency, reset, clock, stalls) and integration guidance (port timing, constraints to carry). Every variant passes Verilator -Wall at every point of spec.yaml; its ports and default parameters are the ones spec.yaml states; its header states the intended primitive use before any Vivado run; spec.md is the rendering of spec.yaml; the out-of-context wrapper and the build.yaml for each variant (Artix-7 xc7a100t and K26 xck26, prepared in 139a and run in brief 160) are current and lint-clean at every point they list, so a Vivado run can start from the repository alone.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "designs/m141_ddr2_sched",
+  "id": "M141-P-LATTAIL",
+  "text": "The 99.9th percentile of the read latency at light load stays within a refresh's worth of the median (a refresh in progress when a read arrives is the tail). Regression bound, not a target.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_mdc2_axis",
+  "id": "FMAXIS-F-EQUIV",
+  "text": "SymbiYosys with the slang front end checks the properties of formal/jobs.yaml: a proof is by k-induction (for all inputs, any run length) at the parameters listed there, a bounded check holds only to its stated depth. What the jobs say is in each job's `claim`; parameters beyond the listed ones are covered by simulation, not by proof.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fp_fma",
+  "id": "FPFMA-F-EQUIV",
+  "text": "SymbiYosys with the slang front end checks the variants against each other and a plain reference (a single `+` or `*`, or the specification written as RTL). The jobs in formal/jobs.yaml name the widths; a proof is by k-induction (for all inputs, any run length) at the widths listed there, a bounded check holds only to its stated depth. Widths beyond the listed ones are covered by simulation, not by proof.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/mac",
+  "id": "MAC-F-LAT",
+  "text": "Each variant's latency in clocks is the expression in spec.yaml (dsp: NREG; dsp_cascade: LANES + 1; fabric: NREG), and the bench, run with a latency two clocks off, fails for every variant, so the passing runs prove the latency rather than assume it.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "designs/t1_dimmer_counter",
+  "id": "REQ-07",
+  "text": "The design stays within its predicted LUT and FF ranges, with no BRAM or DSP",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "designs/b119_tcp_fast",
+  "id": "B119-F-CKSUM-TCP",
+  "text": "For all addresses, ports, sequence and acknowledgement numbers, windows and payloads of up to 30 sixteen-bit words, the checksum the RTL equations produce equals the complement of the ones' complement sum over pseudo-header, header and payload. The byte-pair swapping, the streaming receive check and the timing are not modelled.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/lzc_norm",
+  "id": "LZN-F-LINT",
+  "text": "Verilator -Wall --lint-only reports nothing for any variant at W = 2, 3, 8, 13, 16 and 32 (stagewise with PIPE = 1, 2 and 40).",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/divider",
+  "id": "DIV-F-RTL-RAND",
+  "text": "Simulation of every variant against the model: edge-value pairs plus 3000 random pairs (divisors of every magnitude) at W = 16, 24, 32 and 64.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_fastconv",
+  "id": "FFC-F-PACKAGE",
+  "text": "spec.yaml states an interface contract (protocol, throughput, latency, reset, clock, stalls) and integration guidance (port timing, constraints to carry). Every variant passes Verilator -Wall at every point of spec.yaml; its ports and default parameters are the ones spec.yaml states; its header states the intended primitive use before any Vivado run; spec.md is the rendering of spec.yaml; the out-of-context wrapper and the build.yaml for each variant (Artix-7 xc7a100t and K26 xck26, prepared and not run) are current and lint-clean at every point they list, so a Vivado run can start from the repository alone.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/multiplier",
+  "id": "MUL-F-LAT",
+  "text": "Each variant's latency in clocks is the expression in spec.yaml (dsp: STAGES; lut_array: REG; booth_r4: REG), and the bench, run with a latency two clocks off, fails for every variant, so the passing runs prove the latency rather than assume it.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/div_nr",
+  "id": "DIVNR-F-MODEL",
+  "text": "For the reciprocal-multiply divider: both variants' error (exact quotient minus result, in units of the last place, by exact rational arithmetic) is within the spec's bound over every normalised pair at W = 8 (A = 2 to 6, IT = 1 to 3), W = 9 (A = 3 to 5, IT = 1 to 3) and W = 10 (A = 4, IT = 2), and over 15000 sampled pairs at ten (W, A, IT) points to W = 32; the Newton variant never exceeds the exact quotient; the residual and the iterates never overflow their widths (asserted at every step).",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_axis",
+  "id": "FAXIS-F-MODEL",
+  "text": "arith/fft_axis/model.py gives, for every input, the result that spec.md defines. It agrees with an independent formulation (the wrapped variants' own models (arith/fft/model.py) and the packing of {imaginary, real} words), and the conventions that a user could guess wrong (spec.md, last section) are pinned by examples.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft",
+  "id": "FFT-F-BENCH",
+  "text": "Every one of the mutants in verif/mutants.yaml (one exact text change each: an inverted condition, a wrong constant, a dropped connection, a wrong width) makes the cocotb bench fail, or is argued equivalent in the file's header; mutants that survive or do not build are reported, never hidden.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "designs/b119_tcp_fast",
+  "id": "B119-P-SEGMENT",
+  "text": "Regression bound drawn from the bench record; the owner sets the target.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "designs/b96_kr260_10g",
+  "id": "B96-P-HOLD",
+  "text": "Every build closes hold on all clocks.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_fastconv",
+  "id": "FFC-F-HARNESS",
+  "text": "arith/fft_fastconv/harness/ (model, bench, SystemVerilog checkers, coverage targets, standalone runner: owner decision 24) needs no other file of the repository. Run against each variant of this function with the checkers beside it, in every mode, it passes and meets every coverage target; against one planted fault (a mutant of verif/mutants.yaml), or with a latency two clocks off, it fails; its model, bench and checker files are the repository's own, generated by arith/tools/gen_harness_fft.py, so they cannot drift.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fxp_round",
+  "id": "FXR-P-OOC",
+  "text": "Each point of the build files of fxp_round (build/<variant>/build.yaml; 24 in all, both parts) goes through Vivado 2026.1 out-of-context synthesis, placement and routing and leaves a recorded result (utilisation, WNS, WHS, Fmax, logic levels, vectorless power) in verif/results/vivado_ooc_<variant>_<part>.json. The measured values and each point's pre-stated expectation are in the Measured table of spec.md and in verif/results/vivado_surface.json; this requirement states only that the measurement exists for every point, because no Fmax or area bound has been agreed.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "designs/b96_kr260_10g",
+  "id": "B96-S-CDC",
+  "text": "report_cdc shows no Critical item and every crossing has the documented synchroniser structure.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_mdc2",
+  "id": "FMDC-F-PACKAGE",
+  "text": "spec.yaml states an interface contract (protocol, throughput, latency, reset, clock, stalls) and integration guidance (port timing, constraints to carry). Every variant passes Verilator -Wall at every point of spec.yaml; its ports and default parameters are the ones spec.yaml states; its header states the intended primitive use before any Vivado run; spec.md is the rendering of spec.yaml; the out-of-context wrapper and the build.yaml for each variant (Artix-7 xc7a100t and K26 xck26, prepared and not run) are current and lint-clean at every point they list, so a Vivado run can start from the repository alone.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/adder",
+  "id": "ADD-P-OOC",
+  "text": "Each point of the build files of adder (build/<variant>/build.yaml; 20 in all, both parts) goes through Vivado 2026.1 out-of-context synthesis, placement and routing and leaves a recorded result (utilisation, WNS, WHS, Fmax, logic levels, vectorless power) in verif/results/vivado_ooc_<variant>_<part>.json. The measured values and each point's pre-stated expectation are in the Measured table of spec.md and in verif/results/vivado_surface.json; this requirement states only that the measurement exists for every point, because no Fmax or area bound has been agreed.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/fft_bfp",
+  "id": "FBFP-F-MODEL",
+  "text": "arith/fft_bfp/model.py gives, for every input, the result that spec.md defines. It agrees with an independent formulation (NumPy's FFT (the value of every word times 2**exponent against the transform, within the stated bound, both variants, N = 8 to 1024, three input levels), a brute-force search for the smallest shift after which every part fits, and the identities of the order and of the inverse), and the conventions that a user could guess wrong (spec.md, last section) are pinned by examples.",
+  "modal": "SHALL",
+  "method_stated": true
+ },
+ {
+  "design": "arith/lzc_norm",
+  "id": "LZN-F-MUTANT",
+  "text": "Each of 16 seeded faults (one text change in the RTL, verif/mutants.yaml) makes the bench fail: killed/total = 16/16. 1 further mutant(s) are equivalent (the same function and timing) and are listed apart with the reason; they are not counted.",
+  "modal": "SHALL",
+  "method_stated": true
+ }
+]

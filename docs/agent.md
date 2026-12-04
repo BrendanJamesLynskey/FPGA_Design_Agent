@@ -592,7 +592,7 @@ sentences go to the reviewer's model in one call (`style_judge`, private prompts
 
 In round 1 each finding is an **advisory question** (not blocking, at most three for a requirement and eight in a run) to whoever answers the interview, and a requirement whose condition follows its response gets one **EARS rewrite offer**: a yes applies exactly the
 offered text and records who accepted it, a no keeps the requirement as written, and a requirement is never changed without an answer. The generated `docs/REQUIREMENTS.md` shows the pattern, the acceptance criterion and the verification method side by side.
-Not claimed: conformance with the INCOSE guide, a measure of whether a requirement is right (only how it is written), or a rewrite of any existing frozen specification. Measured: [results/269_requirements_style](../results/269_requirements_style/README.md).
+Not claimed: conformance with the INCOSE guide, a measure of whether a requirement is right (only how it is written), or a rewrite of any existing frozen specification. Measured: [results/269_requirements_style](../results/269_requirements_style/README.md). Rules 1.1 (brief 277: negatives that say "no", "nothing" and "not", a closed list of size words, no pronoun from an all-caps name, "rather than" and the preposition "about" not vague, list values not quantities) are measured on a fresh blind sample in [results/277_req_style_recall](../results/277_req_style_recall/README.md): negatives recall 1.00, vague-word recall 0.20 (target 0.70 not met).
 
 ## Review and rewind (`agent/graph/review.py`, `snapshot.py`)
 
