@@ -244,6 +244,58 @@ def _run_version(cmd: list[str], runner: Callable, timeout: int = 20) -> str:
     return out[0].strip()[:100] if out else "version not readable"
 
 
+def venv_problem(root: Path | None = None) -> str | None:
+    """Brief 280: what is wrong with the checkout's ``.venv``, if it is present: a link that points nowhere, at itself (a loop) or at a folder with no
+    Python. None when it is absent or fine."""
+    v = (root or ROOT) / ".venv"
+    if not (v.is_symlink() or v.exists()):
+        return None
+    try:
+        real = v.resolve(strict=True)
+    except (OSError, RuntimeError) as e:                 # a missing target, or a loop of links (ELOOP / RuntimeError on older Pythons)
+        target = os.readlink(v) if v.is_symlink() else str(v)
+        kind = "refers to itself or loops" if isinstance(e, RuntimeError) or getattr(e, "errno", None) == 40 else "points to a path that does not exist"
+        return f".venv {kind} (link to {target})"
+    if real == v.absolute() and v.is_symlink():
+        return f".venv is a link to itself ({os.readlink(v)})"
+    if not (real / "bin" / "python").exists() and not (real / "Scripts" / "python.exe").exists():
+        return f".venv ({real}) has no bin/python: it is not a virtual environment"
+    return None
+
+
+def tool_server_checks(*, env: dict | None = None, probe: bool = True, runner: Callable = subprocess.run,
+                       python: str | None = None, root: Path | None = None) -> list[Check]:
+    """Brief 280: the interpreter the Claude Code arm starts its tool server with (``sys.executable``) can import ``mcp`` and ``agent``
+    (the server is ``python -m agent.mcp_server`` with PYTHONPATH set to the checkout), and ``.venv``, if present, is not a broken or
+    self-referencing link. The import is tried in a child process with the environment the server gets; with ``probe`` off, the
+    importable modules are only located."""
+    py = python or sys.executable
+    root = root or ROOT
+    out: list[Check] = []
+    if probe:
+        code = "import mcp, agent.mcp_server"
+        try:
+            r = runner([py, "-c", code], capture_output=True, text=True, timeout=60,
+                       env={"PYTHONPATH": str(root), "PATH": os.environ.get("PATH", ""), "HOME": os.environ.get("HOME", "")}, cwd=str(root.parent))
+            ok, why = r.returncode == 0, ((r.stderr or "").strip().splitlines() or [""])[-1][:160]
+        except (OSError, subprocess.SubprocessError) as e:
+            ok, why = False, f"{type(e).__name__}: {e}"[:160]
+        out.append(Check("tool_server_python", "required", ok,
+                         f"{py} " + ("can import mcp and agent (the tool server's Python)" if ok else f"cannot import mcp or agent ({why})"),
+                         "the Claude Code arm starts its tool server with this interpreter; run the agent from the virtual environment that has the "
+                         f"extras ({INSTALL}), or a run stops at once with a harness fault"))
+    else:
+        miss = [m for m in ("mcp", "agent") if not _have(m)]
+        out.append(Check("tool_server_python", "required", None if not miss else False,
+                         f"{py}: " + (f"cannot locate {', '.join(miss)}" if miss else "mcp and agent located; the import was not tried (--no-probe)"),
+                         INSTALL))
+    prob = venv_problem(root)
+    out.append(Check("venv_link", "required", prob is None,
+                     ".venv " + ("is absent or a usable environment" if prob is None else "is broken: " + prob),
+                     "remove the broken link (rm <checkout>/.venv) or point it at a real virtual environment; a worktree's link must not point at itself"))
+    return out
+
+
 def run_checks(*, env: dict | None = None, probe: bool = True, which: Callable = shutil.which, runner: Callable = subprocess.run,
                key_ok: Callable[[], str | None] | None = None) -> list[Check]:
     env = os.environ if env is None else env
@@ -259,6 +311,7 @@ def run_checks(*, env: dict | None = None, probe: bool = True, which: Callable =
         out.append(Check(f"{ex}_extra", "required", not m,
                          f"{why}: " + (f"not installed: {', '.join(m)}" if m else ", ".join(f"{d} {_version(d)}" for d in EXTRAS[ex].values())),
                          INSTALL))
+    out.extend(tool_server_checks(env=env, probe=probe, runner=runner))
     # the key: never printed; the entry's name only when it matches
     from agent import access
     entry = key_ok() if key_ok else _key_entry(access, env)

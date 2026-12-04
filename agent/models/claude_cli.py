@@ -12,7 +12,7 @@ from __future__ import annotations
 import shutil
 import subprocess
 from pathlib import Path
-from typing import Any, Sequence
+from typing import Any, Callable, Sequence
 
 EXE = "claude"
 
@@ -52,12 +52,54 @@ def version(exe: str = EXE) -> str:
     return subprocess.run([shutil.which(exe) or exe, "--version"], capture_output=True, text=True).stdout.strip()
 
 
+def _run_watched(argv: list[str], *, cwd: Path, env: dict[str, str], timeout: float, stdout_file: Path,
+                 abort_check: Callable[[str], str | None], poll_s: float = 0.2) -> subprocess.CompletedProcess:
+    """Brief 280: as :func:`run` with a stream file, but the stream is read while the call runs; when ``abort_check(text so far)`` returns a
+    reason the process is terminated at once (killed after 5 s if it does not stop) and the result's ``aborted`` attribute is that reason."""
+    import time
+    Path(stdout_file).parent.mkdir(parents=True, exist_ok=True)
+    err_path = Path(str(stdout_file) + ".stderr")
+    t0, reason = time.monotonic(), None
+    with open(stdout_file, "w") as fo, open(err_path, "w") as fe:
+        proc = subprocess.Popen(argv, cwd=cwd, env=env, text=True, stdin=subprocess.DEVNULL, stdout=fo, stderr=fe)
+        try:
+            while proc.poll() is None:
+                if time.monotonic() - t0 > timeout:
+                    proc.kill()
+                    proc.wait()
+                    out = Path(stdout_file).read_text(errors="replace")
+                    raise subprocess.TimeoutExpired("claude -p (argv withheld)", timeout, output=out, stderr=b"")
+                fo.flush()
+                reason = abort_check(Path(stdout_file).read_text(errors="replace"))
+                if reason:
+                    proc.terminate()
+                    try:
+                        proc.wait(5)
+                    except subprocess.TimeoutExpired:
+                        proc.kill()
+                        proc.wait()
+                    break
+                time.sleep(poll_s)
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
+    p = subprocess.CompletedProcess(argv, proc.returncode, Path(stdout_file).read_text(errors="replace"),
+                                    err_path.read_text(errors="replace"))
+    err_path.unlink(missing_ok=True)
+    p.aborted = reason                                      # type: ignore[attr-defined]
+    return p
+
+
 def run(argv: list[str], *, cwd: Path, env: dict[str, str], timeout: float, input: str | None = None,
-        stdout_file: Path | None = None) -> subprocess.CompletedProcess:
+        stdout_file: Path | None = None, abort_check: Callable[[str], str | None] | None = None) -> subprocess.CompletedProcess:
     """Run one call in its isolated working directory and environment (``arm.isolated_env``). Raises ``subprocess.TimeoutExpired``.
 
     ``stdout_file`` (brief 182): the stream is written to this file as the call runs, so the navigator's live console can follow it; the
-    returned ``stdout`` is the file's text, as without it."""
+    returned ``stdout`` is the file's text, as without it. ``abort_check`` (brief 280, needs ``stdout_file``): called with the stream so far
+    while the call runs; a reason it returns stops the call at once (see :func:`_run_watched`)."""
+    if abort_check is not None and stdout_file is not None and input is None:
+        return _run_watched(argv, cwd=cwd, env=env, timeout=timeout, stdout_file=stdout_file, abort_check=abort_check)
     kw: dict = {"input": input} if input is not None else {"stdin": subprocess.DEVNULL}
     f = None
     try:

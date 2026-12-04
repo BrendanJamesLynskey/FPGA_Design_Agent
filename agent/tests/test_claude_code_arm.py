@@ -143,6 +143,7 @@ def test_run_subagent_cc_end_to_end_with_a_fake_cli(rt, monkeypatch, tmp_path):
         (rt.design / "spec.yaml").write_text("name: y\n")
         return subprocess.CompletedProcess(argv, 0, "\n".join(json.dumps(e) for e in STREAM), "")
     monkeypatch.setattr(arm.subprocess, "run", fake_run)
+    monkeypatch.setattr("agent.models.claude_cli._run_watched", lambda argv, **kw: fake_run(argv, **kw))    # brief 280: the stream-watching path
     monkeypatch.setattr(arm.shutil, "which", lambda n: "/bin/claude")
     gr.run_subagent(rt, "clarify", "P", ("search_docs", "load_skill"))
     argv, kw = calls[-1]

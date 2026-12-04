@@ -172,6 +172,45 @@ def init_report(init: dict | None) -> dict[str, Any]:
                                   "permissionMode", "claude_code_version", "apiKeySource", "output_style") if k in i}
 
 
+def mcp_fault(init: dict | None) -> dict[str, Any] | None:
+    """Brief 280: the first tool server the session init record says is not connected, as ``{"server", "status", "error", "servers"}``; None when
+    every server is connected or the record is absent (no init event is a different problem, found when the call ends). Every server in the
+    record is ours and required: the call is made with ``--strict-mcp-config``."""
+    servers = (init or {}).get("mcp_servers")
+    if not isinstance(servers, list):
+        return None
+    rows = [{"server": str(s.get("name")), "status": str(s.get("status"))} for s in servers if isinstance(s, dict)]
+    bad = [r for r in rows if r["status"] != "connected"]
+    if not bad:
+        return None
+    err = next((s.get("error") for s in servers if isinstance(s, dict) and str(s.get("name")) == bad[0]["server"] and s.get("error")), None)
+    return {**bad[0], "error": str(err)[:300] if err else None, "servers": rows}
+
+
+def mcp_fault_message(fault: dict[str, Any], interpreter: str | None = None) -> str:
+    """The plain message for the harness fault: the server, its status and the likely cause."""
+    py = interpreter or sys.executable
+    return (f"the tool server {fault['server']!r} did not start (status {fault['status']!r}"
+            + (f", error {fault['error']!r}" if fault.get("error") else "") + "). This is a fault of the harness, not of the design. "
+            f"Likely cause: the Python that starts the server ({py}) cannot import 'mcp' or 'agent' (a broken or wrong virtual environment, "
+            "or the extras not installed). Check with `python -m agent doctor`, fix the environment, then resume the run.")
+
+
+def _stream_fault(text: str) -> str | None:
+    """The abort check for a live stream: the reason when the init event is in the text so far and a server is not connected."""
+    for line in text.splitlines():
+        if '"mcp_servers"' not in line:
+            continue
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if ev.get("type") == "system" and ev.get("subtype") == "init":
+            f = mcp_fault(ev)
+            return f"{f['server']}:{f['status']}" if f else None
+    return None
+
+
 _TAG_LOCK = threading.Lock()
 
 
@@ -222,7 +261,8 @@ def run_subagent_cc(rt, plan: dict[str, Any]) -> dict[str, str]:
     from agent.core import console as _console           # brief 182: the live console follows the stream as it is written
     live = _console.begin(rt.run_dir, f"model: {plan['role']}", tag, kind="claude_stream", stage=plan["stage"])
     try:
-        p = claude_cli.run(argv, cwd=work, env=isolated_env(work, token), timeout=wall, stdout_file=live)
+        p = claude_cli.run(argv, cwd=work, env=isolated_env(work, token), timeout=wall, stdout_file=live,
+                           abort_check=_stream_fault)           # brief 280: a tool server that did not start ends the call at once
         out, err = p.stdout, p.stderr
     except subprocess.TimeoutExpired as e:
         timed_out = True
@@ -237,6 +277,16 @@ def run_subagent_cc(rt, plan: dict[str, Any]) -> dict[str, str]:
     info = parse_stream(lines, trace, plan["stage"], secs)
     res = info["result"] or {}
     (out_dir / f"{tag}.jsonl").write_text("\n".join(lines) + "\n")
+    fault = mcp_fault(info["init"])
+    if fault:                                                    # brief 280: before the turns, tokens or the role's message are counted
+        from agent.graph.run import HarnessFault
+        msg = mcp_fault_message(fault)
+        with (rt.run_dir / "claude_code_calls.jsonl").open("a") as f:
+            f.write(json.dumps({"tag": tag, "role": plan["role"], "stage": plan["stage"], "harness_fault": {**fault, "message": msg},
+                                "turns": 0, "tool_calls": 0, "tokens": {"input": 0, "output": 0}, "cost_usd": "unreported",
+                                "plan_cost_estimate_usd": res.get("total_cost_usd"), "claude_code_version": ver, "wall_s": secs, "init": init_report(info["init"]), "stderr_tail": err[-500:]}) + "\n")
+        raise HarnessFault(msg, {"role": plan["role"], "server": fault["server"], "server_status": fault["status"], "message": msg,
+                                 "interpreter": sys.executable, "call": tag, "wall_s": secs})
     text = str(res.get("result", ""))
     from agent.graph.run import record_role_message
     record_role_message(rt, plan["role"], text if not res.get("is_error") else "")      # brief 82P6 (P3)

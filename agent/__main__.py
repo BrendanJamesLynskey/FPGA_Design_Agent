@@ -3,10 +3,11 @@
     python -m agent run <spec.md> --board nexys_a7_100t [--interview on|oracle|off] [--review on|off]
                         [--model openai/gpt-6-luna] [--hidden-spec <full spec>] [--replies <json>]
     python -m agent resume <run-id> [--rewind N] [--reply '<json>'] [--replies <json>]
-    python -m agent resume <design-dir> ["<change request>"] [--kind K] [--from-stage N] [--dry-run] [--stop-after N]
+    python -m agent resume <design-dir> ["<change request>"] [--name N] [--kind K] [--from-stage N] [--dry-run] [--stop-after N]
                                                                    (brief 68 D: pick up older work from its handover)
     python -m agent review <design-dir> [--out DIR] [--intent FILE] [--improvements FILE] [--no-judge]   (brief 84: review an existing design, read-only)
     python -m agent document <run-dir> [--cc-model M] [--replay doc_calls.jsonl]   (brief 68 C: the DOC step on a finished run)
+    python -m agent records <run-dir> --out DIR [--file PATH ...] [--files-from FILE]   (brief 280: the record set a results folder keeps, the tool audit filtered)
     python -m agent project check|status|hash|gen-tests <dir> ...     (the project layer, project/cli.py)
     python -m agent ip search|rank|show|use ...                  (brief 150: the IP library, `python -m agent ip --help`)
     python -m agent example list | run <name> | compare <run_dir> | tools <name>   (brief 195: reproducible examples with reference runs)
@@ -92,6 +93,7 @@ def with_scope(s: dict, design: Path) -> dict:
 
 
 NEEDS_PERMISSION = "needs_permission"
+EXIT_HARNESS_FAULT = 5                                       # brief 280: the tool server did not start (a fault of the harness, not of the design)
 EXIT_NEEDS_PERMISSION, EXIT_PERMISSION_DENIED = 3, 4        # brief 222: distinct from success (0) and a usage error (2)
 
 
@@ -205,6 +207,8 @@ def exit_status(summary: dict | None) -> int:
     """0, or ``agent.graph.requirements.EXIT_REQUIREMENTS`` (3) when the run stopped because requirements are unresolved: not a crash,
     and distinct from usage errors (2), so a script can tell "answer these questions" from "the command was wrong" (brief 210)."""
     from agent.graph import requirements as RQ
+    if str((summary or {}).get("stop") or "").startswith("harness fault:"):      # brief 280
+        return EXIT_HARNESS_FAULT
     return RQ.EXIT_REQUIREMENTS if RQ.is_requirements_stop((summary or {}).get("stop")) else 0
 
 
@@ -394,7 +398,8 @@ def pickup_cmd(a) -> int:
     from agent.graph.role_models import parse_roles
     from agent.graph.run import Config, build_graph, checkpointer_for, new_runtime
     ddir = Path(a.run_id).resolve()
-    bad_name = design_name_problem(ddir.name)
+    run_name = getattr(a, "name", None) or ddir.name      # brief 280: --name is the run folder's design label, as for `run`; default the directory's name
+    bad_name = design_name_problem(run_name)
     if bad_name:                                     # brief 273: at the start, before anything is read or run
         print(f"resume: {bad_name}", file=sys.stderr)
         return 2
@@ -447,10 +452,10 @@ def pickup_cmd(a) -> int:
     verif = a.verif_level or (json.loads(old_cfg.read_text()).get("verif_level") if old_cfg and old_cfg.is_file() else None) or "V3"
     sk_routing = getattr(a, "skill_routing", None) or "off"          # brief 273: the same option and default as `run`
     no_shell = bool(getattr(a, "no_shell", False))                   # brief 275: as for `run`; also set by the design's own marker and by a board with no UART
-    report["settings"] = {"board": board, "verif_level": verif, "skill_routing": sk_routing, "no_shell": no_shell}
-    cfg = Config(spec_md=ddir / "spec.md", name=ddir.name, board=board, model=a.model, stop_after=a.stop_after,
+    report["settings"] = {"board": board, "verif_level": verif, "skill_routing": sk_routing, "no_shell": no_shell, "name": run_name}
+    cfg = Config(spec_md=ddir / "spec.md", name=run_name, board=board, model=a.model, stop_after=a.stop_after,
                  harness=a.harness, cc_model=a.cc_model, cc_effort=a.cc_effort, verif_level=verif,
-                 profile=a.profile, roles=parse_roles(a.roles), docs=a.docs, permissions=permission_spec(a, ddir.name, build_parser()),
+                 profile=a.profile, roles=parse_roles(a.roles), docs=a.docs, permissions=permission_spec(a, run_name, build_parser()),
                  skill_routing=sk_routing, router_model=getattr(a, "router_model", None), router_k=getattr(a, "router_k", None) or 8,
                  no_shell=no_shell, **model_kwargs(a, sys.argv[1:]))
     cfg.role_models()
@@ -802,6 +807,8 @@ def build_parser() -> argparse.ArgumentParser:
     rs = sub._name_parser_map["resume"]
     rs.add_argument("run_id", help="a run id under runs/, or a design directory containing handover.yaml; a name that is not such a "
                                    "directory is taken as a run id")
+    rs.add_argument("--name", help="brief 280, design resume: the design's name in the new run folder, as for `run --name` (lower-case letters, digits and "
+                                   "underscores; default: the design directory's name). A run resume keeps the run's own name and refuses this option")
     rs.add_argument("change", nargs="?", help="design resume: the change request, in plain words. Its class sets the entry stage (earliest match wins): "
                     "spec 0; area, latency, retarget, arch 1; language, mapping, rtl 2; fmax, power, constraints 3; timing 6; board 9. "
                     "A request that matches no class is a question (exit 2), not stage 0; documentation-only is never guessed (use --kind docs). "
@@ -862,6 +869,12 @@ def build_parser() -> argparse.ArgumentParser:
     pp.add_argument("--board", help="a catalogue board to use when the folder does not name one")
     pp.add_argument("--out", type=Path, help="default: <folder>/proposed_settings.yaml")
     
+    rc = sub.add_parser("records", help="brief 280: the record set a results folder keeps for a run: summary, resume.json, role usage and the tool audit "
+                                        "(time, role, stage, tool, path, outcome) filtered to the files you name; no model call, nothing but the path is copied")
+    rc.add_argument("run_dir", type=Path)
+    rc.add_argument("--out", type=Path, required=True, help="the folder to write (created)")
+    rc.add_argument("--file", action="append", metavar="PATH", help="keep only the tool calls on this file (repeatable); a bare name matches the last path element")
+    rc.add_argument("--files-from", type=Path, metavar="FILE", help="one file path per line (# comments allowed), as --file")
     dc = sub.add_parser("document", help="brief 68 C: the DOC step on a finished run directory")
     dc.add_argument("run_dir", type=Path)
     dc.add_argument("--board", default="nexys_a7_100t", type=board_name)
@@ -938,6 +951,9 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
         dest = _st.write(a.folder, out, a.out)
         print(f"wrote {dest}: " + ", ".join(f"{k}={e['status']}" for k, e in out["settings"].items()))
         return 0
+    if a.cmd == "records":                           # brief 280
+        from agent.records import records_cmd
+        return records_cmd(a)
     if a.cmd == "review":
         return review_cmd(a)
     if a.cmd == "document":
@@ -946,6 +962,11 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
         return revise_cmd(a)
     if a.cmd == "resume" and newcomer_is_design_resume(a.run_id):
         return pickup_cmd(a)
+    if a.cmd == "resume" and a.name:                 # brief 280: a name for the run folder only makes sense when a new run folder is made
+        bad_name = design_name_problem(a.name)
+        print(f"resume: {bad_name}" if bad_name else "resume: --name applies to `resume <design-dir>` (a new run folder); a run resume keeps the "
+                                                      "run's own name", file=sys.stderr)
+        return 2
     if a.cmd == "resume" and (Path(a.run_id) / "spec.md").is_file() and (bad_name := design_name_problem(Path(a.run_id).resolve().name)):
         print(f"resume: {bad_name}", file=sys.stderr)      # brief 273: a design directory without a handover still gets the plain name message
         return 2
