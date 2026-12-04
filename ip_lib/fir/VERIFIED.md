@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `8b3b7767288b3aa2d84ddcc0f25af0284dd9a56f` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `90b44dc31665dadbd00b3754f9b422daf47ce63b` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -37,9 +37,9 @@ Every file this record covers, with its SHA-256 at generation (13 files). `absen
 
 | File | SHA-256 |
 |---|---|
-| `ip_lib/fir/char/xc7a100tcsg324-1.json` | `54900b06509cb71d5ae199096c9fe5f747de81f84b7eff108780b8c12629ce3c` |
+| `ip_lib/fir/char/xc7a100tcsg324-1.json` | `3ed82449c110fad3c08ecd4579c4e28577fa9a917422bc818552fef7b91212a6` |
 | `ip_lib/fir/faults.yaml` | `a5f3cd0f918066b94cb9780125197db1416d767ef17fd7b7048fc495f0290d96` |
-| `ip_lib/fir/ip.yaml` | `26ecccb9cfd3557e445be51dd3068d242c9120b48c43ea0f700d77228b6fb40e` |
+| `ip_lib/fir/ip.yaml` | `6c31fc2f43e1e1e914d13e2f033a8d1622aaaa6407fb80bc8e50715a302c5047` |
 | `ip_lib/fir/model.py` | `e925c2b188d4d0abd29c5a920ad73589877342dbb33995f77389a439e211a8ec` |
 | `ip_lib/fir/rtl/fir.sv` | `454e8617c2807ca15fb8cec1082229e063b0198c1064db20342811b3f4827208` |
 | `ip_lib/fir/rtl/fir_fold.sv` | `a7d84a77f3626d310f4c4b45fe4ee6a90f16f0d84a15e2a95628e3db710cb901` |

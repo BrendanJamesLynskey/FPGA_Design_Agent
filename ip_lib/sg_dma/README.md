@@ -6,7 +6,7 @@ Generated from `ip.yaml` by `flow/net/ipdoc.py`; do not edit by hand.
 
 **Verification: not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.** [VERIFIED.md](VERIFIED.md) is the generated, hash-pinned record; [what the label means](../../docs/verified.md).
 
-Status: simulated at ten (direction, width, burst, outstanding) points against a memory model with back pressure, SLVERR and DECERR windows and an AXI rule monitor (cocotb, Icarus Verilog 14); the AXI hold rules, the 4 KB rule, burst size and alignment proved by k-induction at 32, 64 and 128 bits (SymbiYosys, slang), burst bookkeeping proved to depth 30; 23 of 23 seeded faults caught; out-of-context Vivado 2026.1 cost on xck26 and xc7z020 (under 530 LUTs; 415 MHz and more on the K26, 139-151 MHz on the Zynq-7000); not run on a board.
+Status: simulated at ten (direction, width, burst, outstanding) points against a memory model with back pressure, SLVERR and DECERR windows and an AXI rule monitor (cocotb, Icarus Verilog 14); the AXI hold rules, the 4 KB rule, burst size and alignment proved by k-induction at 32, 64 and 128 bits (SymbiYosys, slang), burst bookkeeping proved to depth 30; 23 of 23 seeded faults caught; out-of-context Vivado 2026.1 cost on xck26 and xc7z020 (under 530 LUTs; 415 MHz and more on the K26, 139-151 MHz on the Zynq-7000, from results/241_dma, ports unconstrained; the characterisation files, 4 ns with the block boundary timed (brief 283), read 320-334 MHz on the K26 and 140-155 MHz on the Zynq-7000 at under 620 LUTs); not run on a board.
 
 ## Parameters
 
@@ -236,7 +236,7 @@ Licence: MIT (this repository).
 - One descriptor at a time (no descriptor prefetch); one direction per instance; no data realignment (buffer address and length are whole beats); no IDs; S2MM takes exactly the descriptor's length from the stream and ignores tlast; the stream-to-memory path passes s_axis and m_axi handshakes through combinationally.
 - Board: no board run of this entry is recorded; its evidence is simulation and out-of-context builds.
 - No descriptor prefetch: a descriptor costs a full fetch and status round trip, so descriptors below about a thousand bytes lose most of the port bandwidth (measured in DATASHEET.md).
-- Timing: the worst path on the Zynq-7000 (-1) is the interrupt coalescing logic (tail to since_irq, 10 logic levels), which holds the engine to 139-151 MHz there; the K26 meets 2.5 ns (results/241_dma/README.md).
+- Timing: the worst path on the Zynq-7000 (-1) is the interrupt coalescing logic (tail to since_irq, 10 logic levels), which holds the engine to 139-151 MHz there (140-155 MHz in the characterisation files with the boundary timed, brief 283); the K26 meets 2.5 ns (results/241_dma/README.md).
 - No board run: the KR260 throughput and latency measurement is pre-registered (docs/241_dma_prereg.md) and has not been run.
 - The memory model is ours; no run against AMD interconnect or a PS port has been made, so back pressure and latency of the real Zynq HP and HPC ports are not covered.
 - S2MM does not end a descriptor on tlast, so a packet shorter than its buffer needs the software to know the length; a packet-oriented S2MM engine is a follow-up.

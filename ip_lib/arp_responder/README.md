@@ -6,7 +6,7 @@ Generated from `ip.yaml` by `flow/net/ipdoc.py`; do not edit by hand.
 
 **Verification: not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.** [VERIFIED.md](VERIFIED.md) is the generated, hash-pinned record; [what the label means](../../docs/verified.md).
 
-Status: Meets 125 MHz out of context on xc7a100t-1 with 4 and 16 cache entries (Fmax estimates 151 and 127 MHz; 16 entries by +0.15 ns only) and with margin on xck26-2LV (228-288 MHz). Version 0.2.0 sends the first reply byte 4 clocks after the request's last byte (was 3). Simulated against an RFC 826 model, with scapy as a second decoder and an independent adversarial bench; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md).
+Status: With the block boundary timed (input and output delays of a quarter of the period, brief 283), meets 125 MHz out of context on xc7a100t-1 with 4 cache entries (Fmax estimate 126 MHz, WNS +0.06 ns) and misses it with 16 (120 MHz, WNS -0.31 ns, worst path from an input port), with margin on xck26-2LV (187-212 MHz); with the ports unconstrained it read 151 and 127 MHz on the Artix-7. Version 0.2.0 sends the first reply byte 4 clocks after the request's last byte (was 3). Simulated against an RFC 826 model, with scapy as a second decoder and an independent adversarial bench; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md).
 
 ## Parameters
 
@@ -83,7 +83,7 @@ Licence: MIT (this repository).
 
 ## Known gaps and limits
 
-- Ethernet and IPv4 only; one own address; entries never age (flush from outside); address conflicts are reported (ev_conflict) but not resolved (no RFC 5227 probing or announcing); one reply waits while one is sent, a third request is not answered; meets 125 MHz with 4 and 16 cache entries (151 and 127 MHz estimated on xc7a100t-1; 16 entries by 0.15 ns); the added pipeline stage moves some decisions one clock later, so a same-clock race between a frame's verdict and a free-running input (a tick, a flush, a lookup, an output handshake) resolves one clock later than in 0.1.0 (no bench reaches these races; the CHANGELOG lists them); the formal checks were written for 0.1.0 and run in CI on 0.2.0.
+- Ethernet and IPv4 only; one own address; entries never age (flush from outside); address conflicts are reported (ev_conflict) but not resolved (no RFC 5227 probing or announcing); one reply waits while one is sent, a third request is not answered; with the boundary timed (brief 283) meets 125 MHz with 4 cache entries (126 MHz estimated on xc7a100t-1, by 0.06 ns) and misses it with 16 (120 MHz); with the ports unconstrained it read 151 and 127 MHz; the added pipeline stage moves some decisions one clock later, so a same-clock race between a frame's verdict and a free-running input (a tick, a flush, a lookup, an output handshake) resolves one clock later than in 0.1.0 (no bench reaches these races; the CHANGELOG lists them); the formal checks were written for 0.1.0 and run in CI on 0.2.0.
 - Board: no board run of this entry is recorded; its evidence is simulation and out-of-context builds.
 
 ## Next steps

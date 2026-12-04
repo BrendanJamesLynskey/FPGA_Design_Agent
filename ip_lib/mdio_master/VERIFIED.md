@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `8b3b7767288b3aa2d84ddcc0f25af0284dd9a56f` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `90b44dc31665dadbd00b3754f9b422daf47ce63b` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -19,7 +19,7 @@ What the label means, what "verified" never means and how it is earned: [docs/ve
 
 ## Declared status (not part of the label)
 
-From `ip.yaml`: Meets 125 MHz out of context (285-307 MHz estimated at a 250 MHz target); simulated against a clause 22 PHY model at DIV 2, 5 and 32; frame timing proved by k-induction at DIV 2 (SymbiYosys); built alone on an Artix-7 with Vivado 2026.1; first written for designs/b58a_trigger (its own copy is used there); not yet run on a board as a library entry. The entry's own declared status; not traced to requirements and not checked by this record.
+From `ip.yaml`: Meets 125 MHz out of context (263-270 MHz estimated at a 250 MHz target with the block boundary timed, brief 283; 285-307 MHz with the ports unconstrained); simulated against a clause 22 PHY model at DIV 2, 5 and 32; frame timing proved by k-induction at DIV 2 (SymbiYosys); built alone on an Artix-7 with Vivado 2026.1; first written for designs/b58a_trigger (its own copy is used there); not yet run on a board as a library entry. The entry's own declared status; not traced to requirements and not checked by this record.
 
 ## Limits
 
@@ -37,9 +37,9 @@ Every file this record covers, with its SHA-256 at generation (6 files). `absent
 
 | File | SHA-256 |
 |---|---|
-| `ip_lib/mdio_master/char/xc7a100tcsg324-1.json` | `66f67f26bb04faf1c2c791857b6a76ead8d728a641a044c4a4dd3b275ff2d4b7` |
+| `ip_lib/mdio_master/char/xc7a100tcsg324-1.json` | `95cf7b3d931675646abc9b03ecf43537140e81eda8dbb99a9afafb89bb5287a2` |
 | `ip_lib/mdio_master/faults.yaml` | `b0efa9b2c1084cdb6ae8234907c230fa625ae97cb3fef162b0c135c40fbb1332` |
-| `ip_lib/mdio_master/ip.yaml` | `89c8b3349ec5935a1a5f2c3660cacde5c6c1b5f3e4e11f6b6c154cf7af284dec` |
+| `ip_lib/mdio_master/ip.yaml` | `78c068eea73bb7b66b9eed790802c11d0651e46e27953e42402d8e07be3c0c59` |
 | `ip_lib/mdio_master/model.py` | `7ed2005c010735098e64e0a946cbe6b75e2b91c23da66ede2afb9f3d025a2f3f` |
 | `ip_lib/mdio_master/rtl/mdio_master.sv` | `8f5364dab58590b23a894cff088db575507d05348b4a5b62ccb5f42fb719f503` |
 | `ip_lib/mdio_master/tb/mdio_cocotb.py` | `a9e43dee1e2b0dd065165ba9d4920967e0215ccd06f556a3d1513761698051a5` |

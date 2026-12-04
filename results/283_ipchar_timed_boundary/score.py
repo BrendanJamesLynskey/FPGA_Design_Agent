@@ -107,6 +107,7 @@ def main():
             w["worst_wns_change_ns"] = min(w["worst_wns_change_ns"], round(r["new_wns"] - r["old_wns"], 3))
         w["rows_at_port"] += r["worst_path_port"] not in (None, "none")
     summary = {
+        "drop_threshold_pct": DROP,
         "rows_old": sum(len(json.loads(f.read_text())["results"]) for f in (HERE / "before").glob("*.json")),
         "rows_scored": len(rows), "rows_missing": missing,
         "rows_fmax_drop_gt_3pct": len(d), "rows_setup_fmax_drop_gt_3pct": len(sd),
@@ -123,6 +124,15 @@ def main():
         "rows_missed_clock_new": sum(1 for r in rows if r["new_wns"] is not None and r["new_wns"] < 0),
         "rows_fmax_bound_clock_buffer_old_new": [sum(1 for r in rows if r["old_fmax"] is not None and r["old_fmax_setup"] is not None and r["old_fmax"] < r["old_fmax_setup"]),
                                                  sum(1 for r in rows if r["new_bound"] and "setup" not in r["new_bound"])],
+        "worst_row_fmax_change_pct": min((r["new_vs_old_pct"] for r in rows if r["new_vs_old_pct"] is not None), default=None),
+        "median_row_fmax_change_pct": round(statistics.median([r["new_vs_old_pct"] for r in rows if r["new_vs_old_pct"] is not None]), 1),
+        "rows_fmax_drop_gt_3pct_a7": sum(1 for r in d if r["part"].startswith("xc7a")),
+        "rows_a7": sum(1 for r in rows if r["part"].startswith("xc7a")),
+        "rows_fmax_drop_gt_3pct_k26": sum(1 for r in d if r["part"].startswith("xck26")),
+        "rows_k26": sum(1 for r in rows if r["part"].startswith("xck26")),
+        "rows_fmax_drop_gt_3pct_z7": sum(1 for r in d if r["part"].startswith("xc7z")),
+        "rows_z7": sum(1 for r in rows if r["part"].startswith("xc7z")),
+        "worst_path_kinds": {k: sum(1 for r in rows if r["worst_path_port"] == k) for k in ("none", "input", "output", "input and output")},
         "per_block": per_block,
     }
     (HERE / "records" / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")

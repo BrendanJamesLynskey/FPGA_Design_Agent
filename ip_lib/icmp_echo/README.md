@@ -6,7 +6,7 @@ Generated from `ip.yaml` by `flow/net/ipdoc.py`; do not edit by hand.
 
 **Verification: not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.** [VERIFIED.md](VERIFIED.md) is the generated, hash-pinned record; [what the label means](../../docs/verified.md).
 
-Status: Meets 125 MHz out of context on xc7a100t-1 with the block RAM buffer (Fmax estimates 138 MHz at 2 KB and 16 KB) and the LUT RAM buffer at 2 KB (130 MHz); the LUT RAM buffer at 16 KB misses (104 MHz, WNS -1.6 ns). Meets it with margin on xck26-2LV (all points, 163-259 MHz). Version 0.2.0 adds one clock of reply latency (5, was 4). Simulated against a model that computes the reply's checksums from scratch, scapy as a second decoder; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md).
+Status: With the block boundary timed (brief 283), meets 125 MHz out of context on xc7a100t-1 with the block RAM buffer (Fmax estimates 138 MHz at 2 KB, 128 MHz at 16 KB) and the LUT RAM buffer at 2 KB (126 MHz, by 0.04 ns); the LUT RAM buffer at 16 KB misses (110 MHz, WNS -1.1 ns). Meets it with margin on xck26-2LV (all points, 164-245 MHz). Version 0.2.0 adds one clock of reply latency (5, was 4). Simulated against a model that computes the reply's checksums from scratch, scapy as a second decoder; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md).
 
 ## Parameters
 
@@ -61,8 +61,8 @@ Selected by `RAM`; every variant has the same ports, the same bit-exact result a
 
 | Variant | What | Latency | II | Use when |
 |---|---|---|---|---|
-| `bram` | the frame buffer in block RAM | `5` | `1` | the default; measured: one RAMB18 at BUF_BYTES 2048, 4 RAMB36 at 16384, about 114-116 MHz |
-| `lutram` | the frame buffer in LUT RAM | `5` | `1` | block RAM spoken for; measured: 384 LUTs as RAM at BUF_BYTES 2048 (3072 at 16384) and slower (106 and 89 MHz) |
+| `bram` | the frame buffer in block RAM | `5` | `1` | the default; measured: one RAMB18 at BUF_BYTES 2048, 4 RAMB36 at 16384, about 128-138 MHz with the boundary timed |
+| `lutram` | the frame buffer in LUT RAM | `5` | `1` | block RAM spoken for; measured: 384 LUTs as RAM at BUF_BYTES 2048 (3072 at 16384) and slower (126 and 110 MHz) |
 
 Measured at BUF_BYTES 2048, TTL 64: built alone (out of context) on an Artix-7, xc7a100tcsg324-1, for a 8.0 ns clock (125 MHz), Vivado 2026.1 (build 6511674). Not run on a board.
 
@@ -101,7 +101,7 @@ Licence: MIT (this repository).
 
 ## Known gaps and limits
 
-- Requests with IP options are not answered; one request held at a time; no other ICMP messages (no destination unreachable, no timestamp); measured Fmax estimates (xc7a100t-1) 130-139 MHz out of context, except the LUT RAM buffer at 16 KB (104 MHz): use the block RAM buffer above 2 KB; the formal reply check follows one byte (13): a version that lets the solver choose the byte did not finish its passing run in reasonable time, so the other copied bytes are checked in simulation only; the added pipeline stage moves some decisions one clock later, so a same-clock race between a frame's verdict and a free-running input (a tick, a flush, a lookup, an output handshake) resolves one clock later than in 0.1.0 (no bench reaches these races; the CHANGELOG lists them); the formal checks were written for 0.1.0 and run in CI on 0.2.0.
+- Requests with IP options are not answered; one request held at a time; no other ICMP messages (no destination unreachable, no timestamp); measured Fmax estimates (xc7a100t-1) 126-138 MHz out of context with the boundary timed, except the LUT RAM buffer at 16 KB (110 MHz): use the block RAM buffer above 2 KB; the formal reply check follows one byte (13): a version that lets the solver choose the byte did not finish its passing run in reasonable time, so the other copied bytes are checked in simulation only; the added pipeline stage moves some decisions one clock later, so a same-clock race between a frame's verdict and a free-running input (a tick, a flush, a lookup, an output handshake) resolves one clock later than in 0.1.0 (no bench reaches these races; the CHANGELOG lists them); the formal checks were written for 0.1.0 and run in CI on 0.2.0.
 - Board: no board run of this entry is recorded; its evidence is simulation and out-of-context builds.
 - Seeded faults not run: `icmp_chk0_resolution_missing`.
 

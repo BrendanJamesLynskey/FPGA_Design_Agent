@@ -6,7 +6,7 @@ Generated from `ip.yaml` by `flow/net/ipdoc.py`; do not edit by hand.
 
 **Verification: not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.** [VERIFIED.md](VERIFIED.md) is the generated, hash-pinned record; [what the label means](../../docs/verified.md).
 
-Status: Meets 125 MHz out of context on xc7a100t-1 (Fmax estimates 133 MHz at 4 and 8 ports) and with margin on xck26-2LV (216-244 MHz). Version 0.2.0 delays the last payload byte to 6 clocks after the frame's last input beat (was 2) and holds the input for 5 clocks after each frame (was 1). Simulated against an RFC 791/768 model with scapy checking the bench's frames; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md).
+Status: Meets 125 MHz out of context on xc7a100t-1 (with the block boundary timed, brief 283: Fmax estimates 132 MHz at 4 ports and 127 MHz at 8, by 0.15 ns; 133 MHz at both with the ports unconstrained) and with margin on xck26-2LV (211-225 MHz). Version 0.2.0 delays the last payload byte to 6 clocks after the frame's last input beat (was 2) and holds the input for 5 clocks after each frame (was 1). Simulated against an RFC 791/768 model with scapy checking the bench's frames; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md).
 
 ## Parameters
 
@@ -82,7 +82,7 @@ Licence: MIT (this repository).
 
 ## Known gaps and limits
 
-- No reassembly (fragments are counted and dropped); no VLAN tags (strip them in the MAC); a datagram with no payload produces no output; the UDP checksum verdict comes on tlast, so a consumer acting on the bytes early must undo on tuser; measured Fmax estimates 133 MHz (xc7a100t-1) out of context; the input is held for 5 clocks after each frame while the verdict settles (a frame every 6 clocks at most); the added pipeline stage moves some decisions one clock later, so a same-clock race between a frame's verdict and a free-running input (a tick, a flush, a lookup, an output handshake) resolves one clock later than in 0.1.0 (no bench reaches these races; the CHANGELOG lists them); the formal checks were written for 0.1.0 and run in CI on 0.2.0.
+- No reassembly (fragments are counted and dropped); no VLAN tags (strip them in the MAC); a datagram with no payload produces no output; the UDP checksum verdict comes on tlast, so a consumer acting on the bytes early must undo on tuser; measured Fmax estimates 127-132 MHz (xc7a100t-1) out of context with the boundary timed; the input is held for 5 clocks after each frame while the verdict settles (a frame every 6 clocks at most); the added pipeline stage moves some decisions one clock later, so a same-clock race between a frame's verdict and a free-running input (a tick, a flush, a lookup, an output handshake) resolves one clock later than in 0.1.0 (no bench reaches these races; the CHANGELOG lists them); the formal checks were written for 0.1.0 and run in CI on 0.2.0.
 - Board: no board run of this entry is recorded; its evidence is simulation and out-of-context builds.
 
 ## Next steps

@@ -56,8 +56,8 @@ Selected by `IMPL`; every variant has the same ports, the same bit-exact result 
 
 | Variant | What | Latency | II | Use when |
 |---|---|---|---|---|
-| `bram` | sine table in block RAM, addressed one clock early so the RAM's output register delivers the sample on time | `1` | `1` | measured: at LUT_W 12, 113 LUTs against 871 and faster (187 against 148 MHz); at LUT_W 8 still the fewer LUTs (113 against 171) but slower (183 against 204 MHz) |
-| `lut` | sine table as an asynchronous ROM in LUTs, read from the phase register | `1` | `1` | measured: the faster choice at LUT_W 8 (204 against 183 MHz) for 58 more LUTs; the crossover between LUT_W 8 and 12 was not measured |
+| `bram` | sine table in block RAM, addressed one clock early so the RAM's output register delivers the sample on time | `1` | `1` | measured: at LUT_W 12, 137 LUTs against 871 and faster (174 against 148 MHz); at LUT_W 8 still the fewer LUTs (133 against 171) but slower (180 against 195 MHz); boundary timed, brief 283 |
+| `lut` | sine table as an asynchronous ROM in LUTs, read from the phase register | `1` | `1` | measured: the faster choice at LUT_W 8 (195 against 180 MHz) for 58 more LUTs; the crossover between LUT_W 8 and 12 was not measured |
 
 Measured at PHASE_W 32, LUT_W 8, OUT_W 16: built alone (out of context) on an Artix-7, xc7a100tcsg324-1, for a 4.0 ns clock (250 MHz), Vivado 2026.1 (build 6511674). Not run on a board.
 

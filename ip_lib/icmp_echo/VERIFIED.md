@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `8b3b7767288b3aa2d84ddcc0f25af0284dd9a56f` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `90b44dc31665dadbd00b3754f9b422daf47ce63b` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -19,7 +19,7 @@ What the label means, what "verified" never means and how it is earned: [docs/ve
 
 ## Declared status (not part of the label)
 
-From `ip.yaml`: Meets 125 MHz out of context on xc7a100t-1 with the block RAM buffer (Fmax estimates 138 MHz at 2 KB and 16 KB) and the LUT RAM buffer at 2 KB (130 MHz); the LUT RAM buffer at 16 KB misses (104 MHz, WNS -1.6 ns). Meets it with margin on xck26-2LV (all points, 163-259 MHz). Version 0.2.0 adds one clock of reply latency (5, was 4). Simulated against a model that computes the reply's checksums from scratch, scapy as a second decoder; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md). The entry's own declared status; not traced to requirements and not checked by this record.
+From `ip.yaml`: With the block boundary timed (brief 283), meets 125 MHz out of context on xc7a100t-1 with the block RAM buffer (Fmax estimates 138 MHz at 2 KB, 128 MHz at 16 KB) and the LUT RAM buffer at 2 KB (126 MHz, by 0.04 ns); the LUT RAM buffer at 16 KB misses (110 MHz, WNS -1.1 ns). Meets it with margin on xck26-2LV (all points, 164-245 MHz). Version 0.2.0 adds one clock of reply latency (5, was 4). Simulated against a model that computes the reply's checksums from scratch, scapy as a second decoder; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md). The entry's own declared status; not traced to requirements and not checked by this record.
 
 ## Limits
 
@@ -37,10 +37,10 @@ Every file this record covers, with its SHA-256 at generation (7 files). `absent
 
 | File | SHA-256 |
 |---|---|
-| `ip_lib/icmp_echo/char/xc7a100tcsg324-1.json` | `7ed51073a701ee1eb89fdf29c8612076ed49a2942235c2f2cbf8619e4e99f52b` |
-| `ip_lib/icmp_echo/char/xck26-sfvc784-2LV-c.json` | `122a2b579eb57605ab098b9d375e824fda8e14903c6910753ced04537d6694dd` |
+| `ip_lib/icmp_echo/char/xc7a100tcsg324-1.json` | `394cee52fa68d8714dae4ae1ea5fe2a45b78655ba6fef03d398c202e7315ed0f` |
+| `ip_lib/icmp_echo/char/xck26-sfvc784-2LV-c.json` | `4a419183039039fcc8bf540c2b4ab47d3cf244e130c934fe29f846ed173c47b6` |
 | `ip_lib/icmp_echo/faults.yaml` | `a3b33a13663334fdd74103cd6e76fdde1885c03947c1a1dabaf21dd8232ab4c8` |
-| `ip_lib/icmp_echo/ip.yaml` | `6b07f1d4cc9db0e27f70e2d071e71365dd60ee268bd443245948fa999a97ac95` |
+| `ip_lib/icmp_echo/ip.yaml` | `1119a4b770c36c784287646fcd3cabc70cdd1f8bd986f70790809d05ea08aea7` |
 | `ip_lib/icmp_echo/model.py` | `09a1f193516a2172d7e9754b2249aecd3bec11825e9177f19c13ef070a2c0c8e` |
 | `ip_lib/icmp_echo/rtl/icmp_echo.sv` | `330b54b4a1260f1ea3ad6191ed82fb6c3009d5a239571e3b4c5a5e3d8627032e` |
 | `ip_lib/icmp_echo/tb/icmp_cocotb.py` | `28aa54885f91dc209800ea98ab90df402f51f38adf41917c2fc5815ea82f2461` |

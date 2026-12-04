@@ -57,7 +57,7 @@ Selected by `IMPL`; every variant has the same ports, the same bit-exact result 
 
 | Variant | What | Latency | II | Use when |
 |---|---|---|---|---|
-| `dist_ram` | one bin RAM in LUT RAM with two read ports (sample path and host readout) | `3` | `1` | measured: at BIN_W 6, 128 LUTs and 182 MHz against 81 LUTs plus one block RAM tile at 157 MHz; guidance: up to about BIN_W 8, or block RAM scarce |
+| `dist_ram` | one bin RAM in LUT RAM with two read ports (sample path and host readout) | `3` | `1` | measured: at BIN_W 6, 128 LUTs and 181 MHz against 80 LUTs plus one block RAM tile at 155 MHz (boundary timed, brief 283); guidance: up to about BIN_W 8, or block RAM scarce |
 | `bram` | two block RAM copies of the bins written together, one per read port | `3` | `1` | measured: at BIN_W 10, 91 LUTs and 2 block RAM tiles against 1184 LUTs for dist_ram; guidance: from about BIN_W 9, or LUTs scarce |
 
 Measured at SAMP_W 12, BIN_W 6, CNT_W 16: built alone (out of context) on an Artix-7, xc7a100tcsg324-1, for a 4.0 ns clock (250 MHz), Vivado 2026.1 (build 6511674). Not run on a board.

@@ -174,14 +174,27 @@ def test_part_is_a_part_name_not_a_path(session) -> None:
     assert r.get("refused") or not r.get("ok")
 
 
-def test_a_variant_with_an_unmeasured_fmax_is_unknown_not_rejected() -> None:
-    """Found by the stage-1 trial: crc32_step `word` has no measured Fmax (a register-to-register path with no timed path), so
-    a request with a clock marked it as not fitting and the planner wrote a CRC fresh. It is now "unknown", and the budget misses stay "does not fit"."""
+def test_a_variant_with_an_unmeasured_fmax_is_unknown_not_rejected(monkeypatch) -> None:
+    """Found by the stage-1 trial: crc32_step `word` had no measured Fmax (no timed register-to-register path), so
+    a request with a clock marked it as not fitting and the planner wrote a CRC fresh. It is now "unknown", and the budget misses stay "does not fit".
+    Brief 283: with the block boundary timed the `word` row has an Fmax (its input-to-register path is timed), so the test strips it from the row, as the old file had it."""
+    real = iv.measured
+
+    def no_word_fmax(block, part=None):
+        rows = real(block, part)
+        return [dict(r, wns_ns=None, fmax_mhz=None, fmax_setup_mhz=None) if (block, r["variant"]) == ("crc32_step", "word") else r for r in rows]
+    monkeypatch.setattr(iv, "measured", no_word_fmax)
     h = il.lookup("CRC-32 reflected word per clock", clock_ns=10)["hits"][0]
     st = {v["variant"]: v["status"] for v in h["variants"]}
     assert h["block"] == "crc32_step" and st["word"] == "unknown"
     f = il.lookup("FIR filter", budget={"dsp": 0})["hits"][0]
     assert {v["variant"]: v["status"] for v in f["variants"]}["dsp_bram"] == "does not fit"
+
+
+def test_crc32_word_now_has_a_measured_fmax_with_the_boundary_timed() -> None:
+    """Brief 283: the re-measured `word` row has an Fmax (a timed input-to-register path), so a request with a clock gets a fit verdict, not "unknown"."""
+    h = il.lookup("CRC-32 reflected word per clock", clock_ns=10)["hits"][0]
+    assert {v["variant"]: v["status"] for v in h["variants"]}["word"] == "fits"
 
 
 # --- not in scored runs (planner decision 2026-11-22) -------------------------------------------------------------------

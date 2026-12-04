@@ -6,7 +6,7 @@ Generated from `ip.yaml` by `flow/net/ipdoc.py`; do not edit by hand.
 
 **Verification: not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.** [VERIFIED.md](VERIFIED.md) is the generated, hash-pinned record; [what the label means](../../docs/verified.md).
 
-Status: Meets 125 MHz out of context with the block RAM buffer (139-141 MHz estimated); the LUT RAM buffer meets it only just in one run at 32768 bytes (WNS 0.04 ns, within run-to-run noise). Simulated (0.1.0 and 0.2.0 features, with an independent adversarial pause bench); formal checks of the frame FSMs (bounded) and the address filter; built alone on an Artix-7 with Vivado 2026.1; 0.1.0 synthesised and routed inside the KR260 trading-path design; not yet run on a board (its filter and statistics blocks are in the Nexys A7 network design behind eth_mac_rmii, built, not yet run).
+Status: With the block boundary timed (brief 283) it misses 125 MHz out of context by under 0.04 ns with the block RAM buffer (124.4-124.5 MHz estimated, the worst path ends at an output port) and with the LUT RAM buffer at 4096 bytes (124.4 MHz), and by 0.23 ns with the LUT RAM buffer at 32768 bytes (121.5 MHz); with the ports unconstrained the block RAM buffer read 139-141 MHz and the LUT RAM buffer met 125 MHz only just at 32768 bytes (WNS 0.04 ns, within run-to-run noise). Simulated (0.1.0 and 0.2.0 features, with an independent adversarial pause bench); formal checks of the frame FSMs (bounded) and the address filter; built alone on an Artix-7 with Vivado 2026.1; 0.1.0 synthesised and routed inside the KR260 trading-path design; not yet run on a board (its filter and statistics blocks are in the Nexys A7 network design behind eth_mac_rmii, built, not yet run).
 
 ## Parameters
 
@@ -90,8 +90,8 @@ Selected by `RX_RAM`; every variant has the same ports, the same bit-exact resul
 
 | Variant | What | Latency | II | Use when |
 |---|---|---|---|---|
-| `bram` | the store-and-forward buffer in block RAM | `4` | `1` | the default; measured: 1 block RAM tile at SF_DEPTH 4096, 8 at 32768, about 139-141 MHz |
-| `lutram` | the store-and-forward buffer in LUT RAM | `4` | `1` | block RAM spoken for and small buffers; measured: 796 LUTs as RAM at 4096 (about 133 MHz), 6174 at 32768, where it meets 125 MHz only just in one run (WNS 0.04 ns) |
+| `bram` | the store-and-forward buffer in block RAM | `4` | `1` | the default; measured: 1 block RAM tile at SF_DEPTH 4096, 8 at 32768, about 124 MHz with the boundary timed (139-141 MHz with the ports unconstrained) |
+| `lutram` | the store-and-forward buffer in LUT RAM | `4` | `1` | block RAM spoken for and small buffers; measured: 796 LUTs as RAM at 4096 (about 124 MHz with the boundary timed, 133 MHz with the ports unconstrained), 6174 at 32768, where it misses 125 MHz (121.5 MHz, WNS -0.23 ns; it met it only just with the ports unconstrained) |
 
 Measured at CUT_THROUGH 0, MIN_FRAME 64, MAX_FRAME 1522, MIN_DATA 60, IFG_BYTES 12, SF_DEPTH 4096, FILTER 1, MC_EXACT 4, VLAN 2, PAUSE 1, STATS 1, STAT_W 32, IO_FAMILY 7series: built alone (out of context) on an Artix-7, xc7a100tcsg324-1, for a 8.0 ns clock (125 MHz), Vivado 2026.1 (build 6511674). Not run on a board.
 
@@ -109,7 +109,7 @@ Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)
 | `bram` | 0 | 64 | 1522 | 60 | 12 | 4096 | 1 | 4 | 2 | 1 | 1 | 32 | 7series | 1026 | 1580 | 28 | 1 | 0 | -0.033 | 124.5 | 0.021 | 4 | 1 |
 | `bram` | 0 | 64 | 9216 | 60 | 12 | 32768 | 1 | 4 | 2 | 1 | 1 | 32 | 7series | 1032 | 1613 | 30 | 8 | 0 | -0.038 | 124.4 | 0.029 | 4 | 1 |
 | `lutram` | 0 | 64 | 1522 | 60 | 12 | 4096 | 1 | 4 | 2 | 1 | 1 | 32 | 7series | 1998 | 2108 | 796 | 0 | 0 | -0.036 | 124.4 | 0.029 | 4 | 1 |
-| `lutram` | 0 | 64 | 9216 | 60 | 12 | 32768 | 1 | 4 | 2 | 1 | 1 | 32 | 7series | 222 | 177 | 0 | 0 | 0 | 0.052 | 125.8 | 0.003 | 4 | 1 |
+| `lutram` | 0 | 64 | 9216 | 60 | 12 | 32768 | 1 | 4 | 2 | 1 | 1 | 32 | 7series | 9035 | 5986 | 6174 | 0 | 0 | -0.228 | 121.5 | 0.092 | 4 | 1 |
 
 Dynamic power is vectorless (default toggle rates, no simulation activity): use it to rank variants, not as a measurement. Regenerate with `python3 -m flow.ipchar eth_mac_rgmii` (Vivado, minutes per point).
 

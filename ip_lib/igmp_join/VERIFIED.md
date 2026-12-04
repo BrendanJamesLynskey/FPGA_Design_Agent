@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `8b3b7767288b3aa2d84ddcc0f25af0284dd9a56f` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `90b44dc31665dadbd00b3754f9b422daf47ce63b` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -19,7 +19,7 @@ What the label means, what "verified" never means and how it is earned: [docs/ve
 
 ## Declared status (not part of the label)
 
-From `ip.yaml`: Meets 125 MHz out of context on xc7a100t-1 (Fmax estimates 128 MHz at 4 and 8 groups, WNS +0.17 to +0.20 ns) and with margin on xck26-2LV (232-238 MHz). Version 0.2.0 starts a frame 3 clocks after the group is picked and acts on a received query or report 1 clock later. Simulated against RFC 2236 (directed sequence, every frame compared with the model, scapy decoding); built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md). The entry's own declared status; not traced to requirements and not checked by this record.
+From `ip.yaml`: Meets 125 MHz out of context on xc7a100t-1 (Fmax estimates 128 MHz at 4 and 8 groups, WNS +0.16 to +0.21 ns, the same as before the block boundary was timed, brief 283) and with margin on xck26-2LV (226-228 MHz). Version 0.2.0 starts a frame 3 clocks after the group is picked and acts on a received query or report 1 clock later. Simulated against RFC 2236 (directed sequence, every frame compared with the model, scapy decoding); built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md). The entry's own declared status; not traced to requirements and not checked by this record.
 
 ## Limits
 
@@ -37,10 +37,10 @@ Every file this record covers, with its SHA-256 at generation (7 files). `absent
 
 | File | SHA-256 |
 |---|---|
-| `ip_lib/igmp_join/char/xc7a100tcsg324-1.json` | `7b3bfd11f5e76f0c0e4744a9374c595649f240010a113da72257d0f50720217b` |
-| `ip_lib/igmp_join/char/xck26-sfvc784-2LV-c.json` | `b05a0470858e3ae6ef6b4bf9b91cac07511bb8b058bed88e3cf61f9511559961` |
+| `ip_lib/igmp_join/char/xc7a100tcsg324-1.json` | `e4358e479fa8db4c8c8994984b883fd6908c093e2d0b839ecb3397cbe5980fe1` |
+| `ip_lib/igmp_join/char/xck26-sfvc784-2LV-c.json` | `7ee1d07f398d55ab3638f9fef181ed5b09d34997057b3b4e21b53b4904c5c289` |
 | `ip_lib/igmp_join/faults.yaml` | `3d6241c70a47802368babc7a6798b4d5edd97fdf6795725c853fadfb9fb943ef` |
-| `ip_lib/igmp_join/ip.yaml` | `c1a35cc57b6e10374f580d3087c467a2cd0afffdd9b94fca817d678721b8d946` |
+| `ip_lib/igmp_join/ip.yaml` | `dc19d5989eee4d5293d7f63145c4ee0b702b62c443c634201f49da03be8c4895` |
 | `ip_lib/igmp_join/model.py` | `e9b7b96cf7688f9b216fcc900c132e05f0274b0eb1551fc6c8ec23e37b63fe55` |
 | `ip_lib/igmp_join/rtl/igmp_join.sv` | `388149a85d55650bb93b363dc6595ed3d36f9e33a7d4c7e709b8fbd059036a51` |
 | `ip_lib/igmp_join/tb/igmp_cocotb.py` | `a92c2d1e7a154ec3217077a63a52515d4e0f4a8fbb9577541e2edf937a2b1d5c` |

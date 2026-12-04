@@ -69,7 +69,7 @@ Selected by `IMPL`; every variant has the same ports, the same bit-exact result 
 | `dsp_bram` | ceil(TAPS/FOLD) MAC engines on DSP slices, each taking FOLD taps in turn; samples and coefficients in block RAM | `FOLD + 8 + clog2(ceil(TAPS / FOLD))` | `FOLD + 3` | guidance: longer filters at sample rates well below the clock, with DSP slices and block RAM to spare |
 | `dist_ram` | the same engines with the samples and coefficients in LUT RAM | `FOLD + 8 + clog2(ceil(TAPS / FOLD))` | `FOLD + 3` | guidance: short coefficient sets, or block RAM already spoken for |
 | `serial` | one DSP MAC engine time-shared over every tap; memory type left to synthesis | `TAPS + 8` | `TAPS + 3` | the fewest DSP slices, when a new sample every TAPS + 3 clocks is fast enough |
-| `lut_mult` | fully parallel: one multiplier per tap built from LUTs, all taps summed every clock (direct form) | `2 + clog2(TAPS)` | `1` | a sample every clock with no DSP slices to spare; measured: 15 to 42 times the LUTs of dsp_bram and under half its Fmax |
+| `lut_mult` | fully parallel: one multiplier per tap built from LUTs, all taps summed every clock (direct form) | `2 + clog2(TAPS)` | `1` | a sample every clock with no DSP slices to spare; measured: 15 to 42 times the LUTs of dsp_bram and about half its Fmax (105-127 MHz against 239-241 with the boundary timed) |
 
 Measured at TAPS 16, DATA_W 16, COEF_W 16, FOLD 4: built alone (out of context) on an Artix-7, xc7a100tcsg324-1, for a 4.0 ns clock (250 MHz), Vivado 2026.1 (build 6511674). Not run on a board.
 
