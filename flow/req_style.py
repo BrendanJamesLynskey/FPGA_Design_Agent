@@ -56,13 +56,25 @@ def _words(*ws: str) -> re.Pattern[str]:
 VAGUE = ("should", "could", "might", "would", "may", "fast", "faster", "quickly", "quick", "slow", "slowly", "efficient", "efficiently", "robust", "robustly",
          "user-friendly", "friendly", "appropriate", "appropriately", "adequate", "adequately", "reasonable", "reasonably", "sufficient", "sufficiently",
          "suitable", "suitably", "flexible", "easy", "easily", "simple", "simply", "optimal", "optimised", "optimized", "minimal", "minimum amount", "approximately",
-         "approx", "roughly", "about", "around", "nearly", "almost", "significant", "significantly", "several", "some", "many", "few", "various", "numerous",
+         "approx", "roughly", "around", "nearly", "almost", "significant", "significantly", "several", "some", "many", "few", "various", "numerous",
          "normally", "typically", "usually", "generally", "mostly", "frequently", "occasionally", "tbd", "tbc", "very", "really", "basically", "actually",
-         "just", "quite", "fairly", "rather", "in order to", "the ability to", "is able to", "capable of", "user friendly", "state-of-the-art", "best", "better", "good")
-VAGUE_RX = _words(*VAGUE)
+         "just", "quite", "fairly", "in order to", "the ability to", "is able to", "capable of", "user friendly", "state-of-the-art", "best", "better", "good")
+#: REQ-STYLE-01 (brief 277): size and degree words that name no value without a number beside them ("a small point", "a large input", "a short loopback", "light load").
+#: Closed list, kept short on purpose: it leaves out "long", "high", "low", "wide" and "deep", which are exact in "32 bits wide", "active high" and "N bits long".
+VAGUE_SIZE = ("small", "large", "big", "short", "tiny", "huge", "slight", "slightly", "minor", "major", "enough", "excessive", "excessively", "too")
+VAGUE_RX = _words(*VAGUE, *VAGUE_SIZE)
+#: two words that are vague only in some uses (brief 277): "about" before a number ("about 10 ns"; the preposition "about the clock" is not vague) and "rather" alone ("rather than" is not)
+VAGUE_ABOUT_RX = re.compile(r"(?<![\w/-])(about)(?=\s+(?:\d|(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|hundred|half)\b))", re.I)
+VAGUE_RATHER_RX = re.compile(r"(?<![\w/-])(rather)(?!\s+than\b)(?![\w/-])", re.I)
+
+
+def vague_matches(t: str) -> list[tuple[int, str]]:
+    """``[(position, word)]`` of the vague words of the (already ``prose``-blanked) text, in order of appearance."""
+    found = [(m.start(1), m.group(1).lower()) for rx in (VAGUE_RX, VAGUE_ABOUT_RX, VAGUE_RATHER_RX) for m in rx.finditer(t)]
+    return sorted(found)
 #: words that are exact in one sentence and vague in another; the reviewer decides (the model judgement of brief 269), code only lists them
 DOUBTFUL = ("support", "supports", "supported", "handle", "handles", "handled", "manage", "manages", "process", "processes", "valid", "invalid", "correct",
-            "correctly", "incorrect", "proper", "properly", "normal", "standard", "high", "low", "large", "small", "short", "long", "immediately", "promptly",
+            "correctly", "incorrect", "proper", "properly", "normal", "standard", "high", "low", "long", "immediately", "promptly",
             "corrupt", "clean", "stable", "safe", "safely", "reliable", "reliably", "accurate", "accurately", "good", "unused", "available", "recent")
 DOUBTFUL_RX = _words(*DOUBTFUL)
 
@@ -78,7 +90,12 @@ ANDOR_RX = re.compile(r"(?<![\w])and\s*/\s*or(?![\w])", re.I)
 PRONOUN_RX = _words("it", "its", "itself", "they", "them", "their", "theirs", "themselves", "he", "she", "his", "her", "this", "these", "those", "such")
 #: REQ-STYLE-08: a requirement written as something that must not happen
 NEGATIVE_RX = re.compile(r"(?<![\w])(shall not|must not|will not|should not|may not|cannot|can not|can't|never|does not|do not|doesn't|don't|is not|are not|isn't|aren't|must never"
-                         r"|shall never|no longer|not be|nor|neither|without ever)(?![\w'])", re.I)
+                         r"|shall never|no longer|not be|nor|neither|without ever)(?![\w'])(?!\s+(?:more|less|fewer|greater|later|earlier|longer|shorter|higher|lower|larger|smaller)\s+than\b)", re.I)
+#: (A numeric bound after the old words, "is not more than 3", is not a negative either, since brief 277.)
+#: brief 277: absence and negation the first list missed: "no X" ("no shared code"), "nothing", "none", "nobody", "nowhere" and "not" before a verb or participle ("not proved", "not by proof").
+#: Not negatives: a numeric bound ("no more than 3", "not less than 2", "not exceed"), "no." as an abbreviation, "or not", "if not", "whether not", "not only", "not yet", "not even".
+_NOT_A_NEGATIVE = r"(?:more|less|fewer|greater|later|earlier|longer|shorter|higher|lower|larger|smaller|exceed(?:ing|s)?|only|just|yet|even|until|than|before|after)"
+NEGATIVE2_RX = re.compile(r"(?<![\w'-])(nothing|none|nobody|nowhere|no(?=\s+(?!" + _NOT_A_NEGATIVE + r"\b)[\w`\"(])|(?<!or )(?<!if )(?<!whether )not(?!\s+" + _NOT_A_NEGATIVE + r"\b))(?![\w'-])", re.I)
 #: REQ-STYLE-09: a reference to other text in place of its content
 XREF_RX = re.compile(
     r"(?<![\w])(see (?!also )(?:the |section|table|figure|clause|annex|appendix|req|§|\w+\.\w+)|see also|refer(?:s|red)? to|as (?:in|per|described in|defined in|specified in|stated in|given in|listed in|shown in|detailed in|defined by|specified by)|"
@@ -204,6 +221,15 @@ _FUNCTION = frozenset("is are was were be been to and or of in on at for with th
                       "it its each every all any no only per over under below above through between within after before since across against among near into onto upon via during".split())
 
 
+def _list_setting(before: str, after: str) -> bool:
+    """A number that is a setting in a list of parameter values (brief 277), not a figure: ``name: 2; other: 3`` (a value after a label and a colon), the head of a comma list of
+    numbers (``8, 12 and 16``), a number inside ``{...}`` and a number after ``W in`` / ``W ∈`` (a name, an all-caps parameter or a single letter)."""
+    return bool(re.search(r"[A-Za-z_]\w*\s*:\s*$", before)
+                or re.match(r"^\s*,\s*(?:and\s+|or\s+)?\d", after)
+                or before.count("{") > before.count("}")
+                or re.search(r"(?:\b[A-Z][A-Z0-9_]*|\b[a-z]|\b\w*_\w*)\s+in\s*$|∈\s*$", before))
+
+
 def _quantities(text: str) -> list[tuple[str, str]]:
     """``[(number with unit, kind)]``: kind is ``unitless`` or ``physical``. A number is complete when a physical unit or a counted noun follows it. Numbers inside names,
     hexadecimal and Verilog literals, bare 0 and 1, the right-hand side of an assignment or comparison (``N = 64``), a number in arithmetic and a number an index word
@@ -218,6 +244,8 @@ def _quantities(text: str) -> list[tuple[str, str]]:
         if _NUM_SKIP_BEFORE.search(before) or re.search(r"[=<>≤≥*+/^~(-]\s*$", before) or re.search(r"\d\s*(?:,|,? and|,? or|to|\.\.)\s*$", before):
             continue
         after = t[m.end():m.end() + 24]
+        if _list_setting(before, after):
+            continue
         pm = _PHYS_AFTER.match(after)
         if pm:
             out.append((norm(t[m.start():m.end() + len(pm.group(0))]), "physical"))
@@ -243,9 +271,8 @@ def check_text(rid: str, text: str, *, method_stated: bool | None = None, rules:
         out.append(Finding(rid, code, match, r["ask"].format(id=rid, match=repr(match)), r["fix"], r["skill"]))
 
     seen = set()
-    for m in VAGUE_RX.finditer(t):
-        w = m.group(1).lower()
-        if w == "may" and re.match(r"\s+not\b", t[m.end():]):
+    for pos, w in vague_matches(t):
+        if w == "may" and re.match(r"\s+not\b", t[pos + len(w):]):
             continue                                    # "may not" is a rule (REQ-STYLE-08)
         if w not in seen:
             seen.add(w)
@@ -270,12 +297,12 @@ def check_text(rid: str, text: str, *, method_stated: bool | None = None, rules:
     phys = [q for q, kind in quant if kind == "physical"]
     if phys and not _RANGE_RX.search(t):
         add("REQ-STYLE-06", phys[0])
-    pn = sorted({m.group(1).lower() for m in PRONOUN_RX.finditer(t)})
+    pn = sorted({m.group(1).lower() for m in PRONOUN_RX.finditer(t) if not (len(m.group(1)) > 1 and m.group(1).isupper())})   # an all-caps token (IT, THIS) is a name
     if pn:
         add("REQ-STYLE-07", ", ".join(pn))
-    m = NEGATIVE_RX.search(t)
-    if m:
-        add("REQ-STYLE-08", m.group(1).lower())
+    neg = sorted((m.start(1), m.group(1).lower()) for rx in (NEGATIVE_RX, NEGATIVE2_RX) for m in rx.finditer(t))
+    if neg:
+        add("REQ-STYLE-08", neg[0][1])
     xs = []
     for m in XREF_RX.finditer(t):
         xs.append(m.group(0).strip())
@@ -290,7 +317,7 @@ def check_text(rid: str, text: str, *, method_stated: bool | None = None, rules:
 def doubtful_words(text: str) -> list[str]:
     """The doubtful words of a statement that code did not already flag as vague (the reviewer judges these)."""
     t = prose(text)
-    flagged = {m.group(1).lower() for m in VAGUE_RX.finditer(t)}
+    flagged = {w for _, w in vague_matches(t)}
     return sorted({m.group(1).lower() for m in DOUBTFUL_RX.finditer(t)} - flagged)
 
 
