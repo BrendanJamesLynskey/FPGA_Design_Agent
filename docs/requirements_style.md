@@ -1,9 +1,9 @@
-# Requirement-writing rules and EARS patterns: FDA-REQ-STYLE v1.1
+# Requirement-writing rules and EARS patterns: FDA-REQ-STYLE v1.2
 
-**FDA-REQ-STYLE v1.1** (2026-12-04, brief 277; v1.0 was brief 269 of 2026-12-03). Ten advisory rules, `REQ-STYLE-01` to `REQ-STYLE-10`, checked by code over a design's requirements, and the EARS pattern of each requirement. The
+**FDA-REQ-STYLE v1.2** (2026-12-04, brief 281; v1.1 was brief 277 and v1.0 brief 269). Ten advisory rules, `REQ-STYLE-01` to `REQ-STYLE-10`, checked by code over a design's requirements, and the EARS pattern of each requirement. The
 machine-readable copy is [flow/req_style_rules.yaml](../flow/req_style_rules.yaml); the checker is [flow/req_style.py](../flow/req_style.py) (no model); the knowledge-bank skill is
 `procedures/requirements-review/requirement-writing-rules`. It sits beside the HDL coding standard ([hdl_coding_standard.md](hdl_coding_standard.md)), which is about the RTL; this is about the sentences the RTL is
-built from. Measured: [results/269_requirements_style](../results/269_requirements_style/README.md) (v1.0) and [results/277_req_style_recall](../results/277_req_style_recall/README.md) (v1.1, on a fresh sample).
+built from. Measured: [results/269_requirements_style](../results/269_requirements_style/README.md) (v1.0) and [results/277_req_style_recall](../results/277_req_style_recall/README.md) (v1.1, on a fresh sample) and [results/281_req_style_rework](../results/281_req_style_rework/README.md) (v1.2, on a second fresh sample).
 
 ## Sources, and what is not claimed
 
@@ -16,19 +16,19 @@ built from. Measured: [results/269_requirements_style](../results/269_requiremen
 
 | Rule | Finds | Fix |
 |---|---|---|
-| REQ-STYLE-01 | a vague or superfluous word (a weak modal, "fast", "adequate", "basically", and from v1.1 a size word with no number: "small", "large", "big", "short", "tiny", "huge", "slight", "slightly", "minor", "major", "enough", "excessive", "excessively", "too"; "rather than" and the preposition "about" are not vague, "about 10" is); words that are exact in some sentences and vague in others ("valid", "support") are listed as doubtful and judged by the reviewer's model | a value, a count of clocks, an exact behaviour |
+| REQ-STYLE-01 | a vague or superfluous word (a weak modal, "fast", "adequate", "basically"; from v1.1 a size word with no number: "small", "large", "big", "short", "tiny", "huge", "slight", "slightly", "minor", "major", "enough", "excessive", "excessively", "too"; from v1.2 the words readers marked ("at once", "unsafe", "stale", "loose", "loud", "handled"), a degree on something measurable with no figure ("so slow", "light load", "heavy traffic") and a comparative with nothing to compare against ("wider points are covered by simulation"; not "wider than the rounded value", not "two clocks shorter"); "rather than" and the preposition "about" are not vague, "about 10" is; "could", "might" and "would" inside a description ("the conventions that a user could guess wrong") do not leave a requirement open and are not read); words that are exact in some sentences and vague in others ("valid", "support") are listed as doubtful and judged by the reviewer's model | a value, a count of clocks, an exact behaviour |
 | REQ-STYLE-02 | an escape clause or an unbounded list ("where possible", "as appropriate", "etc.", "such as") | state when it holds, or list every case |
 | REQ-STYLE-03 | "and/or" | write both, either, or exactly one |
 | REQ-STYLE-04 | a compound statement (two responses: a second verb after "and", a semicolon, a second sentence) | one requirement for each response |
-| REQ-STYLE-05 | a number with no unit and no thing counted | write the unit |
+| REQ-STYLE-05 | a number with no unit and no thing counted (from v1.2 not a brief, decision, PR, issue, equation, section or version number, an ordinal, a tally such as "28 in all", a fraction of full scale such as "1.0", or the bound of a parameter such as "W up to 9") | write the unit |
 | REQ-STYLE-06 | a measured quantity (a frequency, a time, a voltage, a percentage) with no range or tolerance | add the bound |
-| REQ-STYLE-07 | a pronoun ("it", "its", "they", "this"; an all-caps name such as `IT` is not one) | repeat the noun |
+| REQ-STYLE-07 | a pronoun that stands for a noun ("it", "its", "they", "their", "them", "this" or "these" on their own); not an all-caps name such as `IT`, not "this"/"these"/"those" before a noun ("this requirement"), not an expletive or fixed-phrase "it" ("make it possible", "it takes 3 clocks"), and "such" is no longer read | repeat the noun |
 | REQ-STYLE-08 | a negative requirement ("shall not", "never", "cannot", "does not", and from v1.1 "no X", "nothing", "none" and "not" before a verb; a numeric bound such as "no more than 3" is not one) | say what must happen |
 | REQ-STYLE-09 | a cross-reference in place of the content ("see section 4", "as in REQ-07", a file name) | write the content in |
 | REQ-STYLE-10 | no verification method (test, analysis, inspection, demonstration) | name the method |
 
 Text in `code` ticks or in double quotes is a name and is not read as words. A number that is a parameter value (`W = 8`), a hexadecimal or sized literal, an index, a version, a bare 0 or 1, or a number followed by the thing it counts
-("13 faults", "a 16-bit word") is not a quantity; from v1.1 neither is a setting in a list of parameter values (`lerp: 2; poly2: 3`, `W in 8, 12`, `{8, 16}`).
+("13 faults", "a 16-bit word") is not a quantity; from v1.1 neither is a setting in a list of parameter values (`lerp: 2; poly2: 3`, `W in 8, 12`, `{8, 16}`); from v1.2 neither is a number that names something (brief 191, owner decision 24, PR 410, Icarus 14, SoupBinTCP 3.00, the 99.9th percentile, 28 in all, 1.0).
 
 ## Advisory, and what happens to a finding
 
@@ -60,5 +60,4 @@ python -m agent.graph.readiness <design>                    # stage 0 only; the 
 ## What it does not do
 
 It does not claim INCOSE conformance, and does not check the other GtWR rules (for example "one thought", acronyms defined, terms used consistently, a requirement that states a solution). It judges words and punctuation, not meaning: a long
-data-path statement can break several rules and be sound, and a short one can pass all ten and be wrong. The vague-word rule knows a closed list and misses a vague word that is not on it ("light", "handled", "unsafe" go to the model judge as doubtful words or nowhere); the unit rule cannot tell a
-dimensionless ratio, a brief number or a version from a count; "this requirement" is read as a pronoun. Existing frozen specifications are not rewritten. See the results folder for the measured agreement with hand labels and the limits of that measurement.
+data-path statement can break several rules and be sound, and a short one can pass all ten and be wrong. The vague-word rule knows a closed list of words and three patterns and misses a vague word that is not covered ("immediately", "properly", "robust enough" go to the model judge as doubtful words or nowhere); a word on the list can be exact in a sentence that explains it ("fast path" as a name, "a good FCS"). Pronoun findings mark every pronoun, including those whose noun is obvious: code cannot tell an unclear referent from a clear one, and two readers disagreed on about a third of the cases. The unit rule cannot tell a dimensionless ratio from a count in every case, and a bare parameter value written as `W_OUT 2` is still read as a quantity. Existing frozen specifications are not rewritten. See the results folder for the measured agreement with hand labels and the limits of that measurement.

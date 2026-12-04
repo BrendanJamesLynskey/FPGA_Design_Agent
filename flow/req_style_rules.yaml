@@ -6,10 +6,15 @@
 # user and is never a refusal. Sources: UNSW "Requirements Writing" (Coursera), which follows the INCOSE Guide to Writing Requirements (members only; this
 # file claims no conformance with the guide), and the EARS patterns of Mavin et al. (RE'09, doi 10.1109/RE.2009.9).
 standard: FDA-REQ-STYLE
-version: "1.1"
+version: "1.2"
 date: 2026-12-04
 # 1.1 (brief 277): negatives also match "no X", "nothing", "none" and "not" before a verb; REQ-STYLE-01 has a closed list of size words (below), no longer reads "rather than" or the preposition "about";
 # all-caps names are not pronouns; a number that is a setting in a list is not a quantity. The list below is checked against flow/req_style.py:VAGUE_SIZE by flow/tests/test_277_req_style.py.
+# 1.2 (brief 281): REQ-STYLE-01 also reads the words readers marked on four label sets (vague_reader_words), two patterns (a degree on a measurable property: "so slow", "light load"; a comparative with
+# nothing to compare against: "wider points") and no longer reads "could/might/would" inside a description ("conventions that a user could guess wrong"); REQ-STYLE-07 no longer reads a determiner
+# ("this requirement"), an expletive or fixed-phrase "it" ("make it possible", "it takes 3 clocks") or "such"; REQ-STYLE-05 no longer reads a brief, decision, PR, issue, equation, version or ordinal number, a tally ("28 in all"),
+# a fraction of full scale ("1.0") or a parameter bound ("W_IN up to 9"). The list below is checked against flow/req_style.py:VAGUE_READER by flow/tests/test_281_req_style.py.
+vague_reader_words: [at once, unsafe, stale, loose, loud, handled]
 vague_size_words: [small, large, big, short, tiny, huge, slight, slightly, minor, major, enough, excessive, excessively, too]
 skill: procedures/requirements-review/requirement-writing-rules
 rules:

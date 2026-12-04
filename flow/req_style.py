@@ -62,7 +62,20 @@ VAGUE = ("should", "could", "might", "would", "may", "fast", "faster", "quickly"
 #: REQ-STYLE-01 (brief 277): size and degree words that name no value without a number beside them ("a small point", "a large input", "a short loopback", "light load").
 #: Closed list, kept short on purpose: it leaves out "long", "high", "low", "wide" and "deep", which are exact in "32 bits wide", "active high" and "N bits long".
 VAGUE_SIZE = ("small", "large", "big", "short", "tiny", "huge", "slight", "slightly", "minor", "major", "enough", "excessive", "excessively", "too")
-VAGUE_RX = _words(*VAGUE, *VAGUE_SIZE)
+#: REQ-STYLE-01 (brief 281): words and phrases that readers marked vague on four sets of hand labels (briefs 269 and 277, two readers) and that code can find without a model:
+#: "light load" (a load with no figure), "at once", "unsafe", "stale", "loose", "loud", "handled" (a requirement that says something is handled and not how).
+#: Closed and short on purpose; each is vague in its sentence only because no number or behaviour beside it fixes it.
+VAGUE_READER = ("at once", "unsafe", "stale", "loose", "loud", "handled")
+VAGUE_RX = _words(*VAGUE, *VAGUE_SIZE, *VAGUE_READER)
+#: brief 281, pattern 1: a degree on a property that could be measured, with no figure: "so slow", "so large" ("a sink so slow that ..."), and a load, traffic or activity named light, heavy or moderate
+VAGUE_DEGREE_RX = re.compile(r"(?<![\w/-])((?:so\s+(?:slow|fast|large|small|loud|big|different|many|few|short|high|low))|(?:(?:light|heavy|moderate)\s+(?:load|traffic|volume|activity|usage|congestion)))(?![\w/-])", re.I)
+#: brief 281, pattern 2: a comparative of a size or speed with nothing to compare against ("wider points are covered by simulation"): not when a "than ..." follows within five words or a number is within
+#: three words of it ("two clocks shorter", "wider by 2 bits"), and "no longer" is a negative, not a comparative
+VAGUE_COMPARATIVE_RX = re.compile(r"(?<![\w/-])(wider|narrower|larger|smaller|shorter|longer|faster|slower|bigger|heavier|lighter|tighter|looser|deeper|shallower)(?![\w/-])", re.I)
+_NUMBERISH = re.compile(r"\d|\b(?:one|two|three|four|five|six|seven|eight|nine|ten|twice|double|half)\b", re.I)
+#: weak modals that only describe ("the conventions that a user could guess wrong"): after "that/which/who" or a user/reader inside the same clause they are not a requirement left optional
+_MODAL_DESCRIBES = re.compile(r"\b(?:that|which|who|whom|whose|user|users|reader|readers|engineer|someone|anyone|one)\b[^,;:.]{0,40}$", re.I)
+_DESCRIPTIVE_MODALS = frozenset({"could", "might", "would"})
 #: two words that are vague only in some uses (brief 277): "about" before a number ("about 10 ns"; the preposition "about the clock" is not vague) and "rather" alone ("rather than" is not)
 VAGUE_ABOUT_RX = re.compile(r"(?<![\w/-])(about)(?=\s+(?:\d|(?:one|two|three|four|five|six|seven|eight|nine|ten|twenty|fifty|hundred|half)\b))", re.I)
 VAGUE_RATHER_RX = re.compile(r"(?<![\w/-])(rather)(?!\s+than\b)(?![\w/-])", re.I)
@@ -70,7 +83,21 @@ VAGUE_RATHER_RX = re.compile(r"(?<![\w/-])(rather)(?!\s+than\b)(?![\w/-])", re.I
 
 def vague_matches(t: str) -> list[tuple[int, str]]:
     """``[(position, word)]`` of the vague words of the (already ``prose``-blanked) text, in order of appearance."""
-    found = [(m.start(1), m.group(1).lower()) for rx in (VAGUE_RX, VAGUE_ABOUT_RX, VAGUE_RATHER_RX) for m in rx.finditer(t)]
+    found = []
+    for m in VAGUE_RX.finditer(t):
+        w = m.group(1).lower()
+        if w in _DESCRIPTIVE_MODALS and _MODAL_DESCRIBES.search(t[:m.start()]):
+            continue                                    # "a user could guess wrong" describes; it does not leave a requirement optional
+        found.append((m.start(1), w))
+    found += [(m.start(1), re.sub(r"\s+", " ", m.group(1).lower())) for m in VAGUE_DEGREE_RX.finditer(t)]
+    for m in VAGUE_COMPARATIVE_RX.finditer(t):
+        near = t[max(0, m.start() - 20):m.start()] + " " + t[m.end():m.end() + 20]
+        after_words = t[m.end():].split()[:5]
+        if any(w.strip(",;:.()").lower() == "than" for w in after_words) or _NUMBERISH.search(near) or re.search(r"\bno\s*$", t[:m.start()], re.I):
+            continue
+        found.append((m.start(1), m.group(1).lower()))
+    for rx in (VAGUE_ABOUT_RX, VAGUE_RATHER_RX):
+        found += [(m.start(1), m.group(1).lower()) for m in rx.finditer(t)]
     return sorted(found)
 #: words that are exact in one sentence and vague in another; the reviewer decides (the model judgement of brief 269), code only lists them
 DOUBTFUL = ("support", "supports", "supported", "handle", "handles", "handled", "manage", "manages", "process", "processes", "valid", "invalid", "correct",
@@ -87,7 +114,34 @@ ESCAPE_RX = re.compile(
     r"|as (?:much|many|little|few) as (?:possible|practical)|if any|where any|whenever possible|ideally|preferably|where desired|if desired)(?![\w])", re.I)
 ANDOR_RX = re.compile(r"(?<![\w])and\s*/\s*or(?![\w])", re.I)
 #: REQ-STYLE-07: pronouns. "that" and "which" are left alone (relative clauses name their noun)
-PRONOUN_RX = _words("it", "its", "itself", "they", "them", "their", "theirs", "themselves", "he", "she", "his", "her", "this", "these", "those", "such")
+PRONOUN_RX = _words("it", "its", "itself", "they", "them", "their", "theirs", "themselves", "he", "she", "his", "her", "this", "these", "those")
+#: brief 281: "this", "these", "those" before a noun are determiners ("this requirement"), not pronouns; they stand for a noun only when a verb, a function word or a stop follows
+_DEMO_PRONOUN_NEXT = frozenset("""is are was were be been being will would can could may might must shall should has have had does do did gives give means mean uses use makes make holds hold lets
+leaves keeps shows states says covers follows requires ensures allows and or but so as in on at by for from of to with without if when where because since while which that than not never also only still
+then too are""".split())
+#: brief 281: "it" with no referent: "make it possible", "it is possible that ...", "it follows", "it takes 3 clocks" (an expletive or a fixed phrase, not a pronoun standing for a noun)
+_EXPLETIVE_IT = re.compile(r"\b(?:(?:make|makes|made|making|find|finds|found|consider|considers|considered|let|lets)\s+it\s+(?:possible|impossible|easy|easier|hard|harder|clear|safe|necessary|known|visible|explicit)"
+                           r"|it\s+(?:is|was|will be|would be|should be|remains)\s+(?:not\s+)?(?:possible|impossible|necessary|unnecessary|clear|true|false|likely|unlikely|important|enough|sufficient|the case|safe)"
+                           r"|it\s+(?:follows|takes|appears|seems|happens|turns out|holds that|rains)|as it happens|if it is so)\b", re.I)
+
+
+def pronoun_matches(t: str) -> list[str]:
+    """The pronouns of the (``prose``-blanked) text that stand for a noun: not an all-caps name, not a determiner before a noun, not an expletive "it" or a fixed phrase."""
+    hole = [(m.start(), m.end()) for m in _EXPLETIVE_IT.finditer(t)]
+    out = set()
+    for m in PRONOUN_RX.finditer(t):
+        w = m.group(1)
+        if len(w) > 1 and w.isupper():
+            continue                                                      # an all-caps token (IT, THIS) is a name
+        lw = w.lower()
+        if any(a <= m.start(1) < b for a, b in hole):
+            continue
+        if lw in ("this", "these", "those"):
+            nxt = re.match(r"\s+([A-Za-z][\w-]*)", t[m.end():])
+            if nxt and nxt.group(1).lower() not in _DEMO_PRONOUN_NEXT:
+                continue                                                  # "this requirement", "these widths", "those points": a determiner
+        out.add(lw)
+    return sorted(out)
 #: REQ-STYLE-08: a requirement written as something that must not happen
 NEGATIVE_RX = re.compile(r"(?<![\w])(shall not|must not|will not|should not|may not|cannot|can not|can't|never|does not|do not|doesn't|don't|is not|are not|isn't|aren't|must never"
                          r"|shall never|no longer|not be|nor|neither|without ever)(?![\w'])(?!\s+(?:more|less|fewer|greater|later|earlier|longer|shorter|higher|lower|larger|smaller)\s+than\b)", re.I)
@@ -116,10 +170,16 @@ _COUNT = (r"clocks?|clks?|cycles?|ticks?|bits?|bytes?|[kMG]i?B|words?|dwords?|be
           r"MAC|MACs|ops?|operations?|rows|words/s|wide|deep|long|per|of")
 _UNIT_AFTER = re.compile(rf"^\s*[-–]?\s*(?:{_PHYS}|{_COUNT})\b", re.I)
 #: a number is a plain count of something when a word before it makes it a name or an index
-_NUM_RX = re.compile(r"(?<![\w.#'\[\]:/-])(?:0x[0-9A-Fa-f_]+|\d+'[sS]?[bBhHdDoO][0-9A-Fa-f_xXzZ]+|\d+(?:[_,]\d{3})*(?:\.\d+)?(?:e[+-]?\d+)?)(?![\w'])")
+_NUM_RX = re.compile(r"(?<![\w.#'\[\]:/-])(?:0x[0-9A-Fa-f_]+|\d+'[sS]?[bBhHdDoO][0-9A-Fa-f_xXzZ]+|\d+(?:[_,]\d{3})*(?:\.\d+)?(?:e[+-]?\d+)?)(?![\w'])(?!\.\d)")
 _NUM_SKIP_BEFORE = re.compile(r"(?:modulo|mod|version|v|section|clause|table|figure|rule|type|id|number|no\.|rev|revision|by|bit|bits|index|byte|word|stage|port|channel|lane|bank|row|column|"
                               r"letter|case|step|phase|state|level|mode|value|code|opcode|address|addr|offset|register|reg|pin|tap|rank|region|slot|instance|sample|case|digit|class|group|domain|"
-                              r"id|ids|ieee|rfc|ug|pg|ds|iso|spec|gen|generation|part|test|lot|build|release|build id)\s*$", re.I)
+                              r"id|ids|ieee|rfc|ug|pg|ds|iso|spec|gen|generation|part|test|lot|build|release|build id"
+                              r"|briefs?|decisions?|prs?|pull request|issues?|tickets?|equation|eq|appendix|annex|chapter|lesson|item|milestone|task|commit|sha|rev\.?|release|iteration of brief)\s*$", re.I)
+#: brief 281: a number that names a product version ("Icarus 14", "SoupBinTCP 3.00", "OUCH 5.0": a word of three letters or more, capitalised or all caps, then the number),
+#: an ordinal ("99.9th"), a tally ("28 in all"), or a fraction of full scale ("1.0", "0.5") is not a quantity missing a unit
+_VERSIONED_NAME = re.compile(r"(?<![.!?]\s)(?<!^)\b(?:[A-Z][a-z][A-Za-z0-9]{1,}|[A-Z]{3,}[a-z]?[A-Za-z]*)\s*$")
+_TALLY_AFTER = re.compile(r"^\s*(?:in (?:all|total|both|each|every)\b|all told|altogether|in sum)", re.I)
+_ORDINAL_AFTER = re.compile(r"^(?:st|nd|rd|th)\b", re.I)
 _RANGE_RX = re.compile(r"(?<![\w])(at least|at most|no more than|no less than|not more than|not less than|not (?:greater|exceed(?:ing)?)|within|between|up to|from\s+\S+\s+to|ranges? from|"
                        r"minimum|maximum|min\.?|max\.?|exactly|equal to|tolerance|±|\+/-|\+-|plus or minus|greater than|less than|more than|fewer than|below|above|under|over|"
                        r"or (?:more|less|fewer|greater)|[<>≤≥]=?|bounded|limit|budget|ceiling|floor)(?![\w])", re.I)
@@ -244,8 +304,12 @@ def _quantities(text: str) -> list[tuple[str, str]]:
         if _NUM_SKIP_BEFORE.search(before) or re.search(r"[=<>≤≥*+/^~(-]\s*$", before) or re.search(r"\d\s*(?:,|,? and|,? or|to|\.\.)\s*$", before):
             continue
         after = t[m.end():m.end() + 24]
-        if _list_setting(before, after):
+        if _list_setting(before, after) or _TALLY_AFTER.match(after) or _ORDINAL_AFTER.match(after):
             continue
+        if re.match(r"^[01]\.\d+$", s) or (re.match(r"^\d+\.\d+(?:\.\d+)?$", s) and _VERSIONED_NAME.search(before)) or (re.match(r"^\d+$", s) and re.search(r"\b[A-Z][a-z]{3,}\s*$", before) and not re.search(r"(?:^|[.!?]\s+)[A-Z][a-z]+\s*$", before)):
+            continue                                       # a fraction of full scale ("1.0"), a version ("SoupBinTCP 3.00"), a product version ("Icarus 14")
+        if re.search(r"\b[A-Z][A-Z0-9_]{0,12}\s+(?:up to|from|through)\s*$", before):
+            continue                                       # "W_IN up to 9": the bound of a parameter
         pm = _PHYS_AFTER.match(after)
         if pm:
             out.append((norm(t[m.start():m.end() + len(pm.group(0))]), "physical"))
@@ -297,7 +361,7 @@ def check_text(rid: str, text: str, *, method_stated: bool | None = None, rules:
     phys = [q for q, kind in quant if kind == "physical"]
     if phys and not _RANGE_RX.search(t):
         add("REQ-STYLE-06", phys[0])
-    pn = sorted({m.group(1).lower() for m in PRONOUN_RX.finditer(t) if not (len(m.group(1)) > 1 and m.group(1).isupper())})   # an all-caps token (IT, THIS) is a name
+    pn = pronoun_matches(t)
     if pn:
         add("REQ-STYLE-07", ", ".join(pn))
     neg = sorted((m.start(1), m.group(1).lower()) for rx in (NEGATIVE_RX, NEGATIVE2_RX) for m in rx.finditer(t))
