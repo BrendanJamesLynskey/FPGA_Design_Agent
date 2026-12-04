@@ -136,7 +136,8 @@
    407,
    409,
    411,
-   413
+   413,
+   415
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -144,7 +145,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 93,
+   "changes_n": 94,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -2568,6 +2569,13 @@
     "pages": [],
     "pr": 413,
     "title": "The tool-server check was refined. The Claude Code command-line program marks a tool server that is still connecting as pending in its session start record"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 415,
+    "title": "Every run now records a placement fingerprint"
    }
   ],
   "smaller": {
@@ -3181,12 +3189,32 @@
       }
      ],
      "text": "The tool-server check was refined. The Claude Code command-line program marks a tool server that is still connecting as pending in its session start record, and it never sends a later status for a server, so a slow server cannot be told from one that never starts. Pending therefore still stops the run, but the message now names the program version, says why, and offers a way out: a new run option lets a run continue past pending (a failed or unauthenticated server still stops it). A call that is ended at that record now keeps any token use and cost estimate its stream already held, in the call log and the run summary, or an explicit empty value with the reason when the stream held none; the visit is still not charged. No live run was made."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/284_placement_fingerprint_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/284_placement_fingerprint_report.md"
+      },
+      {
+       "path": "results/284_placement_fingerprint/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/284_placement_fingerprint/README.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-04",
+       "n": 415,
+       "title": "284: placement fingerprint, duplicate check in the closure search, retro-count"
+      }
+     ],
+     "text": "Every run now records a placement fingerprint: a hash of the site of every placed cell and, after routing, of every net's route, written by the full build, the ip characterisation, the closure runner and the managed-placement runs. A helper compares two runs (same placement, same placement with different routing, or different placement) and counts distinct placements. The closure search records a run whose fingerprint equals an earlier one as a duplicate: it still uses its share of the run budget, because the run was spent, but it is not a new result and cannot be kept. The placement-evidence rule for managed blocks now needs two distinct placements. On two library blocks, out of context, a repeated default run gave the identical placement, one directive pair gave the identical placement on one block and not the other, and the remaining settings differed. Read back over the pblock study, the default and Explore placer settings gave identical reports in every group, so each arm had four distinct settings and not five; the study's null result stands. Read back over the tournament, many implementation sets repeated an earlier set's result, which weakens the reading that AMD's strategies match ours without changing a winner. Reports only, not fingerprints, for those old studies, so these are hints."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 93 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 94 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3194,7 +3222,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 93,
+   "changes_n": 94,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
