@@ -135,7 +135,8 @@
    406,
    407,
    409,
-   411
+   411,
+   413
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -143,7 +144,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 92,
+   "changes_n": 93,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -2560,6 +2561,13 @@
     "pages": [],
     "pr": 411,
     "title": "The requirement-writing checks were reworked a second time"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 413,
+    "title": "The tool-server check was refined. The Claude Code command-line program marks a tool server that is still connecting as pending in its session start record"
    }
   ],
   "smaller": {
@@ -3153,12 +3161,32 @@
       }
      ],
      "text": "The requirement-writing checks were reworked a second time, from what two readers actually marked on earlier samples rather than from a style guide. The vague-word rule gained the words readers marked (\"at once\", \"unsafe\", \"handled\" and a few more), a pattern for a degree with no figure (\"so slow\", \"light load\") and one for a comparison with nothing to compare against, and no longer reads \"could\" inside a description; the pronoun rule no longer reads \"this requirement\" or \"make it possible\"; the unit rule no longer reads a brief, decision, pull-request or version number, an ordinal or a tally such as \"in all\". On a second fresh sample of 60 statements, labelled by one model (not a human) before the code changed, the vague-word rule found 8 of 8 vague statements (target met) but 6 of its flags were wrong (precision 0.571, target 0.7, not met); the pronoun rule found 22 of 22 with 9 wrong flags (precision 0.71, target 0.85, not met); the unit rule's wrong flags fell from 6 to 1, and across the corpus its findings fell from 62 to 12. The older rules already scored almost as well on that sample, and most of the wrong flags are, on a second look, the labeller's own misses; an independent second reader has not yet run."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/282_harness_fault_pending_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/282_harness_fault_pending_report.md"
+      },
+      {
+       "path": "agent/tests/test_282_pending_and_cost.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/tests/test_282_pending_and_cost.py"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-04",
+       "n": 413,
+       "title": "282: pending tool-server status stays a harness fault with a hint and --allow-mcp-pending; record what an aborted call cost"
+      }
+     ],
+     "text": "The tool-server check was refined. The Claude Code command-line program marks a tool server that is still connecting as pending in its session start record, and it never sends a later status for a server, so a slow server cannot be told from one that never starts. Pending therefore still stops the run, but the message now names the program version, says why, and offers a way out: a new run option lets a run continue past pending (a failed or unauthenticated server still stops it). A call that is ended at that record now keeps any token use and cost estimate its stream already held, in the call log and the run summary, or an explicit empty value with the reason when the stream held none; the visit is still not charged. No live run was made."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 92 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 93 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3166,7 +3194,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 92,
+   "changes_n": 93,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,

@@ -118,6 +118,7 @@ def parse_stream(lines: list[str], trace: Trace | None, stage: str, seconds: flo
     init, result, pending, served, seen = None, None, {}, set(), set()
     tokens = {"input": 0, "output": 0}
     n_tools = 0
+    usage_seen = False
     for line in lines:
         try:
             ev = json.loads(line)
@@ -131,6 +132,7 @@ def parse_stream(lines: list[str], trace: Trace | None, stage: str, seconds: flo
             u = msg.get("usage") or {}
             tin = sum(int(u.get(k) or 0) for k in ("input_tokens", "cache_read_input_tokens", "cache_creation_input_tokens"))
             tout = int(u.get("output_tokens") or 0)
+            usage_seen = usage_seen or bool(u)
             # Real streams (2.1.316) split ONE API message into several assistant events (thinking, text, each
             # tool_use) that all repeat the same id and usage: count each message once.
             mid = msg.get("id")
@@ -162,7 +164,8 @@ def parse_stream(lines: list[str], trace: Trace | None, stage: str, seconds: flo
         tokens = {"input": sum(int(ru.get(k) or 0) for k in ("input_tokens", "cache_read_input_tokens",
                                                               "cache_creation_input_tokens")),
                   "output": int(ru.get("output_tokens") or 0)}
-    return {"init": init, "result": result, "tokens": tokens, "tool_calls": n_tools, "served_models": sorted(served)}
+    return {"init": init, "result": result, "tokens": tokens, "tool_calls": n_tools, "served_models": sorted(served),
+            "usage_source": "result" if ru else ("assistant" if usage_seen else None)}     # brief 282: where the tokens came from; None = no usage event in the stream
 
 
 def init_report(init: dict | None) -> dict[str, Any]:
@@ -172,31 +175,39 @@ def init_report(init: dict | None) -> dict[str, Any]:
                                   "permissionMode", "claude_code_version", "apiKeySource", "output_style") if k in i}
 
 
-def mcp_fault(init: dict | None) -> dict[str, Any] | None:
+def mcp_fault(init: dict | None, allow_pending: bool = False) -> dict[str, Any] | None:
     """Brief 280: the first tool server the session init record says is not connected, as ``{"server", "status", "error", "servers"}``; None when
     every server is connected or the record is absent (no init event is a different problem, found when the call ends). Every server in the
-    record is ours and required: the call is made with ``--strict-mcp-config``."""
+    record is ours and required: the call is made with ``--strict-mcp-config``. Brief 282: ``allow_pending`` (``--allow-mcp-pending``) lets a
+    server whose status is ``pending`` through; ``failed``, ``needs-auth``, ``disabled`` and any other status are still a fault."""
     servers = (init or {}).get("mcp_servers")
     if not isinstance(servers, list):
         return None
     rows = [{"server": str(s.get("name")), "status": str(s.get("status"))} for s in servers if isinstance(s, dict)]
-    bad = [r for r in rows if r["status"] != "connected"]
+    bad = [r for r in rows if r["status"] != "connected" and not (allow_pending and r["status"] == "pending")]
     if not bad:
         return None
     err = next((s.get("error") for s in servers if isinstance(s, dict) and str(s.get("name")) == bad[0]["server"] and s.get("error")), None)
     return {**bad[0], "error": str(err)[:300] if err else None, "servers": rows}
 
 
-def mcp_fault_message(fault: dict[str, Any], interpreter: str | None = None) -> str:
-    """The plain message for the harness fault: the server, its status and the likely cause."""
+def mcp_fault_message(fault: dict[str, Any], interpreter: str | None = None, cli_version: str | None = None) -> str:
+    """The plain message for the harness fault: the server, its status and the likely cause. Brief 282: a ``pending`` status gets its own text
+    (the CLI version, what the status means, what to do), because the CLI sends no later status event that could say the server came up."""
     py = interpreter or sys.executable
-    return (f"the tool server {fault['server']!r} did not start (status {fault['status']!r}"
-            + (f", error {fault['error']!r}" if fault.get("error") else "") + "). This is a fault of the harness, not of the design. "
-            f"Likely cause: the Python that starts the server ({py}) cannot import 'mcp' or 'agent' (a broken or wrong virtual environment, "
+    head = (f"the tool server {fault['server']!r} did not start (status {fault['status']!r}"
+            + (f", error {fault['error']!r}" if fault.get("error") else "") + "). This is a fault of the harness, not of the design. ")
+    if fault["status"] == "pending":
+        return (head + f"'pending' means the CLI had not finished connecting the server when it wrote the session init record (Claude Code {cli_version or 'version unknown'}); "
+                "that CLI writes no later status event, so the run cannot tell a server that is slow from one that never starts, and stops. "
+                "Re-run the call; if it recurs, check with `python -m agent doctor` that the Python that starts the server "
+                f"({py}) can import 'mcp' and 'agent', and report the CLI version. To let a run continue past `pending` (the model then finds out from its own "
+                "tool calls whether the server is up), start it with --allow-mcp-pending.")
+    return (head + f"Likely cause: the Python that starts the server ({py}) cannot import 'mcp' or 'agent' (a broken or wrong virtual environment, "
             "or the extras not installed). Check with `python -m agent doctor`, fix the environment, then resume the run.")
 
 
-def _stream_fault(text: str) -> str | None:
+def _stream_fault(text: str, allow_pending: bool = False) -> str | None:
     """The abort check for a live stream: the reason when the init event is in the text so far and a server is not connected."""
     for line in text.splitlines():
         if '"mcp_servers"' not in line:
@@ -206,9 +217,29 @@ def _stream_fault(text: str) -> str | None:
         except ValueError:
             continue
         if ev.get("type") == "system" and ev.get("subtype") == "init":
-            f = mcp_fault(ev)
+            f = mcp_fault(ev, allow_pending)
             return f"{f['server']}:{f['status']}" if f else None
     return None
+
+
+def _stream_fault_allow_pending(text: str) -> str | None:
+    return _stream_fault(text, True)
+
+
+def aborted_usage(info: dict[str, Any]) -> dict[str, Any]:
+    """Brief 282: what an aborted call cost, from the stream it left. ``tokens`` and ``plan_cost_estimate_usd`` are the numbers the stream shows
+    (the result event's run total, else the assistant events' own usage) or None, never 0, when no usage event came before the abort; ``why_null``
+    says why. The estimate is Claude Code's own (the arm computes no cost from tokens); it needs a result event. The visit stays uncharged."""
+    src = info.get("usage_source")
+    est = (info.get("result") or {}).get("total_cost_usd")
+    out: dict[str, Any] = {"source": src, "tokens": dict(info["tokens"]) if src else None, "plan_cost_estimate_usd": est}
+    why = []
+    if not src:
+        why.append("no usage event (assistant message or result) was in the stream before the call was ended: the CLI ended the init record and nothing more")
+    if est is None:
+        why.append("no result event, so Claude Code reported no cost estimate" if not info.get("result") else "the result event carried no total_cost_usd")
+    out["why_null"] = "; ".join(why) or None
+    return out
 
 
 _TAG_LOCK = threading.Lock()
@@ -262,7 +293,7 @@ def run_subagent_cc(rt, plan: dict[str, Any]) -> dict[str, str]:
     live = _console.begin(rt.run_dir, f"model: {plan['role']}", tag, kind="claude_stream", stage=plan["stage"])
     try:
         p = claude_cli.run(argv, cwd=work, env=isolated_env(work, token), timeout=wall, stdout_file=live,
-                           abort_check=_stream_fault)           # brief 280: a tool server that did not start ends the call at once
+                           abort_check=_stream_fault_allow_pending if getattr(rt.cfg, "allow_mcp_pending", False) else _stream_fault)           # brief 280, 282: a tool server that did not start ends the call at once
         out, err = p.stdout, p.stderr
     except subprocess.TimeoutExpired as e:
         timed_out = True
@@ -277,16 +308,17 @@ def run_subagent_cc(rt, plan: dict[str, Any]) -> dict[str, str]:
     info = parse_stream(lines, trace, plan["stage"], secs)
     res = info["result"] or {}
     (out_dir / f"{tag}.jsonl").write_text("\n".join(lines) + "\n")
-    fault = mcp_fault(info["init"])
+    fault = mcp_fault(info["init"], getattr(rt.cfg, "allow_mcp_pending", False))
     if fault:                                                    # brief 280: before the turns, tokens or the role's message are counted
         from agent.graph.run import HarnessFault
-        msg = mcp_fault_message(fault)
+        msg = mcp_fault_message(fault, cli_version=ver)
+        used = aborted_usage(info)                               # brief 282: what the aborted call cost, when the stream shows it; the meter is not charged
         with (rt.run_dir / "claude_code_calls.jsonl").open("a") as f:
-            f.write(json.dumps({"tag": tag, "role": plan["role"], "stage": plan["stage"], "harness_fault": {**fault, "message": msg},
-                                "turns": 0, "tool_calls": 0, "tokens": {"input": 0, "output": 0}, "cost_usd": "unreported",
-                                "plan_cost_estimate_usd": res.get("total_cost_usd"), "claude_code_version": ver, "wall_s": secs, "init": init_report(info["init"]), "stderr_tail": err[-500:]}) + "\n")
+            f.write(json.dumps({"tag": tag, "role": plan["role"], "stage": plan["stage"], "harness_fault": {**fault, "message": msg}, "aborted": True,
+                                "turns": 0, "tool_calls": 0, "tokens": used["tokens"], "cost_usd": "unreported", "aborted_usage": used,
+                                "plan_cost_estimate_usd": used["plan_cost_estimate_usd"], "claude_code_version": ver, "wall_s": secs, "init": init_report(info["init"]), "stderr_tail": err[-500:]}) + "\n")
         raise HarnessFault(msg, {"role": plan["role"], "server": fault["server"], "server_status": fault["status"], "message": msg,
-                                 "interpreter": sys.executable, "call": tag, "wall_s": secs})
+                                 "interpreter": sys.executable, "call": tag, "wall_s": secs, "aborted": True, "aborted_usage": used})
     text = str(res.get("result", ""))
     from agent.graph.run import record_role_message
     record_role_message(rt, plan["role"], text if not res.get("is_error") else "")      # brief 82P6 (P3)
