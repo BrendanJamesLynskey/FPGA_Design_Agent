@@ -288,6 +288,40 @@ def _value_tokens(v) -> set:
     return _tokens_of_text(str(v))
 
 
+RESOURCE_RECORD = "run.json"        # flow/run_vivado.sh: one per build (wall time, peak RSS, scope peak memory, threads), written by the flow
+
+
+def _run_resource_numbers(h: dict, ddir: Path | None) -> set:
+    """Brief 275: the numbers of the run's own resource records (``run.json`` the flow wrote under the design's ``build/`` and in the run directory, outside
+    the design), vouched for an agent-produced handover whether or not the handover cites them: a line such as "peak memory 2079 MiB" is the measured
+    ``scope_anon_peak_mib`` of a build of that run, not an invented figure. Only numeric fields count (never text, hashes or paths), only for a handover
+    whose design is inside its own run (:func:`agent_run_dir`), and only records :func:`in_run_records` accepts (never a file a role could write). A
+    number in no record, cited or not, is still refused."""
+    if ddir is None:
+        return set()
+    run_dir = agent_run_dir(h, ddir)
+    if run_dir is None:
+        return set()
+    toks: set = set()
+    seen: set = set()
+    for base in (ddir / "build", run_dir):
+        if not base.is_dir():
+            continue
+        for p in base.rglob(RESOURCE_RECORD):
+            rp = p.resolve()
+            if rp in seen or not p.is_file() or p.is_symlink() or p.stat().st_size > 1_000_000 or not in_run_records(p, run_dir, ddir):
+                continue
+            seen.add(rp)
+            try:
+                rec = json.loads(p.read_text())
+            except (OSError, ValueError):
+                continue
+            for v in (rec.values() if isinstance(rec, dict) else ()):
+                if isinstance(v, (int, float)) and not isinstance(v, bool):
+                    toks |= _value_tokens(v)
+    return toks
+
+
 def allowed_numbers(h: dict, ddir: Path | None = None) -> set:
     """Numbers text may use: the structured fields of handover.yaml (never its free text, hashes or IDs), the text of
     every cited record, design file and local interface document whose hash still matches, and numbers_allow."""
@@ -315,6 +349,7 @@ def allowed_numbers(h: dict, ddir: Path | None = None) -> set:
         d = i.get("doc")
         if d and not d.startswith("http") and (ROOT / d.split("#")[0]).is_file():
             toks |= _tokens_of_text((ROOT / d.split("#")[0]).read_text(errors="replace"))
+    toks |= _run_resource_numbers(h, ddir)
     toks |= _tokens_of_text((ROOT / ".github" / "workflows" / "ci.yml").read_text())   # pinned tool versions
     toks |= {_norm(a["token"]) for a in h.get("numbers_allow") or []}
     return toks

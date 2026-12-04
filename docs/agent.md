@@ -70,6 +70,24 @@ Vivado builds are reused when the sources are unchanged and the earlier build we
 - `resume` takes `--skill-routing off|router` (and `--router-model`, `--router-k`), the same options and default (`off`) as
   `run`. The option used is in the resumed run's `config.json` (`skill_routing`) and in `resume.json` (`settings.skill_routing`).
   Unlike a fresh run, `resume` does not take the earlier run's value: say it again if the change should be routed.
+- **Attachments to a change request (brief 275).** `resume <design> "<change>" --attach FILE` (repeatable) copies each file into the run's
+  `docs/change_inputs/` and ends the request with the paths, so the roles are told where to read. Every role (Clarifier, Modeller, Verifier, Designer)
+  may read that folder and none may write it (`agent/graph/roles.py`, `CHANGE_INPUTS_DIR`). Before this, only the Designer could read a diff a request
+  named under `docs/notes/`, because the other three roles' read lists name only their own inputs (seen in brief 272, run 2).
+  Nothing outside the design folder becomes readable: the file is copied by content (a symlink gives its target's bytes and no link), and the jail
+  still resolves every path and refuses anything that leaves the design. A file under the design's `docs/notes/` that the request text names is attached
+  the same way, with no flag; an RTL, model or test file named in the text is not (the Modeller and the Verifier work blind of the RTL). An explicit
+  `--attach` is the user's choice and is not filtered: do not attach RTL where the blindness must hold. A file over 1 MB, a missing file or a directory is
+  an error before the run starts. An older resume's attachments are removed first. `resume.json` lists them as `change_inputs`. A dry run attaches nothing.
+- `resume --no-shell` has the meaning it has for `run`: build, lint and simulate without the test shell (the subject is the USB-UART itself). A design
+  that carries the no-shell marker, and a board with no UART, already imply it. `resume.json` records `settings.no_shell` (the flag) and
+  `settings.no_shell_in_effect` (the flag, the marker or the board); the run's `config.json` has `no_shell`. Without the flag the setting is false (it is not
+  taken from the earlier run's config, as for `--skill-routing`).
+- **The handover checker and the run's own resource record (brief 275).** A number in the handover's free text must be in a cited record, a design file,
+  a structured field or `numbers_allow`. It now also accepts a number that is a numeric field of a `run.json` the flow wrote for that run (the per-build
+  resource record: wall time, Vivado peak RSS, scope peak memory) under the design's `build/` or in the run directory, for a handover the agent produced
+  inside that run, cited or not: "peak memory 2079 MiB" is accepted when `scope_anon_peak_mib` is 2079. A `run.json` a role could write, text fields, and a
+  number in no record are still refused.
 - Design names are `[a-z0-9_]+`, checked at the start of `run` and of `resume` (a design directory): a name with capitals,
   spaces or hyphens exits 2 at once with a valid suggestion, rather than failing later in the DOC step.
 - `python -m agent revise <design-dir> --goal "latency<=10clk" [--goal ...] [--retarget <part|board>] [--dry-run]` (brief 159,
