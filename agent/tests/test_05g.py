@@ -129,6 +129,7 @@ def _cc(rt, monkeypatch, writes):
         return subprocess.CompletedProcess(argv, 0, json.dumps({"type": "result", "num_turns": 3, "subtype": "success",
                                                                  "is_error": False, "result": "DONE"}), "")
     monkeypatch.setattr(arm.subprocess, "run", fake_run)
+    monkeypatch.setattr("agent.models.claude_cli._run_watched", lambda argv, **kw: fake_run(argv, **kw))     # brief 280: the stream-watching path
     monkeypatch.setattr(arm.shutil, "which", lambda n: "/bin/claude")
 
 

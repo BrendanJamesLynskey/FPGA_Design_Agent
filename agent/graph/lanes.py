@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 #: the order an error is raised in when several lanes failed: a run-level stop first, then a blocked arm, then the rest
-PRIORITY = ("BudgetExceeded", "ArmBlocked", "ReplyTooLong")
+PRIORITY = ("BudgetExceeded", "HarnessFault", "ArmBlocked", "ReplyTooLong")     # brief 280: a tool server that did not start is named before a general block
 
 
 def run_concurrently(jobs: dict[str, Callable[[threading.Event], Any]], clock: Callable[[], float] = time.time) -> dict[str, dict]:

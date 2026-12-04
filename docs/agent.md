@@ -79,6 +79,10 @@ Vivado builds are reused when the sources are unchanged and the earlier build we
   the same way, with no flag; an RTL, model or test file named in the text is not (the Modeller and the Verifier work blind of the RTL). An explicit
   `--attach` is the user's choice and is not filtered: do not attach RTL where the blindness must hold. A file over 1 MB, a missing file or a directory is
   an error before the run starts. An older resume's attachments are removed first. `resume.json` lists them as `change_inputs`. A dry run attaches nothing.
+- **`resume --name` (brief 280).** `resume <design-dir> "<change>" --name NAME` gives the design's name in the new run folder, as `run --name` does (the
+  default is the design directory's name). `NAME` is checked at the start by the same rule as `run` (lower-case letters, digits and underscores); when it is
+  given, the directory's own name is not checked, so a design in a folder with a bad name can be resumed without renaming the folder. `resume.json` records it
+  as `settings.name`. A run resume (`resume <run-id>`) keeps the run's own name and refuses `--name` with exit status 2.
 - `resume --no-shell` has the meaning it has for `run`: build, lint and simulate without the test shell (the subject is the USB-UART itself). A design
   that carries the no-shell marker, and a board with no UART, already imply it. `resume.json` records `settings.no_shell` (the flag) and
   `settings.no_shell_in_effect` (the flag, the marker or the board); the run's `config.json` has `no_shell`. Without the flag the setting is false (it is not
@@ -105,6 +109,38 @@ Vivado builds are reused when the sources are unchanged and the earlier build we
   be read exits 2 with the form to write. A run starts through `resume`'s path with the goals (and, for a retarget, the new part in
   `spec.yaml` and `build.yaml`) written into the RUN's copy; the source design is never edited. Not built: per-stage input hashes.
   Measured on ten scripted changes: [results/159_typed_goals](../results/159_typed_goals/README.md).
+
+## A tool server that does not start stops the run (brief 280)
+
+The Claude Code arm (`--harness claude_code`) starts one tool server for each sub-agent call (`python -m agent.mcp_server`, run with the same Python as
+the agent, `sys.executable`). The call's first stream event, the session init record, lists each server with a `status`. Before brief 280 a server with
+status `failed` was only recorded: the role ran with no tools and the run went on (brief 278, run 1: five Clarifier visits and about 1.94 USD).
+
+- **What happens now.** The stream is read while the call runs. As soon as the init record names a server whose status is not `connected` (`failed`,
+  `pending` and `needs-auth` all count; the only server in the call is the agent's own and it is required), the call is ended (SIGTERM, then SIGKILL after
+  5 s), nothing is added to the turn, token or cost meters, and the visit is not counted. The run stops with
+  `stop: "harness fault: the tool server 'fda' did not start (status 'failed' ...). ... Likely cause: the Python that starts the server (<path>) cannot import
+  'mcp' or 'agent' ..."` and exit status 5 (`EXIT_HARNESS_FAULT`; 2 is a usage error, 3 and 4 are the permission statuses).
+- **Where it is recorded.** `summary.json` has `harness_fault` (the role, the server, its status, the interpreter, the call tag and the seconds; `null` for a
+  run with no fault), `stop_detail.kind` is `harness_fault` with `visits_charged: 0`, and `claude_code_calls.jsonl` has a row with `harness_fault`, `turns: 0`.
+  It is a fault of the harness, not a failure of the design: a report counts it apart from design failures.
+- **What it does not do.** It does not retry, does not repair the environment and does not look at servers started by anything but the Claude Code arm (the
+  Deep Agents arm runs its tools in the same process). A server that is slow to connect and reports `pending` in the init record is stopped too; if that
+  ever happens with a working environment, the check is in `agent/claude_code_arm/arm.py` (`mcp_fault`). A run stopped this way is resumed with
+  `python -m agent resume <run-id>` after the environment is fixed.
+- **Before a run: `python -m agent doctor`.** It now also checks `tool_server_python` (a child process, started with the environment the server gets,
+  imports `mcp` and `agent.mcp_server` with the interpreter that runs the agent; with `--no-probe` the modules are only located) and `venv_link`
+  (a `.venv` in the checkout that is a link to nowhere, to itself or to a folder with no `bin/python` is reported as broken). Both are required checks.
+
+## The record set of a live run (brief 280, `python -m agent records`)
+
+`python -m agent records <run-dir> --out <dir> [--file PATH ...] [--files-from FILE]` writes what a results folder should keep so a reviewer can recompute
+counts after the run folder is gone: `summary.json`, `resume.json` and `role_usage.jsonl` (copied), `tool_audit.jsonl` (the design's `build/audit.jsonl`,
+one row per tool call with time, role, stage, tool, the path argument and the outcome `ok`, `refused` or `error`, and the rule for a refusal; no file
+content and no other argument), `audit_counts.json` (role, then file, then `tool:outcome` counts, recomputed from those rows) and `records_manifest.json`
+(the SHA-256 of each source, the filter, the number of calls and of rows kept). `--file` (repeatable) or `--files-from` keeps only the calls on the named
+files: a path matches ignoring a leading `/` or `./`, and a bare name matches the last path element. It needs the access key, calls no model and writes only
+under `--out`. Before pushing the folder, run the repo's prompt leak gate (`agent/tests/test_99_prompts.py`) as for any run record.
 
 ## The check suite (`flow/checks`, brief 71)
 

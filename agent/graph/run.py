@@ -69,6 +69,15 @@ class ArmBlocked(Exception):
     """The Claude Code arm cannot run at all (no token, CLI missing, login failed)."""
 
 
+class HarnessFault(ArmBlocked):
+    """Brief 280: a fault of the harness, not of the design: the Claude Code arm's tool server did not start (``kind``, ``detail`` say which
+    server and what status). The run stops at once; the visit that met it is not counted."""
+
+    def __init__(self, message: str, detail: dict | None = None):
+        super().__init__(message)
+        self.detail = detail or {}
+
+
 class State(TypedDict, total=False):
     detail: str
     run_id: str
@@ -1539,6 +1548,12 @@ def node_work(state: State) -> dict:
                                           "(max_tokens), and no file was written in between",
                 "stop_detail": {"kind": "reply_too_long", "stage": n, "role": role, "consecutive_cut_replies": rt.cut_streak.get(role),
                                 "truncated_calls": rt.meter.truncated, "rtl_files": rtl, "blocks_missing": missing}}
+    except HarnessFault as e:                              # brief 280: the tool server did not start: stop at once, the visit is not counted
+        visits[str(n)] = visits.get(str(n), 1) - 1
+        if visits[str(n)] <= 0:
+            visits.pop(str(n), None)
+        return {"visits": visits, "stop": f"harness fault: {e}",
+                "stop_detail": {"kind": "harness_fault", "stage": n, **e.detail, "visits_charged": 0}}
     except ArmBlocked as e:                                # the Claude Code arm cannot run (auth, CLI): stop, say why
         return {"visits": visits, "stop": f"claude_code blocked: {e}"}
     except BudgetExceeded as e:
@@ -3508,6 +3523,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "token_split": dict(getattr(rt.meter, "split", {})), "budget_scale": getattr(rt.meter, "usd_scale", 1.0), "truncated_calls": getattr(rt.meter, "truncated", 0),       # brief 209b: input / output / cache write / cache read tokens
             "turns": rt.meter.run["turns"], "wall_s": rt.meter.run["seconds"],
             "questions": (state.get("interview") or {}), "stop": state.get("stop"), "stop_detail": state.get("stop_detail"),
+            "harness_fault": state["stop_detail"] if (state.get("stop_detail") or {}).get("kind") == "harness_fault" else None,      # brief 280: a fault of the harness, not a design failure
             "last_rtl_message": (getattr(rt, "last_role_message", None) or {}).get("rtl"),
             "routing_events": routing_events(rt),
             **({"cost_routing": cost_routing_summary(rt, usage)} if (rt.cfg.routing == "on" or rt.cfg.kway > 1) else {}),     # brief 214
