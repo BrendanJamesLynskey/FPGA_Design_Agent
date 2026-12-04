@@ -39,6 +39,12 @@ DOC_READ_ALLOW = {"clarify": (REQUIREMENTS_DOC,), "model": (REQUIREMENTS_DOC,), 
 #: role -> the generated documents it may never read
 DOC_READ_DENY = {"clarify": (DESIGN_SPEC_DOC, VERIFICATION_PLAN_DOC), "model": (DESIGN_SPEC_DOC, VERIFICATION_PLAN_DOC), "tests": (DESIGN_SPEC_DOC,)}
 
+#: brief 275: the files a change request names (``resume --attach FILE``, or a design file the request's text names), copied here by ``pickup.prepare``. Every
+#: role may read them, none may write them, and nothing outside the design directory becomes readable: the copy is a regular file inside the design, so
+#: the jail's resolved-path check still applies. Before this the Clarifier, the Modeller and the Verifier were refused a diff under ``docs/notes/`` (brief 272,
+#: run 2) because their read lists name only their own inputs.
+CHANGE_INPUTS_DIR = "docs/change_inputs"
+
 ROLES: dict[str, dict[str, tuple[str, ...]]] = {
     "clarify": {"read": ("spec.md", "spec.yaml", "data/*"), "write": ("spec.yaml",)},
     "model": {"read": ("spec.yaml", "model.py", "data/*", GAP_REPORT), "write": ("model.py", GAP_REPORT)},      # its own output, to edit on a repair
@@ -102,6 +108,10 @@ class RoleJail(PathJail):
         if write and inside in self.locked():                  # brief 256: a file the spec return kept stays kept
             raise SecurityError("role", f"{inside} was kept by a spec return (the rewind lists it as unchanged, its hash is locked) and may not be written; "
                                         f"if it must change, write {GAP_REPORT} saying which requirement needs it, so a later return can list it as redone")
+        if inside == CHANGE_INPUTS_DIR or inside.startswith(CHANGE_INPUTS_DIR + "/"):
+            if write:                                          # brief 275: the attachments are the user's input, read-only for every role
+                raise SecurityError("role", f"the {self.role} sub-agent may not write {inside}: change inputs are read-only")
+            return real
         if not write and inside in DOC_READ_ALLOW.get(self.role, ()):
             return real
         if not self._ok(inside, self.rules["write" if write else "read"]):

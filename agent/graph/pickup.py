@@ -269,7 +269,65 @@ def copy_design(src: Path, dst: Path) -> list[str]:
     return out
 
 
-def prepare(ddir: Path, rt, entry: dict, change: str | None) -> dict[str, Any]:
+#: brief 275: a file the request's text names is attached automatically only from here (a user's notes), never an RTL, model or test file: the Modeller and the
+#: Verifier work blind of the RTL, so a design file reaches them only through an explicit ``--attach``
+AUTO_ATTACH_DIR = "docs/notes"
+MAX_ATTACH_BYTES = 1_000_000
+_PATH_TOKEN = re.compile(r"[A-Za-z0-9_./-]+")
+
+
+def _attach_name(dst_dir: Path, name: str) -> str:
+    """A file name unused in ``dst_dir``: the base name, else ``stem_2.ext``, ``stem_3.ext``..."""
+    base = re.sub(r"[^A-Za-z0-9_.-]", "_", Path(name).name).lstrip(".") or "attachment"
+    stem, suf = Path(base).stem, Path(base).suffix
+    cand, n = base, 1
+    while (dst_dir / cand).exists():
+        n += 1
+        cand = f"{stem}_{n}{suf}"
+    return cand
+
+
+def attach_inputs(design: Path, files: list[Path] | None, change: str | None) -> list[str]:
+    """Brief 275: copy the change request's attachments into ``design/docs/change_inputs/`` (every role may read the folder, none may write it; see
+    ``roles.CHANGE_INPUTS_DIR``) and return the design-relative paths. The attachments are ``files`` (``resume --attach``, any readable regular file,
+    copied by content, so a symlink gives its target's bytes and no link) and each file under ``docs/notes/`` of the design that the change text names.
+    Attachments left by an earlier resume are removed first (they were that change's, and the folder is the run's own copy). A missing file, a
+    directory or a file over 1 MB is an error: nothing half-attached."""
+    from agent.graph.roles import CHANGE_INPUTS_DIR
+    design = design.resolve()
+    dst = design / CHANGE_INPUTS_DIR
+    if dst.exists():
+        shutil.rmtree(dst)
+    picked: list[Path] = []
+    for f in files or []:
+        f = Path(f)
+        if not f.is_file():
+            raise PickupError(f"--attach {f}: not a file")
+        if f.stat().st_size > MAX_ATTACH_BYTES:
+            raise PickupError(f"--attach {f}: larger than {MAX_ATTACH_BYTES} bytes")
+        picked.append(f)
+    notes = (design / AUTO_ATTACH_DIR).resolve()
+    for tok in dict.fromkeys(_PATH_TOKEN.findall(change or "")):
+        cand = (design / tok.strip("./") if tok.strip("./") else None)
+        if cand is None or not cand.is_file():
+            continue
+        real = cand.resolve()
+        if notes in real.parents and design in real.parents and real.stat().st_size <= MAX_ATTACH_BYTES and real not in [x.resolve() for x in picked]:
+            picked.append(real)
+    out = []
+    for f in picked:
+        dst.mkdir(parents=True, exist_ok=True)
+        name = _attach_name(dst, f.name)
+        shutil.copyfile(f, dst / name)
+        out.append(f"{CHANGE_INPUTS_DIR}/{name}")
+    return out
+
+
+def attachment_note(paths: list[str]) -> str:
+    return (" ATTACHED FILES (read-only, inside the design; read them with read_file): " + ", ".join(paths)) if paths else ""
+
+
+def prepare(ddir: Path, rt, entry: dict, change: str | None, attach: list[Path] | None = None) -> dict[str, Any]:
     """Rebuild the graph state for ``rt`` (a new run named after the design): copy the design, carry the architecture
     approval when the entry is after stage 1, and build the initial graph state."""
     from flow import architecture as arch_mod
@@ -279,6 +337,9 @@ def prepare(ddir: Path, rt, entry: dict, change: str | None) -> dict[str, Any]:
         raise PickupError(f"{H.rel(ddir)} is not in the agent's file layout (no {', '.join(missing)}): the graph cannot "
                           "re-run its gates; re-check it with its own commands instead")
     copied = copy_design(ddir, rt.design)
+    attached = attach_inputs(rt.design, attach, change)      # brief 275: after the copy (which would carry an older resume's), before the request is worded
+    if attached and change:
+        change = change + attachment_note(attached)
     gates = (H.load(ddir).get("state") or {}).get("gates") or {}
     n = entry["stage"]
     if n >= 2 and (rt.design / "architecture.yaml").is_file() and (

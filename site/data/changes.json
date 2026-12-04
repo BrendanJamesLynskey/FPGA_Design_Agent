@@ -129,12 +129,13 @@
    400,
    401,
    402,
-   403
+   403,
+   404
   ],
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 86,
+   "changes_n": 87,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -2480,6 +2481,13 @@
     "pages": [],
     "pr": 403,
     "title": "Block-alone out-of-context builds now put an input and an output delay (a quarter of the clock period by default"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 404,
+    "title": "Three small gaps in changing an existing design were closed. A file a change request points at (a diff or a note) can now be attached with `resume --attach`"
    }
   ],
   "smaller": {
@@ -2961,17 +2969,33 @@
       }
      ],
      "text": "Block-alone out-of-context builds now put an input and an output delay (a quarter of the clock period by default, and a setting) on every port but the clock, so a path from a register on a gated clock to an output port is timed instead of ignored. Measured on three small own blocks on an Artix part at a 10 ns clock: an output register on a gated clock had 1.94 ns less slack than the same output on the free-running clock or with clock enables only; before, that path was not timed at all. The absolute slack carries about 1.6 ns of clock insertion for every output, so the difference between variants is the figure to read. One part, one clock, one placement per row."
+    },
+    {
+     "evidence": [
+      {
+       "path": "docs/agent.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-04",
+       "n": 404,
+       "title": "275: change-path small fixes (resume --attach, handover resource numbers, resume --no-shell)"
+      }
+     ],
+     "text": "Three small gaps in changing an existing design were closed. A file a change request points at (a diff or a note) can now be attached with `resume --attach`, and every role may read it, none may write it, and nothing outside the design folder becomes readable; before, only the Designer could read it and the other three roles had to work from the description. The handover checker, which refuses numbers that no record backs, now accepts a figure such as a build's peak memory when it is in the run's own resource record, and still refuses a number found in no record. And `resume` takes `--no-shell`, as `run` does. Checked with the model mocked, no live run."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 86 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 87 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 86,
+   "changes_n": 87,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
