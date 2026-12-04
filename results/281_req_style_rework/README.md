@@ -79,6 +79,27 @@ Rows that break each rule, old code against new ([corpus_changes.json](corpus_ch
 
 Every other rule is unchanged (02: 3, 03: 0, 04: 311, 06: 6, 08: 230, 09: 212, 10: 0). Requirements with at least one finding: 354 before, 352 now. The 50 unit findings lost are, on inspection of the lost matches, brief and decision numbers, "20 in all"-type tallies, "W up to 200"-type parameter bounds, version numbers and a few fractions ("0.95", "1.0"); 12 remain, including "59" in "MSS below 59", a true positive of the 269 labels.
 
+## Second reader (added after merge, 2026-12-04)
+
+A second model (Haiku 5.5) labelled the same 60 statements blind, as for 277: it saw only the statement texts and the rule sheet with no word lists ([../277_req_style_recall/second_reader/reader_instructions.md](../277_req_style_recall/second_reader/reader_instructions.md)), never the first labels, the code or its findings. Still a model, not a human.
+
+| Rule | First reader positives | Second reader positives | Both | Agreement | Cohen's kappa | Code 1.2 against the second reader: TP / FP / FN | Code 1.1, same |
+|---|---|---|---|---|---|---|---|
+| 01 vague | 8 | 16 | 8 | 0.87 | 0.59 | 9 / 5 / 7 (recall 0.56, precision 0.64) | 9 / 5 / 7 |
+| 04 compound | 43 | 44 | 43 | 0.98 | 0.96 | | |
+| 05 no unit | 1 | 3 | 1 | 0.97 | 0.49 | 1 / 1 / 2 | 2 / 5 / 1 |
+| 06 no tolerance | 3 | 3 | 3 | 1.00 | 1.00 | | |
+| 07 pronoun | 22 | 31 | 21 | 0.82 | 0.64 | 30 / 1 / 1 (precision 0.97) | 30 / 1 / 1 |
+| 08 negative | 27 | 28 | 27 | 0.98 | 0.97 | | |
+| 09 cross-reference | 35 | 32 | 29 | 0.85 | 0.70 | 24 / 1 / 8 | 24 / 1 / 8 |
+
+Rule 02 had one positive from each reader (the same statement); rule 03 none. Reading:
+- **Pronoun:** this reader, like the first, marked pronouns broadly rather than only unclear ones, and against it the code's precision is 0.97, so most of the nine "wrong flags" against the first labels were labelling misses, as the report suggested. The "every pronoun" definition is what both readers applied; an "unclear referent only" rule would need a model judge.
+- **Vague:** against this reader the rule finds 9 of 16 (recall 0.56, precision 0.64): below both pre-registered targets, and **rules 1.1 and 1.2 score the same** on this sample. The readers still disagree on what is vague (kappa 0.59), so the vague rule's figures depend on the reader.
+- **Unit:** the one fresh-sample gain that holds: wrong flags 5 to 1.
+
+Records: [second_reader/labels60_second_reader.json](second_reader/labels60_second_reader.json), [second_reader/scores_code_vs_second_reader.json](second_reader/scores_code_vs_second_reader.json).
+
 ## Records
 
 - [PREREG.md](PREREG.md), [sample60.json](sample60.json), [labels60.json](labels60.json): the plan, the sample and the labels with their time.
