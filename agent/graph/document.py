@@ -1033,6 +1033,38 @@ def write_handover(design: Path, h: dict) -> None:
     H.write(design, build_id=False)                 # keeps only marked prose blocks of an existing README
 
 
+#: brief 273: what a code-only handover leaves out (the Designer's prose fields) and says so
+PARTIAL_MISSING = ("title and summary (code wrote a plain title and a fixed summary)", "scope_not (one fixed line)",
+                   "interfaces (one entry saying not written) and resets (empty)", "parameter legal ranges and notes (marked not written)",
+                   "next_steps (fixed commands only)")
+
+
+def partial_handover(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: dict | None, stop: str | None,
+                     verif_level: str | None = None, resumed_from: str | None = None, carried: list[str] | None = None,
+                     why: str = "the run had documentation off, so no Designer prose was written") -> dict:
+    """Brief 273: a handover from code alone, for a run that ends at or after stage 2 without the DOC step (``--docs off``, or the step
+    failed before it wrote one). Same schema and same code-owned fields as :func:`draft`; every prose field the Designer would write is
+    an explicit statement that it is not written (never invented text or numbers), a gap says so, and the top-level ``partial`` marker
+    names what is missing so ``agent resume`` can print it. Raises ValueError when the draft does not validate."""
+    h, required = draft(design, run_dir, run_id=run_id, board=board, gates_last=gates_last, stop=stop, verif_level=verif_level,
+                        resumed_from=resumed_from, carried=carried)
+    h["title"] = f"{design.name.replace('_', ' ')} (handover written by code, no prose)"
+    h["summary"] = (f"This handover was written by code from the run records of {run_id} without the Designer's prose, because {why}. "
+                    "Facts, file list, gates, evidence and commands come from the records; descriptive text is not written.")
+    h["scope_not"] = ["Descriptive prose: nothing here says what the design is for beyond its spec.yaml."]
+    nw = "not written: see spec.yaml and the RTL"
+    h["resets"], h["interfaces"] = [], [{"name": "not written", "type": "not written", "note": nw}]
+    for p in h["parameters"]:
+        p["legal"], p["note"] = nw, nw
+        p.pop("_spec_timing", None)
+    h["next_steps"] = [f"Write the prose: python -m agent document {H.rel(run_dir)} (needs a model), then re-check with flow.handover."]
+    h["gaps"] = [{"about": "prose", "text": f"The Designer's prose is not written: {why}. Resets are empty; interfaces and parameter ranges are marked not written."},
+                 *h["gaps"]]
+    h["partial"] = {"reason": why, "missing": list(PARTIAL_MISSING)}
+    write_handover(design, h)
+    return {"partial": True, "required_gaps": required, "missing": list(PARTIAL_MISSING)}
+
+
 def document(design: Path, run_dir: Path, llm: LLM, *, run_id: str, board: str, gates_last: dict | None,
              stop: str | None, verif_level: str | None = None, resumed_from: str | None = None,
              carried: list[str] | None = None, passes: int = DOC_PASSES, log: Path | None = None) -> dict:

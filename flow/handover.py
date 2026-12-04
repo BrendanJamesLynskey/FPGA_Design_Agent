@@ -193,7 +193,7 @@ def fill(h: dict, ddir: Path, build_id: bool = False) -> dict:
 
 def dump(h: dict) -> str:
     order = ["schema", "id", "title", "kind", "produced_by", "summary", "scope_not", "target", "clocks", "resets",
-             "interfaces", "registers", "parameters", "files", "commands", "evidence", "measurements", "security", "gaps", "next_steps",
+             "interfaces", "registers", "parameters", "files", "commands", "evidence", "measurements", "security", "partial", "gaps", "next_steps",
              "open_questions", "history", "agent_run", "numbers_allow", "state"]
     out = {k: h[k] for k in order if k in h}
     out.update({k: v for k, v in h.items() if k not in out})
@@ -663,6 +663,9 @@ def render_readme(h: dict, ddir: Path, prose: dict, svgs: dict) -> str:
     L += ["", f"Kind: {h['kind']}; {who[h['produced_by']]}"
           + (f" (agent run `{h['agent_run']['run_id']}`, [record]({_link(h['agent_run']['record'], ddir)}))"
              if h.get("agent_run") else "") + f". State: {h['state']['stage']}. For an agent: [AGENT.md](AGENT.md)."]
+    if h.get("partial"):                     # brief 273: a handover written by code alone
+        L += ["", "**Partial handover** (written by code, no Designer prose): " + h["partial"]["reason"] + ". Missing: "
+              + "; ".join(h["partial"]["missing"]) + "."]
     if run_line(h.get("agent_run") or {}):
         L += ["", "Run: " + run_line(h["agent_run"]) + " (from the run record)."]
     if "architecture.svg" in svgs:
