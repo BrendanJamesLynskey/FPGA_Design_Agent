@@ -24,6 +24,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from agent.graph import closure_recipes as R          # noqa: E402
+from flow import placement_id as PID                 # noqa: E402
 from flow import tournament as T                      # noqa: E402
 
 
@@ -40,7 +41,7 @@ def run_one(plan: R.ImplPlan, start_dcp: Path, wd: Path, peak_g: float, clock_ns
     """One candidate: write run.tcl, run Vivado under a memory-capped scope, parse the reports. Never raises on a Vivado failure: the status says."""
     wd.mkdir(parents=True, exist_ok=True)
     tcl = wd / "run.tcl"
-    tcl.write_text(R.render_impl_tcl(plan, str(start_dcp), str(wd)))
+    tcl.write_text(R.render_impl_tcl(plan, str(start_dcp), str(wd), fingerprint_tcl=str(ROOT / "flow" / "placement_id.tcl")))
     log = wd / "vivado.log"
     t0 = time.time()
     p = subprocess.run(T._child_cmd(tcl, log, peak_g + 1), stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=timeout_s)
@@ -51,6 +52,11 @@ def run_one(plan: R.ImplPlan, start_dcp: Path, wd: Path, peak_g: float, clock_ns
             out = {"status": "error: " + err[:200], "error_from_vivado": True}
     if p.returncode != 0 and out.get("status") == "ok":
         out["status"] = f"vivado exit {p.returncode}"
+    if out.get("status") == "ok":                              # brief 284: the placement fingerprint (hashes, cell count, WNS) of this run
+        pid = PID.record(wd)
+        if pid:
+            out["placement_id"] = pid
+            out["fingerprint"] = PID.identity(pid)
     out.update({"clock_ns": clock_ns, "wall_s": round(time.time() - t0, 1), "plan": plan.to_dict()})
     return out
 

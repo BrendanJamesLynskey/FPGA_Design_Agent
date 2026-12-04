@@ -38,6 +38,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from agent.core import managed as M  # noqa: E402
 from flow import managed_import as MI  # noqa: E402
+from flow import placement_id as PID  # noqa: E402
 
 
 # --- the import check ---------------------------------------------------------------------------------------------------
@@ -281,10 +282,18 @@ def compare_placements(runs: list[dict[str, Any]], tolerance_ps: int, declared_b
         if run.get("budgets"):
             rec["budget_problems"] = MI.check_budgets(declared_budgets or [], MI.parse_budgets(run["budgets"]))
             rec["budgets"] = MI.parse_budgets(run["budgets"])
+        # brief 284: the whole design's placement and routing fingerprint (flow/placement_id.tcl, called by managed_placement_run.tcl), when the run wrote one
+        PID.record(d, prefix=pre + "_")
+        pid_file = d / f"{pre}_placement_id.json"
+        if pid_file.is_file():
+            rec["placement_fingerprint"] = PID.identity(json.loads(pid_file.read_text()))
         out["placements"][run["tag"]] = rec
     ps = out["placements"]
     rest = [v for k, v in list(ps.items())[1:]]
     out["placements_tried"] = len(ps)
+    # brief 284: "N placements" means N distinct fingerprints. None when any run has no fingerprint (older evidence): then only the count tried is known.
+    fps = [v.get("placement_fingerprint") for v in ps.values()]
+    out["placements_distinct"] = len(set(fps)) if fps and all(fps) else None
     problems = []
     for tag, v in ps.items():
         if not v["cells_not_moved_by_vivado"]:
@@ -389,7 +398,7 @@ def record_placement_evidence(design: Path, comp_name: str, ev: dict[str, Any]) 
     project = M.load(design)
     comp = project.component(comp_name)
     return M.write_evidence(project, comp, "placement", {"passed": ev["passed"], "placements_tried": ev["placements_tried"],
-                                                         "tolerance_ps": ev["tolerance_ps"], "problems": ev["problems"], "summary": ev["summary"]})
+                                                         "placements_distinct": ev.get("placements_distinct"), "tolerance_ps": ev["tolerance_ps"], "problems": ev["problems"], "summary": ev["summary"]})
 
 
 # --- command line --------------------------------------------------------------------------------------------------------------

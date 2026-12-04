@@ -67,6 +67,7 @@ source $flow_dir/mcp_paths.tcl
 source $flow_dir/io_paths.tcl
 source $flow_dir/iob_paths.tcl
 source $flow_dir/result_hash.tcl
+source $flow_dir/placement_id.tcl   ;# brief 284: placement fingerprint (placement_fingerprint), read by flow/placement_id.py
 source $flow_dir/security.tcl     ;# brief 196: production_secure settings and the evidence dump (definitions only)
 source $flow_dir/dsp_cells.tcl
 source $flow_dir/power_levers.tcl      ;# brief 266: fda_power_levers (off unless FDA_POWER_LEVERS=1)
@@ -299,6 +300,9 @@ if {$resume_from ne "route"} {
     phys_opt_design
     stage phys_opt
     fda_inspect_ckpt $out post_place
+    # brief 284: placement fingerprint after placement and phys_opt (cells only; flow/placement_id.py hashes it and removes the dump)
+    placement_fingerprint $out/placement_place.txt 0
+    stage placement_id_place
     # stage post_place: UG949 ch. 6 "Pre- and Post-Placement" (large hold violations
     # must be fixed before routing) and figure 113 "Baselining the Design"
     report_timing_summary -max_paths 10 -file $out/timing_summary_place.rpt
@@ -311,6 +315,9 @@ if {$resume_from ne "route"} {
     route_design
     stage route
     write_checkpoint -force $out/post_route.dcp
+    # brief 284: the routed fingerprint (cells and the routing, so that a route-only difference shows); the net lines cost the most, see results/284_placement_fingerprint
+    placement_fingerprint $out/placement_route.txt 1
+    stage placement_id_route
     if {[info exists incremental_ref] && $incremental_ref ne ""} {
         report_incremental_reuse -file $out/incremental_reuse.rpt
     }
@@ -380,7 +387,7 @@ if {$resume_from ne "route"} {
     set n [copy_reports $resume_dir $out [list {*}$synth_files *_place*.rpt timing_margin.txt post_route.dcp \
         timing_summary.rpt check_timing.rpt utilization.rpt utilization_hier.rpt methodology.rpt cdc.rpt drc.rpt \
         qor_assessment_route.rpt *_route.rpt *_route.txt timing_worst_*.rpt power.rpt io.rpt xprobe.json \
-        result_dump.txt incremental_reuse.rpt]]
+        result_dump.txt placement_id.json incremental_reuse.rpt]]
     puts "FLOW-RESUMED from $resume_dir/post_route.dcp ($n files copied)"
     stage resumed_route
 }

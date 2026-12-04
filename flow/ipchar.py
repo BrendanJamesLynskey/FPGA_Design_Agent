@@ -32,6 +32,7 @@ sys.path.insert(0, str(ROOT))
 from flow import fmax_cap  # noqa: E402
 from flow import ooc_clock_src  # noqa: E402
 from flow import ipvariants as iv  # noqa: E402
+from flow import placement_id  # noqa: E402
 
 BUILD = ROOT / "build" / "ipchar"
 
@@ -206,6 +207,8 @@ def run(blocks: list[str], part: str, only: set[str], dry: bool, clock_ns: float
            "-source", str(ROOT / "flow" / "ipchar.tcl"), "-tclargs", str(batch / "jobs.tcl")]
     print(f"ipchar: running {len(js)} jobs in one Vivado session (memory-capped scope {unit})")
     rc = subprocess.run(cmd, cwd=batch).returncode
+    for j in js:                                  # brief 284: hash each job's placement dumps into <wd>/placement_id.json (not in the char JSON)
+        placement_id.record(j["wd"])
     for b in blocks:
         print("ipchar: wrote", record(b, part, [j for j in js if j["block"] == b]).relative_to(ROOT))
     return rc

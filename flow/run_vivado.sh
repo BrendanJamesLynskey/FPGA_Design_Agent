@@ -171,6 +171,9 @@ rj.write_text(json.dumps(run, indent=2) + "\n")' "$out" "$decision"
     "$PY" "$ROOT/flow/result_hash.py" "$out/result_dump.txt" --json "$out/result_hash.json" >/dev/null || true
   fi
 
+  # brief 284: hash the placement fingerprint dumps (flow/placement_id.tcl), write placement_id.json, remove the dumps
+  "$PY" "$ROOT/flow/placement_id.py" record "$out" >/dev/null || true
+
   "$PY" - "$out" "$rc" "$t_start" "$t_end" "$peak" "$MEM_MAX" "$REL" "$variant" "$VIVADO" \
       "$anon" "$swap" "$hits" "$ooms" "$THREADS" "$unit" <<'EOF'
 import json, re, subprocess, sys
@@ -206,6 +209,8 @@ run = {
 }
 if (out / "result_hash.json").exists():
     run["result_hash"] = json.loads((out / "result_hash.json").read_text())
+if (out / "placement_id.json").exists():
+    run["placement_id"] = json.loads((out / "placement_id.json").read_text())
 (out / "run.json").write_text(json.dumps(run, indent=2) + "\n")
 print(f"run_vivado: {rel} {variant}: exit {rc}, {run['wall_s']} s, "
       f"Vivado peak RSS {run['vivado_peak_rss_mib']} MiB, scope peak {run['scope_memory_peak_mib']} MiB "

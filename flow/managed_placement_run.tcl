@@ -48,6 +48,9 @@ place_design -directive [env_or FDA_PR_DIRECTIVE Default]
 lap place
 route_design
 lap route
+# brief 284: the whole design's placement and routing as a fingerprint dump (flow/placement_id.py hashes it), so that two placements that are the same are seen to be
+source [file join [file dirname [info script]] placement_id.tcl]
+placement_fingerprint ${out}_placement_route.txt 1
 cell_sites $cell ${out}_sites_after.txt
 route_sig  $block_nets ${out}_routes_after.txt
 write_checkpoint -force ${out}_routed.dcp

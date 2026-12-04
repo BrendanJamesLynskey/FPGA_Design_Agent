@@ -389,9 +389,9 @@ def trust(project: Project, comp: Component) -> tuple[str, list[str]]:
         return "documented", ["the files were not compared with the upstream commit (run flow/managed_rtl_import.py check --upstream <clone>)"]
     if comp.level == "placed_routed":
         pe = ev.get("placement") or {}
-        if not (pe.get("passed") is True and pe.get("component_sha256") == h and pe.get("placements_tried") in range(2, 10_000)):
+        if not (pe.get("passed") is True and pe.get("component_sha256") == h and (pe["placements_distinct"] if pe.get("placements_distinct") is not None else pe.get("placements_tried")) in range(2, 10_000)):
             return "verified", ["no passing placement evidence (the block's internal timing across every placement tried) for the current content"
-                                if not pe else "placement evidence is stale, failed, or covers fewer than two placements"]
+                                if not pe else "placement evidence is stale, failed, or covers fewer than two distinct placements (brief 284: distinct fingerprints when recorded)"]
     b = ev.get("built") or {}
     if not (b.get("gates_clean") is True and b.get("component_sha256") == h):
         return "verified", ["no build in this project with every gate clean on the current content"]
