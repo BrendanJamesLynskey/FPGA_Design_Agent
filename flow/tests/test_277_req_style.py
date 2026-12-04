@@ -52,7 +52,8 @@ def test_the_rules_file_lists_the_same_size_words() -> None:
 def test_all_caps_identifier_is_not_a_pronoun() -> None:
     assert hits("REQ-STYLE-07", "The divider runs for IT iterations at the given A.") == []
     assert hits("REQ-STYLE-07", "The divider runs for it iterations.") == ["it"]
-    assert hits("REQ-STYLE-07", "THIS block and this block.") == ["this"]
+    assert hits("REQ-STYLE-07", "THIS block and this block.") == []                      # brief 281: "this block" is a determiner, not a pronoun
+    assert hits("REQ-STYLE-07", "THIS is exact and this is exact.") == ["this"]
 
 
 def test_rather_than_is_not_vague_but_rather_alone_is() -> None:

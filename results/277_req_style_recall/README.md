@@ -120,3 +120,7 @@ python -m pytest -q flow/tests/test_277_req_style.py flow/tests/test_269_req_sty
 ```
 
 The old figures come from running the same commands at `origin/main` 1ab1c054 (git worktree of that commit).
+
+## Afterwards
+
+Brief 281 reworked rules 01, 05 and 07 from this folder's labels and both readers' marks (rules 1.2) and scored them on a second fresh sample: [results/281_req_style_rework](../281_req_style_rework/README.md).
