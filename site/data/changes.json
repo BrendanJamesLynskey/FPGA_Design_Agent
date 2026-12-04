@@ -133,7 +133,8 @@
    404,
    405,
    406,
-   407
+   407,
+   409
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -141,7 +142,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 90,
+   "changes_n": 91,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -2529,6 +2530,13 @@
     "pages": [],
     "pr": 407,
     "title": "A change request with an attached file was run live for the first time. On the agent's own LED dimmer and counter design"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 409,
+    "title": "A run on the Claude Code route now stops at once when the agent's tool server does not start. The session start record lists each tool server with a status; the run reads it while the call is still running"
    }
   ],
   "smaller": {
@@ -3082,12 +3090,32 @@
       }
      ],
      "text": "A change request with an attached file was run live for the first time. On the agent's own LED dimmer and counter design, the request said only to apply the attached change; the file defined a new step register and a new wrap counter. The Clarifier, Modeller, Verifier and Designer each read the attached file (1 read each, from the tool log), the change appears in the spec, model, bench and RTL, and the agent's own checks passed through the RTL stage (103 turns, 4.0777 USD plan-cost estimate, Claude Code with claude-sonnet-5-5, effort medium). Before, only the Designer could read such a file. A first attempt failed because the test environment could not start the agent's tool server; it is recorded and not counted. One run, one design; the checks are the agent's own, no role's reply names the file, and the later stages (build, timing, board) were not run."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/280_harness_fail_fast_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/280_harness_fail_fast_report.md"
+      },
+      {
+       "path": "agent/tests/test_280_fail_fast.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/tests/test_280_fail_fast.py"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-04",
+       "n": 409,
+       "title": "280: a run stops at once when the tool server fails to start; resume --name; agent records"
+      }
+     ],
+     "text": "A run on the Claude Code route now stops at once when the agent's tool server does not start. The session start record lists each tool server with a status; the run reads it while the call is still running, ends the call if any server is not connected, charges no turns, tokens or visit, and stops with a plain message naming the server, its status and the likely cause (the Python that starts the server cannot import the agent's libraries), exit status five, and a harness-fault field in the run summary so it is counted apart from design failures. The doctor command also checks that Python and that a linked virtual environment is not broken. Resuming a design takes a name for the new run folder, checked by the same naming rule as a new run. A new records command writes the files a results folder should keep from a live run (summary, resume record, role usage, and the tool log cut down to time, role, stage, tool, path and outcome for the files a brief names), so counts can be recomputed after the run folder is gone."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 90 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 91 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3095,7 +3123,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 90,
+   "changes_n": 91,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
