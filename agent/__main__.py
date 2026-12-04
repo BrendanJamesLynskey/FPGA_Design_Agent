@@ -446,12 +446,13 @@ def pickup_cmd(a) -> int:
     old_cfg = (ROOT / ar["record"]).parent / "config.json" if ar.get("record") else None
     verif = a.verif_level or (json.loads(old_cfg.read_text()).get("verif_level") if old_cfg and old_cfg.is_file() else None) or "V3"
     sk_routing = getattr(a, "skill_routing", None) or "off"          # brief 273: the same option and default as `run`
-    report["settings"] = {"board": board, "verif_level": verif, "skill_routing": sk_routing}
+    no_shell = bool(getattr(a, "no_shell", False))                   # brief 275: as for `run`; also set by the design's own marker and by a board with no UART
+    report["settings"] = {"board": board, "verif_level": verif, "skill_routing": sk_routing, "no_shell": no_shell}
     cfg = Config(spec_md=ddir / "spec.md", name=ddir.name, board=board, model=a.model, stop_after=a.stop_after,
                  harness=a.harness, cc_model=a.cc_model, cc_effort=a.cc_effort, verif_level=verif,
                  profile=a.profile, roles=parse_roles(a.roles), docs=a.docs, permissions=permission_spec(a, ddir.name, build_parser()),
                  skill_routing=sk_routing, router_model=getattr(a, "router_model", None), router_k=getattr(a, "router_k", None) or 8,
-                 **model_kwargs(a, sys.argv[1:]))
+                 no_shell=no_shell, **model_kwargs(a, sys.argv[1:]))
     cfg.role_models()
     if a.max_usd is not None:
         cfg.run_limits["usd"] = a.max_usd
@@ -462,7 +463,7 @@ def pickup_cmd(a) -> int:
         print(f"resume: {e}", file=sys.stderr)
         return 2
     try:
-        state = pickup.prepare(ddir, rt, entry, a.change)
+        state = pickup.prepare(ddir, rt, entry, a.change, attach=getattr(a, "attach", None))
         if getattr(a, "revise_goals", None) is not None:           # brief 159: the typed goals (and a retarget) go into the run's copy, never the source
             from agent.graph import revise as _rv
             report["revise_written"] = _rv.write_goals(Path(rt.design), a.revise_goals, getattr(a, "revise_retarget", None),
@@ -471,6 +472,11 @@ def pickup_cmd(a) -> int:
         print(f"resume: {e}", file=sys.stderr)
         return 2
     report["run_id"] = rt.run_id
+    from flow import srcorder as _so
+    report["settings"]["no_shell_in_effect"] = bool(_so.no_shell(Path(rt.design)))      # brief 275: the flag, the design's marker or the board
+    _ci = Path(rt.design) / "docs" / "change_inputs"           # brief 275: what every role may read besides its own inputs (read-only)
+    if _ci.is_dir():
+        report["change_inputs"] = sorted(f"docs/change_inputs/{f.name}" for f in _ci.iterdir() if f.is_file())
     if scope is not None:                            # the scope and the plan go to the run's design copy, where its tools read them
         managed.start_run(managed.load(Path(rt.design)), scope)
         report["scope_record"] = record_scope_in_config(rt.run_dir, Path(rt.design))      # config.json (and summary.json at the end) carry it
@@ -830,6 +836,14 @@ def build_parser() -> argparse.ArgumentParser:
                          "resume.json record which was used")
     rs.add_argument("--router-model", help="brief 273: as for `run`")
     rs.add_argument("--router-k", type=int, default=8, help="brief 273: as for `run`")
+    rs.add_argument("--no-shell", action="store_true",
+                    help="brief 275: as for `run`: build, lint and simulate without the test shell (the subject is the USB-UART itself). The design's own "
+                         "no-shell marker and a board with no UART (KR260) already imply it; resume.json records the setting")
+    rs.add_argument("--attach", type=Path, action="append", default=[], metavar="FILE",
+                    help="brief 275, design resume: a file the change request refers to (a diff, a note, a log), repeatable. It is copied into the run's "
+                         "docs/change_inputs/ and named in the request; every role (clarify, model, tests, rtl) may read it, none may write it, and nothing "
+                         "outside the design folder becomes readable. A design file under docs/notes/ that the request text names is attached the same way. "
+                         "The Modeller and the Verifier work blind of the RTL: do not attach RTL if that must hold")
     rs.add_argument("--allow-fable", action="store_true", help="the owner's flag: permits Fable on a claude_code endpoint")
     rs.add_argument("--allow-model-change", action="store_true", help="resume a run although its model table hash has changed")
     from agent.graph.revise import add_parser as _revise_parser         # brief 159
