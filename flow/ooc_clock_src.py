@@ -13,6 +13,11 @@ drives it, so the tool times the insertion delay.
 ``site(part)`` gives the property value (BUFGCTRL_X0Y16 for a 7-series or Zynq-7000 part: the site AMD's method and the brief 271 runs used; every 7-series device
 has BUFGCTRL_X0Y0 to X0Y31), and ``None`` for a part it was not measured on (the run then keeps no buffer, as before). The environment variable
 ``FDA_OOC_CLK_SRC`` overrides it: a site name, or ``none`` to turn the property off (the old behaviour, for a before and after comparison).
+
+Brief 274 adds the boundary delays. A block-alone run leaves its ports unconstrained, so a path from a register on a gated clock to an output port was never timed
+against ``clk`` and the skew stayed invisible. ``io_fraction()`` gives the default budget (0.25 of the clock period, both ways); the flows (``flow/ipchar.tcl``, ``flow/arith_pareto.py``) set
+``set_input_delay`` and ``set_output_delay`` relative to ``clk`` on every port but the clock. ``FDA_OOC_IO_DELAY_FRAC`` sets the fraction; ``0`` or ``none`` turns the
+constraints off. Board tops (``flow/build.tcl``) never use them: their ports are real pins with the board's own constraints.
 """
 from __future__ import annotations
 
@@ -27,6 +32,10 @@ except ImportError:                                   # run as a script
 #: families (flow/fmax_cap.py keys) the site was measured on
 SITES = {"a7": "BUFGCTRL_X0Y16", "z7": "BUFGCTRL_X0Y16"}
 ENV = "FDA_OOC_CLK_SRC"
+ENV_IO = "FDA_OOC_IO_DELAY_FRAC"
+#: share of the clock period given to the parent design on each side of a block-alone run: the input delay is the time the parent logic takes before the port, the
+#: output delay the time it needs after it (routing, a little logic, setup). A quarter leaves the block three quarters of the period.
+DEFAULT_IO_FRACTION = 0.25
 
 
 def site(part: str) -> str | None:
@@ -42,6 +51,19 @@ def tcl_set(port_expr: str, site_var: str = "clk_src") -> str:
     return (f'if {{${site_var} ne ""}} {{\n'
             f'    if {{[catch {{set_property HD.CLK_SRC ${site_var} {port_expr}}} cs_err]}} {{ puts "ooc clock source: $cs_err" }}\n'
             f'}}')
+
+
+def io_fraction() -> float:
+    """The boundary budget of a block-alone out-of-context run as a fraction of the clock period; 0.0 means no boundary constraints."""
+    v = os.environ.get(ENV_IO)
+    if v is None or not v.strip():
+        return DEFAULT_IO_FRACTION
+    if v.strip().lower() == "none":
+        return 0.0
+    f = float(v)
+    if not 0.0 <= f < 1.0:
+        raise ValueError(f"{ENV_IO} must be from 0 up to (not including) 1, got {v}")
+    return f
 
 
 if __name__ == "__main__":

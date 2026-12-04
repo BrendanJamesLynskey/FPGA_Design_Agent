@@ -2,7 +2,7 @@
 #   vivado -mode batch -source flow/ipchar.tcl -tclargs <jobs.tcl>
 # <jobs.tcl> (written by flow/ipchar.py) sets ipchar(part), ipchar(sources) and ipchar(jobs): a list of
 #   {name top workdir clock_ns generics}
-# where generics is a flat name/value list. ipchar(clk_src) is the HD.CLK_SRC site for the clock port (flow/ooc_clock_src.py; empty: none). For each job: synth_design -mode out_of_context, clock on port clk, then
+# where generics is a flat name/value list. ipchar(clk_src) is the HD.CLK_SRC site for the clock port (flow/ooc_clock_src.py; empty: none); ipchar(io_frac) is the boundary delay as a fraction of the period (0: none). For each job: synth_design -mode out_of_context, clock on port clk, then
 # opt, place and route, and the utilisation, timing and vectorless power reports into the job's workdir. A failing job
 # writes <workdir>/error.txt and the next job runs.
 set_param general.maxThreads 1
@@ -29,6 +29,15 @@ foreach job $ipchar(jobs) {
         if {$ipchar(clk_src) ne ""} {
             if {[catch {set_property HD.CLK_SRC $ipchar(clk_src) [get_ports $clkport]} cs_err]} { puts "ipchar: clock source: $cs_err" }
         }
+        # brief 274: block-alone boundary budget, set_input_delay / set_output_delay on clk (flow/ooc_clock_src.py tcl_boundary; ipchar(io_frac) 0: none)
+        set io_frac $ipchar(io_frac)
+        if {$io_frac > 0} {
+            set io_d [expr {$io_frac * $clock_ns}]
+            set io_in [get_ports -quiet -filter "DIRECTION == IN && NAME != $clkport" *]
+            set io_out [get_ports -quiet -filter "DIRECTION == OUT" *]
+            if {[llength $io_in]} { if {[catch {set_input_delay -clock clk $io_d $io_in} io_err]} { puts "ipchar: boundary: $io_err" } }
+            if {[llength $io_out]} { if {[catch {set_output_delay -clock clk $io_d $io_out} io_err]} { puts "ipchar: boundary: $io_err" } }
+        }
         report_utilization -file $wd/utilization_synth.rpt
         opt_design
         place_design
@@ -37,6 +46,8 @@ foreach job $ipchar(jobs) {
         report_timing_summary -max_paths 3 -file $wd/timing_summary.rpt
         report_timing -delay_type max -max_paths 1 -file $wd/timing_worst_setup.rpt
         report_timing -delay_type min -max_paths 1 -file $wd/timing_worst_hold.rpt
+        # brief 274: the worst path into an output port (empty when the ports are unconstrained), with the clock skew
+        catch {report_timing -delay_type max -max_paths 1 -to [get_ports -quiet -filter "DIRECTION == OUT" *] -file $wd/timing_worst_output.rpt}
         report_utilization -hierarchical -file $wd/utilization_hier.rpt
         report_power -file $wd/power.rpt
         set f [open $wd/done.txt w]; puts $f [expr {[clock seconds] - $t0}]; close $f
