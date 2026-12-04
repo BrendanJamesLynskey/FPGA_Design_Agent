@@ -121,3 +121,7 @@ The evaluation needs a Vivado 2026.1 install and a heavy slot: `tools/qor/run_17
 
 Single runs with no seed repeats, so differences under about 0.03 ns are not shown to be real. Only five small out-of-context arithmetic blocks, not full designs.
 Triage thresholds are untuned and were not scored against these outcomes. The cheaper two-step variant (default against retime, then strategies) is not measured. K26 Fmax is capped at 725.2 MHz, so K26 rows are compared on WNS.
+
+## Note from brief 284 (2026-12-04): how many of the 20 candidates were distinct
+
+Added after the fact; nothing above is edited. From the stored reports (hints, not proof; no placement fingerprint was recorded then): per synthesis, the ten implementation sets gave 10 distinct results on the adder and 7, 7, 6 and 8 on divider, isqrt, lzc and mac; sets that share the place and route directives (for example `extra_netdelay` and `amd:Performance_NetDelay_high`) gave identical WNS, TNS, hold slack and area. So "the best AMD strategy equalled the best result on 4 of 5 designs" is partly one placement reached by two names, and the cost multiples count runs, not distinct results. The winners and gains stand. See [results/284_placement_fingerprint](../284_placement_fingerprint/README.md).

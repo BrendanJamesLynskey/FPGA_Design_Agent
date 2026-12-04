@@ -37,6 +37,11 @@ Vivado** by `python3 -m flow.tournament strategies` (every strategy's step direc
 The 177 predictor `rule_v0` is a step function of the same WNS, so it is recorded (`p_pass`) but adds no ordering. Every candidate is kept in
 `tournament.json` with `rank`, `kept` and `dropped_because`; each prediction is appended to `build/tournament/tournament_log.jsonl` and `score` joins it with the routed outcome.
 
+**How many of the candidates are distinct (brief 284).** The tournament's implementation sets are not all different placements: in the recorded 178 runs, the sets that share a place directive and a route
+directive gave the same WNS, TNS, hold slack and area (for example `extra_netdelay` and `amd:Performance_NetDelay_high`, or `explore` and `default` on lzc), so a count of "20 candidates" is
+fewer distinct results ([results/284_placement_fingerprint](../results/284_placement_fingerprint/README.md): hints from the reports, not proof). The tournament's own runs do not yet record the fingerprint of
+`flow/placement_id.py` (the closure runner does); a tournament that did could skip, or count once, a set whose fingerprint equals an earlier one. Not built here.
+
 ## Resource rules (owner decision 32, 2026-11-22)
 
 * **Synthesis stage (light class):** the tournament takes ONE heavy slot whose text names it and its declared total peak (`178: tournament <design> synth, ... total peak <N>G`),

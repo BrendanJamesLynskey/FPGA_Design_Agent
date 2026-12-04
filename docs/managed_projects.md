@@ -173,7 +173,7 @@ with coordinates removed); every block-internal path delay against the delivered
 `eqy` proves the relocated netlist equal to the delivered one. `passed` needs every check at every placement, with the delay differences inside
 `timing_tolerance_ps`.
 
-**Trust.** `built` needs the placement evidence for the current content, covering at least two placements, as well as the clean build. A changed
+**Trust.** `built` needs the placement evidence for the current content, covering at least two *distinct* placements (brief 284: distinct whole-design placement-and-routing fingerprints, `placements_distinct` in the evidence; evidence without fingerprints keeps the count of placements tried), as well as the clean build. A changed
 file drops the evidence.
 
 ## Known gaps (stage 2)
