@@ -27,3 +27,9 @@ Also reported (not part of pass): which roles' outputs cite the attachment; per-
 
 ## Stopping rules
 No score from any model. If a role did not read the file, the reason is taken from its log and reported; a fix is made only if small and code-only.
+
+## Amendment 1 (2026-12-04, before run 2)
+Run 1 hit a harness fault, not a result: it used a Python environment without the `mcp` package and without the repo on the path, so the
+`fda` MCP server failed to start and the Clarifier ran with no tools (0 tool calls, five failed visits to stage 0). Run 1's records are kept in
+`records/run1_harness_fault/`. Run 2 is the one live run that counts: same command, same design, same attached file, a Python environment that has the
+dependencies (`mcp`, `langgraph`) and `PYTHONPATH` set to this worktree. Pass criteria unchanged.
