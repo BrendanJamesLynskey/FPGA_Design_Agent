@@ -9,6 +9,7 @@ set_param general.maxThreads 1
 set_param synth.maxThreads 1
 set_param chipscope.maxJobs 1
 source [lindex $argv 0]
+source [file join [file dirname [info script]] placement_id.tcl]   ;# brief 284
 
 foreach job $ipchar(jobs) {
     lassign $job name top wd clock_ns generics clkport
@@ -37,9 +38,11 @@ foreach job $ipchar(jobs) {
         report_utilization -file $wd/utilization_synth.rpt
         opt_design
         place_design
+        placement_fingerprint $wd/placement_place.txt 0   ;# brief 284
         if {$ipchar(io_frac) > 0} { ooc_refine $clkport $ipchar(io_ref) }   ;# brief 276: re-measure the clock insertion on the placed design
         route_design
         if {$ipchar(io_frac) > 0} { ooc_refine $clkport $ipchar(io_ref) }   ;# and on the routed one, so the reports use the final value
+        placement_fingerprint $wd/placement_route.txt 1   ;# brief 284
         report_utilization -file $wd/utilization.rpt
         report_timing_summary -max_paths 3 -file $wd/timing_summary.rpt
         report_timing -delay_type max -max_paths 1 -file $wd/timing_worst_setup.rpt

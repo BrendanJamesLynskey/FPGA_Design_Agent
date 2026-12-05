@@ -15,6 +15,11 @@ result goes through the recipe's ``post_check`` and is kept only if it scores be
 checkpoint is kept. The search stops when timing is met with the requested margin, when the budget is spent, or when the failing
 slack is so large that no implementation recipe can plausibly close it (the RTL loop of ``closure.py`` takes over then).
 
+**Duplicates (brief 284).** A run whose placement fingerprint (flow/placement_id.py: the hashes of the routed placement and routing the runner records)
+equals an earlier node's is recorded as ``duplicate_of`` that node, is not a new result (it cannot be kept or become the best, and it does not fill a
+beam place), and **still counts against the budget**: the Vivado run was spent, so the budget bounds cost and not the number of distinct results. The
+result reports ``duplicates`` and ``distinct`` so that "N placements" is read as the number of distinct fingerprints. A run with no fingerprint is never a duplicate.
+
 The runner is a callable, so the tests use recorded reports and the live runs use ``flow.closure_recipe_run``.
 """
 
@@ -27,6 +32,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from agent.graph import closure_recipes as R
+from flow import placement_id as PID
 
 ROOT = Path(__file__).resolve().parents[2]
 #: a failing slack worse than this is beyond what the recorded directive and option sweeps ever closed (178: best gain 0.69 ns): hand it to the RTL loop
@@ -255,6 +261,8 @@ class Node:
     call: dict[str, Any] | None = None
     kept: bool = False
     verdict: str = ""
+    duplicate_of: str | None = None             # brief 284: the earlier node with the same placement and routing fingerprint
+    same_placement_as: str | None = None        # the earlier node with the same placement but a different routing
 
 
 @dataclass
@@ -266,13 +274,51 @@ class SearchResult:
     journal: R.Journal
     hopeless: bool = False
 
+    @property
+    def duplicates(self) -> int:
+        return sum(1 for n in self.nodes if n.duplicate_of)
+
+    @property
+    def distinct(self) -> int:
+        """Distinct results among the root and the nodes that ran (a node without a fingerprint counts as its own result; one that did not run does not count)."""
+        return PID.distinct([n.outcome.get("placement_id") or {} for n in self.nodes if n.parent is None or _ran(n)], by="result")
+
+    @property
+    def distinct_placements(self) -> int:
+        return PID.distinct([n.outcome.get("placement_id") or {} for n in self.nodes if n.parent is None or _ran(n)], by="placement")
+
     def to_dict(self) -> dict[str, Any]:
         return {"best": self.best.id, "best_wns_ns": self.best.outcome.get("wns_ns"), "best_plan": self.best.plan.to_dict(), "runs": self.runs,
-                "stop": self.stop, "hopeless": self.hopeless,
+                "stop": self.stop, "hopeless": self.hopeless, "duplicates": self.duplicates, "distinct": self.distinct,
+                "distinct_placements": self.distinct_placements,
                 "nodes": [{"id": n.id, "parent": n.parent, "call": n.call, "wns_ns": n.outcome.get("wns_ns"), "whs_ns": n.outcome.get("whs_ns"),
                            "lut": n.outcome.get("lut"), "ff": n.outcome.get("ff"), "status": n.outcome.get("status"), "kept": n.kept,
-                           "verdict": n.verdict} for n in self.nodes],
+                           "verdict": n.verdict, "duplicate_of": n.duplicate_of, "same_placement_as": n.same_placement_as,
+                           "fingerprint": PID.identity(n.outcome.get("placement_id"))} for n in self.nodes],
                 "rolled_back": self.journal.rolled_back()}
+
+
+def _ran(n: "Node") -> bool:
+    """A node that ran in Vivado (not one refused or without a synthesis checkpoint)."""
+    return not n.verdict.startswith("unavailable") and n.outcome.get("status") != "no synth checkpoint"
+
+
+def _find_twin(nodes: list["Node"], out: dict[str, Any]) -> tuple[str | None, str | None]:
+    """(node with the same placement and routing, node with the same placement only) among the nodes that ran, by fingerprint; (None, None) without one."""
+    mine = out.get("placement_id")
+    ident, pk = PID.identity(mine), PID.placement_key(mine)
+    if ident is None:
+        return None, None
+    same_place = None
+    for n in nodes:
+        if not (n.parent is None or _ran(n)) or n.duplicate_of:
+            continue
+        other = n.outcome.get("placement_id")
+        if PID.identity(other) == ident:
+            return n.id, None
+        if same_place is None and PID.placement_key(other) == pk:
+            same_place = n.id
+    return None, same_place
 
 
 def search(root_outcome: dict[str, Any], features: Features, ctx: R.Context, runner: Runner, *, budget: int = 6, beam: int = 3,
@@ -315,6 +361,14 @@ def search(root_outcome: dict[str, Any], features: Features, ctx: R.Context, run
             return None
         why = R.post_check(parent.outcome, out, ctx)
         node = Node(nid, plan, out, parent.id, {"recipe": c.recipe, "args": c.args, "reason": c.reason, "weight": c.weight, "prior": round(c.prior, 4)})
+        twin, same_place = _find_twin(nodes, out) if out.get("status") == "ok" else (None, None)
+        node.same_placement_as = same_place
+        if twin:                                                  # brief 284: the same placement and routing as an earlier node: not a new result
+            node.duplicate_of = twin
+            node.verdict = f"duplicate_of {twin}: same placement and routing fingerprint (counts against the budget, not a new result)"
+            journal.record(parent.plan, c.recipe, c.args, "duplicate", [f"same fingerprint as {twin}"], True, out)
+            nodes.append(node)
+            return None
         if why:
             node.verdict = "invalid: " + "; ".join(why)
             journal.record(parent.plan, c.recipe, c.args, "invalid", why, True, out)

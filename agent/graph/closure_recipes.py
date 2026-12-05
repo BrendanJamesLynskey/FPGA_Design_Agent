@@ -553,10 +553,17 @@ def render_synth_args(plan: ImplPlan) -> str:
     return " ".join(out)
 
 
-def render_impl_tcl(plan: ImplPlan, start_dcp: str, out_dir: str, *, start: str = "post_synth", write_dcp: bool = True) -> str:
+def render_impl_tcl(plan: ImplPlan, start_dcp: str, out_dir: str, *, start: str = "post_synth", write_dcp: bool = True,
+                    fingerprint_tcl: str | None = None) -> str:
     """The Tcl for one candidate: open the start checkpoint (post-synthesis, or routed for a post-route recipe), apply the constraint-level
-    changes, run the steps, write the reports the parser reads and the final checkpoint. Every line comes from a fixed template."""
+    changes, run the steps, write the reports the parser reads and the final checkpoint. Every line comes from a fixed template.
+
+    ``fingerprint_tcl`` (brief 284): the path of flow/placement_id.tcl. When given, the Tcl sources it and writes a placement dump after
+    placement (``placement_place.txt``) and a placement-and-routing dump after the last step (``placement_route.txt``) into ``out_dir``;
+    flow/placement_id.py hashes them. Only that one file may be sourced (``guard_rendered_tcl``)."""
     L = ["set_param general.maxThreads 1", f"file mkdir {_q(out_dir)}", "set t0 [clock seconds]", f"open_checkpoint {_q(start_dcp)}"]
+    if fingerprint_tcl:
+        L.append(f"source {_q(fingerprint_tcl)}")
     if start == "post_synth":
         for net, lim in plan.max_fanout:
             L.append(f"set_property MAX_FANOUT {lim} [get_nets -quiet {_q(net)}]")
@@ -569,8 +576,12 @@ def render_impl_tcl(plan: ImplPlan, start_dcp: str, out_dir: str, *, start: str 
         L.append(f"opt_design -directive {d['opt']}" if d.get("opt", "Default") != "Default" else "opt_design")
         L.append(f"place_design -directive {d['place']}" if d.get("place", "Default") != "Default" else "place_design")
         L += _phys_line("phys", plan)
+        if fingerprint_tcl:
+            L.append(f"placement_fingerprint {_q(out_dir + '/placement_place.txt')} 0")
         L.append(f"route_design -directive {d['route']}" if d.get("route", "Default") != "Default" else "route_design")
     L += _phys_line("post", plan)
+    if fingerprint_tcl:
+        L.append(f"placement_fingerprint {_q(out_dir + '/placement_route.txt')} 1")
     L += [f"report_utilization -file {_q(out_dir + '/utilization.rpt')}",
           f"report_timing_summary -max_paths 5 -file {_q(out_dir + '/timing_summary.rpt')}",
           f"report_timing -max_paths 1 -path_type full -file {_q(out_dir + '/worst_path.rpt')}"]
@@ -585,9 +596,10 @@ def render_impl_tcl(plan: ImplPlan, start_dcp: str, out_dir: str, *, start: str 
 # ---- free-form Tcl is refused at stage 6 -------------------------------------------------------------------------------------------------------
 _ALLOWED_CMDS = {"set_param", "file", "set", "open_checkpoint", "set_property", "create_pblock", "resize_pblock", "add_cells_to_pblock",
                  "opt_design", "place_design", "phys_opt_design", "route_design", "report_utilization", "report_timing_summary",
-                 "report_timing", "write_checkpoint"}
+                 "report_timing", "write_checkpoint", "placement_fingerprint"}
 _FORBIDDEN = re.compile(r"set_clock_uncertainty|set_false_path|set_multicycle_path|set_clock_groups|set_max_delay|set_min_delay|set_input_delay|"
                         r"set_output_delay|create_clock|create_generated_clock|set_case_analysis|\bsource\b|\bexec\b|\beval\b|\bopen_hw|\bprogram_hw", re.I)
+_FINGERPRINT_SOURCE = re.compile(r"source \{[^{}\[\]$;\s]*flow/placement_id\.tcl\}")
 _STAGE6_FREE_KEYS = ("tcl", "script", "command", "cmd", "source", "xdc", "code")
 
 
@@ -598,6 +610,10 @@ def guard_rendered_tcl(tcl: str) -> None:
         if not s:
             continue
         cmd = s.split()[0]
+        if cmd == "source":                                  # brief 284: the one fixed file, nothing else
+            if not _FINGERPRINT_SOURCE.fullmatch(s):
+                raise FreeFormTclRefused("source is allowed only for flow/placement_id.tcl")
+            continue
         if cmd not in _ALLOWED_CMDS:
             raise FreeFormTclRefused(f"command {cmd!r} is not one of the closure recipes' templates")
         if _FORBIDDEN.search(s):

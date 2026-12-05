@@ -62,7 +62,7 @@ is worth 10 weight points):
 (`fast_path_cells`: instance patterns; `fast_path_lut`: the LUTs those cells use; `pblock_columns`: legal SLICE columns and a start row on the part), never from
 the failing report's cells. The region is the smallest whole-row range holding 1.3 x those LUTs (`closure_recipes.pblock_region`, the same rule `pre` applies).
 Its weight (1.0) is below every other rule's, so the search tries it only after the sweep, and its reason cites the measurement: `results/248_pblock/`
-(three designs, three arms, five placement settings, out of context on the xck26; the pre-registered rule is in `PREREG.md`, the outcome in `decision.json`).
+(three designs, three arms, five placement settings of which **four were distinct**: `Default` and `Explore` gave the same result in every one of the nine design-and-arm groups, see "Placement fingerprints" below; out of context on the xck26; the pre-registered rule is in `PREREG.md`, the outcome in `decision.json`).
 The measurement did not meet the rule, so the default stays: no committed build uses a pblock, and a design that has none is not changed
 (`agent/tests/test_248_pblock.py` checks the generated lines against the Tcl of the real runs and that nothing else moves).
 
@@ -75,6 +75,27 @@ Level 1 runs the best-ranked calls from the root, one at a time (up to `beam` of
 already ran is not run twice; a call whose synthesis checkpoint is not available costs no Vivado run. It stops when timing is met with the margin, when the budget is spent,
 when no further recipe applies, or **before any run when the failing slack is worse than -1.5 ns** (no recorded directive or option sweep gained more than 0.69 ns; that
 design goes back to the RTL loop of `closure.py`).
+
+## Placement fingerprints: when two settings are the same placement (brief 284)
+
+Placer directives can give **bit-identical** placements on a design (the decoder lane found it on 4 December 2026; brief 284 measured it, [report](../reports/284_placement_fingerprint_report.md),
+[results/284_placement_fingerprint](../results/284_placement_fingerprint/README.md)). A second setting that gives the same placement is not new evidence, and in a search it is a wasted run. So every run now records a **fingerprint**:
+
+* **What is hashed.** After `place_design` (after `phys_opt_design`) and again after `route_design`, `flow/placement_id.tcl` writes one line per placed primitive cell (`C <cell> <site> <BEL>`) and, after routing, one per
+  routed net (`N <net> <route string>`), plus the setup WNS of the worst path. `flow/placement_id.py` hashes the lines independently of their order (the line hash of `flow/result_hash.py`), writes
+  `placement_id.json` (placement hash, routing hash, cell and net counts, WNS, seconds to dump and to hash) and removes the dump. The full flow does it in `flow/build.tcl` (the record is added to `run.json`),
+  the ip characterisation in `flow/ipchar.tcl` (`<job dir>/placement_id.json`; the char JSON is unchanged), the closure runner in `flow/closure_recipe_run.py` (the outcome carries `placement_id` and
+  `fingerprint`), the managed-placement runs in `flow/managed_placement_run.tcl`.
+* **Same placement, same result.** `python3 flow/placement_id.py same <run-a> <run-b>` (exit 0 same placement, 1 different, 2 cannot tell) says *same placement and routing*, *same placement, different routing* (a route
+  directive on one placement is a second routing, not a second placement), or *different placement*. `distinct <run> ...` counts distinct placements (`--by result`: distinct results).
+* **In the search.** A node whose placement-and-routing fingerprint equals an earlier node's is recorded `duplicate_of: <node>`; it is not a new result (it cannot be kept or become the best, and does not fill a beam place). **It
+  still counts against the budget**: the Vivado run was spent, so the budget bounds cost, not the number of distinct results (the other choice would let a search whose settings all collapse run without limit). The search result
+  reports `duplicates`, `distinct` (distinct results) and `distinct_placements`. A node with the same placement but different routing is `same_placement_as`, and counts as a result. A run with no fingerprint is never a duplicate.
+* **Counting placements.** "N placements" anywhere in the flow or the docs means N distinct fingerprints. The managed-placement evidence (`flow/managed_placed.py`) records `placements_distinct` next to `placements_tried`, and the
+  `built` trust needs two *distinct* placements when the fingerprints were recorded (older evidence without them keeps the count tried).
+* **What a fingerprint cannot show.** A different hash proves a different placement (a different site for at least one primitive), not a meaningfully different one. An identical hash proves an identical placement, not that the
+  design's behaviour is equal (it is: same sites, same routes, same netlist). Records made before this brief have no fingerprint; their identity is judged only from reports, as a hint (`results/284_placement_fingerprint/retro_count.py`).
+* **Cost.** Measured in the report (seconds to dump and to hash per design size). The routing lines dominate: the build flow writes them after routing; see the report for the size at which that stops being cheap.
 
 ## Where it plugs in
 

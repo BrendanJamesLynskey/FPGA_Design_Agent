@@ -74,3 +74,7 @@ Rule (fixed in `PREREG.md`): arm B helps a design when its median fast-path dela
 - The Fmax estimate is derived from one WNS per run and is not a closed-clock figure. Latency in clocks is unchanged by construction (same post-synthesis netlist, no `phys_opt_design`); the check is the flip-flop count equal to arm A's for every run (`ff_equals_arm_A` in `runs.json`), not a simulation.
 - Vivado reports a CRITICAL WARNING list per run in `errors.txt`; none is an ERROR (a test checks this).
 
+
+## Note from brief 284 (2026-12-04): four distinct placement settings, not five
+
+Added after the fact; nothing above is edited. `Default` and `Explore` gave identical timing summaries and identical 50-worst-path reports in all nine design-and-arm groups, so each arm had four distinct settings (a hint from the reports, not a fingerprint). The pre-registered rule re-applied with the duplicate counted once still has arm B helping on 0 of 3 designs (medians over four settings: b96 -1.51 %, b110 1.28 %, b119 -2.41 %; the b119 figure above, 3.81 %, changes sign). The null stands. See [results/284_placement_fingerprint](../284_placement_fingerprint/README.md).
