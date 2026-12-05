@@ -1,8 +1,7 @@
 # ip.yaml for eth_mac_rgmii: the declared parameter space and contract (the library's reuse rules).
 name: eth_mac_rgmii
 version: 0.2.0
-status: Meets 125 MHz out of context with the block RAM buffer (139-141 MHz estimated); the LUT RAM buffer meets it only just
-  in one run at 32768 bytes (WNS 0.04 ns, within run-to-run noise). Simulated (0.1.0 and 0.2.0 features, with an independent
+status: With the block boundary timed (brief 283) it misses 125 MHz out of context by under 0.04 ns with the block RAM buffer (124.4-124.5 MHz estimated, the worst path ends at an output port) and with the LUT RAM buffer at 4096 bytes (124.4 MHz), and by 0.23 ns with the LUT RAM buffer at 32768 bytes (121.5 MHz); with the ports unconstrained the block RAM buffer read 139-141 MHz and the LUT RAM buffer met 125 MHz only just at 32768 bytes (WNS 0.04 ns, within run-to-run noise). Simulated (0.1.0 and 0.2.0 features, with an independent
   adversarial pause bench); formal checks of the frame FSMs (bounded) and the address filter; built alone on an Artix-7 with
   Vivado 2026.1; 0.1.0 synthesised and routed inside the KR260 trading-path design; not yet run on a board (its filter and
   statistics blocks are in the Nexys A7 network design behind eth_mac_rmii, built, not yet run)
@@ -279,7 +278,7 @@ variant_param: RX_RAM
 variants:
   bram:
     summary: the store-and-forward buffer in block RAM
-    when: 'the default; measured: 1 block RAM tile at SF_DEPTH 4096, 8 at 32768, about 139-141 MHz'
+    when: 'the default; measured: 1 block RAM tile at SF_DEPTH 4096, 8 at 32768, about 124 MHz with the boundary timed (139-141 MHz with the ports unconstrained)'
     uses:
       dsp: 0
       bram_tiles: 0 if CUT_THROUGH == 1 else max(0.5, SF_DEPTH / 4096)
@@ -287,8 +286,7 @@ variants:
     ii: 1
   lutram:
     summary: the store-and-forward buffer in LUT RAM
-    when: 'block RAM spoken for and small buffers; measured: 796 LUTs as RAM at 4096 (about 133 MHz), 6174 at 32768, where
-      it meets 125 MHz only just in one run (WNS 0.04 ns)'
+    when: 'block RAM spoken for and small buffers; measured: 796 LUTs as RAM at 4096 (about 124 MHz with the boundary timed, 133 MHz with the ports unconstrained), 6174 at 32768, where it misses 125 MHz (121.5 MHz, WNS -0.23 ns; it met it only just with the ports unconstrained)'
     uses:
       dsp: 0
       bram_tiles: 0

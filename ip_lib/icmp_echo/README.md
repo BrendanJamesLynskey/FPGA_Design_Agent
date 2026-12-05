@@ -6,7 +6,7 @@ Generated from `ip.yaml` by `flow/net/ipdoc.py`; do not edit by hand.
 
 **Verification: not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.** [VERIFIED.md](VERIFIED.md) is the generated, hash-pinned record; [what the label means](../../docs/verified.md).
 
-Status: Meets 125 MHz out of context on xc7a100t-1 with the block RAM buffer (Fmax estimates 138 MHz at 2 KB and 16 KB) and the LUT RAM buffer at 2 KB (130 MHz); the LUT RAM buffer at 16 KB misses (104 MHz, WNS -1.6 ns). Meets it with margin on xck26-2LV (all points, 163-259 MHz). Version 0.2.0 adds one clock of reply latency (5, was 4). Simulated against a model that computes the reply's checksums from scratch, scapy as a second decoder; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md).
+Status: With the block boundary timed (brief 283), meets 125 MHz out of context on xc7a100t-1 with the block RAM buffer (Fmax estimates 138 MHz at 2 KB, 128 MHz at 16 KB) and the LUT RAM buffer at 2 KB (126 MHz, by 0.04 ns); the LUT RAM buffer at 16 KB misses (110 MHz, WNS -1.1 ns). Meets it with margin on xck26-2LV (all points, 164-245 MHz). Version 0.2.0 adds one clock of reply latency (5, was 4). Simulated against a model that computes the reply's checksums from scratch, scapy as a second decoder; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md).
 
 ## Parameters
 
@@ -61,26 +61,26 @@ Selected by `RAM`; every variant has the same ports, the same bit-exact result a
 
 | Variant | What | Latency | II | Use when |
 |---|---|---|---|---|
-| `bram` | the frame buffer in block RAM | `5` | `1` | the default; measured: one RAMB18 at BUF_BYTES 2048, 4 RAMB36 at 16384, about 114-116 MHz |
-| `lutram` | the frame buffer in LUT RAM | `5` | `1` | block RAM spoken for; measured: 384 LUTs as RAM at BUF_BYTES 2048 (3072 at 16384) and slower (106 and 89 MHz) |
+| `bram` | the frame buffer in block RAM | `5` | `1` | the default; measured: one RAMB18 at BUF_BYTES 2048, 4 RAMB36 at 16384, about 128-138 MHz with the boundary timed |
+| `lutram` | the frame buffer in LUT RAM | `5` | `1` | block RAM spoken for; measured: 384 LUTs as RAM at BUF_BYTES 2048 (3072 at 16384) and slower (126 and 110 MHz) |
 
 Measured at BUF_BYTES 2048, TTL 64: built alone (out of context) on an Artix-7, xc7a100tcsg324-1, for a 8.0 ns clock (125 MHz), Vivado 2026.1 (build 6511674). Not run on a board.
 
 | Variant | DSP | Block RAM tiles | LUT | Fmax estimate (MHz) | II | Latency |
 |---|---|---|---|---|---|---|
-| `bram` | 0 | 0.5 | 379 | 138 | 1 | 5 |
-| `lutram` | 0 | 0 | 880 | 130 | 1 | 5 |
+| `bram` | 0 | 0.5 | 378 | 138 | 1 | 5 |
+| `lutram` | 0 | 0 | 885 | 126 | 1 | 5 |
 
-Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that frequency. WNS (worst slack against the clock) below zero means the target was missed.
+Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that frequency. WNS (worst slack against the clock) below zero means the target was missed. The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained.
 
 <details><summary>Every measured point (4 rows; source: <a href="char/xc7a100tcsg324-1.json">char/xc7a100tcsg324-1.json</a>)</summary>
 
 | Variant | BUF_BYTES | TTL | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) | Latency | II |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `bram` | 2048 | 64 | 379 | 497 | 0 | 0.5 | 0 | 0.766 | 138.2 | 0.006 | 5 | 1 |
-| `bram` | 16384 | 64 | 382 | 497 | 0 | 4 | 0 | 0.787 | 138.6 | 0.007 | 5 | 1 |
-| `lutram` | 2048 | 64 | 880 | 509 | 384 | 0 | 0 | 0.305 | 130.0 | 0.015 | 5 | 1 |
-| `lutram` | 16384 | 64 | 4407 | 552 | 3072 | 0 | 0 | -1.615 | 104.0 | 0.031 | 5 | 1 |
+| `bram` | 2048 | 64 | 378 | 497 | 0 | 0.5 | 0 | 0.762 | 138.2 | 0.006 | 5 | 1 |
+| `bram` | 16384 | 64 | 382 | 497 | 0 | 4 | 0 | 0.186 | 128.0 | 0.007 | 5 | 1 |
+| `lutram` | 2048 | 64 | 885 | 509 | 384 | 0 | 0 | 0.044 | 125.7 | 0.015 | 5 | 1 |
+| `lutram` | 16384 | 64 | 4406 | 556 | 3072 | 0 | 0 | -1.121 | 109.6 | 0.030 | 5 | 1 |
 
 Dynamic power is vectorless (default toggle rates, no simulation activity): use it to rank variants, not as a measurement. Regenerate with `python3 -m flow.ipchar icmp_echo` (Vivado, minutes per point).
 
@@ -101,7 +101,7 @@ Licence: MIT (this repository).
 
 ## Known gaps and limits
 
-- Requests with IP options are not answered; one request held at a time; no other ICMP messages (no destination unreachable, no timestamp); measured Fmax estimates (xc7a100t-1) 130-139 MHz out of context, except the LUT RAM buffer at 16 KB (104 MHz): use the block RAM buffer above 2 KB; the formal reply check follows one byte (13): a version that lets the solver choose the byte did not finish its passing run in reasonable time, so the other copied bytes are checked in simulation only; the added pipeline stage moves some decisions one clock later, so a same-clock race between a frame's verdict and a free-running input (a tick, a flush, a lookup, an output handshake) resolves one clock later than in 0.1.0 (no bench reaches these races; the CHANGELOG lists them); the formal checks were written for 0.1.0 and run in CI on 0.2.0.
+- Requests with IP options are not answered; one request held at a time; no other ICMP messages (no destination unreachable, no timestamp); measured Fmax estimates (xc7a100t-1) 126-138 MHz out of context with the boundary timed, except the LUT RAM buffer at 16 KB (110 MHz): use the block RAM buffer above 2 KB; the formal reply check follows one byte (13): a version that lets the solver choose the byte did not finish its passing run in reasonable time, so the other copied bytes are checked in simulation only; the added pipeline stage moves some decisions one clock later, so a same-clock race between a frame's verdict and a free-running input (a tick, a flush, a lookup, an output handshake) resolves one clock later than in 0.1.0 (no bench reaches these races; the CHANGELOG lists them); the formal checks were written for 0.1.0 and run in CI on 0.2.0.
 - Board: no board run of this entry is recorded; its evidence is simulation and out-of-context builds.
 - Seeded faults not run: `icmp_chk0_resolution_missing`.
 

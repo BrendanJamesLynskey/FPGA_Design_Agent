@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `8b3b7767288b3aa2d84ddcc0f25af0284dd9a56f` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `90b44dc31665dadbd00b3754f9b422daf47ce63b` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -19,7 +19,7 @@ What the label means, what "verified" never means and how it is earned: [docs/ve
 
 ## Declared status (not part of the label)
 
-From `ip.yaml`: Meets 125 MHz out of context with the block RAM buffer (139-141 MHz estimated); the LUT RAM buffer meets it only just in one run at 32768 bytes (WNS 0.04 ns, within run-to-run noise). Simulated (0.1.0 and 0.2.0 features, with an independent adversarial pause bench); formal checks of the frame FSMs (bounded) and the address filter; built alone on an Artix-7 with Vivado 2026.1; 0.1.0 synthesised and routed inside the KR260 trading-path design; not yet run on a board (its filter and statistics blocks are in the Nexys A7 network design behind eth_mac_rmii, built, not yet run). The entry's own declared status; not traced to requirements and not checked by this record.
+From `ip.yaml`: With the block boundary timed (brief 283) it misses 125 MHz out of context by under 0.04 ns with the block RAM buffer (124.4-124.5 MHz estimated, the worst path ends at an output port) and with the LUT RAM buffer at 4096 bytes (124.4 MHz), and by 0.23 ns with the LUT RAM buffer at 32768 bytes (121.5 MHz); with the ports unconstrained the block RAM buffer read 139-141 MHz and the LUT RAM buffer met 125 MHz only just at 32768 bytes (WNS 0.04 ns, within run-to-run noise). Simulated (0.1.0 and 0.2.0 features, with an independent adversarial pause bench); formal checks of the frame FSMs (bounded) and the address filter; built alone on an Artix-7 with Vivado 2026.1; 0.1.0 synthesised and routed inside the KR260 trading-path design; not yet run on a board (its filter and statistics blocks are in the Nexys A7 network design behind eth_mac_rmii, built, not yet run). The entry's own declared status; not traced to requirements and not checked by this record.
 
 ## Limits
 
@@ -37,9 +37,9 @@ Every file this record covers, with its SHA-256 at generation (13 files). `absen
 
 | File | SHA-256 |
 |---|---|
-| `ip_lib/eth_mac_rgmii/char/xc7a100tcsg324-1.json` | `d26daf99b74ac1c4c230bd5b0440c27319b7d6f8c0c1f536f17999fe39df7e98` |
+| `ip_lib/eth_mac_rgmii/char/xc7a100tcsg324-1.json` | `66661984a73b0afbf072cce6eab5a141f896543098c6a138af84c655fae885e9` |
 | `ip_lib/eth_mac_rgmii/faults.yaml` | `ace313886866c4566f1986c0ff068ae92575b426ed3448cbf705dd95081c603a` |
-| `ip_lib/eth_mac_rgmii/ip.yaml` | `62a6f14a0e35dd60bc1b2f73f3ffaa47c58c3f11e8496d513e9e1bead4cc0a61` |
+| `ip_lib/eth_mac_rgmii/ip.yaml` | `0b824d5f3b92009e05fb8cf139db5b30a51d36ede118a0bd40f14c74348cc3b2` |
 | `ip_lib/eth_mac_rgmii/model.py` | `5eb887c38d8584f727ecb1a3e3a38abb78b4afd6b44d9eb9338486a949127d04` |
 | `ip_lib/eth_mac_rgmii/rtl/eth_mac_rgmii.sv` | `12c4a6ee2f9ae717ee1efb9e825ff9b814a0602fc33a23fcc306480b840a7395` |
 | `ip_lib/eth_mac_rgmii/rtl/eth_mac_stats.sv` | `6c740f415958fb17aa9a731c43dea3994cb6b957670e6152b785986585cd4a98` |

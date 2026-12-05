@@ -1,0 +1,92 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Fri Dec  4 16:52:17 2026
+| Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_timing -delay_type max -max_paths 1 -file /home/brendan/Claude_sandbox/_worktrees/283-ipchar/build/ipchar/fir/lut_mult_COEF_W16_DATA_W16_FOLD4_TAPS16/timing_worst_setup.rpt
+| Design       : fir
+| Device       : 7a100t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (VIOLATED) :        -4.542ns  (required time - arrival time)
+  Source:                 g_lut_mult.u_core/d_reg[5][1]/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            g_lut_mult.u_core/g_mul[5].tree_reg[0][5][29]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (clk rise@4.000ns - clk rise@0.000ns)
+  Data Path Delay:        8.509ns  (logic 3.434ns (40.359%)  route 5.075ns (59.641%))
+  Logic Levels:           11  (CARRY4=8 LUT3=2 LUT6=1)
+  Clock Path Skew:        -0.060ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.587ns = ( 5.587 - 4.000 ) 
+    Source Clock Delay      (SCD):    1.647ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  <hidden>
+                                                      0.000     0.000 r  clk
+                         net (fo=1551, unset)         1.647     1.647    g_lut_mult.u_core/clk
+    SLICE_X8Y97          FDRE                                         r  g_lut_mult.u_core/d_reg[5][1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X8Y97          FDRE (Prop_fdre_C_Q)         0.518     2.165 r  g_lut_mult.u_core/d_reg[5][1]/Q
+                         net (fo=37, routed)          1.151     3.316    g_lut_mult.u_core/d_reg[5]_6[1]
+    SLICE_X7Y97          LUT6 (Prop_lut6_I3_O)        0.124     3.440 r  g_lut_mult.u_core/g_mul[5].tree[0][5][15]_i_56/O
+                         net (fo=1, routed)           0.823     4.263    g_lut_mult.u_core/g_mul[5].tree[0][5][15]_i_56_n_0
+    SLICE_X4Y100         CARRY4 (Prop_carry4_DI[3]_CO[3])
+                                                      0.385     4.648 r  g_lut_mult.u_core/g_mul[5].tree_reg[0][5][15]_i_38/CO[3]
+                         net (fo=1, routed)           0.000     4.648    g_lut_mult.u_core/g_mul[5].tree_reg[0][5][15]_i_38_n_0
+    SLICE_X4Y101         CARRY4 (Prop_carry4_CI_O[0])
+                                                      0.222     4.870 r  g_lut_mult.u_core/g_mul[5].tree_reg[0][5][19]_i_34/O[0]
+                         net (fo=3, routed)           0.933     5.803    g_lut_mult.u_core/g_mul[5].tree_reg[0][5][19]_i_34_n_7
+    SLICE_X0Y99          LUT3 (Prop_lut3_I0_O)        0.299     6.102 r  g_lut_mult.u_core/g_mul[5].tree[0][5][15]_i_13/O
+                         net (fo=1, routed)           0.766     6.868    g_lut_mult.u_core/g_mul[5].tree[0][5][15]_i_13_n_0
+    SLICE_X3Y99          CARRY4 (Prop_carry4_DI[3]_CO[3])
+                                                      0.385     7.253 r  g_lut_mult.u_core/g_mul[5].tree_reg[0][5][15]_i_10/CO[3]
+                         net (fo=1, routed)           0.001     7.254    g_lut_mult.u_core/g_mul[5].tree_reg[0][5][15]_i_10_n_0
+    SLICE_X3Y100         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     7.368 r  g_lut_mult.u_core/g_mul[5].tree_reg[0][5][19]_i_10/CO[3]
+                         net (fo=1, routed)           0.000     7.368    g_lut_mult.u_core/g_mul[5].tree_reg[0][5][19]_i_10_n_0
+    SLICE_X3Y101         CARRY4 (Prop_carry4_CI_O[2])
+                                                      0.239     7.607 r  g_lut_mult.u_core/g_mul[5].tree_reg[0][5][23]_i_10/O[2]
+                         net (fo=3, routed)           0.607     8.214    g_lut_mult.u_core/g_mul[5].tree_reg[0][5][23]_i_10_n_5
+    SLICE_X6Y100         LUT3 (Prop_lut3_I0_O)        0.302     8.516 r  g_lut_mult.u_core/g_mul[5].tree[0][5][23]_i_3/O
+                         net (fo=1, routed)           0.794     9.310    g_lut_mult.u_core/g_mul[5].tree[0][5][23]_i_3_n_0
+    SLICE_X5Y100         CARRY4 (Prop_carry4_DI[2]_CO[3])
+                                                      0.398     9.708 r  g_lut_mult.u_core/g_mul[5].tree_reg[0][5][23]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     9.708    g_lut_mult.u_core/g_mul[5].tree_reg[0][5][23]_i_1_n_0
+    SLICE_X5Y101         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     9.822 r  g_lut_mult.u_core/g_mul[5].tree_reg[0][5][27]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     9.822    g_lut_mult.u_core/g_mul[5].tree_reg[0][5][27]_i_1_n_0
+    SLICE_X5Y102         CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334    10.156 r  g_lut_mult.u_core/g_mul[5].tree_reg[0][5][31]_i_1/O[1]
+                         net (fo=1, routed)           0.000    10.156    g_lut_mult.u_core/g_mul[5].tree_reg[0][5][31]_i_1_n_6
+    SLICE_X5Y102         FDRE                                         r  g_lut_mult.u_core/g_mul[5].tree_reg[0][5][29]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        4.000     4.000 r  <hidden>
+                                                      0.000     4.000 r  clk
+                         net (fo=1551, unset)         1.587     5.587    g_lut_mult.u_core/clk
+    SLICE_X5Y102         FDRE                                         r  g_lut_mult.u_core/g_mul[5].tree_reg[0][5][29]/C
+                         clock pessimism              0.000     5.587    <hidden>
+                         clock uncertainty           -0.035     5.552    <hidden>
+    SLICE_X5Y102         FDRE (Setup_fdre_C_D)        0.062     5.614    g_lut_mult.u_core/g_mul[5].tree_reg[0][5][29]
+  -------------------------------------------------------------------
+                         required time                          5.614    <hidden>
+                         arrival time                         -10.156    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -4.542    <hidden>
+
+
+
+

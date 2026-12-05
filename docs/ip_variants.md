@@ -105,8 +105,10 @@ core.
 
 `python3 -m flow.ipchar <block> [<block> ...]` runs every variant at every point in one Vivado batch session
 (`flow/ipchar.tcl`): `synth_design -mode out_of_context`, `opt_design`, `place_design`, `route_design`, with a clock of
-`clock_ns` on port `clk` and no I/O constraints. Each point takes a few minutes and up to about 6 GB of memory, so run
-characterisations one at a time. Artix-7 only so far: no other family has been measured.
+`clock_ns` on port `clk` and, since brief 283, the block boundary timed (an input and an output delay of a quarter of the
+period on every other port, against a virtual clock that carries the block's clock insertion: briefs 274 and 276,
+`FDA_OOC_IO_DELAY_FRAC`, `FDA_OOC_IO_REF`, [docs/ooc_clock_source.md](ooc_clock_source.md)). Each point takes a few minutes and up to about 6 GB of memory, so run
+characterisations one at a time. The files are for the Artix-7 (xc7a100t-1) and, for some entries, the Kria K26 (xck26-2LV; no clock-buffer model there, so its insertion is about 0.04 ns) and the Zynq-7000 (xc7z020-1).
 
 ```json
 {
@@ -138,7 +140,18 @@ characterisations one at a time. Artix-7 only so far: no other family has been m
   before brief 201 do not have them (none of them was above its limit).
 - `power_w` is `report_power` without activity files (vectorless, default toggle rates). It ranks variants; it is not a
   board measurement. `static` is the whole device's static power and is the same for every row on a part.
-- Out of context, I/O paths are not timed: WNS covers register-to-register paths inside the block only.
+- **Timed boundary (brief 283).** All 68 rows of the 18 files were re-measured with the boundary timed, so WNS and Fmax now include
+  the paths from an input port and to an output port, under an assumed budget (a quarter of the period each way, not a measured
+  parent). `worst_path_port` says whether the worst setup path starts at an input port, ends at an output port, both, or neither.
+  `before_boundary` keeps the figures of the earlier run with the ports unconstrained (LUT, FF, WNS, Fmax and its date); the lookup
+  (`flow/ipvariants.py`, `agent ip`) reads the row's own `wns_ns` and `fmax_mhz`, which are the timed ones. The file's `boundary`
+  field records the delay fraction and the reference. The size of the change, and what part of it is placement and RTL drift
+  rather than the boundary, are in [results/283_ipchar_timed_boundary](../results/283_ipchar_timed_boundary/README.md).
+  Before that brief WNS covered register-to-register paths inside the block only; a block whose logic sits only between ports and
+  output registers then had no Fmax (a dash), and with the boundary timed it has one.
+- **Fmax with a timed boundary is an estimate with an assumed budget.** The delays scale with `clock_ns` (a quarter of the target period),
+  so `1000 / (period - WNS)` on a path that starts or ends at a port is not the frequency at which that path closes if the parent's budget
+  stays fixed in nanoseconds. A combinational path from an input port to an output port is held to half the period minus its delay.
 
 ## 3. `flow/ipvariants.py`: the read API for the planner
 

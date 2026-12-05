@@ -6,7 +6,7 @@ Generated from `ip.yaml` by `flow/net/ipdoc.py`; do not edit by hand.
 
 **Verification: not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.** [VERIFIED.md](VERIFIED.md) is the generated, hash-pinned record; [what the label means](../../docs/verified.md).
 
-Status: Meets 125 MHz out of context on xc7a100t-1 (Fmax estimates 128 MHz at 4 and 8 groups, WNS +0.17 to +0.20 ns) and with margin on xck26-2LV (232-238 MHz). Version 0.2.0 starts a frame 3 clocks after the group is picked and acts on a received query or report 1 clock later. Simulated against RFC 2236 (directed sequence, every frame compared with the model, scapy decoding); built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md).
+Status: Meets 125 MHz out of context on xc7a100t-1 (Fmax estimates 128 MHz at 4 and 8 groups, WNS +0.16 to +0.21 ns, the same as before the block boundary was timed, brief 283) and with margin on xck26-2LV (226-228 MHz). Version 0.2.0 starts a frame 3 clocks after the group is picked and acts on a received query or report 1 clock later. Simulated against RFC 2236 (directed sequence, every frame compared with the model, scapy decoding); built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md).
 
 ## Parameters
 
@@ -59,12 +59,12 @@ Built alone (out of context) on an Artix-7, xc7a100tcsg324-1, for a 8.0 ns clock
 
 | N_GROUPS | TICK_CLKS | UNSOL_TICKS | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 4 | 12500000 | 100 | 1009 | 568 | 0 | 0 | 0 | 0.198 | 128.2 | 0.022 |
-| 8 | 12500000 | 100 | 1506 | 661 | 0 | 0 | 0 | 0.169 | 127.7 | 0.036 |
+| 4 | 12500000 | 100 | 1010 | 568 | 0 | 0 | 0 | 0.205 | 128.3 | 0.023 |
+| 8 | 12500000 | 100 | 1514 | 661 | 0 | 0 | 0 | 0.161 | 127.6 | 0.036 |
 
 Defaults: N_GROUPS 4, TICK_CLKS 12500000, UNSOL_TICKS 100. WNS is the worst negative slack (the timing margin at the target clock; below zero the target is missed).
 
-Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless (default toggle rates). Regenerate with `python3 -m flow.ipchar igmp_join` (Vivado, minutes per point).
+Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless (default toggle rates). The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained. Regenerate with `python3 -m flow.ipchar igmp_join` (Vivado, minutes per point).
 
 ## Boundary and reuse
 

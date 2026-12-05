@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `8b3b7767288b3aa2d84ddcc0f25af0284dd9a56f` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `90b44dc31665dadbd00b3754f9b422daf47ce63b` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -37,9 +37,9 @@ Every file this record covers, with its SHA-256 at generation (4 files). `absent
 
 | File | SHA-256 |
 |---|---|
-| `ip_lib/adc_histogram/char/xc7a100tcsg324-1.json` | `87382317467811b8a0703623ec513dd59ab279f75bb7a022e88ceb50419801d2` |
+| `ip_lib/adc_histogram/char/xc7a100tcsg324-1.json` | `c92f0447fb63ca0fcb32dcf7320beef69d34c4c9e8636de800a65065c2475ff9` |
 | `ip_lib/adc_histogram/faults.yaml` | `3b6be3533164c84e247486830e24f19b4713ccc3bad6e9ed3d19ff023091a6a4` |
-| `ip_lib/adc_histogram/ip.yaml` | `884219d68fa036478b238df302af2d95691a3fe6e55ed598269b84e7a5752400` |
+| `ip_lib/adc_histogram/ip.yaml` | `1cf5cf97a243f61ba4771fd5fbcf50c08f6abc20f590f80c68ef101fd42dcd50` |
 | `ip_lib/adc_histogram/rtl/adc_histogram.sv` | `c7172092a1c7784251f7804698dc898a27d400f57b1a4a662aa95f68704a6e15` |
 
 ## Reproduce

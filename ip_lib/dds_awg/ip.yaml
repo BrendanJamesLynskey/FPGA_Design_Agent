@@ -67,7 +67,7 @@ variant_param: IMPL
 variants:
   bram:
     summary: sine table in block RAM, addressed one clock early so the RAM's output register delivers the sample on time
-    when: 'measured: at LUT_W 12, 113 LUTs against 871 and faster (187 against 148 MHz); at LUT_W 8 still the fewer LUTs (113 against 171) but slower (183 against 204 MHz)'
+    when: 'measured: at LUT_W 12, 137 LUTs against 871 and faster (174 against 148 MHz); at LUT_W 8 still the fewer LUTs (133 against 171) but slower (180 against 195 MHz); boundary timed, brief 283'
     uses:
       bram_tiles: 0.5 * ceil(pow2(LUT_W) * OUT_W / 18432)
       dsp: 0
@@ -75,7 +75,7 @@ variants:
     ii: 1
   lut:
     summary: sine table as an asynchronous ROM in LUTs, read from the phase register
-    when: 'measured: the faster choice at LUT_W 8 (204 against 183 MHz) for 58 more LUTs; the crossover between LUT_W 8 and 12 was not measured'
+    when: 'measured: the faster choice at LUT_W 8 (195 against 180 MHz) for 58 more LUTs; the crossover between LUT_W 8 and 12 was not measured'
     uses:
       bram_tiles: 0
       dsp: 0

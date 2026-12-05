@@ -6,7 +6,7 @@ Generated from `ip.yaml` by `flow/net/ipdoc.py`; do not edit by hand.
 
 **Verification: not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.** [VERIFIED.md](VERIFIED.md) is the generated, hash-pinned record; [what the label means](../../docs/verified.md).
 
-Status: Meets 125 MHz out of context on xc7a100t-1 at every characterised point (Fmax estimates 142-149 MHz with block RAM; 143 MHz and, by +0.005 ns only, 125 MHz with LUT RAM at 1472 and 8972 bytes) and with margin on xck26-2LV (215-309 MHz). Version 0.2.0 sends the first header byte 7 clocks after the payload's last beat (was 4). Simulated against an RFC 791/768 model with scapy recomputing both checksums; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md).
+Status: With the block boundary timed (brief 283), meets 125 MHz out of context on xc7a100t-1 at every characterised point (Fmax estimates 142-150 MHz with block RAM; 142 MHz and, by +0.06 ns only, 126 MHz with LUT RAM at 1472 and 8972 bytes) and with margin on xck26-2LV (204-271 MHz); with the ports unconstrained it read 215-309 MHz there. Version 0.2.0 sends the first header byte 7 clocks after the payload's last beat (was 4). Simulated against an RFC 791/768 model with scapy recomputing both checksums; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md).
 
 ## Parameters
 
@@ -65,19 +65,19 @@ Measured at MAX_PAYLOAD 1472, CSUM 1, TTL 64: built alone (out of context) on an
 
 | Variant | DSP | Block RAM tiles | LUT | Fmax estimate (MHz) | II | Latency |
 |---|---|---|---|---|---|---|
-| `bram` | 0 | 0.5 | 498 | 149 | 1 | 7 |
-| `lutram` | 0 | 0 | 881 | 143 | 1 | 7 |
+| `bram` | 0 | 0.5 | 498 | 150 | 1 | 7 |
+| `lutram` | 0 | 0 | 881 | 142 | 1 | 7 |
 
-Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that frequency. WNS (worst slack against the clock) below zero means the target was missed.
+Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that frequency. WNS (worst slack against the clock) below zero means the target was missed. The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained.
 
 <details><summary>Every measured point (4 rows; source: <a href="char/xc7a100tcsg324-1.json">char/xc7a100tcsg324-1.json</a>)</summary>
 
 | Variant | MAX_PAYLOAD | CSUM | TTL | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) | Latency | II |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| `bram` | 1472 | 1 | 64 | 498 | 478 | 0 | 0.5 | 0 | 1.283 | 148.9 | 0.006 | 7 | 1 |
-| `bram` | 8972 | 1 | 64 | 481 | 481 | 0 | 4 | 0 | 0.973 | 142.3 | 0.008 | 7 | 1 |
-| `lutram` | 1472 | 1 | 64 | 881 | 487 | 276 | 0 | 0 | 1.006 | 143.0 | 0.012 | 7 | 1 |
-| `lutram` | 8972 | 1 | 64 | 2654 | 509 | 1692 | 0 | 0 | 0.005 | 125.1 | 0.016 | 7 | 1 |
+| `bram` | 1472 | 1 | 64 | 498 | 478 | 0 | 0.5 | 0 | 1.344 | 150.2 | 0.006 | 7 | 1 |
+| `bram` | 8972 | 1 | 64 | 481 | 481 | 0 | 4 | 0 | 0.957 | 142.0 | 0.008 | 7 | 1 |
+| `lutram` | 1472 | 1 | 64 | 881 | 487 | 276 | 0 | 0 | 0.949 | 141.8 | 0.012 | 7 | 1 |
+| `lutram` | 8972 | 1 | 64 | 2658 | 509 | 1692 | 0 | 0 | 0.059 | 125.9 | 0.017 | 7 | 1 |
 
 Dynamic power is vectorless (default toggle rates, no simulation activity): use it to rank variants, not as a measurement. Regenerate with `python3 -m flow.ipchar ipv4_udp_tx` (Vivado, minutes per point).
 
@@ -98,7 +98,7 @@ Licence: MIT (this repository).
 
 ## Known gaps and limits
 
-- No fragmentation; no IP options; DSCP 0; one datagram buffered (the next waits); the destination MAC is the caller's (from arp_responder, or the multicast mapping); measured Fmax estimates (xc7a100t-1) are 125-149 MHz out of context (the LUT RAM buffer at 8972 bytes meets 8 ns by 0.005 ns: one run); the added pipeline stage moves some decisions one clock later, so a same-clock race between a frame's verdict and a free-running input (a tick, a flush, a lookup, an output handshake) resolves one clock later than in 0.1.0 (no bench reaches these races; the CHANGELOG lists them); the formal checks were written for 0.1.0 and run in CI on 0.2.0.
+- No fragmentation; no IP options; DSCP 0; one datagram buffered (the next waits); the destination MAC is the caller's (from arp_responder, or the multicast mapping); measured Fmax estimates (xc7a100t-1) are 126-150 MHz out of context with the boundary timed (the LUT RAM buffer at 8972 bytes meets 8 ns by 0.06 ns: one run); the added pipeline stage moves some decisions one clock later, so a same-clock race between a frame's verdict and a free-running input (a tick, a flush, a lookup, an output handshake) resolves one clock later than in 0.1.0 (no bench reaches these races; the CHANGELOG lists them); the formal checks were written for 0.1.0 and run in CI on 0.2.0.
 - Board: no board run of this entry is recorded; its evidence is simulation and out-of-context builds.
 
 ## Next steps

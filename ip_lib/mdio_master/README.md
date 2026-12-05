@@ -6,7 +6,7 @@ Generated from `ip.yaml` by `flow/net/ipdoc.py`; do not edit by hand.
 
 **Verification: not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.** [VERIFIED.md](VERIFIED.md) is the generated, hash-pinned record; [what the label means](../../docs/verified.md).
 
-Status: Meets 125 MHz out of context (285-307 MHz estimated at a 250 MHz target); simulated against a clause 22 PHY model at DIV 2, 5 and 32; frame timing proved by k-induction at DIV 2 (SymbiYosys); built alone on an Artix-7 with Vivado 2026.1; first written for designs/b58a_trigger (its own copy is used there); not yet run on a board as a library entry.
+Status: Meets 125 MHz out of context (263-270 MHz estimated at a 250 MHz target with the block boundary timed, brief 283; 285-307 MHz with the ports unconstrained); simulated against a clause 22 PHY model at DIV 2, 5 and 32; frame timing proved by k-induction at DIV 2 (SymbiYosys); built alone on an Artix-7 with Vivado 2026.1; first written for designs/b58a_trigger (its own copy is used there); not yet run on a board as a library entry.
 
 ## Parameters
 
@@ -53,12 +53,12 @@ Built alone (out of context) on an Artix-7, xc7a100tcsg324-1, for a 4.0 ns clock
 
 | DIV | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) |
 |---|---|---|---|---|---|---|---|---|
-| 2 | 101 | 167 | 0 | 0 | 0 | 0.487 | 284.7 | 0.003 |
-| 32 | 99 | 162 | 0 | 0 | 0 | 0.738 | 306.6 | 0.002 |
+| 2 | 101 | 167 | 0 | 0 | 0 | 0.196 | 262.9 | 0.003 |
+| 32 | 99 | 162 | 0 | 0 | 0 | 0.294 | 269.8 | 0.002 |
 
 Defaults: DIV 32. WNS is the worst negative slack (the timing margin at the target clock; below zero the target is missed).
 
-Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless (default toggle rates). Regenerate with `python3 -m flow.ipchar mdio_master` (Vivado, minutes per point).
+Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless (default toggle rates). The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained. Regenerate with `python3 -m flow.ipchar mdio_master` (Vivado, minutes per point).
 
 ## Boundary and reuse
 

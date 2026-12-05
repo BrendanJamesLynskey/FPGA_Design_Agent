@@ -259,6 +259,15 @@ def _fmt(v) -> str:
     return f"{v:g}" if isinstance(v, float) else str(v)
 
 
+def _boundary_note(rows: list[dict]) -> str:
+    """Brief 283: say so when the rows were measured with the block boundary timed (flow/ooc_boundary.tcl)."""
+    if not any("worst_path_port" in r for r in rows):
+        return ""
+    return (" The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the "
+            "block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the "
+            "ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained.")
+
+
 def variants_section(block: str, y: dict) -> list[str]:
     """The variants and their measured out-of-context cost, from ip.yaml and char/<part>.json: one comparison at the
     first characterised point, then every measured row in a collapsed section."""
@@ -289,7 +298,7 @@ def variants_section(block: str, y: dict) -> list[str]:
                      f"{'-' if r.get('fmax_mhz') is None else format(r['fmax_mhz'], '.0f')} | {_fmt(r.get('ii'))} | {_fmt(r.get('latency'))} |")
     pk = list(rows[0]["params"])
     L += ["", "Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that "
-          "frequency. WNS (worst slack against the clock) below zero means the target was missed." +
+          "frequency. WNS (worst slack against the clock) below zero means the target was missed." + _boundary_note(rows) +
           (" A dash means the block has no register-to-register path out of context (its logic sits between its input "
            "ports and its output registers, which an out-of-context run does not time)."
            if any(r.get("fmax_mhz") is None for r in rows) else ""), "",
@@ -333,7 +342,7 @@ def cost_section(block: str, y: dict) -> list[str]:
     L += ["", "Defaults: " + ", ".join(f"{k} {v}" for k, v in dflt.items()) + ". WNS is the worst negative slack (the "
           "timing margin at the target clock; below zero the target is missed)."]
     L += ["", "Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless "
-          "(default toggle rates). Regenerate with `python3 -m flow.ipchar " + block + "` (Vivado, minutes per point)."]
+          "(default toggle rates)." + _boundary_note(rows) + " Regenerate with `python3 -m flow.ipchar " + block + "` (Vivado, minutes per point)."]
     return L
 
 

@@ -25,7 +25,7 @@ The value comes from `flow/ooc_clock_src.py`: `BUFGCTRL_X0Y16` for a 7-series or
 ## Switching it off, and what it does not do
 
 - `FDA_OOC_CLK_SRC=none` turns the property off (the earlier behaviour, for a before and after comparison); `FDA_OOC_CLK_SRC=<site>` uses another site.
-- Characterisation rows made before this change were measured without the buffer; they are not re-run here and are not comparable on paths between a gated
+- Characterisation rows made before this change were measured without the buffer; they were not re-run in that brief (brief 283 later re-ran them) and are not comparable on paths between a gated
   and a free-running clock. Paths inside one clock domain are unaffected.
 - The property models one global buffer on the clock. It does not model clock-region placement, the buffer's real site or the rest of the design's clock tree.
 - Build flows with a board top (`flow/build.tcl`) have a real clock buffer and are unchanged.
@@ -53,7 +53,7 @@ The flows now also put a boundary budget on every port but the clock, after synt
   input delay; every output gets the output delay. A refusal is logged, not fatal.
 - **Not applied** to a board top (`flow/build.tcl` and the board flows): its ports are real pins with the board's own constraints.
 - **Effect on other numbers.** Block-alone WNS and Fmax read from `timing_summary.rpt` now include the input-to-register and register-to-output paths, so they can be
-  lower than rows measured before brief 274 (those had no timed boundary). Characterisation rows made earlier are not re-run here.
+  lower than rows measured before brief 274 (those had no timed boundary). The IP library's characterisation rows made earlier were re-run with the boundary timed in brief 283 ([results/283_ipchar_timed_boundary](../results/283_ipchar_timed_boundary/README.md)); the old figures stay in each row's `before_boundary` field.
 - **What it does not do.** It does not know the parent's real clock arrival or placement: the skew it exposes is the one the modelled global buffer produces.
 - Measured fixtures and numbers: [results/274_ooc_boundary_delays](../results/274_ooc_boundary_delays/README.md).
 
