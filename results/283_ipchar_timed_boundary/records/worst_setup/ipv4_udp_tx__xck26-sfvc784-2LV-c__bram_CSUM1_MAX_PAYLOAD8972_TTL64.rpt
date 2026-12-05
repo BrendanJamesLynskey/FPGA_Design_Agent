@@ -1,0 +1,73 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date              : Fri Dec  4 18:49:29 2026
+| Host              : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command           : report_timing -delay_type max -max_paths 1 -file /home/brendan/Claude_sandbox/_worktrees/283-ipchar/build/ipchar/ipv4_udp_tx/xck26-sfvc784-2LV-c/bram_CSUM1_MAX_PAYLOAD8972_TTL64/timing_worst_setup.rpt
+| Design            : ipv4_udp_tx
+| Device            : xck26-sfvc784
+| Speed File        : -2LV  PRODUCTION 1.31 12-08-2025
+| Design State      : Routed
+| Temperature Grade : C
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             4.208ns  (required time - arrival time)
+  Source:                 m_axis_tready
+                            (input port clocked by fda_io_ref  {rise@0.000ns fall@4.000ns period=8.000ns})
+  Destination:            g_bram.mem_reg_bram_0/ENBWREN
+                            (rising edge-triggered cell RAMB36E2 clocked by clk  {rise@0.000ns fall@4.000ns period=8.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            8.000ns  (clk rise@8.000ns - fda_io_ref rise@0.000ns)
+  Data Path Delay:        1.310ns  (logic 0.232ns (17.704%)  route 1.078ns (82.296%))
+  Logic Levels:           2  (LUT4=1 LUT5=1)
+  Input Delay:            2.000ns
+  Clock Path Skew:        0.005ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.048ns = ( 8.048 - 8.000 ) 
+    Source Clock Delay      (SCD):    0.043ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Clock Domain Crossing:  Inter clock paths are considered valid unless explicitly excluded by timing constraints such as set_clock_groups or set_false_path.
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock fda_io_ref rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         clock source latency         0.043     0.043    <hidden>
+                         ideal clock network latency
+                                                      0.000     0.043    <hidden>
+                         input delay                  2.000     2.043    <hidden>
+                                                      0.000     2.043 r  m_axis_tready
+                         net (fo=6, unset)            0.000     2.043    m_axis_tready
+    SLICE_X27Y82         LUT5 (Prop_B5LUT_SLICEL_I2_O)
+                                                      0.142     2.185 r  g_bram.mem_reg_bram_1_i_2/O
+                         net (fo=36, routed)          0.474     2.659    rd_en
+    SLICE_X25Y82         LUT4 (Prop_H5LUT_SLICEM_I0_O)
+                                                      0.090     2.749 r  g_bram.mem_reg_bram_0_i_2/O
+                         net (fo=1, routed)           0.604     3.353    g_bram.mem_reg_bram_0_i_2_n_0
+    RAMB36_X0Y15         RAMB36E2                                     r  g_bram.mem_reg_bram_0/ENBWREN
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        8.000     8.000 r  <hidden>
+                                                      0.000     8.000 r  clk
+                         net (fo=486, unset)          0.048     8.048    clk
+    RAMB36_X0Y15         RAMB36E2                                     r  g_bram.mem_reg_bram_0/CLKBWRCLK
+                         clock pessimism              0.000     8.048    <hidden>
+                         clock uncertainty           -0.025     8.023    <hidden>
+    RAMB36_X0Y15         RAMB36E2 (Setup_RAMB36E2_RAMB36_CLKBWRCLK_ENBWREN)
+                                                     -0.462     7.561    g_bram.mem_reg_bram_0
+  -------------------------------------------------------------------
+                         required time                          7.561    <hidden>
+                         arrival time                          -3.353    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  4.208    <hidden>
+
+
+
+

@@ -58,17 +58,17 @@ Measured at : built alone (out of context) on an Artix-7, xc7a100tcsg324-1, for 
 
 | Variant | DSP | Block RAM tiles | LUT | Fmax estimate (MHz) | II | Latency |
 |---|---|---|---|---|---|---|
-| `word` | 0 | 0 | 95 | - | 1 | 1 |
-| `byte` | 0 | 0 | 96 | 290 | 4 | 4 |
+| `word` | 0 | 0 | 95 | 221 | 1 | 1 |
+| `byte` | 0 | 0 | 98 | 253 | 4 | 4 |
 
-Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that frequency. WNS (worst slack against the clock) below zero means the target was missed. A dash means the block has no register-to-register path out of context (its logic sits between its input ports and its output registers, which an out-of-context run does not time).
+Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that frequency. WNS (worst slack against the clock) below zero means the target was missed. The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained.
 
 <details><summary>Every measured point (2 rows; source: <a href="char/xc7a100tcsg324-1.json">char/xc7a100tcsg324-1.json</a>)</summary>
 
 | Variant |  | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) | Latency | II |
 |---|---|---|---|---|---|---|---|---|---|---|
-| `word` |  | 95 | 33 | 0 | 0 | 0 | - | - | 0.005 | 1 | 1 |
-| `byte` |  | 96 | 92 | 0 | 0 | 0 | 0.551 | 289.9 | 0.009 | 4 | 4 |
+| `word` |  | 95 | 33 | 0 | 0 | 0 | -0.524 | 221.0 | 0.005 | 1 | 1 |
+| `byte` |  | 98 | 92 | 0 | 0 | 0 | 0.048 | 253.0 | 0.009 | 4 | 4 |
 
 Dynamic power is vectorless (default toggle rates, no simulation activity): use it to rank variants, not as a measurement. Regenerate with `python3 -m flow.ipchar crc32_step` (Vivado, minutes per point).
 

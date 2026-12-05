@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `8b3b7767288b3aa2d84ddcc0f25af0284dd9a56f` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `90b44dc31665dadbd00b3754f9b422daf47ce63b` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -19,7 +19,7 @@ What the label means, what "verified" never means and how it is earned: [docs/ve
 
 ## Declared status (not part of the label)
 
-From `ip.yaml`: Meets 125 MHz out of context on xc7a100t-1 at every characterised point (Fmax estimates 142-149 MHz with block RAM; 143 MHz and, by +0.005 ns only, 125 MHz with LUT RAM at 1472 and 8972 bytes) and with margin on xck26-2LV (215-309 MHz). Version 0.2.0 sends the first header byte 7 clocks after the payload's last beat (was 4). Simulated against an RFC 791/768 model with scapy recomputing both checksums; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md). The entry's own declared status; not traced to requirements and not checked by this record.
+From `ip.yaml`: With the block boundary timed (brief 283), meets 125 MHz out of context on xc7a100t-1 at every characterised point (Fmax estimates 142-150 MHz with block RAM; 142 MHz and, by +0.06 ns only, 126 MHz with LUT RAM at 1472 and 8972 bytes) and with margin on xck26-2LV (204-271 MHz); with the ports unconstrained it read 215-309 MHz there. Version 0.2.0 sends the first header byte 7 clocks after the payload's last beat (was 4). Simulated against an RFC 791/768 model with scapy recomputing both checksums; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md). The entry's own declared status; not traced to requirements and not checked by this record.
 
 ## Limits
 
@@ -37,10 +37,10 @@ Every file this record covers, with its SHA-256 at generation (7 files). `absent
 
 | File | SHA-256 |
 |---|---|
-| `ip_lib/ipv4_udp_tx/char/xc7a100tcsg324-1.json` | `29a1ae4d815168e4dc84acbd847cdd3e7ca5fc3057d0e55acc7075aa6d74af5f` |
-| `ip_lib/ipv4_udp_tx/char/xck26-sfvc784-2LV-c.json` | `9bc95c500f8d2ee86c51cd954384914e0f9c5fe81a644fe44ba386c7c0eacf31` |
+| `ip_lib/ipv4_udp_tx/char/xc7a100tcsg324-1.json` | `b353a9675e6e38aa2eea161b12a0e2b99f8909e0321b5ed3e88ad67923beea81` |
+| `ip_lib/ipv4_udp_tx/char/xck26-sfvc784-2LV-c.json` | `13c4637b31148007847d30ad709e9bb1b7a12a1a12a1af334cd918a0d8af1ac6` |
 | `ip_lib/ipv4_udp_tx/faults.yaml` | `6fb5a9cdf516605b8c3b316d7bdaf5fbf1ab64d11c563a617d6685106475c192` |
-| `ip_lib/ipv4_udp_tx/ip.yaml` | `94f74c408dd0ed1309e38e169636765949f1d7afab3b20f5ee785b31f8044eda` |
+| `ip_lib/ipv4_udp_tx/ip.yaml` | `2348316a81caf8448fc4d5284289c627151d5d4a7cadbcefe3a93fde49619032` |
 | `ip_lib/ipv4_udp_tx/model.py` | `e20c61b8df4c71ce7ef7636523ab6cb8434b0fdbaea9f3a9c2717e24a8ff3426` |
 | `ip_lib/ipv4_udp_tx/rtl/ipv4_udp_tx.sv` | `de89f8a3840ac111e497fbe4379cf56c52c2b46c721729daf8ba83e52561092f` |
 | `ip_lib/ipv4_udp_tx/tb/udp_tx_cocotb.py` | `8639cbe5c21e2331c676d6a749b6c8be1fb3831468dc731aa32a9f8d2e52ea11` |

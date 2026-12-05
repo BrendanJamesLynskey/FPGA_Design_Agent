@@ -1,0 +1,85 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date              : Fri Dec  4 18:34:47 2026
+| Host              : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command           : report_timing -delay_type max -max_paths 1 -file /home/brendan/Claude_sandbox/_worktrees/283-ipchar/build/ipchar/igmp_join/xck26-sfvc784-2LV-c/base_N_GROUPS8_TICK_CLKS12500000_UNSOL_TICKS100/timing_worst_setup.rpt
+| Design            : igmp_join
+| Device            : xck26-sfvc784
+| Speed File        : -2LV  PRODUCTION 1.31 12-08-2025
+| Design State      : Routed
+| Temperature Grade : C
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             3.570ns  (required time - arrival time)
+  Source:                 groups[34]
+                            (input port clocked by fda_io_ref  {rise@0.000ns fall@4.000ns period=8.000ns})
+  Destination:            tmr_reg[1][3]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.000ns period=8.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            8.000ns  (clk rise@8.000ns - fda_io_ref rise@0.000ns)
+  Data Path Delay:        2.436ns  (logic 1.074ns (44.097%)  route 1.362ns (55.903%))
+  Logic Levels:           6  (CARRY8=2 LUT6=4)
+  Input Delay:            2.000ns
+  Clock Path Skew:        -0.012ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.031ns = ( 8.031 - 8.000 ) 
+    Source Clock Delay      (SCD):    0.043ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Clock Domain Crossing:  Inter clock paths are considered valid unless explicitly excluded by timing constraints such as set_clock_groups or set_false_path.
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock fda_io_ref rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         clock source latency         0.043     0.043    <hidden>
+                         ideal clock network latency
+                                                      0.000     0.043    <hidden>
+                         input delay                  2.000     2.043    <hidden>
+                                                      0.000     2.043 r  groups[34]
+                         net (fo=1, unset)            0.000     2.043    groups[34]
+    SLICE_X42Y132        LUT6 (Prop_A6LUT_SLICEL_I0_O)
+                                                      0.225     2.268 r  tmr[1][7]_i_36/O
+                         net (fo=1, routed)           0.014     2.282    tmr[1][7]_i_36_n_0
+    SLICE_X42Y132        CARRY8 (Prop_CARRY8_SLICEL_S[0]_CO[7])
+                                                      0.278     2.560 r  tmr_reg[1][7]_i_25/CO[7]
+                         net (fo=1, routed)           0.030     2.590    tmr_reg[1][7]_i_25_n_0
+    SLICE_X42Y133        CARRY8 (Prop_CARRY8_SLICEL_CI_CO[2])
+                                                      0.079     2.669 r  tmr_reg[1][7]_i_20/CO[2]
+                         net (fo=5, routed)           0.383     3.052    ev_suppressed311_out
+    SLICE_X38Y132        LUT6 (Prop_F6LUT_SLICEM_I5_O)
+                                                      0.224     3.276 r  tmr[1][7]_i_5/O
+                         net (fo=13, routed)          0.683     3.960    tmr[1][7]_i_5_n_0
+    SLICE_X33Y134        LUT6 (Prop_H6LUT_SLICEL_I1_O)
+                                                      0.188     4.148 r  tmr[1][3]_i_3/O
+                         net (fo=1, routed)           0.156     4.304    tmr[1][3]_i_3_n_0
+    SLICE_X34Y135        LUT6 (Prop_F6LUT_SLICEM_I5_O)
+                                                      0.080     4.384 r  tmr[1][3]_i_1/O
+                         net (fo=1, routed)           0.095     4.479    tmr[1][3]_i_1_n_0
+    SLICE_X34Y135        FDRE                                         r  tmr_reg[1][3]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        8.000     8.000 r  <hidden>
+                                                      0.000     8.000 r  clk
+                         net (fo=660, unset)          0.031     8.031    clk
+    SLICE_X34Y135        FDRE                                         r  tmr_reg[1][3]/C
+                         clock pessimism              0.000     8.031    <hidden>
+                         clock uncertainty           -0.025     8.006    <hidden>
+    SLICE_X34Y135        FDRE (Setup_FFF_SLICEM_C_D)
+                                                      0.043     8.049    tmr_reg[1][3]
+  -------------------------------------------------------------------
+                         required time                          8.049    <hidden>
+                         arrival time                          -4.479    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  3.570    <hidden>
+
+
+
+

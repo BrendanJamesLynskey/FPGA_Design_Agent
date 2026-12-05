@@ -1,0 +1,70 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date              : Fri Dec  4 18:57:24 2026
+| Host              : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command           : report_timing -delay_type max -max_paths 1 -file /home/brendan/Claude_sandbox/_worktrees/283-ipchar/build/ipchar/ipv4_udp_tx/xck26-sfvc784-2LV-c/lutram_CSUM1_MAX_PAYLOAD8972_TTL64/timing_worst_setup.rpt
+| Design            : ipv4_udp_tx
+| Device            : xck26-sfvc784
+| Speed File        : -2LV  PRODUCTION 1.31 12-08-2025
+| Design State      : Routed
+| Temperature Grade : C
+---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             3.107ns  (required time - arrival time)
+  Source:                 rst
+                            (input port clocked by fda_io_ref  {rise@0.000ns fall@4.000ns period=8.000ns})
+  Destination:            u_part0_r_reg[4]/CE
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@4.000ns period=8.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            8.000ns  (clk rise@8.000ns - fda_io_ref rise@0.000ns)
+  Data Path Delay:        2.775ns  (logic 0.092ns (3.315%)  route 2.683ns (96.685%))
+  Logic Levels:           1  (LUT2=1)
+  Input Delay:            2.000ns
+  Clock Path Skew:        -0.012ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.031ns = ( 8.031 - 8.000 ) 
+    Source Clock Delay      (SCD):    0.043ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Clock Domain Crossing:  Inter clock paths are considered valid unless explicitly excluded by timing constraints such as set_clock_groups or set_false_path.
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock fda_io_ref rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         clock source latency         0.043     0.043    <hidden>
+                         ideal clock network latency
+                                                      0.000     0.043    <hidden>
+                         input delay                  2.000     2.043    <hidden>
+                                                      0.000     2.043 f  rst
+                         net (fo=218, unset)          0.000     2.043    rst
+    SLICE_X44Y175        LUT2 (Prop_A5LUT_SLICEL_I1_O)
+                                                      0.092     2.135 r  ip_part2_r[16]_i_1/O
+                         net (fo=120, routed)         2.683     4.818    ip_part2_r[16]_i_1_n_0
+    SLICE_X45Y166        FDRE                                         r  u_part0_r_reg[4]/CE
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        8.000     8.000 r  <hidden>
+                                                      0.000     8.000 r  clk
+                         net (fo=1916, unset)         0.031     8.031    clk
+    SLICE_X45Y166        FDRE                                         r  u_part0_r_reg[4]/C
+                         clock pessimism              0.000     8.031    <hidden>
+                         clock uncertainty           -0.025     8.006    <hidden>
+    SLICE_X45Y166        FDRE (Setup_EFF_SLICEM_C_CE)
+                                                     -0.081     7.925    u_part0_r_reg[4]
+  -------------------------------------------------------------------
+                         required time                          7.925    <hidden>
+                         arrival time                          -4.818    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  3.107    <hidden>
+
+
+
+

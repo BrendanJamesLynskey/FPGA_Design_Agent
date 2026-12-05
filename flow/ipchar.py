@@ -34,6 +34,7 @@ from flow import ooc_clock_src  # noqa: E402
 from flow import ipvariants as iv  # noqa: E402
 
 BUILD = ROOT / "build" / "ipchar"
+NO_RECORD = False      # brief 283: --no-record, a control run that must not touch ip_lib/<block>/char/
 
 
 def vivado() -> str:
@@ -107,7 +108,7 @@ def _row(txt: str, label: str):
     return float(m.group(1)) if "." in m.group(1) else int(m.group(1))
 
 
-def parse(wd: Path, clock_ns: float, part: str | None = None) -> dict:
+def parse(wd: Path, clock_ns: float, part: str | None = None, boundary: bool = False) -> dict:
     if (wd / "error.txt").exists():
         return {"status": "error: " + (wd / "error.txt").read_text().strip().splitlines()[0][:300]}
     if not (wd / "done.txt").exists():
@@ -152,7 +153,20 @@ def parse(wd: Path, clock_ns: float, part: str | None = None) -> dict:
     m = re.search(r"\|\s*Confidence Level\s*\|\s*(\w+)", p)
     pw["confidence"] = m.group(1) if m else None
     r["power_w"] = pw
+    if boundary:
+        r["worst_path_port"] = worst_path_port(wd)
     return r
+
+
+def worst_path_port(wd: Path) -> str:
+    """Brief 283: whether the worst setup path of a run with a timed boundary starts at an input port, ends at an output port, both, or neither
+    (register to register). Read from the Source and Destination lines of timing_worst_setup.rpt."""
+    f = wd / "timing_worst_setup.rpt"
+    t = f.read_text() if f.exists() else ""
+    # the report prints "Source:" and "Destination:" lines; the cell or port kind is on the same or the next line ("(input port clocked by ...)")
+    ins = re.search(r"^\s*Source:[^\n]*\n?[^\n]*\(input port", t, re.M) is not None
+    outs = re.search(r"^\s*Destination:[^\n]*\n?[^\n]*\(output port", t, re.M) is not None
+    return "input and output" if ins and outs else "input" if ins else "output" if outs else "none"
 
 
 def tool_version() -> str:
@@ -170,8 +184,16 @@ def record(block: str, part: str, js: list[dict]) -> Path:
     f = iv.char_file(block, part)
     old = json.loads(f.read_text()) if f.exists() else {"results": []}
     rows = {(r["variant"], json.dumps(r["params"], sort_keys=True)): r for r in old["results"]}
+    timed = ooc_clock_src.io_fraction() > 0
     for j in js:
-        r = {"variant": j["variant"], "params": j["params"], **parse(j["wd"], j["clock_ns"], part)}
+        r = {"variant": j["variant"], "params": j["params"], **parse(j["wd"], j["clock_ns"], part, timed)}
+        prev = rows.get((j["variant"], json.dumps(j["params"], sort_keys=True)))
+        if timed and prev and prev.get("status") == "ok" and r["status"] == "ok":
+            # brief 283: keep the figures of the run made before the boundary was timed, never overwrite them
+            r["before_boundary"] = prev["before_boundary"] if "before_boundary" in prev else {
+                k: prev[k] for k in ("lut", "ff", "wns_ns", "fmax_setup_mhz", "fmax_mhz", "fmax_bound") if k in prev}
+            if "before_boundary" not in prev:
+                r["before_boundary"]["date"] = old.get("date")
         if y.get("variants"):
             pr = iv.predict(block, j["variant"], j["params"])
             r["latency"], r["ii"] = pr.get("latency"), pr.get("ii")
@@ -180,8 +202,12 @@ def record(block: str, part: str, js: list[dict]) -> Path:
     out = {"schema": iv.SCHEMA, "block": block, "version": y["version"], "part": part, "clock_ns": js[0]["clock_ns"] if js else ch["clock_ns"],
            "tool": tool_version() if js else old.get("tool"),
            "date": datetime.date.today().isoformat(),
-           "flow": "out-of-context synth_design, opt_design, place_design, route_design; one thread; clock on port clk "
-                   "only (I/O paths unconstrained); Fmax = 1000 / (period - WNS) after routing, an estimate from one "
+           **({"boundary": {"timed": True, "io_delay_frac": ooc_clock_src.io_fraction(), "io_ref": ooc_clock_src.io_reference()}} if timed else {}),
+           "flow": "out-of-context synth_design, opt_design, place_design, route_design; one thread; clock on port clk"
+                   + (f"; boundary timed (brief 274 and 276): set_input_delay and set_output_delay of {ooc_clock_src.io_fraction()} of the period on every other port, "
+                      f"relative to a virtual clock carrying the block's clock insertion (io_ref {ooc_clock_src.io_reference()}); before_boundary holds the figures measured "
+                      "with the I/O paths unconstrained" if timed else " only (I/O paths unconstrained)")
+                   + "; Fmax = 1000 / (period - WNS) after routing, an estimate from one "
                    "run at the target clock, capped at the part's clock-buffer minimum period (flow/fmax_cap.py); power: report_power, vectorless, default toggle rates",
            "results": sorted(rows.values(), key=lambda r: (list(y.get("variants") or {BASE: {}}).index(r["variant"]),
                                                             [r["params"][k] for k in sorted(r["params"])]))}
@@ -207,24 +233,31 @@ def run(blocks: list[str], part: str, only: set[str], dry: bool, clock_ns: float
     print(f"ipchar: running {len(js)} jobs in one Vivado session (memory-capped scope {unit})")
     rc = subprocess.run(cmd, cwd=batch).returncode
     for b in blocks:
-        print("ipchar: wrote", record(b, part, [j for j in js if j["block"] == b]).relative_to(ROOT))
+        if not NO_RECORD:
+            print("ipchar: wrote", record(b, part, [j for j in js if j["block"] == b]).relative_to(ROOT))
     return rc
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         prog="python3 -m flow.ipchar",
-        description="Measure each implementation variant of an IP block with Vivado 2026.1 (built alone, no I/O "
-                    "constraints) and write ip_lib/<block>/char/<part>.json. Requires Vivado 2026.1 installed. Each point "
+        description="Measure each implementation variant of an IP block with Vivado 2026.1 (built alone, I/O delays "
+                    "from FDA_OOC_IO_DELAY_FRAC, default 0.25 of the period) and write ip_lib/<block>/char/<part>.json. Requires Vivado 2026.1 installed. Each point "
                     "takes minutes: run one at a time. Example: python3 -m flow.ipchar icmp_echo arp_responder")
     ap.add_argument("blocks", nargs="+", help="library entries to measure, e.g. fir dds_awg")
     ap.add_argument("--part", default=iv.DEFAULT_PART, help=f"device part (default {iv.DEFAULT_PART})")
     ap.add_argument("--only", default="", help="comma-separated variant names; rows of other variants are kept")
     ap.add_argument("--clock-ns", type=float, default=None, help="override the target period (default: the entry's characterisation clock_ns)")
+    ap.add_argument("--build-dir", default=None, help="run directory root (default build/ipchar); a control run uses its own")
+    ap.add_argument("--no-record", action="store_true", help="run and keep the reports, but do not write ip_lib/<block>/char/<part>.json (a control run)")
     ap.add_argument("--dry-run", action="store_true", help="list the jobs, run nothing")
     ap.add_argument("--parse-only", action="store_true", help="rebuild the JSON from earlier reports, run nothing")
     a = ap.parse_args(argv)
     only = set(filter(None, a.only.split(",")))
+    global BUILD, NO_RECORD
+    if a.build_dir:
+        BUILD = Path(a.build_dir).resolve()
+    NO_RECORD = a.no_record
     if a.parse_only:
         for b in a.blocks:
             print("ipchar: wrote", record(b, a.part, jobs(b, a.part, only)).relative_to(ROOT))

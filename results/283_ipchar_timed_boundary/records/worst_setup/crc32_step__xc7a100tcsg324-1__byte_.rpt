@@ -1,0 +1,71 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Fri Dec  4 16:08:54 2026
+| Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_timing -delay_type max -max_paths 1 -file /home/brendan/Claude_sandbox/_worktrees/283-ipchar/build/ipchar/crc32_step/byte_/timing_worst_setup.rpt
+| Design       : crc32_step
+| Device       : 7a100t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             0.048ns  (required time - arrival time)
+  Source:                 crc_in[1]
+                            (input port clocked by fda_io_ref  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            g_byte.acc_reg[20]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (clk rise@4.000ns - fda_io_ref rise@0.000ns)
+  Data Path Delay:        2.827ns  (logic 0.372ns (13.159%)  route 2.455ns (86.841%))
+  Logic Levels:           3  (LUT2=1 LUT5=1 LUT6=1)
+  Input Delay:            1.000ns
+  Clock Path Skew:        -0.129ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    1.689ns = ( 5.689 - 4.000 ) 
+    Source Clock Delay      (SCD):    1.818ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.025ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.050ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+  Clock Domain Crossing:  Inter clock paths are considered valid unless explicitly excluded by timing constraints such as set_clock_groups or set_false_path.
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock fda_io_ref rise edge)
+                                                      0.000     0.000 r  <hidden>
+                         clock source latency         1.818     1.818    <hidden>
+                         ideal clock network latency
+                                                      0.000     1.818    <hidden>
+                         input delay                  1.000     2.818    <hidden>
+                                                      0.000     2.818 r  crc_in[1]
+                         net (fo=7, unset)            0.973     3.791    crc_in[1]
+    SLICE_X26Y44         LUT2 (Prop_lut2_I1_O)        0.124     3.915 r  g_byte.acc[9]_i_3/O
+                         net (fo=2, routed)           0.604     4.519    p_0_in2_out[1]
+    SLICE_X27Y44         LUT6 (Prop_lut6_I5_O)        0.124     4.643 r  g_byte.acc[23]_i_2/O
+                         net (fo=2, routed)           0.878     5.521    g_byte.acc[23]_i_2_n_0
+    SLICE_X20Y43         LUT5 (Prop_lut5_I4_O)        0.124     5.645 r  g_byte.acc[20]_i_1/O
+                         net (fo=1, routed)           0.000     5.645    g_byte.acc[20]_i_1_n_0
+    SLICE_X20Y43         FDRE                                         r  g_byte.acc_reg[20]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        4.000     4.000 r  <hidden>
+                                                      0.000     4.000 r  clk
+                         net (fo=91, unset)           1.689     5.689    clk
+    SLICE_X20Y43         FDRE                                         r  g_byte.acc_reg[20]/C
+                         clock pessimism              0.000     5.689    <hidden>
+                         clock uncertainty           -0.025     5.664    <hidden>
+    SLICE_X20Y43         FDRE (Setup_fdre_C_D)        0.029     5.693    g_byte.acc_reg[20]
+  -------------------------------------------------------------------
+                         required time                          5.693    <hidden>
+                         arrival time                          -5.645    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  0.048    <hidden>
+
+
+
+

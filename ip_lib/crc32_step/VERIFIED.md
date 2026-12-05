@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `8b3b7767288b3aa2d84ddcc0f25af0284dd9a56f` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `90b44dc31665dadbd00b3754f9b422daf47ce63b` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -37,7 +37,7 @@ Every file this record covers, with its SHA-256 at generation (7 files). `absent
 
 | File | SHA-256 |
 |---|---|
-| `ip_lib/crc32_step/char/xc7a100tcsg324-1.json` | `7819497c252f259b8569fcbb470a6cfe9f980cc48780dbf2b35dd3c84a343826` |
+| `ip_lib/crc32_step/char/xc7a100tcsg324-1.json` | `b32033e9588ae6c6d7cd2204cee5f12f565a9d19d4feaf96031f9a862460baeb` |
 | `ip_lib/crc32_step/faults.yaml` | `e9bb2eed1b193b446853383ab496d41635972e983c5fc40fb1e4c9e27ce8614b` |
 | `ip_lib/crc32_step/ip.yaml` | `4dbea9cadda3bda39e20df7cd413fcd321ff795b2ac54a294e5102d926e67528` |
 | `ip_lib/crc32_step/model.py` | `157c31f0d85d8c29b4b69dc2c839bf2f99b57f9ab2adb6bc831c3418d2af7687` |

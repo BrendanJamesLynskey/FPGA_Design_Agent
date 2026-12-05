@@ -344,8 +344,9 @@ def test_lut_arith_tells_a_multiply_from_an_adder_chain(dg):
     assert f["carry_runs"] == 2 and not f["lut_arith"]                                          # c16: a 66-bit add chain
 
 
-def _fir_arch(params, **extra):
-    return {"clock_domains": [{"name": "s", "freq_mhz": 250}], "datapaths": [{"name": "filt", "ops": [
+def _fir_arch(params, freq_mhz=200, **extra):
+    # brief 283: 200 MHz, not 250: with the block boundary timed no fir variant is measured at 250 MHz any more (the best reads 244 MHz)
+    return {"clock_domains": [{"name": "s", "freq_mhz": freq_mhz}], "datapaths": [{"name": "filt", "ops": [
         {"name": "fir", "op": "ip", "block": "fir", "params": params, **extra}]}]}
 
 
