@@ -750,7 +750,7 @@ def summary_line(s: dict) -> str:
     ver = st.get("verified", 0)
     dele = s.get("verified_on_delegated", 0)
     bits = [f"{s['requirements']} requirements ({kinds}); {ver} verified" + (f", of which {dele} rest on delegated acceptances (the planner accepted the Lean statement on the owner's delegation; not human approvals)" if dele else "")]
-    for k, lab in (("partially_verified", "partially verified (the required mix of methods is not met)"), ("waived", "verified under a waiver"), ("bounded", "bounded only"), ("stale", "stale"), ("fail", "failing"), ("no_measurement", "performance with no measurement"), ("not_run", "with no passing evidence")):
+    for k, lab in (("partially_verified", "partially verified (the required mix of methods is not met)"), ("waived", "verified under a waiver"), ("bounded", "bounded only"), ("stale", "stale"), ("fail", "failing"), ("no_measurement", "performance with no measurement")):
         if st.get(k):
             bits.append(f"{st[k]} {lab}")
     nop = st.get("not_run", 0) + st.get("not_in_run", 0) + st.get("skipped", 0)      # brief 138: all three are "no passing evidence", none is failing

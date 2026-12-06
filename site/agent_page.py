@@ -558,7 +558,7 @@ MW_SHORT = {"FilesystemMiddleware": "file tools", "_ParentNotifierMiddleware": "
 
 
 def harness_layers(A, lay):
-    """Model, middleware, tools, jailed filesystem, our tool layer and gates: what a Deep Agents role agent runs inside."""
+    """Model, middleware, tools, jailed filesystem, the tool layer and gates: what a Deep Agents role agent runs inside."""
     wide = lay == "wide"
     p = f"hl{lay[0]}"
     W = 940 if wide else 360
@@ -574,10 +574,10 @@ def harness_layers(A, lay):
          f'summarises older turns at about {s["summarise_trigger_tokens"]:,} tokens; dotted: present, but does nothing for these models; '
          + ("no to-do list" if not h["todo_tool"] else "a to-do list") + ", " + ("no sub-agents" if not h["subagent_tool"] else "sub-agents")),
         ("tools", "Tools the model is offered", [("built-in: " + ", ".join(A["inner"]["builtin_tools"]), "chip")] + [(g, "chip") for g in groups],
-         "the stage decides which of ours a role gets"),
+         "the stage decides which of the agent's own tools a role gets"),
         ("fs", "Jailed filesystem", [("Designer: the design folder", "chip"), ("other roles: an in-memory copy of their inputs", "chip")],
          "every path checked against the role's read and write lists; a write outside them is refused and logged"),
-        ("ours", "Our tool layer and gates", [("argument check", "chip"), (f'output clipped at {s["registry_clip_chars"]:,} characters', "chip"),
+        ("ours", "The tool layer and gates", [("argument check", "chip"), (f'output clipped at {s["registry_clip_chars"]:,} characters', "chip"),
                                                ("audit log", "chip"), ("gates in code", "chip")],
          f'fixed Vivado and simulator commands; a simulation stops after at most {s["sim_timeout_s"]["max"]:,} s'),
     ]
@@ -605,9 +605,9 @@ def harness_layers(A, lay):
         out.append(f'<g data-hl="{lid}">{box(0, y, W, hgt, "band", 8)}{"".join(inner_)}</g>')
         y += hgt
         if k < len(layers) - 1:
-            out.append(edge(f"M40 {y + 2} L40 {y + 22}", p) + text(52, y + 16, ["each call and its reply pass through", "the tool calls it asks for", "built-in tools: reads and writes", "our tools: through the registry"][k], "s"))
+            out.append(edge(f"M40 {y + 2} L40 {y + 22}", p) + text(52, y + 16, ["each call and its reply pass through", "the tool calls it asks for", "built-in tools: reads and writes", "the agent's tools: through the registry"][k], "s"))
             y += 26
-    return svg(p, W, y + 4, "".join(out), "The harness of a Deep Agents role agent, layer by layer: model, middleware, tools, jailed filesystem, our tool layer and gates", "harn")
+    return svg(p, W, y + 4, "".join(out), "The harness of a Deep Agents role agent, layer by layer: model, middleware, tools, jailed filesystem, the tool layer and gates", "harn")
 
 
 # ---------------------------------------------------------------- 8. harness experiment results (brief 61, from brief 42 round 1)
