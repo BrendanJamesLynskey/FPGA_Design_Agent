@@ -141,7 +141,8 @@
    414,
    415,
    416,
-   418
+   418,
+   420
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -149,7 +150,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 97,
+   "changes_n": 98,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -226,6 +227,17 @@
    "rs281_v_prec": 0.571,
    "rs281_v_tgt": 0.7,
    "rs281_v_tp": 8,
+   "rs288_gained": 0,
+   "rs288_h_fp_new": 2,
+   "rs288_h_fp_old": 5,
+   "rs288_h_pos": 16,
+   "rs288_h_prec_new": 0.818,
+   "rs288_h_prec_old": 0.643,
+   "rs288_h_tp": 9,
+   "rs288_lost": 6,
+   "rs288_reqs": 397,
+   "rs288_u_fp_new": 0,
+   "rs288_u_fp_old": 1,
    "s239_after": 9,
    "s239_before": 4,
    "s239_n": 9,
@@ -2620,6 +2632,13 @@
     "pages": [],
     "pr": 418,
     "title": "Eight IP-library blocks gained a registered-boundary variant"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 420,
+    "title": "The requirement-writing checks raised some questions that were wrong"
    }
   ],
   "smaller": {
@@ -3309,12 +3328,32 @@
       }
      ],
      "text": "The pages now describe the human's work as specification, verification and validation. Verification asks whether the work meets its specification; validation asks whether the specification, and the checks, serve the goals. The process is described as short rounds of specify, build, verify and validate, with the requirements agreed before each round of building rather than once for all time. Wording only: no tool, number or record changed, and no past record is said to have been validated."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/288_req_style_false_flags/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/288_req_style_false_flags/README.md"
+      },
+      {
+       "path": "results/288_req_style_false_flags/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/288_req_style_false_flags/summary.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-06",
+       "n": 420,
+       "title": "288: requirement-style rules 1.3, fewer wrong flags (rules 01 and 05)"
+      }
+     ],
+     "text": "The requirement-writing checks raised some questions that were wrong, and three general rules now remove them. A vague word inside a fixed technical term is no longer read (\"fast path\", \"slow path\", \"fast Fourier transform\", and \"good\" or \"bad\" before a frame check sequence, checksum or similar: \"a good FCS\"); \"would\", \"could\" and \"might\" are no longer read in a clause that describes a case (\"an order the multiply would refuse\"); a number after a parameter name (\"W_OUT\" and its value) is no longer a quantity missing its unit. The same words and numbers still flag anywhere else (\"fast enough\", \"a good margin\", a bare number after \"delay\"). Old and new code were scored on the same rows of earlier samples, labelled by models and not by a human; on one set of labels read only once, at the end, the vague-word rule's wrong flags went from 5 to 2 (precision 0.643 to 0.818) with its 9 of 16 found unchanged, and the unit rule's wrong flags from 1 to 0. Across the 397 committed requirements 6 flags disappeared and 0 appeared; each of the six was read and was wrong. The statements of that set had been read before, so this is a held-out set of labels, not of statements."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 97 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 98 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3322,7 +3361,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 97,
+   "changes_n": 98,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -3399,6 +3438,17 @@
    "rs281_v_prec": 0.571,
    "rs281_v_tgt": 0.7,
    "rs281_v_tp": 8,
+   "rs288_gained": 0,
+   "rs288_h_fp_new": 2,
+   "rs288_h_fp_old": 5,
+   "rs288_h_pos": 16,
+   "rs288_h_prec_new": 0.818,
+   "rs288_h_prec_old": 0.643,
+   "rs288_h_tp": 9,
+   "rs288_lost": 6,
+   "rs288_reqs": 397,
+   "rs288_u_fp_new": 0,
+   "rs288_u_fp_old": 1,
    "s239_after": 9,
    "s239_before": 4,
    "s239_n": 9,
