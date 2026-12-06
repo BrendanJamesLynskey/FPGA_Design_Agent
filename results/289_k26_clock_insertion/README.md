@@ -70,6 +70,8 @@ Unchanged: `agent ip` and `flow/ipvariants.py` read the committed char files, wh
 
 ## Reproduce
 
+Needs Vivado 2026.1 on a machine with the heavy slot free and about 3 GB of memory per run; the three blocks take about 8, 15 and 30 minutes, the single-block diagnosis about 6 minutes. The scoring and the README need only Python and the committed records.
+
 ```
 source /opt/Xilinx/2026.1/Vivado/settings64.sh
 # diagnosis (one block, one part, one site; the last argument is place or route)
