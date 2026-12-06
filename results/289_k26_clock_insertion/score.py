@@ -37,8 +37,7 @@ def insertions(log: Path, n: int) -> list[dict]:
     for c in chunks:
         ref = re.findall(r"^ooc_boundary_refine: insertion (-?[\d.]+) ns", c, re.M)
         first = re.search(r"^ooc_boundary: .*insertion ([\d.]+) ns \((\S+)\)", c, re.M)
-        out.append({"insertion_ns": float(ref[-1]) if ref else None, "insertion_set_ns": float(first.group(1)) if first else None,
-                    "clk_src": (re.search(r"HD.CLK_SRC", c) is not None)})
+        out.append({"insertion_ns": float(ref[-1]) if ref else None, "insertion_set_ns": float(first.group(1)) if first else None})
     return out
 
 
