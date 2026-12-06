@@ -44,7 +44,7 @@ and the list shrinks as the 143 briefs merge. The generator reads these fields f
 - **Timing beyond the stated corner.** A post-route timing result is for the part, speed grade, clock and tool version in its evidence file.
 - **Anything beyond the widths and depths checked.** A simulation covers the vectors it ran; a bounded formal result covers its depth; a per-width proof covers the widths it names.
   Only a Lean proof marked all widths covers every width, and only for its model (the record says when the model is a transcription of the RTL, not the RTL).
-- **That the requirement is the right one.** The text is a human's check, or the planner's where the record says delegated.
+- **That the requirement is the right one.** That is validation: the human (or the planner, where the record says delegated) checks that the requirement, and the checks that cover it, serve what the design is for. Verification only shows the work meets the requirement as written.
 - **A board result**, unless a board measurement item is listed.
 - **Anything about files outside the manifest**, or about the files after they change: the record pins the SHA-256 of every file it covers, and the CI check fails when any
   differs from the generator's output.

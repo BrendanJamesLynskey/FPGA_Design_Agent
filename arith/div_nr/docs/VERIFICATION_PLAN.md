@@ -2,7 +2,7 @@
 
 Owner: Verifier
 Status: generated, not approved
-Version: ed0ee415e743
+Version: c4214202fa3b
 
 Every number, ID, hash and status below is filled by code from the design's records; the model writes only the prose blocks. A change to a record or to a prose block makes a new version, and an approval applies to one version only.
 
@@ -83,7 +83,7 @@ Not written: no model call was made for this block, or its reply was refused.
 - Verified never means interoperability with a device the design talks to unless a board measurement against that device is listed in the record; a design that checks its own output against its own model accepts its own symmetric mistakes.
 - Verified never means timing beyond the stated corner: a post-route timing result is for the part, speed grade, clock and tool version in its evidence file, not for other corners, temperatures or devices.
 - Verified never means beyond the widths and depths checked: a simulation covers the vectors it ran, a bounded formal result covers the stated depth only, and a per-width proof covers the widths it names; only a Lean proof marked all widths covers every width, and only for its model.
-- Verified never means the requirement is the right one: the text of a requirement is the human's check (or the planner's, where the record says delegated), and a record shows that checks exist and pass, not that nothing was left out.
+- Verified never means the requirement is the right one: the text of a requirement is the human's to validate (or the planner's, where the record says delegated), and a record shows that checks exist and pass, not that nothing was left out.
 - Verified never means a hardware or board result unless a board measurement item is listed; a simulation is not the board.
 - Verified is about the files in the manifest at the hashes given. A change to any of them makes the record out of date (the CI check fails), and the evidence stale until it is re-recorded.
 - An agreement or acceptance recorded as delegated is the planner's decision on the owner's delegation, not a human sign-off; the record counts it apart.
@@ -102,7 +102,7 @@ Not written: no model call was made for this block, or its reply was refused.
 | File | SHA-256 | What it is |
 |---|---|---|
 | verif/testplan.yaml | 82f5d9f4faf60b4e | the test plan |
-| verified.json | 2443306706c306e2 | the evidence roll-up |
+| verified.json | 11f29e591adb5217 | the evidence roll-up |
 | verif/mutants.yaml | 39574d1ecac4cd99 | the mutation targets |
 | flow/verif_floors.yaml | b90d72050cdfbd4f | the V3 floors |
 <!-- /filled:records -->

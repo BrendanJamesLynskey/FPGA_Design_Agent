@@ -1,6 +1,6 @@
 # Specification to evidence: testplan schema v1 (brief 116)
 
-The human specifies and checks that verification is thorough enough. The agent holds the knowledge to implement and to verify. The user can see any of
+The human specifies, checks that verification is thorough enough, and validates that the requirements and the checks serve the goals. (Verification asks whether the work meets its specification; validation asks whether the specification, and the checks, serve the goals.) The agent holds the knowledge to implement and to verify. The user can see any of
 the implementation or the evidence and does not have to. This page is the schema and the rules by which `flow/trace_v1.py` turns a plan and its evidence
 into a matrix. It sits above brief 53's per-artefact tags (`flow/traceability.py`, [traceability.md](traceability.md)): that one traces tagged tests and
 properties inside a design; this one traces requirements to typed evidence records, and is what a reviewer reads.
@@ -208,4 +208,4 @@ A fresh run shows that the committed record is what the current tree produces; i
 re-run by the local script, when the owner or planner runs it.
 
 Staleness is a lower bound: the pin records the checked files as of the evidence's commit, so evidence generated from an older tree and committed later looks fresh.
-A requirement is only as good as its text; the matrix shows that checks exist and pass, not that the requirement is the right one, which is the human's check.
+A requirement is only as good as its text; the matrix shows that checks exist and pass, not that the requirement is the right one, which the human validates. Passing checks count only if they are the right checks: a person confirms that the tests, proofs and measurements cover what the design is for.

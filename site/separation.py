@@ -116,7 +116,7 @@ def matrix() -> dict:
 
 #: what is held by other code, not by a jail setting: (id, text, the file that holds it). Each file must exist (a site test checks).
 OUTSIDE_THE_JAIL = (
-    ("readiness", "Before any design work, the requirements are frozen only when two fresh readers who share no history predict the same behaviour on the same probe set and no question is open. Code compares the answers; no model gives the verdict. None of these roles sees RTL.",
+    ("readiness", "Before each round of building, the requirements are frozen only when two fresh readers who share no history predict the same behaviour on the same probe set and no question is open. Code compares the answers; no model gives the verdict. None of these roles sees RTL.",
      "agent/graph/readiness.py"),
     ("spec_return", "When a role raises a gap report, a fresh checker that is not the raising role reads the frozen requirements. The claim is either rejected (the requirements already cover it) or becomes one question to the person. The answer amends the requirements as a new version, and the run rewinds only as far as the earliest artefact that cites a changed requirement.",
      "agent/graph/specreturn.py"),
