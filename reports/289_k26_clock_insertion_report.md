@@ -41,7 +41,7 @@ Plain headline: **the Kria K26 had no clock-buffer model in block-alone runs bec
 
 ## Course impact
 
-None (no lesson quotes K26 block-alone insertion). Checked by search of `FPGA_Design_Course` is not done in this brief; no course branch.
+None. A search of `FPGA_Design_Course/lessons` for `CLK_SRC` and `clock insertion` finds only board I/O clock insertion (part 3 lesson 3, part 10 lesson 2) and a cost-of-run note (part 19 lesson 8); no lesson quotes block-alone K26 insertion. No course branch.
 
 ## Follow-ups for the planner
 
