@@ -63,6 +63,8 @@ Rule 01 rows 76 to 71, rule 05 rows 12 to 11; 6 flags lost, 0 gained. Every lost
 
 ## Reproduce
 
+Run every command from the repository root with the project's virtual environment. The old scores need a second checkout of commit 4b91b79f1, where the same score commands are run with the output names ending in `_old.json`; the held-out command is run once, last. No model, board or Vivado is involved.
+
 ```
 R=results/288_req_style_false_flags; S=results/277_req_style_recall; T=results/281_req_style_rework
 git worktree add ../old 4b91b79f1        # old code; run the score commands below in each tree, with --out ..._old.json and ..._new.json
