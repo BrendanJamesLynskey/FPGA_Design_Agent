@@ -149,7 +149,7 @@ variants:
     - TAPS <= 64
   dsp_bram_reg:
     summary: dsp_bram with the coefficient and sample inputs held in one register each, so c_valid, s_valid and the data inputs reach no control state and no ready signal
-    when: 'the stream inputs come from another block or a pin and the filter must meet a faster clock than dsp_bram does with its boundary timed; one clock more latency, the same II, about 45 flip-flops more (one per input data bit and valid); c_ready and s_ready depend only on registers (a sample and a coefficient accepted in the same clock: the coefficient is applied first); m_ready is not registered'
+    when: 'the stream inputs come from another block or a pin and the filter must meet a faster clock than dsp_bram does with its boundary timed; one clock more latency, the same II, about 45 flip-flops more (one per input data bit and valid); c_ready and s_ready depend only on registers, so a sample offered in the same clock as c_valid rises is accepted in that clock (the base variants never accept a sample while c_valid is high); once c_valid has been high for a clock no sample is accepted until it falls; acceptance order is kept and a coefficient and a sample accepted in the same clock are applied coefficient first; the first gap between two accepted samples is 2 clocks, then the declared II; m_ready is not registered'
     uses:
       dsp: ceil(TAPS / FOLD)
       bram_tiles: 0.5 * (ceil(ceil(TAPS / FOLD) * DATA_W / 36) + ceil(ceil(TAPS / FOLD) * COEF_W / 36))

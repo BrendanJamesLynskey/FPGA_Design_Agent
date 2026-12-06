@@ -19,6 +19,14 @@
 | fir (Artix-7 xc7a100t-1) | TAPS 64 | serial_reg | 244.2 / 243.4 | -0.3 % | 307.5 | 196 / 196 | 237 / 265 | 72 -> 73 | input | no -> no |
 | fir (Artix-7 xc7a100t-1) | TAPS 16 | serial_reg | 243.6 / 240.6 | -1.2 % | 284.3 | 182 / 186 | 269 / 305 | 24 -> 25 | input | no -> no |
 | fir (Artix-7 xc7a100t-1) | TAPS 32 | serial_reg | 237.6 / 238.2 | +0.3 % | 292.0 | 192 / 195 | 279 / 315 | 40 -> 41 | input | no -> no |
+| icmp_echo (Artix-7 xc7a100t-1) | BUF_BYTES 2048 | bram_reg | 138.2 / 139.6 | +1.0 % | 138.2 | 378 / 379 | 497 / 577 | 5 -> 5 | none | yes -> yes |
+| icmp_echo (Artix-7 xc7a100t-1) | BUF_BYTES 16384 | bram_reg | 128.0 / 137.8 | +7.7 % | 138.6 | 382 / 382 | 497 / 577 | 5 -> 5 | none | yes -> yes |
+| icmp_echo (Artix-7 xc7a100t-1) | BUF_BYTES 2048 | lutram_reg | 125.7 / 127.8 | +1.7 % | 130.0 | 885 / 888 | 509 / 589 | 5 -> 5 | none | yes -> yes |
+| icmp_echo (Artix-7 xc7a100t-1) | BUF_BYTES 16384 | lutram_reg | 109.6 / 102.4 | -6.6 % | 104.0 | 4406 / 4401 | 556 / 635 | 5 -> 5 | none | no -> no |
+| icmp_echo (Kria K26 -2LV) | BUF_BYTES 2048 | bram_reg | 236.2 / 277.2 | +17.4 % | 236.1 | 397 / 395 | 497 / 577 | 5 -> 5 | none | yes -> yes |
+| icmp_echo (Kria K26 -2LV) | BUF_BYTES 16384 | bram_reg | 228.3 / 249.1 | +9.1 % | 258.5 | 411 / 413 | 497 / 577 | 5 -> 5 | input | yes -> yes |
+| icmp_echo (Kria K26 -2LV) | BUF_BYTES 2048 | lutram_reg | 244.7 / 240.7 | -1.6 % | 235.5 | 823 / 823 | 507 / 587 | 5 -> 5 | none | yes -> yes |
+| icmp_echo (Kria K26 -2LV) | BUF_BYTES 16384 | lutram_reg | 163.5 / 179.9 | +10.0 % | 163.3 | 3859 / 3861 | 551 / 631 | 5 -> 5 | none | yes -> yes |
 | igmp_join (Artix-7 xc7a100t-1) | N_GROUPS 4 | reg_in | 128.3 / 128.3 | +0.0 % | 128.2 | 1010 / 695 | 568 / 502 | +3 | none | yes -> yes |
 | igmp_join (Artix-7 xc7a100t-1) | N_GROUPS 8 | reg_in | 127.6 / 125.1 | -2.0 % | 127.7 | 1514 / 1519 | 661 / 1016 | +3 | none | yes -> yes |
 | igmp_join (Kria K26 -2LV) | N_GROUPS 4 | reg_in | 228.0 / 246.1 | +7.9 % | 237.7 | 1024 / 1021 | 568 / 791 | +3 | none | yes -> yes |

@@ -10,7 +10,7 @@ from pathlib import Path
 
 OUT = Path("results/286_registered_boundary/records")
 PAIRS = {"word_reg": "word", "byte_reg": "byte", "reg_in": "base", "reg_cfg": "base", "dsp_bram_reg": "dsp_bram",
-         "dist_ram_reg": "dist_ram", "serial_reg": "serial", "bram_reg": "bram", "lut_reg": "lut"}
+         "dist_ram_reg": "dist_ram", "serial_reg": "serial", "bram_reg": "bram", "lut_reg": "lut", "lutram_reg": "lutram"}
 PART = {"xc7a100tcsg324-1": "Artix-7 xc7a100t-1", "xck26-sfvc784-2LV-c": "Kria K26 -2LV", "xc7z020clg484-1": "Zynq-7000 xc7z020-1"}
 
 
@@ -56,7 +56,7 @@ def main() -> None:
     L = ["| Block (part) | Point | Variant | Fmax base / registered (MHz) | Change | Pre-283 Fmax | LUT base / reg | FF base / reg | Latency | Registered worst path | Meets clock |",
          "|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
-        pt = ", ".join(f"{k} {v}" for k, v in r["params"].items() if k in ("CACHE_N", "DIV", "TAPS", "LUT_W", "N_GROUPS", "N_PORTS")) or "default"
+        pt = ", ".join(f"{k} {v}" for k, v in r["params"].items() if k in ("CACHE_N", "DIV", "TAPS", "LUT_W", "N_GROUPS", "N_PORTS", "BUF_BYTES")) or "default"
         lat = f"{r['latency_base']} -> {r['latency_reg']}" if r.get("latency_base") is not None else f"+{(r['latency_reg'] or 0)}"
         L.append(f"| {r['block']} ({PART.get(r['part'], r['part'])}) | {pt} | {r['reg_variant']} | {r['base_fmax']} / {r['reg_fmax']} | {r['gain_pct']:+.1f} % | "
                  f"{r.get('before_boundary_fmax', '-')} | {r['base_lut']} / {r['reg_lut']} | {r['base_ff']} / {r['reg_ff']} | {lat} | {r['reg_worst_path']} | "

@@ -6,7 +6,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from flow import ipchar  # noqa: E402
 
-REGISTERED_VARIANTS = {"word_reg", "byte_reg", "reg_in", "reg_cfg", "dsp_bram_reg", "dist_ram_reg", "serial_reg", "bram_reg", "lut_reg"}   # brief 286
+REGISTERED_VARIANTS = {"word_reg", "byte_reg", "reg_in", "reg_cfg", "dsp_bram_reg", "dist_ram_reg", "serial_reg", "bram_reg", "lut_reg", "lutram_reg"}   # brief 286
 
 RPT = """Timing Report
 

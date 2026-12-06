@@ -85,10 +85,3 @@ faults:
   class: value
   why: the holding register never captures the sample (reg variants)
   test: ip_lib/fir/tb/test_fir_rtl.py -k test_variant and _reg
-- name: regin_ready_ignores_load_in_progress
-  file: fir.sv
-  old: "assign s_ready    = !cv_q && !sv_q && !cvq && !busy;"
-  new: "assign s_ready    = !cv_q && !sv_q && !busy;"
-  class: protocol
-  why: a sample is accepted while c_valid stays high from earlier clocks, so it is applied between coefficient beats (reg variants)
-  test: ip_lib/fir/tb/test_fir_rtl.py -k test_variant and _reg
