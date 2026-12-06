@@ -11,7 +11,8 @@
    "2026-12-01",
    "2026-12-02",
    "2026-12-03",
-   "2026-12-04"
+   "2026-12-04",
+   "2026-12-06"
   ],
   "prs": [
    232,
@@ -138,7 +139,8 @@
    411,
    413,
    414,
-   415
+   415,
+   416
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -146,7 +148,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 95,
+   "changes_n": 96,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -2596,6 +2598,13 @@
     "pages": [],
     "pr": 415,
     "title": "Every run now records a placement fingerprint"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 416,
+    "title": "The pages now describe the human's work as specification"
    }
   ],
   "smaller": {
@@ -3249,12 +3258,28 @@
       }
      ],
      "text": "Every run now records a placement fingerprint: a hash of the site of every placed cell and, after routing, of every net's route, written by the full build, the ip characterisation, the closure runner and the managed-placement runs. A helper compares two runs (same placement, same placement with different routing, or different placement) and counts distinct placements. The closure search records a run whose fingerprint equals an earlier one as a duplicate: it still uses its share of the run budget, because the run was spent, but it is not a new result and cannot be kept. The placement-evidence rule for managed blocks now needs two distinct placements. On two library blocks, out of context, a repeated default run gave the identical placement, one directive pair gave the identical placement on one block and not the other, and the remaining settings differed. Read back over the pblock study, the default and Explore placer settings gave identical reports in every group, so each arm had four distinct settings and not five; the study's null result stands. Read back over the tournament, many implementation sets repeated an earlier set's result, which weakens the reading that AMD's strategies match ours without changing a winner. Reports only, not fingerprints, for those old studies, so these are hints."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/285_validation_wording_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/285_validation_wording_report.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-06",
+       "n": 416,
+       "title": "285: validation beside verification; short rounds, not a waterfall (wording only)"
+      }
+     ],
+     "text": "The pages now describe the human's work as specification, verification and validation. Verification asks whether the work meets its specification; validation asks whether the specification, and the checks, serve the goals. The process is described as short rounds of specify, build, verify and validate, with the requirements agreed before each round of building rather than once for all time. Wording only: no tool, number or record changed, and no past record is said to have been validated."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 95 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 96 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3262,7 +3287,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 95,
+   "changes_n": 96,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
