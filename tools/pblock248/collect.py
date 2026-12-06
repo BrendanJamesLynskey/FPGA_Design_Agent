@@ -18,19 +18,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 from designs.b119_tcp_fast.ooc.ooc import parse as ooc_parse  # noqa: E402
+from tools.pblock248 import distinct as D  # noqa: E402
 from tools.pblock248.designs import CLOCK_NS, DESIGNS  # noqa: E402
 from tools.pblock248.plans import SEEDS, region_for  # noqa: E402
 from tools.pblock248.run_matrix import lut_need  # noqa: E402
 
 DELAY = re.compile(r"Data Path Delay:\s+(-?\d+\.\d+)ns")
 SLACK = re.compile(r"^\s*Slack \((?:MET|VIOLATED)\)\s*:\s*(-?\d+\.\d+)ns", re.M)
-KEEP = ("timing_summary.rpt", "utilization.rpt", "run.tcl", "plan.json", "pblock_check.txt", "fastpath_cells.txt", "done.txt")
+KEEP = ("timing_summary.rpt", "utilization.rpt", "run.tcl", "plan.json", "pblock_check.txt", "fastpath_cells.txt", "done.txt", "placement_id.json")
 
 
 def run_row(design: str, arm: str, seed: str, wd: Path) -> dict:
     r = {"design": design, "arm": arm, "seed": seed, "clock_ns": CLOCK_NS}
     p = ooc_parse(wd, CLOCK_NS)
     r["status"] = p["status"]
+    r["fingerprint"] = D.load_fingerprint(wd)              # brief 290: None for a run made before the fingerprint existed, or one that did not finish
     if p["status"] != "ok":
         log = wd / "vivado.log"
         err = next((ln for ln in log.read_text(errors="replace").splitlines() if ln.startswith(("ERROR:", "CRITICAL WARNING: [Place"))), "") if log.exists() else ""
@@ -103,9 +105,14 @@ def decide(rows: list[dict]) -> dict:
             if d and e and all(d.get(k) == e.get(k) for k in ("fastpath_delay_ns", "wns_ns", "whs_ns", "lut", "ff", "fastpath_top50_mean_ns")):
                 same.append(arm)
         entry["arms_where_explore_equals_default"] = same
+        drows = [r for r in rows if r["design"] == design]               # brief 290: distinct placements by fingerprint, per arm and for the design
+        for arm in "ABC":
+            entry[arm]["distinct"] = D.summary([r for r in drows if r["arm"] == arm])
+        entry["distinct"] = D.summary(drows)
         counted += 1
         helped += int(entry["B_helps"])
         out["designs"][design] = entry
+    out["distinct"] = D.summary(rows)
     out["designs_with_runs"] = counted
     out["designs_where_B_helps"] = helped
     out["pblock_helps"] = helped >= 2
@@ -138,6 +145,7 @@ def main() -> int:
                 if (wd / "vivado.log").exists():          # the log is the only evidence of an error; keep its first errors only
                     errs = [ln for ln in (wd / "vivado.log").read_text(errors="replace").splitlines() if ln.startswith(("ERROR:", "CRITICAL WARNING:"))][:20]
                     (dst / "errors.txt").write_text("\n".join(errs) + "\n")
+    D.mark_duplicates(rows)                          # brief 290: duplicate_of on a run whose fingerprint equals an earlier setting's (same design and arm)
     for r in rows:                                   # latency in clocks is unchanged by construction; check the register count against arm A, same design and seed
         a = next((x for x in rows if x["design"] == r["design"] and x["arm"] == "A" and x["seed"] == r["seed"] and x["status"] == "ok"), None)
         if r["status"] == "ok" and a:
@@ -158,7 +166,7 @@ def main() -> int:
                 shutil.copy2(sy / f, dst / f)
     (out / "design_inputs.json").write_text(json.dumps(inputs, indent=1) + "\n")
     (out / "runs.json").write_text(json.dumps(rows, indent=1) + "\n")
-    cols = ["design", "arm", "seed", "status", "fastpath_delay_ns", "fastpath_top50_mean_ns", "wns_ns", "whs_ns", "fmax_est_mhz", "lut", "ff", "build_seconds", "ff_equals_arm_A", "lut_minus_arm_A", "pblock_assigned_roots", "error"]
+    cols = ["design", "arm", "seed", "status", "fastpath_delay_ns", "fastpath_top50_mean_ns", "wns_ns", "whs_ns", "fmax_est_mhz", "lut", "ff", "build_seconds", "ff_equals_arm_A", "lut_minus_arm_A", "pblock_assigned_roots", "fingerprint", "duplicate_of", "error"]
     with (out / "summary.csv").open("w", newline="") as f:
         w = csv.DictWriter(f, cols, extrasaction="ignore")
         w.writeheader()
