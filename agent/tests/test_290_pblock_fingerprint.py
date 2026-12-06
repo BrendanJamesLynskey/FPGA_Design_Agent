@@ -113,3 +113,17 @@ def test_the_earlier_seed_in_run_order_is_the_one_kept_whatever_the_row_order():
 def test_the_recorded_248_results_are_untouched():
     rows = json.loads((RM.ROOT / "results" / "248_pblock" / "runs.json").read_text())
     assert len(rows) == 45 and not any("fingerprint" in r or "duplicate_of" in r for r in rows)
+
+
+def test_the_decision_reports_distinct_placements_and_the_rule_is_unchanged():
+    """The pre-registered rule is applied to the same rows; the fingerprints (here injected into copies of the recorded rows) only add the count."""
+    from tools.pblock248 import collect as C
+    rows = json.loads((RM.ROOT / "results" / "248_pblock" / "runs.json").read_text())
+    for r in rows:
+        r["fingerprint"] = f"{r['design']}{r['arm']}{'Default' if r['seed'] == 'Explore' else r['seed']}"      # Explore places as Default
+    D.mark_duplicates(rows)
+    dec = C.decide(rows)
+    assert dec["distinct"]["text"] == "36 distinct placements of 45 runs (9 duplicate)"
+    assert dec["designs"]["b96_kr260_10g"]["A"]["distinct"]["text"] == "4 distinct placements of 5 runs (1 duplicate)"
+    old = json.loads((RM.ROOT / "results" / "248_pblock" / "decision.json").read_text())
+    assert dec["pblock_helps"] == old["pblock_helps"] and dec["designs_where_B_helps"] == old["designs_where_B_helps"]
