@@ -98,5 +98,5 @@ def test_a_bare_quantity_is_still_flagged(text: str, num: str) -> None:
 def test_rules_file_version_and_reader_words() -> None:
     import yaml
     d = yaml.safe_load(S.RULES_FILE.read_text())
-    assert d["version"] == "1.2"
+    assert d["version"] == "1.3"   # brief 288 raised it; the 1.2 word list is unchanged
     assert tuple(d["vague_reader_words"]) == S.VAGUE_READER
