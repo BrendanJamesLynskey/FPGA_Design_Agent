@@ -18,9 +18,10 @@ HERE = Path(__file__).parent / "adversarial"
 ENV = {"PYTHONPATH": f"{ROOT}:{HERE}"}
 
 
-def test_adv_icmp():
-    cocotb_run.run("adv_icmp", "icmp_echo", sim.rtl("icmp_echo"), "adv_icmp", HERE,
-                   parameters={"BUF_BYTES": 2048, "TTL": 64}, extra_env=ENV)
+@pytest.mark.parametrize("ram", ["bram", "bram_reg"])
+def test_adv_icmp(ram):
+    cocotb_run.run(f"adv_icmp_{ram}", "icmp_echo", sim.rtl("icmp_echo"), "adv_icmp", HERE,
+                   parameters={"BUF_BYTES": 2048, "TTL": 64, "RAM": f'"{ram}"'}, extra_env=ENV)
 
 
 @pytest.mark.parametrize("impl", ["base", "reg_cfg"])

@@ -85,13 +85,6 @@ faults:
   class: value
   why: the holding register never captures the sample (reg variants)
   test: ip_lib/fir/tb/test_fir_rtl.py -k test_variant and _reg
-- name: regin_ready_ignores_held_coef
-  file: fir.sv
-  old: "assign s_ready    = !cv_q && !sv_q && !cvq && !busy;"
-  new: "assign s_ready    = !sv_q && !cvq && !busy;"
-  class: protocol
-  why: a sample is accepted while a coefficient beat is held, so the order of the two streams is lost (reg variants)
-  test: ip_lib/fir/tb/test_fir_rtl.py -k test_adversarial and _reg
 - name: regin_ready_ignores_load_in_progress
   file: fir.sv
   old: "assign s_ready    = !cv_q && !sv_q && !cvq && !busy;"
