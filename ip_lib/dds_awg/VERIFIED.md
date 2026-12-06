@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `53c4b0389df9632d7b2cc9e735aa2e7e29335e94` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `0e3e35ef9cda2b6d84ca4ac09da6ebb3a77ea3a3` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -39,8 +39,8 @@ Every file this record covers, with its SHA-256 at generation (4 files). `absent
 |---|---|
 | `ip_lib/dds_awg/char/xc7a100tcsg324-1.json` | `2f68f5ab0e2cdc043d147217d3750ac347ab609271cf7e517965cc9b23180fbb` |
 | `ip_lib/dds_awg/faults.yaml` | `011cc7c7078d59b60b132d13f9b58afd4b249bef74beaf3e56661cecfc174aa6` |
-| `ip_lib/dds_awg/ip.yaml` | `333ee7d0b610a55382d601dc77f031354670fcdee9cc4d5e58064eae86af2eab` |
-| `ip_lib/dds_awg/rtl/dds_awg.sv` | `4b6825ed9cfb747c9c16e41ebc638a5b95e22a9f69985532643fcd8f66e1074e` |
+| `ip_lib/dds_awg/ip.yaml` | `d22763b80fcc375be81161951b5b20fbc01cdc3af389e92b95e4c69702959944` |
+| `ip_lib/dds_awg/rtl/dds_awg.sv` | `f69586517e75916ac215ec13e57b640c2f203960be30f6f13c8836aeca7a1711` |
 
 ## Reproduce
 

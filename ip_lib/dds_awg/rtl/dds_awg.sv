@@ -22,16 +22,17 @@ module dds_awg #(
     output logic signed [OUT_W-1:0]  sample,
     output logic [PHASE_W-1:0]       phase_o
 );
+    localparam logic [63:0] IMPL_V = 64'(IMPL);      // widened once so the comparisons below are width-clean (the default "bram" is 32 bits)
     initial begin
-        if (!(IMPL == "bram" || IMPL == "lut" || IMPL == "bram_reg" || IMPL == "lut_reg"))
+        if (!(IMPL_V == "bram" || IMPL_V == "lut" || IMPL_V == "bram_reg" || IMPL_V == "lut_reg"))
             $error("dds_awg: IMPL %s is not bram, lut, bram_reg or lut_reg", IMPL);
         if (PHASE_W < 8 || PHASE_W > 48) $error("dds_awg: PHASE_W %0d outside 8..48", PHASE_W);
         if (LUT_W < 4 || LUT_W > 12 || LUT_W > PHASE_W) $error("dds_awg: LUT_W %0d outside 4..12 and <= PHASE_W", LUT_W);
         if (OUT_W < 4 || OUT_W > 24) $error("dds_awg: OUT_W %0d outside 4..24", OUT_W);
     end
 
-    localparam bit REGI   = (IMPL == "bram_reg" || IMPL == "lut_reg");     // control inputs registered once
-    localparam bit IS_LUT = (IMPL == "lut" || IMPL == "lut_reg");
+    localparam bit REGI   = (IMPL_V == "bram_reg" || IMPL_V == "lut_reg");     // control inputs registered once
+    localparam bit IS_LUT = (IMPL_V == "lut" || IMPL_V == "lut_reg");
     logic                tick_c;
     logic [PHASE_W-1:0]  step_c;
     logic [1:0]          wave_c;

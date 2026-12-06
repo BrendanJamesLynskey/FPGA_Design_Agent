@@ -93,7 +93,7 @@ variants:
     ii: 1
   bram_reg:
     summary: the bram variant with tick, step, wave and amp_shift registered once, so no path runs from those ports into the ROM address or the output stage
-    when: 'the control inputs come from another block or a pin and the generator must meet a faster clock than bram does with its boundary timed; every output (sample, phase_o) is one clock later, the sample sequence is unchanged; about 40 flip-flops more (tick, step, wave, amp_shift)'
+    when: 'the control inputs come from another block or a pin and the unit must meet a faster clock than bram does with its boundary timed; every output (sample, phase_o) is one clock later, the sample sequence is unchanged; about 40 flip-flops more (tick, step, wave, amp_shift)'
     uses:
       bram_tiles: 0.5 * ceil(pow2(LUT_W) * OUT_W / 18432)
       dsp: 0
