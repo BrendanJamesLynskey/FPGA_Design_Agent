@@ -2,7 +2,7 @@
 
 Owner: Requirements agent, with the user
 Status: generated, not approved
-Version: 5811faf9b81a
+Version: 8c424c0fd06b
 
 Every number, ID, hash and status below is filled by code from the design's records; the model writes only the prose blocks. A change to a record or to a prose block makes a new version, and an approval applies to one version only.
 
@@ -101,5 +101,5 @@ Not written: no model call was made for this block, or its reply was refused.
 | File | SHA-256 | What it is |
 |---|---|---|
 | verif/testplan.yaml | 65bfff7784e60136 | the test plan |
-| verified.json | 1473c71d180c2503 | the evidence roll-up |
+| verified.json | f28e9885a523b64c | the evidence roll-up |
 <!-- /filled:records -->

@@ -49,6 +49,8 @@ of what happened on that design, not rewritten to claim validation that was not 
 Regenerated, not hand-edited: `flow.trace_v1 write` (36 designs, 2 files each, plus the roll-up), `flow.verified --all` (91 entries; the only field other than the new
 wording that moves is `git_commit`), `site/export.py`, `site/build.py`.
 
+Also regenerated: the generated `REQUIREMENTS.md` and `VERIFICATION_PLAN.md` of `designs/b110_itch_ouch` and `arith/div_nr` (they pin the hash of `verified.json`, which moved; prose blocks kept as they were, status still "generated, not approved"). CI found this on the first push (`agent/tests/test_267_documents.py`).
+
 ## How it was verified
 `python -m flow.verified --check`, `flow/tests/test_116_traceability.py`, `flow/tests/test_144_verified.py`, `pytest site/tests`, `python flow/doccheck.py --check --strict` (results in the PR).
 
