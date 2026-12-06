@@ -53,7 +53,7 @@ Selected by `IMPL`; every variant has the same ports, the same bit-exact result 
 | Variant | What | Latency | II | Use when |
 |---|---|---|---|---|
 | `word` | the 32-bit update in one clock (an XOR network) | `1` | `1` | the lowest latency: the custom-instruction variant and the word-per-clock stream. Measured: 95 LUTs out of context; inside the BRV32P core the core grows by 371 LUTs with it, and the hierarchy report shows the unit at 283 LUTs because synthesis merges logic in front of it into it, most likely the operand multiplexers (one run each; 97 LUTs with its hierarchy kept; results/64a_hwsw/core_ooc.json) |
-| `byte` | one byte per clock through an 8-bit update, four clocks per word | `4` | `4` | area before speed. Measured: out of context no saving (96 LUTs against 95), but inside the BRV32P core it grows the core by 148 LUTs against 371 for word; as a custom instruction it costs three more stall clocks per word (2.29 against 1.54 cycles per byte) |
+| `byte` | one byte per clock through an 8-bit update, four clocks per word | `4` | `4` | area before speed. Measured: out of context no saving (98 LUTs against 95), but inside the BRV32P core it grows the core by 148 LUTs against 371 for word; as a custom instruction it costs three more stall clocks per word (2.29 against 1.54 cycles per byte) |
 | `word_reg` | the word update with the three operand inputs registered once, so no path runs from a port into the XOR network | `2` | `1` | the operands come from another block or a port and the unit must meet a faster clock than the word variant does with its boundary timed; costs one clock of latency and 65 flip-flops (in_valid, crc_in, data_in) |
 | `byte_reg` | the byte-per-clock update with the three operand inputs registered once | `5` | `4` | the same, for the area-first byte variant: the first byte update no longer starts at a port; one more clock of latency (5), the same II of 4 |
 
@@ -96,7 +96,7 @@ Licence: MIT (this repository).
 
 ## Known gaps and limits
 
-- The word variant has a combinational XOR network from the operand inputs to the result register: out of context that path has no register before it, so no Fmax is recorded there. Inside a core, synthesis can merge the logic that drives the operands into the network, so the unit's line in a hierarchy report overstates it (283 LUTs in the BRV32P core, 97 with its hierarchy kept, 95 out of context); read the cost as the whole core's growth (371 LUTs: results/64a_hwsw/core_ooc.json).
+- The word variant has a combinational XOR network from the operand inputs to the result register: out of context that path has no register before it; with the boundary timed (brief 283) it is the worst path (from crc_in, WNS -0.524 ns at a 4 ns clock, Fmax estimate 221 MHz), and word_reg registers the operands (283 MHz). Inside a core, synthesis can merge the logic that drives the operands into the network, so the unit's line in a hierarchy report overstates it (283 LUTs in the BRV32P core, 97 with its hierarchy kept, 95 out of context); read the cost as the whole core's growth (371 LUTs: results/64a_hwsw/core_ooc.json).
 - Board: no board run of this entry is recorded; its evidence is simulation and out-of-context builds.
 - Seeded faults not run: `regin_data_stale`.
 
