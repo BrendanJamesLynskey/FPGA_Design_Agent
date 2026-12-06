@@ -159,7 +159,7 @@ def flow(lay):
 
 
 TITLE = ("The flow: you write the specification; the agent implements it in stages; two layers of evidence come back, tool checks "
-         "and hardware verification on the board with instruments; you judge the traceability matrix and send work back if it is not thorough enough.")
+         "and hardware verification on the board with instruments; you judge the traceability matrix, send work back if it is not thorough enough, and validate that the requirements and checks serve the goals.")
 
 
 def flow_both():
