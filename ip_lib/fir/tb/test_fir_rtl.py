@@ -22,7 +22,7 @@ POINTS = [
     {"TAPS": 33, "DATA_W": 18, "COEF_W": 18, "FOLD": 8},    # five MAC engines: an uneven adder tree
     {"TAPS": 2, "DATA_W": 4, "COEF_W": 4, "FOLD": 2},       # the smallest point
 ]
-IMPLS = ["dsp_bram", "dist_ram", "serial", "lut_mult"]
+IMPLS = ["dsp_bram", "dist_ram", "serial", "lut_mult", "dsp_bram_reg", "dist_ram_reg", "serial_reg"]
 CASES = [(i, p) for p in POINTS for i in IMPLS]
 
 
@@ -73,7 +73,7 @@ def test_adversarial(impl, params, mode):
     """Coefficient beats interleaved with samples, partial loads, reloads with results still in flight, output
     back-pressure, and (mode "reset") resets in the middle of the stream; expected values rebuilt from the handshakes."""
     _run("fir", "adv", {"IMPL": f'"{impl}"', **params}, f"fir_adv_{impl}_{_id(params)}_{mode}", module="cocotb_fir_adv",
-         env={"ADV_MODE": mode, "ADV_SEED": "1" if mode == "mix" else "2"})
+         env={"ADV_MODE": mode, "ADV_SEED": "1" if mode == "mix" else "2", "FIR_IMPL": impl})
 
 
 GUARDS = [

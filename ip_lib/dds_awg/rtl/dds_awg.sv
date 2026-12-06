@@ -5,8 +5,10 @@
 //   "bram"  the sine table is a ROM with a registered read (block RAM): the read address is the next phase, phase + step,
 //           so the registered table output always belongs to the current phase
 //   "lut"   the sine table is an asynchronous ROM in LUTs, read straight from the phase register
+//   "bram_reg", "lut_reg"  the same two with the control inputs (tick, step, wave, amp_shift) registered once (brief 286: with
+//           the boundary timed, the path from `step` into the ROM address was the worst path); every output is one clock later
 module dds_awg #(
-    parameter     IMPL    = "bram",      // a string: "bram" or "lut"
+    parameter     IMPL    = "bram",      // a string: "bram", "lut", "bram_reg" or "lut_reg"
     parameter int PHASE_W = 32,
     parameter int LUT_W   = 8,           // sine table address bits
     parameter int OUT_W   = 16
@@ -21,10 +23,28 @@ module dds_awg #(
     output logic [PHASE_W-1:0]       phase_o
 );
     initial begin
-        if (!(IMPL == "bram" || IMPL == "lut")) $error("dds_awg: IMPL %s is not bram or lut", IMPL);
+        if (!(IMPL == "bram" || IMPL == "lut" || IMPL == "bram_reg" || IMPL == "lut_reg"))
+            $error("dds_awg: IMPL %s is not bram, lut, bram_reg or lut_reg", IMPL);
         if (PHASE_W < 8 || PHASE_W > 48) $error("dds_awg: PHASE_W %0d outside 8..48", PHASE_W);
         if (LUT_W < 4 || LUT_W > 12 || LUT_W > PHASE_W) $error("dds_awg: LUT_W %0d outside 4..12 and <= PHASE_W", LUT_W);
         if (OUT_W < 4 || OUT_W > 24) $error("dds_awg: OUT_W %0d outside 4..24", OUT_W);
+    end
+
+    localparam bit REGI   = (IMPL == "bram_reg" || IMPL == "lut_reg");     // control inputs registered once
+    localparam bit IS_LUT = (IMPL == "lut" || IMPL == "lut_reg");
+    logic                tick_c;
+    logic [PHASE_W-1:0]  step_c;
+    logic [1:0]          wave_c;
+    logic [3:0]          amp_c;
+    if (REGI) begin : g_regin
+        always_ff @(posedge clk) begin
+            tick_c <= !rst && tick;
+            step_c <= step;
+            wave_c <= wave;
+            amp_c  <= amp_shift;
+        end
+    end else begin : g_noreg
+        assign tick_c = tick;   assign step_c = step;   assign wave_c = wave;   assign amp_c = amp_shift;
     end
 
     localparam int N = 1 << LUT_W;
@@ -54,10 +74,10 @@ module dds_awg #(
 
     logic [PHASE_W-1:0] phase, phase_next;
     assign phase_o    = phase;
-    assign phase_next = phase + step;
+    assign phase_next = phase + step_c;
     logic signed [OUT_W-1:0] sine;         // the table entry for the current phase
     generate
-        if (IMPL == "lut") begin : g_lut
+        if (IS_LUT) begin : g_lut
             (* rom_style = "distributed" *) logic signed [OUT_W-1:0] lut [0:N-1];
             initial for (int i = 0; i < N; i++) lut[i] = sine_entry(i);
             assign sine = lut[phase[PHASE_W-1 -: LUT_W]];
@@ -72,11 +92,11 @@ module dds_awg #(
             // register's reset and enable did. Same values and the same timing as before.
             logic signed [OUT_W-1:0] sine_raw;
             logic zero;
-            wire [LUT_W-1:0] rom_addr = tick ? phase_next[PHASE_W-1 -: LUT_W] : phase[PHASE_W-1 -: LUT_W];
+            wire [LUT_W-1:0] rom_addr = tick_c ? phase_next[PHASE_W-1 -: LUT_W] : phase[PHASE_W-1 -: LUT_W];
             always_ff @(posedge clk) sine_raw <= rom[rom_addr];
             always_ff @(posedge clk) begin
                 if (rst) zero <= 1'b1;                                 // entry 0 (phase 0) is zero
-                else if (tick) zero <= 1'b0;
+                else if (tick_c) zero <= 1'b0;
             end
             assign sine = zero ? '0 : sine_raw;
         end
@@ -87,7 +107,7 @@ module dds_awg #(
     always_comb begin
         top   = phase[PHASE_W-1 -: OUT_W];
         tri_u = top[OUT_W-1] ? (~top << 1) : (top << 1);
-        case (wave)
+        case (wave_c)
             2'd0: raw = sine;
             2'd1: raw = tri_u ^ SIGN;
             2'd2: raw = top ^ SIGN;
@@ -98,9 +118,9 @@ module dds_awg #(
         if (rst) begin
             phase <= '0;
             sample <= '0;
-        end else if (tick) begin
+        end else if (tick_c) begin
             phase  <= phase_next;
-            sample <= raw >>> amp_shift;
+            sample <= raw >>> amp_c;
         end
     end
 endmodule

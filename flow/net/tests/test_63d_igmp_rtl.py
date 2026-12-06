@@ -16,10 +16,11 @@ POINTS = {"g4": {"N_GROUPS": 4, "TICK_CLKS": 40, "UNSOL_TICKS": 10},
           "g8": {"N_GROUPS": 8, "TICK_CLKS": 60, "UNSOL_TICKS": 20}}
 
 
+@pytest.mark.parametrize("impl", ["base", "reg_in"])            # brief 286: reg_in registers the inputs once
 @pytest.mark.parametrize("point", sorted(POINTS))
-def test_igmp(point):
-    cocotb_run.run(f"igmp_{point}", "igmp_join", sim.rtl("igmp_join"), "igmp_cocotb", TB, parameters=POINTS[point],
-                   extra_env={"PYTHONPATH": str(ROOT)})
+def test_igmp(point, impl):
+    cocotb_run.run(f"igmp_{point}_{impl}", "igmp_join", sim.rtl("igmp_join"), "igmp_cocotb", TB,
+                   parameters={**POINTS[point], "IMPL": f'"{impl}"'}, extra_env={"PYTHONPATH": str(ROOT)})
 
 
 @pytest.mark.parametrize("params", [{"N_GROUPS": 0}, {"N_GROUPS": 9}, {"TICK_CLKS": 0}, {"UNSOL_TICKS": 0},

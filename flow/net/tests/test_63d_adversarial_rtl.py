@@ -23,9 +23,10 @@ def test_adv_icmp():
                    parameters={"BUF_BYTES": 2048, "TTL": 64}, extra_env=ENV)
 
 
-def test_adv_udprx():
-    cocotb_run.run("adv_udprx", "ipv4_udp_rx", sim.rtl("ipv4_udp_rx"), "adv_udprx", HERE, parameters={"N_PORTS": 1},
-                   extra_env=ENV)
+@pytest.mark.parametrize("impl", ["base", "reg_cfg"])
+def test_adv_udprx(impl):
+    cocotb_run.run(f"adv_udprx_{impl}", "ipv4_udp_rx", sim.rtl("ipv4_udp_rx"), "adv_udprx", HERE,
+                   parameters={"N_PORTS": 1, "IMPL": f'"{impl}"'}, extra_env=ENV)
 
 
 def test_adv_udptx():
@@ -33,14 +34,17 @@ def test_adv_udptx():
                    parameters={"MAX_PAYLOAD": 1472, "CSUM": 1, "TTL": 64}, extra_env=ENV)
 
 
-def test_adv_igmp():
-    cocotb_run.run("adv_igmp", "igmp_join", sim.rtl("igmp_join"), "adv_igmp", HERE,
-                   parameters={"N_GROUPS": 2, "TICK_CLKS": 4, "UNSOL_TICKS": 10}, extra_env=ENV)
+@pytest.mark.parametrize("impl", ["base", "reg_in"])
+def test_adv_igmp(impl):
+    cocotb_run.run(f"adv_igmp_{impl}", "igmp_join", sim.rtl("igmp_join"), "adv_igmp", HERE,
+                   parameters={"N_GROUPS": 2, "TICK_CLKS": 4, "UNSOL_TICKS": 10, "IMPL": f'"{impl}"'},
+                   extra_env={**ENV, "IGMP_IMPL": impl})
 
 
-def test_adv_arp():
-    cocotb_run.run("adv_arp", "arp_responder", sim.rtl("arp_responder"), "adv_arp", HERE,
-                   parameters={"CACHE_N": 2, "HOLDOFF": 50}, extra_env=ENV)
+@pytest.mark.parametrize("impl", ["base", "reg_in"])
+def test_adv_arp(impl):
+    cocotb_run.run(f"adv_arp_{impl}", "arp_responder", sim.rtl("arp_responder"), "adv_arp", HERE,
+                   parameters={"CACHE_N": 2, "HOLDOFF": 50, "IMPL": f'"{impl}"'}, extra_env={**ENV, "ARP_IMPL": impl})
 
 
 def test_adv_pause():

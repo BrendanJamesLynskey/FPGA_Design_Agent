@@ -9,8 +9,14 @@
 // asks for 10 ns).
 // Library entry (brief 63D), first written for designs/b58a_trigger; that design keeps its own copy.
 
+//
+// Brief 286: IMPL "reg_in" registers the command inputs (go, rd, phy, reg_a, wdata) and mdio_i once. A frame starts one clock
+// after go (busy rises one clock later); a go in that clock or while busy is ignored as before. mdio_i is sampled from its
+// register one clock later (t == DIV + 1), which is the same instant on the line as the base variant's t == DIV, so the
+// sampling point, the hold times and rdata are unchanged.
 module mdio_master #(
-    parameter int DIV = 32
+    parameter int DIV = 32,
+    parameter     IMPL = "base"         // a string: "base" or "reg_in"
 ) (
     input  logic        clk,
     input  logic        rst,
@@ -27,8 +33,27 @@ module mdio_master #(
     input  logic        mdio_i
 );
     initial begin
+        if (!(IMPL == "base" || IMPL == "reg_in")) $error("mdio_master: IMPL %s is not base or reg_in", IMPL);
         if (DIV < 2 || DIV > 1024) $error("mdio_master: DIV must be in 2..1024 (got %0d)", DIV);
     end
+    localparam bit REGI = (IMPL == "reg_in");
+    logic        go_c, rd_c, mi_c;
+    logic [4:0]  phy_c, reg_c;
+    logic [15:0] wd_c;
+    if (REGI) begin : g_regin
+        always_ff @(posedge clk) begin
+            go_c  <= !rst && go;
+            rd_c  <= rd;
+            phy_c <= phy;
+            reg_c <= reg_a;
+            wd_c  <= wdata;
+            mi_c  <= mdio_i;
+        end
+    end else begin : g_noreg
+        assign go_c = go;   assign rd_c = rd;     assign phy_c = phy;
+        assign reg_c = reg_a;   assign wd_c = wdata;   assign mi_c = mdio_i;
+    end
+    localparam int SAMPLE_T = REGI ? DIV + 1 : DIV;     // the clock whose mdio_i is the line value at the MDC rising edge
     logic [63:0] sh;                    // bits still to send, first in [63]
     logic [63:0] oe;                    // 1 = drive this bit
     logic [6:0]  nb;                    // bits left
@@ -41,10 +66,10 @@ module mdio_master #(
             mdc <= 1'b0; mdio_o <= 1'b1; mdio_t <= 1'b1;
         end else if (!busy) begin
             mdc <= 1'b0; mdio_t <= 1'b1; mdio_o <= 1'b1;
-            if (go) begin
-                busy <= 1'b1; r <= rd; nb <= 7'd64; t <= '0;
-                sh <= {32'hFFFF_FFFF, 2'b01, rd ? 2'b10 : 2'b01, phy, reg_a, rd ? 2'b11 : 2'b10, rd ? 16'h0 : wdata};
-                oe <= {32'hFFFF_FFFF, 2'b11, 2'b11, 5'h1F, 5'h1F, rd ? 2'b00 : 2'b11, rd ? 16'h0 : 16'hFFFF};
+            if (go_c) begin
+                busy <= 1'b1; r <= rd_c; nb <= 7'd64; t <= '0;
+                sh <= {32'hFFFF_FFFF, 2'b01, rd_c ? 2'b10 : 2'b01, phy_c, reg_c, rd_c ? 2'b11 : 2'b10, rd_c ? 16'h0 : wd_c};
+                oe <= {32'hFFFF_FFFF, 2'b11, 2'b11, 5'h1F, 5'h1F, rd_c ? 2'b00 : 2'b11, rd_c ? 16'h0 : 16'hFFFF};
             end
         end else begin
             if (t == 11'd0) begin                                   // bit start: MDC low, present the bit
@@ -52,9 +77,9 @@ module mdio_master #(
                 mdio_o <= sh[63];
                 mdio_t <= !oe[63];
             end
-            if (t == 11'(DIV)) begin                                // rising edge of MDC: the PHY samples, we sample
-                mdc <= 1'b1;
-                if (r && nb <= 7'd16) rdata <= {rdata[14:0], mdio_i};
+            if (t == 11'(DIV)) mdc <= 1'b1;                        // rising edge of MDC: the PHY samples
+            if (t == 11'(SAMPLE_T)) begin                           // we sample the line value of that edge
+                if (r && nb <= 7'd16) rdata <= {rdata[14:0], mi_c};
             end
             if (t == 11'(2 * DIV - 1)) begin
                 t <= '0;
