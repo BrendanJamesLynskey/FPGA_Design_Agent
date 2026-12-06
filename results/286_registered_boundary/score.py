@@ -43,7 +43,7 @@ def main() -> None:
     (OUT / "rows.json").write_text(json.dumps(rows, indent=1) + "\n")
     sel = [r for r in rows if r.get("base_lost_pct", 0) < -3]          # the rows the selection rule named (base lost more than 3 %)
     g = [r["gain_pct"] for r in rows]
-    summ = {"rows": len(rows), "blocks": len({r["block"] for r in rows}), "selected_rows_measured": len(sel),
+    summ = {"gain_threshold_pct": 3, "rows": len(rows), "blocks": len({r["block"] for r in rows}), "selected_rows_measured": len(sel),
             "gain_median_pct": round(statistics.median(g), 1) if g else None, "gain_min_pct": min(g, default=None), "gain_max_pct": max(g, default=None),
             "rows_gain_gt_3pct": sum(x > 3 for x in g), "rows_gain_le_3pct": sum(x <= 3 for x in g),
             "selected_recover_before": sum(bool(r.get("recovers_before")) for r in sel),

@@ -140,7 +140,8 @@
    413,
    414,
    415,
-   416
+   416,
+   418
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -148,7 +149,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 96,
+   "changes_n": 97,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -168,6 +169,13 @@
    "ic283_rows": 68,
    "ic283_thr": 3.0,
    "ic283_worst": -26.4,
+   "ic286_blocks": 8,
+   "ic286_gt3": 20,
+   "ic286_le3": 17,
+   "ic286_m2m": 8,
+   "ic286_med": 4.9,
+   "ic286_rows": 37,
+   "ic286_thr": 3,
    "kr_cost": 79.71,
    "kr_cut_runs": 9,
    "kr_reached": 7,
@@ -2605,6 +2613,13 @@
     "pages": [],
     "pr": 416,
     "title": "The pages now describe the human's work as specification"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 418,
+    "title": "Eight IP-library blocks gained a registered-boundary variant"
    }
   ],
   "smaller": {
@@ -3202,6 +3217,26 @@
     {
      "evidence": [
       {
+       "path": "results/286_registered_boundary/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/286_registered_boundary/README.md"
+      },
+      {
+       "path": "results/286_registered_boundary/records/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/286_registered_boundary/records/summary.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-06",
+       "n": 418,
+       "title": "286: registered-boundary variants for IP-library blocks with a port-limited worst path"
+      }
+     ],
+     "text": "Eight IP-library blocks gained a registered-boundary variant: the ports that carried the worst path after the boundary was timed are held in flip-flops, the default behaviour is unchanged and the bench and the seeded faults run at both settings. The new rows were measured on the pinned Vivado release beside the old ones (37 paired rows in 8 blocks, chosen by a rule fixed before any run). 20 rows gain more than 3 % of estimated maximum frequency (median change 4.9 %) and 8 rows that missed their clock now meet it; 17 rows do not gain, because the next-worst path is the reset port, a handshake input that cannot be registered, or a path inside the block. The cost is one clock of latency where the block declares one, and flip-flops. The library lookup recommends a registered variant only where its own row reaches the asked clock. the UDP transmit, Ethernet MAC and scatter-gather DMA blocks, also in the selection, have no variant yet; one placement per row; nothing ran on a board."
+    },
+    {
+     "evidence": [
+      {
        "path": "results/283_ipchar_timed_boundary/README.md",
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/283_ipchar_timed_boundary/README.md"
       },
@@ -3279,7 +3314,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 96 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 97 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3287,7 +3322,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 96,
+   "changes_n": 97,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -3307,6 +3342,13 @@
    "ic283_rows": 68,
    "ic283_thr": 3.0,
    "ic283_worst": -26.4,
+   "ic286_blocks": 8,
+   "ic286_gt3": 20,
+   "ic286_le3": 17,
+   "ic286_m2m": 8,
+   "ic286_med": 4.9,
+   "ic286_rows": 37,
+   "ic286_thr": 3,
    "kr_cost": 79.71,
    "kr_cut_runs": 9,
    "kr_reached": 7,
