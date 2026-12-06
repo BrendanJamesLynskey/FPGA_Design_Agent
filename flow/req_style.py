@@ -81,12 +81,28 @@ VAGUE_ABOUT_RX = re.compile(r"(?<![\w/-])(about)(?=\s+(?:\d|(?:one|two|three|fou
 VAGUE_RATHER_RX = re.compile(r"(?<![\w/-])(rather)(?!\s+than\b)(?![\w/-])", re.I)
 
 
+#: brief 288: a vague word that is part of a fixed technical term is a name, not a claim: "fast path" and "slow path" (the fast-path / slow-path split of packet processing), "fast Fourier transform",
+#: "fast convolution" (FFT-based convolution), "fast retransmit" (RFC 5681), and a state word before a check object ("a good FCS", "bad CRC": the frame check sequence either matches or not, IEEE 802.3 clause 3,
+#: "good frame"; the same sense for a checksum, parity or packet). Closed and short on purpose: the word flags again anywhere outside these terms. The list is mirrored in the rules file (``vague_compound_terms``).
+VAGUE_COMPOUNDS = ("fast path", "slow path", "fast fourier transform", "fast convolution", "fast retransmit")
+VAGUE_STATE_WORDS = ("good", "bad")
+VAGUE_STATE_OBJECTS = ("fcs", "crc", "checksum", "parity", "frame", "packet")
+VAGUE_COMPOUND_RX = re.compile(r"(?<![\w/-])(?:(?:" + "|".join(re.escape(w).replace(r"\ ", r"[\s-]+") for w in VAGUE_COMPOUNDS) + r")(?![\w/-])|(?:" + "|".join(VAGUE_STATE_WORDS) + r")\s+(?:" + "|".join(VAGUE_STATE_OBJECTS)
+                               + r")(?![\w/-])(?!\s+(?:rate|size|length|count|width|time|budget|margin|quality|throughput)\b))", re.I)
+#: brief 288: "would", "could" and "might" in a contact relative clause ("an order the multiply would refuse", "a frame the sink could drop": determiner, noun, determiner, noun, then the modal) describe a case;
+#: they do not leave the requirement optional. As the main verb ("The device would drop a frame") they are still read.
+_MODAL_RELATIVE = re.compile(r"\b(?:the|a|an|any|every|each|no|that|those)\s+[\w-]+\s+(?:the|a|an|this|that|its|each|every)\s+[\w-]+(?:\s+[\w-]+)?\s*$", re.I)
+
+
 def vague_matches(t: str) -> list[tuple[int, str]]:
     """``[(position, word)]`` of the vague words of the (already ``prose``-blanked) text, in order of appearance."""
     found = []
+    inside = [(m.start(), m.end()) for m in VAGUE_COMPOUND_RX.finditer(t)]
     for m in VAGUE_RX.finditer(t):
         w = m.group(1).lower()
-        if w in _DESCRIPTIVE_MODALS and _MODAL_DESCRIBES.search(t[:m.start()]):
+        if any(a <= m.start(1) < b for a, b in inside):
+            continue                                    # "fast path", "good FCS": part of a fixed term
+        if w in _DESCRIPTIVE_MODALS and (_MODAL_DESCRIBES.search(t[:m.start()]) or _MODAL_RELATIVE.search(t[max(0, m.start() - 80):m.start()])):
             continue                                    # "a user could guess wrong" describes; it does not leave a requirement optional
         found.append((m.start(1), w))
     found += [(m.start(1), re.sub(r"\s+", " ", m.group(1).lower())) for m in VAGUE_DEGREE_RX.finditer(t)]
@@ -183,6 +199,8 @@ _ORDINAL_AFTER = re.compile(r"^(?:st|nd|rd|th)\b", re.I)
 _RANGE_RX = re.compile(r"(?<![\w])(at least|at most|no more than|no less than|not more than|not less than|not (?:greater|exceed(?:ing)?)|within|between|up to|from\s+\S+\s+to|ranges? from|"
                        r"minimum|maximum|min\.?|max\.?|exactly|equal to|tolerance|±|\+/-|\+-|plus or minus|greater than|less than|more than|fewer than|below|above|under|over|"
                        r"or (?:more|less|fewer|greater)|[<>≤≥]=?|bounded|limit|budget|ceiling|floor)(?![\w])", re.I)
+#: brief 288: a parameter name directly before a number: an identifier with an underscore ("W_OUT 2", "N_STAGES 4", "s_axis_tready 1") or a one- or two-letter all-caps name ("W 8", "NB 3"). A lowercase word ("delay 2") is not one.
+_PARAM_NAME_BEFORE = re.compile(r"(?:\b[A-Za-z][A-Za-z0-9]*_[A-Za-z0-9_]*|(?<![\w-])[A-Z][A-Z0-9]?)\s+$")
 _PHYS_AFTER = re.compile(rf"^\s*(?:{_PHYS})(?![\w])", re.I)
 
 # ---- EARS -------------------------------------------------------------------------------------------------------------------------------
@@ -310,6 +328,8 @@ def _quantities(text: str) -> list[tuple[str, str]]:
             continue                                       # a fraction of full scale ("1.0"), a version ("SoupBinTCP 3.00"), a product version ("Icarus 14")
         if re.search(r"\b[A-Z][A-Z0-9_]{0,12}\s+(?:up to|from|through)\s*$", before):
             continue                                       # "W_IN up to 9": the bound of a parameter
+        if _PARAM_NAME_BEFORE.search(before):
+            continue                                       # "W_OUT 2": a parameter name and its value (brief 288)
         pm = _PHYS_AFTER.match(after)
         if pm:
             out.append((norm(t[m.start():m.end() + len(pm.group(0))]), "physical"))
