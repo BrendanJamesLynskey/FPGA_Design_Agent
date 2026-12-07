@@ -53,7 +53,7 @@ R3 results/294_nexys_timing_margin/records/board/b294_pt_adcd_b.json fe986dddd6
 R4 results/294_nexys_timing_margin/records/builds/b294_pt_add128_b/utilization.rpt aa1250e489
 R5 results/294_nexys_timing_margin/records/builds.json b84bc46099
 R6 results/294_nexys_timing_margin/records/builds/b294_pt_add128_b/power.rpt 56f4e3aed7
-R7 results/294_nexys_timing_margin/records/summary.json cc720aea47
+R7 results/294_nexys_timing_margin/records/summary.json 44a4627b77
 
 ## evidence
 E1 simulation pass R1 ci: the DRP sequencer writes the registers the Clocking Wizard function gives for every grid point and refuses illegal requests; the adder RTL equals its independent Python model; a seeded fault is seen by the comparison and the signature and names the bit; the adc_histogram path equals brief 293; the host sweep finds a threshold, a hang and a void step in a model
