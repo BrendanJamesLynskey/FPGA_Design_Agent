@@ -55,7 +55,7 @@ def main() -> int:
         f_first, f_all = med(firsts), med(alls)
         out[n] = {"row": b["row"], "build_clock_mhz": b["build_clock_mhz"], "wns_ns": wns, "fmax_tool_mhz": round(fmax, 1),
                   "worst_path": b["worst_setup_path"]["source"] + " -> " + b["worst_setup_path"]["destination"],
-                  "loads": loads, "f_first_median_mhz": f_first, "f_all_median_mhz": f_all,
+                  "loads": loads, "f_clean_median_mhz": med([x["f_clean_mhz"] for x in loads if x["f_clean_mhz"] is not None]), "f_first_median_mhz": f_first, "f_all_median_mhz": f_all,
                   "ratio_first": round(f_first / fmax, 3) if f_first else None, "margin_first_pct": round((f_first / fmax - 1) * 100, 1) if f_first else None,
                   "ratio_all": round(f_all / fmax, 3) if f_all else None, "margin_all_pct": round((f_all / fmax - 1) * 100, 1) if f_all else None,
                   "f_top_clean_median_mhz": med([x["f_clean_mhz"] for x in loads if x["f_first_mhz"] is None and x["f_clean_mhz"] is not None]) if not firsts else None,
