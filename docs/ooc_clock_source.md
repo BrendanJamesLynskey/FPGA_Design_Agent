@@ -1,6 +1,6 @@
 # Out-of-context runs model the clock buffer (brief 271) and the block boundary (brief 274)
 
-Status: default for the agent's out-of-context flows on Artix-7 and Zynq-7000 parts. The before and after figures are in
+Status: default for the agent's out-of-context flows on Artix-7 and Zynq-7000 parts (global buffer site `BUFGCTRL_X0Y16`) and, since brief 289, on the Kria K26 (`BUFGCE_X0Y24`). The before and after figures are in
 [results/271_layer_norm_v22](../results/271_layer_norm_v22/README.md).
 
 ## What changed
@@ -20,7 +20,7 @@ out-of-context flows now set it by default:
 | Arithmetic Pareto points (`flow/arith_pareto.py`) | `set clk_src` in the generated `run.tcl`, same property on port `clk` |
 
 The value comes from `flow/ooc_clock_src.py`: `BUFGCTRL_X0Y16` for a 7-series or Zynq-7000 part (the site AMD's method and the brief 271 runs used; every
-7-series device has BUFGCTRL X0Y0 to X0Y31). For any other part there is no value, and the run keeps no buffer, as before: the site was not measured there.
+7-series device has BUFGCTRL X0Y0 to X0Y31). For the Kria K26 (UltraScale+, `xck26-...-2LV`) the value is `BUFGCE_X0Y24` (brief 289, see the last section). For any other part there is no value, and the run keeps no buffer, as before: the site was not measured there.
 
 ## Switching it off, and what it does not do
 
@@ -84,3 +84,18 @@ boundary should be timed against a clock that arrives as late as the block's own
   `timing_worst_input.rpt`.
 - Measured: [results/276_ooc_output_delay_insertion](../results/276_ooc_output_delay_insertion/README.md) (re-registered and CE-only outputs +5.984 ns, skew 0; gated output +4.058 ns,
   skew -1.988 ns; 274's rows +4.364, +4.341 and +2.421 ns).
+
+## The K26 gets a clock buffer model (brief 289)
+
+Before brief 289 the K26 had no entry in `SITES`, so a block-alone run on it set no `HD.CLK_SRC`, the clock stayed an unbuffered net and the insertion the boundary delays are referenced to read about 0.04 ns, against 1.8 ns on the Artix-7: the K26 boundary figures of brief 283 were timed against an almost zero-latency reference.
+
+| Part | Property set by the flow | Insertion the boundary delays use |
+|---|---|---|
+| xc7a100t, xc7z020 | `BUFGCTRL_X0Y16` | about 1.8 ns (crc32_step) |
+| Kria K26 (xck26-sfvc784-2LV-c) | `BUFGCE_X0Y24` | 1.0 to 2.4 ns over 12 rows (median 1.78), 2.23 ns on crc32_step |
+| other UltraScale+ parts | none | as before (not measured) |
+
+- **Site.** The K26 has `BUFGCE_X0Y0` to `X0Y95` (clock regions X1Y0 to X1Y3). `BUFGCE_X0Y24` is the lowest of four sites tried on crc32_step (2.23 ns, against 2.51, 2.74 and 3.01 for X0Y0, X0Y48, X0Y72) and sits in the middle clock region X1Y1. It is a model of one buffer, not the parent's real one; the choice moves the insertion by up to 0.8 ns on that block.
+- **Placement dependence.** The tool times the route from the buffer site to where the block is placed, so the insertion changes with placement (1.0 to 2.4 ns on the K26 rows measured).
+- **Switch.** `FDA_OOC_CLK_SRC=none` gives the earlier K26 behaviour; `FDA_OOC_CLK_SRC=<site>` uses another site.
+- **Rows.** The committed K26 char files are not re-measured with the buffer except in the results folder: the IP lookup still reads brief 283's K26 figures (no buffer). 12 of the 20 K26 rows were re-measured; Fmax changed by -15.5 % to +5.7 % (median -3.4 %). See [results/289_k26_clock_insertion](../results/289_k26_clock_insertion/README.md) for the numbers, the cause and what was not measured.
