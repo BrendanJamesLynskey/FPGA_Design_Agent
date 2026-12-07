@@ -25,6 +25,10 @@ BUILDS = {
     "add128_a": ("add128", 10, 1, 4),     # 250 MHz
     "adcd_a": ("adcd", 10, 1, 5),         # 200 MHz
 }
+# Amendment 2 (PREREG.md): the first two builds (kind a) had the result array of m4_regs 24 bits too narrow (WIDTH 208 for 232 bits), so the top 24 bits
+# of the error mask were lost on the board; fixed in the RTL and rebuilt as kind b, same generics. The first builds' board results are kept.
+BUILDS["add128_b"] = ("add128", 10, 1, 4)
+BUILDS["adcd_b"] = ("adcd", 10, 1, 5)
 # amendments (PREREG.md) add builds here, never replace one.
 
 

@@ -108,3 +108,10 @@ Both are inside the second-build window (-1.50 to +0.30 ns), so no second build 
 `add128` first failure between 1.3 * 185.8 = 241.6 and 2.0 * 185.8 = 371.6 MHz; `adcd` no failure up to 464 MHz (a failure would be at 2.4 * 169.4 = 406.6 MHz or higher).
 Reference signatures (Icarus Verilog, full length, `reference.json`): `add128` `2ada9548` (4194304 words, equal to the Python model), `adcd` `fd2cfb8b` (68 words, equal to brief 293's).
 The build flow's `setup` gate fails for both builds because the build clock is above the tool's Fmax; every other gate passes.
+
+**Amendment 2, 2026-12-07 13:20, after the first board run of `add128_a` (run 1 of 3; runs 2 and 3 were refused by the flow as stale because I fixed the RTL).** The first board run of `add128_a`
+found its first failure at 381.25 MHz with error counts above zero but an empty error mask: the result array crossing in `m4_regs` was 208 bits wide for 232 bits of data, so the
+top 24 bits of the 128-bit mask never reached the host. Fixed (width 232) and both circuits rebuilt as builds `add128_b` and `adcd_b` (same generics and clocks, so the same build-clock targets); the
+second-build rule does not apply to them (it is a bug fix, not a retarget). Everything pre-registered above applies to the `b` builds, and their sweeps are the results. The `a` build's
+single run (up-sweep and down-sweep, its signature, error counts and timing) is kept in `records/first_bitstream/` and reported as a replication of the first-failure clock, not counted as one of the three loads.
+The ratio prediction above (1.3 to 2.0) was made before this run; the first failure is at 2.05 times the tool Fmax of that build (just above the range).
