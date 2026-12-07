@@ -99,4 +99,12 @@ failing step of this stimulus on this die; it is an upper bound on the clock tha
 
 ## Amendments
 
-None yet. Any choice made after seeing a result is added here, dated, with the word "amendment".
+Any choice made after seeing a result is added here, dated, with the word "amendment".
+
+**Amendment 1, 2026-12-07 13:15, after both builds and before any board run (a statement of the absolute range the build facts allow, not a change of rule).**
+Routed WNS of the test clock: `add128` -1.381 ns at its 250 MHz target (4 ns), so `Fmax_tool` = 1000 / (4 + 1.381) = 185.8 MHz, worst path the adder
+(`a_f_reg` to `sum_f_reg[125]`, 33 logic levels: 32 CARRY4 and a LUT2); `adcd` -0.904 ns at 200 MHz (5 ns), so `Fmax_tool` = 169.4 MHz (the block's bin RAM write path).
+Both are inside the second-build window (-1.50 to +0.30 ns), so no second build was made. Absolute expected ranges from the ratios above:
+`add128` first failure between 1.3 * 185.8 = 241.6 and 2.0 * 185.8 = 371.6 MHz; `adcd` no failure up to 464 MHz (a failure would be at 2.4 * 169.4 = 406.6 MHz or higher).
+Reference signatures (Icarus Verilog, full length, `reference.json`): `add128` `2ada9548` (4194304 words, equal to the Python model), `adcd` `fd2cfb8b` (68 words, equal to brief 293's).
+The build flow's `setup` gate fails for both builds because the build clock is above the tool's Fmax; every other gate passes.
