@@ -12,7 +12,8 @@
    "2026-12-02",
    "2026-12-03",
    "2026-12-04",
-   "2026-12-06"
+   "2026-12-06",
+   "2026-12-07"
   ],
   "prs": [
    232,
@@ -143,7 +144,8 @@
    416,
    420,
    421,
-   422
+   422,
+   423
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -151,7 +153,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 99,
+   "changes_n": 100,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -170,6 +172,9 @@
    "dsp_setup": 837,
    "ic283_a7": 23,
    "ic283_a7n": 42,
+   "ic283_beyond": 28,
+   "ic283_ctl_a7_med": 1.6,
+   "ic283_ctl_max": 8.9,
    "ic283_ctl_med": 1.1,
    "ic283_drop": 31,
    "ic283_k26": 8,
@@ -212,6 +217,10 @@
    "rs277_neg_old": 21,
    "rs277_neg_pos": 40,
    "rs277_sample": 60,
+   "rs277_sr_neg_pos": 37,
+   "rs277_sr_neg_tp": 37,
+   "rs277_sr_vague_pos": 5,
+   "rs277_sr_vague_tp": 0,
    "rs277_vague_new": 1,
    "rs277_vague_old": 0,
    "rs277_vague_pos": 5,
@@ -221,6 +230,10 @@
    "rs281_p_tgt": 0.85,
    "rs281_p_tp": 22,
    "rs281_sample": 60,
+   "rs281_sr_p_prec": 0.968,
+   "rs281_sr_v_pos": 16,
+   "rs281_sr_v_prec": 0.643,
+   "rs281_sr_v_tp": 9,
    "rs281_u_corp_new": 12,
    "rs281_u_corp_old": 62,
    "rs281_u_fp_new": 1,
@@ -303,7 +316,7 @@
         "title": "227: requirements readiness gate, reviewer, readers, reviewer test set"
        }
       ],
-      "result": "Nulls first. The reviewer's first pre-registered version failed its own test on a labelled set of public problems (a test set for the reviewer, never an evaluation of FPGA Force): it missed the pass line on both naming the missing fact and leaving sound problems alone. A second prompt, written after seeing that result, roughly halved the pointless questions; that is exploratory. On the six KR260 pilot designs with an oracle, stage 0 reached a frozen set in a minority of cases, and in the build arms that followed no run passed the stage-2 gate set, because of lint, design standards and the independent bench, not because of requirements (claude-sonnet-5-5).",
+      "result": "Nulls first. The reviewer's first pre-registered version failed its own test on a labelled set of public problems (a test set for the reviewer, never an evaluation of FPGA Force): it missed the pass line on both naming the missing fact and leaving sound problems alone. A second prompt roughly halved the pointless questions; that result is exploratory. On the six KR260 pilot designs with an oracle, stage 0 reached a frozen set in a minority of cases, and in the build arms that followed no run passed the stage-2 gate set, because of lint, design standards and the independent bench, not because of requirements (claude-sonnet-5-5).",
       "title": "A requirements readiness gate at stage 0"
      },
      {
@@ -566,7 +579,7 @@
        }
       ],
       "id": "mtbf",
-      "limits": "One part, one clock rate, one toggle rate, one run per row, no seed spread. The tool's MTBF figures are its own; our fit to them is labelled as ours and not used by the gate.",
+      "limits": "One part, one clock rate, one toggle rate, one run per row, no seed spread. The tool's MTBF figures are its own; the project's fit to them is labelled as its own and not used by the gate.",
       "pages": [
        {
         "href": "expertise.html#cdc",
@@ -1567,7 +1580,7 @@
     "intro": "Method taken from a published book, and how a public benchmark is used.",
     "items": [
      {
-      "changed": "From the technique in Edwards, FPGA Design for Low-Latency Trading (2026), Appendix D, the standard now says a register has one start state (an initial value where it has no reset, the reset value where it has), keeps the reset on control state, and allows an all-initial-values design when every reset reconfigures the FPGA. The lint policy follows (a source file is named after its module), and an advisory logic-depth estimate was built. The wording, defaults and code are ours; the book is cited and not quoted.",
+      "changed": "From the technique in Edwards, FPGA Design for Low-Latency Trading (2026), Appendix D, the standard now says a register has one start state (an initial value where it has no reset, the reset value where it has), keeps the reset on control state, and allows an all-initial-values design when every reset reconfigures the FPGA. The lint policy follows (a source file is named after its module), and an advisory logic-depth estimate was built. The wording, defaults and code are the project's own; the book is cited and not quoted.",
       "evidence": [
        {
         "path": "docs/hdl_coding_standard.md",
@@ -2649,6 +2662,13 @@
     "pages": [],
     "pr": 422,
     "title": "The study that tested whether a placement region on the fast path helps now counts placements and not setting names. Its runner records the placement fingerprint (a hash of where every cell sits and how every net is routed) for each run"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 423,
+    "title": "A review of the site against its committed files found wording and counting faults"
    }
   ],
   "smaller": {
@@ -3181,7 +3201,7 @@
        "title": "277: requirement-style rules 1.1 (negatives, size words, all-caps names, list values), scored on a fresh blind sample"
       }
      ],
-     "text": "The requirement-writing checks were extended and scored again. The negative rule now also reads \"no\", \"nothing\", \"none\" and \"not\" before a verb; vague words gain a short closed list of size words (small, large, short and similar); an all-caps parameter name is no longer a pronoun; \"rather than\" and the preposition \"about\" are no longer vague; numbers that are parameter settings in a list are not quantities. On a fresh sample of 60 statements, labelled by one model (not a human) before the code changed, the negative rule found 40 of 40 negatives (it found 21 before). The vague-word rule found only 1 of 5 vague statements (0 before), well short of its target, and two rules stayed below the precision floor set for them. One reader, few positives for most rules, mostly the agent's own long test statements."
+     "text": "The requirement-writing checks were extended and scored again. The negative rule now also reads \"no\", \"nothing\", \"none\" and \"not\" before a verb; vague words gain a short closed list of size words (small, large, short and similar); an all-caps parameter name is no longer a pronoun; \"rather than\" and the preposition \"about\" are no longer vague; numbers that are parameter settings in a list are not quantities. On a fresh sample of 60 statements, labelled by one model (not a human) before the code changed, the negative rule found 40 of 40 negatives (it found 21 before). The vague-word rule found only 1 of 5 vague statements (0 before), well short of its target, and two rules stayed below the precision floor set for them. One reader, few positives for most rules, mostly the agent's own long test statements. A second model, blind to the first labels, later read the same statements: against it the negative rule found 37 of 37 negatives, and the vague-word rule found 0 of 5 vague statements. Still a model, not a human."
     },
     {
      "evidence": [
@@ -3241,7 +3261,7 @@
        "title": "281: requirement-style rules 1.2 (vague, pronoun, unit), scored on a second fresh blind sample"
       }
      ],
-     "text": "The requirement-writing checks were reworked a second time, from what two readers actually marked on earlier samples rather than from a style guide. The vague-word rule gained the words readers marked (\"at once\", \"unsafe\", \"handled\" and a few more), a pattern for a degree with no figure (\"so slow\", \"light load\") and one for a comparison with nothing to compare against, and no longer reads \"could\" inside a description; the pronoun rule no longer reads \"this requirement\" or \"make it possible\"; the unit rule no longer reads a brief, decision, pull-request or version number, an ordinal or a tally such as \"in all\". On a second fresh sample of 60 statements, labelled by one model (not a human) before the code changed, the vague-word rule found 8 of 8 vague statements (target met) but 6 of its flags were wrong (precision 0.571, target 0.7, not met); the pronoun rule found 22 of 22 with 9 wrong flags (precision 0.71, target 0.85, not met); the unit rule's wrong flags fell from 6 to 1, and across the corpus its findings fell from 62 to 12. The older rules already scored almost as well on that sample, and most of the wrong flags are, on a second look, the labeller's own misses; an independent second reader has not yet run."
+     "text": "The requirement-writing checks were reworked a second time, from what two readers actually marked on earlier samples rather than from a style guide. The vague-word rule gained the words readers marked (\"at once\", \"unsafe\", \"handled\" and a few more), a pattern for a degree with no figure (\"so slow\", \"light load\") and one for a comparison with nothing to compare against, and no longer reads \"could\" inside a description; the pronoun rule no longer reads \"this requirement\" or \"make it possible\"; the unit rule no longer reads a brief, decision, pull-request or version number, an ordinal or a tally such as \"in all\". On a second fresh sample of 60 statements, labelled by one model (not a human) before the code changed, the vague-word rule found 8 of 8 vague statements (target met) but 6 of its flags were wrong (precision 0.571, target 0.7, not met); the pronoun rule found 22 of 22 with 9 wrong flags (precision 0.71, target 0.85, not met); the unit rule's wrong flags fell from 6 to 1, and across the corpus its findings fell from 62 to 12. The older rules already scored almost as well on that sample, and most of the wrong flags are, on a second look, the labeller's own misses; a second model, blind to the first labels, later read the same sample: against it the vague-word rule found 9 of 16 (precision 0.643) and the pronoun rule's precision was 0.968, so most of the pronoun rule's wrong flags against the first labels were labelling misses. Still a model, not a human."
     },
     {
      "evidence": [
@@ -3261,7 +3281,7 @@
        "title": "283: IP library characterisation re-measured with a timed boundary"
       }
      ],
-     "text": "The IP library's measured speeds were re-measured with the block's ports timed (an input and an output delay of a quarter of the period, against a virtual clock that carries the block's own clock insertion), where before the ports were left unconstrained. All 68 characterisation rows were re-run on Vivado 2026.1 and compared with a control run of the same flow with the ports unconstrained. 31 rows lose more than 3 % of their estimated maximum frequency (23 of 42 on the Artix part, 8 of 20 on the Kria K26); the worst row changed by -26.4 %, and 29 of the losing rows have their worst path at a port. The control reproduces the old figures within a median of 1.1 % of frequency, so the losses are the boundary's doing and not run-to-run noise. Rows that miss their own clock went from 18 to 33. The library lookup now reads the timed figures and the old ones stay in each row. The delay fraction is an assumption, not a measured parent; one placement per row; nothing ran on a board."
+     "text": "The IP library's measured speeds were re-measured with the block's ports timed (an input and an output delay of a quarter of the period, against a virtual clock that carries the block's own clock insertion), where before the ports were left unconstrained. All 68 characterisation rows were re-run on Vivado 2026.1 and compared with a control run of the same flow with the ports unconstrained. 31 rows lose more than 3 % of their estimated maximum frequency (23 of 42 on the Artix part, 8 of 20 on the Kria K26); the worst row changed by -26.4 %, and 29 of the losing rows have their worst path at a port. The control (boundary off, same flow) reproduces the old figures within a median of 1.6 % of frequency on the Artix parts (largest 8.9 % over all parts). 28 of the 31 losses are beyond that control spread; the rest are inside it, so for those rows the boundary's effect cannot be told from run-to-run noise. Rows that miss their own clock went from 18 to 33. The library lookup now reads the timed figures and the old ones stay in each row. The delay fraction is an assumption, not a measured parent; one placement per row; nothing ran on a board."
     },
     {
      "evidence": [
@@ -3301,7 +3321,7 @@
        "title": "284: placement fingerprint, duplicate check in the closure search, retro-count"
       }
      ],
-     "text": "Every run now records a placement fingerprint: a hash of the site of every placed cell and, after routing, of every net's route, written by the full build, the ip characterisation, the closure runner and the managed-placement runs. A helper compares two runs (same placement, same placement with different routing, or different placement) and counts distinct placements. The closure search records a run whose fingerprint equals an earlier one as a duplicate: it still uses its share of the run budget, because the run was spent, but it is not a new result and cannot be kept. The placement-evidence rule for managed blocks now needs two distinct placements. On two library blocks, out of context, a repeated default run gave the identical placement, one directive pair gave the identical placement on one block and not the other, and the remaining settings differed. Read back over the pblock study, the default and Explore placer settings gave identical reports in every group, so each arm had four distinct settings and not five; the study's null result stands. Read back over the tournament, many implementation sets repeated an earlier set's result, which weakens the reading that AMD's strategies match ours without changing a winner. Reports only, not fingerprints, for those old studies, so these are hints."
+     "text": "Every run now records a placement fingerprint: a hash of the site of every placed cell and, after routing, of every net's route, written by the full build, the ip characterisation, the closure runner and the managed-placement runs. A helper compares two runs (same placement, same placement with different routing, or different placement) and counts distinct placements. The closure search records a run whose fingerprint equals an earlier one as a duplicate: it still uses its share of the run budget, because the run was spent, but it is not a new result and cannot be kept. The placement-evidence rule for managed blocks now needs two distinct placements. On two library blocks, out of context, a repeated default run gave the identical placement, one directive pair gave the identical placement on one block and not the other, and the remaining settings differed. Read back over the pblock study, the default and Explore placer settings gave identical reports in every group, so each arm had four distinct settings and not five; the study's null result stands. Read back over the tournament, many implementation sets repeated an earlier set's result, which weakens the reading that AMD's strategies match the project's own without changing a winner. Reports only, not fingerprints, for those old studies, so these are hints."
     },
     {
      "evidence": [
@@ -3378,12 +3398,28 @@
       }
      ],
      "text": "The study that tested whether a placement region on the fast path helps now counts placements and not setting names. Its runner records the placement fingerprint (a hash of where every cell sits and how every net is routed) for each run, and a run that repeats an earlier setting of the same design and arm is recorded as a duplicate of it: it uses its share of the budget, because the run was spent, but it is not a separate placement. The matrix ends by stating a number of distinct placements out of the number of runs. This is a code change checked with a stand-in for the tool (a duplicate, all distinct, a failed run); the tool itself was not run, so there is no new count, the recorded runs carry no fingerprint and were not edited, and the earlier hint that two of the five settings gave one placement stays a hint from the reports."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/291_site_review_fixes_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/291_site_review_fixes_report.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-07",
+       "n": 423,
+       "title": "291: site review fixes (traceability count, wording, changes entries)"
+      }
+     ],
+     "text": "A review of the site against its committed files found wording and counting faults, now fixed in the code that writes the pages. The traceability summary stated its no-passing-evidence count twice, so the parts added to more than the requirement count. A hidden-test cell for a run whose bench never started now says so, not a count of none, one-item counts are singular, the first-person plural is removed, and the knowledge-bank count names its units and its section names. The changes entries for the second-reader and the timed-boundary work now state what the second reader and the control showed. Wording and counting only; no measured figure changed."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 99 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 100 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3391,7 +3427,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 99,
+   "changes_n": 100,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3410,6 +3446,9 @@
    "dsp_setup": 837,
    "ic283_a7": 23,
    "ic283_a7n": 42,
+   "ic283_beyond": 28,
+   "ic283_ctl_a7_med": 1.6,
+   "ic283_ctl_max": 8.9,
    "ic283_ctl_med": 1.1,
    "ic283_drop": 31,
    "ic283_k26": 8,
@@ -3452,6 +3491,10 @@
    "rs277_neg_old": 21,
    "rs277_neg_pos": 40,
    "rs277_sample": 60,
+   "rs277_sr_neg_pos": 37,
+   "rs277_sr_neg_tp": 37,
+   "rs277_sr_vague_pos": 5,
+   "rs277_sr_vague_tp": 0,
    "rs277_vague_new": 1,
    "rs277_vague_old": 0,
    "rs277_vague_pos": 5,
@@ -3461,6 +3504,10 @@
    "rs281_p_tgt": 0.85,
    "rs281_p_tp": 22,
    "rs281_sample": 60,
+   "rs281_sr_p_prec": 0.968,
+   "rs281_sr_v_pos": 16,
+   "rs281_sr_v_prec": 0.643,
+   "rs281_sr_v_tp": 9,
    "rs281_u_corp_new": 12,
    "rs281_u_corp_old": 62,
    "rs281_u_fp_new": 1,

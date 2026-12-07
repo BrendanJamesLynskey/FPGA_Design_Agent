@@ -452,7 +452,7 @@ def checks():
         rules = sorted({rid for tool, codes in c.codes.items() for code in codes if code != "*"
                         for rid in [rule_for(rs, tool, code)] if not rid.endswith("-00")})
         out.append({"name": n, "kind": c.kind, "scopes": list(c.scopes), "by": "AMD report" if c.amd else
-                    ("ours" if not any(t == "vivado" for t in c.codes) else "AMD reports and ours"),
+                    ("own" if not any(t == "vivado" for t in c.codes) else "AMD reports and own"),
                     "what": c.summary, "rules": rules or ["pass-through of its tool"]})
     return {"checks": out, "standard": f'{rs["standard"]} v{rs["version"]}'}
 

@@ -1147,7 +1147,7 @@ register(Check("resets", "vivado", ALL, {"resets": ("RST-ASYNC-01", "RST-POL-01"
                                                     "RST-LUT-01", "RST-IP-01"),
                                          "vivado": ("LUTAR-1", "DPIR-1", "DPIR-2", "DPIR-3", "DPOR-1", "DPOR-2", "DPOR-3", "REQP-1840",
                                                     "RMIR-1", "RMOR-1", "RROR-1", "ROAS-1", "CDC-7", "CDC-8")},
-               "the house reset rules: AMD's LUTAR/DPIR/DPOR/RMIR/RMOR/RROR/ROAS and report_cdc reset rows, plus our source "
+               "the house reset rules: AMD's LUTAR/DPIR/DPOR/RMIR/RMOR/RROR/ROAS and report_cdc reset rows, plus the project's own source "
                "scan and netlist scan (flow/checks/resets.py)", _resets, reports=("methodology", "drc", "cdc", "reset_scan"),
                waivable=False))
 register(Check("cdc", "records", POST, {"vivado": ("CDC-*",), "cdc_structure": ("U*",)},
@@ -1198,7 +1198,7 @@ register(Check("dsp_regs", "records", POST, {"dsp_regs": ("DSPREG-01", "DSPREG-0
                "below the slice's own minimum, and AMD's DPIP/DPOP rows (flow/dsp_regs_check.py)", _dsp_regs, reports=("timing_summary", "drc"), applies=_dsp_regs_applies))   # dsp_cells is written by flow/build.tcl, never by the Vivado session
 register(Check("init_values", "vivado", POST, {"init_values": ("INIT-HB-01", "INIT-URAM-01")},
                "initial values that cost a hard block's register on AMD parts (brief 206): INIT = 1 registers wired to a DSP, "
-               "RAM or FIFO (our netlist scan) and UltraRAM refused for initial contents (Synth 8-12183); advisory "
+               "RAM or FIFO (the project's netlist scan) and UltraRAM refused for initial contents (Synth 8-12183); advisory "
                "(flow/checks/init_values.py)", _init_values, reports=("init_scan",)))
 register(Check("control_sets", "vivado", POST, {"vivado": ("ULMTCS-*",), "control_sets": ("RPT-CS-01", "RPT-CS-02")},
                "report_control_sets (count of unique control sets), AMD's ULMTCS rows and the three bands of UG949 Table 17 (7.5 % and 15 % of "
@@ -1224,7 +1224,7 @@ register(Check("ip_status", "records", POST, {"ip_status": ("RPT-IP-01",)},
 register(Check("fsm", "records", ALL, {"fsm": ("FSM-STATE", "FSM-TRANS", "FSM-UNLISTED")},
                "FSM state and transition coverage from the simulation traces (flow/fsm_coverage.py)", _fsm, applies=_fsm_applies))
 register(Check("axi", "source", ALL, {"axi": ("AXI-AMD-IP",)},
-               "AMD AXI4-Lite IP beside our register blocks: the measured differences (flow/amd_ip_notes.py, brief 69)", _axi))
+               "AMD AXI4-Lite IP beside the project's own register blocks: the measured differences (flow/amd_ip_notes.py, brief 69)", _axi))
 register(Check("axi_profile", "source", ALL, {"axi_profile": ("AXI-PROFILE-SPEC", "AXI-PROFILE-MISMATCH", "AXI-PROFILE-DRIFT", "AXI-PROFILE-MIX",
                                                          "AXI-PROFILE-STALE", "AXI-PROFILE-NOSRC", "AXI-PROFILE-OVERRIDE",
                                                          "AXI-PROFILE-AMD-STRICT")},

@@ -192,7 +192,7 @@ def criteria(c: dict, reqs: list[dict]) -> list[dict]:
     stale = [i["id"] for i in c["items"] if i["status"] == "stale"]
     fresh_run = c.get("fresh_run")
     if stale:
-        out.append(crit("fresh", "unmet", f"{len(stale)} items are stale (a file they are about changed after the evidence was recorded)", stale))
+        out.append(crit("fresh", "unmet", f"{len(stale)} {'item is' if len(stale) == 1 else 'items are'} stale (a file they are about changed after the evidence was recorded)", stale))
     elif not isinstance(fresh_run, dict) or "differs" not in fresh_run:
         out.append(crit("fresh", "not_measured", "no item is stale by its pins; the nightly fresh re-run comparison is brief 143d and " + NOT_YET))
     else:
@@ -219,7 +219,7 @@ def label_of(crits: list[dict], reqs: list[dict]) -> tuple[str, str]:
             m = len(k["ids"])
             bits.append({"evidence": f"{m} of {n} requirements without passing evidence", "agreement": f"{m} of {n} requirements not agreed",
                          "method_mix": f"{m} of {n} requirements short of their method mix", "mutation": "mutation floor not met",
-                         "formal_rigour": "formal rigour checks not met", "fresh": f"{m} stale or differing evidence items"}[k["id"]])
+                         "formal_rigour": "formal rigour checks not met", "fresh": f"{m} stale or differing evidence {'item' if m == 1 else 'items'}"}[k["id"]])
     return ("verified", "verified") if not bits else ("verified_except", "verified except: " + "; ".join(bits))
 
 

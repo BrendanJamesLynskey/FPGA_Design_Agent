@@ -81,7 +81,7 @@
  "check_suite": {
   "checks": [
    {
-    "by": "ours",
+    "by": "own",
     "kind": "source",
     "name": "lint",
     "rules": [
@@ -95,7 +95,7 @@
     "what": "Verilator --lint-only -Wall (in a session: the lint tool, with Icarus elaboration and the top-port rules)"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "source",
     "name": "standards",
     "rules": [
@@ -109,7 +109,7 @@
     "what": "the design-standards checker (flow/standards_check.py; post-synthesis rules at synth/route)"
    },
    {
-    "by": "AMD reports and ours",
+    "by": "AMD reports and own",
     "kind": "vivado",
     "name": "resets",
     "rules": [
@@ -125,7 +125,7 @@
      "synth",
      "route"
     ],
-    "what": "the house reset rules: AMD's LUTAR/DPIR/DPOR/RMIR/RMOR/RROR/ROAS and report_cdc reset rows, plus our source scan and netlist scan (flow/checks/resets.py)"
+    "what": "the house reset rules: AMD's LUTAR/DPIR/DPOR/RMIR/RMOR/RROR/ROAS and report_cdc reset rows, plus the project's own source scan and netlist scan (flow/checks/resets.py)"
    },
    {
     "by": "AMD report",
@@ -168,7 +168,7 @@
     "what": "report_drc: Errors and Critical Warnings fail (as the stage gates); CFGBVS-1/2 also fail on a board whose configuration voltage is confirmed (brief 105A)"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "records",
     "name": "exceptions",
     "rules": [
@@ -181,7 +181,7 @@
     "what": "timing exceptions (flow/exceptions_check.py: ignored, covering no path, dropped by an XDC message)"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "records",
     "name": "io",
     "rules": [
@@ -195,7 +195,7 @@
     "what": "I/O timing constraints (flow/io_check.py: invented delays, -min/-max from the data sheet, IOB packing) and the I/O-block packing of every marked register with Vivado's reason (flow/iob_check.py, brief 129)"
    },
    {
-    "by": "AMD reports and ours",
+    "by": "AMD reports and own",
     "kind": "vivado",
     "name": "clocking",
     "rules": [
@@ -209,7 +209,7 @@
     "what": "AMD's CLKC methodology rows and the MMCM/PLL VCO and PFD range check (flow/cmt_check.tcl)"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "vivado",
     "name": "clock_mux",
     "rules": [
@@ -222,7 +222,7 @@
     "what": "clock multiplexers (brief 208, flow/clock_mux_check.py): a LUT on a clock path, mux modes timed against each other, clock groups on the source clocks that hide real paths, and advisories (case-analysed select, CE select, stoppable input with IGNORE tied, deep cascade)"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "source",
     "name": "xpm_sim",
     "rules": [
@@ -236,7 +236,7 @@
     "what": "advisory: an xpm_cdc instance whose SIM_ASSERT_CHK is not 1, which turns off the macro's own simulation warnings (flow/constraint_gates.py, brief 105A)"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "source",
     "name": "fastpath",
     "rules": [
@@ -250,7 +250,7 @@
     "what": "advisory (brief 190): a data-dependent shift or index of a wide vector (a barrel shifter) in a module declared fast-path (flow/checks/wide_index.py)"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "records",
     "name": "constraint_scope",
     "rules": [
@@ -262,7 +262,7 @@
     "what": "advisory flag for owner review: set_clock_groups -asynchronous over clock pairs with paths between them, or over every clock (flow/constraint_gates.py, brief 105A); never blocks"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "records",
     "name": "cdc_margin",
     "rules": [
@@ -288,7 +288,7 @@
     "what": "DSP and block-RAM mapping advice (AMD DPIP/DPOP/SYNTH/RBOR rows) and their utilisation"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "records",
     "name": "dsp_regs",
     "rules": [
@@ -301,7 +301,7 @@
     "what": "advisory (brief 185): a DSP slice with no multiplier or output register at a period the measured limits say it cannot meet, a period below the slice's own minimum, and AMD's DPIP/DPOP rows (flow/dsp_regs_check.py)"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "vivado",
     "name": "init_values",
     "rules": [
@@ -311,7 +311,7 @@
      "synth",
      "route"
     ],
-    "what": "initial values that cost a hard block's register on AMD parts (brief 206): INIT = 1 registers wired to a DSP, RAM or FIFO (our netlist scan) and UltraRAM refused for initial contents (Synth 8-12183); advisory (flow/checks/init_values.py)"
+    "what": "initial values that cost a hard block's register on AMD parts (brief 206): INIT = 1 registers wired to a DSP, RAM or FIFO (the project's netlist scan) and UltraRAM refused for initial contents (Synth 8-12183); advisory (flow/checks/init_values.py)"
    },
    {
     "by": "AMD report",
@@ -367,7 +367,7 @@
     "what": "high-fanout nets against the clock frequency (UG949 p.75 table), with the guide's fixes; advisory; brief 204a"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "records",
     "name": "synth_log",
     "rules": [
@@ -406,7 +406,7 @@
     "what": "report_ip_status: IP locked or not up to date fails (UG949 p.49); brief 204a"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "records",
     "name": "fsm",
     "rules": [
@@ -420,7 +420,7 @@
     "what": "FSM state and transition coverage from the simulation traces (flow/fsm_coverage.py)"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "source",
     "name": "axi",
     "rules": [
@@ -431,10 +431,10 @@
      "synth",
      "route"
     ],
-    "what": "AMD AXI4-Lite IP beside our register blocks: the measured differences (flow/amd_ip_notes.py, brief 69)"
+    "what": "AMD AXI4-Lite IP beside the project's own register blocks: the measured differences (flow/amd_ip_notes.py, brief 69)"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "source",
     "name": "axi_profile",
     "rules": [
@@ -450,7 +450,7 @@
     "what": "AXI4-Lite interface profiles (brief 73): each generated register block is what its map generates under the design's declared profile; mixed profiles and AMD IP behind a strict region are flagged"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "source",
     "name": "dma_coherency",
     "rules": [
@@ -464,7 +464,7 @@
     "what": "PS memory reached through a non-coherent port (HP) needs a declared software cache contract; advisory (brief 241)"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "source",
     "name": "gt_plan",
     "rules": [
@@ -478,7 +478,7 @@
     "what": "the transceiver link plan (flow/gt_plan.py, brief 56A): every reason the link cannot be built"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "source",
     "name": "constants",
     "rules": [
@@ -492,7 +492,7 @@
     "what": "constants derived by code from the spec and the board file (design ID, identity words, clock period) against the RTL and XDC (flow/derived_constants.py, brief 106)"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "records",
     "name": "stale",
     "rules": [
@@ -505,7 +505,7 @@
     "what": "build and simulation evidence whose inputs changed since it was made, and documents citing a build that is not current (flow/stale_check.py, brief 106)"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "source",
     "name": "portable",
     "rules": [
@@ -523,7 +523,7 @@
     "what": "portable RTL for systems that are not FPGAs (brief 268, flow/checks/portable.py): vendor primitives, macros, attributes and packages; initial values; state registers without a reset; memories and synchronisers outside <name>_mem / <name>_sync wrappers; clock gates; tri-states. A gate when rtl.target is portable; in an all run only then, and by name an advisory view"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "source",
     "name": "portable_synth",
     "rules": [
@@ -537,7 +537,7 @@
     "what": "generic synthesis of the design with Yosys and no FPGA mapping (brief 268): latches, unmapped cells, multiple drivers, combinational loops, $initstate; cell counts and a gate-equivalent estimate. A gate when rtl.target is portable"
    },
    {
-    "by": "ours",
+    "by": "own",
     "kind": "records",
     "name": "doc",
     "rules": [
