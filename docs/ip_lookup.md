@@ -65,3 +65,6 @@ routed slack of the harness build is in [results/293_nexys_fmax_validation](../r
 what that shows: nothing the library quotes was contradicted, the harness did not fail even far above the tool's slack, and for both
 `adc_histogram` variants the quoted clock itself had negative slack in the harness build (by about 4 to 6 % of the quoted figure). Every other
 block and variant is not board-validated, and the lookup does not mark any entry as such.
+Brief 294 then drove a 128-bit carry chain to failure on the same board: it first gave a wrong answer at 381.25 MHz, 2.032 times the tool's routed Fmax for that build, so a
+single-run Fmax figure is a conservative bound on this die at 29 C; `adc_histogram` still did not fail up to 457 MHz
+([results/294_nexys_timing_margin](../results/294_nexys_timing_margin/README.md)).

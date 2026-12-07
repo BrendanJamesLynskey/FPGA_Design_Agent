@@ -149,7 +149,8 @@
    422,
    423,
    424,
-   425
+   425,
+   426
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -157,7 +158,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 104,
+   "changes_n": 105,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -211,6 +212,13 @@
    "kr_runs": 18,
    "kr_second_cap": 50,
    "kr_second_spent": 51.8861,
+   "nm_adc_fmax": 183.8,
+   "nm_adc_ratio": 2.487,
+   "nm_adc_top": 457.143,
+   "nm_clean": 375.0,
+   "nm_first": 381.25,
+   "nm_fmax": 187.6,
+   "nm_ratio": 2.032,
    "nv_adcb_wns": -0.042,
    "nv_adcd_wns": -0.281,
    "nv_utx_wns": 0.093,
@@ -2743,6 +2751,13 @@
     "pages": [],
     "pr": 425,
     "title": "The library's quoted maximum frequencies were run on the Nexys A7 board for the first time. Two blocks"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 426,
+    "title": "The previous board test"
    }
   ],
   "smaller": {
@@ -3596,6 +3611,30 @@
     {
      "evidence": [
       {
+       "path": "results/294_nexys_timing_margin/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/294_nexys_timing_margin/README.md"
+      },
+      {
+       "path": "results/294_nexys_timing_margin/records/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/294_nexys_timing_margin/records/summary.json"
+      },
+      {
+       "path": "reports/294_nexys_timing_margin_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/294_nexys_timing_margin_report.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-07",
+       "n": 426,
+       "title": "294: Nexys A7 timing-margin sweep (carry chain fails at 2.03x tool Fmax)"
+      }
+     ],
+     "text": "The previous board test, which could not fail, was replaced by one built to fail, and it did. A wide adder (one long carry chain), driven so that the carry ripples the whole chain on about a quarter of the clocks and checked on chip against a slower adder, was swept upward in clock on the Nexys A7 with the clock set at run time over the clock generator's own port, five runs per step, three loads. It was clean at 375 MHz and wrong from 381.25 MHz every time, the top bit of the sum first (the end of the chain). The tool's routed Fmax for that build was 187.6 MHz, so the die ran at 2.032 times it at room temperature. The library's histogram block again did not fail: clean to 457.143 MHz, 2.487 times its tool figure of 183.8 MHz, so its limit is still unknown. One die, one routing per bitstream, JTAG SRAM only; a failure clock here is not a safe clock."
+    },
+    {
+     "evidence": [
+      {
        "path": "results/292_k26_remeasure/README.md",
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/292_k26_remeasure/README.md"
       },
@@ -3617,7 +3656,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 104 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 105 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3625,7 +3664,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 104,
+   "changes_n": 105,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3679,6 +3718,13 @@
    "kr_runs": 18,
    "kr_second_cap": 50,
    "kr_second_spent": 51.8861,
+   "nm_adc_fmax": 183.8,
+   "nm_adc_ratio": 2.487,
+   "nm_adc_top": 457.143,
+   "nm_clean": 375.0,
+   "nm_first": 381.25,
+   "nm_fmax": 187.6,
+   "nm_ratio": 2.032,
    "nv_adcb_wns": -0.042,
    "nv_adcd_wns": -0.281,
    "nv_utx_wns": 0.093,
