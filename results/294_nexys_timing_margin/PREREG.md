@@ -115,3 +115,5 @@ top 24 bits of the 128-bit mask never reached the host. Fixed (width 232) and bo
 second-build rule does not apply to them (it is a bug fix, not a retarget). Everything pre-registered above applies to the `b` builds, and their sweeps are the results. The `a` build's
 single run (up-sweep and down-sweep, its signature, error counts and timing) is kept in `records/first_bitstream/` and reported as a replication of the first-failure clock, not counted as one of the three loads.
 The ratio prediction above (1.3 to 2.0) was made before this run; the first failure is at 2.05 times the tool Fmax of that build (just above the range).
+
+**Amendment 3, 2026-12-07 16:24, after the board results, for CI.** The repository's CI requires `SIM_ASSERT_CHK(1)` on every XPM clock-domain-crossing instance. The attribute was added to the instances in `m4_regs.sv` after the four builds and all board runs. It is a simulation-only checking attribute and does not change the synthesised netlist, but the bitstreams of the registered results were built from the source without it (so the build stamp of the programmed bitstreams differs from today's source). No result was re-run.

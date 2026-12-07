@@ -72,6 +72,7 @@ Readings:
 - One routing per bitstream and a 1.5 % grid: the failing step is one step wide, and the tool's Fmax from one build is good to several per cent (8 % between the two `adcd` builds).
 - The grid stops at 457.143 MHz (464 MHz is the BUFG limit at -1 per the knowledge pack's summary of DS181); no step above was tried.
 - XADC is read at step start and end, not during a run; it cannot see nanosecond supply droop. The die did not heat during the sweeps (29 C), so a hotter die was not tried (the house rules forbid deliberate stress).
+- `SIM_ASSERT_CHK(1)` (a simulation-only attribute the CI requires) was added to the XPM instances after the builds and board runs (amendment 3): the programmed bitstreams were built from the source without it and no result was re-run.
 - The first builds had a width bug that dropped the top 24 bits of the error mask (amendment 2); their one load is a replication of the first-failure clock only, and `adcd_a` was not run.
 - Fractional-free clock settings only: the achievable clocks are those of integer D, M and O. Clock jitter of the MMCM at each setting was not measured; the setting with the smallest D and the highest VCO was used for each clock.
 - The `adcd_b` build's 100 MHz board-clock domain had a routed slack of -0.025 ns (the UART shell and result registers); nothing visible came of it (every register read was correct), but the build is not timing-clean on that clock either.

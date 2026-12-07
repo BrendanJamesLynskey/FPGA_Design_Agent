@@ -92,12 +92,12 @@ module m4_regs #(
     logic [31:0]  sig_s;
     logic [23:0]  nfold_s, fcnt_s, errcnt_s;
     logic [127:0] errmask_s;
-    xpm_cdc_single #(.DEST_SYNC_FF(2), .SRC_INPUT_REG(0)) u_go    (.src_clk(clk), .src_in(go),     .dest_clk(clk_t), .dest_out(go_t));
-    xpm_cdc_single #(.DEST_SYNC_FF(2), .SRC_INPUT_REG(0)) u_gate  (.src_clk(clk), .src_in(gate),   .dest_clk(clk_t), .dest_out(gate_t));
-    xpm_cdc_single #(.DEST_SYNC_FF(2), .SRC_INPUT_REG(0)) u_fclr  (.src_clk(clk), .src_in(fclr),   .dest_clk(clk_t), .dest_out(fclr_t));
-    xpm_cdc_single #(.DEST_SYNC_FF(2), .SRC_INPUT_REG(0)) u_done  (.src_clk(clk_t), .src_in(done),  .dest_clk(clk), .dest_out(done_s));
-    xpm_cdc_single #(.DEST_SYNC_FF(2), .SRC_INPUT_REG(0)) u_lock  (.src_clk(1'b0), .src_in(locked), .dest_clk(clk), .dest_out(locked_s));
-    xpm_cdc_array_single #(.DEST_SYNC_FF(2), .SRC_INPUT_REG(0), .WIDTH(232)) u_res (
+    xpm_cdc_single #(.DEST_SYNC_FF(2), .SIM_ASSERT_CHK(1), .SRC_INPUT_REG(0)) u_go    (.src_clk(clk), .src_in(go),     .dest_clk(clk_t), .dest_out(go_t));
+    xpm_cdc_single #(.DEST_SYNC_FF(2), .SIM_ASSERT_CHK(1), .SRC_INPUT_REG(0)) u_gate  (.src_clk(clk), .src_in(gate),   .dest_clk(clk_t), .dest_out(gate_t));
+    xpm_cdc_single #(.DEST_SYNC_FF(2), .SIM_ASSERT_CHK(1), .SRC_INPUT_REG(0)) u_fclr  (.src_clk(clk), .src_in(fclr),   .dest_clk(clk_t), .dest_out(fclr_t));
+    xpm_cdc_single #(.DEST_SYNC_FF(2), .SIM_ASSERT_CHK(1), .SRC_INPUT_REG(0)) u_done  (.src_clk(clk_t), .src_in(done),  .dest_clk(clk), .dest_out(done_s));
+    xpm_cdc_single #(.DEST_SYNC_FF(2), .SIM_ASSERT_CHK(1), .SRC_INPUT_REG(0)) u_lock  (.src_clk(1'b0), .src_in(locked), .dest_clk(clk), .dest_out(locked_s));
+    xpm_cdc_array_single #(.DEST_SYNC_FF(2), .SIM_ASSERT_CHK(1), .SRC_INPUT_REG(0), .WIDTH(232)) u_res (
         .src_clk(clk_t), .src_in({errmask, errcnt, fcnt, nfold, sig}), .dest_clk(clk),
         .dest_out({errmask_s, errcnt_s, fcnt_s, nfold_s, sig_s}));
 
