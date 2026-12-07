@@ -1,0 +1,97 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Mon Dec  7 08:25:57 2026
+| Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_timing -delay_type max -max_paths 1 -file /home/brendan/Claude_sandbox/_worktrees/293-nexysval/designs/b293_pt_adcd_c/build/base/timing_worst_setup.rpt
+| Design       : b293_nexys_fmax_top
+| Device       : 7a100t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (VIOLATED) :        -0.108ns  (required time - arrival time)
+  Source:                 u_core/g_adc.u_w/u_dut/d1_reg[7]/C
+                            (rising edge-triggered cell FDRE clocked by c0  {rise@0.000ns fall@2.778ns period=5.556ns})
+  Destination:            u_core/g_adc.u_w/u_dut/g_dist.mem_reg_r1_0_63_9_11/RAMA/I
+                            (rising edge-triggered cell RAMD64E clocked by c0  {rise@0.000ns fall@2.778ns period=5.556ns})
+  Path Group:             c0
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            5.556ns  (c0 rise@5.556ns - c0 rise@0.000ns)
+  Data Path Delay:        5.222ns  (logic 2.118ns (40.562%)  route 3.104ns (59.438%))
+  Logic Levels:           7  (CARRY4=3 LUT3=1 LUT5=1 LUT6=2)
+  Clock Path Skew:        -0.045ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    8.702ns = ( 14.257 - 5.556 ) 
+    Source Clock Delay      (SCD):    9.239ns
+    Clock Pessimism Removal (CPR):    0.492ns
+  Clock Uncertainty:      0.070ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.121ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock c0 rise edge)         0.000     0.000 r  <hidden>
+    E3                                                0.000     0.000 r  CLK100MHZ
+                         net (fo=0)                   0.000     0.000    CLK100MHZ
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  CLK100MHZ_IBUF_inst/O
+                         net (fo=1, routed)           2.025     3.506    CLK100MHZ_IBUF
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.096     3.602 r  CLK100MHZ_IBUF_BUFG_inst/O
+                         net (fo=468, routed)         1.809     5.412    CLK100MHZ_IBUF_BUFG
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.088     5.500 r  u_mmcm/CLKOUT0
+                         net (fo=1, routed)           2.018     7.518    c0
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.096     7.614 r  u_bg/O
+                         net (fo=398, routed)         1.624     9.239    u_core/g_adc.u_w/u_dut/clk_t
+    SLICE_X42Y67         FDRE                                         r  u_core/g_adc.u_w/u_dut/d1_reg[7]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X42Y67         FDRE (Prop_fdre_C_Q)         0.518     9.757 r  u_core/g_adc.u_w/u_dut/d1_reg[7]/Q
+                         net (fo=9, routed)           0.705    10.461    u_core/g_adc.u_w/u_dut/d1[7]
+    SLICE_X43Y67         LUT6 (Prop_lut6_I0_O)        0.124    10.585 r  u_core/g_adc.u_w/u_dut/cw[0]_i_4/O
+                         net (fo=1, routed)           0.296    10.881    u_core/g_adc.u_w/u_dut/cw[0]_i_4_n_0
+    SLICE_X43Y68         LUT5 (Prop_lut5_I4_O)        0.124    11.005 r  u_core/g_adc.u_w/u_dut/cw[0]_i_2/O
+                         net (fo=36, routed)          0.432    11.437    u_core/g_adc.u_w/u_dut/overflow3
+    SLICE_X45Y68         LUT3 (Prop_lut3_I1_O)        0.124    11.561 r  u_core/g_adc.u_w/u_dut/cw[4]_i_2/O
+                         net (fo=4, routed)           0.227    11.788    u_core/g_adc.u_w/u_dut/cw[4]_i_2_n_0
+    SLICE_X44Y68         CARRY4 (Prop_carry4_CYINIT_CO[3])
+                                                      0.580    12.368 r  u_core/g_adc.u_w/u_dut/cw_reg[4]_i_1/CO[3]
+                         net (fo=1, routed)           0.000    12.368    u_core/g_adc.u_w/u_dut/cw_reg[4]_i_1_n_0
+    SLICE_X44Y69         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    12.482 r  u_core/g_adc.u_w/u_dut/cw_reg[8]_i_1/CO[3]
+                         net (fo=1, routed)           0.000    12.482    u_core/g_adc.u_w/u_dut/cw_reg[8]_i_1_n_0
+    SLICE_X44Y70         CARRY4 (Prop_carry4_CI_O[0])
+                                                      0.235    12.717 r  u_core/g_adc.u_w/u_dut/cw_reg[12]_i_1/O[0]
+                         net (fo=2, routed)           0.951    13.668    u_core/g_adc.u_w/u_dut/data1[9]
+    SLICE_X41Y69         LUT6 (Prop_lut6_I2_O)        0.299    13.967 r  u_core/g_adc.u_w/u_dut/g_dist.mem_reg_r1_0_63_9_11_i_1/O
+                         net (fo=2, routed)           0.493    14.460    u_core/g_adc.u_w/u_dut/g_dist.mem_reg_r1_0_63_9_11/DIA
+    SLICE_X46Y70         RAMD64E                                      r  u_core/g_adc.u_w/u_dut/g_dist.mem_reg_r1_0_63_9_11/RAMA/I
+  -------------------------------------------------------------------    -------------------
+
+                         (clock c0 rise edge)         5.556     5.556 r  <hidden>
+    E3                                                0.000     5.556 r  CLK100MHZ
+                         net (fo=0)                   0.000     5.556    CLK100MHZ
+    E3                   IBUF (Prop_ibuf_I_O)         1.411     6.967 r  CLK100MHZ_IBUF_inst/O
+                         net (fo=1, routed)           1.920     8.887    CLK100MHZ_IBUF
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.091     8.978 r  CLK100MHZ_IBUF_BUFG_inst/O
+                         net (fo=468, routed)         1.683    10.661    CLK100MHZ_IBUF_BUFG
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.083    10.744 r  u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.923    12.667    c0
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.091    12.758 r  u_bg/O
+                         net (fo=398, routed)         1.499    14.257    u_core/g_adc.u_w/u_dut/g_dist.mem_reg_r1_0_63_9_11/WCLK
+    SLICE_X46Y70         RAMD64E                                      r  u_core/g_adc.u_w/u_dut/g_dist.mem_reg_r1_0_63_9_11/RAMA/CLK
+                         clock pessimism              0.492    14.749    <hidden>
+                         clock uncertainty           -0.070    14.679    <hidden>
+    SLICE_X46Y70         RAMD64E (Setup_ramd64e_CLK_I)
+                                                     -0.327    14.352    u_core/g_adc.u_w/u_dut/g_dist.mem_reg_r1_0_63_9_11/RAMA
+  -------------------------------------------------------------------
+                         required time                         14.352    <hidden>
+                         arrival time                         -14.460    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -0.108    <hidden>
+
+
+
+

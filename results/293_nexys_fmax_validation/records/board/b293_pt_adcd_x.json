@@ -1,0 +1,758 @@
+{
+  "design": "designs/b293_pt_adcd_x",
+  "runs": 3,
+  "passed": 3,
+  "pass": true,
+  "results": [
+    {
+      "design": "designs/b293_pt_adcd_x",
+      "started": "2026-12-07T09:51:23",
+      "git_commit": "6158da9da15a36b3ebc3aca71fb964ba035b02b1",
+      "git_dirty": true,
+      "steps": {
+        "power_ok": {
+          "pass": true,
+          "source": "wall",
+          "source_from": "/home/brendan/.config/fpga_design_agent/boards.yaml boards.nexys_a7_100t.power_source",
+          "limit_w": 2.0,
+          "junction_limit_c": 85.0,
+          "total_w": 0.247,
+          "junction_c": 44.5,
+          "dynamic_w": 0.131,
+          "static_w": 0.116,
+          "confidence": "Medium",
+          "environment": {
+            "ambient_c": 40.0,
+            "airflow_lfm": 0.0,
+            "heatsink": "none",
+            "theta_ja_c_per_w": 18.2,
+            "board": "small (4\"x4\")",
+            "board_layers": "4to7 (4 to 7 Layers)"
+          },
+          "supplies_a": {
+            "mmcm": 1.0,
+            "vccint": 0.045,
+            "vccaux": 0.084,
+            "vcco33": 0.004,
+            "vccbram": 0.001,
+            "vccadc": 0.02
+          },
+          "rails": {
+            "vccint": {
+              "a": 0.045,
+              "limit_a": 2.4
+            },
+            "rail_1v8": {
+              "a": 0.104,
+              "limit_a": 0.38
+            },
+            "vcco33": {
+              "a": 0.004,
+              "limit_a": 1.9
+            }
+          },
+          "why": "",
+          "seconds": 0.0
+        },
+        "discover": {
+          "pass": true,
+          "board": "nexys_a7_100t",
+          "cable_serial": "...B73A",
+          "part": "xc7a100t",
+          "idcode": "13631093",
+          "uart": "FT2232 interface 1 (found)",
+          "targets_seen": 2,
+          "vivado_version": "2026.1",
+          "seconds": 31.1
+        },
+        "program": {
+          "variant": "base",
+          "build_stamp": "7ca81ed6",
+          "build_id": "00069acb",
+          "manifest_stamp": "7ca81ed6",
+          "cable_serial": "...B73A",
+          "power_ok": {
+            "pass": true,
+            "source": "wall",
+            "source_from": "/home/brendan/.config/fpga_design_agent/boards.yaml boards.nexys_a7_100t.power_source",
+            "limit_w": 2.0,
+            "junction_limit_c": 85.0,
+            "total_w": 0.247,
+            "junction_c": 44.5,
+            "dynamic_w": 0.131,
+            "static_w": 0.116,
+            "confidence": "Medium",
+            "environment": {
+              "ambient_c": 40.0,
+              "airflow_lfm": 0.0,
+              "heatsink": "none",
+              "theta_ja_c_per_w": 18.2,
+              "board": "small (4\"x4\")",
+              "board_layers": "4to7 (4 to 7 Layers)"
+            },
+            "supplies_a": {
+              "mmcm": 1.0,
+              "vccint": 0.045,
+              "vccaux": 0.084,
+              "vcco33": 0.004,
+              "vccbram": 0.001,
+              "vccadc": 0.02
+            },
+            "rails": {
+              "vccint": {
+                "a": 0.045,
+                "limit_a": 2.4
+              },
+              "rail_1v8": {
+                "a": 0.104,
+                "limit_a": 0.38
+              },
+              "vcco33": {
+                "a": 0.004,
+                "limit_a": 1.9
+              }
+            },
+            "why": ""
+          },
+          "pass": true,
+          "device": "xc7a100t_0",
+          "part": "xc7a100t",
+          "done_pin": "1",
+          "program_ms": 398,
+          "ila_cores": 0,
+          "vivado_version": "2026.1",
+          "seconds": 30.7,
+          "conditions": {
+            "read": true,
+            "now": {
+              "TEMPERATURE": 30.5,
+              "VCCINT": 1.006,
+              "VCCAUX": 1.792,
+              "VCCBRAM": 1.006
+            },
+            "max": {
+              "TEMPERATURE": 31.25,
+              "VCCINT": 1.0071,
+              "VCCAUX": 1.7959,
+              "VCCBRAM": 1.0071
+            },
+            "min": {
+              "TEMPERATURE": 30.02,
+              "VCCINT": 1.0049,
+              "VCCAUX": 1.7893,
+              "VCCBRAM": 1.0049
+            },
+            "flags": "0000",
+            "inside_roc": true,
+            "outside": [],
+            "limits": {
+              "VCCINT": [
+                0.95,
+                1.05
+              ],
+              "VCCAUX": [
+                1.71,
+                1.89
+              ],
+              "VCCBRAM": [
+                0.95,
+                1.05
+              ],
+              "TEMPERATURE": [
+                null,
+                85.0
+              ]
+            },
+            "limits_source": "AMD DS181 table 2 (Artix-7 -1)",
+            "note": "XADC through JTAG at programming time; min/max are latched since this configuration; the XADC samples at about 1 MSPS across channels, so nanosecond supply droop is not visible to it"
+          },
+          "build_id_jtag": {
+            "checked": true,
+            "where": "jtag",
+            "expected": "00069acb",
+            "read": "00069acb",
+            "match": true
+          }
+        },
+        "identify": {
+          "pass": true,
+          "design_id": "B293",
+          "build_id_uart": {
+            "checked": true,
+            "where": "uart",
+            "expected": "00069acb",
+            "read": "00069acb",
+            "match": true,
+            "register": "BUILD_ID (0x05)",
+            "stamp": {
+              "checked": true,
+              "where": "uart",
+              "expected": "7ca81ed6",
+              "read": "7ca81ed6",
+              "match": true
+            }
+          },
+          "build_stamp": "7ca81ed6",
+          "shell_version": "0x00010001",
+          "seconds": 0.1
+        },
+        "selfcheck": {
+          "row": "adcd",
+          "kind": "x",
+          "pass": true,
+          "void": false,
+          "config": {
+            "cfg0": "0x00000C04",
+            "expected_cfg0": "0x00000C04",
+            "khz": 300000,
+            "ncyc": 2097152
+          },
+          "locked": true,
+          "measured_khz": 300000,
+          "expected_khz": 300000,
+          "freq_error": 0.0,
+          "starts": [
+            {
+              "start": 1,
+              "done": true,
+              "sig": "fd2cfb8b",
+              "nfold": 68,
+              "match": true
+            },
+            {
+              "start": 2,
+              "done": true,
+              "sig": "fd2cfb8b",
+              "nfold": 68,
+              "match": true
+            }
+          ],
+          "reference": {
+            "sig": "fd2cfb8b",
+            "nfold": 68
+          },
+          "rule": "Pass rule (pre-registered in results/293_nexys_fmax_validation/PREREG.md, written before any build or board run): - the configuration registers name this point (block, variant, MMCM multiplier and divider, cycle count); - the MMCM reports locked, and the test clock measured by the 1 ms gate is within 0.5 % of 100 MHz * M / O; - for each of two starts of the test (the second after the first one's done was cleared): done is seen, and the signature and the word count equal the reference of the row (results/293_nexys_fmax_validation/reference.json, the signature of the same RTL in Icarus Verilog with the same seed and cycle count). A clock outside the 0.5 % band, or an MMCM that is not locked, makes the run void (reported, and not a pass).",
+          "seconds": 0.3
+        },
+        "still_alive": {
+          "pass": true,
+          "scratch_kept": true,
+          "status": {
+            "checksum_errors": 0,
+            "request_errors": 0,
+            "uart_framing_errors": 0,
+            "timeouts": 0
+          },
+          "seconds": 0.1
+        }
+      },
+      "pass": true,
+      "cable_serial": "...B73A",
+      "vivado_version": "2026.1",
+      "build_stamp": "7ca81ed6",
+      "build_id": "00069acb",
+      "manifest_stamp": "7ca81ed6",
+      "seconds": 62.3
+    },
+    {
+      "design": "designs/b293_pt_adcd_x",
+      "started": "2026-12-07T09:52:26",
+      "git_commit": "6158da9da15a36b3ebc3aca71fb964ba035b02b1",
+      "git_dirty": true,
+      "steps": {
+        "power_ok": {
+          "pass": true,
+          "source": "wall",
+          "source_from": "/home/brendan/.config/fpga_design_agent/boards.yaml boards.nexys_a7_100t.power_source",
+          "limit_w": 2.0,
+          "junction_limit_c": 85.0,
+          "total_w": 0.247,
+          "junction_c": 44.5,
+          "dynamic_w": 0.131,
+          "static_w": 0.116,
+          "confidence": "Medium",
+          "environment": {
+            "ambient_c": 40.0,
+            "airflow_lfm": 0.0,
+            "heatsink": "none",
+            "theta_ja_c_per_w": 18.2,
+            "board": "small (4\"x4\")",
+            "board_layers": "4to7 (4 to 7 Layers)"
+          },
+          "supplies_a": {
+            "mmcm": 1.0,
+            "vccint": 0.045,
+            "vccaux": 0.084,
+            "vcco33": 0.004,
+            "vccbram": 0.001,
+            "vccadc": 0.02
+          },
+          "rails": {
+            "vccint": {
+              "a": 0.045,
+              "limit_a": 2.4
+            },
+            "rail_1v8": {
+              "a": 0.104,
+              "limit_a": 0.38
+            },
+            "vcco33": {
+              "a": 0.004,
+              "limit_a": 1.9
+            }
+          },
+          "why": "",
+          "seconds": 0.0
+        },
+        "discover": {
+          "pass": true,
+          "board": "nexys_a7_100t",
+          "cable_serial": "...B73A",
+          "part": "xc7a100t",
+          "idcode": "13631093",
+          "uart": "FT2232 interface 1 (found)",
+          "targets_seen": 2,
+          "vivado_version": "2026.1",
+          "seconds": 22.1
+        },
+        "program": {
+          "variant": "base",
+          "build_stamp": "7ca81ed6",
+          "build_id": "00069acb",
+          "manifest_stamp": "7ca81ed6",
+          "cable_serial": "...B73A",
+          "power_ok": {
+            "pass": true,
+            "source": "wall",
+            "source_from": "/home/brendan/.config/fpga_design_agent/boards.yaml boards.nexys_a7_100t.power_source",
+            "limit_w": 2.0,
+            "junction_limit_c": 85.0,
+            "total_w": 0.247,
+            "junction_c": 44.5,
+            "dynamic_w": 0.131,
+            "static_w": 0.116,
+            "confidence": "Medium",
+            "environment": {
+              "ambient_c": 40.0,
+              "airflow_lfm": 0.0,
+              "heatsink": "none",
+              "theta_ja_c_per_w": 18.2,
+              "board": "small (4\"x4\")",
+              "board_layers": "4to7 (4 to 7 Layers)"
+            },
+            "supplies_a": {
+              "mmcm": 1.0,
+              "vccint": 0.045,
+              "vccaux": 0.084,
+              "vcco33": 0.004,
+              "vccbram": 0.001,
+              "vccadc": 0.02
+            },
+            "rails": {
+              "vccint": {
+                "a": 0.045,
+                "limit_a": 2.4
+              },
+              "rail_1v8": {
+                "a": 0.104,
+                "limit_a": 0.38
+              },
+              "vcco33": {
+                "a": 0.004,
+                "limit_a": 1.9
+              }
+            },
+            "why": ""
+          },
+          "pass": true,
+          "device": "xc7a100t_0",
+          "part": "xc7a100t",
+          "done_pin": "1",
+          "program_ms": 384,
+          "ila_cores": 0,
+          "vivado_version": "2026.1",
+          "seconds": 33.6,
+          "conditions": {
+            "read": true,
+            "now": {
+              "TEMPERATURE": 30.8,
+              "VCCINT": 1.006,
+              "VCCAUX": 1.793,
+              "VCCBRAM": 1.006
+            },
+            "max": {
+              "TEMPERATURE": 31.38,
+              "VCCINT": 1.0071,
+              "VCCAUX": 1.7944,
+              "VCCBRAM": 1.0071
+            },
+            "min": {
+              "TEMPERATURE": 30.27,
+              "VCCINT": 1.0049,
+              "VCCAUX": 1.7893,
+              "VCCBRAM": 1.0049
+            },
+            "flags": "0000",
+            "inside_roc": true,
+            "outside": [],
+            "limits": {
+              "VCCINT": [
+                0.95,
+                1.05
+              ],
+              "VCCAUX": [
+                1.71,
+                1.89
+              ],
+              "VCCBRAM": [
+                0.95,
+                1.05
+              ],
+              "TEMPERATURE": [
+                null,
+                85.0
+              ]
+            },
+            "limits_source": "AMD DS181 table 2 (Artix-7 -1)",
+            "note": "XADC through JTAG at programming time; min/max are latched since this configuration; the XADC samples at about 1 MSPS across channels, so nanosecond supply droop is not visible to it"
+          },
+          "build_id_jtag": {
+            "checked": true,
+            "where": "jtag",
+            "expected": "00069acb",
+            "read": "00069acb",
+            "match": true
+          }
+        },
+        "identify": {
+          "pass": true,
+          "design_id": "B293",
+          "build_id_uart": {
+            "checked": true,
+            "where": "uart",
+            "expected": "00069acb",
+            "read": "00069acb",
+            "match": true,
+            "register": "BUILD_ID (0x05)",
+            "stamp": {
+              "checked": true,
+              "where": "uart",
+              "expected": "7ca81ed6",
+              "read": "7ca81ed6",
+              "match": true
+            }
+          },
+          "build_stamp": "7ca81ed6",
+          "shell_version": "0x00010001",
+          "seconds": 0.1
+        },
+        "selfcheck": {
+          "row": "adcd",
+          "kind": "x",
+          "pass": true,
+          "void": false,
+          "config": {
+            "cfg0": "0x00000C04",
+            "expected_cfg0": "0x00000C04",
+            "khz": 300000,
+            "ncyc": 2097152
+          },
+          "locked": true,
+          "measured_khz": 300000,
+          "expected_khz": 300000,
+          "freq_error": 0.0,
+          "starts": [
+            {
+              "start": 1,
+              "done": true,
+              "sig": "fd2cfb8b",
+              "nfold": 68,
+              "match": true
+            },
+            {
+              "start": 2,
+              "done": true,
+              "sig": "fd2cfb8b",
+              "nfold": 68,
+              "match": true
+            }
+          ],
+          "reference": {
+            "sig": "fd2cfb8b",
+            "nfold": 68
+          },
+          "rule": "Pass rule (pre-registered in results/293_nexys_fmax_validation/PREREG.md, written before any build or board run): - the configuration registers name this point (block, variant, MMCM multiplier and divider, cycle count); - the MMCM reports locked, and the test clock measured by the 1 ms gate is within 0.5 % of 100 MHz * M / O; - for each of two starts of the test (the second after the first one's done was cleared): done is seen, and the signature and the word count equal the reference of the row (results/293_nexys_fmax_validation/reference.json, the signature of the same RTL in Icarus Verilog with the same seed and cycle count). A clock outside the 0.5 % band, or an MMCM that is not locked, makes the run void (reported, and not a pass).",
+          "seconds": 0.3
+        },
+        "still_alive": {
+          "pass": true,
+          "scratch_kept": true,
+          "status": {
+            "checksum_errors": 0,
+            "request_errors": 0,
+            "uart_framing_errors": 0,
+            "timeouts": 0
+          },
+          "seconds": 0.1
+        }
+      },
+      "pass": true,
+      "cable_serial": "...B73A",
+      "vivado_version": "2026.1",
+      "build_stamp": "7ca81ed6",
+      "build_id": "00069acb",
+      "manifest_stamp": "7ca81ed6",
+      "seconds": 56.3
+    },
+    {
+      "design": "designs/b293_pt_adcd_x",
+      "started": "2026-12-07T09:53:24",
+      "git_commit": "6158da9da15a36b3ebc3aca71fb964ba035b02b1",
+      "git_dirty": true,
+      "steps": {
+        "power_ok": {
+          "pass": true,
+          "source": "wall",
+          "source_from": "/home/brendan/.config/fpga_design_agent/boards.yaml boards.nexys_a7_100t.power_source",
+          "limit_w": 2.0,
+          "junction_limit_c": 85.0,
+          "total_w": 0.247,
+          "junction_c": 44.5,
+          "dynamic_w": 0.131,
+          "static_w": 0.116,
+          "confidence": "Medium",
+          "environment": {
+            "ambient_c": 40.0,
+            "airflow_lfm": 0.0,
+            "heatsink": "none",
+            "theta_ja_c_per_w": 18.2,
+            "board": "small (4\"x4\")",
+            "board_layers": "4to7 (4 to 7 Layers)"
+          },
+          "supplies_a": {
+            "mmcm": 1.0,
+            "vccint": 0.045,
+            "vccaux": 0.084,
+            "vcco33": 0.004,
+            "vccbram": 0.001,
+            "vccadc": 0.02
+          },
+          "rails": {
+            "vccint": {
+              "a": 0.045,
+              "limit_a": 2.4
+            },
+            "rail_1v8": {
+              "a": 0.104,
+              "limit_a": 0.38
+            },
+            "vcco33": {
+              "a": 0.004,
+              "limit_a": 1.9
+            }
+          },
+          "why": "",
+          "seconds": 0.0
+        },
+        "discover": {
+          "pass": true,
+          "board": "nexys_a7_100t",
+          "cable_serial": "...B73A",
+          "part": "xc7a100t",
+          "idcode": "13631093",
+          "uart": "FT2232 interface 1 (found)",
+          "targets_seen": 2,
+          "vivado_version": "2026.1",
+          "seconds": 22.5
+        },
+        "program": {
+          "variant": "base",
+          "build_stamp": "7ca81ed6",
+          "build_id": "00069acb",
+          "manifest_stamp": "7ca81ed6",
+          "cable_serial": "...B73A",
+          "power_ok": {
+            "pass": true,
+            "source": "wall",
+            "source_from": "/home/brendan/.config/fpga_design_agent/boards.yaml boards.nexys_a7_100t.power_source",
+            "limit_w": 2.0,
+            "junction_limit_c": 85.0,
+            "total_w": 0.247,
+            "junction_c": 44.5,
+            "dynamic_w": 0.131,
+            "static_w": 0.116,
+            "confidence": "Medium",
+            "environment": {
+              "ambient_c": 40.0,
+              "airflow_lfm": 0.0,
+              "heatsink": "none",
+              "theta_ja_c_per_w": 18.2,
+              "board": "small (4\"x4\")",
+              "board_layers": "4to7 (4 to 7 Layers)"
+            },
+            "supplies_a": {
+              "mmcm": 1.0,
+              "vccint": 0.045,
+              "vccaux": 0.084,
+              "vcco33": 0.004,
+              "vccbram": 0.001,
+              "vccadc": 0.02
+            },
+            "rails": {
+              "vccint": {
+                "a": 0.045,
+                "limit_a": 2.4
+              },
+              "rail_1v8": {
+                "a": 0.104,
+                "limit_a": 0.38
+              },
+              "vcco33": {
+                "a": 0.004,
+                "limit_a": 1.9
+              }
+            },
+            "why": ""
+          },
+          "pass": true,
+          "device": "xc7a100t_0",
+          "part": "xc7a100t",
+          "done_pin": "1",
+          "program_ms": 384,
+          "ila_cores": 0,
+          "vivado_version": "2026.1",
+          "seconds": 29.9,
+          "conditions": {
+            "read": true,
+            "now": {
+              "TEMPERATURE": 30.6,
+              "VCCINT": 1.006,
+              "VCCAUX": 1.792,
+              "VCCBRAM": 1.006
+            },
+            "max": {
+              "TEMPERATURE": 31.25,
+              "VCCINT": 1.0071,
+              "VCCAUX": 1.7944,
+              "VCCBRAM": 1.0071
+            },
+            "min": {
+              "TEMPERATURE": 30.15,
+              "VCCINT": 1.0049,
+              "VCCAUX": 1.7893,
+              "VCCBRAM": 1.0049
+            },
+            "flags": "0000",
+            "inside_roc": true,
+            "outside": [],
+            "limits": {
+              "VCCINT": [
+                0.95,
+                1.05
+              ],
+              "VCCAUX": [
+                1.71,
+                1.89
+              ],
+              "VCCBRAM": [
+                0.95,
+                1.05
+              ],
+              "TEMPERATURE": [
+                null,
+                85.0
+              ]
+            },
+            "limits_source": "AMD DS181 table 2 (Artix-7 -1)",
+            "note": "XADC through JTAG at programming time; min/max are latched since this configuration; the XADC samples at about 1 MSPS across channels, so nanosecond supply droop is not visible to it"
+          },
+          "build_id_jtag": {
+            "checked": true,
+            "where": "jtag",
+            "expected": "00069acb",
+            "read": "00069acb",
+            "match": true
+          }
+        },
+        "identify": {
+          "pass": true,
+          "design_id": "B293",
+          "build_id_uart": {
+            "checked": true,
+            "where": "uart",
+            "expected": "00069acb",
+            "read": "00069acb",
+            "match": true,
+            "register": "BUILD_ID (0x05)",
+            "stamp": {
+              "checked": true,
+              "where": "uart",
+              "expected": "7ca81ed6",
+              "read": "7ca81ed6",
+              "match": true
+            }
+          },
+          "build_stamp": "7ca81ed6",
+          "shell_version": "0x00010001",
+          "seconds": 0.1
+        },
+        "selfcheck": {
+          "row": "adcd",
+          "kind": "x",
+          "pass": true,
+          "void": false,
+          "config": {
+            "cfg0": "0x00000C04",
+            "expected_cfg0": "0x00000C04",
+            "khz": 300000,
+            "ncyc": 2097152
+          },
+          "locked": true,
+          "measured_khz": 300000,
+          "expected_khz": 300000,
+          "freq_error": 0.0,
+          "starts": [
+            {
+              "start": 1,
+              "done": true,
+              "sig": "fd2cfb8b",
+              "nfold": 68,
+              "match": true
+            },
+            {
+              "start": 2,
+              "done": true,
+              "sig": "fd2cfb8b",
+              "nfold": 68,
+              "match": true
+            }
+          ],
+          "reference": {
+            "sig": "fd2cfb8b",
+            "nfold": 68
+          },
+          "rule": "Pass rule (pre-registered in results/293_nexys_fmax_validation/PREREG.md, written before any build or board run): - the configuration registers name this point (block, variant, MMCM multiplier and divider, cycle count); - the MMCM reports locked, and the test clock measured by the 1 ms gate is within 0.5 % of 100 MHz * M / O; - for each of two starts of the test (the second after the first one's done was cleared): done is seen, and the signature and the word count equal the reference of the row (results/293_nexys_fmax_validation/reference.json, the signature of the same RTL in Icarus Verilog with the same seed and cycle count). A clock outside the 0.5 % band, or an MMCM that is not locked, makes the run void (reported, and not a pass).",
+          "seconds": 0.3
+        },
+        "still_alive": {
+          "pass": true,
+          "scratch_kept": true,
+          "status": {
+            "checksum_errors": 0,
+            "request_errors": 0,
+            "uart_framing_errors": 0,
+            "timeouts": 0
+          },
+          "seconds": 0.1
+        }
+      },
+      "pass": true,
+      "cable_serial": "...B73A",
+      "vivado_version": "2026.1",
+      "build_stamp": "7ca81ed6",
+      "build_id": "00069acb",
+      "manifest_stamp": "7ca81ed6",
+      "seconds": 52.9
+    }
+  ]
+}
