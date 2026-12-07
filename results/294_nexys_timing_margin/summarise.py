@@ -22,10 +22,16 @@ def main() -> int:
     out: dict = {}
     for n, b in builds.items():
         src = ROOT / "results/board_v2" / f"{n}.json"
-        if not src.is_file():
+        if n.endswith("_a"):                      # the first builds: one run each, kept as records/first_bitstream (amendment 2)
+            runs = sorted((HERE / "records/first_bitstream").glob(f"{n}_2*.json"))
+            if not runs:
+                continue
+            board = {"results": [json.loads(r.read_text()) for r in runs]}
+        elif src.is_file():
+            shutil.copyfile(src, HERE / "records/board" / src.name)
+            board = json.loads(src.read_text())
+        else:
             continue
-        shutil.copyfile(src, HERE / "records/board" / src.name)
-        board = json.loads(src.read_text())
         t = 1000.0 / b["build_clock_mhz"]
         wns = b["test_clock"]["wns_ns"]
         fmax = 1000.0 / (t - wns)
