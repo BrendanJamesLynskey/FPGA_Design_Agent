@@ -1,12 +1,12 @@
 <p class="eyebrow">Worked example</p>
 <h1>A 10G link and a trading path on the KR260, seen as who did what</h1>
 <p class="lede">One design from request to board, with the work divided the way the project divides it. The person said what the design must do and judged whether the evidence was enough. The agent held the implementation: the PCS, the MAC, the decision path, the tests, the builds. Hardware verification, with instruments attached, was the layer that could settle what simulation could not.</p>
-<p class="small muted">Every number here is read from a committed record, linked from the line that uses it. Latencies are our own stamps inside the FPGA and are not comparable with any published figure unless the definitions match: we claim no parity with published results.</p>
+<p class="small muted">Every number here is read from a committed record, linked from the line that uses it. Latencies are the project's own stamps inside the FPGA and are not comparable with any published figure unless the definitions match: no parity with published results is claimed.</p>
 
 <h2 id="roles">Who did what</h2>
 <div class="who">
 <div><h3>You specified</h3><ul>
-<li>a real 10GBASE-R link on the KR260's SFP+ cage, with our own PCS and MAC, because AMD's 10G Ethernet core is refused on the free Basic licence</li>
+<li>a real 10GBASE-R link on the KR260's SFP+ cage, with its own PCS and MAC, because AMD's 10G Ethernet core is refused on the free Basic licence</li>
 <li>a mock trading path behind it, with the latency of every register on the path stated</li>
 <li>that latency is always given with its definition (<a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/latency_definitions.md">definitions</a>)</li>
 <li>decisions along the way: the elastic buffer is an option and the default build stays as it was; no waiver for a clock-crossing finding, decided case by case</li>
@@ -40,7 +40,7 @@
 <ul>
 <li><b>Latency reductions (brief 97):</b> predicted L of {{kr260.facts.pred97_ctl}}, {{kr260.facts.pred97_both}} and {{kr260.facts.pred97_all3}} clocks; measured {{kr260.facts.ctl_L}}, {{kr260.facts.both_L}} and {{kr260.facts.all3_L}}. The fastest build came in one clock better than predicted.</li>
 <li><b>Adding an elastic buffer (brief 96C):</b> predicted L of {{kr260.facts.pred96c_lo}} to {{kr260.facts.pred96c_hi}} clocks; measured {{kr260.facts.buf_L}}. <b>Missed</b> by {{kr260.facts.miss96c_lo}} to {{kr260.facts.miss96c_hi}} clocks, and reported as missed. The simulation had used a stand-in for AMD's FIFO macro that lacks its synchroniser stages; a controlled comparison against the real macro accounts for part of the gap, not all of it (<a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/designs/b96_kr260_10g/docs/design.md"><code>design.md</code> section 9</a>).</li>
-<li><b>Our own buffer (brief 96E):</b> predicted {{kr260.facts.pred96e_lo}} to {{kr260.facts.pred96e_hi}}; measured {{kr260.facts.gp_L}}.</li>
+<li><b>The project's own buffer (brief 96E):</b> predicted {{kr260.facts.pred96e_lo}} to {{kr260.facts.pred96e_hi}}; measured {{kr260.facts.gp_L}}.</li>
 <li><b>Bypassing the transceiver's buffers (brief 96F1): not run on a board.</b> Pre-registered before any board time: E should fall by {{kr260.facts.byp_lo}} to {{kr260.facts.byp_hi}} clocks, and a fall of less than {{kr260.facts.byp_fail}} clocks fails. The prediction rests on third-party figures for a different transceiver family and is unconfirmed for this one (<a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/b96f1/preregistration.md">pre-registration</a>).</li>
 </ul>
 

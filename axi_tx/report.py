@@ -289,7 +289,7 @@ def showcase_files() -> None:
     amd = hero_run.get("amd_pc_asserted")
     stages = [
         {"name": "Run", "fact": f"build {board['build_id']}", "phase": "before",
-         "captions": ["The transactor runs a register program against our peripheral with its early-response bug switched on. "
+         "captions": ["The transactor runs a register program against the project's peripheral with its early-response bug switched on. "
                       "The checker watches the bus wires and has armed a capture on its first violation."]},
         {"name": "Capture", "fact": f"{len(rows)} cycles", "phase": "during",
          "captions": ["The capture from the board, replayed cycle by cycle around the trigger."]},
