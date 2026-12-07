@@ -7,7 +7,8 @@
 # (the hold stays under 30 minutes), and releases the lock only if its text is this job's. SRAM only: flow/board_check.py
 # programs through flow/program.py, which never writes flash. Run it from the repository root (or a worktree of it).
 set -u
-row="${1:?usage: board_row.sh <adcd|adcb|utx|utl>}"
+row="${1:?usage: board_row.sh <adcd|adcb|utx|utl> [kinds, default "c s f"]}"
+kinds="${2:-c s f}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 LOCK=/home/brendan/Claude_sandbox/_handoff/nexys_board.lock
 export FDA_VIVADO_MAX=2     # the board step opens a short Vivado hardware session; the flow refuses it while two Vivado jobs run (hw.py caps at 2)
@@ -24,7 +25,7 @@ trap release EXIT
 echo "board_row: took the board lock at $start: $text"
 cd "$ROOT" || exit 2
 rc=0
-for kind in c s f; do
+for kind in $kinds; do
   d="designs/b293_pt_${row}_${kind}"
   [ -d "$d" ] || continue
   echo "board_row: $d"
