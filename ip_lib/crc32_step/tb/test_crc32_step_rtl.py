@@ -14,7 +14,7 @@ ROOT = Path(__file__).resolve().parents[3]
 BLOCK = ROOT / "ip_lib" / "crc32_step"
 TB = BLOCK / "tb"
 BUILD = Path(os.environ.get("HIL_BUILD", ROOT / "build" / "hil_ip"))
-IMPLS = ["word", "byte"]
+IMPLS = ["word", "byte", "word_reg", "byte_reg"]
 
 
 def rtl_dir() -> Path:

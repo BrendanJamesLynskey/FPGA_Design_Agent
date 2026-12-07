@@ -11,12 +11,14 @@
 // (RFC 1624 equation 3). Identifier, sequence number and data are echoed unchanged. Length: 14 + IP total length.
 // One frame is held at a time: requests that arrive while a reply is waiting or being sent are not answered
 // (ev_busy). A frame may start on the clock right after a request's last byte (the input is always ready); it is not
-// stored over the request. RAM selects the buffer's memory, "bram" or "lutram" (the implementation variants; same function).
+// stored over the request. RAM selects the buffer's memory, "bram" or "lutram" (the implementation variants; same function). "bram_reg" and "lutram_reg" are
+// the same two with own_mac and own_ip registered once (brief 286: with the boundary timed the path from own_ip into the destination
+// compare was the worst path); the stream and every latency are unchanged, a change of own_mac or own_ip takes effect one clock later.
 
 module icmp_echo #(
     parameter int BUF_BYTES = 2048,     // the longest frame answered, bytes without FCS: a power of two, 128..16384
     parameter int TTL       = 64,       // TTL of the replies, 1..255
-    parameter     RAM       = "bram"    // "bram" or "lutram"
+    parameter     RAM       = "bram"    // "bram", "lutram", "bram_reg" or "lutram_reg"
 ) (
     input  logic        clk,
     input  logic        rst,
@@ -40,7 +42,20 @@ module icmp_echo #(
     initial begin
         if ((1 << AW) != BUF_BYTES || BUF_BYTES < 128 || BUF_BYTES > 16384) $error("icmp_echo: BUF_BYTES must be a power of two in 128..16384 (got %0d)", BUF_BYTES);
         if (TTL < 1 || TTL > 255) $error("icmp_echo: TTL must be in 1..255 (got %0d)", TTL);
-        if (RAM != "bram" && RAM != "lutram") $error("icmp_echo: RAM must be \"bram\" or \"lutram\"");
+        if (RAM != "bram" && RAM != "lutram" && RAM != "bram_reg" && RAM != "lutram_reg")
+            $error("icmp_echo: RAM must be \"bram\", \"lutram\", \"bram_reg\" or \"lutram_reg\"");
+    end
+    localparam bit REGC = (RAM == "bram_reg" || RAM == "lutram_reg");      // own_mac and own_ip registered once
+    localparam bit LUTR = (RAM == "lutram" || RAM == "lutram_reg");
+    logic [47:0] o_mac;
+    logic [31:0] o_ip;
+    if (REGC) begin : g_regcfg
+        always_ff @(posedge clk) begin
+            o_mac <= own_mac;
+            o_ip  <= own_ip;
+        end
+    end else begin : g_nocfg
+        assign o_mac = own_mac;   assign o_ip = own_ip;
     end
     assign s_axis_tready = 1'b1;
 
@@ -124,7 +139,7 @@ module icmp_echo #(
     end
     assign accept  = fin2 && echo2 && ok2 && fs2;
     assign blocked = busy || accept;
-    assign echo_me = et == 16'h0800 && vi == 8'h45 && proto == 8'd1 && dst == own_ip && typ == 8'd8;
+    assign echo_me = et == 16'h0800 && vi == 8'h45 && proto == 8'd1 && dst == o_ip && typ == 8'd8;
     assign ok = echo_me && !f_bad && code == 8'd0 && ff[13:0] == 14'd0 && fold(ip_acc) == 16'hFFFF &&
                 fold(ic_acc) == 16'hFFFF && tl >= 16'd28 && {1'b0, f_len} >= tl14 && tl14 <= 17'(BUF_BYTES);
 
@@ -132,7 +147,7 @@ module icmp_echo #(
     logic [AW-1:0] ra;
     logic [7:0]    rq;
     logic          rd_en;
-    if (RAM == "lutram") begin : g_lutram
+    if (LUTR) begin : g_lutram
         (* ram_style = "distributed" *) logic [7:0] mem [BUF_BYTES];
         always_ff @(posedge clk) begin
             if (we) mem[k[AW-1:0]] <= s_axis_tdata;
@@ -205,7 +220,7 @@ module icmp_echo #(
             end
             if (take) begin
                 m_axis_tvalid <= rv;
-                m_axis_tdata  <= out_byte(rj, rq, r_da, own_mac, r_isum, r_csum);
+                m_axis_tdata  <= out_byte(rj, rq, r_da, o_mac, r_isum, r_csum);
                 m_axis_tlast  <= rv && (rj == r_len - 16'd1);
                 rv <= 1'b0;
             end

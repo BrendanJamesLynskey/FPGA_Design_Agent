@@ -16,7 +16,10 @@ from ip_lib.arp_responder import model
 
 SEED = int(os.environ.get("ARP_SEED", "1"))
 N = int(os.environ.get("ARP_N", "150"))
-LATENCY = 4                                         # ip.yaml latency.reply
+IMPL = os.environ.get("ARP_IMPL", "base")
+REGI = IMPL == "reg_in"                             # brief 286: the inputs are registered once, every path one clock longer
+LATENCY = 4 + (1 if REGI else 0)                    # ip.yaml latency.reply
+LK_EXTRA = 1 if REGI else 0                         # clocks lk_done comes later than the one-clock lookup of the base variant
 OWN_MAC = inet.mac_b("02:00:00:00:00:01")
 OWN_IP = inet.ip_b("192.168.10.2")
 
@@ -54,6 +57,9 @@ async def lookup(dut, ip: bytes):
     await RisingEdge(dut.clk)
     await Timer(1, unit="ns")
     dut.lk_valid.value = 0
+    for _ in range(LK_EXTRA):
+        await RisingEdge(dut.clk)
+        await Timer(1, unit="ns")
     await ReadOnly()
     assert int(dut.lk_done.value) == 1
     hit, mac = int(dut.lk_hit.value), int(dut.lk_mac.value).to_bytes(6, "big")

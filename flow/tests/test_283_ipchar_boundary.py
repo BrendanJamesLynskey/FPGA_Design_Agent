@@ -6,6 +6,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 from flow import ipchar  # noqa: E402
 
+REGISTERED_VARIANTS = {"word_reg", "byte_reg", "reg_in", "reg_cfg", "dsp_bram_reg", "dist_ram_reg", "serial_reg", "bram_reg", "lut_reg", "lutram_reg"}   # brief 286
+
 RPT = """Timing Report
 
 Slack (MET) :             1.234ns  (required time - arrival time)
@@ -40,4 +42,7 @@ def test_char_files_keep_the_pre_boundary_figures():
         assert d["boundary"]["timed"] is True and "boundary timed" in d["flow"], f
         for r in d["results"]:
             assert r["worst_path_port"] in ("none", "input", "output", "input and output"), (f, r["variant"])
-            assert "wns_ns" in r["before_boundary"], (f, r["variant"])
+            if "before_boundary" in r:       # brief 286: rows of a registered variant were never measured with the ports unconstrained
+                assert "wns_ns" in r["before_boundary"], (f, r["variant"])
+            else:
+                assert r["variant"] in REGISTERED_VARIANTS, (f, r["variant"])

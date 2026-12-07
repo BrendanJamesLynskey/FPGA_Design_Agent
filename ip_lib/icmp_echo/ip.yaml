@@ -1,6 +1,6 @@
 # ip.yaml for icmp_echo: the declared parameter space and contract (the library's reuse rules; brief 63D).
 name: icmp_echo
-version: 0.2.0
+version: 0.3.0
 status: 'With the block boundary timed (brief 283), meets 125 MHz out of context on xc7a100t-1 with the block RAM buffer (Fmax estimates 138 MHz at 2 KB, 128 MHz at 16 KB) and the LUT RAM buffer at 2 KB (126 MHz, by 0.04 ns); the LUT RAM buffer at 16 KB misses (110 MHz, WNS -1.1 ns). Meets it with margin on xck26-2LV (all points, 164-245 MHz). Version 0.2.0 adds one clock of reply latency (5, was 4). Simulated against a model
   that computes the reply''s checksums from scratch, scapy as a second decoder; built alone out of context with Vivado 2026.1
   (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii;
@@ -59,7 +59,9 @@ parameters:
     set:
     - bram
     - lutram
-    note: 'the frame buffer: block RAM or LUT RAM (the implementation variants)'
+    - bram_reg
+    - lutram_reg
+    note: 'the frame buffer: block RAM or LUT RAM (the implementation variants); the _reg variants register own_mac and own_ip once (brief 286)'
 constraints: []
 variant_param: RAM
 variants:
@@ -79,6 +81,22 @@ variants:
       bram_tiles: 0
     latency: 5
     ii: 1
+  bram_reg:
+    summary: the bram variant with own_mac and own_ip registered once
+    when: 'the own addresses come from another block or a pin and the unit must meet a faster clock than bram does with its boundary timed (the worst path is the destination compare from own_ip); the stream and the reply latency are unchanged, a change of own_mac or own_ip takes effect one clock later; 80 flip-flops more'
+    uses:
+      dsp: 0
+      bram_tiles: max(0.5, BUF_BYTES / 4096)
+    latency: 5
+    ii: 1
+  lutram_reg:
+    summary: the lutram variant with own_mac and own_ip registered once
+    when: 'the same, for the LUT RAM buffer'
+    uses:
+      dsp: 0
+      bram_tiles: 0
+    latency: 5
+    ii: 1
 latency:
   reply: the first reply byte on m_axis 5 clocks after the request's last byte (measured in the bench; the variants' declared
     latency)
@@ -93,7 +111,10 @@ guards:
 sweep_tested:
 - BUF_BYTES: 2048
   TTL: 64
-  RAM: bram
+  RAM: [bram, bram_reg]
+- BUF_BYTES: 128
+  TTL: 255
+  RAM: lutram_reg
 - BUF_BYTES: 128
   TTL: 255
   RAM: lutram

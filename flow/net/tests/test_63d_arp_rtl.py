@@ -15,10 +15,14 @@ POINTS = {"cache4": {"CACHE_N": 4, "HOLDOFF": 100}, "cache1": {"CACHE_N": 1, "HO
           "cache16": {"CACHE_N": 16, "HOLDOFF": 200}}
 
 
+IMPLS = ["base", "reg_in"]                    # brief 286: reg_in registers the inputs once (one clock more on every path)
+
+
+@pytest.mark.parametrize("impl", IMPLS)
 @pytest.mark.parametrize("point", sorted(POINTS))
-def test_arp(point):
-    cocotb_run.run(f"arp_{point}", "arp_responder", sim.rtl("arp_responder"), "arp_cocotb", TB, parameters=POINTS[point],
-                   extra_env={"PYTHONPATH": str(ROOT)})
+def test_arp(point, impl):
+    cocotb_run.run(f"arp_{point}_{impl}", "arp_responder", sim.rtl("arp_responder"), "arp_cocotb", TB,
+                   parameters={**POINTS[point], "IMPL": f'"{impl}"'}, extra_env={"PYTHONPATH": str(ROOT), "ARP_IMPL": impl})
 
 
 @pytest.mark.parametrize("params", [{"CACHE_N": 0}, {"CACHE_N": 17}, {"HOLDOFF": 0}, {"HOLDOFF": 16777216}])

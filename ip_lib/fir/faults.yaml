@@ -59,8 +59,8 @@ faults:
   test: ip_lib/fir/tb/test_fir_rtl.py -k test_variant
 - name: latency_declared_short
   file: fir.sv
-  old: 'F_EFF + 8 + TREE;'
-  new: 'F_EFF + 7 + TREE;'
+  old: 'F_EFF + 8 + TREE + (REGI ? 1 : 0);'
+  new: 'F_EFF + 7 + TREE + (REGI ? 1 : 0);'
   class: contract
   why: the declared LATENCY no longer matches the clocks the folded variants take, so a caller reading it would be wrong
   test: ip_lib/fir/tb/test_fir_rtl.py -k test_variant
@@ -71,3 +71,17 @@ faults:
   class: protocol
   why: a coefficient can land while a sample's products are being formed, so that sample mixes old and new coefficients
   test: ip_lib/fir/tb/test_fir_rtl.py -k test_adversarial and lut_mult
+- name: regin_sample_held_forever
+  file: fir.sv
+  old: "if (sv_q && k_s_ready) sv_q <= 1'b0;"
+  new: ""
+  class: protocol
+  why: a held sample is never released, so the same sample is taken again and again (reg variants)
+  test: ip_lib/fir/tb/test_fir_rtl.py -k test_variant and _reg
+- name: regin_sample_not_captured
+  file: fir.sv
+  old: "sd_q <= s_data;"
+  new: "sd_q <= sd_q;"
+  class: value
+  why: the holding register never captures the sample (reg variants)
+  test: ip_lib/fir/tb/test_fir_rtl.py -k test_variant and _reg
