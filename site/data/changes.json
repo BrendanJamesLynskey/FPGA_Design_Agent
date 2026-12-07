@@ -143,6 +143,7 @@
    415,
    416,
    418,
+   419,
    420,
    421,
    423,
@@ -154,7 +155,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 101,
+   "changes_n": 102,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -2682,6 +2683,13 @@
     "group": "smaller",
     "item": "",
     "pages": [],
+    "pr": 419,
+    "title": "The strategy tournament now counts distinct placements and not candidate names. Every implementation run records the placement fingerprint introduced earlier (a hash of where every cell sits and how every net is routed)"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
     "pr": 420,
     "title": "The requirement-writing checks raised some questions that were wrong"
    },
@@ -3438,6 +3446,26 @@
     {
      "evidence": [
       {
+       "path": "reports/287_tournament_fingerprint_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/287_tournament_fingerprint_report.md"
+      },
+      {
+       "path": "results/287_tournament_fingerprint/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/287_tournament_fingerprint/README.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-06",
+       "n": 419,
+       "title": "287: tournament counts distinct placements (fingerprint per run, duplicate_of)"
+      }
+     ],
+     "text": "The strategy tournament now counts distinct placements and not candidate names. Every implementation run records the placement fingerprint introduced earlier (a hash of where every cell sits and how every net is routed), and a candidate whose fingerprint equals an earlier entrant's is recorded as a duplicate of it: it uses its share of the run budget, because the run was spent, but it is not ranked as a separate entrant and is not carried into the top candidates, so the next distinct candidate takes its place. Results are stated as a number of distinct placements out of the number of runs. On one library block (the FIR filter, out of context, one run per candidate) three implementation runs gave two distinct placements, and the pair that the fingerprint study found identical (a remapping optimisation with a net-delay placer directive, and the directive alone) was marked as a duplicate, as written down before the run. This shows the check works on one block; it is not a measure of how often duplicates occur. Recorded tournament results from before fingerprints existed are not re-ranked."
+    },
+    {
+     "evidence": [
+      {
        "path": "results/289_k26_clock_insertion/README.md",
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/289_k26_clock_insertion/README.md"
       },
@@ -3519,7 +3547,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 101 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 102 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3527,7 +3555,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 101,
+   "changes_n": 102,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
