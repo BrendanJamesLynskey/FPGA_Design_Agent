@@ -3,7 +3,7 @@ name: sg_dma
 version: 0.1.0
 status: simulated at ten (direction, width, burst, outstanding) points against a memory model with back pressure, SLVERR and DECERR windows and an
   AXI rule monitor (cocotb, Icarus Verilog 14); the AXI hold rules, the 4 KB rule, burst size and alignment proved by k-induction at 32, 64 and 128 bits
-  (SymbiYosys, slang), burst bookkeeping proved to depth 30; 23 of 23 seeded faults caught; out-of-context Vivado 2026.1 cost on xck26 and xc7z020 (under 530 LUTs; 415 MHz and more on the K26, 139-151 MHz on the Zynq-7000, from results/241_dma, ports unconstrained; the characterisation files, 4 ns with the block boundary timed (brief 283), read 320-334 MHz on the K26 and 140-155 MHz on the Zynq-7000 at under 620 LUTs);
+  (SymbiYosys, slang), burst bookkeeping proved to depth 30; 23 of 23 seeded faults caught; out-of-context Vivado 2026.1 cost on xck26 and xc7z020 (under 530 LUTs; 415 MHz and more on the K26, 139-151 MHz on the Zynq-7000, from results/241_dma, ports unconstrained; the characterisation files, 4 ns with the block boundary timed (brief 283), read 298-338 MHz on the K26 with the clock buffer modelled, brief 292 and 140-155 MHz on the Zynq-7000 at under 620 LUTs);
   not run on a board
 summary: 'scatter-gather DMA engine between an AXI4 memory-mapped master and one AXI4-Stream port: a ring of 16-byte descriptors in memory, an AXI4-Lite
   control port, INCR bursts that never cross a 4 KB boundary, several bursts in flight, status written back into the descriptor, interrupt coalescing.

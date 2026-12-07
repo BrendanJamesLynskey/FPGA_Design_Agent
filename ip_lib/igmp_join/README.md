@@ -6,7 +6,7 @@ Generated from `ip.yaml` by `flow/net/ipdoc.py`; do not edit by hand.
 
 **Verification: not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.** [VERIFIED.md](VERIFIED.md) is the generated, hash-pinned record; [what the label means](../../docs/verified.md).
 
-Status: Meets 125 MHz out of context on xc7a100t-1 (Fmax estimates 128 MHz at 4 and 8 groups, WNS +0.16 to +0.21 ns, the same as before the block boundary was timed, brief 283) and with margin on xck26-2LV (226-228 MHz). Version 0.2.0 starts a frame 3 clocks after the group is picked and acts on a received query or report 1 clock later. Simulated against RFC 2236 (directed sequence, every frame compared with the model, scapy decoding); built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md).
+Status: Meets 125 MHz out of context on xc7a100t-1 (Fmax estimates 128 MHz at 4 and 8 groups, WNS +0.16 to +0.21 ns, the same as before the block boundary was timed, brief 283) and with margin on xck26-2LV (215-220 MHz with the clock buffer modelled, brief 292). Version 0.2.0 starts a frame 3 clocks after the group is picked and acts on a received query or report 1 clock later. Simulated against RFC 2236 (directed sequence, every frame compared with the model, scapy decoding); built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md).
 
 ## Parameters
 

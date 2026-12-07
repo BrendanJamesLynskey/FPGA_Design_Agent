@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `79143bab402a05227b955b3ef5faf11026dae739` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `a33a1df032dfdf7020519436265f19f7a2bd7229` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -19,7 +19,7 @@ What the label means, what "verified" never means and how it is earned: [docs/ve
 
 ## Declared status (not part of the label)
 
-From `ip.yaml`: Meets 125 MHz out of context on xc7a100t-1 (with the block boundary timed, brief 283: Fmax estimates 132 MHz at 4 ports and 127 MHz at 8, by 0.15 ns; 133 MHz at both with the ports unconstrained) and with margin on xck26-2LV (211-225 MHz). Version 0.2.0 delays the last payload byte to 6 clocks after the frame's last input beat (was 2) and holds the input for 5 clocks after each frame (was 1). Simulated against an RFC 791/768 model with scapy checking the bench's frames; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md). The entry's own declared status; not traced to requirements and not checked by this record.
+From `ip.yaml`: Meets 125 MHz out of context on xc7a100t-1 (with the block boundary timed, brief 283: Fmax estimates 132 MHz at 4 ports and 127 MHz at 8, by 0.15 ns; 133 MHz at both with the ports unconstrained) and with margin on xck26-2LV (198-204 MHz with the clock buffer modelled, brief 292). Version 0.2.0 delays the last payload byte to 6 clocks after the frame's last input beat (was 2) and holds the input for 5 clocks after each frame (was 1). Simulated against an RFC 791/768 model with scapy checking the bench's frames; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md). The entry's own declared status; not traced to requirements and not checked by this record.
 
 ## Limits
 
@@ -38,9 +38,9 @@ Every file this record covers, with its SHA-256 at generation (7 files). `absent
 | File | SHA-256 |
 |---|---|
 | `ip_lib/ipv4_udp_rx/char/xc7a100tcsg324-1.json` | `7138a3ee849cb4a90c78a4220cd45e1d97c8f0c38a4fbef7269e4f21ec7da0b3` |
-| `ip_lib/ipv4_udp_rx/char/xck26-sfvc784-2LV-c.json` | `d8c10b41eb23998c0ae0e28004ab10cea8c49982d215356017395d80c3c242c2` |
+| `ip_lib/ipv4_udp_rx/char/xck26-sfvc784-2LV-c.json` | `75af8f8734184ef848b0571b377fe05951864ba02f5e72321339bd7602cf110a` |
 | `ip_lib/ipv4_udp_rx/faults.yaml` | `9e137f36df48e0368afa70d6ee9dc95d523d0298d768fd2b4b00289148fddd25` |
-| `ip_lib/ipv4_udp_rx/ip.yaml` | `0efa786cdef82b83c61b9f182d00c304138878fed128b32c136b41ae38049bfc` |
+| `ip_lib/ipv4_udp_rx/ip.yaml` | `ccf2a602213fc29f09162e17e039313ecd5f49370f9af6ac46e6171eb6332c30` |
 | `ip_lib/ipv4_udp_rx/model.py` | `52ff6409b2add5f7671c2c741b5684ae6df419110f24cdbe30deab9e0ef9e65f` |
 | `ip_lib/ipv4_udp_rx/rtl/ipv4_udp_rx.sv` | `5f1be5e24a154dd1b00164a513db610f01eb6f39d116fdb6ff9fa072b0433f94` |
 | `ip_lib/ipv4_udp_rx/tb/udp_rx_cocotb.py` | `9e207d6cf01e3116e84d70124dae694f4da0d4bb5941cf59704bb8fa76758756` |

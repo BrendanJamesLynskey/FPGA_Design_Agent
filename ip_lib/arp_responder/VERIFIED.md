@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `79143bab402a05227b955b3ef5faf11026dae739` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `a33a1df032dfdf7020519436265f19f7a2bd7229` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -19,7 +19,7 @@ What the label means, what "verified" never means and how it is earned: [docs/ve
 
 ## Declared status (not part of the label)
 
-From `ip.yaml`: With the block boundary timed (input and output delays of a quarter of the period, brief 283), meets 125 MHz out of context on xc7a100t-1 with 4 cache entries (Fmax estimate 126 MHz, WNS +0.06 ns) and misses it with 16 (120 MHz, WNS -0.31 ns, worst path from an input port), with margin on xck26-2LV (187-212 MHz); with the ports unconstrained it read 151 and 127 MHz on the Artix-7. Version 0.2.0 sends the first reply byte 4 clocks after the request's last byte (was 3). Simulated against an RFC 826 model, with scapy as a second decoder and an independent adversarial bench; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md). The entry's own declared status; not traced to requirements and not checked by this record.
+From `ip.yaml`: With the block boundary timed (input and output delays of a quarter of the period, brief 283), meets 125 MHz out of context on xc7a100t-1 with 4 cache entries (Fmax estimate 126 MHz, WNS +0.06 ns) and misses it with 16 (120 MHz, WNS -0.31 ns, worst path from an input port), with margin on xck26-2LV (178-203 MHz with the clock buffer modelled, brief 292); with the ports unconstrained it read 151 and 127 MHz on the Artix-7. Version 0.2.0 sends the first reply byte 4 clocks after the request's last byte (was 3). Simulated against an RFC 826 model, with scapy as a second decoder and an independent adversarial bench; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md). The entry's own declared status; not traced to requirements and not checked by this record.
 
 ## Limits
 
@@ -38,9 +38,9 @@ Every file this record covers, with its SHA-256 at generation (7 files). `absent
 | File | SHA-256 |
 |---|---|
 | `ip_lib/arp_responder/char/xc7a100tcsg324-1.json` | `374232ef9e18179c59d4af1b9c9d7fafa196a35b38c93979b0c5ab2fe62dfde6` |
-| `ip_lib/arp_responder/char/xck26-sfvc784-2LV-c.json` | `e6b0352c5862aa3f6c65d6963b81d985791e356f6019e0079f4c615b2e3ac8e2` |
+| `ip_lib/arp_responder/char/xck26-sfvc784-2LV-c.json` | `521d26d44d8a43c06063e79f76e3d3b6f4dbe85ab6da36f7cf226e3447cf9809` |
 | `ip_lib/arp_responder/faults.yaml` | `e72005ed6cfe095dab322089c1d09b85416e09760dbd4c54f1390ca82f876530` |
-| `ip_lib/arp_responder/ip.yaml` | `04505e86062adaf12651e64ed677811aa4ddcebb6150f8d9b5bf529189127b61` |
+| `ip_lib/arp_responder/ip.yaml` | `99782f4370cfc3ae950da7ba85810842bc36a368ab08e8846ad2b7f537b9385c` |
 | `ip_lib/arp_responder/model.py` | `36e1d07edc4718d9912566545e5a4506db14f3a2144fd947696b239abc10924e` |
 | `ip_lib/arp_responder/rtl/arp_responder.sv` | `fe3b7ac8534a55522c3611d00ddc31986ec6b9eee239bfd4700bc4c7ae3528c9` |
 | `ip_lib/arp_responder/tb/arp_cocotb.py` | `5a475b385a548714ec3370f154f8743af24e7329fd3c29853dbe5797eb663008` |
