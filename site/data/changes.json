@@ -144,7 +144,8 @@
    416,
    420,
    421,
-   423
+   423,
+   425
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -152,7 +153,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 99,
+   "changes_n": 100,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -190,6 +191,13 @@
    "kr_runs": 18,
    "kr_second_cap": 50,
    "kr_second_spent": 51.8861,
+   "nv_adcb_wns": -0.042,
+   "nv_adcd_wns": -0.281,
+   "nv_utx_wns": 0.093,
+   "nv_x_mhz": 300.0,
+   "nv_x_wns": -2.268,
+   "nv_y_mhz": 400.0,
+   "nv_y_wns": -3.247,
    "ooc276_clock": 10,
    "ooc276_gate_loss": 1.926,
    "ooc276_gated_new": 4.058,
@@ -2661,6 +2669,13 @@
     "pages": [],
     "pr": 423,
     "title": "A review of the site against its committed files found wording and counting faults"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 425,
+    "title": "The library's quoted maximum frequencies were run on the Nexys A7 board for the first time. Two blocks"
    }
   ],
   "smaller": {
@@ -3386,12 +3401,36 @@
       }
      ],
      "text": "A review of the site against its committed files found wording and counting faults, now fixed in the code that writes the pages. The traceability summary stated its no-passing-evidence count twice, so the parts added to more than the requirement count. A hidden-test cell for a run whose bench never started now says so, not a count of none, one-item counts are singular, the first-person plural is removed, and the knowledge-bank count names its units and its section names. The changes entries for the second-reader and the timed-boundary work now state what the second reader and the control showed. Wording and counting only; no measured figure changed."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/293_nexys_fmax_validation/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/293_nexys_fmax_validation/README.md"
+      },
+      {
+       "path": "results/293_nexys_fmax_validation/records/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/293_nexys_fmax_validation/records/summary.json"
+      },
+      {
+       "path": "reports/293_nexys_fmax_validation_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/293_nexys_fmax_validation_report.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-07",
+       "n": 425,
+       "title": "293: board check of IP-library quoted Fmax on the Nexys A7 (adc_histogram, ipv4_udp_tx)"
+      }
+     ],
+     "text": "The library's quoted maximum frequencies were run on the Nexys A7 board for the first time. Two blocks, four rows (the histogram block with LUT RAM and with block RAM, and the UDP transmit block with block RAM and with LUT RAM), each in a small harness with a test clock from the chip's clock generator and a fixed pseudo-random stimulus; the block's answers are folded into one number that must equal the one from simulating the same design. The rows, clocks and pass rule were written down before any build. Every point passed all three board runs, at clocks from the quoted figure to well above it. Two controls added afterwards, the histogram block at 300 and 400 MHz where the tool's routed slack is -2.268 and -3.247 ns, passed too, so this test does not show where the real limit is and a pass does not confirm the tool's slack. Where the tool did disagree with the library is in the harness build itself: at the quoted clock the histogram rows had routed slack of -0.281 and -0.042 ns, while the UDP transmit block with block RAM had 0.093 ns. One board, one temperature, one routing per point; JTAG SRAM loads only."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 99 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 100 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3399,7 +3438,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 99,
+   "changes_n": 100,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3437,6 +3476,13 @@
    "kr_runs": 18,
    "kr_second_cap": 50,
    "kr_second_spent": 51.8861,
+   "nv_adcb_wns": -0.042,
+   "nv_adcd_wns": -0.281,
+   "nv_utx_wns": 0.093,
+   "nv_x_mhz": 300.0,
+   "nv_x_wns": -2.268,
+   "nv_y_mhz": 400.0,
+   "nv_y_wns": -3.247,
    "ooc276_clock": 10,
    "ooc276_gate_loss": 1.926,
    "ooc276_gated_new": 4.058,
