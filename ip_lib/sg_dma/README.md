@@ -6,7 +6,7 @@ Generated from `ip.yaml` by `flow/net/ipdoc.py`; do not edit by hand.
 
 **Verification: not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.** [VERIFIED.md](VERIFIED.md) is the generated, hash-pinned record; [what the label means](../../docs/verified.md).
 
-Status: simulated at ten (direction, width, burst, outstanding) points against a memory model with back pressure, SLVERR and DECERR windows and an AXI rule monitor (cocotb, Icarus Verilog 14); the AXI hold rules, the 4 KB rule, burst size and alignment proved by k-induction at 32, 64 and 128 bits (SymbiYosys, slang), burst bookkeeping proved to depth 30; 23 of 23 seeded faults caught; out-of-context Vivado 2026.1 cost on xck26 and xc7z020 (under 530 LUTs; 415 MHz and more on the K26, 139-151 MHz on the Zynq-7000, from results/241_dma, ports unconstrained; the characterisation files, 4 ns with the block boundary timed (brief 283), read 320-334 MHz on the K26 and 140-155 MHz on the Zynq-7000 at under 620 LUTs); not run on a board.
+Status: simulated at ten (direction, width, burst, outstanding) points against a memory model with back pressure, SLVERR and DECERR windows and an AXI rule monitor (cocotb, Icarus Verilog 14); the AXI hold rules, the 4 KB rule, burst size and alignment proved by k-induction at 32, 64 and 128 bits (SymbiYosys, slang), burst bookkeeping proved to depth 30; 23 of 23 seeded faults caught; out-of-context Vivado 2026.1 cost on xck26 and xc7z020 (under 530 LUTs; 415 MHz and more on the K26, 139-151 MHz on the Zynq-7000, from results/241_dma, ports unconstrained; the characterisation files, 4 ns with the block boundary timed (brief 283), read 298-338 MHz on the K26 with the clock buffer modelled, brief 292 and 140-155 MHz on the Zynq-7000 at under 620 LUTs); not run on a board.
 
 ## Parameters
 
@@ -207,16 +207,16 @@ Built alone (out of context) on an Artix-7, xck26-sfvc784-2LV-c, for a 4.0 ns cl
 
 | ADDR_W | DATA_W | MAX_BURST | OUTSTANDING | DIR | AXCACHE | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| 32 | 32 | 16 | 4 | 0 | 3 | 475 | 479 | 10 | 0 | 0 | 1.005 | 333.9 | 0.006 |
-| 32 | 32 | 16 | 4 | 1 | 3 | 484 | 483 | 8 | 0 | 0 | 0.981 | 331.2 | 0.006 |
-| 32 | 64 | 16 | 4 | 0 | 3 | 499 | 427 | 10 | 0 | 0 | 0.920 | 324.7 | 0.005 |
-| 32 | 64 | 16 | 4 | 1 | 3 | 505 | 431 | 8 | 0 | 0 | 0.970 | 330.0 | 0.005 |
-| 32 | 128 | 16 | 4 | 0 | 3 | 510 | 417 | 10 | 0 | 0 | 0.924 | 325.1 | 0.005 |
-| 32 | 128 | 16 | 4 | 1 | 3 | 509 | 420 | 8 | 0 | 0 | 0.878 | 320.3 | 0.006 |
+| 32 | 32 | 16 | 4 | 0 | 3 | 478 | 479 | 10 | 0 | 0 | 0.644 | 298.0 | 0.004 |
+| 32 | 32 | 16 | 4 | 1 | 3 | 490 | 483 | 8 | 0 | 0 | 0.671 | 300.4 | 0.005 |
+| 32 | 64 | 16 | 4 | 0 | 3 | 504 | 427 | 10 | 0 | 0 | 0.833 | 315.8 | 0.004 |
+| 32 | 64 | 16 | 4 | 1 | 3 | 510 | 431 | 8 | 0 | 0 | 0.906 | 323.2 | 0.004 |
+| 32 | 128 | 16 | 4 | 0 | 3 | 525 | 417 | 10 | 0 | 0 | 1.044 | 338.3 | 0.004 |
+| 32 | 128 | 16 | 4 | 1 | 3 | 512 | 420 | 8 | 0 | 0 | 0.966 | 329.6 | 0.005 |
 
 Defaults: ADDR_W 32, DATA_W 32, MAX_BURST 16, OUTSTANDING 4, DIR 0, AXCACHE 3. WNS is the worst negative slack (the timing margin at the target clock; below zero the target is missed).
 
-Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless (default toggle rates). The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained. Regenerate with `python3 -m flow.ipchar sg_dma` (Vivado, minutes per point).
+Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless (default toggle rates). The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained. The clock port has a modelled global buffer (`HD.CLK_SRC`, briefs 271 and 289), so the boundary delays are referenced to a clock insertion of the buffer's size; each row's `before_clock_source` field keeps the figures measured with no buffer modelled. Regenerate with `python3 -m flow.ipchar sg_dma` (Vivado, minutes per point).
 
 ## Boundary and reuse
 
