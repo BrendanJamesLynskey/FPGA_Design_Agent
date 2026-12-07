@@ -12,6 +12,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import shutil
 import sys
 from pathlib import Path
 
@@ -53,6 +54,11 @@ def main() -> int:
         man = json.loads((b / "manifest.json").read_text()) if (b / "manifest.json").is_file() else {}
         t = intra((b / "timing_summary.rpt").read_text())
         bit = b / "b293_nexys_fmax_top.bit"
+        keep = HERE / "records" / "builds" / n
+        keep.mkdir(parents=True, exist_ok=True)
+        for f in ("timing_summary.rpt", "timing_worst_setup.rpt", "power.rpt", "utilization.rpt", "gates.json", "manifest.json"):
+            if (b / f).is_file():
+                shutil.copyfile(b / f, keep / f)
         stage = gj["stages"].get("post_route", {})
         rows[n] = {
             "row": row, "kind": kind, "test_clock_mhz": round(points.mhz(row, kind), 3), "quoted_fmax_mhz": points.ROWS[row]["quoted"],

@@ -10,3 +10,5 @@
 | utl | stress | 137.5 | -0.248 | 3 of 3 | 137500 | 359516e9 | 359516e9 |
 | adcd | follow-up | 166.667 | 0.044 | 3 of 3 | 166666, 166667 | fd2cfb8b | fd2cfb8b |
 | adcb | follow-up | 142.857 | 0.235 | 3 of 3 | 142857 | fd2cfb8b | fd2cfb8b |
+| adcd | positive control | 300.0 | -2.268 | 3 of 3 | 300000 | fd2cfb8b | fd2cfb8b |
+| adcd | positive control 2 | 400.0 | -3.247 | 3 of 3 | 400000 | fd2cfb8b | fd2cfb8b |

@@ -115,3 +115,17 @@ reset input gets its own synchroniser and the two are combined in a flop; the tw
 timing of the first builds was seen before this change (claim clock `adcd`: WNS -0.108 ns on the test clock); it is reported
 beside the rebuilt one in the README. All eight points were rebuilt from the changed harness; the reference signatures do not
 depend on the reset structure (they are re-checked by the tests).
+
+**Amendment 2, 2026-12-07 09:2x, after the first eight board holds.** In the amended-harness builds the claim clocks of `adcd`
+(180 MHz, WNS -0.281 ns) and `adcb` (150 MHz, WNS -0.042 ns) had negative slack. As this file's rule says for that case, one point
+was added to each row at the highest integer-MMCM clock at or below 1000 / (period - WNS) of that build: 171.3 MHz gives
+166.667 MHz (M 10, O 6) for `adcd`; 149.0 MHz gives 142.857 MHz (M 10, O 7) for `adcb`. They are points `adcd_f` and `adcb_f` ("follow-up"),
+built and run like the others. The eight pre-registered points had all passed on the board by then, so this addition did not depend on a board result;
+it depended on the slack of the builds.
+
+**Amendment 3, 2026-12-07 09:4x, after all ten points had passed 3 of 3 (including four with negative slack).** To see whether
+this harness can fail at all, a positive control was added: `adcd` at 300 MHz (M 12, O 4; 1.65 times its quoted figure), point
+`adcd_x`. It also passed 3 of 3 with WNS -2.268 ns. A second control, `adcd_y` at 400 MHz (M 12, O 3; 2.2 times, near the clock
+buffer's limit) was added for the same reason and also passed 3 of 3 with WNS -3.247 ns. Neither is part of a claim; both are exploratory,
+chosen after seeing results. The sensitivity of the signature to wrong answers was checked separately by seeded faults in simulation
+(`sensitivity.py`).
