@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `79143bab402a05227b955b3ef5faf11026dae739` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `0e3e35ef9cda2b6d84ca4ac09da6ebb3a77ea3a3` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -37,12 +37,12 @@ Every file this record covers, with its SHA-256 at generation (6 files). `absent
 
 | File | SHA-256 |
 |---|---|
-| `ip_lib/mdio_master/char/xc7a100tcsg324-1.json` | `95cf7b3d931675646abc9b03ecf43537140e81eda8dbb99a9afafb89bb5287a2` |
-| `ip_lib/mdio_master/faults.yaml` | `b0efa9b2c1084cdb6ae8234907c230fa625ae97cb3fef162b0c135c40fbb1332` |
-| `ip_lib/mdio_master/ip.yaml` | `78c068eea73bb7b66b9eed790802c11d0651e46e27953e42402d8e07be3c0c59` |
+| `ip_lib/mdio_master/char/xc7a100tcsg324-1.json` | `d50bfc0e5c5115570ced353119eea6932b5dee2fe56ccbf1376ef976bdd9c751` |
+| `ip_lib/mdio_master/faults.yaml` | `d163e7ec5484f66723bca7cf2b00c23c1589bb1f9fda4b6e9a6e9065a44495b7` |
+| `ip_lib/mdio_master/ip.yaml` | `70d7d45ccb00558885e5e2e98691b6dae571ce1975d3c0d41f6719b8379f087f` |
 | `ip_lib/mdio_master/model.py` | `7ed2005c010735098e64e0a946cbe6b75e2b91c23da66ede2afb9f3d025a2f3f` |
-| `ip_lib/mdio_master/rtl/mdio_master.sv` | `8f5364dab58590b23a894cff088db575507d05348b4a5b62ccb5f42fb719f503` |
-| `ip_lib/mdio_master/tb/mdio_cocotb.py` | `a9e43dee1e2b0dd065165ba9d4920967e0215ccd06f556a3d1513761698051a5` |
+| `ip_lib/mdio_master/rtl/mdio_master.sv` | `524591287eb84cd48ef4fbce3ceb76a06e99dd48ab83ec82c0813b2c3e9a21c6` |
+| `ip_lib/mdio_master/tb/mdio_cocotb.py` | `bde2cf95a1add31964766574fb03e243fafd3c6dbe0966974d846ca0b3cc3d61` |
 
 ## Reproduce
 

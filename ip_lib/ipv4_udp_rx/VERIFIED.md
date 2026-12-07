@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `79143bab402a05227b955b3ef5faf11026dae739` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `0e3e35ef9cda2b6d84ca4ac09da6ebb3a77ea3a3` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -37,12 +37,12 @@ Every file this record covers, with its SHA-256 at generation (7 files). `absent
 
 | File | SHA-256 |
 |---|---|
-| `ip_lib/ipv4_udp_rx/char/xc7a100tcsg324-1.json` | `7138a3ee849cb4a90c78a4220cd45e1d97c8f0c38a4fbef7269e4f21ec7da0b3` |
-| `ip_lib/ipv4_udp_rx/char/xck26-sfvc784-2LV-c.json` | `d8c10b41eb23998c0ae0e28004ab10cea8c49982d215356017395d80c3c242c2` |
-| `ip_lib/ipv4_udp_rx/faults.yaml` | `9e137f36df48e0368afa70d6ee9dc95d523d0298d768fd2b4b00289148fddd25` |
-| `ip_lib/ipv4_udp_rx/ip.yaml` | `0efa786cdef82b83c61b9f182d00c304138878fed128b32c136b41ae38049bfc` |
+| `ip_lib/ipv4_udp_rx/char/xc7a100tcsg324-1.json` | `7efe3c2c72fdb8f92627625de62fed5a5a7ec0391cee6e32626b31d8d76d32e2` |
+| `ip_lib/ipv4_udp_rx/char/xck26-sfvc784-2LV-c.json` | `47b9d31658bfbf08a2081538fa909b1f21f23333c01f19b0c999db371bb042b1` |
+| `ip_lib/ipv4_udp_rx/faults.yaml` | `67a8e465f59c52c6281903d4d4d45b500863f0c4d363c0db46fea1424bcfd51b` |
+| `ip_lib/ipv4_udp_rx/ip.yaml` | `8b1d4cec8f84579e13c287bbd15758d635cb75ff775acdd26adf92c3fa959414` |
 | `ip_lib/ipv4_udp_rx/model.py` | `52ff6409b2add5f7671c2c741b5684ae6df419110f24cdbe30deab9e0ef9e65f` |
-| `ip_lib/ipv4_udp_rx/rtl/ipv4_udp_rx.sv` | `5f1be5e24a154dd1b00164a513db610f01eb6f39d116fdb6ff9fa072b0433f94` |
+| `ip_lib/ipv4_udp_rx/rtl/ipv4_udp_rx.sv` | `31364943d24b407c731b6532ee90180a4dfc65485efad47d66828731108e70b8` |
 | `ip_lib/ipv4_udp_rx/tb/udp_rx_cocotb.py` | `9e207d6cf01e3116e84d70124dae694f4da0d4bb5941cf59704bb8fa76758756` |
 
 ## Reproduce
