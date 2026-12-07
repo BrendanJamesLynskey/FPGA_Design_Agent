@@ -11,7 +11,7 @@
 module m5_heat_ctl #(
     parameter int          NB         = 16,
     parameter int          KA_CLKS    = 500_000_000,   // 5 s at 100 MHz
-    parameter logic [15:0] OT_CODE    = 16'd45922,     // 80 C: ceil((80 + 273.15) / 503.975 * 65536)
+    parameter logic [15:0] OT_CODE    = 16'd45923,     // 80 C: ceil((80 + 273.15) / 503.975 * 65536)
     parameter logic [15:0] VALID_CODE = 16'h8000       // about -21 C and above
 ) (
     input  logic          clk,
