@@ -41,6 +41,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from flow import placement_id as PID  # noqa: E402  (brief 287: the one placement fingerprint, brief 284)
 HANDOFF = Path(os.environ.get("TOURNAMENT_HANDOFF", "/home/brendan/Claude_sandbox/_handoff"))
 WORK = ROOT / "build" / "tournament"
 CHILD_PEAK_G = 2.0        # decision 32: the light class is for runs that declare 2 GiB or less
@@ -109,8 +110,10 @@ def synth_candidates(spec: dict[str, Any], menu: list[str] | None) -> list[dict[
     return out
 
 
-def impl_candidates(menu: list[str] | None) -> list[dict[str, Any]]:
-    ms = [dict(m) for m in IMPL_MENU]
+def impl_candidates(menu: list[str] | None, extra: list[dict[str, Any]] | None = None) -> list[dict[str, Any]]:
+    """``extra`` (the spec's ``impl_extra``, brief 287): further directive candidates for one study, e.g. a pair brief 284 found identical; the
+    shared menu (which brief 216's recipe sets mirror) is left alone."""
+    ms = [dict(m) for m in IMPL_MENU] + [dict(m, family=m.get("family", "directive")) for m in (extra or [])]
     if STRATEGIES.exists():                              # AMD's own -strategy sets, measured (strategies probe), not recalled
         for name, st in json.loads(STRATEGIES.read_text()).get("impl", {}).items():
             ms.append({"id": "amd:" + name, "family": "vendor_strategy", **st})
@@ -166,9 +169,35 @@ def score_key(c: dict[str, Any]) -> tuple:
     return (0, bucket if w is not None else -10 ** 9, (c.get("lut") or 0) + (c.get("ff") or 0), c.get("levels") or 0, c.get("order", 0))
 
 
+def mark_duplicates(cands: list[dict[str, Any]]) -> int:
+    """Brief 287 (uses brief 284's fingerprint, flow/placement_id.py): a candidate whose placement and routing fingerprint equals an earlier entrant's
+    (earlier = lower ``order``, the run order) gets ``duplicate_of: <that entrant's id>``. It stays in the record and counts against the budget, but it is
+    not a separate entrant: ``rank`` leaves it unranked and never keeps it. A run without a fingerprint (synthesis, a failed run) is never a duplicate.
+    Returns the number of duplicates."""
+    seen: dict[str, str] = {}
+    n = 0
+    for c in sorted(cands, key=lambda c: c.get("order", 0)):
+        c.pop("duplicate_of", None)
+        ident = PID.identity(c.get("placement_id")) if c.get("status") == "ok" else None
+        if ident is None:
+            continue
+        if ident in seen:
+            c["duplicate_of"] = seen[ident]
+            n += 1
+        else:
+            seen[ident] = c["id"]
+    return n
+
+
 def rank(cands: list[dict[str, Any]], k: int) -> list[dict[str, Any]]:
-    """Sets ``rank``, ``kept`` and ``dropped_because`` on every candidate. Keeps the top k."""
-    ok = sorted(cands, key=score_key)
+    """Sets ``rank``, ``kept`` and ``dropped_because`` on every candidate. Keeps the top k distinct placements: a ``duplicate_of`` candidate (see
+    ``mark_duplicates``) is not ranked (``rank`` None), is never kept and is listed after the ranked ones, so the next distinct entrant takes its place."""
+    mark_duplicates(cands)
+    dups = [c for c in cands if c.get("duplicate_of")]
+    for c in dups:
+        c["rank"], c["kept"] = None, False
+        c["dropped_because"] = f"duplicate_of {c['duplicate_of']}: same placement and routing fingerprint (counts against the budget, not a separate entrant)"
+    ok = sorted((c for c in cands if not c.get("duplicate_of")), key=score_key)
     best = next((c for c in ok if c.get("status") == "ok"), None)
     for i, c in enumerate(ok, 1):
         c["rank"] = i
@@ -184,7 +213,16 @@ def rank(cands: list[dict[str, Any]], k: int) -> list[dict[str, Any]]:
             else:
                 da = ((c.get("lut") or 0) + (c.get("ff") or 0)) - ((best.get("lut") or 0) + (best.get("ff") or 0))
                 c["dropped_because"] = f"WNS within 0.05 ns of rank 1 ({best['id']}); tie broken on area (+{da} LUT+FF), then levels, then menu order"
-    return ok
+    return ok + sorted(dups, key=lambda c: c.get("order", 0))
+
+
+def distinct_summary(cands: list[dict[str, Any]]) -> dict[str, Any]:
+    """The count the reports quote: ``distinct_placements`` of ``runs`` (a run that failed counts as a run, not as a placement)."""
+    runs = len(cands)
+    dups = sum(1 for c in cands if c.get("duplicate_of"))
+    ok = sum(1 for c in cands if c.get("status") == "ok")
+    return {"runs": runs, "ok": ok, "duplicates": dups, "distinct_placements": ok - dups,
+            "text": f"{ok - dups} distinct placements of {runs} runs" + (f" ({dups} duplicate)" if dups else "")}
 
 
 # ---- memory admission (decision 32) ------------------------------------------------------------------------------------------------
@@ -240,19 +278,26 @@ set f [open {_tcl(str(wd / 'done.txt'))} w]; puts $f [expr {{[clock seconds] - $
 """
 
 
-def impl_tcl(src_dcp: Path, cand: dict[str, Any], wd: Path) -> str:
+def impl_tcl(src_dcp: Path, cand: dict[str, Any], wd: Path, fingerprint: bool = True) -> str:
+    """The implementation Tcl. ``fingerprint`` (brief 287): source flow/placement_id.tcl and dump the placement after place (and its phys_opt) and the
+    placement and routing after the last step, into ``placement_place.txt`` / ``placement_route.txt`` for ``PID.record``. Reads properties only."""
     lines = [f"opt_design -directive {cand['opt']}" if cand.get("opt", "Default") != "Default" else "opt_design",
              f"place_design -directive {cand['place']}" if cand.get("place", "Default") != "Default" else "place_design"]
     if cand.get("phys"):
         lines.append(f"phys_opt_design -directive {cand['phys']}")
+    if fingerprint:
+        lines.append(f"placement_fingerprint {_tcl(str(wd / 'placement_place.txt'))} 0")
     lines.append(f"route_design -directive {cand['route']}" if cand.get("route", "Default") != "Default" else "route_design")
     if cand.get("post"):
         lines.append(f"phys_opt_design -directive {cand['post']}")
+    if fingerprint:
+        lines.append(f"placement_fingerprint {_tcl(str(wd / 'placement_route.txt'))} 1")
     body = "\n".join(lines)
     return f"""set_param general.maxThreads 1
 file mkdir {_tcl(str(wd))}
 set t0 [clock seconds]
 open_checkpoint {_tcl(str(src_dcp))}
+{('source ' + _tcl(str(ROOT / 'flow' / 'placement_id.tcl'))) if fingerprint else ''}
 {body}
 report_utilization -file {_tcl(str(wd / 'utilization.rpt'))}
 report_timing_summary -max_paths 5 -file {_tcl(str(wd / 'timing_summary.rpt'))}
@@ -371,7 +416,7 @@ def run(spec: dict[str, Any], stage: str, menu: list[str] | None, k: int, jobs: 
         out: Path | None = None, tag: str = "", stop_at_pass: bool = False) -> dict[str, Any]:
     out = out or WORK / spec["name"] / (stage + (("_" + tag) if tag else ""))
     out.mkdir(parents=True, exist_ok=True)
-    cands = synth_candidates(spec, menu) if stage == "synth" else impl_candidates(menu)
+    cands = synth_candidates(spec, menu) if stage == "synth" else impl_candidates(menu, spec.get("impl_extra"))
     for i, c in enumerate(cands):
         c["order"] = i
         c["wd"] = str(out / c["id"].replace(":", "_"))
@@ -420,6 +465,10 @@ def run(spec: dict[str, Any], stage: str, menu: list[str] | None, k: int, jobs: 
                 release_slot(lock, prefix)
     for c in cands:
         c.update(parse(Path(c["wd"])))
+        if stage == "impl" and c.get("status") == "ok":          # brief 287: the placement fingerprint of this run, beside its result
+            pid = PID.record(Path(c["wd"]))
+            if pid:
+                c["placement_id"], c["fingerprint"] = pid, PID.identity(pid)
         c["p_pass"] = p_pass(c.get("wns_ns"), stage) if c.get("status") == "ok" else None
     if not any(c.get("status") == "ok" for c in cands):    # brief 178b: a tournament in which nothing ran is a failure, never a "null winner" record
         (out / "tournament_failed.txt").write_text("no candidate completed: " + "; ".join(sorted({str(c.get("status")) for c in cands})) + "\n")
@@ -430,6 +479,7 @@ def run(spec: dict[str, Any], stage: str, menu: list[str] | None, k: int, jobs: 
            "clock_ns": spec["clock_ns"], "k": k, "vivado": Path(vivado()).parts[-3] if len(Path(vivado()).parts) > 3 else vivado(),
            "wall_s": round(time.time() - t_wall), "cpu_s": sum(c.get("runtime_s") or 0 for c in cands), "skipped": spec.get("_skipped", []),
            "score": "flow/tournament.py score_key: WNS in 0.05 ns buckets, then LUT+FF, then logic levels, then menu order",
+           "distinct": distinct_summary(ranked),
            "candidates": ranked, "winner": ranked[0]["id"] if ranked and ranked[0].get("kept") else None,
            "default_rank": ref["rank"] if ref else None}
     (out / "tournament.json").write_text(json.dumps(rec, indent=1, default=str))
@@ -627,7 +677,7 @@ def main(argv: list[str] | None = None) -> int:
                           "cpu_s": rec["two_step"]["step1_cpu_s"] + rec["two_step"]["step2_cpu_s"], "wall_s": rec["wall_s"]}))
         return 0
     if a.cmd == "plan":
-        cs = synth_candidates(spec, menu) if a.stage == "synth" else impl_candidates(menu)
+        cs = synth_candidates(spec, menu) if a.stage == "synth" else impl_candidates(menu, spec.get("impl_extra"))
         print(json.dumps({"stage": a.stage, "candidates": cs, "skipped": spec.get("_skipped", [])}, indent=1))
         return 0
     rec = run(spec, a.stage, menu, a.k, a.jobs, a.src, take=not a.no_slot, tag=a.tag)
