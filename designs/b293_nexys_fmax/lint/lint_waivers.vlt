@@ -1,0 +1,8 @@
+`verilator_config
+// flow/lint.sh, designs/b293_nexys_fmax: lint-only configuration (read with the stand-ins for the XPM macros and the clock primitives in this folder)
+// Unused outputs of library blocks and XPM macros are left open on purpose (as flow/net/lint.sh waives for ip_lib).
+lint_off -rule PINCONNECTEMPTY
+// Status fields read in part (counters, the book's 160-bit entry, command words).
+lint_off -rule UNUSEDSIGNAL
+// Blocking temporaries declared inside always_ff blocks are deliberate.
+lint_off -rule BLKSEQ

@@ -98,6 +98,7 @@ Other readings:
 - `eth_mac_rgmii` (RGMII ports) and the blocks that PR #418 changes (`arp_responder`, `crc32_step`, `dds_awg`, `fir`, `icmp_echo`, `igmp_join`, `ipv4_udp_rx`,
   `mdio_master`) were not tested: two blocks, four rows. Their figures are not board-validated.
 - The `utl` row at its claim clock has 0.13 ns of slack on its own harness; the other `ipv4_udp_tx` variants (8972-byte block RAM, 1472-byte LUT RAM) were not run.
+- After the builds and board runs, CI asked for `SIM_ASSERT_CHK(1)` on the XPM macro instances (`rtl/nv_regs.sv`). That parameter only enables the macros' simulation checks and does not change synthesis, so the programmed bitstreams were not rebuilt; their build IDs in `records/builds.json` are those of the RTL before that edit.
 - The first two builds (`adcd`) came from a harness with a reset structure that failed three flow gates; they are kept in `records/first_builds` and not used for any result.
 
 ## Reproduce
