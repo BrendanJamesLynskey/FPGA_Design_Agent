@@ -13,8 +13,10 @@ from cocotb.triggers import FallingEdge, RisingEdge
 from ip_lib.crc32_step.model import crc32_word
 
 IMPL = os.environ.get("CRC32_IMPL", "word")
-LATENCY = {"word": 1, "byte": 4}[IMPL]
-II = {"word": 1, "byte": 4}[IMPL]
+IS_BYTE = IMPL.startswith("byte")
+REGI = IMPL.endswith("_reg")                                  # brief 286: operand inputs registered, one clock more
+LATENCY = (4 if IS_BYTE else 1) + (1 if REGI else 0)
+II = 4 if IS_BYTE else 1
 
 
 async def boot(dut):
@@ -83,7 +85,7 @@ async def crc32_step_throughput(dut):
         await FallingEdge(dut.clk)
         dut.in_valid.value = 0
         for _ in range(II - 1):
-            if IMPL == "byte":                      # offered while busy: must be ignored
+            if IS_BYTE:                             # offered while busy: must be ignored
                 dut.crc_in.value, dut.data_in.value, dut.in_valid.value = 0xDEAD, 0xBEEF, 1
             await FallingEdge(dut.clk)
             dut.in_valid.value = 0

@@ -1,6 +1,7 @@
 """cocotb benches for the brief-30 library instruments; one test per block, selected by the pytest wrapper
 (hil/tests/test_30_ip_rtl.py) through the toplevel. The benches only drive and sample; every expected value comes from
 hil/instruments/models.py. A failed assertion fails the run (this is how the seeded faults are caught)."""
+import os
 import random
 
 import cocotb
@@ -120,7 +121,10 @@ async def dds_awg(dut):
             await RisingEdge(dut.clk)
             got.append(dut.sample.value.to_signed())
         # sample after tick n is dds_sample(phase before tick n); one clock of lag from the first tick above
-        assert got[:199] == want[:199] or got[1:] == want[:199], f"wave {wave}: first mismatch {[ (i,a,b) for i,(a,b) in enumerate(zip(got,want)) if a!=b][:3]}"
+        # brief 286: the _reg variants register tick, step, wave and amp_shift: the stream is one clock later than the base variant's.
+        # The base variants match with a lag of 0 or 1 (as before); a _reg variant must match with a lag of exactly 1.
+        lags = (1,) if os.environ.get("DDS_IMPL", "bram").endswith("_reg") else (0, 1)
+        assert any(got[k:k + 199] == want[:199] for k in lags), f"wave {wave}: first mismatch {[ (i,a,b) for i,(a,b) in enumerate(zip(got,want)) if a!=b][:3]}"
     dut._log.info("dds_awg ok")
 
 

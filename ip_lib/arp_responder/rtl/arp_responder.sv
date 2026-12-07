@@ -20,7 +20,8 @@
 
 module arp_responder #(
     parameter int CACHE_N = 4,          // cache entries, 1..16
-    parameter int HOLDOFF = 1000        // clocks between two requests for the same address, 1..16777215
+    parameter int HOLDOFF = 1000,       // clocks between two requests for the same address, 1..16777215
+    parameter     IMPL    = "base"      // a string: "base", or "reg_in" (inputs registered once, brief 286)
 ) (
     input  logic        clk,
     input  logic        rst,
@@ -56,7 +57,37 @@ module arp_responder #(
 );
     initial begin
         if (CACHE_N < 1 || CACHE_N > 16) $error("arp_responder: CACHE_N must be in 1..16 (got %0d)", CACHE_N);
+        if (!(IMPL == "base" || IMPL == "reg_in")) $error("arp_responder: IMPL %s is not base or reg_in", IMPL);
         if (HOLDOFF < 1 || HOLDOFF > 16777215) $error("arp_responder: HOLDOFF must be in 1..16777215 (got %0d)", HOLDOFF);
+    end
+    // Brief 286: with the variant "reg_in" every input that has no handshake with the block's own state is registered once
+    // (the receive stream, the lookup request, flush and the static own address): no path runs from those ports into the
+    // parser, the cache compare or the holdoff logic. m_axis_tready is a handshake input and is not registered.
+    // Every input-to-output path is one clock longer: a lookup is answered 2 clocks later (lk_done), a frame's verdict
+    // and reply start one clock later, flush takes effect one clock later.
+    localparam bit REGI = (IMPL == "reg_in");
+    logic [7:0]  rx_d;
+    logic        rx_v, rx_last, rx_user, q_valid, q_flush;
+    logic [31:0] q_ip, o_ip;
+    logic [47:0] o_mac;
+    if (REGI) begin : g_regin
+        always_ff @(posedge clk) begin
+            rx_v    <= !rst && s_axis_tvalid;
+            rx_d    <= s_axis_tdata;
+            rx_last <= s_axis_tlast;
+            rx_user <= s_axis_tuser;
+            q_valid <= !rst && lk_valid;
+            q_ip    <= lk_ip;
+            q_flush <= !rst && flush;
+            o_mac   <= own_mac;
+            o_ip    <= own_ip;
+        end
+    end else begin : g_noreg
+        assign rx_v = s_axis_tvalid;      assign rx_d = s_axis_tdata;
+        assign rx_last = s_axis_tlast;    assign rx_user = s_axis_tuser;
+        assign q_valid = lk_valid;        assign q_ip = lk_ip;
+        assign q_flush = flush;
+        assign o_mac = own_mac;           assign o_ip = own_ip;
     end
     localparam int CW = (CACHE_N > 1) ? $clog2(CACHE_N) : 1;
     assign s_axis_tready = 1'b1;
@@ -70,7 +101,7 @@ module arp_responder #(
     logic [31:0] spa, tpa;
     logic        fin, fin_bad, fin_long;
     logic        beat;
-    assign beat = s_axis_tvalid && s_axis_tready;
+    assign beat = rx_v && s_axis_tready;
     always_ff @(posedge clk) begin
         fin <= 1'b0;
         if (rst) begin
@@ -78,26 +109,26 @@ module arp_responder #(
             tpa <= '0; fin_bad <= 1'b0; fin_long <= 1'b0;
         end else if (beat) begin
             case (k)
-                6'd12, 6'd13: et    <= {et[7:0], s_axis_tdata};
-                6'd14, 6'd15: htype <= {htype[7:0], s_axis_tdata};
-                6'd16, 6'd17: ptype <= {ptype[7:0], s_axis_tdata};
-                6'd18:        hlen  <= s_axis_tdata;
-                6'd19:        plen  <= s_axis_tdata;
-                6'd20, 6'd21: op    <= {op[7:0], s_axis_tdata};
+                6'd12, 6'd13: et    <= {et[7:0], rx_d};
+                6'd14, 6'd15: htype <= {htype[7:0], rx_d};
+                6'd16, 6'd17: ptype <= {ptype[7:0], rx_d};
+                6'd18:        hlen  <= rx_d;
+                6'd19:        plen  <= rx_d;
+                6'd20, 6'd21: op    <= {op[7:0], rx_d};
                 default: ;
             endcase
-            if (k >= 6'd22 && k <= 6'd27) sha <= {sha[39:0], s_axis_tdata};
-            if (k >= 6'd28 && k <= 6'd31) spa <= {spa[23:0], s_axis_tdata};
-            if (k >= 6'd38 && k <= 6'd41) tpa <= {tpa[23:0], s_axis_tdata};
-            if (s_axis_tlast) begin
-                k <= '0; fin <= 1'b1; fin_bad <= s_axis_tuser; fin_long <= (k >= 6'd41);
+            if (k >= 6'd22 && k <= 6'd27) sha <= {sha[39:0], rx_d};
+            if (k >= 6'd28 && k <= 6'd31) spa <= {spa[23:0], rx_d};
+            if (k >= 6'd38 && k <= 6'd41) tpa <= {tpa[23:0], rx_d};
+            if (rx_last) begin
+                k <= '0; fin <= 1'b1; fin_bad <= rx_user; fin_long <= (k >= 6'd41);
             end else if (k != 6'd63) k <= k + 6'd1;
         end
     end
     logic arp_ok, for_me, is_req, is_rep;
     assign arp_ok = !fin_bad && fin_long && et == 16'h0806 && htype == 16'h0001 && ptype == 16'h0800 &&
                     hlen == 8'd6 && plen == 8'd4 && (op == 16'h0001 || op == 16'h0002);
-    assign for_me = arp_ok && tpa == own_ip;
+    assign for_me = arp_ok && tpa == o_ip;
     assign is_req = for_me && op == 16'h0001;
     assign is_rep = for_me && op == 16'h0002;
 
@@ -116,7 +147,7 @@ module arp_responder #(
         end
     end
     logic learn;
-    assign learn = fin && arp_ok && spa != 32'd0 && spa != own_ip && (for_me || known);
+    assign learn = fin && arp_ok && spa != 32'd0 && spa != o_ip && (for_me || known);
 
     // Capture the per-frame verdict and all values/indices used by its actions.
     logic          learn_q, req_q, rep_q, conflict_q;
@@ -131,10 +162,10 @@ module arp_responder #(
             known_i_q <= '0; free_i_q <= '0; rr_q <= '0;
             sha_q <= '0; spa_q <= '0;
         end else begin
-            learn_q <= learn && !flush;
+            learn_q <= learn && !q_flush;
             req_q <= fin && is_req;
             rep_q <= fin && is_rep;
-            conflict_q <= fin && arp_ok && spa == own_ip && sha != own_mac;
+            conflict_q <= fin && arp_ok && spa == o_ip && sha != o_mac;
             if (fin) begin
                 known_q <= known;
                 have_free_q <= have_free;
@@ -150,7 +181,7 @@ module arp_responder #(
 
     always_ff @(posedge clk) begin
         ev_learn <= 1'b0;
-        if (rst || flush) begin
+        if (rst || q_flush) begin
             for (int i = 0; i < CACHE_N; i++) begin c_v[i] <= 1'b0; c_ip[i] <= '0; c_mac[i] <= '0; end
             rr <= '0;
         end else if (learn_q) begin
@@ -170,7 +201,7 @@ module arp_responder #(
     logic [47:0]   lk_m;
     always_comb begin
         lk_h = 1'b0; lk_m = '0;
-        for (int i = CACHE_N - 1; i >= 0; i--) if (c_v[i] && c_ip[i] == lk_ip) begin lk_h = 1'b1; lk_m = c_mac[i]; end
+        for (int i = CACHE_N - 1; i >= 0; i--) if (c_v[i] && c_ip[i] == q_ip) begin lk_h = 1'b1; lk_m = c_mac[i]; end
     end
     logic        req_pend, rep_pend;
     logic [31:0] req_tpa;
@@ -179,14 +210,14 @@ module arp_responder #(
     logic [31:0] ho_ip;
     logic [23:0] ho_t;
     logic        ask;
-    assign ask = lk_valid && !lk_h && !req_pend && !(ho_t != '0 && ho_ip == lk_ip);
+    assign ask = q_valid && !lk_h && !req_pend && !(ho_t != '0 && ho_ip == q_ip);
     always_ff @(posedge clk) begin
         lk_done <= 1'b0;
         if (rst) begin lk_hit <= 1'b0; lk_mac <= '0; ho_t <= '0; ho_ip <= '0; end
         else begin
             if (ho_t != '0) ho_t <= ho_t - 24'd1;
-            if (lk_valid) begin lk_done <= 1'b1; lk_hit <= lk_h; lk_mac <= lk_m; end
-            if (ask) begin ho_ip <= lk_ip; ho_t <= 24'(HOLDOFF); end
+            if (q_valid) begin lk_done <= 1'b1; lk_hit <= lk_h; lk_mac <= lk_m; end
+            if (ask) begin ho_ip <= q_ip; ho_t <= 24'(HOLDOFF); end
         end
     end
 
@@ -242,7 +273,7 @@ module arp_responder #(
                     m_axis_tvalid <= 1'b0; sending <= 1'b0;
                     if (cur_rep) ev_tx_reply <= 1'b1; else ev_tx_request <= 1'b1;
                 end else begin
-                    m_axis_tdata <= arp_byte(j, cur_rep, cur_da, cur_tha, cur_tpa, own_mac, own_ip);
+                    m_axis_tdata <= arp_byte(j, cur_rep, cur_da, cur_tha, cur_tpa, o_mac, o_ip);
                     m_axis_tlast <= (j == 6'd41);
                     j <= j + 6'd1;
                 end
@@ -254,7 +285,7 @@ module arp_responder #(
                 else ev_drop <= 1'b1;
             end
             if (rep_q) ev_rx_reply <= 1'b1;
-            if (ask) begin req_pend <= 1'b1; req_tpa <= lk_ip; end
+            if (ask) begin req_pend <= 1'b1; req_tpa <= q_ip; end
         end
     end
 endmodule

@@ -1,6 +1,6 @@
 # ip.yaml for fir: the declared parameter space, contract and implementation variants (the library's reuse rules).
 name: fir
-version: 0.1.0
+version: 0.2.0
 status: 'simulated bit-exact against ip_lib/fir/model.py: every variant at four parameter points, a differential test across the variants, and an adversarial bench (coefficient beats between samples, reloads with results in flight, resets mid-stream); measured out of context on an Artix-7 (xc7a100t, Vivado 2026.1); not yet run on a board'
 summary: 'FIR filter with runtime-loadable coefficients, full-precision output and valid/ready streams, in four implementations that trade multipliers for speed: multiply-accumulate (MAC) engines on DSP slices with block RAM or with LUT RAM, one time-shared DSP MAC, and a fully parallel form with one LUT-built multiplier per tap.'
 top: fir
@@ -36,6 +36,9 @@ parameters:
     - dist_ram
     - serial
     - lut_mult
+    - dsp_bram_reg
+    - dist_ram_reg
+    - serial_reg
     note: implementation variant (see variants)
   TAPS:
     type: int
@@ -83,22 +86,22 @@ guards:
 - IMPL: lut_mult
   TAPS: 65
 sweep_tested:
-- IMPL: [dsp_bram, dist_ram, serial, lut_mult]
+- IMPL: [dsp_bram, dist_ram, serial, lut_mult, dsp_bram_reg, dist_ram_reg, serial_reg]
   TAPS: 16
   DATA_W: 16
   COEF_W: 16
   FOLD: 4
-- IMPL: [dsp_bram, dist_ram, serial, lut_mult]
+- IMPL: [dsp_bram, dist_ram, serial, lut_mult, dsp_bram_reg, dist_ram_reg, serial_reg]
   TAPS: 7
   DATA_W: 12
   COEF_W: 10
   FOLD: 3
-- IMPL: [dsp_bram, dist_ram, serial, lut_mult]
+- IMPL: [dsp_bram, dist_ram, serial, lut_mult, dsp_bram_reg, dist_ram_reg, serial_reg]
   TAPS: 33
   DATA_W: 18
   COEF_W: 18
   FOLD: 8
-- IMPL: [dsp_bram, dist_ram, serial, lut_mult]
+- IMPL: [dsp_bram, dist_ram, serial, lut_mult, dsp_bram_reg, dist_ram_reg, serial_reg]
   TAPS: 2
   DATA_W: 4
   COEF_W: 4
@@ -144,6 +147,33 @@ variants:
     ii: 1
     requires:
     - TAPS <= 64
+  dsp_bram_reg:
+    summary: dsp_bram with the coefficient and sample inputs held in one register each, so c_valid, s_valid and the data inputs reach no control state and no ready signal
+    when: 'the stream inputs come from another block or a pin and the filter must meet a faster clock than dsp_bram does with its boundary timed; one clock more latency, the same II, about 45 flip-flops more (one per input data bit and valid); c_ready and s_ready depend only on registers, so a sample offered in the same clock as c_valid rises is accepted in that clock (the base variants never accept a sample while c_valid is high); once c_valid has been high for a clock no sample is accepted until it falls; acceptance order is kept and a coefficient and a sample accepted in the same clock are applied coefficient first; the first gap between two accepted samples is 2 clocks, then the declared II; m_ready is not registered'
+    uses:
+      dsp: ceil(TAPS / FOLD)
+      bram_tiles: 0.5 * (ceil(ceil(TAPS / FOLD) * DATA_W / 36) + ceil(ceil(TAPS / FOLD) * COEF_W / 36))
+    latency: FOLD + 9 + clog2(ceil(TAPS / FOLD))
+    ii: FOLD + 3
+    requires:
+    - FOLD >= 2 and FOLD <= TAPS
+  dist_ram_reg:
+    summary: dist_ram with the coefficient and sample inputs held in one register each
+    when: 'the same as dsp_bram_reg, for the LUT RAM variant; one clock more latency, the same II'
+    uses:
+      dsp: ceil(TAPS / FOLD)
+      bram_tiles: 0
+    latency: FOLD + 9 + clog2(ceil(TAPS / FOLD))
+    ii: FOLD + 3
+    requires:
+    - FOLD >= 2 and FOLD <= TAPS
+  serial_reg:
+    summary: serial with the coefficient and sample inputs held in one register each
+    when: 'the same as dsp_bram_reg, for the one-DSP variant; one clock more latency, the same II'
+    uses:
+      dsp: 1
+    latency: TAPS + 9
+    ii: TAPS + 3
 characterisation:
   part: xc7a100tcsg324-1
   clock_ns: 4.0

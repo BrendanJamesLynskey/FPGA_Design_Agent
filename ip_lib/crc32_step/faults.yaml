@@ -17,8 +17,8 @@ faults:
   test: ip_lib/crc32_step/tb/test_crc32_step_rtl.py -k word
 - name: byte_order
   file: crc32_step.sv
-  old: "acc <= upd8(crc_in, data_in[7:0]);"
-  new: "acc <= upd8(crc_in, data_in[31:24]);"
+  old: "acc <= upd8(c_in, d_in[7:0]);"
+  new: "acc <= upd8(c_in, d_in[31:24]);"
   class: value
   why: the byte variant starts from the most significant byte
   test: ip_lib/crc32_step/tb/test_crc32_step_rtl.py -k byte
@@ -36,3 +36,10 @@ faults:
   class: timing
   why: the byte variant reports after three bytes (latency 3, wrong result)
   test: ip_lib/crc32_step/tb/test_crc32_step_rtl.py -k byte
+- name: regin_data_stale
+  file: crc32_step.sv
+  old: "d_in <= data_in;"
+  new: "d_in <= d_in;"
+  class: value
+  why: the registered variants never capture the data operand (the first result is wrong)
+  test: ip_lib/crc32_step/tb/test_crc32_step_rtl.py -k _reg

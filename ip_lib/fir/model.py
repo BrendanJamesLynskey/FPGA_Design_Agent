@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import math
 
-IMPLS = ("dsp_bram", "dist_ram", "serial", "lut_mult")
+IMPLS = ("dsp_bram", "dist_ram", "serial", "lut_mult", "dsp_bram_reg", "dist_ram_reg", "serial_reg")   # _reg: inputs held in registers (brief 286)
 
 
 def acc_width(taps: int, data_w: int, coef_w: int) -> int:
@@ -41,7 +41,8 @@ def fir_timing(impl: str, taps: int, fold: int = 4) -> dict:
         raise ValueError(f"unknown FIR variant {impl}")
     if impl == "lut_mult":
         return {"latency": 2 + math.ceil(math.log2(taps)), "ii": 1, "macs": taps}
-    f = taps if impl == "serial" else fold
+    reg = impl.endswith("_reg")                       # the input register adds one clock to the latency, nothing to the II
+    f = taps if impl.startswith("serial") else fold
     macs = math.ceil(taps / f)
     tree = math.ceil(math.log2(macs)) if macs > 1 else 0
-    return {"latency": f + 8 + tree, "ii": f + 3, "macs": macs}
+    return {"latency": f + 8 + tree + (1 if reg else 0), "ii": f + 3, "macs": macs}

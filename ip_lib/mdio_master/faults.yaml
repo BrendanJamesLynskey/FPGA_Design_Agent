@@ -11,14 +11,14 @@ faults:
     test: flow/net/tests/test_63d_mdio_rtl.py
   - name: mdio_turnaround_driven
     file: mdio_master.sv
-    old: "rd ? 2'b00 : 2'b11, rd ? 16'h0 : 16'hFFFF};"
-    new: "rd ? 2'b01 : 2'b11, rd ? 16'h0 : 16'hFFFF};"
+    old: "rd_c ? 2'b00 : 2'b11, rd_c ? 16'h0 : 16'hFFFF};"
+    new: "rd_c ? 2'b01 : 2'b11, rd_c ? 16'h0 : 16'hFFFF};"
     class: protocol
     why: in a read the station drives the second turnaround bit that belongs to the PHY
     test: flow/net/tests/test_63d_mdio_rtl.py
   - name: mdio_read_lsb_first
     file: mdio_master.sv
-    old: "if (r && nb <= 7'd16) rdata <= {rdata[14:0], mdio_i};"
+    old: "if (r && nb <= 7'd16) rdata <= {rdata[14:0], mi_c};"
     new: "if (r && nb <= 7'd16) rdata <= {mdio_i, rdata[15:1]};"
     class: protocol
     why: the read value is assembled least significant bit first (clause 22 sends the most significant first)
@@ -30,3 +30,10 @@ faults:
     class: timing
     why: the line is released one clock after the last rising edge of MDC, short of the hold time at small DIV
     test: flow/net/tests/test_63d_mdio_rtl.py
+  - name: mdio_regin_line_not_captured
+    file: mdio_master.sv
+    old: "mi_c  <= mdio_i;"
+    new: "mi_c  <= mi_c;"
+    class: value
+    why: the reg_in variant never captures the line, so every read returns the reset value of the register
+    test: flow/net/tests/test_63d_mdio_rtl.py -k reg_in

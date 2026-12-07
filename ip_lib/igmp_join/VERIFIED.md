@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `79143bab402a05227b955b3ef5faf11026dae739` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `0e3e35ef9cda2b6d84ca4ac09da6ebb3a77ea3a3` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -37,13 +37,13 @@ Every file this record covers, with its SHA-256 at generation (7 files). `absent
 
 | File | SHA-256 |
 |---|---|
-| `ip_lib/igmp_join/char/xc7a100tcsg324-1.json` | `e4358e479fa8db4c8c8994984b883fd6908c093e2d0b839ecb3397cbe5980fe1` |
-| `ip_lib/igmp_join/char/xck26-sfvc784-2LV-c.json` | `7ee1d07f398d55ab3638f9fef181ed5b09d34997057b3b4e21b53b4904c5c289` |
-| `ip_lib/igmp_join/faults.yaml` | `3d6241c70a47802368babc7a6798b4d5edd97fdf6795725c853fadfb9fb943ef` |
-| `ip_lib/igmp_join/ip.yaml` | `dc19d5989eee4d5293d7f63145c4ee0b702b62c443c634201f49da03be8c4895` |
+| `ip_lib/igmp_join/char/xc7a100tcsg324-1.json` | `6d5909726a546d084bb1328686ce66cae2476c93037b8ebf320f138be2ecbe6a` |
+| `ip_lib/igmp_join/char/xck26-sfvc784-2LV-c.json` | `b8feab5108cabac383cdbcec0115db8e8b42a23ecd3c157d19881796f1605381` |
+| `ip_lib/igmp_join/faults.yaml` | `00307519310b6cc9800ae858a7a88b67607d430bb7d88bc6bf19532a7df68de7` |
+| `ip_lib/igmp_join/ip.yaml` | `e9c8935efb075ea0b6d4132238f08efdee25e2652264a04b4dd60e54d1a44b24` |
 | `ip_lib/igmp_join/model.py` | `e9b7b96cf7688f9b216fcc900c132e05f0274b0eb1551fc6c8ec23e37b63fe55` |
-| `ip_lib/igmp_join/rtl/igmp_join.sv` | `388149a85d55650bb93b363dc6595ed3d36f9e33a7d4c7e709b8fbd059036a51` |
-| `ip_lib/igmp_join/tb/igmp_cocotb.py` | `a92c2d1e7a154ec3217077a63a52515d4e0f4a8fbb9577541e2edf937a2b1d5c` |
+| `ip_lib/igmp_join/rtl/igmp_join.sv` | `6ee55b24eed04abd14b1d50b8d0a8a7be49cbd4de548ef984babb005b6a1d42b` |
+| `ip_lib/igmp_join/tb/igmp_cocotb.py` | `bc82801e089f38dc48ead29f29dbb6015f4cd4cf3168949caede502f0c7c0486` |
 
 ## Reproduce
 
