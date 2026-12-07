@@ -219,7 +219,9 @@ def packs():
     for m in re.finditer(r"^\| (`[^`]+`|\*\*[^|]+\*\*) \| ([^|]+) \| ([^|]+) \| (\d+|-) \| ([\d,-]+|-) \| ([\d,]+|see[^|]*|-) ", t, re.M):
         rows.append({"unit": m.group(1).replace("`", "").strip("*"), "name": re.sub(r"\s*\(.*", "", m.group(2)).strip(), "skills": m.group(4),
                      "bytes": m.group(6).split(" ")[0] if m.group(6)[0].isdigit() else None})
-    return {"units": [x for x in rows if x["bytes"]], "sections": 61}
+    import expertise
+    c = expertise.packs_section_counts()      # (unit, section) -> skills, from the "By section" table
+    return {"units": [x for x in rows if x["bytes"]], "sections": len({s for _, s in c}), "units_n": len({u for u, _ in c})}
 
 
 def evaldata():
@@ -227,7 +229,7 @@ def evaldata():
     for need in ("19 held-out tasks", "3 independent runs per task (57 runs)", "±17.5", "2,000 resamples", "seed 20261109"):
         assert need in t, need
     return {"tasks": 19, "runs_per_task": 3, "runs": 57, "resamples": 2000, "planned_halfwidth": 17.5,
-            "dev_runs_for_width": 21, "dev_tasks_for_width": 11, "seed": 20261109, "tag": "eval-1",
+            "dev_runs_for_width": 21, "dev_tasks_for_width": 11, "seed": 20261109, "seed_text": "20261109", "tag": "eval-1",
             "tool_versions": {"claude_code": "2.1.319", "icarus": "12.0", "cocotb": "2.0.1", "verilator": "5.048"},
             "model": "claude-sonnet-5-5", "oracle": "claude-haiku-5-5", "mutants_per_task": "5-8"}
 

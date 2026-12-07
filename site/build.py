@@ -81,6 +81,11 @@ def fmt(v):
     return str(v)
 
 
+def hid(r):
+    """Hidden-test cell: a bench that never started has no count to show (0 of 0 reads as no tests ran, not as a failure)."""
+    return "bench did not start (counts as failed)" if not r["tests_total"] else f'{r["tests_passed"]} of {r["tests_total"]}'
+
+
 def wh(v):
     return f"{v:.2f}" if isinstance(v, (int, float)) else "not recorded"
 
@@ -126,7 +131,7 @@ def block(name, d):
         ex = [e for e in d["examples"] if e["task"] == "c14_int8_dot_requant"][0]
         rows = []
         for r in ex["runs"]:
-            rows.append([r["run"], OUT_TEXT[r["outcome"]], f'{r["tests_passed"]} of {r["tests_total"]}', r["failure_class"] or "none"])
+            rows.append([r["run"], OUT_TEXT[r["outcome"]], hid(r), r["failure_class"] or "none"])
         return table(["Run", "Outcome", "Hidden tests", "What went wrong (from the run record)"], rows, num=(0,))
     if name == "qor_table":
         rows = []
@@ -134,7 +139,7 @@ def block(name, d):
             for r in e["runs"]:
                 if r["wns_ns"] is None:
                     continue
-                rows.append([e["task"], r["run"], f'{r["tests_passed"]} of {r["tests_total"]}', f'{r["wns_ns"]:+.3f}', r["lut"], r["ff"], r["dsp"], fmt(r["bram36"]), wh(r["wall_h"])])
+                rows.append([e["task"], r["run"], hid(r), f'{r["wns_ns"]:+.3f}', r["lut"], r["ff"], r["dsp"], fmt(r["bram36"]), wh(r["wall_h"])])
         return table(["Task", "Run", "Hidden tests", "Worst slack (ns)", "LUT", "FF", "DSP", "BRAM36", "Wall (h)"], rows, num=(1, 3, 4, 5, 6, 7, 8))
     if name == "eval_table":
         e = d["eval"]; v = e["tool_versions"]
@@ -164,7 +169,7 @@ def block(name, d):
         return table(["Check", "Result"], [[k, v] for k, v in g.items()])
     if name == "c10_runs":
         e = [x for x in d["examples"] if x["task"] == "c10_dds_sine"][0]
-        rows = [[r["run"], OUT_TEXT[r["outcome"]], f'{r["tests_passed"]} of {r["tests_total"]}', r["failure_class"] or "none"] for r in e["runs"]]
+        rows = [[r["run"], OUT_TEXT[r["outcome"]], hid(r), r["failure_class"] or "none"] for r in e["runs"]]
         return table(["Run", "Outcome", "Hidden tests", "What went wrong"], rows, num=(0,))
     if name == "t1_rtl":
         return f'<pre tabindex="0"><code>{html.escape(d["board"]["rtl"])}</code></pre>'
@@ -172,7 +177,7 @@ def block(name, d):
         import catalogue_pages
         return catalogue_pages.index_body(d["catalogue"])
     if name == "dev_table":
-        rows = [[r["task"], r["run"], OUT_TEXT[r["outcome"]], f'{r["tests_passed"]} of {r["tests_total"]}',
+        rows = [[r["task"], r["run"], OUT_TEXT[r["outcome"]], hid(r),
                  "" if r["wns_ns"] is None else f'{r["wns_ns"]:+.3f}', "" if r["lut"] is None else r["lut"]] for r in d["dev"]["runs_list"]]
         return table(["Task", "Run", "Outcome", "Hidden tests", "Worst slack (ns)", "LUT"], rows, num=(1, 4, 5))
     if name == "repo":
@@ -288,13 +293,13 @@ def agent_block(name, d):
         mw = "; ".join(m["name"].lstrip("_") for m in h["middleware"])
         return table(["Question", "What the code builds today"], [
             ["Libraries", f'deepagents {A["versions"]["deepagents"]}, LangGraph {A["versions"]["langgraph"]}, langchain-openai {A["versions"]["langchain-openai"]} (pinned)'],
-            ["System prompt", "only ours: the role's prompt, with no Deep Agents base prompt" if h["system_prompt_only_ours"] else "ours plus the library's"],
+            ["System prompt", "only the project's own: the role's prompt, with no Deep Agents base prompt" if h["system_prompt_only_ours"] else "the project's own plus the library's"],
             ["Tools offered", "the built-in file tools (" + ", ".join(A["inner"]["builtin_tools"]) + ") and the stage's own tools; "
              + ("a to-do tool" if h["todo_tool"] else "no to-do tool") + ", " + ("a sub-agent tool" if h["subagent_tool"] else "no sub-agent tool")],
             ["Middleware", mw],
-            ["When old turns are summarised", f'at about {s["summarise_trigger_tokens"]:,} tokens, keeping the last {s["summarise_keep_messages"]} messages: the fixed default, as our model wrapper reports no context size'],
+            ["When old turns are summarised", f'at about {s["summarise_trigger_tokens"]:,} tokens, keeping the last {s["summarise_keep_messages"]} messages: the fixed default, as the model wrapper reports no context size'],
             ["File contents in older turns", f'once there are more than {s["truncate_args_after_messages"]} messages, anything over {s["truncate_args_over_chars"]:,} characters that the model wrote with write_file or edit_file is cut from all but the last {s["truncate_args_keep_messages"]} messages'],
-            ["Large tool results", f'our tool layer clips every result at {s["registry_clip_chars"]:,} characters (the full text stays in the build folder), so the library\'s move to a file at {s["evict_tool_result_chars"]:,} characters never happens'],
+            ["Large tool results", f'the tool layer clips every result at {s["registry_clip_chars"]:,} characters (the full text stays in the build folder), so the library\'s move to a file at {s["evict_tool_result_chars"]:,} characters never happens'],
             ["Prompt caching", "none in effect: the library's caching acts on Anthropic chat models only, and the role agents use OpenRouter models"],
             ["Limits", f'{s["recursion_limit"]["rtl"]} graph steps for the Designer, {s["recursion_limit"]["others"]} for the other roles; a simulation stops after four times its last passing run time plus two minutes, between {s["sim_timeout_s"]["min"]} s and {s["sim_timeout_s"]["max"]:,} s, and after {s["sim_timeout_s"]["default"]:,} s when there is no passing run yet'],
         ])
