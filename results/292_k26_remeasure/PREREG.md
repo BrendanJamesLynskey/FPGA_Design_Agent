@@ -50,3 +50,14 @@ worst path's kind (input port, output port, both, none) and, from the worst setu
    (`flow/ipvariants.py`).
 
 Stopping rules: one run per row; a failed job is re-run once and both results kept. The run stops if the weekly usage (all models) reads 15 %.
+
+## Amendment 1 (2026-12-07, before any run of the added rows): the 10 registered-variant K26 rows of brief 286
+
+PR #418 (brief 286) merged to main after this pre-registration and added 10 K26 characterisation rows of registered variants, measured without the clock buffer model:
+arp_responder `reg_in` (CACHE_N 4, 16), icmp_echo `bram_reg` and `lutram_reg` (BUF_BYTES 2048, 16384), igmp_join `reg_in` (N_GROUPS 4, 8), ipv4_udp_rx `reg_cfg` (N_PORTS 4, 8).
+Brief 286's registered-against-base comparison on the K26 was therefore made with the registered side unbuffered and the base side unbuffered (both before brief 289); the base side is now buffer-modelled.
+
+- **Rule extended:** the rule above applies to these 10 rows unchanged: new figures from a run with `HD.CLK_SRC BUFGCE_X0Y24`, the 286 figures kept in the row as `before_clock_source`; none excepted unless its run fails twice. The char file merge keeps both sides' rows (the re-measured base rows of this brief beside 286's variant rows). The 286 RTL and the 286 non-K26 rows are not touched.
+- **Rows run:** only the 10 (the base rows are not run again; their figures are those of this brief's runs, which reproduced brief 289 exactly where both existed). Command: `python -m flow.ipchar <block> --part xck26-sfvc784-2LV-c --only <variant> --build-dir build/ipchar292b --no-record`, each file's own clock (8 ns), then `--parse-only`.
+- **Comparison, decided now:** for each of the 10 variant rows, its Fmax against the base row of the same parameter point, both buffer-modelled (the variant row's gain = its Fmax over the base row's, in %); the same figure before (both without the buffer: 286's rows against this brief's `before_clock_source` of the base rows). The statement "286's registered-over-base gain on the K26 still holds" is made per block only if the sign is the same and the gain is above 3 % on at least as many points as before; otherwise it is reported as reduced or reversed, with the numbers. One placement per row; a difference under 3 % is not claimed.
+- Stopping rules: as above (one run per row, a failed job re-run once, both kept; stop at 15 % of the week, all models). Heavy slot taken afresh, declared peak 5G.
