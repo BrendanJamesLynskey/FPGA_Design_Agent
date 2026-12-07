@@ -1,0 +1,14 @@
+`verilator_config
+// Unused outputs of vendor primitives are left open on purpose (the MMCM's other outputs, the XADC's status pins).
+lint_off -rule PINCONNECTEMPTY
+// The DRP sequencer builds 16-bit register images of which only some fields are used; the shell window passes a 32-bit write word of which
+// the registers use the low 24 bits.
+lint_off -rule UNUSEDSIGNAL -file "*m4_drp_seq.sv"
+// m4_wrap_add: the top segment's generate and propagate are not needed (no carry out is kept); the carry lookahead is a ripple of bits of one
+// vector, which Verilator reads as a loop although no bit depends on itself.
+lint_off -rule UNUSEDSIGNAL -file "*m4_wrap_add.sv"
+lint_off -rule UNOPTFLAT -file "*m4_wrap_add.sv"
+// brief 295: the heater's flip-flops are read only by each other (that is its point); the heater register status packs fields that the host reads in full.
+lint_off -rule UNUSEDSIGNAL -file "*m5_heater.sv"
+lint_off -rule UNUSEDSIGNAL -file "*m5_heat_ctl.sv"
+lint_off -rule UNUSEDSIGNAL -file "*m5_regs.sv"
