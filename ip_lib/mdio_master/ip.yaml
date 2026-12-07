@@ -1,6 +1,6 @@
 # ip.yaml for mdio_master: the declared parameter space and contract (the library's reuse rules; brief 63D).
 name: mdio_master
-version: 0.1.0
+version: 0.2.0
 status: Meets 125 MHz out of context (263-270 MHz estimated at a 250 MHz target with the block boundary timed, brief 283; 285-307 MHz with the ports unconstrained); simulated against a clause 22 PHY model
   at DIV 2, 5 and 32; frame timing proved by k-induction at DIV 2 (SymbiYosys); built alone on an Artix-7 with Vivado 2026.1;
   first written for designs/b58a_trigger (its own copy is used there); not yet run on a board as a library entry
@@ -36,15 +36,42 @@ parameters:
     - 2
     - 1024
     note: clocks per half MDC period
+  IMPL:
+    type: string
+    default: base
+    set:
+    - base
+    - reg_in
+    note: implementation variant (see variants); reg_in registers the inputs once (brief 286)
 constraints: []
+variant_param: IMPL
+variants:
+  base:
+    summary: go, rd, phy, reg_a, wdata and mdio_i go straight into the frame logic
+    when: 'the command comes from registers in the same clock domain; with the boundary timed the go and rd ports are the worst path (263-270 MHz estimated at a 4 ns target)'
+    uses:
+      bram_tiles: 0
+      dsp: 0
+    latency: 1
+    ii: 128 * DIV + 1
+  reg_in:
+    summary: go, rd, phy, reg_a, wdata and mdio_i are registered once at the ports; mdio_i is sampled one clock later from its register, which is the same instant on the line
+    when: 'the command ports come from another block or a pin and the unit must meet a faster clock than base does with its boundary timed; a frame starts one clock after go (busy rises one clock later), the MDC waveform, the sampling instant, the hold times and rdata are unchanged; 5 + 5 + 16 + 1 + 1 + 1 = 29 flip-flops'
+    uses:
+      bram_tiles: 0
+      dsp: 0
+    latency: 2
+    ii: 128 * DIV + 2
 latency:
+  go_to_busy: '1 clock (base) or 2 clocks (reg_in), counted from the go clock to the first clock with busy high'
   frame: 64 bit times of 2 x DIV clocks from go to busy falling (measured in the bench and proved formally)
 throughput: one register access per 128 x DIV clocks plus one idle clock
 guards:
 - DIV: 1
 - DIV: 1025
 sweep_tested:
-- DIV: 32
+- IMPL: [base, reg_in]
+  DIV: 32
 - DIV: 2
 - DIV: 5
 characterisation:

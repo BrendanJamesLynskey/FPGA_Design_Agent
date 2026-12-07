@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `a33a1df032dfdf7020519436265f19f7a2bd7229` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `0e3e35ef9cda2b6d84ca4ac09da6ebb3a77ea3a3` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -19,7 +19,7 @@ What the label means, what "verified" never means and how it is earned: [docs/ve
 
 ## Declared status (not part of the label)
 
-From `ip.yaml`: Meets 125 MHz out of context on xc7a100t-1 (Fmax estimates 128 MHz at 4 and 8 groups, WNS +0.16 to +0.21 ns, the same as before the block boundary was timed, brief 283) and with margin on xck26-2LV (215-220 MHz with the clock buffer modelled, brief 292). Version 0.2.0 starts a frame 3 clocks after the group is picked and acts on a received query or report 1 clock later. Simulated against RFC 2236 (directed sequence, every frame compared with the model, scapy decoding); built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md). The entry's own declared status; not traced to requirements and not checked by this record.
+From `ip.yaml`: Meets 125 MHz out of context on xc7a100t-1 (Fmax estimates 128 MHz at 4 and 8 groups, WNS +0.16 to +0.21 ns, the same as before the block boundary was timed, brief 283) and with margin on xck26-2LV (226-228 MHz). Version 0.2.0 starts a frame 3 clocks after the group is picked and acts on a received query or report 1 clock later. Simulated against RFC 2236 (directed sequence, every frame compared with the model, scapy decoding); built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md). The entry's own declared status; not traced to requirements and not checked by this record.
 
 ## Limits
 
@@ -37,13 +37,13 @@ Every file this record covers, with its SHA-256 at generation (7 files). `absent
 
 | File | SHA-256 |
 |---|---|
-| `ip_lib/igmp_join/char/xc7a100tcsg324-1.json` | `e4358e479fa8db4c8c8994984b883fd6908c093e2d0b839ecb3397cbe5980fe1` |
-| `ip_lib/igmp_join/char/xck26-sfvc784-2LV-c.json` | `b884b21f6260e86c6fbe07c5781513c868d6c1543724961c063fa3d07f934f57` |
-| `ip_lib/igmp_join/faults.yaml` | `3d6241c70a47802368babc7a6798b4d5edd97fdf6795725c853fadfb9fb943ef` |
-| `ip_lib/igmp_join/ip.yaml` | `1d3ba6ef25e66c1b7d0eb0e7ebade094c5cdc93c60319af14d349da6b36e5028` |
+| `ip_lib/igmp_join/char/xc7a100tcsg324-1.json` | `6d5909726a546d084bb1328686ce66cae2476c93037b8ebf320f138be2ecbe6a` |
+| `ip_lib/igmp_join/char/xck26-sfvc784-2LV-c.json` | `b8feab5108cabac383cdbcec0115db8e8b42a23ecd3c157d19881796f1605381` |
+| `ip_lib/igmp_join/faults.yaml` | `00307519310b6cc9800ae858a7a88b67607d430bb7d88bc6bf19532a7df68de7` |
+| `ip_lib/igmp_join/ip.yaml` | `e9c8935efb075ea0b6d4132238f08efdee25e2652264a04b4dd60e54d1a44b24` |
 | `ip_lib/igmp_join/model.py` | `e9b7b96cf7688f9b216fcc900c132e05f0274b0eb1551fc6c8ec23e37b63fe55` |
-| `ip_lib/igmp_join/rtl/igmp_join.sv` | `388149a85d55650bb93b363dc6595ed3d36f9e33a7d4c7e709b8fbd059036a51` |
-| `ip_lib/igmp_join/tb/igmp_cocotb.py` | `a92c2d1e7a154ec3217077a63a52515d4e0f4a8fbb9577541e2edf937a2b1d5c` |
+| `ip_lib/igmp_join/rtl/igmp_join.sv` | `6ee55b24eed04abd14b1d50b8d0a8a7be49cbd4de548ef984babb005b6a1d42b` |
+| `ip_lib/igmp_join/tb/igmp_cocotb.py` | `bc82801e089f38dc48ead29f29dbb6015f4cd4cf3168949caede502f0c7c0486` |
 
 ## Reproduce
 

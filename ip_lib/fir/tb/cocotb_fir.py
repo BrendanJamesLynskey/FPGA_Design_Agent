@@ -27,6 +27,9 @@ class Port:
             s.value = 0
 
 
+IMPL_REG = os.environ.get("FIR_IMPL", "").endswith("_reg")        # brief 286: the input-registered variants
+
+
 async def wait_ready(dut, p: Port):
     for _ in range(2000):
         await RisingEdge(dut.clk)
@@ -35,14 +38,17 @@ async def wait_ready(dut, p: Port):
     raise AssertionError("busy never fell")
 
 
-async def load(dut, p: Port, h: list[int]):
-    """One coefficient load, c_valid held high from the first beat to the last."""
+async def load(dut, p: Port, h: list[int], after_first_edge=None):
+    """One coefficient load, c_valid held high from the first beat to the last. `after_first_edge` runs once, one clock after c_valid rose."""
     for i, c in enumerate(h):
         p.c_valid.value = 1
         p.c_data.value = c
         p.c_last.value = int(i == len(h) - 1)
         while True:
             await RisingEdge(dut.clk)
+            if after_first_edge:
+                after_first_edge()
+                after_first_edge = None
             if p.c_ready.value == 1:
                 break
     p.c_valid.value = 0
@@ -83,17 +89,24 @@ def stimulus(taps, data_w, coef_w, seed):
     return [(h1, x1), (h2, x2)]
 
 
-async def run_stream(dut, p: Port, segs, seed, gap=0.3, stall=0.3):
+async def run_stream(dut, p: Port, segs, seed, gap=0.3, stall=0.3, reg=False):
     """Load and stream each segment in turn: the next load starts once every result of the last one is out."""
     rng = random.Random(seed + 1)
     got = []
     for i, (h, xs) in enumerate(segs):
+        first = None
         if i:
             # the first sample of a later segment is already offered when the load starts: the contract says no sample
-            # is taken while c_valid is high, so it must wait and then use the new coefficients
-            p.s_valid.value = 1
-            p.s_data.value = xs[0]
-        await load(dut, p, h)
+            # is taken while c_valid is high, so it must wait and then use the new coefficients. The _reg variants cannot
+            # make s_ready depend on c_valid, so their sample is offered one clock after c_valid rose (brief 286).
+            def offer(x=xs[0]):
+                p.s_valid.value = 1
+                p.s_data.value = x
+            if reg:
+                first = offer
+            else:
+                offer()
+        await load(dut, p, h, first)
         n = len(got) + len(xs)
         c = cocotb.start_soon(collect(dut, p, n, rng, stall, got))
         await with_timeout(send(dut, p, xs, rng, gap), 400 * len(xs) + 2000, "ns")
@@ -146,7 +159,7 @@ async def fir_variant(dut):
     await wait_ready(dut, p)
     seed = 63 + taps + 7 * dw + 13 * cw
     segs = stimulus(taps, dw, cw, seed)
-    got = await run_stream(dut, p, segs, seed)
+    got = await run_stream(dut, p, segs, seed, reg=IMPL_REG)
     want = model.fir_segments(segs)
     bad = [(i, g, w) for i, (g, w) in enumerate(zip(got, want)) if g != w]
     assert len(got) == len(want) and not bad, f"{impl}: {len(bad)} mismatches, first {bad[:3]}"
@@ -155,7 +168,12 @@ async def fir_variant(dut):
     assert rtl == {k: t[k] for k in rtl}, f"{impl}: RTL localparams {rtl}, model {t}"
     lat, ii = await measure(dut, p)
     assert lat == t["latency"], f"{impl}: measured latency {lat}, declared {t['latency']}"
-    assert ii and min(ii) == max(ii) == t["ii"], f"{impl}: measured II {sorted(set(ii))}, declared {t['ii']}"
+    if IMPL_REG:
+        # brief 286: the holding register takes one sample ahead of the core, so the first gap between accepted samples is the
+        # two clocks the register needs to empty and refill; from the second gap on, the spacing is the declared II exactly
+        assert len(ii) > 2 and ii[0] == 2 and min(ii[1:]) == max(ii[1:]) == t["ii"], f"{impl}: measured II {ii[:4]}, declared {t['ii']}"
+    else:
+        assert ii and min(ii) == max(ii) == t["ii"], f"{impl}: measured II {sorted(set(ii))}, declared {t['ii']}"
     dut._log.info(f"fir {impl} TAPS {taps}: {len(got)} outputs bit-exact, latency {lat}, II {ii[0]}")
 
 
@@ -172,7 +190,8 @@ async def fir_diff(dut):
         await wait_ready(dut, p)
     segs = stimulus(taps, dw, cw, 630)
     # each variant takes the same values at its own pace; the gap and stall patterns differ per variant on purpose
-    tasks = {impl: cocotb.start_soon(run_stream(dut, p, segs, 630 + i, gap=0.2 * i, stall=0.15 * i))
+    tasks = {impl: cocotb.start_soon(run_stream(dut, p, segs, 630 + i, gap=min(0.2 * i, 0.8), stall=min(0.15 * i, 0.7),
+                                                reg=impl.endswith("_reg")))
              for i, (impl, p) in enumerate(ports.items())}
     outs = {impl: await t for impl, t in tasks.items()}
     want = model.fir_segments(segs)

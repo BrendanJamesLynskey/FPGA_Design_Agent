@@ -214,3 +214,38 @@ the hierarchy report can be far above the out-of-context count, because synthesi
 it (`crc32_step` `word`: 95 LUTs out of context, 283 in the BRV32P core's report, 97 there with its hierarchy kept;
 the core grows by 371 (387 with the hierarchy kept): results/64a_hwsw/core_ooc.json). Measure such a block by the growth of the design
 around it.
+
+## 5. Registered-boundary variants (brief 286)
+
+With the block boundary timed (brief 283) the worst path of some entries starts or ends at a port, so a user who connects the block
+combinationally gets a lower Fmax than a user who registers around it. A **registered-boundary variant** is a named variant of an entry
+(the `IMPL` value with the suffix `_reg`, or `reg_in` / `reg_cfg` where the entry had only one variant) with flip-flops at the ports that
+carry the worst path. The existing variants and their rows are unchanged; the new rows sit in the same char file.
+
+What each variant registers, in the entry's own `ip.yaml` and README:
+
+| Entry | Variants | Registered | Latency added |
+|---|---|---|---|
+| `crc32_step` | `word_reg`, `byte_reg` | `in_valid`, `crc_in`, `data_in` | 1 clock |
+| `arp_responder` | `reg_in` | the receive stream, the lookup request, `flush`, `own_mac`, `own_ip` (not `m_axis_tready`) | 1 clock on every input-to-output path |
+| `mdio_master` | `reg_in` | `go`, `rd`, `phy`, `reg_a`, `wdata`, `mdio_i` (sampled at the same instant on the line) | 1 clock before busy rises |
+| `fir` | `dsp_bram_reg`, `dist_ram_reg`, `serial_reg` | one holding register per input stream (not `m_ready`) | 1 clock |
+| `dds_awg` | `bram_reg`, `lut_reg` | `tick`, `step`, `wave`, `amp_shift` | 1 clock |
+| `igmp_join` | `reg_in` | the receive stream, own addresses, group table and enables (not `m_axis_tready`) | 1 clock |
+| `ipv4_udp_rx` | `reg_cfg` | `own_ip`, `ports`, `port_en` (the stream is a handshake and is left alone) | configuration takes effect 1 clock later |
+
+Rules every registered variant follows:
+
+- **A port that belongs to a handshake is never registered by a plain flip-flop.** A ready input (`m_axis_tready`, `m_ready`) feeds the block's
+  own state in the same clock; registering it would let a beat be taken or lost. Such a port is left unregistered and named in the entry's
+  documentation. A valid/data input with a ready output gets a holding register whose ready comes from registers only (`fir`).
+- **Behaviour that a user could guess wrong is written down.** `fir`: the base variants never accept a sample while `c_valid` is high; the
+  registered ones cannot make `s_ready` depend on `c_valid`, so no sample is accepted once `c_valid` has been high for a clock, and a sample offered
+  in the same clock as `c_valid` rises is accepted in that clock and applied after the first coefficient beat, in acceptance order. The first
+  gap between two accepted samples is 2 clocks (the register takes one sample ahead of the core); the steady spacing is the declared II.
+  `mdio_master`: a frame starts one clock after `go`. `igmp_join`: a join, leave or query verdict is seen one clock later.
+- **The cost is one flip-flop per registered input bit plus the latency**, both measured and in the entry's variants table.
+- **The lookup chooses by the measured row.** `agent ip` / `ipvariants.choose` with a clock returns a registered variant only when its own row at that
+  point reaches the clock; where registering did not help (the next-worst path is the reset port, or an internal path) it is not recommended.
+  The size of each gain, and where it did not help, is in [results/286_registered_boundary](../results/286_registered_boundary/README.md).
+- Rows of a registered variant have no `before_boundary`: they were never measured with the ports unconstrained.

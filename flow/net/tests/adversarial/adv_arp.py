@@ -1,4 +1,5 @@
 """Independent review: arp_responder against RFC 826 scenarios; frames built by scapy."""
+import os
 import random
 import cocotb
 from cocotb.triggers import RisingEdge, ReadOnly, Timer
@@ -6,6 +7,7 @@ from scapy.all import Ether, ARP
 from flow.net.tests import axis_tb
 
 OWN_MAC, OWN_IP = "02:00:00:00:00:01", "192.168.10.2"
+LK_EXTRA = 1 if os.environ.get("ARP_IMPL") == "reg_in" else 0     # brief 286: reg_in answers a lookup one clock later
 
 
 def ip2i(s):
@@ -22,6 +24,9 @@ async def lookup(dut, ip):
     await RisingEdge(dut.clk)
     await Timer(1, unit="ns")
     dut.lk_valid.value = 0
+    for _ in range(LK_EXTRA):
+        await RisingEdge(dut.clk)
+        await Timer(1, unit="ns")
     await ReadOnly()
     hit, mac = int(dut.lk_hit.value), int(dut.lk_mac.value)
     await RisingEdge(dut.clk)
