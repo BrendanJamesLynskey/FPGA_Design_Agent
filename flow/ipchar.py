@@ -186,6 +186,9 @@ def record(block: str, part: str, js: list[dict]) -> Path:
     old = json.loads(f.read_text()) if f.exists() else {"results": []}
     rows = {(r["variant"], json.dumps(r["params"], sort_keys=True)): r for r in old["results"]}
     timed = ooc_clock_src.io_fraction() > 0
+    csite = ooc_clock_src.site(part)
+    # brief 292: the K26 files made before brief 289 modelled no clock buffer; their rows keep their figures as before_clock_source (the 283 form)
+    since_289 = fmax_cap.family(part) == "k26" and bool(csite) and "clock_source" not in old
     for j in js:
         r = {"variant": j["variant"], "params": j["params"], **parse(j["wd"], j["clock_ns"], part, timed)}
         prev = rows.get((j["variant"], json.dumps(j["params"], sort_keys=True)))
@@ -195,6 +198,12 @@ def record(block: str, part: str, js: list[dict]) -> Path:
                 k: prev[k] for k in ("lut", "ff", "wns_ns", "fmax_setup_mhz", "fmax_mhz", "fmax_bound") if k in prev}
             if "before_boundary" not in prev:
                 r["before_boundary"]["date"] = old.get("date")
+        if prev and prev.get("status") == "ok" and r["status"] == "ok":
+            if since_289:
+                r["before_clock_source"] = {k: prev[k] for k in ("lut", "ff", "wns_ns", "fmax_setup_mhz", "fmax_mhz", "fmax_bound", "worst_path_port") if k in prev}
+                r["before_clock_source"]["date"] = old.get("date")
+            elif "before_clock_source" in prev:
+                r["before_clock_source"] = prev["before_clock_source"]
         if y.get("variants"):
             pr = iv.predict(block, j["variant"], j["params"])
             r["latency"], r["ii"] = pr.get("latency"), pr.get("ii")
@@ -203,11 +212,13 @@ def record(block: str, part: str, js: list[dict]) -> Path:
     out = {"schema": iv.SCHEMA, "block": block, "version": y["version"], "part": part, "clock_ns": js[0]["clock_ns"] if js else ch["clock_ns"],
            "tool": tool_version() if js else old.get("tool"),
            "date": datetime.date.today().isoformat(),
+           **({"clock_source": {"site": csite, "family": fmax_cap.family(part)}} if csite else {}),
            **({"boundary": {"timed": True, "io_delay_frac": ooc_clock_src.io_fraction(), "io_ref": ooc_clock_src.io_reference()}} if timed else {}),
            "flow": "out-of-context synth_design, opt_design, place_design, route_design; one thread; clock on port clk"
                    + (f"; boundary timed (brief 274 and 276): set_input_delay and set_output_delay of {ooc_clock_src.io_fraction()} of the period on every other port, "
                       f"relative to a virtual clock carrying the block's clock insertion (io_ref {ooc_clock_src.io_reference()}); before_boundary holds the figures measured "
                       "with the I/O paths unconstrained" if timed else " only (I/O paths unconstrained)")
+                   + (f"; clock buffer modelled: HD.CLK_SRC {csite} on the clock port (briefs 271 and 289)" + ("; before_clock_source holds the figures measured with no buffer modelled (K26 rows, brief 292)" if since_289 or any("before_clock_source" in r for r in rows.values()) else "") if csite else "")
                    + "; Fmax = 1000 / (period - WNS) after routing, an estimate from one "
                    "run at the target clock, capped at the part's clock-buffer minimum period (flow/fmax_cap.py); power: report_power, vectorless, default toggle rates",
            "results": sorted(rows.values(), key=lambda r: (list(y.get("variants") or {BASE: {}}).index(r["variant"]),
