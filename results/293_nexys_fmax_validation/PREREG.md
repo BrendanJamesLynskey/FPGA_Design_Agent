@@ -106,4 +106,12 @@ not change the characterisation process, which stays an estimate from one out-of
 
 ## Amendments
 
-(none yet)
+**Amendment 1, 2026-12-07 08:3x, before any board run.** The first two builds (`adcd` claim and stress, kept in
+`records/first_builds/`) were made from the harness as first committed. Their flow gates, read after the builds, failed
+`cdc_no_critical` (CDC-10: an AND of the button and the MMCM lock in front of the test clock's reset synchroniser), the
+post-synthesis reset check (a LUT driving an asynchronous reset pin) and `exceptions_clean` (two `set_false_path` lines of the
+design's XDC that the flow's own constraints duplicate). The harness was changed for those three reasons only: each asynchronous
+reset input gets its own synchroniser and the two are combined in a flop; the two duplicate false-path lines were removed. The
+timing of the first builds was seen before this change (claim clock `adcd`: WNS -0.108 ns on the test clock); it is reported
+beside the rebuilt one in the README. All eight points were rebuilt from the changed harness; the reference signatures do not
+depend on the reset structure (they are re-checked by the tests).

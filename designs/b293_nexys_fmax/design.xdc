@@ -20,12 +20,10 @@ set_property BITSTREAM.GENERAL.COMPRESS TRUE [current_design];
 
 ## Asynchronous inputs: CPU_RESETN goes through reset_sync.sv (and, with the MMCM's lock, a second one on the test clock),
 ## UART RX through two ASYNC_REG flops in the shell. A zero input delay marks them constrained for check_timing; the false
-## path removes them from timing analysis.
+## paths on them come from the flow's own constraints for the board's slow ports (boards/nexys_a7_100t/board.yaml).
 set async_in [get_ports {CPU_RESETN UART_TXD_IN}]
 set_input_delay -clock sys_clk_pin 0.000 $async_in
-set_false_path -from $async_in
 
-## Slow output: UART TX changes every 868 clocks and nothing samples it against sys_clk_pin.
+## Slow output: UART TX changes every 868 clocks and nothing samples it against sys_clk_pin (its false path is the flow's, too).
 set slow_out [get_ports {UART_RXD_OUT}]
 set_output_delay -clock sys_clk_pin 0.000 $slow_out
-set_false_path -to $slow_out

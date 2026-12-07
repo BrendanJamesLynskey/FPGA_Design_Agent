@@ -35,8 +35,11 @@ module b293_nexys_fmax_top #(
     BUFG u_bg (.I(c0), .O(clk_t));
 
     // the test domain's reset: asserted by the button or while the MMCM is not locked, released synchronously to clk_t
-    logic rst_t;
-    reset_sync u_rst_t (.clk(clk_t), .rst_n_async(CPU_RESETN && locked), .rst(rst_t));
+    // (each asynchronous input through its own synchroniser with no logic before it, then combined in a flop)
+    logic rst_t, rst_t_btn, rst_t_lk;
+    reset_sync u_rst_t_btn (.clk(clk_t), .rst_n_async(CPU_RESETN), .rst(rst_t_btn));
+    reset_sync u_rst_t_lk  (.clk(clk_t), .rst_n_async(locked), .rst(rst_t_lk));
+    always_ff @(posedge clk_t) rst_t <= rst_t_btn || rst_t_lk;
 
     // ---- shell and registers
     logic [6:0]  win_addr;
