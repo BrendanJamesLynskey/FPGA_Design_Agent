@@ -64,7 +64,7 @@ Median extra flip-flops over the paired rows: {S['extra_ff_median']}; median ext
 - `latency` and `ii` in `ip.yaml` for igmp_join, ipv4_udp_rx and icmp_echo are the figures the entries already declared (pick to frame, frame to reply, a byte a clock), not a port-to-port figure.
 - Benches changed beyond parameterisation (each is a defect found, applied to every variant): `igmp_cocotb.py` waited UNSOL_TICKS + 2 ticks but asserted a bound that is longer (it passed on the random draws the base variant made); `adv_igmp.py` measured the end of the report frame against a bound on its start. The `fir` bench cannot offer a sample in the same clock as `c_valid` for the registered variants (documented), and its II check allows the first gap of 2 clocks for them.
 - The formal checks (SymbiYosys, run in CI) were written for the base variants and are unchanged; no registered variant has a formal check. Seeded faults for the registered code are listed in each entry's `faults.yaml`; the fault for `fir` that lets a sample in while `c_valid` is held turned out to hang the bench instead of failing it and was removed (unreviewed after fixes).
-- The mdio_master and arp_responder rows on the K26 use the Kria part's insertion of about 0.04 ns.
+- The mdio_master and arp_responder rows on the K26 were measured here with no clock-buffer model (insertion about 0.04 ns). Brief 292 re-measured all 10 registered-variant K26 rows with the buffer modelled; those figures, and how the registered-over-base reading changes, are in [results/292_k26_remeasure](../292_k26_remeasure/README.md). The char files now hold the new figures and keep these in `before_clock_source`.
 
 ## Records
 
