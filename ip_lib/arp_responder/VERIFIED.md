@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `0e3e35ef9cda2b6d84ca4ac09da6ebb3a77ea3a3` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `7cdaf12be3c9045532da86418b22e26de28e4e11` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -19,7 +19,7 @@ What the label means, what "verified" never means and how it is earned: [docs/ve
 
 ## Declared status (not part of the label)
 
-From `ip.yaml`: With the block boundary timed (input and output delays of a quarter of the period, brief 283), meets 125 MHz out of context on xc7a100t-1 with 4 cache entries (Fmax estimate 126 MHz, WNS +0.06 ns) and misses it with 16 (120 MHz, WNS -0.31 ns, worst path from an input port), with margin on xck26-2LV (187-212 MHz); with the ports unconstrained it read 151 and 127 MHz on the Artix-7. Version 0.2.0 sends the first reply byte 4 clocks after the request's last byte (was 3). Simulated against an RFC 826 model, with scapy as a second decoder and an independent adversarial bench; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md). The entry's own declared status; not traced to requirements and not checked by this record.
+From `ip.yaml`: With the block boundary timed (input and output delays of a quarter of the period, brief 283), meets 125 MHz out of context on xc7a100t-1 with 4 cache entries (Fmax estimate 126 MHz, WNS +0.06 ns) and misses it with 16 (120 MHz, WNS -0.31 ns, worst path from an input port), with margin on xck26-2LV (178-203 MHz for the base variant and 167-175 MHz for reg_in with the clock buffer modelled, brief 292); with the ports unconstrained it read 151 and 127 MHz on the Artix-7. Version 0.2.0 sends the first reply byte 4 clocks after the request's last byte (was 3). Simulated against an RFC 826 model, with scapy as a second decoder and an independent adversarial bench; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md). The entry's own declared status; not traced to requirements and not checked by this record.
 
 ## Limits
 
@@ -38,9 +38,9 @@ Every file this record covers, with its SHA-256 at generation (7 files). `absent
 | File | SHA-256 |
 |---|---|
 | `ip_lib/arp_responder/char/xc7a100tcsg324-1.json` | `c886e89345002c177c8d6cf47f8f60fd8a92a6eccd3f6db84caaf48b73407eaf` |
-| `ip_lib/arp_responder/char/xck26-sfvc784-2LV-c.json` | `0e8ebfd1e0054d9387208e0212879f7444532cb6b40a911a6841f9bcd59e2b41` |
+| `ip_lib/arp_responder/char/xck26-sfvc784-2LV-c.json` | `d8bd0464bbb408ca35dee38940d244d2d25e130103d1fc931227df1c2d4d9228` |
 | `ip_lib/arp_responder/faults.yaml` | `13404c5830c65e1f663ba73c23ba7aa56e19180a98f65b22f4f123e75598db29` |
-| `ip_lib/arp_responder/ip.yaml` | `0c39ddb6f70b6dc94676e87c545abaa108c11e657f7242b8c14fb0eff9935af4` |
+| `ip_lib/arp_responder/ip.yaml` | `2b05ddda2555c7f08ab48cd9736722d59666cfa411dc5f75aaa3ea1aa69fff76` |
 | `ip_lib/arp_responder/model.py` | `36e1d07edc4718d9912566545e5a4506db14f3a2144fd947696b239abc10924e` |
 | `ip_lib/arp_responder/rtl/arp_responder.sv` | `28178746317cd1ca68df3254f404a53739192ccbb990e75c853f576d963dbf3f` |
 | `ip_lib/arp_responder/tb/arp_cocotb.py` | `a62026eb8039fa8918ff46adc2c8c6a87b92bb2856e4be1a7eb179557cc6a1b9` |

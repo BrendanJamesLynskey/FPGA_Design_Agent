@@ -265,7 +265,9 @@ def _boundary_note(rows: list[dict]) -> str:
         return ""
     return (" The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the "
             "block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the "
-            "ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained.")
+            "ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained.") + (
+        " The clock port has a modelled global buffer (`HD.CLK_SRC`, briefs 271 and 289), so the boundary delays are referenced to a clock insertion of the buffer's size; "
+        "each row's `before_clock_source` field keeps the figures measured with no buffer modelled." if any("before_clock_source" in r for r in rows) else "")
 
 
 def variants_section(block: str, y: dict) -> list[str]:

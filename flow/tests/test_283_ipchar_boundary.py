@@ -46,3 +46,16 @@ def test_char_files_keep_the_pre_boundary_figures():
                 assert "wns_ns" in r["before_boundary"], (f, r["variant"])
             else:
                 assert r["variant"] in REGISTERED_VARIANTS, (f, r["variant"])
+
+
+def test_k26_rows_keep_the_pre_buffer_figures():
+    """Brief 292: every K26 row carries before_clock_source with the figures measured before the clock buffer was modelled; the file names the site."""
+    files = list(Path(__file__).resolve().parents[2].glob("ip_lib/*/char/xck26-*.json"))
+    assert len(files) == 6
+    for f in files:
+        d = json.loads(f.read_text())
+        assert d["clock_source"] == {"site": "BUFGCE_X0Y24", "family": "k26"} and "HD.CLK_SRC BUFGCE_X0Y24" in d["flow"], f
+        for r in d["results"]:
+            assert {"wns_ns", "fmax_mhz", "lut", "ff", "date"} <= set(r["before_clock_source"]), (f, r["variant"])
+            if "before_boundary" in r:                  # rows of a registered variant (brief 286) were never measured with the ports unconstrained
+                assert "wns_ns" in r["before_boundary"], (f, r["variant"])
