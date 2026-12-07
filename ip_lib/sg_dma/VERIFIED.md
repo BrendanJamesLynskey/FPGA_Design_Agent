@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `79143bab402a05227b955b3ef5faf11026dae739` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `a33a1df032dfdf7020519436265f19f7a2bd7229` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -19,7 +19,7 @@ What the label means, what "verified" never means and how it is earned: [docs/ve
 
 ## Declared status (not part of the label)
 
-From `ip.yaml`: simulated at ten (direction, width, burst, outstanding) points against a memory model with back pressure, SLVERR and DECERR windows and an AXI rule monitor (cocotb, Icarus Verilog 14); the AXI hold rules, the 4 KB rule, burst size and alignment proved by k-induction at 32, 64 and 128 bits (SymbiYosys, slang), burst bookkeeping proved to depth 30; 23 of 23 seeded faults caught; out-of-context Vivado 2026.1 cost on xck26 and xc7z020 (under 530 LUTs; 415 MHz and more on the K26, 139-151 MHz on the Zynq-7000, from results/241_dma, ports unconstrained; the characterisation files, 4 ns with the block boundary timed (brief 283), read 320-334 MHz on the K26 and 140-155 MHz on the Zynq-7000 at under 620 LUTs); not run on a board. The entry's own declared status; not traced to requirements and not checked by this record.
+From `ip.yaml`: simulated at ten (direction, width, burst, outstanding) points against a memory model with back pressure, SLVERR and DECERR windows and an AXI rule monitor (cocotb, Icarus Verilog 14); the AXI hold rules, the 4 KB rule, burst size and alignment proved by k-induction at 32, 64 and 128 bits (SymbiYosys, slang), burst bookkeeping proved to depth 30; 23 of 23 seeded faults caught; out-of-context Vivado 2026.1 cost on xck26 and xc7z020 (under 530 LUTs; 415 MHz and more on the K26, 139-151 MHz on the Zynq-7000, from results/241_dma, ports unconstrained; the characterisation files, 4 ns with the block boundary timed (brief 283), read 298-338 MHz on the K26 with the clock buffer modelled, brief 292 and 140-155 MHz on the Zynq-7000 at under 620 LUTs); not run on a board. The entry's own declared status; not traced to requirements and not checked by this record.
 
 ## Limits
 
@@ -38,9 +38,9 @@ Every file this record covers, with its SHA-256 at generation (9 files). `absent
 | File | SHA-256 |
 |---|---|
 | `ip_lib/sg_dma/char/xc7z020clg484-1.json` | `16aee73376516cfc9a14ca684fabb26d4edea308dc1e21122104e5fe61061d30` |
-| `ip_lib/sg_dma/char/xck26-sfvc784-2LV-c.json` | `8d02ab9db2126bde8a54e1e68bb8f5421c9057bc6afd7328095490719489749f` |
+| `ip_lib/sg_dma/char/xck26-sfvc784-2LV-c.json` | `3defd2b9e7175631d9a39cee9144c7a21b25e34995b039cf343b0b0b37949c2e` |
 | `ip_lib/sg_dma/faults.yaml` | `44cb8ca1e31c771ccf2b011b82d57bccfb194c9c17491819ada2034405e667d2` |
-| `ip_lib/sg_dma/ip.yaml` | `a8908f7bd005fe01f0fbbfbb82aacd04b78f67841684ca88845b0b2ebf5ee3ab` |
+| `ip_lib/sg_dma/ip.yaml` | `049356ac843ab0e0770c8fcb054d54edbd9ad760c984fc1cf4572c528ec38d6f` |
 | `ip_lib/sg_dma/model.py` | `17cee6d9c18fa39102142d2c3678c16b9399380e75b9417982820037b07f55b6` |
 | `ip_lib/sg_dma/rtl/sg_dma.sv` | `fea5e8a7940c9ab6688e2a29ff4488424add91d52da17fb5afaf320b1fc32609` |
 | `ip_lib/sg_dma/tb/sg_dma_cocotb.py` | `c24e1f5fd6d1024d6349bb67e9bb926478698af9d8e50201c5f841fc6c7dfeff` |
