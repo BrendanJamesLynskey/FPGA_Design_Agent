@@ -142,7 +142,8 @@
    415,
    416,
    418,
-   420
+   420,
+   421
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -150,7 +151,16 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 98,
+   "changes_n": 99,
+   "ck289_d_max": 5.7,
+   "ck289_d_med": -3.4,
+   "ck289_d_min": -15.5,
+   "ck289_gain": 2,
+   "ck289_ins_max": 2.428,
+   "ck289_ins_med": 1.78,
+   "ck289_ins_min": 1.017,
+   "ck289_lose": 6,
+   "ck289_rows": 12,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
@@ -2639,6 +2649,13 @@
     "pages": [],
     "pr": 420,
     "title": "The requirement-writing checks raised some questions that were wrong"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 421,
+    "title": "Block-alone builds for the Kria K26 now model a global clock buffer. The flow set a buffer site for the Artix and the older Zynq parts only"
    }
   ],
   "smaller": {
@@ -3332,6 +3349,26 @@
     {
      "evidence": [
       {
+       "path": "results/289_k26_clock_insertion/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/289_k26_clock_insertion/README.md"
+      },
+      {
+       "path": "results/289_k26_clock_insertion/records/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/289_k26_clock_insertion/records/summary.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-06",
+       "n": 421,
+       "title": "289: K26 block-alone builds model a global clock buffer (BUFGCE site)"
+      }
+     ],
+     "text": "Block-alone builds for the Kria K26 now model a global clock buffer. The flow set a buffer site for the Artix and the older Zynq parts only, so a K26 block built alone had an unbuffered clock and its boundary delays were timed against an insertion of a few hundredths of a nanosecond, where the Artix part has nearly two nanoseconds; the tool itself accepts a buffer site on the K26, the flow simply had no entry. It now sets a global buffer site, chosen from four tried on one block. On the 12 K26 library rows re-measured (three blocks, all their K26 rows) the insertion reads 1.017 to 2.428 ns (median 1.78), following where the placer puts the block, and the estimated maximum frequency changes by -15.5 % to 5.7 % (median -3.4 %): 6 rows lose more than three percent and 2 gain more than three percent, which a buffer model cannot cause by itself, so part of the change is placement spread. The Artix flow gives identical rows. The committed K26 characterisation files and the library lookup are not changed, and the other K26 rows are not re-measured; one placement per row; nothing ran on a board."
+    },
+    {
+     "evidence": [
+      {
        "path": "results/288_req_style_false_flags/README.md",
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/288_req_style_false_flags/README.md"
       },
@@ -3353,7 +3390,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 98 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 99 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3361,7 +3398,16 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 98,
+   "changes_n": 99,
+   "ck289_d_max": 5.7,
+   "ck289_d_med": -3.4,
+   "ck289_d_min": -15.5,
+   "ck289_gain": 2,
+   "ck289_ins_max": 2.428,
+   "ck289_ins_med": 1.78,
+   "ck289_ins_min": 1.017,
+   "ck289_lose": 6,
+   "ck289_rows": 12,
    "cr_done": 13,
    "cr_plan": 18,
    "cvdp_all": 302,
