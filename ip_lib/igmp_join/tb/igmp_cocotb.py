@@ -78,7 +78,10 @@ async def igmp(dut):
     t0 = now()
     en = (1 << ng) - 1
     dut.group_en.value = en
-    await ticks(unsol + 2)
+    # wait for the bound the assertions below check (the repeat is scheduled at most UNSOL_TICKS ticks after the report that
+    # went first, and the reports go out one at a time); the earlier wait of UNSOL_TICKS + 2 ticks was shorter than that bound
+    # and passed only for the random draws the base variant happened to make (brief 286)
+    await axis_tb.clocks(dut, unsol * tick + 100 * ng + 300)
     reps = frames_since(t0, 0x16)
     for g in groups:
         times = [t for t, _, gg in reps if gg == g]

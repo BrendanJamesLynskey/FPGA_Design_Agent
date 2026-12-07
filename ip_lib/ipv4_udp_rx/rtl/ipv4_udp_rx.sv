@@ -17,7 +17,8 @@ module ipv4_udp_rx #(
     parameter int N_PORTS      = 4,     // 1..8
     parameter int CHECK_UDP    = 1,     // 1: verify a non-zero UDP checksum
     parameter int ACCEPT_BCAST = 1,     // 1: accept 255.255.255.255
-    parameter int ACCEPT_MCAST = 1      // 1: accept 224.0.0.0/4 (the MAC's filter chooses the groups)
+    parameter int ACCEPT_MCAST = 1,     // 1: accept 224.0.0.0/4 (the MAC's filter chooses the groups)
+    parameter     IMPL         = "base"  // a string: "base", or "reg_cfg" (own_ip, ports and port_en registered once, brief 286)
 ) (
     input  logic                  clk,
     input  logic                  rst,
@@ -48,10 +49,27 @@ module ipv4_udp_rx #(
     output logic                  ev_empty          // a datagram for us with no payload
 );
     initial begin
+        if (!(IMPL == "base" || IMPL == "reg_cfg")) $error("ipv4_udp_rx: IMPL %s is not base or reg_cfg", IMPL);
         if (N_PORTS < 1 || N_PORTS > 8) $error("ipv4_udp_rx: N_PORTS must be in 1..8 (got %0d)", N_PORTS);
         if (CHECK_UDP != 0 && CHECK_UDP != 1) $error("ipv4_udp_rx: CHECK_UDP must be 0 or 1 (got %0d)", CHECK_UDP);
         if (ACCEPT_BCAST != 0 && ACCEPT_BCAST != 1) $error("ipv4_udp_rx: ACCEPT_BCAST must be 0 or 1 (got %0d)", ACCEPT_BCAST);
         if (ACCEPT_MCAST != 0 && ACCEPT_MCAST != 1) $error("ipv4_udp_rx: ACCEPT_MCAST must be 0 or 1 (got %0d)", ACCEPT_MCAST);
+    end
+    // Brief 286: with the variant "reg_cfg" the static configuration (own_ip, ports, port_en) is registered once, so no path
+    // runs from those ports into the address compare, the port match or the event flags. The stream is a handshake
+    // (s_axis_tready follows m_axis_tready) and is not registered. A change of the configuration takes effect one clock later.
+    localparam bit REGC = (IMPL == "reg_cfg");
+    logic [31:0]           own_c;
+    logic [N_PORTS*16-1:0] ports_c;
+    logic [N_PORTS-1:0]    pen_c;
+    if (REGC) begin : g_regcfg
+        always_ff @(posedge clk) begin
+            own_c   <= own_ip;
+            ports_c <= ports;
+            pen_c   <= port_en;
+        end
+    end else begin : g_nocfg
+        assign own_c = own_ip;   assign ports_c = ports;   assign pen_c = port_en;
     end
     function automatic logic [15:0] fold(input logic [31:0] s);
         logic [16:0] t;
@@ -83,14 +101,14 @@ module ipv4_udp_rx #(
     // Header checks, complete when the first payload byte arrives (k = u0 + 8).
     logic        hdr_ok, dst_ok, frag, port_hit;
     logic [2:0]  port_i;
-    assign dst_ok = dst == own_ip || (ACCEPT_BCAST != 0 && dst == 32'hFFFF_FFFF) || (ACCEPT_MCAST != 0 && dst[31:28] == 4'hE);
+    assign dst_ok = dst == own_c || (ACCEPT_BCAST != 0 && dst == 32'hFFFF_FFFF) || (ACCEPT_MCAST != 0 && dst[31:28] == 4'hE);
     assign frag   = ff[13:0] != 14'd0;
     assign hdr_ok = et == 16'h0800 && vi[7:4] == 4'd4 && vi[3:0] >= 4'd5 && fold(ip_acc) == 16'hFFFF &&
                     tl >= {10'd0, vi[3:0], 2'b00};
     always_comb begin
         port_hit = 1'b0; port_i = '0;
         for (int i = N_PORTS - 1; i >= 0; i--)
-            if (port_en[i] && ports[16*i +: 16] == dport) begin port_hit = 1'b1; port_i = 3'(i); end
+            if (pen_c[i] && ports_c[16*i +: 16] == dport) begin port_hit = 1'b1; port_i = 3'(i); end
     end
     logic        mine;                  // a UDP datagram for us (before the port and length checks)
     assign mine = hdr_ok && !frag && proto == 8'd17 && dst_ok;

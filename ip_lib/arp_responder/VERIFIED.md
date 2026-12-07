@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `79143bab402a05227b955b3ef5faf11026dae739` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `0e3e35ef9cda2b6d84ca4ac09da6ebb3a77ea3a3` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -37,13 +37,13 @@ Every file this record covers, with its SHA-256 at generation (7 files). `absent
 
 | File | SHA-256 |
 |---|---|
-| `ip_lib/arp_responder/char/xc7a100tcsg324-1.json` | `374232ef9e18179c59d4af1b9c9d7fafa196a35b38c93979b0c5ab2fe62dfde6` |
-| `ip_lib/arp_responder/char/xck26-sfvc784-2LV-c.json` | `e6b0352c5862aa3f6c65d6963b81d985791e356f6019e0079f4c615b2e3ac8e2` |
-| `ip_lib/arp_responder/faults.yaml` | `e72005ed6cfe095dab322089c1d09b85416e09760dbd4c54f1390ca82f876530` |
-| `ip_lib/arp_responder/ip.yaml` | `04505e86062adaf12651e64ed677811aa4ddcebb6150f8d9b5bf529189127b61` |
+| `ip_lib/arp_responder/char/xc7a100tcsg324-1.json` | `c886e89345002c177c8d6cf47f8f60fd8a92a6eccd3f6db84caaf48b73407eaf` |
+| `ip_lib/arp_responder/char/xck26-sfvc784-2LV-c.json` | `0e8ebfd1e0054d9387208e0212879f7444532cb6b40a911a6841f9bcd59e2b41` |
+| `ip_lib/arp_responder/faults.yaml` | `13404c5830c65e1f663ba73c23ba7aa56e19180a98f65b22f4f123e75598db29` |
+| `ip_lib/arp_responder/ip.yaml` | `0c39ddb6f70b6dc94676e87c545abaa108c11e657f7242b8c14fb0eff9935af4` |
 | `ip_lib/arp_responder/model.py` | `36e1d07edc4718d9912566545e5a4506db14f3a2144fd947696b239abc10924e` |
-| `ip_lib/arp_responder/rtl/arp_responder.sv` | `fe3b7ac8534a55522c3611d00ddc31986ec6b9eee239bfd4700bc4c7ae3528c9` |
-| `ip_lib/arp_responder/tb/arp_cocotb.py` | `5a475b385a548714ec3370f154f8743af24e7329fd3c29853dbe5797eb663008` |
+| `ip_lib/arp_responder/rtl/arp_responder.sv` | `28178746317cd1ca68df3254f404a53739192ccbb990e75c853f576d963dbf3f` |
+| `ip_lib/arp_responder/tb/arp_cocotb.py` | `a62026eb8039fa8918ff46adc2c8c6a87b92bb2856e4be1a7eb179557cc6a1b9` |
 
 ## Reproduce
 

@@ -21,7 +21,8 @@
 module igmp_join #(
     parameter int N_GROUPS    = 4,              // 1..8
     parameter int TICK_CLKS   = 12_500_000,     // clocks per tick (a tenth of a second), 1..16777215
-    parameter int UNSOL_TICKS = 100             // the repeat of a join's report: up to this many ticks, 1..255
+    parameter int UNSOL_TICKS = 100,            // the repeat of a join's report: up to this many ticks, 1..255
+    parameter     IMPL        = "base"          // a string: "base", or "reg_in" (inputs registered once, brief 286)
 ) (
     input  logic                   clk,
     input  logic                   rst,
@@ -45,9 +46,35 @@ module igmp_join #(
 );
     localparam int N = N_GROUPS;
     initial begin
+        if (!(IMPL == "base" || IMPL == "reg_in")) $error("igmp_join: IMPL %s is not base or reg_in", IMPL);
         if (N_GROUPS < 1 || N_GROUPS > 8) $error("igmp_join: N_GROUPS must be in 1..8 (got %0d)", N_GROUPS);
         if (TICK_CLKS < 1 || TICK_CLKS > 16777215) $error("igmp_join: TICK_CLKS must be in 1..16777215 (got %0d)", TICK_CLKS);
         if (UNSOL_TICKS < 1 || UNSOL_TICKS > 255) $error("igmp_join: UNSOL_TICKS must be in 1..255 (got %0d)", UNSOL_TICKS);
+    end
+    // Brief 286: with the variant "reg_in" the receive stream (always ready), the own addresses, the group table and the
+    // enables are registered once, so no path runs from those ports into the parser, the group compare or the timers.
+    // m_axis_tready is a handshake input and is not registered. A frame's verdict, a join or a leave is seen one clock later.
+    localparam bit REGI = (IMPL == "reg_in");
+    logic [47:0]            o_mac;
+    logic [31:0]            o_ip;
+    logic [N_GROUPS*32-1:0] grp_c;
+    logic [N_GROUPS-1:0]    gen_c;
+    logic [7:0]             rx_d;
+    logic                   rx_v, rx_last, rx_user;
+    if (REGI) begin : g_regin
+        always_ff @(posedge clk) begin
+            o_mac   <= own_mac;
+            o_ip    <= own_ip;
+            grp_c   <= groups;
+            gen_c   <= group_en;
+            rx_d    <= s_axis_tdata;
+            rx_v    <= !rst && s_axis_tvalid;
+            rx_last <= s_axis_tlast;
+            rx_user <= s_axis_tuser;
+        end
+    end else begin : g_noreg
+        assign o_mac = own_mac;   assign o_ip = own_ip;   assign grp_c = groups;   assign gen_c = group_en;
+        assign rx_d = s_axis_tdata;   assign rx_v = s_axis_tvalid;   assign rx_last = s_axis_tlast;   assign rx_user = s_axis_tuser;
     end
     assign s_axis_tready = 1'b1;
     function automatic logic [15:0] fold(input logic [31:0] s);
@@ -87,29 +114,29 @@ module igmp_join #(
     assign g0    = 16'd14 + {10'd0, vi[3:0], 2'b00};
     assign g_end = {1'b0, tl} + 17'd14;
     logic [15:0] wv;
-    assign wv = k[0] ? {8'd0, s_axis_tdata} : {s_axis_tdata, 8'd0};
+    assign wv = k[0] ? {8'd0, rx_d} : {rx_d, 8'd0};
     always_ff @(posedge clk) begin
         fin <= 1'b0;
         if (rst) begin
             k <= '0; et <= '0; tl <= '0; vi <= '0; proto <= '0; typ <= '0; mrt <= '0; grp <= '0; ip_acc <= '0;
             ig_acc <= '0; f_bad <= 1'b0; f_len <= '0;
-        end else if (s_axis_tvalid) begin
+        end else if (rx_v) begin
             if (k == 16'd0) begin ip_acc <= '0; ig_acc <= '0; end
             case (k)
-                16'd12, 16'd13: et <= {et[7:0], s_axis_tdata};
-                16'd14:         vi <= s_axis_tdata;
-                16'd16, 16'd17: tl <= {tl[7:0], s_axis_tdata};
-                16'd23:         proto <= s_axis_tdata;
+                16'd12, 16'd13: et <= {et[7:0], rx_d};
+                16'd14:         vi <= rx_d;
+                16'd16, 16'd17: tl <= {tl[7:0], rx_d};
+                16'd23:         proto <= rx_d;
                 default: ;
             endcase
             if (k >= 16'd34) begin
-                if (k == g0)       typ <= s_axis_tdata;
-                if (k == g0 + 1)   mrt <= s_axis_tdata;
-                if (k >= g0 + 16'd4 && k <= g0 + 16'd7) grp <= {grp[23:0], s_axis_tdata};
+                if (k == g0)       typ <= rx_d;
+                if (k == g0 + 1)   mrt <= rx_d;
+                if (k >= g0 + 16'd4 && k <= g0 + 16'd7) grp <= {grp[23:0], rx_d};
             end
             if (k == 16'd14 || (k > 16'd14 && k < g0)) ip_acc <= ip_acc + 32'(wv);
             if (k >= 16'd34 && k >= g0 && {1'b0, k} < g_end) ig_acc <= ig_acc + 32'(wv);
-            if (s_axis_tlast) begin fin <= 1'b1; f_bad <= s_axis_tuser; f_len <= k + 16'd1; k <= '0; end
+            if (rx_last) begin fin <= 1'b1; f_bad <= rx_user; f_len <= k + 16'd1; k <= '0; end
             else if (k != 16'hFFFF) k <= k + 16'd1;
         end
     end
@@ -145,24 +172,24 @@ module igmp_join #(
             en_q <= '0; run <= '0; rep_p <= '0; lv_p <= '0; last_rep <= '0;
             for (int i = 0; i < N; i++) tmr[i] <= '0;
         end else begin
-            en_q <= group_en;
+            en_q <= gen_c;
             if (q2) ev_query <= 1'b1;
             for (int i = 0; i < N; i++) begin
                 if (sent_rep[i]) begin rep_p[i] <= 1'b0; last_rep[i] <= 1'b1; end
                 if (sent_lv[i]) lv_p[i] <= 1'b0;
-                if (group_en[i] && !en_q[i]) begin                    // join: report now, again after a while
+                if (gen_c[i] && !en_q[i]) begin                    // join: report now, again after a while
                     rep_p[i] <= 1'b1; run[i] <= 1'b1; tmr[i] <= rnd(lfsr[7:0] ^ 8'(i * 37), 8'(UNSOL_TICKS));
                     lv_p[i] <= 1'b0;
-                end else if (!group_en[i] && en_q[i]) begin           // leave
+                end else if (!gen_c[i] && en_q[i]) begin           // leave
                     run[i] <= 1'b0; rep_p[i] <= 1'b0;
                     if (last_rep[i]) lv_p[i] <= 1'b1;
                     last_rep[i] <= 1'b0;
-                end else if (group_en[i]) begin
-                    if (q2 && (grp2 == 32'd0 || grp2 == groups[32*i +: 32])) begin
+                end else if (gen_c[i]) begin
+                    if (q2 && (grp2 == 32'd0 || grp2 == grp_c[32*i +: 32])) begin
                         if (!run[i] || tmr[i] > qm2) begin
                             run[i] <= 1'b1; tmr[i] <= rq[i];
                         end
-                    end else if (r2 && grp2 == groups[32*i +: 32] && run[i]) begin
+                    end else if (r2 && grp2 == grp_c[32*i +: 32] && run[i]) begin
                         run[i] <= 1'b0; last_rep[i] <= 1'b0; ev_suppressed <= 1'b1;
                     end else if (run[i] && tick && !rep_p[i]) begin     // counts once no report waits
                         if (tmr[i] <= 8'd1) begin run[i] <= 1'b0; rep_p[i] <= 1'b1; end
@@ -192,7 +219,7 @@ module igmp_join #(
     // checksums of the frame about to start, computed from the registered choice over two clocks (brief 88: the choice, the
     // group multiplexer and the nine-term sum used to sit in one clock; the frame now starts three clocks after the pick)
     logic [31:0] n_dst, n_grp;
-    assign n_grp = groups[32*pick_i +: 32];
+    assign n_grp = grp_c[32*pick_i +: 32];
     assign n_dst = pick_lv ? 32'hE000_0002 : n_grp;
     logic [1:0]  ps;                    // 0 idle or sending; 1, 2, 3 = the frame is being prepared
     logic [31:0] pa, pb, ig_r;
@@ -228,7 +255,7 @@ module igmp_join #(
         end else if (ps != 2'd0) begin
             case (ps)
                 2'd1: begin             // the registered choice: two partial sums
-                    pa <= 32'h4600 + 32'd32 + {16'd0, ident} + 32'h0102 + {16'd0, own_ip[31:16]} + {16'd0, own_ip[15:0]} + 32'h9404;
+                    pa <= 32'h4600 + 32'd32 + {16'd0, ident} + 32'h0102 + {16'd0, o_ip[31:16]} + {16'd0, o_ip[15:0]} + 32'h9404;
                     pb <= {16'd0, cur_dst[31:16]} + {16'd0, cur_dst[15:0]};
                     ig_r <= {16'd0, cur_lv ? 8'h17 : 8'h16, 8'h00} + {16'd0, cur_grp[31:16]} + {16'd0, cur_grp[15:0]};
                     ps <= 2'd2;
@@ -246,7 +273,7 @@ module igmp_join #(
                 if (cur_lv) begin ev_leave <= 1'b1; sent_lv <= N'(1) << cur_i; end
                 else begin ev_report <= 1'b1; sent_rep <= N'(1) << cur_i; end
             end else begin
-                m_axis_tdata <= fb(j, cur_dst, cur_grp, cur_lv, own_mac, own_ip, ident, ipcs, igcs);
+                m_axis_tdata <= fb(j, cur_dst, cur_grp, cur_lv, o_mac, o_ip, ident, ipcs, igcs);
                 m_axis_tlast <= (j == 6'd45);
                 j <= j + 6'd1;
             end

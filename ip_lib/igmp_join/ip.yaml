@@ -1,6 +1,6 @@
 # ip.yaml for igmp_join: the declared parameter space and contract (the library's reuse rules; brief 63D).
 name: igmp_join
-version: 0.2.0
+version: 0.3.0
 status: 'Meets 125 MHz out of context on xc7a100t-1 (Fmax estimates 128 MHz at 4 and 8 groups, WNS +0.16 to +0.21 ns, the same as before the block boundary was timed, brief 283) and with margin on xck26-2LV (226-228 MHz). Version 0.2.0 starts a frame 3 clocks after the group is picked and acts on a
   received query or report 1 clock later. Simulated against RFC 2236 (directed sequence, every frame compared with the model,
   scapy decoding); built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board
@@ -62,7 +62,32 @@ parameters:
     - 1
     - 255
     note: the repeat of a join's report comes within this many ticks
+  IMPL:
+    type: string
+    default: base
+    set:
+    - base
+    - reg_in
+    note: implementation variant (see variants); reg_in registers the inputs once (brief 286)
 constraints: []
+variant_param: IMPL
+variants:
+  base:
+    summary: the ports go straight into the logic they feed
+    when: 'the lowest latency; with the boundary timed (brief 283) the worst path starts at an input port: the group table'
+    uses:
+      bram_tiles: 0
+      dsp: 0
+    latency: 3
+    ii: 1
+  reg_in:
+    summary: the receive stream (always ready), own_mac, own_ip, the group table and the enables are registered once
+    when: 'the group table, the own addresses or the receive stream come from another block or a pin and the unit must meet a faster clock than base does with its boundary timed; a join, a leave or a query verdict is seen one clock later; m_axis_tready is a handshake input and is not registered'
+    uses:
+      bram_tiles: 0
+      dsp: 0
+    latency: 3
+    ii: 1
 latency:
   report: a join's first report follows 3 clocks after the group is picked (no tick wait; 0.1.0 was at once); query answers after a random 1..Max Response Time ticks, checked
     against that window in the bench
@@ -74,7 +99,8 @@ guards:
 - UNSOL_TICKS: 0
 - UNSOL_TICKS: 256
 sweep_tested:
-- N_GROUPS: 4
+- IMPL: [base, reg_in]
+  N_GROUPS: 4
   TICK_CLKS: 40
   UNSOL_TICKS: 10
 - N_GROUPS: 1

@@ -3,8 +3,8 @@ runner: hil/ip_faults.py          # the fault runner that owns this block's faul
 faults:
 - name: sine_wrong_slice
   file: dds_awg.sv
-  old: '= tick ? phase_next[PHASE_W-1 -: LUT_W] :'
-  new: '= tick ? phase_next[PHASE_W-2 -: LUT_W] :'
+  old: '= tick_c ? phase_next[PHASE_W-1 -: LUT_W] :'
+  new: '= tick_c ? phase_next[PHASE_W-2 -: LUT_W] :'
   class: value
   why: the table address skips the top phase bit, so the sine runs at twice the frequency (bram variant)
   test: hil/tests/test_30_ip_rtl.py -k test_block and dds_awg
@@ -17,8 +17,8 @@ faults:
   test: hil/tests/test_30_ip_rtl.py -k test_block and dds_awg and lut
 - name: bram_next_entry
   file: dds_awg.sv
-  old: '= tick ? phase_next[PHASE_W-1 -: LUT_W] :'
-  new: '= tick ? phase_next[PHASE_W-1 -: LUT_W] + 1''b1 :'
+  old: '= tick_c ? phase_next[PHASE_W-1 -: LUT_W] :'
+  new: '= tick_c ? phase_next[PHASE_W-1 -: LUT_W] + 1''b1 :'
   class: value
   why: the registered table read is one entry ahead of the phase (bram variant)
   test: hil/tests/test_30_ip_rtl.py -k test_block and dds_awg
@@ -31,8 +31,15 @@ faults:
   test: hil/tests/test_30_ip_rtl.py -k test_block and dds_awg
 - name: shift_logical
   file: dds_awg.sv
-  old: sample <= raw >>> amp_shift;
-  new: sample <= raw >> amp_shift;
+  old: sample <= raw >>> amp_c;
+  new: sample <= raw >> amp_c;
   class: value
   why: amplitude scaling shifts zeros into negative samples
   test: hil/tests/test_30_ip_rtl.py -k test_block and dds_awg
+- name: regin_step_not_captured
+  file: dds_awg.sv
+  old: "step_c <= step;"
+  new: "step_c <= step_c;"
+  class: value
+  why: the _reg variants never capture the phase step (the phase never advances)
+  test: hil/tests/test_30_ip_rtl.py -k dds_awg and _reg

@@ -1,6 +1,6 @@
 # ip.yaml for ipv4_udp_rx: the declared parameter space and contract (the library's reuse rules; brief 63D).
 name: ipv4_udp_rx
-version: 0.2.0
+version: 0.3.0
 status: 'Meets 125 MHz out of context on xc7a100t-1 (with the block boundary timed, brief 283: Fmax estimates 132 MHz at 4 ports and 127 MHz at 8, by 0.15 ns; 133 MHz at both with the ports unconstrained) and with margin on xck26-2LV (211-225 MHz). Version 0.2.0 delays the last payload byte to 6 clocks after the frame''s last input beat (was 2) and holds
   the input for 5 clocks after each frame (was 1). Simulated against an RFC 791/768 model with scapy checking the bench''s
   frames; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys
@@ -71,7 +71,32 @@ parameters:
     - 0
     - 1
     note: 1 = accept 224.0.0.0/4 (the MAC filter and igmp_join choose the groups)
+  IMPL:
+    type: string
+    default: base
+    set:
+    - base
+    - reg_cfg
+    note: implementation variant (see variants); reg_cfg registers the static configuration once (brief 286)
 constraints: []
+variant_param: IMPL
+variants:
+  base:
+    summary: the ports go straight into the logic they feed
+    when: 'the lowest latency; with the boundary timed (brief 283) the worst path starts at an input port: own_ip and the port table'
+    uses:
+      bram_tiles: 0
+      dsp: 0
+    latency: 6
+    ii: 1
+  reg_cfg:
+    summary: own_ip, ports and port_en are registered once; the stream ports are not
+    when: 'the configuration (own_ip, ports, port_en) comes from another block or registers in another place and the unit must meet a faster clock than base does with its boundary timed; the stream is a handshake (s_axis_tready follows m_axis_tready) and is not registered; a configuration change takes effect one clock later; about 32 + 16 x N_PORTS + N_PORTS flip-flops more'
+    uses:
+      bram_tiles: 0
+      dsp: 0
+    latency: 6
+    ii: 1
 latency:
   payload: each payload byte leaves one input byte later (one byte held back to place tlast); the last one 6 clocks after the
     frame's last input beat (0.1.0 had 2); the input is held for 5 clocks after each frame
@@ -83,7 +108,8 @@ guards:
 - ACCEPT_BCAST: 2
 - ACCEPT_MCAST: 2
 sweep_tested:
-- N_PORTS: 4
+- IMPL: [base, reg_cfg]
+  N_PORTS: 4
   CHECK_UDP: 1
   ACCEPT_BCAST: 1
   ACCEPT_MCAST: 1

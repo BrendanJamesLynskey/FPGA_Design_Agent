@@ -44,3 +44,10 @@ faults:
     class: missing check
     why: a last fragment (MF 0, offset not 0) is taken as a whole datagram (found by the independent review)
     test: flow/net/tests/test_63d_udp_rx_rtl.py flow/net/tests/test_63d_adversarial_rtl.py -k p4 or udprx
+  - name: ipv4_udp_rx_regin_table_not_captured
+    file: ipv4_udp_rx.sv
+    old: "ports_c <= ports;"
+    new: "ports_c <= ports_c;"
+    class: value
+    why: the reg_cfg variant never captures the port table (no datagram matches a port)
+    test: flow/net/tests/test_63d_udp_rx_rtl.py -k reg_cfg

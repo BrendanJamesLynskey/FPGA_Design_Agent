@@ -16,10 +16,11 @@ POINTS = {"p4_all": {"N_PORTS": 4, "CHECK_UDP": 1, "ACCEPT_BCAST": 1, "ACCEPT_MC
           "p8_mcast": {"N_PORTS": 8, "CHECK_UDP": 1, "ACCEPT_BCAST": 0, "ACCEPT_MCAST": 1}}
 
 
+@pytest.mark.parametrize("impl", ["base", "reg_cfg"])           # brief 286: reg_cfg registers own_ip, ports and port_en once
 @pytest.mark.parametrize("point", sorted(POINTS))
-def test_udp_rx(point):
-    cocotb_run.run(f"udp_rx_{point}", "ipv4_udp_rx", sim.rtl("ipv4_udp_rx"), "udp_rx_cocotb", TB,
-                   parameters=POINTS[point], extra_env={"PYTHONPATH": str(ROOT)})
+def test_udp_rx(point, impl):
+    cocotb_run.run(f"udp_rx_{point}_{impl}", "ipv4_udp_rx", sim.rtl("ipv4_udp_rx"), "udp_rx_cocotb", TB,
+                   parameters={**POINTS[point], "IMPL": f'"{impl}"'}, extra_env={"PYTHONPATH": str(ROOT)})
 
 
 @pytest.mark.parametrize("params", [{"N_PORTS": 0}, {"N_PORTS": 9}, {"CHECK_UDP": 2}, {"ACCEPT_BCAST": 2},

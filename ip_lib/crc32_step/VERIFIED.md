@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `79143bab402a05227b955b3ef5faf11026dae739` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `e581ac3fec9bf5f7912ce4e9cc9a0c12756ed186` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -37,13 +37,13 @@ Every file this record covers, with its SHA-256 at generation (7 files). `absent
 
 | File | SHA-256 |
 |---|---|
-| `ip_lib/crc32_step/char/xc7a100tcsg324-1.json` | `b32033e9588ae6c6d7cd2204cee5f12f565a9d19d4feaf96031f9a862460baeb` |
-| `ip_lib/crc32_step/faults.yaml` | `e9bb2eed1b193b446853383ab496d41635972e983c5fc40fb1e4c9e27ce8614b` |
-| `ip_lib/crc32_step/ip.yaml` | `4dbea9cadda3bda39e20df7cd413fcd321ff795b2ac54a294e5102d926e67528` |
+| `ip_lib/crc32_step/char/xc7a100tcsg324-1.json` | `f36cfa466220857f35d2418157786294e05e54f7418b71fb834c9cdf38edbea7` |
+| `ip_lib/crc32_step/faults.yaml` | `95101480a689d00039f1c6948999a1c304d4f9076de723c45856c913739b3f06` |
+| `ip_lib/crc32_step/ip.yaml` | `1daa14fcb2a24a76b4c28620d8d31cdf5495202f030d45c54d7d346b6a4b5bcc` |
 | `ip_lib/crc32_step/model.py` | `157c31f0d85d8c29b4b69dc2c839bf2f99b57f9ab2adb6bc831c3418d2af7687` |
-| `ip_lib/crc32_step/rtl/crc32_step.sv` | `5a5ccd569501add488865e4cfa3c2550049c0effb5b923ebc3068136bcb7a4e9` |
-| `ip_lib/crc32_step/tb/crc32_step_cocotb.py` | `2f901b7e4f9a112333bcf56ecffb74ba94070887a74a971f1d5f67a50436c554` |
-| `ip_lib/crc32_step/tb/test_crc32_step_rtl.py` | `14bfa205663256c1aef7f18351a51472796da97d8ef96c06bed57b8371ca2805` |
+| `ip_lib/crc32_step/rtl/crc32_step.sv` | `c0a4109a49c0e2a1f7242ad143ee617d2175c964200fdd75098cfbb19947e587` |
+| `ip_lib/crc32_step/tb/crc32_step_cocotb.py` | `e24534638d24d9539389ced4d0359207487f35d3c5e75d2fc5e916b0b9b8a597` |
+| `ip_lib/crc32_step/tb/test_crc32_step_rtl.py` | `c8d86c67f54bb8959717777e2819bcab2daf0b9f2fd7a615954bc593eaa4418d` |
 
 ## Reproduce
 
