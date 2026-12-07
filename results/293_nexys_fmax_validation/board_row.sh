@@ -10,6 +10,7 @@ set -u
 row="${1:?usage: board_row.sh <adcd|adcb|utx|utl>}"
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 LOCK=/home/brendan/Claude_sandbox/_handoff/nexys_board.lock
+export FDA_VIVADO_MAX=2     # the board step opens a short Vivado hardware session; the flow refuses it while two Vivado jobs run (hw.py caps at 2)
 PY="${PYTHON:-/home/brendan/Claude_sandbox/_worktrees/88-venv/bin/python}"
 start="$(date +%H:%M)"
 end="$(date -d '+28 min' +%H:%M)"
@@ -23,8 +24,9 @@ trap release EXIT
 echo "board_row: took the board lock at $start: $text"
 cd "$ROOT" || exit 2
 rc=0
-for kind in c s; do
+for kind in c s f; do
   d="designs/b293_pt_${row}_${kind}"
+  [ -d "$d" ] || continue
   echo "board_row: $d"
   timeout 600 "$PY" flow/board_check.py "$d" --runs 3 || rc=1
 done

@@ -1,0 +1,76 @@
+"""Collect the build facts of the eight points of brief 293 into records/builds.json.
+
+    python3 results/293_nexys_fmax_validation/collect.py
+
+Per point: routed WNS, TNS, WHS of the test clock (MMCM output, `c0` in the timing summary) and of the board clock, from
+the post-route timing summary of the bitstream that was programmed; the worst setup path (source, destination, levels); LUT, FF, RAM
+and DSP counts; total on-chip power and junction temperature; the flow's gates; the SHA-256 of the bitstream and the build ID.
+Bitstreams are not committed; their hashes are.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import sys
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+sys.path.insert(0, str(HERE))
+import points  # noqa: E402
+
+
+def intra(text: str) -> dict[str, dict[str, float]]:
+    out: dict[str, dict[str, float]] = {}
+    i = text.index("| Intra Clock Table")
+    for line in text[i:].splitlines()[4:]:
+        if line.startswith("| Inter Clock Table"):
+            break
+        m = re.match(r"\s*(\S+)\s+(-?\d+\.\d+)\s+(-?\d+\.\d+)\s+(\d+)\s+(\d+)\s+(-?\d+\.\d+)", line)
+        if m:
+            out[m.group(1)] = {"wns_ns": float(m.group(2)), "tns_ns": float(m.group(3)), "tns_failing": int(m.group(4)),
+                               "whs_ns": float(m.group(6))}
+    return out
+
+
+def worst(text: str) -> dict:
+    g = lambda k: (re.search(rf"^\s*{k}:\s+(.*)$", text, re.M) or [None, None])[1]
+    return {"slack_ns": float(re.search(r"Slack \(\w+\)\s*:\s*(-?\d+\.\d+)", text).group(1)), "source": g("Source"),
+            "destination": g("Destination"), "data_path": g("Data Path Delay"), "levels": g("Logic Levels"),
+            "requirement": g("Requirement")}
+
+
+def main() -> int:
+    rows = {}
+    for (row, kind) in points.CLOCKS:
+        n = points.name(row, kind)
+        b = ROOT / "designs" / n / "build" / "base"
+        if not (b / "gates.json").is_file():
+            continue
+        gj = json.loads((b / "gates.json").read_text())
+        run = json.loads((b / "run.json").read_text())
+        man = json.loads((b / "manifest.json").read_text()) if (b / "manifest.json").is_file() else {}
+        t = intra((b / "timing_summary.rpt").read_text())
+        bit = b / "b293_nexys_fmax_top.bit"
+        stage = gj["stages"].get("post_route", {})
+        rows[n] = {
+            "row": row, "kind": kind, "test_clock_mhz": round(points.mhz(row, kind), 3), "quoted_fmax_mhz": points.ROWS[row]["quoted"],
+            "test_clock": t.get("c0"), "board_clock": t.get("sys_clk_pin"),
+            "worst_setup_path": worst((b / "timing_worst_setup.rpt").read_text()),
+            "gates": gj["gates"], "gates_pass": gj["pass"],
+            "build_id": run.get("build_id"), "build_stamp": run.get("build_stamp"), "vivado": gj.get("vivado_version"),
+            "bitstream_sha256": hashlib.sha256(bit.read_bytes()).hexdigest() if bit.is_file() else None,
+            "wall_s": run.get("wall_s"), "scope_anon_peak_mib": run.get("scope_anon_peak_mib"),
+            "route_stage": {k: stage.get(k) for k in ("timing", "power", "utilization") if k in stage},
+        }
+    (HERE / "records").mkdir(exist_ok=True)
+    (HERE / "records" / "builds.json").write_text(json.dumps(rows, indent=1) + "\n")
+    for n, r in rows.items():
+        c = r["test_clock"] or {}
+        print(n, r["test_clock_mhz"], "WNS", c.get("wns_ns"), "WHS", c.get("whs_ns"), "gates", r["gates_pass"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
