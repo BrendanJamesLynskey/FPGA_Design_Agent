@@ -11,30 +11,30 @@ For each chosen library row: does the block give the right answer on the board a
 what happens at a clock about 10 % above it? A pass at a positive-slack clock supports the quoted figure. A fail at a clock whose
 routed slack is not negative would show a gap in the characterisation (constraints, boundary or clocking).
 
-## Rows (3 blocks, 4 rows)
+## Rows (2 blocks, 4 rows)
 
 The blocks are chosen from the library entries that have an xc7a100t char row and are not touched by PR #418 (which changes
-`arp_responder`, `crc32_step`, `dds_awg`, `fir`, `icmp_echo`, `igmp_join`, `ipv4_udp_rx`'s neighbours and `mdio_master`;
-`ipv4_udp_rx` itself is not in that list). `eth_mac_rgmii` is left out: its worst path is on the RGMII output ports, which the
-board's RMII PHY cannot exercise. All four rows below have a worst path of `none` (internal) in the char file, so the quoted
-figure is not set by the out-of-context I/O budget.
+`arp_responder`, `crc32_step`, `dds_awg`, `fir`, `icmp_echo`, `igmp_join`, `ipv4_udp_rx` and `mdio_master`). That leaves
+`adc_histogram`, `ipv4_udp_tx` and `eth_mac_rgmii`; the last is left out because its worst path is on the RGMII output
+ports, which the board's RMII PHY cannot exercise. All four rows below have a worst path of `none` (internal) in the char file,
+so the quoted figure is not set by the out-of-context I/O budget. An earlier draft of this file listed `ipv4_udp_rx` as a
+third block; it was replaced before any build or run, when the list of files PR #418 changes was re-read.
 
 | Row | Block and variant | Parameters | Quoted Fmax (MHz) | Claim clock (MHz) | Stress clock (MHz) |
 |---|---|---|---|---|---|
 | `adcd` | `adc_histogram`, dist_ram | SAMP_W 12, BIN_W 6, CNT_W 16 | 181.4 | 180.000 (M 9, O 5) | 200.000 (M 6, O 3) |
 | `adcb` | `adc_histogram`, bram | SAMP_W 12, BIN_W 6, CNT_W 16 | 155.3 | 150.000 (M 12, O 8) | 171.429 (M 12, O 7) |
 | `utx` | `ipv4_udp_tx`, bram | MAX_PAYLOAD 1472, CSUM 1, TTL 64 | 150.2 | 150.000 (M 12, O 8) | 166.667 (M 10, O 6) |
-| `urx` | `ipv4_udp_rx`, base | N_PORTS 4, CHECK_UDP 1, ACCEPT_BCAST 1, ACCEPT_MCAST 1 | 132.0 | 128.571 (M 9, O 7) | 142.857 (M 10, O 7) |
+| `utl` | `ipv4_udp_tx`, lutram | MAX_PAYLOAD 8972, CSUM 1, TTL 64 | 125.9 | 125.000 (M 10, O 8) | 137.500 (M 11, O 8) |
 
 Clock rule, fixed before choosing: the MMCM takes the 100 MHz board clock with DIVCLK_DIVIDE 1, an integer CLKFBOUT_MULT
 (VCO 600 to 1200 MHz) and an integer CLKOUT0_DIVIDE. The claim clock is the highest such frequency at or below the quoted Fmax.
-The stress clock is the one nearest to 1.10 times the quoted Fmax (achieved ratios 1.103, 1.104, 1.110 and 1.082). The achieved
+The stress clock is the one nearest to 1.10 times the quoted Fmax (achieved ratios 1.103, 1.104, 1.110 and 1.092). The achieved
 frequency is read back on the board from a gated edge counter (1 ms of the 100 MHz clock) and must be within 0.5 % of the
 intended value, else the run is void, not a fail.
 
-The `urx` row is driven by the library's own `ipv4_udp_tx` as the frame source (valid IPv4 and UDP checksums need a generator),
-at the same clock. The source is not under test, but a failed path in it would also fail the row; the report names the worst
-path of each build, so this is visible.
+`utl` has the smallest quoted margin in the library (+0.059 ns at 8 ns, an estimate of 125.9 MHz), so it is the row most
+likely to show a gap.
 
 ## Harness (the same for every row)
 
@@ -49,11 +49,8 @@ words; one LUT level, so the harness is not the slowest part.
 - `adcd`, `adcb`: clear the histogram, then 2^21 cycles in which `s_valid` is high when `lfsr[3:0] != 0` and `s_data = lfsr[11:0]`;
   drain; read all 64 bins, then min, max, total and overflow into the signature. The counts (and so the signature) are also
   computed by an independent Python model of the LFSR and the histogram; it must equal the simulation signature.
-- `utx`: 2^20 cycles in which the harness sends datagrams of 1 to 32 payload bytes from the LFSR (destination MAC, IP and ports
+- `utx`, `utl`: 2^20 cycles in which the harness sends datagrams of 1 to 32 payload bytes from the LFSR (destination MAC, IP and ports
   from the LFSR as well), with the output ready low for 1 cycle in 4 at random; every output byte, with its tlast, is folded.
-- `urx`: the same source feeds `ipv4_udp_rx` (own IP fixed, three of four ports enabled, destination port chosen from
-  the table or an unlisted one, about 1 frame in 16 with one bit flipped at an LFSR-chosen byte); every output beat and every
-  event strobe is folded; the output ready is low for 1 cycle in 4 at random.
 
 Wrapper cycle counts and the 2^20/2^21 are the values above; the number of folded words per row is recorded in the simulation
 reference. The harness does not stop on failure and does not print the expected signature on the board; the host compares.
