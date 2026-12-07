@@ -58,7 +58,12 @@ def main() -> int:
                   "loads": loads, "f_first_median_mhz": f_first, "f_all_median_mhz": f_all,
                   "ratio_first": round(f_first / fmax, 3) if f_first else None, "margin_first_pct": round((f_first / fmax - 1) * 100, 1) if f_first else None,
                   "ratio_all": round(f_all / fmax, 3) if f_all else None, "margin_all_pct": round((f_all / fmax - 1) * 100, 1) if f_all else None,
+                  "f_top_clean_median_mhz": med([x["f_clean_mhz"] for x in loads if x["f_first_mhz"] is None and x["f_clean_mhz"] is not None]) if not firsts else None,
                   "bitstream_sha256": b["bitstream_sha256"], "build_id": b["build_id"]}
+    for r in out.values():
+        top = r["f_top_clean_median_mhz"]
+        r["ratio_top_clean"] = round(top / r["fmax_tool_mhz"], 3) if top else None
+        r["margin_top_clean_pct"] = round((top / r["fmax_tool_mhz"] - 1) * 100, 1) if top else None
     (HERE / "records/summary.json").write_text(json.dumps(out, indent=1) + "\n")
     rows = ["| Circuit | Tool Fmax (MHz) | Load | Last clean (MHz) | First failure (MHz) | All fail (MHz) | Stop | Die temp (C) | VCCINT (V) |", "|---|---|---|---|---|---|---|---|---|"]
     for n, r in out.items():
