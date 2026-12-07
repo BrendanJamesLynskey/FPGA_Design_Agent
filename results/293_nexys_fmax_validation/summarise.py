@@ -26,8 +26,8 @@ def main() -> int:
     builds = json.loads((HERE / "records" / "builds.json").read_text())
     ref = json.loads((HERE / "reference.json").read_text())["rows"]
     (HERE / "records" / "board").mkdir(exist_ok=True)
-    out, md = {}, ["| Row | Point | Test clock (MHz) | Routed WNS (ns) | Board runs passed | Measured clock (kHz) | Signature | Reference |",
-                   "|---|---|---|---|---|---|---|---|"]
+    out, md = {}, ["| Row | Point | Test clock (MHz) | Routed WNS (ns) | In-context Fmax estimate (MHz) | Against quoted (%) | Board runs passed | Measured clock (kHz) | Signature | Reference |",
+                   "|---|---|---|---|---|---|---|---|---|---|"]
     for n, b in builds.items():
         bf = ROOT / "results" / "board_v2" / f"{n}.json"
         if not bf.is_file():
@@ -41,14 +41,16 @@ def main() -> int:
         khz = sorted({c.get("measured_khz") for c in sc if c.get("measured_khz") is not None})
         temps = [c["now"]["TEMPERATURE"] for c in conds if c.get("now")]
         row = {"row": b["row"], "kind": b["kind"], "test_clock_mhz": b["test_clock_mhz"], "quoted_fmax_mhz": b["quoted_fmax_mhz"],
-               "wns_ns": b["test_clock"]["wns_ns"], "whs_ns": b["test_clock"]["whs_ns"], "runs": d["runs"], "passed": d["passed"],
+               "wns_ns": b["test_clock"]["wns_ns"],
+               "in_context_fmax_mhz": round(1000.0 / (1000.0 / b["test_clock_mhz"] - b["test_clock"]["wns_ns"]), 1),
+               "versus_quoted_pct": round(100.0 * (1000.0 / (1000.0 / b["test_clock_mhz"] - b["test_clock"]["wns_ns"]) / b["quoted_fmax_mhz"] - 1.0), 1), "whs_ns": b["test_clock"]["whs_ns"], "runs": d["runs"], "passed": d["passed"],
                "signatures_seen": sigs, "reference_sig": ref[b["row"]]["sig"], "measured_khz": khz,
                "inside_roc_all_runs": all(c.get("inside_roc") for c in conds), "die_temp_c_range": [min(temps), max(temps)] if temps else None,
                "vccint_v_range": [min(c["now"]["VCCINT"] for c in conds), max(c["now"]["VCCINT"] for c in conds)],
                "worst_path_source": b["worst_setup_path"]["source"], "worst_path_destination": b["worst_setup_path"]["destination"],
                "flow_gates_pass": b["gates_pass"], "build_id": b["build_id"], "bitstream_sha256": b["bitstream_sha256"]}
         out[n] = row
-        md.append(f"| {b['row']} | {KIND[b['kind']]} | {b['test_clock_mhz']} | {row['wns_ns']} | {d['passed']} of {d['runs']} | "
+        md.append(f"| {b['row']} | {KIND[b['kind']]} | {b['test_clock_mhz']} | {row['wns_ns']} | {row['in_context_fmax_mhz']} | {row['versus_quoted_pct']} | {d['passed']} of {d['runs']} | "
                   f"{', '.join(map(str, khz))} | {', '.join(sigs)} | {row['reference_sig']} |")
     (HERE / "records" / "summary.json").write_text(json.dumps(out, indent=1) + "\n")
     (HERE / "records" / "summary.md").write_text("\n".join(md) + "\n")

@@ -55,3 +55,13 @@ tool too; before brief 150 it told the model to run `python3 -m flow.ipvariants 
 ## Measured
 
 The retrieval probe, its labelled set and the stage-1 trial are in [results/150_ip_lookup](../results/150_ip_lookup/README.md).
+
+## Which figures are board-validated (brief 293)
+
+The Fmax and the other figures the lookup reads are block-alone estimates, one run each. Two blocks have also been run on the Nexys A7-100T
+at clocks around those figures: `adc_histogram` (both variants, SAMP_W 12, BIN_W 6, CNT_W 16) and `ipv4_udp_tx` (bram at MAX_PAYLOAD 1472
+and lutram at 8972). Each gave the simulation's signature in three of three runs at its quoted figure and at a clock above it, and the
+routed slack of the harness build is in [results/293_nexys_fmax_validation](../results/293_nexys_fmax_validation/README.md). The page says
+what that shows: nothing the library quotes was contradicted, the harness did not fail even far above the tool's slack, and for both
+`adc_histogram` variants the quoted clock itself had negative slack in the harness build (by about 4 to 6 % of the quoted figure). Every other
+block and variant is not board-validated, and the lookup does not mark any entry as such.
