@@ -4,7 +4,7 @@
 
 **Not verified: no requirement of 8 has passing evidence.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `79143bab402a05227b955b3ef5faf11026dae739` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `a55961ce219ce913adb754cf92e9dc681465881e` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 Traceability summary: 8 requirements (6 functional, 2 interface); 0 verified; 7 partially verified (the required mix of methods is not met); 1 stale; 0 of 8 requirements agreed by a human, 0 agreed on the owner's delegation (not human), 8 draft; 7 resting only on the implementing agent's own tests; 0 human and 0 delegated review(s) recorded.
 
@@ -17,7 +17,7 @@ Traceability summary: 8 requirements (6 functional, 2 interface); 0 verified; 7 
 | Every requirement meets its required method mix | not yet measured (counts as not met) | not yet measured: the required method mix per requirement kind is brief 143a; the collector does not supply it yet |
 | The bench passes the mutation floor | not yet measured (counts as not met) | not yet measured: the mutation score and floor are brief 143b; the collector does not supply them yet |
 | The formal results pass the rigour checks | met | no SymbiYosys item in the testplan, so there is no proof to check for vacuity or depth (a Lean item is checked by the kernel, see its tier) |
-| The evidence is fresh | NOT met | 1 items are stale (a file they are about changed after the evidence was recorded) |
+| The evidence is fresh | NOT met | 1 item is stale (a file they are about changed after the evidence was recorded) |
 
 ## Requirements
 

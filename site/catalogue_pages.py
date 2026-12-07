@@ -143,7 +143,7 @@ def index_body(C):
             continue
         cards = []
         for r in sorted(by_dom[d], key=lambda r: (r["set"] != "v1", r["id"])):
-            res = (f'{r["hidden_passes"]} of {r["runs"]} agent runs passed' if r["runs"] else "no agent run yet")
+            res = (f'{r["hidden_passes"]} of {r["runs"]} agent {"run" if r["runs"] == 1 else "runs"} passed' if r["runs"] else "no agent run yet")
             cards.append(f'<li class="pcard" data-domain="{d}" data-tier="{E(r["tier"])}" data-board="{E(r["board"])}">'
                          f'<a href="problems/{E(r["id"])}.html"><span class="pt">{E(r["heading"])}</span></a>'
                          f'<span class="pm mono">{E(r["id"])}</span>'
@@ -264,7 +264,7 @@ def task_body(T, C, prev, nxt):
             rec = f'{BLOB}results/course/{E(T["id"])}/run_{r["run"]}.json'
             q = "" if r["wns_ns"] is None else f'{r["wns_ns"]:+.3f}'
             rows.append([f'<a href="{rec}">run {r["run"]}</a>', E(r["date"]), E(OUTCOME.get(r["outcome"], r["outcome"])),
-                         f'{r["tests_passed"]} of {r["tests_total"]}', q, "" if r["lut"] is None else str(r["lut"]),
+                         ("bench did not start (counts as failed)" if not r["tests_total"] else f'{r["tests_passed"]} of {r["tests_total"]}'), q, "" if r["lut"] is None else str(r["lut"]),
                          "" if r["ff"] is None else str(r["ff"]), "" if r["dsp"] is None else str(r["dsp"]),
                          E(r["failure_class"] or "none")])
         k = sum(1 for r in T["runs"] if r["hidden_pass"])

@@ -126,7 +126,7 @@ def axi_matrix(spec: list) -> dict:
         rules = r["lite_rules"]["total"] + r["stream_rules"]["total"] > 0
         data = r["summary"]["sb_mism"] > 0 or sink["data_mism"] + sink["keep_mism"] + sink["last_mism"] > 0
         rows.append({"label": s["label"], "tag": s["tag"], "flags": [rules, data, None if stream else bool(r["amd_pc_asserted"])]})
-    cols = ["Protocol rules (ours)", "Data checks (ours)", "AMD protocol checker"]
+    cols = ["Protocol rules (own)", "Data checks (own)", "AMD protocol checker"]
     return {"cols": cols, "rows": rows,
             "totals": [sum(1 for r in rows if r["flags"][i]) for i in range(3)],
             "n": len(rows)}
@@ -150,7 +150,8 @@ def formal_table() -> dict:
     for j in n["jobs"]:
         t = j["job"].split()[-1]
         m = {"bmc": "bounded", "cover": "cover", "prove": "k-induction"}[t]
-        rows.append({"block": j["entry"], "what": j["what"], "method": m, "status": j["status"], "seconds": j["seconds"]})
+        what = j["what"].replace("a report and a leave leave", "a report followed by a leave message")   # the record's cover name repeats a word
+        rows.append({"block": j["entry"], "what": what, "method": m, "status": j["status"], "seconds": j["seconds"]})
     return {"rows": rows}
 
 
