@@ -52,9 +52,9 @@ module m4_wrap_add #(
 
     // the slow adder's lookahead: carry into segment s from the generate and propagate of segments below
     logic [NS-1:0] cin_n;
-    always_comb begin
-        cin_n[0] = 1'b0;
-        for (int s = 1; s < NS; s++) cin_n[s] = seg_g[s-1] | (seg_p[s-1] & cin_n[s-1]);
+    assign cin_n[0] = 1'b0;
+    for (genvar s = 1; s < NS; s++) begin : g_cin
+        assign cin_n[s] = seg_g[s-1] | (seg_p[s-1] & cin_n[s-1]);
     end
 
     always_ff @(posedge clk) begin

@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `3b7a8103caaad97bb488a9b4d48b782440f62c71` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `ea2db4ed25edda35db73c4f08d443cfcb89d7404` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -41,13 +41,13 @@ Every file this record covers, with its SHA-256 at generation (11 files). `absen
 
 | File | SHA-256 |
 |---|---|
-| `designs/b294_nexys_margin/handover.yaml` | `d0b9cba2de70387e4c613e2c26bd27fcbab46f099595dc9dc39e52445c124764` |
+| `designs/b294_nexys_margin/handover.yaml` | `5132a583d97c71772aabfcc8e1dff276fd09731c79374e3c5a81d4b651fdb6b7` |
 | `designs/b294_nexys_margin/rtl/b294_nexys_margin_top.sv` | `a8c3d1cbfb9131122a0db28fbbe3592a15cf2ccbfbdd70953a76420c4fec0e64` |
 | `designs/b294_nexys_margin/rtl/m4_core.sv` | `6d3c1f1680233b196d8cc9fa2cee92e52d5eb4be3e899244b8a3ed9c136babfc` |
 | `designs/b294_nexys_margin/rtl/m4_drp_seq.sv` | `cc4e3654fdd041a6d4f6ab76b0e3dcdf8bc7166619e8c8c8a7d0708eeb947cff` |
 | `designs/b294_nexys_margin/rtl/m4_mmcm_tab.sv` | `012c84e8c7ae30f1919a4018f59fa006d10918221d0d930c9ee06b2c65c8bea8` |
 | `designs/b294_nexys_margin/rtl/m4_regs.sv` | `5cc44ea470ffb48923088ab250ff7b621a1c9898cc124a1cd56204edfbb564c3` |
-| `designs/b294_nexys_margin/rtl/m4_wrap_add.sv` | `93a38e53c0fc744dd1ea4739688d21472e954d267bcb83afd39b89f61b6fb9dd` |
+| `designs/b294_nexys_margin/rtl/m4_wrap_add.sv` | `064ca781f6a39ea5a293033594a982d92d411b57a5d126a357ca5042695ee6ba` |
 | `designs/b294_nexys_margin/rtl/m4_xadc.sv` | `00f90a3a21c3f1bdd0bc1350458bc36392bec4805dc804561ac6d4f206e54c89` |
 | `designs/b294_nexys_margin/tests/test_b294_harness.py` | `033d5de00d476029a42a1a9f4386751b6a2246e1d38ae818c7b8f76c1da70b3a` |
 | `results/294_nexys_timing_margin/records/board/b294_pt_adcd_b.json` | `fe986dddd63b5379ec37c07fd014ffaefd74c7714e07f1cae4f270872d7d475e` |

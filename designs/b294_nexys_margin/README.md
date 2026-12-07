@@ -67,7 +67,7 @@ Interfaces:
 | build the tracked default build; needs local Vivado 2026.1 and a heavy slot (take_heavy_slot.sh) | `flow/run_vivado.sh designs/b294_nexys_margin base` | yes | about 5 min |
 | build and run the sweeps of brief 294; needs Vivado 2026.1, a heavy slot and the board lock | `see results/294_nexys_timing_margin/README.md, Reproduce` | yes | about 45 min |
 
-Tool: Vivado 2026.1. Build ID of the inputs at handover: `4fc82d26` (`python flow/manifest.py show designs/b294_nexys_margin`: what a rebuild of today's sources and flow would carry; it changes when any build input or the flow changes, so it can differ from the build ID in an older evidence record). Knowledge-bank pin: `eaf6794`.
+Tool: Vivado 2026.1. Build ID of the inputs at handover: `123eefee` (`python flow/manifest.py show designs/b294_nexys_margin`: what a rebuild of today's sources and flow would carry; it changes when any build input or the flow changes, so it can differ from the build ID in an older evidence record). Knowledge-bank pin: `eaf6794`.
 
 | File | What |
 |---|---|
