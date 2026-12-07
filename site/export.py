@@ -219,7 +219,9 @@ def packs():
     for m in re.finditer(r"^\| (`[^`]+`|\*\*[^|]+\*\*) \| ([^|]+) \| ([^|]+) \| (\d+|-) \| ([\d,-]+|-) \| ([\d,]+|see[^|]*|-) ", t, re.M):
         rows.append({"unit": m.group(1).replace("`", "").strip("*"), "name": re.sub(r"\s*\(.*", "", m.group(2)).strip(), "skills": m.group(4),
                      "bytes": m.group(6).split(" ")[0] if m.group(6)[0].isdigit() else None})
-    return {"units": [x for x in rows if x["bytes"]], "sections": 61}
+    import expertise
+    c = expertise.packs_section_counts()      # (unit, section) -> skills, from the "By section" table
+    return {"units": [x for x in rows if x["bytes"]], "sections": len({s for _, s in c}), "units_n": len({u for u, _ in c})}
 
 
 def evaldata():

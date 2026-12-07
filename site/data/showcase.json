@@ -404,7 +404,7 @@
    "id": "nl_debug",
    "limits": {
     "next": [
-     "Our own capture core behind the same front end: triggers changed without a rebuild, more than one clock domain, no port limit.",
+     "A capture core of the project's own behind the same front end: triggers changed without a rebuild, more than one clock domain, no port limit.",
      "Offer the tools to the agent's repair loop, measured in a pre-registered comparison.",
      "Supply and temperature samples on the same timeline as the digital signals."
     ],
@@ -720,9 +720,9 @@
      "text": "Not done yet: the programs carry requirement tags, but nothing reads them yet."
     }
    ],
-   "headline": "A hardware checker that watches an AXI4-Lite bus and an AXI4-Stream link and names the rule a bug breaks. On the Digilent Nexys A7-100T (xc7a100tcsg324-1, Vivado 2026.1) it flagged the expected rule in all 6 runs with a seeded protocol bug (8 faults), and against our own peripheral and stream FIFO the board's traffic matched simulation cycle for cycle in 13 of 13 runs.",
+   "headline": "A hardware checker that watches an AXI4-Lite bus and an AXI4-Stream link and names the rule a bug breaks. On the Digilent Nexys A7-100T (xc7a100tcsg324-1, Vivado 2026.1) it flagged the expected rule in all 6 runs with a seeded protocol bug (8 faults), and against the project's own peripheral and stream FIFO the board's traffic matched simulation cycle for cycle in 13 of 13 runs.",
    "hero": {
-    "caption": "One capture from the board, one seeded bug: our peripheral raises the write-response valid signal (BVALID) before any write data has arrived, and the checker flags it in that cycle.",
+    "caption": "One capture from the board, one seeded bug: the project's peripheral raises the write-response valid signal (BVALID) before any write data has arrived, and the checker flags it in that cycle.",
     "data": {
      "alt": "A waveform captured on the board: after the address handshake the peripheral raises BVALID, its write response, before any write data; the checker's B_EARLY rule goes high in that cycle and the write data arrives afterwards.",
      "captions": [
@@ -916,7 +916,7 @@
      "stages": [
       {
        "captions": [
-        "The transactor runs a register program against our peripheral with its early-response bug switched on. The checker watches the bus wires and has armed a capture on its first violation."
+        "The transactor runs a register program against the project's peripheral with its early-response bug switched on. The checker watches the bus wires and has armed a capture on its first violation."
        ],
        "fact": "build 44b780c9",
        "name": "Run",
@@ -973,7 +973,7 @@
     "not_measured": [
      "Coverage of real-world bugs: the bugs were planted by us to demonstrate the checker; this is not a measure of how many unknown bugs it would find.",
      "Full AXI4 (bursts, IDs, outstanding transactions), the slave side and a long soak: the next phase.",
-     "Runs against the block-RAM controller IP core are checked against a model, not cycle for cycle with simulation: the free simulator we used cannot simulate that core.",
+     "Runs against the block-RAM controller IP core are checked against a model, not cycle for cycle with simulation: the free simulator used here cannot simulate that core.",
      "One board, one clock: the stream path is 32 bits wide (the stand-alone stream checker was also synthesised at wider widths), and the bus runs at the board's single system clock.",
      "The proofs are bounded, and the property restatement shares its author with the checker; the AMD checker is the independent check."
     ],
@@ -1097,7 +1097,7 @@
        "9 of 9 fired nothing"
       ],
       [
-       "13 runs on our own peripheral and stream FIFO",
+       "13 runs on the project's own peripheral and stream FIFO",
        "the same RTL in simulation",
        "identical cycle for cycle in 13 of 13; 0 of 936 logged transactions differ"
       ],
