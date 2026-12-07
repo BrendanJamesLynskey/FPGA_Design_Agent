@@ -108,7 +108,7 @@ core.
 `clock_ns` on port `clk` and, since brief 283, the block boundary timed (an input and an output delay of a quarter of the
 period on every other port, against a virtual clock that carries the block's clock insertion: briefs 274 and 276,
 `FDA_OOC_IO_DELAY_FRAC`, `FDA_OOC_IO_REF`, [docs/ooc_clock_source.md](ooc_clock_source.md)). Each point takes a few minutes and up to about 6 GB of memory, so run
-characterisations one at a time. The files are for the Artix-7 (xc7a100t-1) and, for some entries, the Kria K26 (xck26-2LV; since brief 289 the flow models a BUFGCE there, and all 20 K26 rows were re-measured with it in [results/292_k26_remeasure](../results/292_k26_remeasure/README.md); each row keeps the figures measured with no clock-buffer model (insertion about 0.04 ns) in `before_clock_source`, as brief 283's rows keep theirs in `before_boundary`) and the Zynq-7000 (xc7z020-1).
+characterisations one at a time. The files are for the Artix-7 (xc7a100t-1) and, for some entries, the Kria K26 (xck26-2LV; since brief 289 the flow models a BUFGCE there, and all K26 rows (20 base rows and the 10 registered-variant rows of brief 286) were re-measured with it in [results/292_k26_remeasure](../results/292_k26_remeasure/README.md); each row keeps the figures measured with no clock-buffer model (insertion about 0.04 ns) in `before_clock_source`, as brief 283's rows keep theirs in `before_boundary`) and the Zynq-7000 (xc7z020-1).
 
 ```json
 {

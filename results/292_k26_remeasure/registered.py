@@ -25,5 +25,8 @@ for block, var, base in PAIRS:
                               "variant_wns": r["wns_ns"], "variant_worst": r["worst_path_port"], "variant_before_clock_source_wns": rb["wns_ns"]},
                     "variant_lut": [rb["lut"], r["lut"]], "variant_vs_before_pct": round(100 * (r["fmax_mhz"] - rb["fmax_mhz"]) / rb["fmax_mhz"], 1)})
 (HERE / "records" / "registered.json").write_text(json.dumps(out, indent=1) + "\n")
+summ = {"rows": len(out), "gain_before": sum(o["before"]["gain_pct"] > 3 for o in out), "gain_after": sum(o["after"]["gain_pct"] > 3 for o in out),
+        "loss_before": sum(o["before"]["gain_pct"] < -3 for o in out), "loss_after": sum(o["after"]["gain_pct"] < -3 for o in out)}
+(HERE / "records" / "registered_summary.json").write_text(json.dumps(summ, indent=1) + "\n")
 for o in out:
     print(o["block"], o["variant"], list(o["params"].values())[:1], "before", o["before"]["variant_fmax"], o["before"]["base_fmax"], o["before"]["gain_pct"], "now", o["after"]["variant_fmax"], o["after"]["base_fmax"], o["after"]["gain_pct"], o["after"]["variant_worst"])
