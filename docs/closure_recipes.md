@@ -104,6 +104,7 @@ Placer directives can give **bit-identical** placements on a design (the decoder
   `built` trust needs two *distinct* placements when the fingerprints were recorded (older evidence without them keeps the count tried).
 * **What a fingerprint cannot show.** A different hash proves a different placement (a different site for at least one primitive), not a meaningfully different one. An identical hash proves an identical placement, not that the
   design's behaviour is equal (it is: same sites, same routes, same netlist). Records made before this brief have no fingerprint; their identity is judged only from reports, as a hint (`results/284_placement_fingerprint/retro_count.py`).
+* **In the tournament (brief 287).** `flow/tournament.py` records the same fingerprint on every implementation run and applies the same rule: a candidate whose fingerprint equals an earlier entrant's is `duplicate_of` it, counts against the budget, is not ranked and is not carried into the top k ([docs/tournament.md](tournament.md)).
 * **Cost.** Measured in the report (seconds to dump and to hash per design size). The routing lines dominate: the build flow writes them after routing; see the report for the size at which that stops being cheap.
 
 ## Where it plugs in
