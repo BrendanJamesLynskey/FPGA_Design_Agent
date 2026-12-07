@@ -11,7 +11,8 @@ drives it, so the tool times the insertion delay.
     python3 flow/ooc_clock_src.py <part>     # print the site for a part, or "none"
 
 ``site(part)`` gives the property value (BUFGCTRL_X0Y16 for a 7-series or Zynq-7000 part: the site AMD's method and the brief 271 runs used; every 7-series device
-has BUFGCTRL_X0Y0 to X0Y31), and ``None`` for a part it was not measured on (the run then keeps no buffer, as before). The environment variable
+has BUFGCTRL_X0Y0 to X0Y31; BUFGCE_X0Y24 for the Kria K26, brief 289: before it the K26 had no entry, so no buffer was modelled and its insertion read 0.04 ns against
+1.8 ns on the 7-series; the K26 has BUFGCE_X0Y0 to X0Y95 and the four sites tried gave 2.2 to 3.0 ns), and ``None`` for a part it was not measured on (the run then keeps no buffer, as before). The environment variable
 ``FDA_OOC_CLK_SRC`` overrides it: a site name, or ``none`` to turn the property off (the old behaviour, for a before and after comparison).
 
 Brief 274 adds the boundary delays. A block-alone run leaves its ports unconstrained, so a path from a register on a gated clock to an output port was never timed
@@ -32,7 +33,7 @@ except ImportError:                                   # run as a script
     import fmax_cap                                   # type: ignore[no-redef]
 
 #: families (flow/fmax_cap.py keys) the site was measured on
-SITES = {"a7": "BUFGCTRL_X0Y16", "z7": "BUFGCTRL_X0Y16"}
+SITES = {"a7": "BUFGCTRL_X0Y16", "z7": "BUFGCTRL_X0Y16", "k26": "BUFGCE_X0Y24"}
 ENV = "FDA_OOC_CLK_SRC"
 ENV_IO = "FDA_OOC_IO_DELAY_FRAC"
 ENV_REF = "FDA_OOC_IO_REF"
