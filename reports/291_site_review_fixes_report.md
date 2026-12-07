@@ -28,7 +28,7 @@ Added: changes entry for this PR (#423 assumed; check the number), `merged_prs.j
 ## How it was verified
 
 - `flow/tests/test_291_summary_line.py`, `flow/tests/test_116_traceability.py`, `flow/tests/test_125_lean_tier.py`: all pass except `test_the_driver_feeds_the_checker_back_and_stops_when_it_builds`, which needs the Lean toolchain (`lake` is not installed on this PC; unrelated to this change).
-- `site/export.py` and `site/build.py` regenerated; `pytest site/tests` and `flow/doccheck.py --check --strict`: see the PR description for the final results.
+- `site/export.py` and `site/build.py` regenerated; `pytest site/tests`: 188 passed, 2 skipped. Agent and flow tests (`agent/tests/test_267_documents.py`, `test_116_traceability.py`, `test_291_summary_line.py`, verified and trace tests, with `FDA_PROMPTS_DIR` at the KB worktree at 57dc8ca, removed afterwards): 166 passed. `python flow/doccheck.py --check --strict`: exit 0. CI run queued for the head SHA on PR #423.
 
 ## Illustrative
 
