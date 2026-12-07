@@ -66,6 +66,15 @@ Its weight (1.0) is below every other rule's, so the search tries it only after 
 The measurement did not meet the rule, so the default stays: no committed build uses a pblock, and a design that has none is not changed
 (`agent/tests/test_248_pblock.py` checks the generated lines against the Tcl of the real runs and that nothing else moves).
 
+**The 248 study runner counts distinct placements (brief 290).** `python3 -m tools.pblock248.run_matrix <design>` writes the fingerprint of `flow/placement_id.py` for every run (the same
+Tcl as the closure runner, `flow/placement_id.tcl`: a dump after place and one after the last step, kept as `placement_id.json` in the run folder) and ends with "N distinct placements of M runs".
+A run whose placement and routing fingerprint equals an earlier setting's of the same design and arm (earlier = `SEEDS` order) is recorded as `duplicate_of` that setting. Different arms are never
+compared: arms B and C hold a pblock, so they differ by construction. The budget rule is the closure search's and the tournament's: every run is still made, a duplicate uses its share of the
+budget and is not a separate placement. A failed run, or a run without a fingerprint, is never a duplicate. `tools.pblock248.collect` copies `placement_id.json`, adds `fingerprint` and
+`duplicate_of` to `runs.json` and `summary.csv`, and adds a `distinct` block to `decision.json` per arm, per design and overall; the registered decision rule is applied to the same rows as before.
+The recorded 45 runs carry no fingerprint and were not re-run or edited ([results/248_pblock](../results/248_pblock/README.md) keeps its brief 284 note as the retro-count). Checked with a mocked runner
+(a duplicate, all distinct, a failed run), no Vivado: [agent/tests/test_290_pblock_fingerprint.py](../agent/tests/test_290_pblock_fingerprint.py).
+
 The thresholds are first values chosen before the measurement, not fitted; they change only with a dated note and a measurement.
 
 ## The search
