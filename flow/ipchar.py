@@ -194,9 +194,11 @@ def record(block: str, part: str, js: list[dict]) -> Path:
         prev = rows.get((j["variant"], json.dumps(j["params"], sort_keys=True)))
         if timed and prev and prev.get("status") == "ok" and r["status"] == "ok":
             # brief 283: keep the figures of the run made before the boundary was timed, never overwrite them
-            r["before_boundary"] = prev["before_boundary"] if "before_boundary" in prev else {
-                k: prev[k] for k in ("lut", "ff", "wns_ns", "fmax_setup_mhz", "fmax_mhz", "fmax_bound") if k in prev}
-            if "before_boundary" not in prev:
+            # (not for a row of a file that already timed its boundary: brief 286's registered rows were never measured with the ports unconstrained)
+            if "before_boundary" in prev:
+                r["before_boundary"] = prev["before_boundary"]
+            elif not old.get("boundary"):
+                r["before_boundary"] = {k: prev[k] for k in ("lut", "ff", "wns_ns", "fmax_setup_mhz", "fmax_mhz", "fmax_bound") if k in prev}
                 r["before_boundary"]["date"] = old.get("date")
         if prev and prev.get("status") == "ok" and r["status"] == "ok":
             if since_289:
