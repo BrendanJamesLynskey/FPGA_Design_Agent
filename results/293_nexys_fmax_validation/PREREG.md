@@ -1,0 +1,112 @@
+# Pre-registration, brief 293: do the IP library's quoted Fmax figures hold on the Nexys A7?
+
+Written 2026-12-07 before any build or board run. Part `xc7a100tcsg324-1` (Nexys A7-100T, speed grade -1), the same part and
+speed grade as the `ip_lib/<block>/char/xc7a100tcsg324-1.json` rows, so no grade difference needs correcting. Vivado 2026.1.
+The quoted figures are the committed char rows of main at `f131586e2` (brief 283, boundary timed, one out-of-context run each at
+a 4 ns or 8 ns target; Fmax = 1000 / (period - WNS), an estimate).
+
+## Question
+
+For each chosen library row: does the block give the right answer on the board at a clock at or just below its quoted Fmax, and
+what happens at a clock about 10 % above it? A pass at a positive-slack clock supports the quoted figure. A fail at a clock whose
+routed slack is not negative would show a gap in the characterisation (constraints, boundary or clocking).
+
+## Rows (3 blocks, 4 rows)
+
+The blocks are chosen from the library entries that have an xc7a100t char row and are not touched by PR #418 (which changes
+`arp_responder`, `crc32_step`, `dds_awg`, `fir`, `icmp_echo`, `igmp_join`, `ipv4_udp_rx`'s neighbours and `mdio_master`;
+`ipv4_udp_rx` itself is not in that list). `eth_mac_rgmii` is left out: its worst path is on the RGMII output ports, which the
+board's RMII PHY cannot exercise. All four rows below have a worst path of `none` (internal) in the char file, so the quoted
+figure is not set by the out-of-context I/O budget.
+
+| Row | Block and variant | Parameters | Quoted Fmax (MHz) | Claim clock (MHz) | Stress clock (MHz) |
+|---|---|---|---|---|---|
+| `adcd` | `adc_histogram`, dist_ram | SAMP_W 12, BIN_W 6, CNT_W 16 | 181.4 | 180.000 (M 9, O 5) | 200.000 (M 6, O 3) |
+| `adcb` | `adc_histogram`, bram | SAMP_W 12, BIN_W 6, CNT_W 16 | 155.3 | 150.000 (M 12, O 8) | 171.429 (M 12, O 7) |
+| `utx` | `ipv4_udp_tx`, bram | MAX_PAYLOAD 1472, CSUM 1, TTL 64 | 150.2 | 150.000 (M 12, O 8) | 166.667 (M 10, O 6) |
+| `urx` | `ipv4_udp_rx`, base | N_PORTS 4, CHECK_UDP 1, ACCEPT_BCAST 1, ACCEPT_MCAST 1 | 132.0 | 128.571 (M 9, O 7) | 142.857 (M 10, O 7) |
+
+Clock rule, fixed before choosing: the MMCM takes the 100 MHz board clock with DIVCLK_DIVIDE 1, an integer CLKFBOUT_MULT
+(VCO 600 to 1200 MHz) and an integer CLKOUT0_DIVIDE. The claim clock is the highest such frequency at or below the quoted Fmax.
+The stress clock is the one nearest to 1.10 times the quoted Fmax (achieved ratios 1.103, 1.104, 1.110 and 1.082). The achieved
+frequency is read back on the board from a gated edge counter (1 ms of the 100 MHz clock) and must be within 0.5 % of the
+intended value, else the run is void, not a fail.
+
+The `urx` row is driven by the library's own `ipv4_udp_tx` as the frame source (valid IPv4 and UDP checksums need a generator),
+at the same clock. The source is not under test, but a failed path in it would also fail the row; the report names the worst
+path of each build, so this is visible.
+
+## Harness (the same for every row)
+
+`designs/b293_nexys_fmax`: the board clock feeds the test shell (115200 baud UART) directly; an MMCM makes the test clock for
+the block under test and its harness; control and results cross between the two domains through XPM clock-domain-crossing
+macros (single-bit levels, and a quasi-static word set read only after `done`). Test-clock logic: a 32-bit Galois LFSR
+(polynomial mask `0x80200003`, seed `0xC0DE1234`, re-seeded at every start), a per-block wrapper, and a signature register.
+Every wrapper registers its inputs from the LFSR and its outputs into the signature, so the block's boundary is flop to flop.
+The signature is `sig <= (sig << 1) ^ (sig[31] ? 0x04C11DB7 : 0) ^ d` for each word `d` the wrapper offers, with a count of
+words; one LUT level, so the harness is not the slowest part.
+
+- `adcd`, `adcb`: clear the histogram, then 2^21 cycles in which `s_valid` is high when `lfsr[3:0] != 0` and `s_data = lfsr[11:0]`;
+  drain; read all 64 bins, then min, max, total and overflow into the signature. The counts (and so the signature) are also
+  computed by an independent Python model of the LFSR and the histogram; it must equal the simulation signature.
+- `utx`: 2^20 cycles in which the harness sends datagrams of 1 to 32 payload bytes from the LFSR (destination MAC, IP and ports
+  from the LFSR as well), with the output ready low for 1 cycle in 4 at random; every output byte, with its tlast, is folded.
+- `urx`: the same source feeds `ipv4_udp_rx` (own IP fixed, three of four ports enabled, destination port chosen from
+  the table or an unlisted one, about 1 frame in 16 with one bit flipped at an LFSR-chosen byte); every output beat and every
+  event strobe is folded; the output ready is low for 1 cycle in 4 at random.
+
+Wrapper cycle counts and the 2^20/2^21 are the values above; the number of folded words per row is recorded in the simulation
+reference. The harness does not stop on failure and does not print the expected signature on the board; the host compares.
+
+## Reference and pass rule
+
+The reference signature of each row is the signature of the same RTL (`designs/b293_nexys_fmax/rtl` plus the library files) in
+Icarus Verilog, with the test clock driven directly, same seed and cycle count. It does not depend on the clock, so the claim
+and stress point of a row share it. It is committed in `results/293_nexys_fmax_validation/reference.json` before the first board run.
+
+One **run** is: a fresh SRAM load of the point's bitstream, then two starts of the test (the second after `done` was cleared).
+A run **passes** when, for both starts: the signature and the word count equal the reference, `done` was seen, the MMCM's
+`locked` was high, and the measured test clock was within 0.5 % of intended. The point's result is the number of passing runs
+of 3. Runs are made by `flow/board_check.py <design> --runs 3`; the programming step keeps its own checks (device is the
+xc7a100t by cable serial, build ID read back over JTAG and UART, power and Tj gates).
+
+## What counts as the claim holding
+
+For each row, with the routed WNS of the test clock (all paths of that clock, from the post-route timing summary of the same
+bitstream; and the worst path through the block's hierarchy, reported separately):
+
+| Claim clock | Result |
+|---|---|
+| WNS >= 0 and 3/3 runs pass | **Held** |
+| WNS >= 0 and any run fails | **Gap in the characterisation**; explained in the report (the finding) |
+| WNS < 0 | Not reproduced in this context (the block-alone estimate does not carry over to this placement); the board result is still reported |
+
+| Stress clock | Meaning |
+|---|---|
+| WNS < 0 and a run fails | Expected, not a finding |
+| WNS < 0 and 3/3 pass | Reported as margin: the tool's slack is conservative at this point (no claim made beyond that die, board and temperature) |
+| WNS >= 0 and any run fails | Gap in the characterisation, explained in the report |
+| WNS >= 0 and 3/3 pass | Held |
+
+One build per point (default flow strategy, one routing). If a claim clock has WNS < 0 the row gets one added point at
+the highest integer-MMCM clock at or below `1000 / (T - WNS)` of that build; it is recorded as an amendment below, as a choice
+made after seeing a result. No other point is added or dropped after a result.
+
+## Board and conditions
+
+JTAG SRAM loads only, through `flow/program.py` inside `flow/board_check.py`, never flash. Wall power; the build's `report_power`
+must pass the 2.0 W and 85 C gate (the harness is small, the gate is checked as always). Die temperature, VCCINT, VCCAUX and
+VCCBRAM are read at every programming step by `program.tcl` (with the latched minimum and maximum) and judged against the
+Artix-7 -1 recommended operating conditions; a run with a reading outside them is void and repeated. The XADC cannot see
+nanosecond supply droop. One board hold at a time through `_handoff/nexys_board.lock`, under 30 minutes, released between
+rows. What the board ran last is recorded in the README.
+
+## Not claimed
+
+Timing at other temperatures, voltage corners, speed grades or placements; this die is one sample (the board's, at room
+temperature). A pass shows that these 3 loads worked on one die at one temperature; a slack-positive pass at the claim clock does
+not change the characterisation process, which stays an estimate from one out-of-context run.
+
+## Amendments
+
+(none yet)
