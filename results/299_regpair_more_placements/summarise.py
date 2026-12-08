@@ -121,7 +121,7 @@ def main() -> int:
     fb = {row: [per[b]["f_first_median_mhz"] for b in counted[row]] for row in counted}
     ft = {row: [per[b]["fmax_tool_mhz"] for b in counted[row]] for row in counted}
     fa = {row: [per[b]["f_all_median_mhz"] for b in counted[row] if per[b]["f_all_median_mhz"] is not None] for row in counted}
-    rng = lambda v: {"n": len(v), "lowest": min(v), "highest": max(v), "spread_pct": round((max(v) / min(v) - 1) * 100, 1), "median": statistics.median(v)} if v else None   # noqa: E731
+    rng = lambda v: {"n": len(v), "lowest": min(v), "highest": max(v), "spread_pct": round((max(v) / min(v) - 1) * 100, 1), "median": round(statistics.median(v), 3)} if v else None   # noqa: E731
     ranges = {row: {"board_first_mhz": rng(fb[row]), "board_all_mhz": rng(fa[row]), "tool_fmax_mhz": rng(ft[row])} for row in counted}
     def decide(key: str) -> str:
         b, r = ranges["igmp_base"][key], ranges["igmp_reg"][key]
