@@ -62,10 +62,10 @@ def main() -> int:
                      "routing_equal": b["fingerprint"]["routing_sha256"] == o["fingerprint"]["routing_sha256"],
                      "wns_equal": b["test_clock"]["wns_ns"] == o["test_clock"]["wns_ns"]}
             repro["reproduced"] = repro["placement_after_place_equal"] and repro["placement_after_route_equal"] and repro["routing_equal"]
-        src = ROOT / "results/board_v2" / f"{n}.json"
-        origin = "this brief"
-        if not src.is_file() and repro and repro["reproduced"]:
+        if repro and repro["reproduced"]:                # a reproduced build of brief 297 counts with 297's board result for it (PREREG.md)
             src, origin = R297 / "board" / f"{n}.json", "brief 297 (reproduced)"
+        else:
+            src, origin = ROOT / "results/board_v2" / f"{n}.json", "this brief"
         if src.is_file():
             dst = HERE / "records/board" / src.name
             if src.resolve() != dst.resolve():
