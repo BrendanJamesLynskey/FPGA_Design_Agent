@@ -1,0 +1,474 @@
+{
+ "search_defaults": {
+  "budget": 6,
+  "beam": 3,
+  "level1_ranked_calls_looked_at": 6
+ },
+ "cases": {
+  "no path-class rule fires (WNS -0.5 only)": {
+   "n_calls": 16,
+   "directive_ranks": {
+    "Explore": 13,
+    "AltSpreadLogic_high": 14,
+    "ExtraNetDelay_high": 15
+   },
+   "first_directive_rank": 13,
+   "order": [
+    {
+     "rank": 1,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_Explore"
+     },
+     "weight": 30.0
+    },
+    {
+     "rank": 2,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_ExtraTimingOpt"
+     },
+     "weight": 29.0
+    },
+    {
+     "rank": 3,
+     "recipe": "impl_set",
+     "args": {
+      "name": "aggressive"
+     },
+     "weight": 28.0
+    },
+    {
+     "rank": 4,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_RefinePlacement"
+     },
+     "weight": 28.0
+    },
+    {
+     "rank": 5,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_NetDelay_high"
+     },
+     "weight": 27.0
+    },
+    {
+     "rank": 6,
+     "recipe": "impl_set",
+     "args": {
+      "name": "extra_timing"
+     },
+     "weight": 27.0
+    },
+    {
+     "rank": 7,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_ExplorePostRoutePhysOpt"
+     },
+     "weight": 26.0
+    },
+    {
+     "rank": 8,
+     "recipe": "impl_set",
+     "args": {
+      "name": "explore"
+     },
+     "weight": 26.0
+    },
+    {
+     "rank": 9,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_WLBlockPlacement"
+     },
+     "weight": 25.0
+    },
+    {
+     "rank": 10,
+     "recipe": "impl_set",
+     "args": {
+      "name": "congestion"
+     },
+     "weight": 25.0
+    },
+    {
+     "rank": 11,
+     "recipe": "phys_opt_options",
+     "args": {
+      "step": "post",
+      "flags": [
+       "placement_opt",
+       "rewire",
+       "critical_cell_opt"
+      ]
+     },
+     "weight": 25.0
+    },
+    {
+     "rank": 12,
+     "recipe": "impl_set",
+     "args": {
+      "name": "extra_netdelay"
+     },
+     "weight": 24.0
+    },
+    {
+     "rank": 13,
+     "recipe": "impl_directive",
+     "args": {
+      "step": "place",
+      "directive": "Explore"
+     },
+     "weight": 22.0
+    },
+    {
+     "rank": 14,
+     "recipe": "impl_directive",
+     "args": {
+      "step": "place",
+      "directive": "AltSpreadLogic_high"
+     },
+     "weight": 21.0
+    },
+    {
+     "rank": 15,
+     "recipe": "impl_directive",
+     "args": {
+      "step": "place",
+      "directive": "ExtraNetDelay_high"
+     },
+     "weight": 20.0
+    },
+    {
+     "rank": 16,
+     "recipe": "retime",
+     "args": {
+      "where": "phys"
+     },
+     "weight": 20.0
+    }
+   ]
+  },
+  "logic-bound (7 levels)": {
+   "n_calls": 17,
+   "directive_ranks": {
+    "Explore": 15,
+    "AltSpreadLogic_high": 16,
+    "ExtraNetDelay_high": 17
+   },
+   "first_directive_rank": 15,
+   "order": [
+    {
+     "rank": 1,
+     "recipe": "retime",
+     "args": {
+      "where": "synth"
+     },
+     "weight": 70.0
+    },
+    {
+     "rank": 2,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_Retiming"
+     },
+     "weight": 62.0
+    },
+    {
+     "rank": 3,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_Explore"
+     },
+     "weight": 30.0
+    },
+    {
+     "rank": 4,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_ExtraTimingOpt"
+     },
+     "weight": 29.0
+    },
+    {
+     "rank": 5,
+     "recipe": "impl_set",
+     "args": {
+      "name": "aggressive"
+     },
+     "weight": 28.0
+    },
+    {
+     "rank": 6,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_RefinePlacement"
+     },
+     "weight": 28.0
+    },
+    {
+     "rank": 7,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_NetDelay_high"
+     },
+     "weight": 27.0
+    },
+    {
+     "rank": 8,
+     "recipe": "impl_set",
+     "args": {
+      "name": "extra_timing"
+     },
+     "weight": 27.0
+    },
+    {
+     "rank": 9,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_ExplorePostRoutePhysOpt"
+     },
+     "weight": 26.0
+    },
+    {
+     "rank": 10,
+     "recipe": "impl_set",
+     "args": {
+      "name": "explore"
+     },
+     "weight": 26.0
+    },
+    {
+     "rank": 11,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_WLBlockPlacement"
+     },
+     "weight": 25.0
+    },
+    {
+     "rank": 12,
+     "recipe": "impl_set",
+     "args": {
+      "name": "congestion"
+     },
+     "weight": 25.0
+    },
+    {
+     "rank": 13,
+     "recipe": "phys_opt_options",
+     "args": {
+      "step": "post",
+      "flags": [
+       "placement_opt",
+       "rewire",
+       "critical_cell_opt"
+      ]
+     },
+     "weight": 25.0
+    },
+    {
+     "rank": 14,
+     "recipe": "impl_set",
+     "args": {
+      "name": "extra_netdelay"
+     },
+     "weight": 24.0
+    },
+    {
+     "rank": 15,
+     "recipe": "impl_directive",
+     "args": {
+      "step": "place",
+      "directive": "Explore"
+     },
+     "weight": 22.0
+    },
+    {
+     "rank": 16,
+     "recipe": "impl_directive",
+     "args": {
+      "step": "place",
+      "directive": "AltSpreadLogic_high"
+     },
+     "weight": 21.0
+    },
+    {
+     "rank": 17,
+     "recipe": "impl_directive",
+     "args": {
+      "step": "place",
+      "directive": "ExtraNetDelay_high"
+     },
+     "weight": 20.0
+    }
+   ]
+  },
+  "routing-bound (70 %), utilisation 75 %": {
+   "n_calls": 18,
+   "directive_ranks": {
+    "Explore": 15,
+    "AltSpreadLogic_high": 16,
+    "ExtraNetDelay_high": 17
+   },
+   "first_directive_rank": 15,
+   "order": [
+    {
+     "rank": 1,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_NetDelay_high"
+     },
+     "weight": 68.0
+    },
+    {
+     "rank": 2,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_ExtraTimingOpt"
+     },
+     "weight": 66.0
+    },
+    {
+     "rank": 3,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Congestion_SpreadLogic_high"
+     },
+     "weight": 64.0
+    },
+    {
+     "rank": 4,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_WLBlockPlacementFanoutOpt"
+     },
+     "weight": 58.0
+    },
+    {
+     "rank": 5,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_Explore"
+     },
+     "weight": 30.0
+    },
+    {
+     "rank": 6,
+     "recipe": "impl_set",
+     "args": {
+      "name": "aggressive"
+     },
+     "weight": 28.0
+    },
+    {
+     "rank": 7,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_RefinePlacement"
+     },
+     "weight": 28.0
+    },
+    {
+     "rank": 8,
+     "recipe": "impl_set",
+     "args": {
+      "name": "extra_timing"
+     },
+     "weight": 27.0
+    },
+    {
+     "rank": 9,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_ExplorePostRoutePhysOpt"
+     },
+     "weight": 26.0
+    },
+    {
+     "rank": 10,
+     "recipe": "impl_set",
+     "args": {
+      "name": "explore"
+     },
+     "weight": 26.0
+    },
+    {
+     "rank": 11,
+     "recipe": "amd_strategy",
+     "args": {
+      "name": "Performance_WLBlockPlacement"
+     },
+     "weight": 25.0
+    },
+    {
+     "rank": 12,
+     "recipe": "impl_set",
+     "args": {
+      "name": "congestion"
+     },
+     "weight": 25.0
+    },
+    {
+     "rank": 13,
+     "recipe": "phys_opt_options",
+     "args": {
+      "step": "post",
+      "flags": [
+       "placement_opt",
+       "rewire",
+       "critical_cell_opt"
+      ]
+     },
+     "weight": 25.0
+    },
+    {
+     "rank": 14,
+     "recipe": "impl_set",
+     "args": {
+      "name": "extra_netdelay"
+     },
+     "weight": 24.0
+    },
+    {
+     "rank": 15,
+     "recipe": "impl_directive",
+     "args": {
+      "step": "place",
+      "directive": "Explore"
+     },
+     "weight": 22.0
+    },
+    {
+     "rank": 16,
+     "recipe": "impl_directive",
+     "args": {
+      "step": "place",
+      "directive": "AltSpreadLogic_high"
+     },
+     "weight": 21.0
+    },
+    {
+     "rank": 17,
+     "recipe": "impl_directive",
+     "args": {
+      "step": "place",
+      "directive": "ExtraNetDelay_high"
+     },
+     "weight": 20.0
+    },
+    {
+     "rank": 18,
+     "recipe": "retime",
+     "args": {
+      "where": "phys"
+     },
+     "weight": 20.0
+    }
+   ]
+  }
+ }
+}
