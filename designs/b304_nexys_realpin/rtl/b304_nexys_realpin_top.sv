@@ -71,7 +71,7 @@ module b304_nexys_realpin_top #(
         .done(done), .sig(sig), .nfold(nfold), .fcnt(fcnt), .errcnt(errcnt), .errmask(errmask));
 
     logic pad_o, pad_i;
-    m6_core #(.BLOCK(BLOCK), .IMPL_SEL(IMPL_SEL), .NCYC(NCYC)) u_core (
+    m6_core #(.IMPL_SEL(IMPL_SEL), .NCYC(NCYC)) u_core (
         .clk(clk_t), .rst(rst_t), .go(go_t), .done(done), .sig(sig), .nfold(nfold), .gate(gate_t), .fclr(fclr_t), .fcnt(fcnt),
         .errcnt(errcnt), .errmask(errmask), .pad_o(pad_o), .pad_i(pad_i));
 

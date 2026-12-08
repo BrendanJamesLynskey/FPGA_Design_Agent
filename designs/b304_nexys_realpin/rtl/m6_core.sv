@@ -18,7 +18,6 @@
 // FAULT 1 (bench only): the pad is read inverted on every 97th clock.
 
 module m6_core #(
-    parameter int          BLOCK    = 5,            // 5: the pad loop (the register map reports it)
     parameter int          IMPL_SEL = 0,            // 0 fabric registers at the pad, 1 registers packed into the pad's logic (IOB TRUE)
     parameter int          NCYC     = 1 << 20,
     parameter int          FAULT    = 0,

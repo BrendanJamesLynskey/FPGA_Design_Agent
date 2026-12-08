@@ -13,7 +13,7 @@ module m6_core_tb;
     always #2.5 clk = ~clk;
     always_ff @(posedge clk) pad_late <= pad_o;
     assign pad_i = PADMODE == 0 ? pad_o : PADMODE == 1 ? pad_late : 1'b1;
-    m6_core #(.BLOCK(5), .IMPL_SEL(IMPL_SEL), .NCYC(NCYC), .FAULT(FAULT)) dut (
+    m6_core #(.IMPL_SEL(IMPL_SEL), .NCYC(NCYC), .FAULT(FAULT)) dut (
         .clk(clk), .rst(rst), .go(go), .done(done), .sig(sig), .nfold(nfold), .gate(gate), .fclr(fclr), .fcnt(fcnt),
         .errcnt(errcnt), .errmask(errmask), .pad_o(pad_o), .pad_i(pad_i));
     integer cycles = 0;

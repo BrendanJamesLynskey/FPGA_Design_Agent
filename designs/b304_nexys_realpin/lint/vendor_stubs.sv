@@ -6,6 +6,11 @@ module BUFG (input I, output O);
     assign O = I;
 endmodule
 
+module IOBUF (input I, input T, output O, inout IO);
+    assign IO = T ? 1'bz : I;
+    assign O = IO;
+endmodule
+
 module MMCME2_ADV #(
     parameter CLKIN1_PERIOD = 10.0, parameter real CLKFBOUT_MULT_F = 5.0, parameter integer DIVCLK_DIVIDE = 1, parameter real CLKOUT0_DIVIDE_F = 1.0
 ) (
