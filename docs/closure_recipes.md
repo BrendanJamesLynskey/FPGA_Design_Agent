@@ -107,6 +107,19 @@ Placer directives can give **bit-identical** placements on a design (the decoder
 * **In the tournament (brief 287).** `flow/tournament.py` records the same fingerprint on every implementation run and applies the same rule: a candidate whose fingerprint equals an earlier entrant's is `duplicate_of` it, counts against the budget, is not ranked and is not carried into the top k ([docs/tournament.md](tournament.md)).
 * **Cost.** Measured in the report (seconds to dump and to hash per design size). The routing lines dominate: the build flow writes them after routing; see the report for the size at which that stops being cheap.
 
+## Placer-directive candidates (brief 300)
+
+`Features.place_directives` (default empty) asks the search to try `place_design -directive <name>` as one more candidate. Only three names are offered
+(`closure_search.PLACE_CANDIDATES`): `Explore`, `AltSpreadLogic_high` and `ExtraNetDelay_high`, the three brief 299 built on `xc7a100tcsg324-1` and found to
+give placements distinct from each other and from the no-directive builds. Each is the `impl_directive` recipe with `step: place` (key `dir:place:<name>`), weighted
+22 to 20, below the path-class rules, the named sets and the AMD sweep, so it is tried after them; a name outside the three raises `ValueError`. **What a user
+could guess wrong:** (1) with the default the candidate list is exactly the list it was before this brief (192 feature sets compared with the code at main: identical
+recipe, arguments, weight and reason); (2) a directive is not a seed and brief 299 measured no timing gain from any of them, so these are further placements to
+try, not a better first choice; (3) the duplicate check of brief 284 applies unchanged: a directive that gives the placement and routing of an earlier node is
+marked `duplicate_of`, counts against the budget and is not kept; (4) the candidates reach the search through `Features`, not through `build.yaml`: the
+`place_directive` key of `build.yaml` (the full flow's `place_design`, agent sessions may now write it, checked against `flow/prepare.py`'s `PLACE_DIRECTIVES`)
+is a separate path and the search does not write it.
+
 ## Where it plugs in
 
 Stage 6 today is the RTL-edit loop (`agent/graph/closure.py`, `closure_playbook.py`); there is no free-form Tcl tool in stage 6 (`test_stage6_has_no_tool_that_takes_tcl`).

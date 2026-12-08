@@ -156,7 +156,8 @@
    429,
    430,
    431,
-   432
+   432,
+   433
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -164,7 +165,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 110,
+   "changes_n": 111,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -296,6 +297,10 @@
    "rm_b_tool": 1.041,
    "rm_r_hi": 2.579,
    "rm_r_lo": 2.227,
+   "rp_peak1": 2317,
+   "rp_peak2": 2323,
+   "rp_sets": 192,
+   "rp_wns": -0.234,
    "rp_wns_after": 0.172,
    "rp_wns_before": -0.084,
    "rs277_neg_new": 40,
@@ -2838,6 +2843,13 @@
     "pages": [],
     "pr": 432,
     "title": "Before spending board time on a new way to see a two to four percent effect of registering a block's ports (counting failures at a few fixed clocks instead of finding the first clock that fails)"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 433,
+    "title": "Agent sessions can now set the placer strategy (directive) in a design's build file"
    }
   ],
   "smaller": {
@@ -3851,12 +3863,36 @@
       }
      ],
      "text": "Before spending board time on a new way to see a two to four percent effect of registering a block's ports (counting failures at a few fixed clocks instead of finding the first clock that fails), the experiment was sized from the previous test's own numbers. Placement alone moves a build's first-failure clock with a standard deviation of 3.12 percent, and failures are sharp, always the same two output groups and usually all five runs at the first failing step, so counting at fixed clocks reads the same threshold as the sweep. With the most builds the brief allowed, a rank test would see a four percent difference only about two times in three to three in four and a two percent difference about one time in five, below the rule written first, so no build or board run was made. The spread is real difference between placements, which a finer reading of each cannot remove."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/300_closure_place_directive/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/300_closure_place_directive/README.md"
+      },
+      {
+       "path": "results/300_closure_place_directive/records/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/300_closure_place_directive/records/summary.json"
+      },
+      {
+       "path": "reports/300_closure_place_directive_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/300_closure_place_directive_report.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-08",
+       "n": 433,
+       "title": "300: place_directive for agent sessions, placer-directive candidates in the closure search, and a directive build repeated"
+      }
+     ],
+     "text": "Agent sessions can now set the placer strategy (directive) in a design's build file, and the closure search can try placer strategies as candidates. The build file's value is checked against the flow's own list of accepted names, with no second copy, so a name the part refuses (one the tool lists but this device rejects) is refused in a session too. The closure search offers three strategies, the ones the previous change built on the real part and found to give different placements, only when asked to; with none asked for it offers exactly the candidates it offered before, which was checked by running the old and new code on 192 combinations of the failure features and getting identical lists. The check that drops a candidate whose placement and routing equal an earlier one still applies. A strategy build was also repeated: the first strategy of the previous change, built twice from scratch with the build cache off, gave the same placement after placing and after routing, the same routing and the same worst slack (-0.234 ns) both times, and the same as the previous change's own record, the rule having been written down before the builds. The two bitstream files differed only in three header bytes, the build time. The memory peak of the builds (2317 and 2323 MiB) was added to the record that sizes the shared-machine slots. One strategy on one design, two builds; the search was not run against the real tool with the new candidates."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 110 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 111 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3864,7 +3900,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 110,
+   "changes_n": 111,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3996,6 +4032,10 @@
    "rm_b_tool": 1.041,
    "rm_r_hi": 2.579,
    "rm_r_lo": 2.227,
+   "rp_peak1": 2317,
+   "rp_peak2": 2323,
+   "rp_sets": 192,
+   "rp_wns": -0.234,
    "rp_wns_after": 0.172,
    "rp_wns_before": -0.084,
    "rs277_neg_new": 40,
