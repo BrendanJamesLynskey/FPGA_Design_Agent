@@ -153,7 +153,8 @@
    425,
    426,
    428,
-   429
+   429,
+   430
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -161,7 +162,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 107,
+   "changes_n": 108,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -253,6 +254,14 @@
    "pb_hit": 0,
    "pb_n": 3,
    "pb_runs": 45,
+   "ps_base_hi": 341.667,
+   "ps_base_lo": 325.0,
+   "ps_med": 1.018,
+   "ps_p1": 1.015,
+   "ps_p2": 1.0,
+   "ps_p3": 1.043,
+   "ps_reg_hi": 350.0,
+   "ps_reg_lo": 330.0,
    "rec_guided": 0.14,
    "rec_menu": 0.152,
    "rec_random": 0.147,
@@ -2795,6 +2804,13 @@
     "pages": [],
     "pr": 429,
     "title": "The previous board test was repeated with an on-chip heater on the Nexys A7"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 430,
+    "title": "The one test that had seen a gain from registering a block's ports on the Nexys A7 board (the multicast-membership block"
    }
   ],
   "smaller": {
@@ -3736,12 +3752,36 @@
       }
      ],
      "text": "The Kria K26 library rows were all re-measured with the clock buffer model that the earlier K26 change added: the eight rows it had not done, and its twelve again, of which 12 reproduced its figures exactly. Over the 20 rows the estimated maximum frequency changes by -15.5 % to 5.7 % (median -4.35 %): 12 rows lose more than three percent, 2 gain more than three percent (placement spread, since a buffer model cannot speed a path up) and 6 stay within three percent; of the eight new rows 6 lose more than three percent. The expectation written down first held for rows whose worst path starts at an input port and did not hold for register-to-register rows, three of five of which lost seven to eleven percent; the cause was not isolated. The characterisation files now hold the new figures and keep the earlier ones in each row, so the library lookup reads the new figures; every variant still meets its clock, and the speed order of two variants flips at one point. The 10 K26 rows of the registered variants added by the boundary-registering work were re-measured the same way and compared with their base rows with both sides buffer-modelled: the registered variant is more than three percent faster than its base on 4 rows before and 4 now, and more than three percent slower on 5 before and 2 now; the gain holds for one block with a block RAM buffer and for one group count of the multicast block, is gone for the largest LUT RAM buffer, and the two earlier losses of the UDP receiver vanish, while the address-resolution block stays below its base. One placement per row, one buffer site, estimates from out-of-context runs; nothing ran on a board."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/297_regpair_placement_spread/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/297_regpair_placement_spread/README.md"
+      },
+      {
+       "path": "results/297_regpair_placement_spread/records/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/297_regpair_placement_spread/records/summary.json"
+      },
+      {
+       "path": "reports/297_regpair_placement_spread_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/297_regpair_placement_spread_report.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-08",
+       "n": 430,
+       "title": "297: is igmp_join's registered-boundary gain real, or one placement's luck? (three placements per variant)"
+      }
+     ],
+     "text": "The one test that had seen a gain from registering a block's ports on the Nexys A7 board (the multicast-membership block, a board ratio of 1.043 from one build of each) was repeated with three different placements of each variant, to see whether the gain belongs to the variant or to one lucky placement. All six builds were checked to be different placements by a fingerprint of every cell's site, the lever being the tool's own implementation margin (none, a tenth and two tenths of a nanosecond), since the flow has no placement seed; the decision rule was written down before any build. The base first went wrong at 325 to 341.667 MHz and the registered variant at 330 to 350 MHz, so the two ranges overlap and the gain is not separable from placement: the three matched pairs gave board ratios of 1.015, 1 and 1.043 and the medians of the builds differ by 1.018. The tool's own Fmax ranges overlap as well and did not rank the placements on the board. One block pair, one die, one temperature; a result of this kind does not show that there is no gain, only that three placements cannot see one of a few percent."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 107 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 108 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3749,7 +3789,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 107,
+   "changes_n": 108,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3841,6 +3881,14 @@
    "pb_hit": 0,
    "pb_n": 3,
    "pb_runs": 45,
+   "ps_base_hi": 341.667,
+   "ps_base_lo": 325.0,
+   "ps_med": 1.018,
+   "ps_p1": 1.015,
+   "ps_p2": 1.0,
+   "ps_p3": 1.043,
+   "ps_reg_hi": 350.0,
+   "ps_reg_lo": 330.0,
    "rec_guided": 0.14,
    "rec_menu": 0.152,
    "rec_random": 0.147,
