@@ -16,7 +16,7 @@ An on-chip load of toggling flip-flops, switched over the UART (`designs/b295_ne
 - 16 banks of `HEAT_BITS` flip-flops each. Each flip-flop's input is the inverted output of its neighbour in a ring, so with the bank's clock running every
   flip-flop changes state on every clock edge. Each bank's clock passes through its own clock-enable buffer (BUFGCE): a bank that is off has no clock,
   so with every bank off the heater draws no clock power. The host sets how many banks run (a 16-bit mask).
-- Its clock is a second MMCM at a fixed 300 MHz (VCO 900 MHz), separate from the test clock's MMCM; the heater's flip-flops are placed in a pblock over clock regions
+- Its clock is a second MMCM at a fixed 300 MHz (VCO 900 MHz; 400 MHz, VCO 800 MHz, from amendment 1), separate from the test clock's MMCM; the heater's flip-flops are placed in a pblock over clock regions
   X0Y0 to X1Y1 (the lower half of the die). The circuit under test is not constrained; where the placer puts it is read from the routed design and reported, and
   the heater is "in a separate clock region" only where that shows it to be.
 - Sizing rule (the only choice made after a build, and fixed here): the first build uses `HEAT_BITS` 2048. If `report_power` of that build, all banks on (the XDC
@@ -86,3 +86,9 @@ statement about the die temperature the XADC reports, not about a soaked system;
 ## Amendments
 
 Any choice made after seeing a result is added here, dated, with the word "amendment".
+
+**Amendment 1, 2026-12-08 00:25, after the first build attempt and before any heater power figure or board run.** The first build (`HEAT_BITS` 2048, 16 banks, 32,768 flip-flops, heater clock 300 MHz) was
+killed in synthesis at the brief's 4 GB memory cap (scope anonymous peak 4009 MiB, cap hit 777 times, exit 143, after 445 s; no timing or power report exists). The sizing rule above only covered the power
+figure, so this is a new choice: `HEAT_BITS` 1024 (16,384 flip-flops, the next smaller size of the rule's list) and a heater clock of 400 MHz (second MMCM, M 8, O 2, VCO 800 MHz, inside the BUFG limit of 464 MHz)
+to recover the power per flip-flop. The rest of the sizing rule (1.2 to 1.85 W estimate with all banks on) stands; if 1024 at 400 MHz gives less than 1.2 W, the heater is used as built and the hot point is
+whatever it reaches (said so in the results), since a larger heater does not fit the memory cap.

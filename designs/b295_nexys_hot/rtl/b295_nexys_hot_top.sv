@@ -77,9 +77,9 @@ module b295_nexys_hot_top #(
         .clk(clk_t), .rst(rst_t), .go(go_t), .done(done), .sig(sig), .nfold(nfold), .gate(gate_t), .fclr(fclr_t), .fcnt(fcnt),
         .errcnt(errcnt), .errmask(errmask));
 
-    // ---- the heater: a fixed 300 MHz clock (VCO 900 MHz) from a second MMCM, the bank enables crossed into it, registered, and the banks
+    // ---- the heater: a fixed 400 MHz clock (VCO 800 MHz) from a second MMCM, the bank enables crossed into it, registered, and the banks
     logic fbh, ch0, locked_h;
-    MMCME2_ADV #(.CLKIN1_PERIOD(10.0), .CLKFBOUT_MULT_F(9.0), .DIVCLK_DIVIDE(1), .CLKOUT0_DIVIDE_F(3.0)) u_mmcm_h (
+    MMCME2_ADV #(.CLKIN1_PERIOD(10.0), .CLKFBOUT_MULT_F(8.0), .DIVCLK_DIVIDE(1), .CLKOUT0_DIVIDE_F(2.0)) u_mmcm_h (
         .CLKIN1(CLK100MHZ), .CLKIN2(1'b0), .CLKINSEL(1'b1), .CLKFBIN(fbh), .CLKFBOUT(fbh), .CLKOUT0(ch0), .LOCKED(locked_h),
         .RST(1'b0), .PWRDWN(1'b0),
         .DCLK(clk), .DADDR(7'd0), .DEN(1'b0), .DWE(1'b0), .DI(16'd0), .DO(), .DRDY(),

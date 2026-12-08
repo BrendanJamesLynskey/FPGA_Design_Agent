@@ -14,6 +14,7 @@ from __future__ import annotations
 import importlib.util
 import json
 import os
+import signal
 import time
 from pathlib import Path
 from typing import Any, Callable
@@ -293,6 +294,10 @@ def run_stages(sh: Any, cfg: dict[str, Any]) -> dict[str, Any]:
     res["xadc_start"] = s4.xadc(sh)
     res["reference"] = {"sig": ref["sig"], "nfold": ref["nfold"]}
     res["settle_log"] = []
+
+    def _term(signum: int, frame: Any) -> None:          # `timeout` sends SIGTERM: leave through the `finally` below
+        raise KeyboardInterrupt("terminated")
+    old = signal.signal(signal.SIGTERM, _term)
     try:
         heater.write_banks(0, clear=True)                 # clears the latches, heater off
         for kind in stages:
@@ -306,6 +311,7 @@ def run_stages(sh: Any, cfg: dict[str, Any]) -> dict[str, Any]:
                 break
     finally:
         res["heater_off"] = heater.off()
+        signal.signal(signal.SIGTERM, old)
     res["xadc_end"] = s4.xadc(sh)
     res["seconds"] = round(TIME() - t_start, 1)
     done = [v for v in res["stages"].values() if "up" in v]

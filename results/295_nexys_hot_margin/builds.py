@@ -15,7 +15,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ["shell/rtl/*.sv", "designs/b295_nexys_hot/rtl/*.sv"] + [f"designs/b294_nexys_margin/rtl/{f}.sv" for f in ("m4_core", "m4_drp_seq", "m4_mmcm_tab", "m4_wrap_add", "m4_xadc")] + [
     "designs/b293_nexys_fmax/rtl/nv_wrap_adc.sv", "ip_lib/adc_histogram/rtl/adc_histogram.sv"]
-HEAT_BITS = 2048   # PREREG.md: the sizing rule picks this (amendments below record any change)
+HEAT_BITS = 1024   # PREREG.md amendment 1
 
 # row: block (2 add128, 0 adc_histogram), impl, ncyc, description
 ROWS = {
