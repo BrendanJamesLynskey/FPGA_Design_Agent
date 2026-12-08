@@ -1,0 +1,10 @@
+`verilator_config
+// Unused outputs of vendor primitives are left open on purpose (the MMCM's other outputs, the XADC's status pins).
+lint_off -rule PINCONNECTEMPTY
+// The DRP sequencer builds 16-bit register images of which only some fields are used; the shell window passes a 32-bit write word of which
+// the registers use the low 24 bits.
+lint_off -rule UNUSEDSIGNAL -file "*m6_drp_seq.sv"
+lint_off -rule UNUSEDSIGNAL -file "*m6_regs.sv"
+// The wrappers use only some bits of the 32-bit LFSR word the core hands them.
+lint_off -rule UNUSEDSIGNAL -file "*m6_wrap_arp.sv"
+lint_off -rule UNUSEDSIGNAL -file "*m6_wrap_igmp.sv"
