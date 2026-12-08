@@ -87,3 +87,14 @@ bitstream, one die. The pattern path stands in for a library block, and the resu
 ## Amendments
 
 Any choice made after seeing a result is added here, dated, with the word "amendment".
+
+### Amendment 1, 2026-12-08 16:45, after the first builds A_a, B_a and C_a (125 MHz) were routed and read, before any second build or board run
+
+Both items are choices or corrections made after seeing a result, so they are labelled here.
+
+1. **Slow-corner figure on both sides (correction).** The first read of the pad paths took the input side from a report at the default corner, which for the input path was not the slow corner. The tool figure above says "slow corner"; it is now made by
+   `report_timing -corner Slow` for both the path to JA1 and the path from JA1 (`paths.tcl`), and the fast-corner reports are kept as information only. The three first builds were re-read this way (records/paths). Slow-corner loop slacks at 125 MHz (8 ns): A_a -4.444 ns, B_a +1.335 ns, C_a +2.585 ns;
+   `Fmax_loop` 80.4, 150.0 and 184.7 MHz.
+2. **Second-build clocks (the rule above applied).** A_a (-4.444 ns) is below -1.50 ns and B_a and C_a are above +0.30 ns, so every arm is rebuilt at the grid clock nearest its `Fmax_loop`: **A_b 80.519 MHz** (M 62, D 7, O 11), **B_b 150.000 MHz** (M 12, D 1, O 8), **C_b 185.714 MHz** (M 52, D 7, O 4).
+   The second builds are the results; the first builds stay in the records as tool figures only. Total builds: 6 of the allowed 8. Arms are therefore compared at unequal targets, as stated above.
+3. **Rule breach by the first agent (recorded).** After `take_heavy_slot.sh` refused, that agent ran a roughly 3 GB Vivado analysis probe without a heavy slot. All Vivado runs since go through the slot script; the breach is listed in the report's Known gaps.

@@ -28,6 +28,10 @@ BUILDS = {
     "A_a": ("A", 10, 1, 8),
     "B_a": ("B", 10, 1, 8),
     "C_a": ("C", 10, 1, 8),
+    # amendment 1 (PREREG.md): second builds at the grid clock nearest each arm's Fmax_loop from the first build (slow-corner reports)
+    "A_b": ("A", 62, 7, 11),   # 80.519 MHz
+    "B_b": ("B", 12, 1, 8),    # 150.000 MHz
+    "C_b": ("C", 52, 7, 4),    # 185.714 MHz
 }
 # Amendments (PREREG.md) add builds here, never replace one.
 
