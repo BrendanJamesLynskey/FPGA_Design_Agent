@@ -16,7 +16,7 @@ Brief 299 found the first-failure clock of `igmp_join` (N_GROUPS 4) moves 7.7 to
 ## Power note, from 299's data only (no build, no board): [power.py](power.py), [records/power.md](records/power.md)
 
 - The noise is the placement-to-placement spread of the first-failure clock: pooled standard deviation of log(first failure) over 299's twelve builds. A different measure of the same build cannot lower it, only read the build's own threshold more finely.
-- Three measures were simulated (3000 would be better; 600 repetitions of a 400-permutation test were run): the 1.5 % sweep; "continuous", the best any fixed-clock count could do (the threshold read exactly); and the three fixed clocks above scored 0 to 3. Two noise models: normal with the pooled sd, and a bootstrap of 299's twelve values.
+- Three measures were simulated (600 repetitions of a 400-permutation test each): the 1.5 % sweep; "continuous", the best any fixed-clock count could do (the threshold read exactly); and the three fixed clocks above scored 0 to 3. Two noise models: normal with the pooled sd, and a bootstrap of 299's twelve values.
 - **Rule, written before the run of power.py:** the design "can detect" a 2 to 4 % effect if power at a true 4 % difference is at least 0.80 with the largest allowed n (10 per variant) for the measure, under both noise models. **If it cannot, the board step is not run and the brief reports the power note.**
 
 ## Expected (a guess, not a rule)
@@ -26,3 +26,5 @@ Power at 4 % near 0.7 even for an exact reading, and about 0.2 at 2 %; so the bo
 ## Amendments
 
 Any choice made after seeing a result is added here, dated, with the word "amendment".
+
+- 2026-12-08 amendment (stated for honesty, no effect on the outcome): `power.py` with the rule in its header was written and run before this file was committed, so this file was not pushed before the power run. No build and no board run had been made. The numbers in `records/power.md` are that run's.
