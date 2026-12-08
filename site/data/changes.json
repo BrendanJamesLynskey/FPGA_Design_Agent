@@ -154,7 +154,8 @@
    426,
    428,
    429,
-   430
+   430,
+   431
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -162,7 +163,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 108,
+   "changes_n": 109,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -254,6 +255,16 @@
    "pb_hit": 0,
    "pb_n": 3,
    "pb_runs": 45,
+   "pm_base_hi": 355.556,
+   "pm_base_lo": 325.0,
+   "pm_base_med": 341.667,
+   "pm_p": 0.4264,
+   "pm_pair_hi": 1.043,
+   "pm_pair_lo": 0.914,
+   "pm_ratio": 0.983,
+   "pm_reg_hi": 350.0,
+   "pm_reg_lo": 325.0,
+   "pm_reg_med": 335.833,
    "ps_base_hi": 341.667,
    "ps_base_lo": 325.0,
    "ps_med": 1.018,
@@ -2811,6 +2822,13 @@
     "pages": [],
     "pr": 430,
     "title": "The one test that had seen a gain from registering a block's ports on the Nexys A7 board (the multicast-membership block"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 431,
+    "title": "The flow gained a placement setting"
    }
   ],
   "smaller": {
@@ -3776,12 +3794,36 @@
       }
      ],
      "text": "The one test that had seen a gain from registering a block's ports on the Nexys A7 board (the multicast-membership block, a board ratio of 1.043 from one build of each) was repeated with three different placements of each variant, to see whether the gain belongs to the variant or to one lucky placement. All six builds were checked to be different placements by a fingerprint of every cell's site, the lever being the tool's own implementation margin (none, a tenth and two tenths of a nanosecond), since the flow has no placement seed; the decision rule was written down before any build. The base first went wrong at 325 to 341.667 MHz and the registered variant at 330 to 350 MHz, so the two ranges overlap and the gain is not separable from placement: the three matched pairs gave board ratios of 1.015, 1 and 1.043 and the medians of the builds differ by 1.018. The tool's own Fmax ranges overlap as well and did not rank the placements on the board. One block pair, one die, one temperature; a result of this kind does not show that there is no gain, only that three placements cannot see one of a few percent."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/299_regpair_more_placements/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/299_regpair_more_placements/README.md"
+      },
+      {
+       "path": "results/299_regpair_more_placements/records/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/299_regpair_more_placements/records/summary.json"
+      },
+      {
+       "path": "reports/299_regpair_more_placements_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/299_regpair_more_placements_report.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-08",
+       "n": 431,
+       "title": "299: a placer-directive setting in the flow, and six placements per variant of igmp_join (registered-boundary gain not separable)"
+      }
+     ],
+     "text": "The flow gained a placement setting: a build can now ask the placer for one of a list of named strategies (directives) in its build file, recorded with the build. The tool has no placement seed (checked on the installed release: no option, nothing in its parameter list), so a strategy is not a random draw. A build without the setting was shown to be unchanged by rebuilding the six builds of the previous test and getting their placement and routing fingerprints exactly. The registered-boundary test of the multicast-membership block was then repeated with six different placements of each variant (the previous three, and three drawn by strategies), with the decision rule and a rank test written down before any build, and swept on the Nexys A7. The base first went wrong at 325 to 355.556 MHz and the registered variant at 325 to 350 MHz, the medians being 341.667 and 335.833 MHz (a ratio of 0.983, the other way from a gain) and the rank test giving p = 0.4264, so the gain is not separable from placement; the six matched pairs ran from 0.914 to 1.043. The expectation written first, that the registered medians would be higher, was missed. One block pair, one die, one temperature; the placements are drawn by named strategies, not independently, and the result does not show that there is no gain."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 108 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 109 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3789,7 +3831,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 108,
+   "changes_n": 109,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3881,6 +3923,16 @@
    "pb_hit": 0,
    "pb_n": 3,
    "pb_runs": 45,
+   "pm_base_hi": 355.556,
+   "pm_base_lo": 325.0,
+   "pm_base_med": 341.667,
+   "pm_p": 0.4264,
+   "pm_pair_hi": 1.043,
+   "pm_pair_lo": 0.914,
+   "pm_ratio": 0.983,
+   "pm_reg_hi": 350.0,
+   "pm_reg_lo": 325.0,
+   "pm_reg_med": 335.833,
    "ps_base_hi": 341.667,
    "ps_base_lo": 325.0,
    "ps_med": 1.018,

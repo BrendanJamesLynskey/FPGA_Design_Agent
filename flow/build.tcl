@@ -295,7 +295,15 @@ if {$resume_from ne "route"} {
         read_checkpoint -incremental $incremental_ref
         stage incremental_read
     }
-    place_design
+    # brief 299: build.yaml place_directive (flow/prepare.py), the -directive of place_design; absent, the plain command as before
+    if {[info exists place_directive] && $place_directive ne ""} {
+        set pdf [open $out/place_directive.txt w]
+        puts $pdf "place_directive $place_directive"
+        close $pdf
+        place_design -directive $place_directive
+    } else {
+        place_design
+    }
     stage place
     phys_opt_design
     stage phys_opt

@@ -181,10 +181,18 @@ def impl_commands(build_tcl: Path) -> dict[str, list[str]]:
     return out
 
 
-def directives(cmds: dict[str, list[str]]) -> dict[str, str]:
+def directives(cmds: dict[str, list[str]], tcl_lines: list[str] | None = None) -> dict[str, str]:
+    """The directive of each command as build.tcl passes it. Brief 299: build.tcl passes ``place_design -directive $place_directive``
+    when build.yaml sets ``place_directive`` (flow/prepare.py writes ``set place_directive {X}`` into inputs.tcl then); the variable is
+    replaced by its value, and by nothing when the line is absent (the plain ``place_design``: Default)."""
+    pd = next((m.group(1) for l in (tcl_lines or []) for m in [re.match(r"set place_directive \{(\S+)\}", l)] if m), None)
     res = {}
     for c in IMPL_COMMANDS[:-1]:
         ds = {m.group(1) for line in cmds.get(c, []) for m in [re.search(r"-directive\s+(\S+)", line)] if m}
+        if "$place_directive" in ds:
+            ds.discard("$place_directive")
+            if pd:
+                ds.add(pd)
         res[c] = ",".join(sorted(ds)) if ds else "Default"
     return res
 
@@ -265,7 +273,7 @@ def compute(out: Path, vivado: str, threads: int | str, env: dict[str, str] | No
         "inputs_tcl": tcl_lines,
         "settings": {
             "threads": int(threads),
-            "directives": directives(cmds),
+            "directives": directives(cmds, tcl_lines),
             "seeds": {},
             "switches": effective_switches(env),
             "incremental_ref_sha256": sha256_file(ref) if ref else None,
