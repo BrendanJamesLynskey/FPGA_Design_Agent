@@ -140,3 +140,10 @@ Routed WNS of the test clock at the 5 ns (200 MHz) target, slow corner, `Fmax_to
    457.143 MHz"). The B ranges follow the rebuilt pair's WNS and are added as amendment 2 before B's first board run.
 4. The harness's logic depth: the worst paths of the first builds show that the generator's combinational cones are not the limit in any build (their paths begin inside the block). The boundary stand-in therefore did not become the block's worst path; this is
    a result about this harness and these two blocks, not about boundaries in general.
+
+**Amendment 2, 2026-12-08 00:37, after the rebuilt `igmp_base_b` and before any board run of pair B (build facts; no rule changed). Board results of pair A (both variants, 3 loads each) were already in when this was written;
+they are reported in the README and did not influence any choice here.**
+`igmp_base_b` (target 134.286 MHz, 7.447 ns): routed WNS -0.225 ns, `Fmax_tool` = 1000 / (7.447 + 0.225) = 130.3 MHz. Its worst path starts at the generator (`fsel_reg[3]`, through the frame ROM) and ends in the block's
+IP-checksum accumulator (`u_blk/ig_acc_reg[29]`), 16 levels (11 CARRY4): a path from the harness into the block, unlike every first build's worst path. Expected first failure of this build at 1.8 to 2.6 times 130.3 = 235 to 339 MHz.
+`igmp_reg_b` is built after the board hold of `igmp_base_b` (the build flow refuses a Vivado run while the board's Vivado session programs the part; it is run in a slot of its own); its figures are added as amendment 3.
+Everything pre-registered applies to the rebuilt pair; the first pair's (`_a`) tool figures stay in the records.
