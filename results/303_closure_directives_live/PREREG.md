@@ -51,4 +51,4 @@ Two designs, one part, one thread count, one build per arm (two for two arms on 
 
 ## Amendments
 
-None yet.
+None. No choice was made after seeing a result.
