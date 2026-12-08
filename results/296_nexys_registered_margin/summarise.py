@@ -34,7 +34,7 @@ def main() -> int:
             shutil.copyfile(src, HERE / "records/board" / src.name)
             board = json.loads(src.read_text())
         else:
-            continue
+            board = {"results": []}                  # a build that was not swept on the board: its tool figures only
         t = 1000.0 / b["build_clock_mhz"]
         wns = b["test_clock"]["wns_ns"]
         fmax = 1000.0 / (t - wns)
@@ -54,7 +54,7 @@ def main() -> int:
                           "first_fail_hung_runs": fails[0].get("hung_runs") if fails else None})
         firsts = [x["f_first_mhz"] for x in loads if x["f_first_mhz"] is not None]
         alls = [x["f_all_mhz"] for x in loads if x["f_all_mhz"] is not None]
-        med = lambda v: statistics.median(v) if len(v) == len(loads) and v else None   # noqa: E731
+        med = lambda v: statistics.median(v) if len(v) == len(loads) and v else None   # noqa: E731  (None when a load had no value or there is no load)
         f_first, f_all = med(firsts), med(alls)
         out[n] = {"row": b["row"], "build_clock_mhz": b["build_clock_mhz"], "wns_ns": wns, "fmax_tool_mhz": round(fmax, 1),
                   "worst_path": b["worst_setup_path"]["source"] + " -> " + b["worst_setup_path"]["destination"],
