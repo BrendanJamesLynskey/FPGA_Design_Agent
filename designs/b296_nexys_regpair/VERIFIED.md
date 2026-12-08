@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `f81a4feecda64511ecb5faf54195df53440daf12` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `f1b870035677756d4e9c38a44689aa70eb07126b` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -19,9 +19,13 @@ What the label means, what "verified" never means and how it is earned: [docs/ve
 
 ## Declared status (not part of the label)
 
-From `handover.yaml`: simulated. The design's own declared evidence; not traced to requirements and not checked by this record.
+From `handover.yaml`: board-verified. The design's own declared evidence; not traced to requirements and not checked by this record.
 
 - E1: simulation, pass (`designs/b296_nexys_regpair/tests/test_b296_harness.py`)
+- E2: board, pass (`results/296_nexys_registered_margin/records/board/b296_pt_arp_base_a.json`)
+- E3: board, pass (`results/296_nexys_registered_margin/records/board/b296_pt_arp_reg_a.json`)
+- E4: board, pass (`results/296_nexys_registered_margin/records/board/b296_pt_igmp_base_b.json`)
+- E5: board, pass (`results/296_nexys_registered_margin/records/board/b296_pt_igmp_reg_b.json`)
 
 ## Limits
 
@@ -35,11 +39,11 @@ From `handover.yaml`: simulated. The design's own declared evidence; not traced 
 
 ## Hash manifest
 
-Every file this record covers, with its SHA-256 at generation (11 files). `absent` marks a named file that does not exist.
+Every file this record covers, with its SHA-256 at generation (15 files). `absent` marks a named file that does not exist.
 
 | File | SHA-256 |
 |---|---|
-| `designs/b296_nexys_regpair/handover.yaml` | `e1048d146a3b18ea112a780c92b6ae41218178b562baec8221e2e68005488d64` |
+| `designs/b296_nexys_regpair/handover.yaml` | `1872453e50244538c7b1d7b269a56ad6bbc03e7ec5839c77d824989cc6ad86f5` |
 | `designs/b296_nexys_regpair/rtl/b296_nexys_regpair_top.sv` | `b7b87b96f8b4029c05c055079c2c655cad1b35eddbecb21067538695dc9d6e9a` |
 | `designs/b296_nexys_regpair/rtl/m6_core.sv` | `6e4518c913dad8def362c22fa42fc9867fb211cc2c722c6d9a2e197fcc1e95f4` |
 | `designs/b296_nexys_regpair/rtl/m6_drp_seq.sv` | `3f9617539ddbf2c7d6db3c7c8cb6f581c00af8653c42d3acb0c81686f6ba9221` |
@@ -50,6 +54,10 @@ Every file this record covers, with its SHA-256 at generation (11 files). `absen
 | `designs/b296_nexys_regpair/rtl/m6_wrap_igmp.sv` | `25348f68e00464bc5adecf4a40bb65e4f729687d8f25835ff6d8a44f1d843dce` |
 | `designs/b296_nexys_regpair/rtl/m6_xadc.sv` | `4fa8d16e5ad1ca9189058d604eda4c2f248132ebd39046fea19b7ec11d563168` |
 | `designs/b296_nexys_regpair/tests/test_b296_harness.py` | `51a3a82fd2da0119dbfd7f38e32e32bda82d5242c91fc1a745116ea64616dcc9` |
+| `results/296_nexys_registered_margin/records/board/b296_pt_arp_base_a.json` | `b94edf697e996ffa32abf9438cf99a06e4cb716cff1583a7a245664cf62fcbc4` |
+| `results/296_nexys_registered_margin/records/board/b296_pt_arp_reg_a.json` | `a8371c3fdf393b83565867490795690f752b196a31433fe598deb00fd398cbf3` |
+| `results/296_nexys_registered_margin/records/board/b296_pt_igmp_base_b.json` | `0c466fa043acb10ec71b30ed666646b3dfa66100f68800388a4c26b4ba4e82e4` |
+| `results/296_nexys_registered_margin/records/board/b296_pt_igmp_reg_b.json` | `6670bc376750e023441def085a2895a8456e6df57681b2aea0df1e275f762a93` |
 
 ## Reproduce
 

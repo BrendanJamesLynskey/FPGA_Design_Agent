@@ -10,7 +10,8 @@ A test harness for finding where a library block's logic first fails on the Nexy
 not: a safe-clock or margin figure for any design: a failure clock here is the first failure of one stimulus on one die at room temperature, not a limit that holds for other dice, temperatures or inputs; a timing proof; the tool's timing is the reference for design, this harness only measures how far a die at 29 C is from it
 
 ## state
-stage=simulated vivado=2026.1 kb_pin=eaf6794 build_id=f115b85d
+stage=board-verified vivado=2026.1 kb_pin=eaf6794 build_id=f115b85d
+gates: build_2026_1=fail board_selfcheck=pass
 
 ## interface
 clk CLK100MHZ 100MHz
@@ -51,31 +52,56 @@ simulate the harness and the host sweep (~1min): python3 -m pytest -q designs/b2
 
 ## records (path sha256-prefix; claims below cite R<n>)
 R1 designs/b296_nexys_regpair/tests/test_b296_harness.py 51a3a82fd2
+R2 results/296_nexys_registered_margin/records/board/b296_pt_arp_base_a.json b94edf697e
+R3 results/296_nexys_registered_margin/records/board/b296_pt_arp_reg_a.json a8371c3fdf
+R4 results/296_nexys_registered_margin/records/board/b296_pt_igmp_base_b.json 0c466fa043
+R5 results/296_nexys_registered_margin/records/board/b296_pt_igmp_reg_b.json 6670bc3767
+R6 results/296_nexys_registered_margin/records/builds/b296_pt_arp_base_a/utilization.rpt fad026a799
+R7 results/296_nexys_registered_margin/records/builds.json 4a3fe9bffe
+R8 results/296_nexys_registered_margin/records/builds/b296_pt_arp_base_a/power.rpt 45b03631e9
+R9 results/296_nexys_registered_margin/records/summary.json d987795ac3
 
 ## evidence
 E1 simulation pass R1 ci: the DRP sequencer writes the registers the Clocking Wizard function gives for every grid point and refuses illegal requests; each of the four variants gives the same signature in two starts; the stimulus reaches the block (frames sent, events, lookup hits); a seeded fault on the transmit byte changes the signature and only its group; the igmp frames' checksums are right; the host sweep finds a threshold, a hang and a void step in a model
+E2 board pass x3 R2: three loads of the arp_responder base build swept up and down, 5 runs per step: clean to 421.429 MHz, first failure at 428.571 MHz in every load, the transmit group first | cond: wall power; the power gate passed before each load; the XADC was read at the start and end of every step: die temperature and VCCINT in the record, near room temperature and the nominal rail; not read during a run
+E3 board pass x3 R3: three loads of the arp_responder reg_in build: clean to 421.429 MHz, first failure at 428.571 MHz in every load, the transmit group first | cond: wall power; the XADC was read at the start and end of every step (values in the record)
+E4 board pass x3 R4: three loads of the igmp_join base build (rebuilt at 134.286 MHz): clean to 330.0 MHz, first failure at 335.714 MHz in every load, the transmit and event groups | cond: wall power; the XADC was read at the start and end of every step (values in the record)
+E5 board pass x3 R5: three loads of the igmp_join reg_in build (rebuilt at 134.286 MHz): clean to 341.667 MHz, first failure at 350.0 MHz in every load, the transmit and event groups | cond: wall power; the XADC was read at the start and end of every step (values in the record)
 
 ## measured
-none
+M1 resources lut=1522 LUT R6#re: LUTs of the arp_responder base build, whole design including the test shell | routed build, Vivado 2026.1, xc7a100tcsg324-1
+M2 resources ff=2262 FF R6#re: flip-flops of the arp_responder base build | routed build, Vivado 2026.1
+M3 timing wns_ns=-0.197 ns R7#b296_pt_arp_base_a.test_clock.wns_ns: worst setup slack of the test clock at 200 MHz, arp_responder base build | routed, test clock c0 at the build clock; negative means the build does not meet its clock, as intended
+M4 timing whs_ns=0.122 ns R7#b296_pt_arp_base_a.test_clock.whs_ns: worst hold slack of the test clock at 200 MHz, arp_responder base build | routed, test clock c0 at the build clock
+M5 power power_w=0.245 W R8#re: total on-chip power estimate, arp_responder base build | report_power after routing, vectorless, at the build clock, the board thermal environment
+M6 timing -=192.4 MHz R9#builds.b296_pt_arp_base_a.fmax_tool_mhz: tool Fmax of the arp_responder base build (1000 over the build period minus WNS) | routed, slow corner, one routing
+M7 board -=428.571 MHz R9#builds.b296_pt_arp_base_a.f_first_median_mhz: first failing test clock of the arp_responder base build, median of three loads | 5 runs per step, 1.5 % grid
+M8 timing -=184.2 MHz R9#builds.b296_pt_arp_reg_a.fmax_tool_mhz: tool Fmax of the arp_responder reg_in build (1000 over the build period minus WNS) | routed, slow corner, one routing
+M9 board -=428.571 MHz R9#builds.b296_pt_arp_reg_a.f_first_median_mhz: first failing test clock of the arp_responder reg_in build, median of three loads | 5 runs per step, 1.5 % grid
+M10 timing -=130.3 MHz R9#builds.b296_pt_igmp_base_b.fmax_tool_mhz: tool Fmax of the igmp_join base build (1000 over the build period minus WNS) | routed, slow corner, one routing
+M11 board -=335.714 MHz R9#builds.b296_pt_igmp_base_b.f_first_median_mhz: first failing test clock of the igmp_join base build, median of three loads | 5 runs per step, 1.5 % grid
+M12 timing -=135.7 MHz R9#builds.b296_pt_igmp_reg_b.fmax_tool_mhz: tool Fmax of the igmp_join reg_in build (1000 over the build period minus WNS) | routed, slow corner, one routing
+M13 board -=350 MHz R9#builds.b296_pt_igmp_reg_b.f_first_median_mhz: first failing test clock of the igmp_join reg_in build, median of three loads | 5 runs per step, 1.5 % grid
+M14 board -=1.043 ratio R9#pairs.B.board_ratio_first: board ratio of first failures, igmp_join reg_in over base (tool ratio 1.041) | medians of three loads each
+M15 board -=1 ratio R9#pairs.A.board_ratio_first: board ratio of first failures, arp_responder reg_in over base (tool ratio 0.957) | ditto
 
 ## gaps
 [latency] Not measured. The harness is a test fixture, not a datapath.
 [throughput] Not applicable; the harness checks the answers of two blocks and does not measure how much data they move.
-[timing] The build clock (200 MHz) is above the tool's Fmax for some builds by design, so the flow's setup gate may fail; after a run-time reconfiguration the tool's constraints no longer describe the clock.
+[timing] The build clock (200 MHz, or 134.286 MHz for the rebuilt igmp_join pair) is above the tool's Fmax for five of the six builds by design, so the flow's setup gate fails for them; after a run-time reconfiguration the tool's constraints no longer describe the clock.
 [operating conditions] The XADC is read at the start and end of each step, not during a run, and cannot see nanosecond supply droop.
-[build_2026_1] Not measured yet: the four builds of brief 296 have not been recorded here.
 [coverage] Two library blocks in two variants each, one point per block; the stimulus does not make every worst path of either block toggle every clock (results README, known gaps).
-[resources] Not recorded yet for the four builds.
-[power] Not recorded yet for the four builds.
 [reset] The button, or the MMCM not being locked (which includes every reconfiguration), resets the test core; the registers on the board clock reset with the button only. A reset in the middle of a start abandons it; done stays 0.
 [behaviour] CTRL bit 0 starts the test when the core is idle and keeps it running until written 0; results (SIG, NFOLD, the three sub-signature words) are valid only while done is set. Each start resets the library block for 8 clocks before the first frame, so a start repeats. CTRL bit 1 starts a 1 ms clock measurement (ignored while one runs); CTRL bit 2 starts a reconfiguration to REQ (ignored while one runs; an illegal REQ sets a sticky flag in STATUS bit 4 and changes nothing). Registers above 0x91 read 0.
+[build_2026_1] The build flow's setup gate fails for five of the six builds of brief 296, because the build clock is set above the tool's Fmax on purpose; igmp_reg_b meets it and passes every gate; every other gate of every build passed.
 
 ## next_actions
 1. Drive a block with a stimulus built to make its worst path toggle every clock, so that a pass proves more.
 2. Repeat a pair at a higher die temperature, with the owner agreeing to the temperature.
+3. Put a registered variant behind a real board pin and a real MAC, so that the boundary is a port and not logic in the same die.
 
 ## open_questions
 - Does the board's failure clock of a registered variant rise by the tool's ratio when the block's boundary is a real board pin and not logic in the same die?
 
 ## history
-2026-12-07 296 pr=-: harness copied from brief 294's, the adder and adc_histogram circuits replaced by arp_responder and igmp_join in base and reg_in variants; documentation written to the standard
+2026-12-08 296 pr=-: harness copied from brief 294's, the adder and adc_histogram circuits replaced by arp_responder and igmp_join in base and reg_in variants; six builds, four swept (twelve board loads); documentation written to the standard
