@@ -1,0 +1,173 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Tue Dec  8 01:15:04 2026
+| Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_timing -delay_type max -max_paths 1 -file /home/brendan/Claude_sandbox/_worktrees/295-hot/designs/b295_pt_add128_h/build/base/timing_worst_setup.rpt
+| Design       : b295_nexys_hot_top
+| Device       : 7a100t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (VIOLATED) :        -1.526ns  (required time - arrival time)
+  Source:                 u_core/g_add.u_w/a_f_reg[0]/C
+                            (rising edge-triggered cell FDSE clocked by c0  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Destination:            u_core/g_add.u_w/sum_f_reg[125]/D
+                            (rising edge-triggered cell FDRE clocked by c0  {rise@0.000ns fall@2.000ns period=4.000ns})
+  Path Group:             c0
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            4.000ns  (c0 rise@4.000ns - c0 rise@0.000ns)
+  Data Path Delay:        5.373ns  (logic 4.928ns (91.723%)  route 0.445ns (8.277%))
+  Logic Levels:           33  (CARRY4=32 LUT2=1)
+  Clock Path Skew:        -0.151ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    5.875ns = ( 9.875 - 4.000 ) 
+    Source Clock Delay      (SCD):    6.258ns
+    Clock Pessimism Removal (CPR):    0.232ns
+  Clock Uncertainty:      0.065ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.108ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock c0 rise edge)         0.000     0.000 r  <hidden>
+    E3                                                0.000     0.000 r  CLK100MHZ
+                         net (fo=0)                   0.000     0.000    CLK100MHZ
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  CLK100MHZ_IBUF_inst/O
+                         net (fo=3, routed)           1.233     2.715    CLK100MHZ_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.088     2.803 r  u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.719     4.522    c0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.096     4.618 r  u_bg/O
+                         net (fo=1918, routed)        1.639     6.258    u_core/g_add.u_w/clk_t
+    SLICE_X34Y91         FDSE                                         r  u_core/g_add.u_w/a_f_reg[0]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X34Y91         FDSE (Prop_fdse_C_Q)         0.518     6.776 r  u_core/g_add.u_w/a_f_reg[0]/Q
+                         net (fo=2, routed)           0.444     7.220    u_core/g_add.u_w/a_f[0]
+    SLICE_X35Y91         LUT2 (Prop_lut2_I0_O)        0.124     7.344 r  u_core/g_add.u_w/sum_f[3]_i_5/O
+                         net (fo=1, routed)           0.000     7.344    u_core/g_add.u_w/sum_f[3]_i_5_n_0
+    SLICE_X35Y91         CARRY4 (Prop_carry4_S[0]_CO[3])
+                                                      0.532     7.876 r  u_core/g_add.u_w/sum_f_reg[3]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     7.876    u_core/g_add.u_w/sum_f_reg[3]_i_1_n_0
+    SLICE_X35Y92         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     7.990 r  u_core/g_add.u_w/sum_f_reg[7]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     7.990    u_core/g_add.u_w/sum_f_reg[7]_i_1_n_0
+    SLICE_X35Y93         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     8.104 r  u_core/g_add.u_w/sum_f_reg[11]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     8.104    u_core/g_add.u_w/sum_f_reg[11]_i_1_n_0
+    SLICE_X35Y94         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     8.218 r  u_core/g_add.u_w/sum_f_reg[15]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     8.218    u_core/g_add.u_w/sum_f_reg[15]_i_1_n_0
+    SLICE_X35Y95         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     8.332 r  u_core/g_add.u_w/sum_f_reg[19]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     8.332    u_core/g_add.u_w/sum_f_reg[19]_i_1_n_0
+    SLICE_X35Y96         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     8.446 r  u_core/g_add.u_w/sum_f_reg[23]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     8.446    u_core/g_add.u_w/sum_f_reg[23]_i_1_n_0
+    SLICE_X35Y97         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     8.560 r  u_core/g_add.u_w/sum_f_reg[27]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     8.560    u_core/g_add.u_w/sum_f_reg[27]_i_1_n_0
+    SLICE_X35Y98         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     8.674 r  u_core/g_add.u_w/sum_f_reg[31]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     8.674    u_core/g_add.u_w/sum_f_reg[31]_i_1_n_0
+    SLICE_X35Y99         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     8.788 r  u_core/g_add.u_w/sum_f_reg[35]_i_1/CO[3]
+                         net (fo=1, routed)           0.001     8.788    u_core/g_add.u_w/sum_f_reg[35]_i_1_n_0
+    SLICE_X35Y100        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     8.902 r  u_core/g_add.u_w/sum_f_reg[39]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     8.902    u_core/g_add.u_w/sum_f_reg[39]_i_1_n_0
+    SLICE_X35Y101        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     9.016 r  u_core/g_add.u_w/sum_f_reg[43]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     9.016    u_core/g_add.u_w/sum_f_reg[43]_i_1_n_0
+    SLICE_X35Y102        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     9.130 r  u_core/g_add.u_w/sum_f_reg[47]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     9.130    u_core/g_add.u_w/sum_f_reg[47]_i_1_n_0
+    SLICE_X35Y103        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     9.244 r  u_core/g_add.u_w/sum_f_reg[51]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     9.244    u_core/g_add.u_w/sum_f_reg[51]_i_1_n_0
+    SLICE_X35Y104        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     9.358 r  u_core/g_add.u_w/sum_f_reg[55]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     9.358    u_core/g_add.u_w/sum_f_reg[55]_i_1_n_0
+    SLICE_X35Y105        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     9.472 r  u_core/g_add.u_w/sum_f_reg[59]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     9.472    u_core/g_add.u_w/sum_f_reg[59]_i_1_n_0
+    SLICE_X35Y106        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     9.586 r  u_core/g_add.u_w/sum_f_reg[63]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     9.586    u_core/g_add.u_w/sum_f_reg[63]_i_1_n_0
+    SLICE_X35Y107        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     9.700 r  u_core/g_add.u_w/sum_f_reg[67]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     9.700    u_core/g_add.u_w/sum_f_reg[67]_i_1_n_0
+    SLICE_X35Y108        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     9.814 r  u_core/g_add.u_w/sum_f_reg[71]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     9.814    u_core/g_add.u_w/sum_f_reg[71]_i_1_n_0
+    SLICE_X35Y109        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114     9.928 r  u_core/g_add.u_w/sum_f_reg[75]_i_1/CO[3]
+                         net (fo=1, routed)           0.000     9.928    u_core/g_add.u_w/sum_f_reg[75]_i_1_n_0
+    SLICE_X35Y110        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    10.042 r  u_core/g_add.u_w/sum_f_reg[79]_i_1/CO[3]
+                         net (fo=1, routed)           0.000    10.042    u_core/g_add.u_w/sum_f_reg[79]_i_1_n_0
+    SLICE_X35Y111        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    10.156 r  u_core/g_add.u_w/sum_f_reg[83]_i_1/CO[3]
+                         net (fo=1, routed)           0.000    10.156    u_core/g_add.u_w/sum_f_reg[83]_i_1_n_0
+    SLICE_X35Y112        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    10.270 r  u_core/g_add.u_w/sum_f_reg[87]_i_1/CO[3]
+                         net (fo=1, routed)           0.000    10.270    u_core/g_add.u_w/sum_f_reg[87]_i_1_n_0
+    SLICE_X35Y113        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    10.384 r  u_core/g_add.u_w/sum_f_reg[91]_i_1/CO[3]
+                         net (fo=1, routed)           0.000    10.384    u_core/g_add.u_w/sum_f_reg[91]_i_1_n_0
+    SLICE_X35Y114        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    10.498 r  u_core/g_add.u_w/sum_f_reg[95]_i_1/CO[3]
+                         net (fo=1, routed)           0.000    10.498    u_core/g_add.u_w/sum_f_reg[95]_i_1_n_0
+    SLICE_X35Y115        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    10.612 r  u_core/g_add.u_w/sum_f_reg[99]_i_1/CO[3]
+                         net (fo=1, routed)           0.000    10.612    u_core/g_add.u_w/sum_f_reg[99]_i_1_n_0
+    SLICE_X35Y116        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    10.726 r  u_core/g_add.u_w/sum_f_reg[103]_i_1/CO[3]
+                         net (fo=1, routed)           0.000    10.726    u_core/g_add.u_w/sum_f_reg[103]_i_1_n_0
+    SLICE_X35Y117        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    10.840 r  u_core/g_add.u_w/sum_f_reg[107]_i_1/CO[3]
+                         net (fo=1, routed)           0.000    10.840    u_core/g_add.u_w/sum_f_reg[107]_i_1_n_0
+    SLICE_X35Y118        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    10.954 r  u_core/g_add.u_w/sum_f_reg[111]_i_1/CO[3]
+                         net (fo=1, routed)           0.000    10.954    u_core/g_add.u_w/sum_f_reg[111]_i_1_n_0
+    SLICE_X35Y119        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    11.068 r  u_core/g_add.u_w/sum_f_reg[115]_i_1/CO[3]
+                         net (fo=1, routed)           0.000    11.068    u_core/g_add.u_w/sum_f_reg[115]_i_1_n_0
+    SLICE_X35Y120        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    11.182 r  u_core/g_add.u_w/sum_f_reg[119]_i_1/CO[3]
+                         net (fo=1, routed)           0.000    11.182    u_core/g_add.u_w/sum_f_reg[119]_i_1_n_0
+    SLICE_X35Y121        CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.114    11.296 r  u_core/g_add.u_w/sum_f_reg[123]_i_1/CO[3]
+                         net (fo=1, routed)           0.000    11.296    u_core/g_add.u_w/sum_f_reg[123]_i_1_n_0
+    SLICE_X35Y122        CARRY4 (Prop_carry4_CI_O[1])
+                                                      0.334    11.630 r  u_core/g_add.u_w/sum_f_reg[127]_i_1/O[1]
+                         net (fo=1, routed)           0.000    11.630    u_core/g_add.u_w/sum_f_reg[127]_i_1_n_6
+    SLICE_X35Y122        FDRE                                         r  u_core/g_add.u_w/sum_f_reg[125]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock c0 rise edge)         4.000     4.000 r  <hidden>
+    E3                                                0.000     4.000 r  CLK100MHZ
+                         net (fo=0)                   0.000     4.000    CLK100MHZ
+    E3                   IBUF (Prop_ibuf_I_O)         1.411     5.411 r  CLK100MHZ_IBUF_inst/O
+                         net (fo=3, routed)           1.162     6.573    CLK100MHZ_IBUF
+    MMCME2_ADV_X1Y2      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.083     6.656 r  u_mmcm/CLKOUT0
+                         net (fo=1, routed)           1.639     8.295    c0
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.091     8.386 r  u_bg/O
+                         net (fo=1918, routed)        1.489     9.875    u_core/g_add.u_w/clk_t
+    SLICE_X35Y122        FDRE                                         r  u_core/g_add.u_w/sum_f_reg[125]/C
+                         clock pessimism              0.232    10.107    <hidden>
+                         clock uncertainty           -0.065    10.042    <hidden>
+    SLICE_X35Y122        FDRE (Setup_fdre_C_D)        0.062    10.104    u_core/g_add.u_w/sum_f_reg[125]
+  -------------------------------------------------------------------
+                         required time                         10.104    <hidden>
+                         arrival time                         -11.630    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -1.526    <hidden>
+
+
+
+

@@ -68,3 +68,5 @@ block and variant is not board-validated, and the lookup does not mark any entry
 Brief 294 then drove a 128-bit carry chain to failure on the same board: it first gave a wrong answer at 381.25 MHz, 2.032 times the tool's routed Fmax for that build, so a
 single-run Fmax figure is a conservative bound on this die at 29 C; `adc_histogram` still did not fail up to 457 MHz
 ([results/294_nexys_timing_margin](../results/294_nexys_timing_margin/README.md)).
+Brief 295 then ran both with an on-chip heater: the adder's first failure fell to 350.0 MHz at a die temperature of 49 C and `adc_histogram` first failed at 442.857 MHz, but the heater also lowers the core supply by 16 mV, and with the heater off the failure clocks returned to the 29 to 32 C values, so the supply sag, not the die temperature, is what the measurement supports
+([results/295_nexys_hot_margin](../results/295_nexys_hot_margin/README.md)).
