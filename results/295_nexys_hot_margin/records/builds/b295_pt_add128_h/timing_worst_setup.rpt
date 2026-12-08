@@ -1,0 +1,68 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Tue Dec  8 00:51:47 2026
+| Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_timing -delay_type max -max_paths 1 -file /home/brendan/Claude_sandbox/_worktrees/295-hot/designs/b295_pt_add128_h/build/base/timing_worst_setup.rpt
+| Design       : b295_nexys_hot_top
+| Device       : 7a100t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (VIOLATED) :        -4.330ns  (required time - arrival time)
+  Source:                 u_rst/q_reg[1]/C
+                            (rising edge-triggered cell FDPE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Destination:            u_regs/u_drp/di_reg[10]/R
+                            (rising edge-triggered cell FDRE clocked by sys_clk_pin  {rise@0.000ns fall@5.000ns period=10.000ns})
+  Path Group:             sys_clk_pin
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            10.000ns  (sys_clk_pin rise@10.000ns - sys_clk_pin rise@0.000ns)
+  Data Path Delay:        6.689ns  (logic 0.419ns (6.264%)  route 6.270ns (93.736%))
+  Logic Levels:           0  
+  Clock Path Skew:        -7.001ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    3.173ns = ( 13.173 - 10.000 ) 
+    Source Clock Delay      (SCD):    10.477ns
+    Clock Pessimism Removal (CPR):    0.304ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock sys_clk_pin rise edge)
+                                                      0.000     0.000 r  <hidden>
+    E3                                                0.000     0.000 r  CLK100MHZ
+                         net (fo=0)                   0.000     0.000    CLK100MHZ
+    E3                   IBUF (Prop_ibuf_I_O)         1.482     1.482 r  CLK100MHZ_IBUF_inst/O
+                         net (fo=1078, routed)        8.995    10.477    u_rst/CLK100MHZ_IBUF
+    SLICE_X40Y125        FDPE                                         r  u_rst/q_reg[1]/C
+  -------------------------------------------------------------------    -------------------
+    SLICE_X40Y125        FDPE (Prop_fdpe_C_Q)         0.419    10.896 r  u_rst/q_reg[1]/Q
+                         net (fo=545, routed)         6.270    17.166    u_regs/u_drp/out[0]
+    SLICE_X86Y100        FDRE                                         r  u_regs/u_drp/di_reg[10]/R
+  -------------------------------------------------------------------    -------------------
+
+                         (clock sys_clk_pin rise edge)
+                                                     10.000    10.000 r  <hidden>
+    E3                                                0.000    10.000 r  CLK100MHZ
+                         net (fo=0)                   0.000    10.000    CLK100MHZ
+    E3                   IBUF (Prop_ibuf_I_O)         1.411    11.411 r  CLK100MHZ_IBUF_inst/O
+                         net (fo=1078, routed)        1.761    13.173    u_regs/u_drp/CLK100MHZ_IBUF
+    SLICE_X86Y100        FDRE                                         r  u_regs/u_drp/di_reg[10]/C
+                         clock pessimism              0.304    13.476    <hidden>
+                         clock uncertainty           -0.035    13.441    <hidden>
+    SLICE_X86Y100        FDRE (Setup_fdre_C_R)       -0.604    12.837    u_regs/u_drp/di_reg[10]
+  -------------------------------------------------------------------
+                         required time                         12.837    <hidden>
+                         arrival time                         -17.166    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -4.330    <hidden>
+
+
+
+

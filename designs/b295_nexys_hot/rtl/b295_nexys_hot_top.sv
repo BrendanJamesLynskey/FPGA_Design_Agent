@@ -26,7 +26,7 @@ module b295_nexys_hot_top #(
     logic clk, rst;
     logic clk_t, locked;
 
-    assign clk = CLK100MHZ;
+    BUFG u_bg_sys (.I(CLK100MHZ), .O(clk));    // explicit: with the 16 heater clock buffers placed, Vivado left the 100 MHz board clock on fabric routing (amendment 3)
     reset_sync u_rst (.clk(clk), .rst_n_async(CPU_RESETN), .rst(rst));
 
     // ---- the test clock: an MMCM with its DRP port

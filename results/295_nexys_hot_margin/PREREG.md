@@ -98,3 +98,9 @@ XDC's 100 % toggle rate, gave 2.074 W total on-chip (dynamic 1.852 W, static 0.2
 list has nothing below 1024, so this is a new choice: `HEAT_BITS` 832 (13,312 flip-flops). The heater's share at 1024 was about 1.6 W for 16,384 flip-flops (0.1 mW each), so 832 is expected to give about 1.7 W total;
 the build's own `report_power` decides, and if it is still above 1.85 W the next step is 768. The circuit's own slack at its 250 MHz build clock was -1.604 ns (Fmax estimate 1000 / (4 + 1.604) = 178.4 MHz for this routing), which
 is recorded as the tool figure for this build; brief 294's routing gave 185.8 and 187.6 MHz, so the tool figure differs between routings (brief 294 saw the same spread), and ratios are given against the build's own figure.
+
+**Amendment 3, 2026-12-08 01:15, after the builds of amendment 2 and before any board run.** Both 832-bit builds met the power gate (`add128_h` 1.770 W, junction 72.2 C; `adcd_h` 1.748 W, 71.8 C; `power_ok` passes for both) but their
+`hold` and `post_place_hold` gates failed, which brief 294's builds did not: the routed 100 MHz board clock (`sys_clk_pin`) had no global buffer (the clock report lists 17 BUFGCTRL, the 16 heater buffers in the lower half of the die and the test clock's; the board clock's
+fabric net had 8.7 ns of insertion delay at one end), giving a worst hold slack of -4.06 ns and worst setup slack of -4.33 ns inside the 100 MHz domain. This is a defect of the new design, not of the circuit under test. Fix: an explicit `BUFG` on the board clock
+in `b295_nexys_hot_top.sv` and a rebuild of both builds; no other change. The first two 832-bit builds are not used for any board run; their reports are not kept as results. The routed test-clock WNS values of those builds
+(-1.537 ns, -0.556 ns) are not the figures used either; the rebuilt ones are.
