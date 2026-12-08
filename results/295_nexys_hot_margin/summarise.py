@@ -39,11 +39,24 @@ def main() -> int:
                                   "at_first_fail": st.get("at_first_fail_cooling"), "temp_c": [st["conditions_cooling"]["temp_c_min"], st["conditions_cooling"]["temp_c_max"]],
                                   "vccint_v": [st["conditions_cooling"]["vccint_v_min"], st["conditions_cooling"]["vccint_v_max"]]}
             rows.append(row)
-    (HERE / "records/summary.json").write_text(json.dumps(rows, indent=1) + "\n")
-    md = ["| Circuit | Load (file time) | Stage | Heater banks | Die temp over the sweep (C) | VCCINT (V) | Last clean (MHz) | First failure (MHz) | All fail (MHz) | Settle (spread C, drift C/min) |", "|---|---|---|---|---|---|---|---|---|---|"]
+    amb = {r["build"]: r["f_first_mhz"] for r in rows if r["stage"] == "amb"}
+    for r in rows:
+        r["ratio_first"] = round(r["f_first_mhz"] / r["fmax_tool_mhz"], 3) if r["f_first_mhz"] else None
+        r["ratio_top_clean"] = round(r["f_clean_mhz"] / r["fmax_tool_mhz"], 3) if not r["f_first_mhz"] else None
+        a = amb.get(r["build"])
+        r["shift_vs_ambient_pct"] = round((r["f_first_mhz"] / a - 1) * 100, 1) if (a and r["f_first_mhz"]) else None
+        r["fall_vs_ambient_pct"] = abs(r["shift_vs_ambient_pct"]) if r["shift_vs_ambient_pct"] else None
+    out = {"builds": {n: {"fmax_tool_mhz": round(1000.0 / (1000.0 / b["build_clock_mhz"] - b["test_clock"]["wns_ns"]), 1), "wns_ns": b["test_clock"]["wns_ns"],
+                          "build_clock_mhz": b["build_clock_mhz"], "bitstream_sha256": b["bitstream_sha256"]} for n, b in builds.items()},
+           "loads": {}}
+    for r in rows:
+        out["loads"][r["file"][:-5] + "__" + r["stage"]] = r
+    (HERE / "records/summary.json").write_text(json.dumps(out, indent=1) + "\n")
+    md = ["| Circuit | Load (file time) | Stage | Heater banks | Die temp over the sweep (C) | VCCINT (V) | Last clean (MHz) | First failure (MHz) | All fail (MHz) | Settle (spread C, drift C/min) | First failure / tool Fmax | Shift vs ambient (%) |", "|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:
         md.append(f"| {r['row']} | {r['file'][-18:-5]} | {r['stage']} | {r['heater_banks']} | {r['sweep_temp_c'][0]} to {r['sweep_temp_c'][1]} | {r['vccint_v'][0]} to {r['vccint_v'][1]} | "
-                  f"{r['f_clean_mhz']} | {r['f_first_mhz']} | {r['f_all_mhz']} | {r['settle_spread_c']}, {r['drift_c_per_min']} |")
+                  f"{r['f_clean_mhz']} | {r['f_first_mhz']} | {r['f_all_mhz']} | {r['settle_spread_c']}, {r['drift_c_per_min']} | "
+                  f"{r['ratio_first'] if r['ratio_first'] else 'at least ' + str(r['ratio_top_clean'])} | {r['shift_vs_ambient_pct']} |")
     md += ["", "Heater-off cooling control after the hot stage:", "", "| Circuit | Load | Started at (MHz) | Die temp (C) | VCCINT (V) | Last clean | First failure | All fail |", "|---|---|---|---|---|---|---|---|"]
     for r in rows:
         if "cooling" in r:
