@@ -71,7 +71,7 @@ def main() -> int:
     fp = {n: b["fingerprint"] for n, b in builds.items()}
     def rng(row, key):
         v = [r[key] for r in out.values() if r["row"] == row and r[key] is not None]
-        return {"n": len(v), "lowest": min(v), "highest": max(v)} if v else None
+        return {"n": len(v), "lowest": min(v), "highest": max(v), "spread_pct": round((max(v) / min(v) - 1) * 100, 1)} if v else None
     ranges = {row: {"board_first_mhz": rng(row, "f_first_median_mhz"), "board_all_mhz": rng(row, "f_all_median_mhz"), "tool_fmax_mhz": rng(row, "fmax_tool_mhz")} for row in ("igmp_base", "igmp_reg")}
     def decide(key):
         b, r = ranges["igmp_base"][key], ranges["igmp_reg"][key]
