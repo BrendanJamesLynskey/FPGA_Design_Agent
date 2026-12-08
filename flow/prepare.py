@@ -285,6 +285,31 @@ def timing_margin(cfg: dict, xdcs: list[Path]) -> float:
     return m
 
 
+#: brief 299: the ``place_design -directive`` names Vivado 2026.1 accepted for xc7a100tcsg324-1 when measured (results/299_regpair_more_placements/README.md).
+#: ``AggressiveExplore`` is in the tool's help but was refused for this part ("not a recognized directive"); the SSI_* directives are accepted but
+#: only act on stacked-silicon parts. A name outside this list is refused here, before Vivado starts; another family may accept others, which a
+#: maintainer adds here after measuring them there.
+PLACE_DIRECTIVES = ("Default", "Explore", "RuntimeOptimized", "Quick", "ExtraNetDelay_high", "ExtraNetDelay_medium", "ExtraNetDelay_low",
+                    "ExtraPostPlacementOpt", "ExtraTimingOpt", "EarlyBlockPlacement", "AltSpreadLogic_high", "AltSpreadLogic_medium",
+                    "AltSpreadLogic_low", "WLDrivenBlockPlacement")
+
+
+def place_directive(cfg: dict) -> str:
+    """Brief 299: build.yaml ``place_directive``, the ``-directive`` of ``place_design`` (UG904 "Implementation", ``help place_design``).
+
+    Absent (or empty) gives the flow's plain ``place_design``, exactly as before this key existed, and no ``set place_directive`` line in
+    ``inputs.tcl``. A name in PLACE_DIRECTIVES gives ``place_design -directive <name>`` (``Default`` included: it is written, so the build
+    records that it was asked for, and Vivado's own default is the result). The directive changes the placement the tool searches for, so
+    it is part of the build's identity (``inputs.tcl`` is hashed by the build cache and the build ID). It is a setting for experiments and
+    closure work, not a seed: Vivado 2026.1 has no placer seed (no ``place_design`` option and no parameter in ``list_param``)."""
+    v = cfg.get("place_directive")
+    if v is None or v == "":
+        return ""
+    if not isinstance(v, str) or v not in PLACE_DIRECTIVES:
+        raise SystemExit(f"prepare.py: place_directive must be one of {', '.join(PLACE_DIRECTIVES)}, not {v!r}")
+    return v
+
+
 def stop_after() -> str:
     """The stage a stage-limited build stops after (``FDA_STOP_AFTER`` in the environment; default: run to the
     bitstream). The agent core's ``build`` tool sets it (brief 05a)."""
@@ -368,6 +393,8 @@ def main(argv: list[str] | None = None) -> int:
            f"set power_env {{{power_env_tcl(board_for(cfg))}}}",
            f"set stop_after {{{stop_after()}}}",
            f"set timing_margin_ns {timing_margin(cfg, xdcs):g}"]
+    if place_directive(cfg):          # brief 299: only when asked for, so a build without the key has the inputs.tcl it always had
+        tcl.append(f"set place_directive {{{place_directive(cfg)}}}")
     sec = security_tcl(cfg, cfg["part"], out)
     tcl += sec
     if ila:
@@ -378,6 +405,7 @@ def main(argv: list[str] | None = None) -> int:
                "part": cfg["part"], "sources_sha256": stamp, "build_stamp": stamp[:8],
                "files": [str(f.relative_to(ROOT)) for f in srcs + xdcs + data + ip_tcls + nl_files],
                "board": board_for(cfg), "timing_margin_ns": timing_margin(cfg, xdcs),
+               "place_directive": place_directive(cfg) or None,
                "known_xdc": [f.name for f in (known_pre, known_post) if f]}, sys.stdout)
     print()
     return 0
