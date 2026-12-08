@@ -105,8 +105,9 @@ def check_artefact(rel: str, content: str) -> str | None:
         if err:
             return err
         errs = [f"missing key {k!r}" for k in BUILD_KEYS if k not in data]
-        from agent.core.tools import BUILD_YAML_KEYS
+        from agent.core.tools import BUILD_YAML_KEYS, place_directive_error
         errs += [f"unknown key {k!r}" for k in sorted(set(data) - BUILD_YAML_KEYS)]
+        errs += [e for e in [place_directive_error(data)] if e]
         if data.get("ip_tcl"):
             from flow import ip_tcl_allow
             try:

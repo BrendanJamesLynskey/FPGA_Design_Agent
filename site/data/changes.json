@@ -155,7 +155,8 @@
    428,
    429,
    430,
-   431
+   431,
+   433
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -163,7 +164,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 109,
+   "changes_n": 110,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -294,6 +295,10 @@
    "rm_b_tool": 1.041,
    "rm_r_hi": 2.579,
    "rm_r_lo": 2.227,
+   "rp_peak1": 2317,
+   "rp_peak2": 2323,
+   "rp_sets": 192,
+   "rp_wns": -0.234,
    "rp_wns_after": 0.172,
    "rp_wns_before": -0.084,
    "rs277_neg_new": 40,
@@ -2829,6 +2834,13 @@
     "pages": [],
     "pr": 431,
     "title": "The flow gained a placement setting"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 433,
+    "title": "Agent sessions can now set the placer strategy (directive) in a design's build file"
    }
   ],
   "smaller": {
@@ -3818,12 +3830,36 @@
       }
      ],
      "text": "The flow gained a placement setting: a build can now ask the placer for one of a list of named strategies (directives) in its build file, recorded with the build. The tool has no placement seed (checked on the installed release: no option, nothing in its parameter list), so a strategy is not a random draw. A build without the setting was shown to be unchanged by rebuilding the six builds of the previous test and getting their placement and routing fingerprints exactly. The registered-boundary test of the multicast-membership block was then repeated with six different placements of each variant (the previous three, and three drawn by strategies), with the decision rule and a rank test written down before any build, and swept on the Nexys A7. The base first went wrong at 325 to 355.556 MHz and the registered variant at 325 to 350 MHz, the medians being 341.667 and 335.833 MHz (a ratio of 0.983, the other way from a gain) and the rank test giving p = 0.4264, so the gain is not separable from placement; the six matched pairs ran from 0.914 to 1.043. The expectation written first, that the registered medians would be higher, was missed. One block pair, one die, one temperature; the placements are drawn by named strategies, not independently, and the result does not show that there is no gain."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/300_closure_place_directive/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/300_closure_place_directive/README.md"
+      },
+      {
+       "path": "results/300_closure_place_directive/records/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/300_closure_place_directive/records/summary.json"
+      },
+      {
+       "path": "reports/300_closure_place_directive_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/300_closure_place_directive_report.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-08",
+       "n": 433,
+       "title": "300: place_directive for agent sessions, placer-directive candidates in the closure search, and a directive build repeated"
+      }
+     ],
+     "text": "Agent sessions can now set the placer strategy (directive) in a design's build file, and the closure search can try placer strategies as candidates. The build file's value is checked against the flow's own list of accepted names, with no second copy, so a name the part refuses (one the tool lists but this device rejects) is refused in a session too. The closure search offers three strategies, the ones the previous change built on the real part and found to give different placements, only when asked to; with none asked for it offers exactly the candidates it offered before, which was checked by running the old and new code on 192 combinations of the failure features and getting identical lists. The check that drops a candidate whose placement and routing equal an earlier one still applies. A strategy build was also repeated: the first strategy of the previous change, built twice from scratch with the build cache off, gave the same placement after placing and after routing, the same routing and the same worst slack (-0.234 ns) both times, and the same as the previous change's own record, the rule having been written down before the builds. The two bitstream files differed only in three header bytes, the build time. The memory peak of the builds (2317 and 2323 MiB) was added to the record that sizes the shared-machine slots. One strategy on one design, two builds; the search was not run against the real tool with the new candidates."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 109 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 110 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3831,7 +3867,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 109,
+   "changes_n": 110,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3962,6 +3998,10 @@
    "rm_b_tool": 1.041,
    "rm_r_hi": 2.579,
    "rm_r_lo": 2.227,
+   "rp_peak1": 2317,
+   "rp_peak2": 2323,
+   "rp_sets": 192,
+   "rp_wns": -0.234,
    "rp_wns_after": 0.172,
    "rp_wns_before": -0.084,
    "rs277_neg_new": 40,

@@ -46,6 +46,15 @@ PBLOCK_NAME = "fast_path"
 PBLOCK_WEIGHT = 1.0
 PBLOCK_REASON = ("a pblock for the latency path: measured in brief 248 (results/248_pblock, xck26, out of context) and it did not meet the pre-registered rule "
                  "(median fast-path delay at least 5 % lower with no wider spread, on two of three designs); tried only after the sweep")
+#: brief 300: the placer directives a caller may ask the search to try (``Features.place_directives``), each with the reason it is offered. All three were
+#: built on the real part (xc7a100tcsg324-1, Vivado 2026.1) by brief 299 and gave placements distinct from each other and from the no-directive builds by
+#: brief 284's fingerprint (results/299_regpair_more_placements). Every name is in ``flow.prepare.PLACE_DIRECTIVES`` (a test keeps that true). They are weighted
+#: 22 to 20, below the path-class rules, the named sets and the AMD sweep: 299 measured no timing gain from any of them, only that they give different placements to try.
+PLACE_CANDIDATES: dict[str, str] = {
+    "Explore": "place_design -directive Explore: a more thorough placer search; a distinct placement in brief 299",
+    "AltSpreadLogic_high": "place_design -directive AltSpreadLogic_high: spreads logic to ease congestion; a distinct placement in brief 299",
+    "ExtraNetDelay_high": "place_design -directive ExtraNetDelay_high: weights net delay more; a distinct placement in brief 299",
+}
 NOISE_NS = 0.05                                    # 178: differences under ~0.05 ns are inside placement noise; a candidate must beat its parent by more
 
 
@@ -67,6 +76,9 @@ class Features:
     fast_path_cells: tuple[str, ...] = ()
     fast_path_lut: int | None = None
     pblock_columns: tuple[int, int, int] | None = None
+    # brief 300: placer directives to offer as candidates (names from flow.prepare.PLACE_DIRECTIVES; see PLACE_CANDIDATES). Empty by default: a search that is not
+    # given any offers the candidates it always did.
+    place_directives: tuple[str, ...] = ()
 
     @classmethod
     def from_digest(cls, dg: dict[str, Any]) -> "Features":
@@ -122,6 +134,10 @@ def _calls(f: Features, family: str) -> list[tuple[str, dict[str, Any], float, s
     out += [("amd_strategy", {"name": n}, 30 - i, "the general performance sweep") for i, n in enumerate(
         ("Performance_Explore", "Performance_ExtraTimingOpt", "Performance_RefinePlacement", "Performance_NetDelay_high", "Performance_ExplorePostRoutePhysOpt",
          "Performance_WLBlockPlacement"))]
+    unknown = [n for n in f.place_directives if n not in PLACE_CANDIDATES]
+    if unknown:
+        raise ValueError(f"place_directives {unknown} are not offered by the closure search (PLACE_CANDIDATES: {sorted(PLACE_CANDIDATES)})")
+    out += [("impl_directive", {"step": "place", "directive": n}, 22 - i, PLACE_CANDIDATES[n]) for i, n in enumerate(f.place_directives)]
     out.append(("phys_opt_options", {"step": "post", "flags": ["placement_opt", "rewire", "critical_cell_opt"]}, 25,
                 "a post-route phys_opt pass on the routed checkpoint (cheap: no re-placement)"))
     if w < -0.3 and not logic_bound:
@@ -139,6 +155,8 @@ def _key(rid: str, args: dict[str, Any]) -> str:
         return "amd:" + args["name"]
     if rid == "impl_set":
         return args["name"]
+    if rid == "impl_directive":                          # brief 300: only offered when Features.place_directives is set
+        return f"dir:{args['step']}:{args['directive']}"
     if rid == "retime":
         return "retime:" + args["where"]
     if rid == "phys_opt_options":
