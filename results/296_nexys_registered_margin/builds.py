@@ -29,8 +29,13 @@ BUILDS = {
     "igmp_base_a": ("igmp_base", 10, 1, 5),
     "igmp_reg_a": ("igmp_reg", 10, 1, 5),
 }
-# a pair is (base build, registered build); amendments (PREREG.md) add builds and pairs here, never replace one.
-PAIRS = {"A": ("arp_base_a", "arp_reg_a"), "B": ("igmp_base_a", "igmp_reg_a")}
+# Second-build rule (PREREG.md): the routed WNS of igmp_base_a (-2.628 ns) and igmp_reg_a (-2.280 ns) at the 5 ns target is below -1.50 ns, so pair B is rebuilt with
+# the target at the grid clock nearest the geometric mean of the two estimates (131.1 and 137.4 MHz, mean 134.19): 134.286 MHz (M 47, D 5, O 7). Pair A is inside the window.
+BUILDS["igmp_base_b"] = ("igmp_base", 47, 5, 7)
+BUILDS["igmp_reg_b"] = ("igmp_reg", 47, 5, 7)
+# a pair is (base build, registered build); the result of pair B is the rebuilt pair "B", the first pair is kept as "B_first" (not swept on the board).
+# Amendments (PREREG.md) add builds and pairs here, never replace one.
+PAIRS = {"A": ("arp_base_a", "arp_reg_a"), "B": ("igmp_base_b", "igmp_reg_b"), "B_first": ("igmp_base_a", "igmp_reg_a")}
 
 
 def name(b: str) -> str:

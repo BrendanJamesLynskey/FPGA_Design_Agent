@@ -120,3 +120,23 @@ parameter points than these builds' where the entry has them; the timing reports
 ## Amendments
 
 Any choice made after seeing a result is added here, dated, with the word "amendment".
+
+**Amendment 1, 2026-12-08 00:14, after the four first builds and before any board run (build facts and the absolute ranges they allow; no rule is changed).**
+Routed WNS of the test clock at the 5 ns (200 MHz) target, slow corner, `Fmax_tool = 1000 / (5 - WNS)`:
+
+| Build | WNS (ns) | Fmax_tool (MHz) | Worst path (source -> destination, levels) |
+|---|---|---|---|
+| `arp_base_a` | -0.197 | 192.4 | `u_blk/c_ip_reg[2][11]` -> `u_blk/ho_t_reg[10]/R`, 7 (3 CARRY4): cache entry, compare with the lookup address, to the holdoff counter's reset: inside the block |
+| `arp_reg_a` | -0.430 | 184.2 | `u_blk/g_regin.q_ip_reg[2]` -> `u_blk/ho_t_reg[1]/R`, 6 (3 CARRY4): the same path, from the registered lookup address |
+| `igmp_base_a` | -2.628 | 131.1 | `u_blk/q_mrt_r_reg[0]` -> `u_blk/rq_reg[1][7]/D`, 10 (4 CARRY4): the random-delay multiplier, inside the block |
+| `igmp_reg_a` | -2.280 | 137.4 | `u_blk/q_mrt_r_reg[1]` -> `u_blk/rq_reg[0][7]/D`, 9 (4 CARRY4): the same path |
+
+1. **The tool's ratio in this harness for pair A is 0.957 (class "loss"), not the 1.00 to 1.30 expected above.** In both A builds the worst path starts at a register inside the block (the cache or the registered lookup address) and none starts at a
+   harness port; the +23.8 % of the char flow came from a path that began at a port with a quarter-period input delay, and in this harness that path is no longer the worst. The expected range for the tool ratio of pair A is therefore recorded as missed.
+   The classification rule is unchanged: the pair is judged by whether the board's ratio falls in the same class as the tool's ratio of these builds (here "loss", r <= 0.97, with the 3 % band the rule fixes).
+2. **Second-build rule for pair B.** Both B builds have routed WNS below -1.50 ns, so pair B is rebuilt with the target at the grid clock nearest the geometric mean of the two estimates (134.19 MHz): 134.286 MHz (M 47, D 5, O 7), builds `igmp_base_b` and
+   `igmp_reg_b`. The first pair (`_a`) is kept in the records (tool figures only) and is not swept; the rebuilt pair is the result for B. Pair A is inside the window (-1.50 to +0.30 ns) and is not rebuilt.
+3. **Absolute ranges** from the registered expectation of 1.8 to 2.6 times `Fmax_tool` for the first failing clock: `arp_base_a` 346 to 500 MHz, `arp_reg_a` 332 to 479 MHz; the grid ends at 457.143 MHz, so a failure of `arp_base_a` may not be seen (then "no failure up to
+   457.143 MHz"). The B ranges follow the rebuilt pair's WNS and are added as amendment 2 before B's first board run.
+4. The harness's logic depth: the worst paths of the first builds show that the generator's combinational cones are not the limit in any build (their paths begin inside the block). The boundary stand-in therefore did not become the block's worst path; this is
+   a result about this harness and these two blocks, not about boundaries in general.
