@@ -13,7 +13,8 @@
    "2026-12-03",
    "2026-12-04",
    "2026-12-06",
-   "2026-12-07"
+   "2026-12-07",
+   "2026-12-08"
   ],
   "prs": [
    232,
@@ -150,7 +151,8 @@
    423,
    424,
    425,
-   426
+   426,
+   429
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -158,7 +160,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 105,
+   "changes_n": 106,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -184,6 +186,17 @@
    "dma_faults": 23,
    "dsp_cap": 725.2,
    "dsp_setup": 837,
+   "hm_adc_hot": 442.857,
+   "hm_adc_mid": 450.0,
+   "hm_amb": 377.778,
+   "hm_fall": 7.4,
+   "hm_hot": 350.0,
+   "hm_mid": 358.333,
+   "hm_ratio": 1.934,
+   "hm_t_hot": 48.32,
+   "hm_t_mid": 42.17,
+   "hm_v_amb": 1.0061,
+   "hm_v_hot": 0.9894,
    "ic283_a7": 23,
    "ic283_a7n": 42,
    "ic283_beyond": 28,
@@ -2758,6 +2771,13 @@
     "pages": [],
     "pr": 426,
     "title": "The previous board test"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 429,
+    "title": "The previous board test was repeated with an on-chip heater on the Nexys A7"
    }
   ],
   "smaller": {
@@ -3635,6 +3655,30 @@
     {
      "evidence": [
       {
+       "path": "results/295_nexys_hot_margin/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/295_nexys_hot_margin/README.md"
+      },
+      {
+       "path": "results/295_nexys_hot_margin/records/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/295_nexys_hot_margin/records/summary.json"
+      },
+      {
+       "path": "reports/295_nexys_hot_margin_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/295_nexys_hot_margin_report.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-08",
+       "n": 429,
+       "title": "295: Nexys A7 hot margin (failure clock falls with the heater on; supply sag, not die temperature, is supported)"
+      }
+     ],
+     "text": "The previous board test was repeated with an on-chip heater on the Nexys A7: sixteen banks of flip-flops that change state on every clock edge, switched from the host, guarded by an over-temperature latch in the logic, a keepalive that switches the heater off if the host stops, and a lower host stop. With the heater on, the wide adder's first wrong answer moved from 377.778 MHz to 358.333 MHz at a die temperature of 42.17 C and 350 MHz at 48.32 C (a fall of 7.4 %, found again in a second load), and the library's histogram block, which had never failed, failed at 450 MHz at the middle point and 442.857 MHz at the hot one. The heater also lowers the core supply from 1.0061 V to 0.9894 V, and when it was switched off the failure clocks went straight back to the cool-die values while the die was still several degrees warm, so what the data support is a large sensitivity of the failure clock to the core supply, not a temperature slope. The adder still ran at 1.934 times the tool's figure for its build at the hot point. The pre-registered expectation (a smaller fall from temperature alone, no failure for the histogram block) was missed on both counts. One die, one routing per bitstream, JTAG SRAM only; a failure clock here is not a safe clock."
+    },
+    {
+     "evidence": [
+      {
        "path": "results/292_k26_remeasure/README.md",
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/292_k26_remeasure/README.md"
       },
@@ -3656,7 +3700,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 105 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 106 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3664,7 +3708,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 105,
+   "changes_n": 106,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3690,6 +3734,17 @@
    "dma_faults": 23,
    "dsp_cap": 725.2,
    "dsp_setup": 837,
+   "hm_adc_hot": 442.857,
+   "hm_adc_mid": 450.0,
+   "hm_amb": 377.778,
+   "hm_fall": 7.4,
+   "hm_hot": 350.0,
+   "hm_mid": 358.333,
+   "hm_ratio": 1.934,
+   "hm_t_hot": 48.32,
+   "hm_t_mid": 42.17,
+   "hm_v_amb": 1.0061,
+   "hm_v_hot": 0.9894,
    "ic283_a7": 23,
    "ic283_a7n": 42,
    "ic283_beyond": 28,
