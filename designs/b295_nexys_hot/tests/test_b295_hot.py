@@ -205,6 +205,7 @@ def test_hot_stage_has_down_sweep_cooling_control_and_ends_off(env, monkeypatch)
     assert h["cooling_off"]["banks_running"] == 0 and h["cooling"]
     # the cooling sweep starts hot and the die falls during it
     assert h["conditions_cooling"]["temp_c_max"] > h["conditions_cooling"]["temp_c_min"]
+    assert h["cooling_from_mhz"] == 330.0 and h["cooling"][0]["mhz"] >= 330.0     # amendment 4: the control starts near the failure
     assert h["at_first_fail"]["temp_c"] > 50.0
     assert h["summary"]["f_first_mhz"] < 381.0
 

@@ -43,6 +43,7 @@ MID_STEP_S = 20.0
 MID_START_BANKS = 8
 STOP_AFTER_ALL_FAIL = 2
 SANITY_STEPS = 3
+COOL_FROM_MHZ = 330.0       # amendment 4: the cooling control starts here, so that the steps near the failure come within seconds of the heater going off
 TIME: Callable[[], float] = time.monotonic
 SLEEP: Callable[[float], None] = time.sleep
 
@@ -261,8 +262,11 @@ def run_stage(sh: Any, heater: Heater, cfg: dict[str, Any], ref: dict[str, Any],
         rec["conditions_down"] = temp_range(down)
         # the control: heater off, die still hot, the up-sweep again while it cools
         rec["cooling_off"] = heater.off()
-        cool, cstop = sweep_up(sh, cfg, ref, g, deadline)
-        rec.update(cooling=cool, cooling_stop=cstop)
+        cg = g if "full_cooling" in os.environ.get("B295_OPTS", "") else [pt for pt in g if pt[0] >= COOL_FROM_MHZ]
+        if rec["summary"]["f_first_mhz"] is None and "full_cooling" not in os.environ.get("B295_OPTS", ""):
+            cg = []                                      # no failure while hot: nothing for the control to separate
+        cool, cstop = sweep_up(sh, cfg, ref, cg, deadline) if cg else ([], "not run: no failure at the hot point")
+        rec.update(cooling=cool, cooling_stop=cstop, cooling_from_mhz=cg[0][0] if cg else None)
         rec["summary_cooling"] = s4.summarise(cool, [])["up"]
         rec["at_first_fail_cooling"] = at_first_fail(cool)
         rec["conditions_cooling"] = temp_range(cool)

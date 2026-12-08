@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date             : Tue Dec  8 01:03:04 2026
+| Date             : Tue Dec  8 01:25:50 2026
 | Host             : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
 | Command          : report_power -file /home/brendan/Claude_sandbox/_worktrees/295-hot/designs/b295_pt_adcd_h/build/base/power.rpt
 | Design           : b295_nexys_hot_top
@@ -30,14 +30,14 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 1.748        |
+| Total On-Chip Power (W)  | 1.730        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 1.556        |
-| Device Static (W)        | 0.192        |
+| Dynamic (W)              | 1.540        |
+| Device Static (W)        | 0.191        |
 | Effective TJA (C/W)      | 18.2         |
-| Max Ambient (C)          | 53.2         |
-| Junction Temperature (C) | 71.8         |
+| Max Ambient (C)          | 53.5         |
+| Junction Temperature (C) | 71.5         |
 | Confidence Level         | Medium       |
 | Setting File             | ---          |
 | Simulation Activity File | ---          |
@@ -52,21 +52,21 @@ Table of Contents
 +--------------------------+-----------+----------+-----------+-----------------+
 | On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
 +--------------------------+-----------+----------+-----------+-----------------+
-| Clocks                   |     0.332 |        7 |       --- |             --- |
-| Slice Logic              |     0.638 |    29643 |       --- |             --- |
-|   LUT as Logic           |     0.518 |    14414 |     63400 |           22.74 |
-|   Register               |     0.120 |    14793 |    126800 |           11.67 |
+| Clocks                   |     0.335 |        7 |       --- |             --- |
+| Slice Logic              |     0.608 |    29635 |       --- |             --- |
+|   LUT as Logic           |     0.487 |    14404 |     63400 |           22.72 |
+|   Register               |     0.120 |    14792 |    126800 |           11.67 |
 |   CARRY4                 |    <0.001 |       77 |     15850 |            0.49 |
 |   LUT as Distributed RAM |    <0.001 |       44 |     19000 |            0.23 |
 |   F7/F8 Muxes            |    <0.001 |       15 |     63400 |            0.02 |
 |   Others                 |     0.000 |       52 |       --- |             --- |
-| Signals                  |     0.381 |    15866 |       --- |             --- |
+| Signals                  |     0.392 |    15853 |       --- |             --- |
 | MMCM                     |     0.203 |        2 |         6 |           33.33 |
 | DSPs                     |    <0.001 |        2 |       240 |            0.83 |
 | I/O                      |    <0.001 |        4 |       210 |            1.90 |
 | XADC                     |     0.002 |        1 |       --- |             --- |
-| Static Power             |     0.192 |          |           |                 |
-| Total                    |     1.748 |          |           |                 |
+| Static Power             |     0.191 |          |           |                 |
+| Total                    |     1.730 |          |           |                 |
 +--------------------------+-----------+----------+-----------+-----------------+
 
 
@@ -76,8 +76,8 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
-| Vccint    |       1.000 |     1.445 |       1.354 |      0.091 |       NA    | Unspecified | NA         |
-| Vccaux    |       1.800 |     0.139 |       0.112 |      0.028 |       NA    | Unspecified | NA         |
+| Vccint    |       1.000 |     1.427 |       1.337 |      0.090 |       NA    | Unspecified | NA         |
+| Vccaux    |       1.800 |     0.139 |       0.112 |      0.027 |       NA    | Unspecified | NA         |
 | Vcco33    |       3.300 |     0.004 |       0.000 |      0.004 |       NA    | Unspecified | NA         |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
 | Vcco18    |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
@@ -149,13 +149,14 @@ Table of Contents
 +--------------------+-----------+
 | Name               | Power (W) |
 +--------------------+-----------+
-| b295_nexys_hot_top |     1.556 |
+| b295_nexys_hot_top |     1.540 |
 |   u_core           |     0.005 |
 |     g_adc.u_w      |     0.004 |
 |       u_dut        |     0.002 |
-|   u_heater         |     1.336 |
+|   u_heater         |     1.319 |
 |   u_regs           |     0.008 |
 |     u_drp          |     0.001 |
+|     u_heat         |     0.001 |
 |     u_res          |     0.002 |
 |     u_xadc         |     0.002 |
 |   u_shell          |     0.003 |

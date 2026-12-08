@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ----------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date         : Tue Dec  8 00:51:24 2026
+| Date         : Tue Dec  8 01:14:42 2026
 | Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
 | Command      : report_utilization -file /home/brendan/Claude_sandbox/_worktrees/295-hot/designs/b295_pt_add128_h/build/base/utilization.rpt
 | Design       : b295_nexys_hot_top
@@ -32,8 +32,8 @@ Table of Contents
 +-------------------------+-------+-------+------------+-----------+-------+
 |        Site Type        |  Used | Fixed | Prohibited | Available | Util% |
 +-------------------------+-------+-------+------------+-----------+-------+
-| Slice LUTs              | 15003 |     0 |          0 |     63400 | 23.66 |
-|   LUT as Logic          | 15003 |     0 |          0 |     63400 | 23.66 |
+| Slice LUTs              | 14997 |     0 |          0 |     63400 | 23.65 |
+|   LUT as Logic          | 14997 |     0 |          0 |     63400 | 23.65 |
 |   LUT as Memory         |     0 |     0 |          0 |     19000 |  0.00 |
 | Slice Registers         | 16353 |     0 |          0 |    126800 | 12.90 |
 |   Register as Flip Flop | 16353 |     0 |          0 |    126800 | 12.90 |
@@ -71,13 +71,13 @@ Table of Contents
 +--------------------------------------------+-------+-------+------------+-----------+-------+
 |                  Site Type                 |  Used | Fixed | Prohibited | Available | Util% |
 +--------------------------------------------+-------+-------+------------+-----------+-------+
-| Slice                                      |  4307 |     0 |          0 |     15850 | 27.17 |
-|   SLICEL                                   |  2815 |     0 |            |           |       |
-|   SLICEM                                   |  1492 |     0 |            |           |       |
-| LUT as Logic                               | 15003 |     0 |          0 |     63400 | 23.66 |
+| Slice                                      |  4288 |     0 |          0 |     15850 | 27.05 |
+|   SLICEL                                   |  2821 |     0 |            |           |       |
+|   SLICEM                                   |  1467 |     0 |            |           |       |
+| LUT as Logic                               | 14997 |     0 |          0 |     63400 | 23.65 |
 |   using O5 output only                     |     0 |       |            |           |       |
 |   using O6 output only                     | 14607 |       |            |           |       |
-|   using O5 and O6                          |   396 |       |            |           |       |
+|   using O5 and O6                          |   390 |       |            |           |       |
 | LUT as Memory                              |     0 |     0 |          0 |     19000 |  0.00 |
 |   LUT as Distributed RAM                   |     0 |     0 |            |           |       |
 |     using O5 output only                   |     0 |       |            |           |       |
@@ -88,10 +88,10 @@ Table of Contents
 |     using O6 output only                   |     0 |       |            |           |       |
 |     using O5 and O6                        |     0 |       |            |           |       |
 | Slice Registers                            | 16353 |     0 |          0 |    126800 | 12.90 |
-|   Register driven from within the Slice    | 14611 |       |            |           |       |
-|   Register driven from outside the Slice   |  1742 |       |            |           |       |
-|     LUT in front of the register is unused |  1392 |       |            |           |       |
-|     LUT in front of the register is used   |   350 |       |            |           |       |
+|   Register driven from within the Slice    | 14598 |       |            |           |       |
+|   Register driven from outside the Slice   |  1755 |       |            |           |       |
+|     LUT in front of the register is unused |  1362 |       |            |           |       |
+|     LUT in front of the register is used   |   393 |       |            |           |       |
 +--------------------------------------------+-------+-------+------------+-----------+-------+
 
 
@@ -149,7 +149,7 @@ Table of Contents
 +------------+------+-------+------------+-----------+-------+
 |  Site Type | Used | Fixed | Prohibited | Available | Util% |
 +------------+------+-------+------------+-----------+-------+
-| BUFGCTRL   |   17 |     0 |          0 |        32 | 53.13 |
+| BUFGCTRL   |   18 |     0 |          0 |        32 | 56.25 |
 | BUFIO      |    0 |     0 |          0 |        24 |  0.00 |
 | MMCME2_ADV |    2 |     0 |          0 |         6 | 33.33 |
 | PLLE2_ADV  |    0 |     0 |          0 |         6 |  0.00 |
@@ -185,12 +185,12 @@ Table of Contents
 +--------------+-------+---------------------+
 | FDRE         | 16028 |        Flop & Latch |
 | LUT1         | 13379 |                 LUT |
-| LUT2         |   842 |                 LUT |
-| LUT6         |   520 |                 LUT |
+| LUT2         |   841 |                 LUT |
+| LUT6         |   502 |                 LUT |
 | FDSE         |   319 |        Flop & Latch |
 | LUT3         |   231 |                 LUT |
-| LUT4         |   220 |                 LUT |
-| LUT5         |   207 |                 LUT |
+| LUT4         |   219 |                 LUT |
+| LUT5         |   215 |                 LUT |
 | CARRY4       |   164 |          CarryLogic |
 | BUFGCTRL     |    16 |               Clock |
 | MUXF7        |    14 |               MuxFx |
@@ -198,10 +198,10 @@ Table of Contents
 | IBUF         |     3 |                  IO |
 | MMCME2_ADV   |     2 |               Clock |
 | DSP48E1      |     2 |    Block Arithmetic |
+| BUFG         |     2 |               Clock |
 | XADC         |     1 |              Others |
 | USR_ACCESSE2 |     1 |              Others |
 | OBUF         |     1 |                  IO |
-| BUFG         |     1 |               Clock |
 +--------------+-------+---------------------+
 
 

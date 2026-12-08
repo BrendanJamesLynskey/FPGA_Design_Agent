@@ -19,7 +19,7 @@
     "post_synth_resets_clean": true,
     "post_place_hold": false,
     "setup": false,
-    "hold": false,
+    "hold": true,
     "pulse_width": true,
     "no_unconstrained_endpoints": true,
     "drc_clean": true,
@@ -89,14 +89,14 @@
         "tns_ns": -64.539,
         "tns_failing_endpoints": 114,
         "tns_total_endpoints": 16632,
-        "whs_ns": 0.041,
+        "whs_ns": 0.045,
         "ths_ns": 0.0,
         "ths_failing_endpoints": 0,
         "ths_total_endpoints": 16632,
         "wpws_ns": 0.345,
         "tpws_ns": 0.0,
         "tpws_failing_endpoints": 0,
-        "tpws_total_endpoints": 14864,
+        "tpws_total_endpoints": 14865,
         "timing_met": false
       },
       "check_timing": {
@@ -117,14 +117,8 @@
       "methodology": {
         "errors": 0,
         "critical_warnings": 0,
-        "warnings": 33,
+        "warnings": 32,
         "rules": [
-          {
-            "rule": "CKLD-2",
-            "severity": "Warning",
-            "description": "Clock Net has IO Driver, not a Clock Buf, and/or non-Clock loads",
-            "count": 1
-          },
           {
             "rule": "TIMING-16",
             "severity": "Warning",
@@ -300,15 +294,15 @@
             "to": "u_core/g_adc.u_w/fold_d_reg[22]/R"
           },
           "hold": {
-            "slack": 0.041,
+            "slack": 0.045,
             "requirement": 0.0,
-            "start_clock": "sys_clk_pin",
-            "end_clock": "sys_clk_pin",
+            "start_clock": "c0",
+            "end_clock": "c0",
             "corner": "Fast",
             "uncertainty": null,
-            "pessimism": -0.188,
-            "from": "u_regs/u_done/syncstages_ff_reg[0]/C",
-            "to": "u_regs/u_done/syncstages_ff_reg[1]/D"
+            "pessimism": -0.357,
+            "from": "u_regs/u_fclr/syncstages_ff_reg[0]/C",
+            "to": "u_regs/u_fclr/syncstages_ff_reg[1]/D"
           }
         }
       },
@@ -330,7 +324,7 @@
       "oss_netlist": null,
       "resource_sanity": null,
       "utilization": {
-        "lut": 14627,
+        "lut": 14624,
         "lut_available": 63400,
         "lutram": 44,
         "lutram_available": 19000,
@@ -343,7 +337,7 @@
         "dsp_available": 240,
         "iob": 4,
         "iob_available": 210,
-        "bufg": 17,
+        "bufg": 18,
         "bufg_available": 32
       },
       "pass": true
@@ -354,14 +348,14 @@
         "post_place_hold": false
       },
       "timing": {
-        "wns_ns": -0.475,
-        "tns_ns": -5.774,
-        "tns_failing_endpoints": 35,
-        "tns_total_endpoints": 16634,
-        "whs_ns": -1.367,
-        "ths_ns": -20.05,
-        "ths_failing_endpoints": 37,
-        "ths_total_endpoints": 16634,
+        "wns_ns": -0.538,
+        "tns_ns": -4.409,
+        "tns_failing_endpoints": 33,
+        "tns_total_endpoints": 16632,
+        "whs_ns": -1.221,
+        "ths_ns": -18.828,
+        "ths_failing_endpoints": 36,
+        "ths_total_endpoints": 16632,
         "wpws_ns": 0.345,
         "tpws_ns": 0.0,
         "tpws_failing_endpoints": 0,
@@ -374,7 +368,7 @@
       "ran": true,
       "gates": {
         "setup": false,
-        "hold": false,
+        "hold": true,
         "pulse_width": true,
         "no_unconstrained_endpoints": true,
         "drc_clean": true,
@@ -455,39 +449,38 @@
         },
         "worst": {
           "setup": {
-            "slack": -5.038,
-            "requirement": 10.0,
-            "start_clock": "sys_clk_pin",
-            "end_clock": "sys_clk_pin",
+            "slack": -0.948,
+            "requirement": 5.0,
+            "start_clock": "c0",
+            "end_clock": "c0",
             "corner": "Slow",
-            "uncertainty": 0.035,
-            "pessimism": 0.279,
-            "from": "u_rst/q_reg[1]/C",
-            "to": "u_regs/u_drp/den_reg/R"
+            "uncertainty": 0.067,
+            "pessimism": 0.311,
+            "from": "u_core/g_adc.u_w/u_dut/bw_reg[2]/C",
+            "to": "u_core/g_adc.u_w/u_dut/g_dist.mem_reg_r2_0_63_15_15/DP/I"
           },
           "hold": {
-            "slack": -2.208,
+            "slack": 0.051,
             "requirement": 0.0,
-            "start_clock": "sys_clk_pin",
-            "end_clock": "sys_clk_pin",
-            "corner": "Slow",
+            "start_clock": "ch0",
+            "end_clock": "ch0",
+            "corner": "Fast",
             "uncertainty": null,
-            "pessimism": -0.686,
-            "from": "u_regs/win_rdata_reg[8]/C",
-            "to": "u_shell/u_core/resp_reg[3][0]/D"
+            "pessimism": -0.29,
+            "from": "u_heater/g_bank[12].q_reg[284]/C",
+            "to": "u_heater/g_bank[12].q_reg[285]/D"
           }
         },
         "uncertainty": {
           "setup": {
-            "total_ns": 0.035,
-            "formula": "((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE",
+            "total_ns": 0.067,
+            "formula": "((TSJ^2 + DJ^2)^1/2) / 2 + PE",
             "tsj_ns": 0.071,
-            "tij_ns": 0.0,
-            "dj_ns": 0.0,
+            "dj_ns": 0.113,
             "pe_ns": 0.0,
-            "pessimism_ns": 0.279,
-            "requirement_ns": 10.0,
-            "slack_ns": -5.038
+            "pessimism_ns": 0.311,
+            "requirement_ns": 5.0,
+            "slack_ns": -0.948
           },
           "hold": null
         }
@@ -524,14 +517,14 @@
     }
   },
   "timing": {
-    "wns_ns": -5.038,
-    "tns_ns": -222.305,
-    "tns_failing_endpoints": 150,
-    "tns_total_endpoints": 16634,
-    "whs_ns": -2.208,
-    "ths_ns": -75.341,
-    "ths_failing_endpoints": 139,
-    "ths_total_endpoints": 16634,
+    "wns_ns": -0.948,
+    "tns_ns": -10.987,
+    "tns_failing_endpoints": 52,
+    "tns_total_endpoints": 16632,
+    "whs_ns": 0.051,
+    "ths_ns": 0.0,
+    "ths_failing_endpoints": 0,
+    "ths_total_endpoints": 16632,
     "wpws_ns": 0.345,
     "tpws_ns": 0.0,
     "tpws_failing_endpoints": 0,
@@ -553,11 +546,11 @@
     "latch_loops": 0
   },
   "utilization": {
-    "lut": 14458,
+    "lut": 14448,
     "lut_available": 63400,
     "lutram": 44,
     "lutram_available": 19000,
-    "ff": 14793,
+    "ff": 14792,
     "ff_available": 126800,
     "carry4": 77,
     "bram_tile": 0,
@@ -566,7 +559,7 @@
     "dsp_available": 240,
     "iob": 4,
     "iob_available": 210,
-    "bufg": 17,
+    "bufg": 18,
     "bufg_available": 32
   },
   "drc": {
@@ -597,26 +590,8 @@
   "methodology": {
     "errors": 0,
     "critical_warnings": 0,
-    "warnings": 120,
+    "warnings": 4,
     "rules": [
-      {
-        "rule": "CKLD-2",
-        "severity": "Warning",
-        "description": "Clock Net has IO Driver, not a Clock Buf, and/or non-Clock loads",
-        "count": 1
-      },
-      {
-        "rule": "TIMING-15",
-        "severity": "Warning",
-        "description": "Large hold violation",
-        "count": 28
-      },
-      {
-        "rule": "TIMING-16",
-        "severity": "Warning",
-        "description": "Large setup violation",
-        "count": 87
-      },
       {
         "rule": "XDCB-1",
         "severity": "Warning",
@@ -655,19 +630,19 @@
     ]
   },
   "power": {
-    "total_w": 1.748,
-    "dynamic_w": 1.556,
-    "static_w": 0.192,
+    "total_w": 1.73,
+    "dynamic_w": 1.54,
+    "static_w": 0.191,
     "confidence": "Medium",
-    "clocks_w": 0.332,
-    "slice_logic_w": 0.638,
-    "signals_w": 0.381,
+    "clocks_w": 0.335,
+    "slice_logic_w": 0.608,
+    "signals_w": 0.392,
     "io_w": 0.0005,
-    "core_w": 1.5565
+    "core_w": 1.5405
   },
   "power_environment": {
-    "junction_c": 71.8,
-    "max_ambient_c": 53.2,
+    "junction_c": 71.5,
+    "max_ambient_c": 53.5,
     "theta_ja_c_per_w": 18.2,
     "ambient_c": 40.0,
     "airflow_lfm": 0.0,
@@ -677,8 +652,8 @@
   },
   "bitstream": {
     "file": "b295_nexys_hot_top.bit",
-    "bytes": 1855140
+    "bytes": 1751084
   },
-  "build_stamp": "2275803c",
-  "sources_sha256": "2275803cfb22700ddcb666eba519f28d2aaae753f3ec8e0bbc03dcbf59a6096a"
+  "build_stamp": "a3203587",
+  "sources_sha256": "a3203587c0a8973564e05ac0af8a8bd6c3a59af1815a421d7a0280973b59df59"
 }
