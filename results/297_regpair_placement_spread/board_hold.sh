@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # One board hold of brief 297: one build's sweep, loaded 3 times (flow/board_check.py --runs 3), under _handoff/nexys_board.lock (noclobber,
 # released only if the text is this job's, hard timeout so the hold stays under 30 minutes). SRAM only. Run from the repository root.
-#   results/297_nexys_registered_margin/board_hold.sh <build id> [runs]
+#   results/297_regpair_placement_spread/board_hold.sh <build id> [runs]
 set -u
 b="${1:?usage: board_hold.sh <build id> [runs]}"
 runs="${2:-3}"

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Builds of brief 297, one after the other, in one heavy slot (flow/run_vivado.sh, Vivado 2026.1, memory cap 4G, hard timeout).
 #
-#   results/297_nexys_registered_margin/build_all.sh igmp_base_p1 igmp_reg_p1
+#   results/297_regpair_placement_spread/build_all.sh igmp_base_p1 igmp_reg_p1
 #
 # Waits for a slot (polls take_heavy_slot.sh, which keeps the fair order), releases it only if the lock still holds this job's own text,
 # and writes one progress line per build to _handoff/fpga_agent/progress/297.log. Run from the repository root (or a worktree of it).
@@ -11,7 +11,7 @@ LOG=$HAND/fpga_agent/progress/297.log
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 PY="${PYTHON:-/home/brendan/Claude_sandbox/_worktrees/88-venv/bin/python}"
 say() { echo "$(date '+%F %T') $*" >> "$LOG"; }
-text="FPGA: 297 builds, $(date +%H:%M), expected end $(date -d "+40 min" +%H:%M), Vivado impl, peak 4G"
+text="FPGA: 297 builds, $(date +%H:%M), expected end $(date -d "+45 min" +%H:%M), Vivado impl, peak 4G"
 lock=""
 for _ in $(seq 1 480); do                       # up to 2 hours of waiting
   if out="$("$HAND/take_heavy_slot.sh" "$text" 2>/dev/null)"; then lock="$(printf '%s' "$out" | grep -o '/[^ ]*\.lock' | head -1)"; break; fi
