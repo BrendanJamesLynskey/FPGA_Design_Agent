@@ -152,6 +152,7 @@
    424,
    425,
    426,
+   428,
    429
   ],
   "values": {
@@ -160,7 +161,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 106,
+   "changes_n": 107,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -264,6 +265,15 @@
    "rg292_loss_after": 2,
    "rg292_loss_before": 5,
    "rg292_rows": 10,
+   "rm_a_board": 1.0,
+   "rm_a_first": 428.571,
+   "rm_a_tool": 0.957,
+   "rm_b_base": 335.714,
+   "rm_b_board": 1.043,
+   "rm_b_reg": 350.0,
+   "rm_b_tool": 1.041,
+   "rm_r_hi": 2.579,
+   "rm_r_lo": 2.227,
    "rp_wns_after": 0.172,
    "rp_wns_before": -0.084,
    "rs277_neg_new": 40,
@@ -2776,6 +2786,13 @@
     "group": "smaller",
     "item": "",
     "pages": [],
+    "pr": 428,
+    "title": "The library's registered-boundary variants were tested on the Nexys A7 board to see whether registering a block's ports raises the clock at which it first goes wrong"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
     "pr": 429,
     "title": "The previous board test was repeated with an on-chip heater on the Nexys A7"
    }
@@ -3679,6 +3696,30 @@
     {
      "evidence": [
       {
+       "path": "results/296_nexys_registered_margin/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/296_nexys_registered_margin/README.md"
+      },
+      {
+       "path": "results/296_nexys_registered_margin/records/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/296_nexys_registered_margin/records/summary.json"
+      },
+      {
+       "path": "reports/296_nexys_registered_margin_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/296_nexys_registered_margin_report.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-08",
+       "n": 428,
+       "title": "296: does registering a block's boundary move its failure clock on the Nexys A7? (arp_responder, igmp_join)"
+      }
+     ],
+     "text": "The library's registered-boundary variants were tested on the Nexys A7 board to see whether registering a block's ports raises the clock at which it first goes wrong, as the tool's figures said. Two pairs, chosen by a rule before any build (the address-resolution block, where the library's own figures had the largest gain, and the multicast-membership block, where they had none), each driven by a frame generator and swept upward in clock with the earlier harness, five runs per step, three loads per bitstream. The address-resolution block failed at 428.571 MHz both as base and registered, where the tool's routed Fmax for the two builds had the registered one at 0.957 times the base (board ratio 1); the multicast block failed at 335.714 MHz as base and 350 MHz registered, a board ratio of 1.043 against the tool's 1.041. So the board followed the tool's ranking for one pair and not the other, and neither followed the library's own figures: the gain there comes from a quarter-period charge on a port, and in this harness the port path was the worst path in only one of the four builds (the multicast base). Every first failure was 2.227 to 2.579 times the tool figure of its build. The pre-registered expectations for the address-resolution pair were missed and are recorded as missed. Also an analysis from records, with no new run, of why one block's quoted clock did not close in the earlier harness: placement and clock uncertainty, not the boundary charge. Two pairs, one die at room temperature, one routing per bitstream, JTAG SRAM only; the boundary stand-in is logic on the same die, not a real port."
+    },
+    {
+     "evidence": [
+      {
        "path": "results/292_k26_remeasure/README.md",
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/292_k26_remeasure/README.md"
       },
@@ -3700,7 +3741,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 106 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 107 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3708,7 +3749,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 106,
+   "changes_n": 107,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3812,6 +3853,15 @@
    "rg292_loss_after": 2,
    "rg292_loss_before": 5,
    "rg292_rows": 10,
+   "rm_a_board": 1.0,
+   "rm_a_first": 428.571,
+   "rm_a_tool": 0.957,
+   "rm_b_base": 335.714,
+   "rm_b_board": 1.043,
+   "rm_b_reg": 350.0,
+   "rm_b_tool": 1.041,
+   "rm_r_hi": 2.579,
+   "rm_r_lo": 2.227,
    "rp_wns_after": 0.172,
    "rp_wns_before": -0.084,
    "rs277_neg_new": 40,
