@@ -6,6 +6,7 @@
 # Waits for a slot (polls take_heavy_slot.sh, which keeps the fair order), releases it only if the lock still holds this job's own text,
 # and writes one progress line per build to _handoff/fpga_agent/progress/295.log. Run from the repository root (or a worktree of it).
 set -u
+export FDA_VIVADO_MAX=2   # the slot script admitted this job beside another Vivado run
 HAND=/home/brendan/Claude_sandbox/_handoff
 LOG=$HAND/fpga_agent/progress/295.log
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"

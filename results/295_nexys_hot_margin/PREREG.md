@@ -92,3 +92,9 @@ killed in synthesis at the brief's 4 GB memory cap (scope anonymous peak 4009 Mi
 figure, so this is a new choice: `HEAT_BITS` 1024 (16,384 flip-flops, the next smaller size of the rule's list) and a heater clock of 400 MHz (second MMCM, M 8, O 2, VCO 800 MHz, inside the BUFG limit of 464 MHz)
 to recover the power per flip-flop. The rest of the sizing rule (1.2 to 1.85 W estimate with all banks on) stands; if 1024 at 400 MHz gives less than 1.2 W, the heater is used as built and the hot point is
 whatever it reaches (said so in the results), since a larger heater does not fit the memory cap.
+
+**Amendment 2, 2026-12-08 00:40, after the build of amendment 1 and before any board run.** `add128_h` with `HEAT_BITS` 1024 at 400 MHz built (synthesis peak 2509 MiB, 769 s) and its `report_power`, all banks on at the
+XDC's 100 % toggle rate, gave 2.074 W total on-chip (dynamic 1.852 W, static 0.222 W), junction 77.7 C: above the 1.85 W of the sizing rule and above the board's 2.0 W limit, so `power_ok` would refuse it. The rule's
+list has nothing below 1024, so this is a new choice: `HEAT_BITS` 832 (13,312 flip-flops). The heater's share at 1024 was about 1.6 W for 16,384 flip-flops (0.1 mW each), so 832 is expected to give about 1.7 W total;
+the build's own `report_power` decides, and if it is still above 1.85 W the next step is 768. The circuit's own slack at its 250 MHz build clock was -1.604 ns (Fmax estimate 1000 / (4 + 1.604) = 178.4 MHz for this routing), which
+is recorded as the tool figure for this build; brief 294's routing gave 185.8 and 187.6 MHz, so the tool figure differs between routings (brief 294 saw the same spread), and ratios are given against the build's own figure.
