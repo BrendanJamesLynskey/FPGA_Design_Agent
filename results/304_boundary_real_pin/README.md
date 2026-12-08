@@ -15,16 +15,16 @@ Part `xc7a100tcsg324-1` (Nexys A7-100T, speed grade -1), Vivado 2026.1. The pin,
 
 ## Measured
 
-| Build | Arm | Target (MHz) | Placement / routing hash (first 8) | Tool `Fmax_loop` (MHz) | Loop slack (ns) | Out side: data path, of which buffer (ns) | In side: data path, of which buffer (ns) | Board first failure, loads 1/2/3 (MHz) | Last clean (MHz) | Die temp (C) |
+| Build | Arm | Target (MHz) | Placement / routing hash (first 8) | Tool `Fmax_loop` (MHz) | Loop slack (ns) | Out side: data path, of which buffer (ns) | In side: data path, of which buffer (ns) | Board first failure, per load (MHz) | Last clean (MHz) | Die temp (C) |
 |---|---|---|---|---|---|---|---|---|---|---|
 | A_a | A | 125.000 | 50865c30 / 4f0ca49d | 80.4 | -4.444 | 6.269, 4.283 | 5.786, 1.510 | not swept | | |
 | B_a | B | 125.000 | ef2bc07a / 0a57e1c4 | 150.0 | +1.335 | 4.756, 4.283 | 1.510, 1.510 | not swept | | |
 | C_a | C | 125.000 | ea600c7e / 67f74aa1 | 184.7 | +2.585 | 3.506, 3.033 | 1.510, 1.510 | not swept | | |
-| **A_b** | A | 80.519 | 6a2b52ad / 9e52405a | 79.2 | -0.205 | 6.269, 4.283 | 5.753, 1.510 | 123.333 / 123.333 / 123.333 | 121.429 | 31.8 to 33.8 |
-| **B_b** | B | 150.000 | cf7fcc76 / 232303db | 150.4 | +0.017 | 4.756, 4.283 | 1.510, 1.510 | 223.810 / 223.810 / 223.810 | 220.000 | 31.5 to 32.2 |
-| **C_b** | C | 185.714 | 573d3d1d / b59c5041 | 177.3 | -0.255 | 3.506, 3.033 | 1.510, 1.510 | 387.500 / 387.500 / 387.500 | 381.250 | 31.5 to 32.1 |
+| **A_b** | A | 80.519 | 6a2b52ad / 9e52405a | 79.2 | -0.205 | 6.269, 4.283 | 5.753, 1.510 | 123.333 each load | 121.429 | 31.78 to 33.82 |
+| **B_b** | B | 150.000 | cf7fcc76 / 232303db | 150.4 | +0.017 | 4.756, 4.283 | 1.510, 1.510 | 223.810 each load | 220.000 | 31.46 to 32.18 |
+| **C_b** | C | 185.714 | 573d3d1d / b59c5041 | 177.3 | -0.255 | 3.506, 3.033 | 1.510, 1.510 | 387.500 each load | 381.250 | 31.49 to 32.14 |
 
-Placement and routing hashes are brief 284's fingerprints (full values in [records/builds.json](records/builds.json)); all six builds are distinct. Bitstream SHA-256 values are in the same file; no bitstream is committed. Every board load: the lowest three steps (50 to 52 MHz) were clean, no step was void, VCCINT 1.005 to 1.007 V, `report_power` 0.225 to 0.248 W (junction 44.1 to 44.5 C at the tool's 40 C ambient). Pad-path hold at the slow corner: the input side is met in all three builds (0.87 to 9.16 ns) and the output side is violated for A_b and C_b (-2.77 and -2.64 ns; B_b met by 8.02 ns) in the tool's half-period model, whose far-side min allowance is 0 ([records/paths](records/paths)); the board's clean steps below each failure clock show no hold failure there, and the hold figures are not used in any comparison.
+Placement and routing hashes are brief 284's fingerprints (full values in [records/builds.json](records/builds.json)); all six builds are distinct. Bitstream SHA-256 values are in the same file; no bitstream is committed. Every board load: the lowest three steps (50 to 52 MHz) were clean, no step was void, VCCINT 1.0053 to 1.0072 V, `report_power` 0.225 to 0.248 W (junction 44.1 to 44.5 C at the tool's 40 C ambient). Pad-path hold at the slow corner: the input side is met in all three builds (0.873 to 9.164 ns) and the output side is violated for A_b and C_b (-2.765 and -2.644 ns; B_b met by 8.016 ns) in the tool's half-period model, whose far-side min allowance is 0 ([records/paths](records/paths)); the board's clean steps below each failure clock show no hold failure there, and the hold figures are not used in any comparison.
 
 | Comparison (PREREG.md) | Tool | Board | Class |
 |---|---|---|---|
@@ -68,6 +68,8 @@ The char flow's quarter-period charge for a port is a fraction of the block's pe
 - Not measured: fast slew with drive 4, slow slew with drive 12, other pins or banks, other I/O standards, temperature.
 
 ## Reproduce
+
+Each step needs the one before it; the builds need a heavy slot and the board steps need the board lock, and the commands are run from the repository root.
 
 ```
 python3 results/304_boundary_real_pin/reference.py                     # simulation reference (no slot)

@@ -158,7 +158,8 @@
    431,
    432,
    433,
-   434
+   434,
+   435
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -166,7 +167,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 112,
+   "changes_n": 113,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -270,6 +271,13 @@
    "pb_hit": 0,
    "pb_n": 3,
    "pb_runs": 45,
+   "pin_fa": 123.333,
+   "pin_fb": 223.81,
+   "pin_fc": 387.5,
+   "pin_rb": 1.815,
+   "pin_rcb": 1.731,
+   "pin_rct": 1.179,
+   "pin_rt": 1.899,
    "pm_base_hi": 355.556,
    "pm_base_lo": 325.0,
    "pm_base_med": 341.667,
@@ -2869,6 +2877,13 @@
     "pages": [],
     "pr": 434,
     "title": "The three placer strategies (directives) that the closure search can offer were built for real"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 435,
+    "title": "The registered boundary was put on a real pad for the first time"
    }
   ],
   "smaller": {
@@ -3930,12 +3945,36 @@
       }
      ],
      "text": "The three placer strategies (directives) that the closure search can offer were built for real, on two designs that miss timing, for the first time: the earlier change had tested the search only against a stand-in for the tool. Each design was built with no strategy and with each of the three, through the search's own runner, the rule having been written down before any build (a strategy helps only if its worst slack is better by more than a tenth of a nanosecond and its placement is distinct). The strategy that weights net delay more gave the best slack on both designs (0.325 ns better on a filter whose slack was -4.532 ns, and 0.11 ns better on a UDP sender whose slack was -0.926 ns); the one that spreads logic helped on the filter (0.217 ns) and tied on the sender; the thorough-search strategy tied on both. Of the six design and strategy pairs, 3 help, 0 hurt and 3 tie, and 0 of the placements were a duplicate of another. No build met timing (the best slacks are -4.207 and -0.816 ns), and the sender's gain is ten picoseconds over the margin. Two strategies were each built twice and repeated exactly. By its code the search ranks these strategies after its other recipes and with a default budget never tries one, and a starting slack beyond the search's recorded reach ends it before any candidate; a change of weights is recommended and was not made. Two designs, one build each, one thread; the search itself was not run against the tool."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/304_boundary_real_pin/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/304_boundary_real_pin/README.md"
+      },
+      {
+       "path": "results/304_boundary_real_pin/records/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/304_boundary_real_pin/records/summary.json"
+      },
+      {
+       "path": "reports/304_boundary_real_pin_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/304_boundary_real_pin_report.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-08",
+       "n": 435,
+       "title": "304: a registered boundary through a real pin, swept on the board (packed 223.8 MHz against 123.3 MHz unpacked; tool ranking agrees)"
+      }
+     ],
+     "text": "The registered boundary was put on a real pad for the first time: one unused Pmod pin, driven and read back by one bidirectional buffer, with a register at each side. Packing the two registers into the pad's own logic moved the clock at which the loop first failed on the board from 123.333 to 223.81 MHz (a ratio of 1.815, the same in all three loads of each bitstream), and the tool's loop figure said 1.899, so it ranked the two the same way and was close in size. A faster pad (higher drive, fast slew) failed at 387.5 MHz, 1.731 times the packed build, where the tool said 1.179. The unpacked build spent several nanoseconds of route reaching the input buffer, and the pad buffers alone take a fixed time in each direction, neither of which the char flow's quarter-period charge for a port includes. A recommendation about how the char flow should cost a real port is in the report and was not applied. One pin, one die, a pattern path standing in for a block."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 112 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 113 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3943,7 +3982,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 112,
+   "changes_n": 113,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -4047,6 +4086,13 @@
    "pb_hit": 0,
    "pb_n": 3,
    "pb_runs": 45,
+   "pin_fa": 123.333,
+   "pin_fb": 223.81,
+   "pin_fc": 387.5,
+   "pin_rb": 1.815,
+   "pin_rcb": 1.731,
+   "pin_rct": 1.179,
+   "pin_rt": 1.899,
    "pm_base_hi": 355.556,
    "pm_base_lo": 325.0,
    "pm_base_med": 341.667,
