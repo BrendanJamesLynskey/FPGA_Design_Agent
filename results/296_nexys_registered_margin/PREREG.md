@@ -147,3 +147,8 @@ they are reported in the README and did not influence any choice here.**
 IP-checksum accumulator (`u_blk/ig_acc_reg[29]`), 16 levels (11 CARRY4): a path from the harness into the block, unlike every first build's worst path. Expected first failure of this build at 1.8 to 2.6 times 130.3 = 235 to 339 MHz.
 `igmp_reg_b` is built after the board hold of `igmp_base_b` (the build flow refuses a Vivado run while the board's Vivado session programs the part; it is run in a slot of its own); its figures are added as amendment 3.
 Everything pre-registered applies to the rebuilt pair; the first pair's (`_a`) tool figures stay in the records.
+
+**Amendment 3, 2026-12-08 00:44, after the rebuilt `igmp_reg_b` and before its board run (build facts; no rule changed).** `igmp_reg_b` (target 134.286 MHz): routed WNS +0.079 ns, `Fmax_tool` = 1000 / (7.447 - 0.079) = 135.7 MHz; worst path the block's
+random-delay multiplier (`q_mrt_r_reg[1]` -> `rq_reg[3][6]`, 10 levels, 4 CARRY4), inside the block. The tool ratio of pair B (rebuilt) is 135.7 / 130.3 = 1.041 (class "gain" by the rule's 3 % band, although inside the 0.95 to 1.05 range written for it); the base build's worst path is the
+generator-to-block checksum path (amendment 2), which the registered variant removes, so the tool sees a gain here and none for pair A: the reverse of what the char flow's rows (A +23.8 %, B +0.0 %) suggested. Expected first failure of this build, 1.8 to 2.6 times
+135.7 = 244 to 353 MHz. The board sweep of `igmp_base_b` was under way when this was written (its first load had a first failure at 335.714 MHz); no choice here depends on it.
