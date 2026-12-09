@@ -161,7 +161,8 @@
    433,
    434,
    435,
-   436
+   436,
+   437
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -169,7 +170,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 114,
+   "changes_n": 115,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -277,6 +278,16 @@
    "pb_hit": 0,
    "pb_n": 3,
    "pb_runs": 45,
+   "pd_cf": 0.985,
+   "pd_d": 1.155,
+   "pd_drv": 1.47,
+   "pd_e": 0.886,
+   "pd_f": 1.007,
+   "pd_fd": 252.381,
+   "pd_fe": 315.0,
+   "pd_ff": 393.333,
+   "pd_n": 1,
+   "pd_slw": 1.178,
    "pin_fa": 123.333,
    "pin_fb": 223.81,
    "pin_fc": 387.5,
@@ -2897,6 +2908,13 @@
     "pages": [],
     "pr": 436,
     "title": "The placer strategy that weights net delay was compared with the named bundle of strategies that already contains it"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 437,
+    "title": "A model of what a real pad costs a port was built from the earlier pad measurement alone"
    }
   ],
   "smaller": {
@@ -4006,12 +4024,36 @@
       }
      ],
      "text": "The placer strategy that weights net delay was compared with the named bundle of strategies that already contains it, to decide whether the closure search should be made to try the single strategy earlier. The rule was written before any build: change the search only if the single strategy beats the bundle by more than a tenth of a nanosecond. The bundle gave a different placement but almost the same slack on both designs of the earlier test (the single strategy was 0.017 ns better on the filter and 0.002 ns better on the UDP sender), so nothing was changed. On a third design with a small miss (slack -0.189 ns) the single strategy gained 0.084 ns, under the same margin. Three designs, one build each, one thread; the search itself was not run against the tool."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/306_pad_charge/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/306_pad_charge/README.md"
+      },
+      {
+       "path": "results/306_pad_charge/records/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/306_pad_charge/records/summary.json"
+      },
+      {
+       "path": "reports/306_pad_charge_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/306_pad_charge_report.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-09",
+       "n": 437,
+       "title": "306: charge a real pad by drive and slew, tested on three new pads (the model passed one of three; drive matters more than slew on the board)"
+      }
+     ],
+     "text": "A model of what a real pad costs a port was built from the earlier pad measurement alone, as absolute delays in nanoseconds rather than a fraction of the clock period, with the register-in-the-pad case costing no route, and was tested on three new pads whose predictions were written before any build. It passed for 1 of the three (within ten percent of the tool's loop figure): the pad on a second bank of pins was matched to within a fraction of one percent (predicted over tool 1.007), while the two pads that separate drive from slew were missed (predicted over tool 1.155 and 0.886), because the model had assumed that only the slew sets the output buffer's delay and the tool's own reports show that drive sets about as much. On the board the first failures were 252.381, 315 and 393.333 MHz for the three pads, drive mattered more than slew (a ratio of 1.47 against 1.178), and the second bank's pad failed within three percent of the same setting on the first (ratio 0.985). The table was then amended with the measured values, labelled as fitted to the same builds and so not a test, and the charge was added to the characterisation flow as an opt-in setting that is off by default and leaves every existing constraint unchanged. One part, one die, two pins, an unpopulated connector."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 114 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 115 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4019,7 +4061,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 114,
+   "changes_n": 115,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -4127,6 +4169,16 @@
    "pb_hit": 0,
    "pb_n": 3,
    "pb_runs": 45,
+   "pd_cf": 0.985,
+   "pd_d": 1.155,
+   "pd_drv": 1.47,
+   "pd_e": 0.886,
+   "pd_f": 1.007,
+   "pd_fd": 252.381,
+   "pd_fe": 315.0,
+   "pd_ff": 393.333,
+   "pd_n": 1,
+   "pd_slw": 1.178,
    "pin_fa": 123.333,
    "pin_fb": 223.81,
    "pin_fc": 387.5,

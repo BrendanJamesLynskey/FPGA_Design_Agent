@@ -30,7 +30,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from flow import fmax_cap  # noqa: E402
-from flow import ooc_clock_src  # noqa: E402
+from flow import ooc_clock_src, pad_charge  # noqa: E402
 from flow import ipvariants as iv  # noqa: E402
 from flow import placement_id  # noqa: E402
 
@@ -72,7 +72,7 @@ def jobs(block: str, part: str, only: set[str], clock_ns: float | None = None) -
             gen = {k: (f'"{v}"' if isinstance(v, str) else v) for k, v in full.items()}
             out.append({"block": block, "variant": name, "params": params, "generics": gen, "top": y["top"],
                         "clock_ns": clock_ns or ch["clock_ns"], "clock_port": ch.get("clock_port", "clk"), "wd": BUILD / block / (part if part != iv.DEFAULT_PART else "") / f"{name}_{point_id(params)}",
-                        "sources": sources(y)})
+                        "sources": sources(y), "pad_ports": ooc_clock_src.pad_ports(ch.get("pad_ports"))})
     return out
 
 
@@ -94,8 +94,13 @@ def write_jobs(js: list[dict], part: str, path: Path) -> None:
              f"set ipchar(boundary_tcl) {{{ooc_clock_src.tcl_boundary_file()}}}", "set ipchar(jobs) {}"]
     for j in js:
         g = [x for k, v in j["generics"].items() for x in (k, v)]
-        lines.append("lappend ipchar(jobs) " + tcl_list([f"{j['block']}/{j['wd'].name}", j["top"], str(j["wd"]),
-                                                          j["clock_ns"], g, j.get("clock_port", "clk")]))
+        item = [f"{j['block']}/{j['wd'].name}", j["top"], str(j["wd"]), j["clock_ns"], g, j.get("clock_port", "clk")]
+        if j.get("pad_ports"):                    # brief 306, opt-in: {port direction delay_ns} per pad-facing port; absent (the old jobs file, byte for byte) when none
+            if ooc_clock_src.io_fraction() <= 0:
+                raise ValueError("pad ports need the boundary timed (FDA_OOC_IO_DELAY_FRAC above 0): the absolute pad delays are boundary delays")
+            d = pad_charge.pad_delays([pad_charge.pad_spec(x) for x in j["pad_ports"]])
+            item.append([[s["port"], s["direction"], d[s["port"]]] for s in map(pad_charge.pad_spec, j["pad_ports"])])
+        lines.append("lappend ipchar(jobs) " + tcl_list(item))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n")
 
@@ -215,7 +220,8 @@ def record(block: str, part: str, js: list[dict]) -> Path:
            "tool": tool_version() if js else old.get("tool"),
            "date": datetime.date.today().isoformat(),
            **({"clock_source": {"site": csite, "family": fmax_cap.family(part)}} if csite else {}),
-           **({"boundary": {"timed": True, "io_delay_frac": ooc_clock_src.io_fraction(), "io_ref": ooc_clock_src.io_reference()}} if timed else {}),
+           **({"boundary": {"timed": True, "io_delay_frac": ooc_clock_src.io_fraction(), "io_ref": ooc_clock_src.io_reference(),
+                            **({"pad_ports": sorted({x for j in js for x in j.get("pad_ports") or []})} if any(j.get("pad_ports") for j in js) else {})}} if timed else {}),
            "flow": "out-of-context synth_design, opt_design, place_design, route_design; one thread; clock on port clk"
                    + (f"; boundary timed (brief 274 and 276): set_input_delay and set_output_delay of {ooc_clock_src.io_fraction()} of the period on every other port, "
                       f"relative to a virtual clock carrying the block's clock insertion (io_ref {ooc_clock_src.io_reference()}); before_boundary holds the figures measured "
