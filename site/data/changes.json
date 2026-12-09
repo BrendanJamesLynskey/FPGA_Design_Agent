@@ -14,7 +14,8 @@
    "2026-12-04",
    "2026-12-06",
    "2026-12-07",
-   "2026-12-08"
+   "2026-12-08",
+   "2026-12-09"
   ],
   "prs": [
    232,
@@ -159,7 +160,8 @@
    432,
    433,
    434,
-   435
+   435,
+   436
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -167,7 +169,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 113,
+   "changes_n": 114,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -204,6 +206,10 @@
    "dma_faults": 23,
    "dsp_cap": 725.2,
    "dsp_setup": 837,
+   "dw_f64": 0.084,
+   "dw_f64_base": -0.189,
+   "dw_fir": 0.017,
+   "dw_udp": 0.002,
    "fc_sd": 3.12,
    "hm_adc_hot": 442.857,
    "hm_adc_mid": 450.0,
@@ -2884,6 +2890,13 @@
     "pages": [],
     "pr": 435,
     "title": "The registered boundary was put on a real pad for the first time"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 436,
+    "title": "The placer strategy that weights net delay was compared with the named bundle of strategies that already contains it"
    }
   ],
   "smaller": {
@@ -3969,12 +3982,36 @@
       }
      ],
      "text": "The registered boundary was put on a real pad for the first time: one unused Pmod pin, driven and read back by one bidirectional buffer, with a register at each side. Packing the two registers into the pad's own logic moved the clock at which the loop first failed on the board from 123.333 to 223.81 MHz (a ratio of 1.815, the same in all three loads of each bitstream), and the tool's loop figure said 1.899, so it ranked the two the same way and was close in size. A faster pad (higher drive, fast slew) failed at 387.5 MHz, 1.731 times the packed build, where the tool said 1.179. The unpacked build spent several nanoseconds of route reaching the input buffer, and the pad buffers alone take a fixed time in each direction, neither of which the char flow's quarter-period charge for a port includes. A recommendation about how the char flow should cost a real port is in the report and was not applied. One pin, one die, a pattern path standing in for a block."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/305_directive_weights/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/305_directive_weights/README.md"
+      },
+      {
+       "path": "results/305_directive_weights/records/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/305_directive_weights/records/summary.json"
+      },
+      {
+       "path": "reports/305_directive_weights_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/305_directive_weights_report.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-09",
+       "n": 436,
+       "title": "305: the placer directive against the named set extra_netdelay (distinct placement, almost the same slack; search weights unchanged)"
+      }
+     ],
+     "text": "The placer strategy that weights net delay was compared with the named bundle of strategies that already contains it, to decide whether the closure search should be made to try the single strategy earlier. The rule was written before any build: change the search only if the single strategy beats the bundle by more than a tenth of a nanosecond. The bundle gave a different placement but almost the same slack on both designs of the earlier test (the single strategy was 0.017 ns better on the filter and 0.002 ns better on the UDP sender), so nothing was changed. On a third design with a small miss (slack -0.189 ns) the single strategy gained 0.084 ns, under the same margin. Three designs, one build each, one thread; the search itself was not run against the tool."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 113 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 114 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -3982,7 +4019,7 @@
    "at278_turns": 103,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 113,
+   "changes_n": 114,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -4019,6 +4056,10 @@
    "dma_faults": 23,
    "dsp_cap": 725.2,
    "dsp_setup": 837,
+   "dw_f64": 0.084,
+   "dw_f64_base": -0.189,
+   "dw_fir": 0.017,
+   "dw_udp": 0.002,
    "fc_sd": 3.12,
    "hm_adc_hot": 442.857,
    "hm_adc_mid": 450.0,
