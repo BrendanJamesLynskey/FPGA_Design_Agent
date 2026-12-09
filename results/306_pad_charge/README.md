@@ -27,7 +27,7 @@ All six placement and routing fingerprints (brief 284; full values and bitstream
 | Check (PREREG.md) | Result |
 |---|---|
 | Model within 10 % of the tool, D / E / F | no (+15.5 %) / no (-11.4 %) / yes (+0.7 %): **one of three**; the model fails its pass test |
-| Predicted board rank C, F, D, E, B against the board's F, C, E, D, B (first failure 393.3, 387.5, 315.0, 252.4, 223.8 MHz) | 8 of 10 pairs as predicted, 1 tie (C and F, 0.985), 1 reversed (D above E was predicted; E is 1.248 times D) |
+| Predicted board rank C, F, D, E, B against the board's F, C, E, D, B (first failure 393.333, 387.5, 315.0, 252.381, 223.81 MHz) | 8 of 10 pairs as predicted, 1 tie (C and F, 0.985), 1 reversed (D above E was predicted; E is 1.248 times D, `board_E_over_D` in the summary) |
 | Drive or slew (geometric mean of two ratios each) | board: drive 1.470, slew 1.178, **drive mattered more**; tool: drive 1.118, slew 1.055; pad buffer delay: drive 0.72 and 0.70 ns, slew 0.55 and 0.53 ns |
 | Board first failure over tool `Fmax_loop` | D 1.586, E 1.868, F 2.156 (304: B 1.488, C 2.186); the fast pads are highest |
 | Share of the failure period taken by the two pad sides (out / in / sum; the char flow charges 0.25 per side) | D 1.063 / 0.381 / 1.444; E 1.272 / 0.476 / 1.748; F 1.359 / 0.575 / 1.934 |

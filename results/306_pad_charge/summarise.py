@@ -33,11 +33,15 @@ def cls(r: float) -> str:
 
 def board_of(n: str) -> list[dict]:
     src = ROOT / "results/board_v2" / f"{n}.json"
+    keep = HERE / "records/board" / f"{n}.json"
     loads = []
     if not src.is_file():
+        src = keep                         # a re-run from the committed copy
+    if not src.is_file():
         return loads
-    (HERE / "records/board").mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(src, HERE / "records/board" / src.name)
+    keep.parent.mkdir(parents=True, exist_ok=True)
+    if src != keep:
+        shutil.copyfile(src, keep)
     for run in json.loads(src.read_text())["results"]:
         sc = run.get("steps", {}).get("selfcheck", {})
         up = sc.get("summary", {}).get("up", {})
@@ -119,6 +123,7 @@ def main() -> int:
         comp["tool_slew_effect"] = round(gm(t["D"] / t["B"], t["C"] / t["E"]), 3)
         comp["tool_drive_effect"] = round(gm(t["E"] / t["B"], t["C"] / t["D"]), 3)
         comp["board_C_over_F"] = round(g("C", "F"), 3)
+        comp["board_E_over_D"] = round(g("E", "D"), 3)
     (HERE / "records/summary.json").write_text(json.dumps({"arms": out, "comparisons": comp}, indent=1) + "\n")
     rows = ["| Arm | Drive, slew | Pin (bank) | Build clock (MHz) | Predicted H_slew (MHz) | Tool Fmax_loop (MHz) | Predicted / tool | Load | Last clean (MHz) | First failure (MHz) | Die temp (C) | VCCINT (V) |",
             "|---|---|---|---|---|---|---|---|---|---|---|---|"]
