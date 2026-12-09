@@ -19,7 +19,8 @@ Brief 274 adds the boundary delays. A block-alone run leaves its ports unconstra
 against ``clk`` and the skew stayed invisible. ``io_fraction()`` gives the default budget (0.25 of the clock period, both ways); the flows (``flow/ipchar.tcl``, ``flow/arith_pareto.py``) set
 ``set_input_delay`` and ``set_output_delay`` relative to ``clk`` on every port but the clock. ``FDA_OOC_IO_DELAY_FRAC`` sets the fraction; ``0`` or ``none`` turns the
 constraints off. Brief 276 changes what they are measured from: ``io_reference()`` (``FDA_OOC_IO_REF``) is ``insertion`` by default, a virtual clock whose source latency is the
-block's own clock insertion (``flow/ooc_boundary.tcl``), because a parent's flip-flop sees the same clock arrival; ``clk`` is brief 274's behaviour. Board tops (``flow/build.tcl``) never use them: their ports are real pins with the board's own constraints.
+block's own clock insertion (``flow/ooc_boundary.tcl``), because a parent's flip-flop sees the same clock arrival; ``clk`` is brief 274's behaviour. Brief 306 adds an opt-in per-port override: ``pad_ports()`` lists the ports that face a real pad (``FDA_OOC_PAD_PORTS``, or ``characterisation.pad_ports`` in a block's ``ip.yaml``), and
+``flow/pad_charge.py`` gives each an absolute slow-corner delay in place of the period fraction. With no pad port nothing changes. Board tops (``flow/build.tcl``) never use them: their ports are real pins with the board's own constraints.
 """
 from __future__ import annotations
 
@@ -37,6 +38,7 @@ SITES = {"a7": "BUFGCTRL_X0Y16", "z7": "BUFGCTRL_X0Y16", "k26": "BUFGCE_X0Y24"}
 ENV = "FDA_OOC_CLK_SRC"
 ENV_IO = "FDA_OOC_IO_DELAY_FRAC"
 ENV_REF = "FDA_OOC_IO_REF"
+ENV_PAD = "FDA_OOC_PAD_PORTS"
 #: brief 276: what the boundary delays are measured from. "insertion": a virtual clock with the block's own clock insertion as source latency (default);
 #: "clk": the port clock itself, no insertion (brief 274's behaviour); a number: that many ns of source latency.
 DEFAULT_IO_REF = "insertion"
@@ -85,6 +87,17 @@ def io_reference() -> str:
     if f < 0:
         raise ValueError(f"{ENV_REF} must be insertion, clk or a latency of 0 ns or more, got {v}")
     return repr(f)
+
+
+def pad_ports(listed: list[str] | None = None) -> list[str]:
+    """Brief 306: the pad-facing ports of a block-alone run, as ``<port>=<in|out>:<iostandard>:<drive|->:<slew|->:<packed|unpacked>`` settings (flow/pad_charge.py ``pad_spec``).
+
+    ``FDA_OOC_PAD_PORTS`` (comma separated; ``none`` for no pad port) overrides ``listed``, the block's ``characterisation.pad_ports``. Empty by default: the period fraction applies to every port.
+    """
+    v = os.environ.get(ENV_PAD)
+    if v is not None and v.strip():
+        return [] if v.strip().lower() == "none" else [x.strip() for x in v.split(",") if x.strip()]
+    return list(listed or [])
 
 
 def tcl_boundary_file() -> str:

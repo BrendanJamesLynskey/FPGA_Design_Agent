@@ -1,7 +1,7 @@
 # ipchar.tcl: out-of-context characterisation of ip_lib variants. Batch, no GUI, no project on disk.
 #   vivado -mode batch -source flow/ipchar.tcl -tclargs <jobs.tcl>
 # <jobs.tcl> (written by flow/ipchar.py) sets ipchar(part), ipchar(sources) and ipchar(jobs): a list of
-#   {name top workdir clock_ns generics}
+#   {name top workdir clock_ns generics clkport ?pad?}  (pad, brief 306, opt-in: a list of {port direction delay_ns} for pad-facing ports)
 # where generics is a flat name/value list. ipchar(clk_src) is the HD.CLK_SRC site for the clock port (flow/ooc_clock_src.py; empty: none); ipchar(io_frac) is the boundary delay as a fraction of the period (0: none), ipchar(io_ref) what it is measured from (insertion, clk or ns: brief 276) and ipchar(boundary_tcl) the proc file. For each job: synth_design -mode out_of_context, clock on port clk, then
 # opt, place and route, and the utilisation, timing and vectorless power reports into the job's workdir. A failing job
 # writes <workdir>/error.txt and the next job runs.
@@ -12,7 +12,7 @@ source [lindex $argv 0]
 source [file join [file dirname [info script]] placement_id.tcl]   ;# brief 284
 
 foreach job $ipchar(jobs) {
-    lassign $job name top wd clock_ns generics clkport
+    lassign $job name top wd clock_ns generics clkport pad
     if {$clkport eq ""} { set clkport clk }
     file mkdir $wd
     set t0 [clock seconds]
@@ -33,7 +33,7 @@ foreach job $ipchar(jobs) {
         # briefs 274 and 276: block-alone boundary budget (flow/ooc_boundary.tcl; ipchar(io_frac) 0: none; ipchar(io_ref) insertion | clk | <ns>)
         if {$ipchar(io_frac) > 0} {
             source $ipchar(boundary_tcl)
-            ooc_boundary $clkport $clock_ns $ipchar(io_frac) $ipchar(io_ref)
+            ooc_boundary $clkport $clock_ns $ipchar(io_frac) $ipchar(io_ref) $pad   ;# brief 306: $pad is empty unless the block names pad-facing ports
         }
         report_utilization -file $wd/utilization_synth.rpt
         opt_design
