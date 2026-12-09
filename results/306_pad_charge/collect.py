@@ -70,7 +70,7 @@ def main() -> int:
         run = json.loads((b / "run.json").read_text())
         t = intra((b / "timing_summary.rpt").read_text())
         pid = json.loads((b / "placement_id.json").read_text()) if (b / "placement_id.json").is_file() else {}
-        bit = b / "b304_nexys_realpin_top.bit"
+        bit = b / "b304_nexys_realpin_top.bit"      # the tracked design is brief 304's
         keep = HERE / "records" / "builds" / n
         keep.mkdir(parents=True, exist_ok=True)
         for fn in ("timing_summary.rpt", "timing_worst_setup.rpt", "power.rpt", "utilization.rpt", "gates.json", "manifest.json", "placement_id.json"):
@@ -86,7 +86,7 @@ def main() -> int:
         # the loop's launch/capture clock offset is inside the two slacks (PREREG.md); the uncertainty is counted on both sides, the real loop carries it once
         rows[n] = {
             "build": bid, "arm": arm, "target_mhz": round(points.mhz(bid), 3), "period_ns": round(T, 3),
-            "drive_ma": points.ARMS[arm]["drive"], "slew": points.ARMS[arm]["slew"], "iob_packed": bool(points.ARMS[arm]["impl"]),
+            "drive_ma": points.ARMS[arm]["drive"], "slew": points.ARMS[arm]["slew"], "pin": points.ARMS[arm]["pin"], "bank": points.ARMS[arm]["bank"], "iob_packed": bool(points.ARMS[arm]["impl"]),
             "design_wns_ns": wns, "fmax_design_mhz": round(1000.0 / (T - wns), 1),
             "out_side": out_s, "in_side": in_s, "loop_slack_ns": round(loop, 3), "loop_period_ns": round(P, 3),
             "fmax_loop_mhz": round(1000.0 / P, 1) if P > 0 else None,

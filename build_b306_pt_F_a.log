@@ -1,0 +1,34 @@
+run_vivado: build cache: fresh
+run_vivado: preflight ok (17364 MiB available, no other Vivado)
+{"build_id": "e7515095", "outputs": {"bit": {"file": "b304_nexys_realpin_top.bit", "sha256": "270f59eb85a6dc6374efad769cc86a41598f6be97ee9b18fd49b81f2c6a1a3be", "usr_access": "E7515095"}}, "problems": []}
+run_vivado: designs/b306_pt_F_a base: exit 0, 197.1 s, Vivado peak RSS 2947 MiB, scope peak 2327 MiB (anon 2296 MiB, swap 0 MiB; cap 4G hit 0 times, OOM kills 0)
+gates: b304_nexys_realpin_top (base): FAIL  WNS -4.713 ns, TNS -4.713, WHS -2.792 ns, THS -2.792; LUT 901, FF 1234, BRAM 0, DSP 2
+  rtl: pass
+    ok   rtl_methodology_no_critical
+  post_synth: pass
+    ok   post_synth_no_unconstrained_endpoints
+    ok   post_synth_methodology_no_critical
+    ok   post_synth_drc_clean
+    ok   post_synth_cdc_no_critical
+    ok   post_synth_cdc_structure_clean
+    ok   post_synth_exceptions_clean
+    ok   post_synth_io_constraints_clean
+    ok   post_synth_resets_clean
+  post_place: FAIL
+    FAIL post_place_hold
+  post_route: FAIL
+    FAIL setup
+    FAIL hold
+    ok   pulse_width
+    ok   no_unconstrained_endpoints
+    ok   drc_clean
+    ok   methodology_no_critical
+    ok   cdc_no_critical
+    ok   power_junction_ok
+    ok   post_route_bus_skew_met
+    ok   exceptions_clean
+    ok   io_timing_clean
+    FAIL iob_packed
+  bitstream: pass
+    ok   bitstream_present
+first failed stage: post_place
