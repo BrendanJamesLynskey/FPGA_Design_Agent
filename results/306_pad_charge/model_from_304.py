@@ -23,9 +23,9 @@ def num(t: str, pat: str) -> float:
     return float(re.search(pat, t).group(1))
 
 
-def read(b: str) -> dict:
-    o = (P304 / f"b304_pt_{b}_out.rpt").read_text()
-    i = (P304 / f"b304_pt_{b}_in.rpt").read_text()
+def read(b: str, base: Path = P304, prefix: str = "b304_pt_") -> dict:
+    o = (base / f"{prefix}{b}_out.rpt").read_text()
+    i = (base / f"{prefix}{b}_in.rpt").read_text()
     tco = num(o, r"Prop_\w+_C_Q\)\s+([\d.]+)")
     obuf = num(o, r"Prop_obuft_I_O\)\s+([\d.]+)")
     dpo = num(o, r"Data Path Delay:\s+([\d.]+)ns")
