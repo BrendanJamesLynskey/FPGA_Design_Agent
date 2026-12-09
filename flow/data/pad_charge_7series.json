@@ -1,11 +1,11 @@
 {
  "schema": 1,
- "what": "Absolute slow-corner delays of a pad crossing (ns), keyed by iostandard, drive, slew, direction and packed (IOB TRUE). Brief 306.",
+ "what": "Absolute slow-corner delays of a pad crossing (ns), keyed by iostandard, drive, slew, direction, packed (IOB TRUE) and bank. Briefs 304 and 306 (table after PREREG amendment 1).",
  "part": "xc7a100tcsg324-1",
  "family": "7series",
  "corner": "Slow (report_timing -corner Slow)",
  "vivado": "2026.1 (as recorded by brief 304)",
- "from": "brief 304 records only (results/304_boundary_real_pin/records/paths); built by results/306_pad_charge/model_from_304.py",
+ "from": "brief 304's records (the pre-registered table) and brief 306's three builds D_a, E_a, F_a; built by results/306_pad_charge/table_v2.py",
  "entries": [
   {
    "direction": "out",
@@ -19,7 +19,8 @@
    "reg_what": "clock-to-output of the register (OLOGIC FDRE when packed, fabric FDRE otherwise)",
    "pad_what": "OBUFT delay",
    "route_what": "route from the register to the output buffer, 0.0 when packed (304 reports 0.001)",
-   "source": "results/304_boundary_real_pin/records/paths/b304_pt_B_b_out.rpt"
+   "source": "results/304_boundary_real_pin/records/paths/b304_pt_B_b_out.rpt",
+   "bank": 15
   },
   {
    "direction": "out",
@@ -33,7 +34,8 @@
    "reg_what": "clock-to-output of the register (OLOGIC FDRE when packed, fabric FDRE otherwise)",
    "pad_what": "OBUFT delay",
    "route_what": "route from the register to the output buffer, 0.0 when packed (304 reports 0.001)",
-   "source": "results/304_boundary_real_pin/records/paths/b304_pt_C_b_out.rpt"
+   "source": "results/304_boundary_real_pin/records/paths/b304_pt_C_b_out.rpt",
+   "bank": 15
   },
   {
    "direction": "out",
@@ -47,7 +49,8 @@
    "reg_what": "clock-to-output of the register (OLOGIC FDRE when packed, fabric FDRE otherwise)",
    "pad_what": "OBUFT delay",
    "route_what": "route from the register to the output buffer, 0.0 when packed (304 reports 0.001)",
-   "source": "results/304_boundary_real_pin/records/paths/b304_pt_A_b_out.rpt"
+   "source": "results/304_boundary_real_pin/records/paths/b304_pt_A_b_out.rpt",
+   "bank": 15
   },
   {
    "direction": "in",
@@ -61,7 +64,8 @@
    "reg_what": "setup of the capturing register (negative: ILOGIC and fabric FDRE)",
    "pad_what": "IBUF delay (same in the three 304 arms: not a function of drive or slew)",
    "route_what": "route from the input buffer to the register, 0.0 when packed (304 reports 0.028 for the packed D pin)",
-   "source": "results/304_boundary_real_pin/records/paths/b304_pt_B_b_in.rpt"
+   "source": "results/304_boundary_real_pin/records/paths/b304_pt_B_b_in.rpt",
+   "bank": 15
   },
   {
    "direction": "in",
@@ -75,18 +79,86 @@
    "reg_what": "setup of the capturing register (negative: ILOGIC and fabric FDRE)",
    "pad_what": "IBUF delay (same in the three 304 arms: not a function of drive or slew)",
    "route_what": "route from the input buffer to the register, 0.0 when packed (304 reports 0.028 for the packed D pin)",
-   "source": "results/304_boundary_real_pin/records/paths/b304_pt_A_b_in.rpt"
+   "source": "results/304_boundary_real_pin/records/paths/b304_pt_A_b_in.rpt",
+   "bank": 15
+  },
+  {
+   "direction": "out",
+   "iostandard": "LVCMOS33",
+   "drive": 4,
+   "slew": "FAST",
+   "packed": true,
+   "bank": 15,
+   "pad_ns": 3.737,
+   "reg_ns": 0.472,
+   "route_ns": 0.0,
+   "reg_what": "clock-to-output of the register (OLOGIC FDRE)",
+   "pad_what": "OBUFT delay",
+   "route_what": "0.0 when packed",
+   "source": "results/306_pad_charge/records/paths/b306_pt_D_a_out.rpt",
+   "brief": 306
+  },
+  {
+   "direction": "out",
+   "iostandard": "LVCMOS33",
+   "drive": 12,
+   "slew": "SLOW",
+   "packed": true,
+   "bank": 15,
+   "pad_ns": 3.565,
+   "reg_ns": 0.472,
+   "route_ns": 0.0,
+   "reg_what": "clock-to-output of the register (OLOGIC FDRE)",
+   "pad_what": "OBUFT delay",
+   "route_what": "0.0 when packed",
+   "source": "results/306_pad_charge/records/paths/b306_pt_E_a_out.rpt",
+   "brief": 306
+  },
+  {
+   "direction": "out",
+   "iostandard": "LVCMOS33",
+   "drive": 12,
+   "slew": "FAST",
+   "packed": true,
+   "bank": 35,
+   "pad_ns": 2.983,
+   "reg_ns": 0.472,
+   "route_ns": 0.0,
+   "reg_what": "clock-to-output of the register (OLOGIC FDRE)",
+   "pad_what": "OBUFT delay",
+   "route_what": "0.0 when packed",
+   "source": "results/306_pad_charge/records/paths/b306_pt_F_a_out.rpt",
+   "brief": 306
+  },
+  {
+   "direction": "in",
+   "iostandard": "LVCMOS33",
+   "drive": null,
+   "slew": null,
+   "packed": true,
+   "bank": 35,
+   "pad_ns": 1.461,
+   "reg_ns": -0.011,
+   "route_ns": 0.0,
+   "reg_what": "setup of the capturing register (ILOGIC)",
+   "pad_what": "IBUF delay, bank 35",
+   "route_what": "0.0 when packed",
+   "source": "results/306_pad_charge/records/paths/b306_pt_F_a_in.rpt",
+   "brief": 306
   }
  ],
  "clock_terms": {
-  "what": "2 x clock uncertainty - (clock path skew of the out side + clock path skew of the in side), per 304 build; the loop's clock-related terms in the period",
+  "what": "2 x clock uncertainty - (clock path skew of the out side + clock path skew of the in side), per 304 build; the loop's clock-related terms in the period; the packed builds are 304's four and 306's three",
   "packed_builds": {
    "B_a": 0.388,
    "C_a": 0.388,
    "B_b": 0.374,
-   "C_b": 0.614
+   "C_b": 0.614,
+   "D_a": 0.554,
+   "E_a": 0.374,
+   "F_a": 0.554
   },
-  "packed_mean_ns": 0.441,
+  "packed_mean_ns": 0.4637,
   "unpacked_builds": {
    "A_a": 0.358,
    "A_b": 0.569
@@ -94,8 +166,8 @@
   "unpacked_mean_ns": 0.4635
  },
  "rules": {
-  "missing_setting": "slew_only: an output (drive, slew) not in the table takes the pad delay of the entry with the same slew (any drive). 304 changed drive and slew together in arm C, so it cannot say which one moves the delay; this is an assumption (hypothesis H_slew), and the other one (H_drive, same drive) is available as assume='drive'.",
+  "missing_setting": "none: a setting that is not in the table raises KeyError. Brief 306 tested the assumption that only the slew moves the output buffer's delay (H_slew) and it failed (arm D's prediction was 15.5 % above the tool's figure, arm E's 11.4 % below; see results/306_pad_charge/README.md): the four (drive, slew) pairs of LVCMOS33 on bank 15 are measured, drive matters about as much as slew. The bank is a key: the one bank-35 pin measured (K1) was 0.05 ns faster in both buffers.",
   "port_charge": "pad_ns + route_ns (route_ns is 0.0 when packed); the register's own clock-to-output or setup is part of the block, not of the charge",
-  "loop": "Tmin_ns = out.reg_ns + out.route_ns + out.pad_ns + in.pad_ns + in.route_ns + in.reg_ns + clock term (packed_mean_ns when both ends are packed, unpacked_mean_ns otherwise); Fmax_loop_MHz = 1000 / Tmin_ns"
+  "loop": "Tmin_ns = out.reg_ns + out.route_ns + out.pad_ns + in.pad_ns + in.route_ns + in.reg_ns + clock term (packed_mean_ns when both ends are packed, unpacked_mean_ns otherwise); Fmax_loop_MHz = 1000 / Tmin_ns The bank defaults to 15 in flow/pad_charge.py."
  }
 }

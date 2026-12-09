@@ -1,4 +1,4 @@
-"""Writes flow/data/pad_charge_7series.json from brief 304's pad-path reports only (brief 306, PREREG.md).
+"""Writes records/pad_charge_table_v1_from_304.json (the model as pre-registered) from brief 304's pad-path reports only (brief 306, PREREG.md).
 
     python3 results/306_pad_charge/model_from_304.py
 
@@ -13,7 +13,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 P304 = ROOT / "results/304_boundary_real_pin/records/paths"
-OUT = ROOT / "flow/data/pad_charge_7series.json"
+OUT = ROOT / "results/306_pad_charge/records/pad_charge_table_v1_from_304.json"      # the model as pre-registered; flow/data/pad_charge_7series.json is the amended one (table_v2.py)
 # 304 builds: id -> (iostandard, drive, slew, packed)
 BUILDS = {"A_b": ("LVCMOS33", 4, "SLOW", False), "B_b": ("LVCMOS33", 4, "SLOW", True), "C_b": ("LVCMOS33", 12, "FAST", True),
           "A_a": ("LVCMOS33", 4, "SLOW", False), "B_a": ("LVCMOS33", 4, "SLOW", True), "C_a": ("LVCMOS33", 12, "FAST", True)}
@@ -36,7 +36,7 @@ def read(b: str, base: Path = P304, prefix: str = "b304_pt_") -> dict:
                 unc=num(o, r"Clock Uncertainty:\s+([\d.]+)ns"))
 
 
-def main() -> None:
+def main(out: Path = OUT) -> None:
     r = {b: read(b) for b in BUILDS}
     rel = lambda b, s: f"results/304_boundary_real_pin/records/paths/b304_pt_{b}_{s}.rpt"     # noqa: E731
     entries = []
@@ -76,9 +76,9 @@ def main() -> None:
                     "unpacked_mean_ns otherwise); Fmax_loop_MHz = 1000 / Tmin_ns",
         },
     }
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(doc, indent=1) + "\n")
-    print("wrote", OUT.relative_to(ROOT), "clock terms", doc["clock_terms"]["packed_mean_ns"], doc["clock_terms"]["unpacked_mean_ns"])
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(doc, indent=1) + "\n")
+    print("wrote", out.relative_to(ROOT), "clock terms", doc["clock_terms"]["packed_mean_ns"], doc["clock_terms"]["unpacked_mean_ns"])
 
 
 if __name__ == "__main__":

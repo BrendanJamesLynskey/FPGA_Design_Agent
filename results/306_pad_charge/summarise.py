@@ -2,8 +2,8 @@
 
     python3 results/306_pad_charge/summarise.py
 
-Reads records/builds.json (collect.py), results/board_v2/b306_pt_<build>.json (flow/board_check.py; copied to records/board/), the model (flow/pad_charge.py, table made from 304's records)
-and brief 304's records/summary.json for the arms B and C (not rebuilt here). Writes records/summary.json and records/summary.md.
+Reads records/builds.json (collect.py), results/board_v2/b306_pt_<build>.json (flow/board_check.py; copied to records/board/), the pre-registered predictions (records/predictions.json,
+from the table of 304's records), the amended table (flow/pad_charge.py, in-sample for D, E and F) and brief 304's records/summary.json for the arms B and C (not rebuilt here). Writes records/summary.json and records/summary.md.
 """
 from __future__ import annotations
 
@@ -57,6 +57,7 @@ def board_of(n: str) -> list[dict]:
 
 def main() -> int:
     builds = json.loads((HERE / "records/builds.json").read_text())
+    preds = json.loads((HERE / "records/predictions.json").read_text())
     s304 = json.loads((ROOT / "results/304_boundary_real_pin/records/summary.json").read_text())["builds"]
     out: dict = {}
     for arm in "DEF":
@@ -65,8 +66,9 @@ def main() -> int:
             continue
         b = builds[n]
         drive, slew = SETTING[arm]
-        pred = pad_charge.loop_fmax_mhz(True, "LVCMOS33", drive, slew)
-        pred_drive = pad_charge.loop_fmax_mhz(True, "LVCMOS33", drive, slew, assume="drive")
+        pred = preds[arm]["predicted_h_slew_mhz"]
+        pred_drive = preds[arm]["predicted_h_drive_mhz"]
+        amended = pad_charge.loop_fmax_mhz(True, "LVCMOS33", drive, slew, bank=b["bank"])
         loads = board_of(n)
         med = statistics.median([x["f_first_mhz"] for x in loads if x["f_first_mhz"] is not None]) if loads and all(x["f_first_mhz"] for x in loads) else None
         tool = b["fmax_loop_mhz"]
@@ -74,7 +76,7 @@ def main() -> int:
         r = {"arm": arm, "drive_ma": drive, "slew": slew, "pin": b["pin"], "bank": b["bank"], "target_mhz": b["target_mhz"],
              "predicted_h_slew_mhz": pred, "predicted_h_drive_mhz": pred_drive, "tool_fmax_loop_mhz": tool, "loop_slack_ns": b["loop_slack_ns"],
              "pred_over_tool": round(pred / tool, 3), "within_10_percent": abs(pred - tool) / tool <= 0.10,
-             "h_drive_over_tool": round(pred_drive / tool, 3), "h_drive_within_10_percent": abs(pred_drive - tool) / tool <= 0.10,
+             "amended_table_mhz_in_sample": amended, "amended_over_tool": round(amended / tool, 3), "h_drive_over_tool": round(pred_drive / tool, 3), "h_drive_within_10_percent": abs(pred_drive - tool) / tool <= 0.10,
              "out_data_path_ns": o["data_path_ns"], "out_pad_buffer_ns": o["pad_buffer_ns"], "out_route_ns": o["route_ns"], "in_data_path_ns": i["data_path_ns"],
              "in_pad_buffer_ns": i["pad_buffer_ns"], "clock_uncertainty_ns": o["clock_uncertainty_ns"], "clock_path_skew_out_ns": o["clock_path_skew_ns"], "clock_path_skew_in_ns": i["clock_path_skew_ns"],
              "loads": loads, "f_first_median_mhz": med, "board_over_tool": round(med / tool, 3) if med else None,
@@ -89,7 +91,7 @@ def main() -> int:
     for arm, bn in (("B", "b304_pt_B_b"), ("C", "b304_pt_C_b")):
         x = s304[bn]
         out[arm] = {"arm": arm, "drive_ma": SETTING[arm][0], "slew": SETTING[arm][1], "pin": "C17", "bank": 15, "from_brief": 304, "tool_fmax_loop_mhz": x["tool_fmax_loop_mhz"],
-                    "predicted_h_slew_mhz": pad_charge.loop_fmax_mhz(True, "LVCMOS33", *SETTING[arm]), "f_first_median_mhz": x["f_first_median_mhz"], "board_over_tool": x["ratio_first_to_loop"]}
+                    "predicted_h_slew_mhz": preds[arm]["predicted_h_slew_mhz"], "f_first_median_mhz": x["f_first_median_mhz"], "board_over_tool": x["ratio_first_to_loop"]}
     comp: dict = {}
     d = [a for a in "DEF" if a in out]
     comp["model_passes"] = {a: out[a]["within_10_percent"] for a in d}

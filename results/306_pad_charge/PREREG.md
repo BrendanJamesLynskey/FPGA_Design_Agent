@@ -113,3 +113,19 @@ assumption, not a measurement; the loop figure is two port paths with a half-per
 ## Amendments
 
 Any choice made after seeing a result is added here, dated, with the word "amendment".
+
+### Amendment 1, 2026-12-09 19:15, after the three builds and the three board holds were read
+
+Made after seeing every result in this brief; none of it changes a prediction, a pass test or a result above.
+
+1. **The model's assumption H_slew failed and the table was changed.** The pass test above is applied as written and gives **one of three** (F; D was 15.5 % above the tool's figure, E 11.4 % below). The three
+   builds' pad-path reports measured what the 304 records could not separate: output buffer 3.737 ns at drive 4 with fast slew (H_slew said 3.033) and 3.565 ns at drive 12 with slow slew (H_slew said
+   4.283), so drive moves the delay about as much as slew (0.72 and 0.70 ns for drive 4 to 12, 0.55 and 0.53 ns for slow to fast). The table in `flow/data/pad_charge_7series.json` (made by
+   `results/306_pad_charge/table_v2.py`) now holds the measured pad delays of D, E and F, each naming its report, with the **bank as an added key** (arm F's bank-35 buffers were 0.05 ns faster than bank 15's:
+   output 2.983 against 3.033 ns, input 1.461 against 1.510 ns), and the clock term is the mean over seven packed builds (0.4637 ns). The assumption is gone: a setting that is not in the table raises
+   an error. The amended table's loop figures for D, E and F (162.0, 166.7, 186.3 MHz; 1.018, 0.989 and 1.021 times the tool) are **in-sample** and are not a test of anything. The
+   table that made the predictions is kept as `records/pad_charge_table_v1_from_304.json` (byte-identical to the file pushed with this PREREG) and the predictions as `records/predictions.json`.
+2. **The ranking test counts pairs.** The PREREG asked for the predicted rank and the board's; the comparison is reported as pairs (of 10) ordered as predicted, tied within 3 %, or reversed, as written in
+   Comparisons 2, with the pairs counted in `summarise.py`.
+3. **Run-time facts, not choices:** no rebuild was needed (the loop slacks were -0.816, +0.735 and -0.013 ns, inside the rebuild rule's range); the board holds took 13, 14 and 15 minutes; the first peak
+   figure of this design's build (scope anonymous peak 2.28 to 2.30 GiB) is recorded for later heavy-slot declarations.

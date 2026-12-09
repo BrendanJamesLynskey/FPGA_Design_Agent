@@ -265,7 +265,7 @@ built from them; brief 306 tested them on three more pads ([results](../results/
 ```yaml
 characterisation:
   pad_ports:                      # optional; absent means every port keeps the period fraction (the default)
-  - "dout=out:LVCMOS33:12:FAST:packed"       # <port>=<in|out>:<iostandard>:<drive|->:<slew|->:<packed|unpacked>
+  - "dout=out:LVCMOS33:12:FAST:packed"       # <port>=<in|out>:<iostandard>:<drive|->:<slew|->:<packed|unpacked>[:<bank>]
   - "din=in:LVCMOS33:-:-:packed"
 ```
 
@@ -277,6 +277,9 @@ fraction. What a user could guess wrong:
 - **It needs the boundary timed** (`FDA_OOC_IO_DELAY_FRAC` above 0, the default); with the boundary off the runner refuses a pad port rather than ignore it.
 - **The charge is the buffer and the route only.** The register's own clock-to-output or setup stays in the block's path, and an external device's own timing (its output delay, its
   trace) is not in the table. The pad in 304 had no connector or load.
-- **Only settings that were measured are exact.** Output: LVCMOS33, drive 4 slow and drive 12 fast, on one part (`xc7a100tcsg324-1`); input: the buffer, which did not depend on
-  either. Any other output setting takes the delay of the entry with the same slew (an assumption; 306 tested it) and a standard not in the table raises an error.
+- **Only measured settings are in the table; nothing is guessed.** Output, LVCMOS33, packed, bank 15: drive 4 and 12 at slow and fast slew (all four pairs), plus drive 4 slow unpacked; input: the
+  buffer (which did not depend on drive or slew), packed and unpacked; bank 35: drive 12 fast and its input buffer. A setting that is not there (another drive, another standard, another part)
+  raises an error. Brief 306 tested the guess that only the slew moves the output delay and it was wrong: at the slow corner drive 12 took 0.72 ns off the output buffer at slow slew and 0.70 ns at
+  fast slew, slew took 0.55 and 0.53 ns off.
+- **A port's bank** can be given as a sixth field (`...:packed:35`); it defaults to 15, where most of the table was measured. The one bank-35 pin measured had both buffers 0.05 ns faster.
 - **`packed` is the user's statement**, not checked against a netlist here: say `packed` only when the register at that port is placed in the pad's input/output logic.

@@ -58,21 +58,31 @@ def _tcl(call: str) -> list[str]:
 
 def test_table_loads_and_names_its_sources():
     t = pad_charge.load()
-    assert t["schema"] == 1 and t["from"].startswith("brief 304 records only")
+    assert t["schema"] == 1 and "brief 304" in t["from"] and len(t["entries"]) == 9
     for e in t["entries"]:
         assert (ROOT / e["source"]).is_file(), e["source"]
         assert set(e) >= {"direction", "iostandard", "drive", "slew", "packed", "pad_ns", "reg_ns", "route_ns", "source"}
 
 
-def test_table_is_the_one_the_script_makes():
+def test_tables_are_the_ones_the_scripts_make():
+    """The pre-registered table (brief 304's records only) and the amended one (plus 306's builds) are reproducible from the committed reports."""
     sys.path.insert(0, str(ROOT / "results/306_pad_charge"))
     import model_from_304
-    before = pad_charge.TABLE.read_text()
+    import table_v2
+    v1 = ROOT / "results/306_pad_charge/records/pad_charge_table_v1_from_304.json"
+    before1, before2 = v1.read_text(), pad_charge.TABLE.read_text()
     try:
         model_from_304.main()
-        assert pad_charge.TABLE.read_text() == before
+        table_v2.main()
+        assert v1.read_text() == before1 and pad_charge.TABLE.read_text() == before2
     finally:
-        pad_charge.TABLE.write_text(before)
+        v1.write_text(before1)
+        pad_charge.TABLE.write_text(before2)
+
+
+def test_pre_registered_predictions_are_recorded():
+    p = json.loads((ROOT / "results/306_pad_charge/records/predictions.json").read_text())
+    assert {k: v["predicted_h_slew_mhz"] for k, v in p.items()} == {"B": 149.4, "C": 183.7, "D": 183.7, "E": 149.4, "F": 183.7}
 
 
 def test_packed_port_gets_no_fabric_part():
@@ -84,23 +94,25 @@ def test_packed_port_gets_no_fabric_part():
     assert pad_charge.lookup("out", True, "LVCMOS33", 4, "SLOW")["route_ns"] == 0.0
 
 
-def test_loop_figure_and_assumptions():
-    assert pad_charge.loop_fmax_mhz(True, "LVCMOS33", 4, "SLOW") == 149.4          # 304's B (tool 150.4)
-    assert pad_charge.loop_fmax_mhz(True, "LVCMOS33", 12, "FAST") == 183.7         # 304's C
+def test_loop_figure_and_no_extrapolation():
+    assert pad_charge.loop_fmax_mhz(True, "LVCMOS33", 4, "SLOW") == 148.9          # 304's B (tool 150.4)
+    assert pad_charge.loop_fmax_mhz(True, "LVCMOS33", 12, "FAST") == 182.9         # 304's C
     assert pad_charge.loop_fmax_mhz(False, "LVCMOS33", 4, "SLOW") == 80.3          # 304's A (tool 79.2)
-    d = pad_charge.lookup("out", True, "LVCMOS33", 4, "FAST")
-    assert d["derived"].startswith("H_slew") and d["pad_ns"] == 3.033
-    assert pad_charge.lookup("out", True, "LVCMOS33", 4, "FAST", assume="drive")["pad_ns"] == 4.283
-    assert pad_charge.lookup("out", True, "LVCMOS33", 12, "SLOW")["pad_ns"] == 4.283
+    assert pad_charge.port_charge("out", True, "LVCMOS33", 4, "FAST") == 3.737     # measured by brief 306 (the first table guessed 3.033)
+    assert pad_charge.port_charge("out", True, "LVCMOS33", 12, "FAST", bank=35) == 2.983 and pad_charge.port_charge("in", True, bank=35) == 1.461
+    for bad in (dict(drive=8, slew="SLOW"), dict(iostandard="LVCMOS18", drive=4, slew="SLOW"), dict(drive=4, slew="SLOW", bank=34)):
+        with pytest.raises(KeyError):
+            pad_charge.lookup("out", True, **bad)
     with pytest.raises(KeyError):
-        pad_charge.lookup("out", True, "LVCMOS18", 4, "SLOW")
+        pad_charge.lookup("out", False, "LVCMOS33", 12, "FAST")                    # the unpacked output was measured at drive 4 slow only
 
 
 def test_pad_spec():
     s = pad_charge.pad_spec("dout=out:LVCMOS33:12:FAST:packed")
-    assert s == dict(port="dout", direction="out", iostandard="LVCMOS33", drive=12, slew="FAST", packed=True)
+    assert s == dict(port="dout", direction="out", iostandard="LVCMOS33", drive=12, slew="FAST", packed=True, bank=15)
     assert pad_charge.pad_spec("din=in:LVCMOS33:-:-:unpacked")["drive"] is None
-    for bad in ("dout", "dout=out:LVCMOS33:12:FAST", "dout=up:LVCMOS33:12:FAST:packed", "dout=out:LVCMOS33:12:FAST:maybe"):
+    assert pad_charge.pad_spec("dout=out:LVCMOS33:12:FAST:packed:35")["bank"] == 35 and s["bank"] == 15
+    for bad in ("dout", "dout=out:LVCMOS33:12:FAST", "dout=up:LVCMOS33:12:FAST:packed", "dout=out:LVCMOS33:12:FAST:maybe", "dout=out:LVCMOS33:12:FAST:packed:x"):
         with pytest.raises(ValueError):
             pad_charge.pad_spec(bad)
 
@@ -148,5 +160,3 @@ def test_boundary_tcl_default_commands_unchanged_and_pad_override():
                    "set_input_delay -clock clkobj 1.0 {a b}", "set_output_delay -clock clkobj 1.0 y"]
 
 
-def test_table_json_is_plain_json():
-    json.loads(pad_charge.TABLE.read_text())
