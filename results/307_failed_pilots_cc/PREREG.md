@@ -47,3 +47,8 @@ Owner limit 50 % weekly (owner, 2026-12-09, raised from the brief's 48 %). Readi
 ## What is not claimed
 
 Not a controlled comparison; single draws (three runs per design is a spread, not a rate); the plan cost estimate is Claude Code's own figure and is not a bill; the agent is not changed in this brief, so fixes are recommendations only.
+
+## Amendments (not measurement choices)
+
+- **2026-12-10, usage limit changes (owner, relayed by the planner).** At the first change (2026-12-09 about 22:45, before the first scored run) the limit was raised from 48 % to 50 % (no new run at 47 %). At the second change (2026-12-10 15:24, after run 9 had finished; the weekly reading was 46 % and no run was pending) the owner raised this lane's limit to 75 %: no new run at 72 % or above, stop all work at 75 %. This changed nothing in the runs, the settings, the order or the measures; all nine runs had already been started under the earlier thresholds and none was stopped or skipped by a usage rule.
+- Slot and memory sampling: the run script samples the memory peak of the run's systemd scope every 20 s. Vivado may run in its own scope, so the figure is a lower bound for Vivado (stated in the results README).
