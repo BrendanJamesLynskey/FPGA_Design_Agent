@@ -41,6 +41,11 @@ if b:
     if u.exists():
         x = u.read_text(); g = lambda rx: (re.search(rx, x) or [None, None])[1]
         rec["util"] = {"LUT": g(r"\| (?:Slice|CLB) LUTs\*?\s+\|\s+(\d+)"), "FF": g(r"\| (?:Slice|CLB) Registers\s+\|\s+(\d+)"), "BRAM": g(r"\| Block RAM Tile\s+\|\s+([\d.]+)"), "DSP": g(r"\| DSPs\s+\|\s+(\d+)")}
+if b and (b / "base/gates.json").exists():
+    g = json.loads((b / "base/gates.json").read_text())
+    fnd = ((g.get("stages") or {}).get("post_route") or {}).get("cdc_margin", {}).get("findings", [])
+    rec["final_gates_json"] = {"pass": g.get("pass"), "first_failed_stage": g.get("first_failed_stage"), "failed_gates": [x for x, v in (g.get("gates") or {}).items() if not v],
+                               "cdc_margin_gate_findings": sorted({(f["code"], f.get("mtbf")) for f in fnd if f.get("level") == "gate"}, key=str), "n_gate_findings": sum(1 for f in fnd if f.get("level") == "gate")}
 d = Path(f"results/307_failed_pilots_cc/{did}/run{k}"); d.mkdir(parents=True, exist_ok=True)
 for f in ("summary.json", "model_calls.jsonl", "claude_code_calls.jsonl", "role_usage.jsonl", "config.json", "doc.json"):
     if (run / f).exists(): shutil.copy(run / f, d / f)
