@@ -46,7 +46,15 @@ if b and (b / "base/gates.json").exists():
     fnd = ((g.get("stages") or {}).get("post_route") or {}).get("cdc_margin", {}).get("findings", [])
     rec["final_gates_json"] = {"pass": g.get("pass"), "first_failed_stage": g.get("first_failed_stage"), "failed_gates": [x for x, v in (g.get("gates") or {}).items() if not v],
                                "cdc_margin_gate_findings": sorted({(f["code"], f.get("mtbf")) for f in fnd if f.get("level") == "gate"}, key=str), "n_gate_findings": sum(1 for f in fnd if f.get("level") == "gate")}
+if b and (b / "base/run.json").exists():
+    r = json.loads((b / "base/run.json").read_text())
+    rec["vivado_last_build"] = {x: r.get(x) for x in ("wall_s", "vivado_peak_rss_mib", "scope_memory_peak_mib", "scope_anon_peak_mib", "memory_cap")}
 d = Path(f"results/307_failed_pilots_cc/{did}/run{k}"); d.mkdir(parents=True, exist_ok=True)
+if (d / "run_record.json").exists():                       # keep the hand-set fields
+    old = json.loads((d / "run_record.json").read_text())
+    for x in ("stop_class",):
+        if x in old: rec[x] = old[x]
+    if not rec.get("usage_after_pct"): rec["usage_after_pct"] = old.get("usage_after_pct")
 for f in ("summary.json", "model_calls.jsonl", "claude_code_calls.jsonl", "role_usage.jsonl", "config.json", "doc.json"):
     if (run / f).exists(): shutil.copy(run / f, d / f)
 shutil.copy(f"runs/_logs/{name}.log", d / "agent_stdout.log")
