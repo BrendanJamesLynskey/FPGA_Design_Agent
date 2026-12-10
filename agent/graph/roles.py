@@ -52,7 +52,7 @@ ROLES: dict[str, dict[str, tuple[str, ...]]] = {
     "tests": {"read": ("spec.yaml", "model.py", "data/*", "tests/*", "verif/*", "probes.yaml", "BRINGUP.md", "hw_checks.py", GAP_REPORT),
               "write": ("tests/*", "verif/*", "hw_checks.py", GAP_REPORT)},       # hw_checks.py: stage 9 bring-up checks, against the model
     "rtl": {"read": ("*",), "write": ("rtl/*", "build.yaml", "design.xdc", "probes.yaml", "BRINGUP.md",
-                                      "ARCHITECTURE.md", "architecture.yaml", "hw_checks.py", "lint/*", "BUILD_NOTE.md", GAP_REPORT, CHANGE_REQUEST)},
+                                      "ARCHITECTURE.md", "architecture.yaml", "hw_checks.py", "lint/*", "BUILD_NOTE.md", GAP_REPORT)},
 }
 #: tool names each role may call at all (on top of the stage's own list)
 ROLE_TOOLS = {"clarify": {"read_file", "write_file", "list_files", "search_docs", "load_skill"},
@@ -117,6 +117,8 @@ class RoleJail(PathJail):
             return real
         if not write and inside in DOC_READ_ALLOW.get(self.role, ()):
             return real
+        if write and self.role == "rtl" and inside == CHANGE_REQUEST:
+            return real                                        # brief 309: kept out of ROLES (its hash is in the request golden), as the generated documents are
         if not self._ok(inside, self.rules["write" if write else "read"]):
             raise SecurityError("role", f"the {self.role} sub-agent may not {'write' if write else 'read'} {inside}")
         return real
