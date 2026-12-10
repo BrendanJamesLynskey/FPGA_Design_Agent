@@ -9,7 +9,7 @@ VIVADO=$(python3 "$ROOT/flow/version_pin.py" --vivado)
 SLOT=/home/brendan/Claude_sandbox/_handoff
 TEXT="309: synthesis-only light class, xpm_fifo_async OOC runs (Vivado synth, peak 2G each, 2 at once), $(date +%H:%M), expected end $(date -d '+40 min' +%H:%M)"
 LOCK=""
-until LOCK=$("$SLOT/take_heavy_slot.sh" "$TEXT"); do sleep 240; done
+until LOCK=$("$SLOT/take_heavy_slot.sh" "$TEXT"); do sleep 45; done
 echo "slot taken: $LOCK"
 release() { case "$(cat "$LOCK")" in "309:"*) rm -f "$LOCK";; esac; }
 trap release EXIT

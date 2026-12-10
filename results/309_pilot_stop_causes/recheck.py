@@ -57,12 +57,13 @@ def rows() -> list[dict]:
     s1 = json.loads((R307 / "p6_glitchfree_mux/run1/summary.json").read_text())
     other = ("standards STD-CLK-01: rtl/gt_clk_b.sv:41: module gt_clk_b: clock gt_ref is driven inside the module (clock-primitive output not accepted as a clock source): "
              "a derived or gated clock; use a clock enable")
-    out.append({"run": "p6 r1", "stop": s1["stop"], "failure": "stage 2 STD-CLK-01 on the BUFGCTRL clock mux (the checker's own message for it, rebuilt on a small fixture because the record keeps "
-                "only the last message)", "text": msgs,
+    out.append({"run": "p6 r1", "stop": s1["stop"], "failure": "stage 2 STD-CLK-01 on an undeclared clock mux (the checker's own message, taken from a BUFGMUX_CTRL fixture of flow/tests/test_standards_check.py; the run's "
+                "primitive was a BUFGCTRL, whose message has the same wording; the record keeps only the agent's last message, not the finding text)", "text": msgs,
                 "before": route(old_st, 2, msgs), "after": route(new_st, 2, msgs),
                 "note": "alone, the finding now goes to stage 1 (the architecture stage declares the mux and the approval step runs again). With a second, RTL-side finding (the agent said the "
                         "checker also refused the BUFG_GT fed from the reference-clock buffer) the mixed failure still goes to stage 2 first, as designed; there the agent's write of "
                         "architecture.yaml is still refused, but the refusal now says to write ARCH_CHANGE_REQUEST.yaml, which sends the run to stage 1 at the end of the visit",
+                "mixed_finding_constructed": other,      # not from the record: written to stand for the second finding the agent described
                 "mixed_before": route(old_st, 2, msgs + [other]), "mixed_after": route(new_st, 2, msgs + [other])})
     # ---- p4 run 2: the predicted ranges that the frozen file would not let the agent change ------------------------------------------------
     s2 = json.loads((R307 / "p4_fir_dsp/run2/summary.json").read_text())
