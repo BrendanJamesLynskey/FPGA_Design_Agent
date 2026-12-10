@@ -1,0 +1,659 @@
+{
+  "build_dir": "/home/brendan/Claude_sandbox/_worktrees/295-hot/designs/b295_pt_adcd_h/build/base",
+  "vivado_version": "2026.1",
+  "kb_measured_version": "2026.1",
+  "kb_version_match": true,
+  "top": "b295_nexys_hot_top",
+  "variant": "base",
+  "pass": false,
+  "first_failed_stage": "post_place",
+  "gates": {
+    "rtl_methodology_no_critical": true,
+    "post_synth_no_unconstrained_endpoints": true,
+    "post_synth_methodology_no_critical": true,
+    "post_synth_drc_clean": true,
+    "post_synth_cdc_no_critical": true,
+    "post_synth_cdc_structure_clean": true,
+    "post_synth_exceptions_clean": true,
+    "post_synth_io_constraints_clean": true,
+    "post_synth_resets_clean": true,
+    "post_place_hold": false,
+    "setup": false,
+    "hold": true,
+    "pulse_width": true,
+    "no_unconstrained_endpoints": true,
+    "drc_clean": true,
+    "methodology_no_critical": true,
+    "cdc_no_critical": true,
+    "power_junction_ok": true,
+    "post_route_bus_skew_met": true,
+    "exceptions_clean": true,
+    "io_timing_clean": true,
+    "bitstream_present": true
+  },
+  "warnings": [],
+  "stages": {
+    "rtl": {
+      "ran": true,
+      "gates": {
+        "rtl_methodology_no_critical": true
+      },
+      "methodology": {
+        "errors": 0,
+        "critical_warnings": 0,
+        "warnings": 3,
+        "rules": [
+          {
+            "rule": "XDCH-2",
+            "severity": "Warning",
+            "description": "Same min and max delay values on IO port",
+            "count": 3
+          },
+          {
+            "rule": "RAKN-1",
+            "severity": "Advisory",
+            "description": "KEEP attribute will not alter place and route behavior",
+            "count": 3
+          },
+          {
+            "rule": "RFFH-1",
+            "severity": "Advisory",
+            "description": "The register driving a high fanout",
+            "count": 1
+          },
+          {
+            "rule": "RRRS-1",
+            "severity": "Advisory",
+            "description": "Found user attribute ram_style",
+            "count": 1
+          }
+        ]
+      },
+      "pass": true
+    },
+    "post_synth": {
+      "ran": true,
+      "gates": {
+        "post_synth_no_unconstrained_endpoints": true,
+        "post_synth_methodology_no_critical": true,
+        "post_synth_drc_clean": true,
+        "post_synth_cdc_no_critical": true,
+        "post_synth_cdc_structure_clean": true,
+        "post_synth_exceptions_clean": true,
+        "post_synth_io_constraints_clean": true,
+        "post_synth_resets_clean": true
+      },
+      "warnings": [],
+      "timing": {
+        "wns_ns": -1.089,
+        "tns_ns": -64.539,
+        "tns_failing_endpoints": 114,
+        "tns_total_endpoints": 16632,
+        "whs_ns": 0.045,
+        "ths_ns": 0.0,
+        "ths_failing_endpoints": 0,
+        "ths_total_endpoints": 16632,
+        "wpws_ns": 0.345,
+        "tpws_ns": 0.0,
+        "tpws_failing_endpoints": 0,
+        "tpws_total_endpoints": 14865,
+        "timing_met": false
+      },
+      "check_timing": {
+        "no_clock": 0,
+        "constant_clock": 0,
+        "pulse_width_clock": 0,
+        "unconstrained_internal_endpoints": 0,
+        "no_input_delay": 0,
+        "no_output_delay": 0,
+        "multiple_clock": 0,
+        "generated_clocks": 0,
+        "loops": 0,
+        "partial_input_delay": 0,
+        "partial_output_delay": 0,
+        "latch_loops": 0
+      },
+      "unconstrained_ports": {},
+      "methodology": {
+        "errors": 0,
+        "critical_warnings": 0,
+        "warnings": 32,
+        "rules": [
+          {
+            "rule": "TIMING-16",
+            "severity": "Warning",
+            "description": "Large setup violation",
+            "count": 28
+          },
+          {
+            "rule": "XDCB-1",
+            "severity": "Warning",
+            "description": "Runtime intensive exceptions",
+            "count": 1
+          },
+          {
+            "rule": "XDCH-2",
+            "severity": "Warning",
+            "description": "Same min and max delay values on IO port",
+            "count": 3
+          }
+        ]
+      },
+      "drc": {
+        "errors": 0,
+        "critical_warnings": 0,
+        "warnings": 6,
+        "rules": [
+          {
+            "rule": "DPIP-1",
+            "severity": "Warning",
+            "description": "Input pipelining",
+            "count": 2
+          },
+          {
+            "rule": "DPOP-1",
+            "severity": "Warning",
+            "description": "PREG Output pipelining",
+            "count": 2
+          },
+          {
+            "rule": "DPOP-2",
+            "severity": "Warning",
+            "description": "MREG Output pipelining",
+            "count": 2
+          }
+        ]
+      },
+      "qor_assessment": null,
+      "cdc": {
+        "safely_timed": false,
+        "rules": [
+          {
+            "rule": "CDC-3",
+            "severity": "Info",
+            "count": 52,
+            "description": "1-bit synchronized with ASYNC_REG property"
+          },
+          {
+            "rule": "CDC-6",
+            "severity": "Warning",
+            "count": 2,
+            "description": "Multi-bit synchronized with ASYNC_REG property"
+          },
+          {
+            "rule": "CDC-9",
+            "severity": "Info",
+            "count": 1,
+            "description": "Asynchronous reset synchronized with ASYNC_REG property"
+          }
+        ]
+      },
+      "cdc_structure": {
+        "crossings": [],
+        "summary": {},
+        "unsafe": [],
+        "n_crossings": 0,
+        "clocks": {
+          "sys_clk_pin": {
+            "period": 10.0,
+            "root": "sys_clk_pin"
+          },
+          "fb": {
+            "period": 10.0,
+            "root": "sys_clk_pin"
+          },
+          "c0": {
+            "period": 5.0,
+            "root": "sys_clk_pin"
+          },
+          "fbh": {
+            "period": 10.0,
+            "root": "sys_clk_pin"
+          },
+          "ch0": {
+            "period": 2.5,
+            "root": "sys_clk_pin"
+          }
+        },
+        "pass": true
+      },
+      "exceptions": {
+        "stage": "synth",
+        "pass": true,
+        "status": "pass",
+        "waived": 0,
+        "waived_rules": [],
+        "exceptions": 3,
+        "ignored": 0,
+        "info": [],
+        "covered": {
+          "7": 5,
+          "8": 1,
+          "9": 101
+        },
+        "failures": []
+      },
+      "io_timing": {
+        "stage": "synth",
+        "pass": true,
+        "interfaces": [],
+        "failures": [],
+        "delays": 2,
+        "clocks": {
+          "sys_clk_pin": {
+            "period": 10.0,
+            "waveform": "0.000 5.000",
+            "virtual": false,
+            "generated": false,
+            "source": "CLK100MHZ",
+            "input_jitter": 0.0
+          },
+          "fb": {
+            "period": 10.0,
+            "waveform": "0.000 5.000",
+            "virtual": false,
+            "generated": true,
+            "source": "u_mmcm/CLKFBOUT",
+            "input_jitter": 0.0
+          },
+          "c0": {
+            "period": 5.0,
+            "waveform": "0.000 2.500",
+            "virtual": false,
+            "generated": true,
+            "source": "u_mmcm/CLKOUT0",
+            "input_jitter": 0.0
+          },
+          "fbh": {
+            "period": 10.0,
+            "waveform": "0.000 5.000",
+            "virtual": false,
+            "generated": true,
+            "source": "u_mmcm_h/CLKFBOUT",
+            "input_jitter": 0.0
+          },
+          "ch0": {
+            "period": 2.5,
+            "waveform": "0.000 1.250",
+            "virtual": false,
+            "generated": true,
+            "source": "u_mmcm_h/CLKOUT0",
+            "input_jitter": 0.0
+          }
+        },
+        "worst": {
+          "setup": {
+            "slack": -1.089,
+            "requirement": 5.0,
+            "start_clock": "c0",
+            "end_clock": "c0",
+            "corner": "Slow",
+            "uncertainty": 0.067,
+            "pessimism": 0.266,
+            "from": "u_core/g_adc.u_w/cnt_reg[19]/C",
+            "to": "u_core/g_adc.u_w/fold_d_reg[22]/R"
+          },
+          "hold": {
+            "slack": 0.045,
+            "requirement": 0.0,
+            "start_clock": "c0",
+            "end_clock": "c0",
+            "corner": "Fast",
+            "uncertainty": null,
+            "pessimism": -0.357,
+            "from": "u_regs/u_fclr/syncstages_ff_reg[0]/C",
+            "to": "u_regs/u_fclr/syncstages_ff_reg[1]/D"
+          }
+        }
+      },
+      "gt": null,
+      "resets": {
+        "status": "pass",
+        "parts": {
+          "source": "ran",
+          "amd_methodology": "ran",
+          "amd_drc": "ran",
+          "amd_cdc": "ran",
+          "netlist": "ran",
+          "netlist_clocks": "ran",
+          "polarity": "ran"
+        },
+        "n_findings": 0,
+        "findings": []
+      },
+      "oss_netlist": null,
+      "resource_sanity": null,
+      "utilization": {
+        "lut": 14624,
+        "lut_available": 63400,
+        "lutram": 44,
+        "lutram_available": 19000,
+        "ff": 14792,
+        "ff_available": 126800,
+        "carry4": 77,
+        "bram_tile": 0,
+        "bram_tile_available": 135,
+        "dsp": 2,
+        "dsp_available": 240,
+        "iob": 4,
+        "iob_available": 210,
+        "bufg": 18,
+        "bufg_available": 32
+      },
+      "pass": true
+    },
+    "post_place": {
+      "ran": true,
+      "gates": {
+        "post_place_hold": false
+      },
+      "timing": {
+        "wns_ns": -0.538,
+        "tns_ns": -4.409,
+        "tns_failing_endpoints": 33,
+        "tns_total_endpoints": 16632,
+        "whs_ns": -1.221,
+        "ths_ns": -18.828,
+        "ths_failing_endpoints": 36,
+        "ths_total_endpoints": 16632,
+        "wpws_ns": 0.345,
+        "tpws_ns": 0.0,
+        "tpws_failing_endpoints": 0,
+        "tpws_total_endpoints": 14865,
+        "timing_met": false
+      },
+      "pass": false
+    },
+    "post_route": {
+      "ran": true,
+      "gates": {
+        "setup": false,
+        "hold": true,
+        "pulse_width": true,
+        "no_unconstrained_endpoints": true,
+        "drc_clean": true,
+        "methodology_no_critical": true,
+        "cdc_no_critical": true,
+        "power_junction_ok": true,
+        "post_route_bus_skew_met": true,
+        "exceptions_clean": true,
+        "io_timing_clean": true
+      },
+      "qor_assessment": {
+        "available": false,
+        "reason": "report_qor_assessment needs a licence tier above Basic (Implflow 47-2944); the QoR gate is not judged"
+      },
+      "exceptions": {
+        "stage": "route",
+        "pass": true,
+        "status": "pass",
+        "waived": 0,
+        "waived_rules": [],
+        "exceptions": 3,
+        "ignored": 0,
+        "info": [],
+        "covered": {
+          "7": 5,
+          "8": 1,
+          "9": 101
+        },
+        "failures": []
+      },
+      "io_timing": {
+        "stage": "route",
+        "pass": true,
+        "interfaces": [],
+        "failures": [],
+        "delays": 2,
+        "clocks": {
+          "sys_clk_pin": {
+            "period": 10.0,
+            "waveform": "0.000 5.000",
+            "virtual": false,
+            "generated": false,
+            "source": "CLK100MHZ",
+            "input_jitter": 0.0
+          },
+          "fb": {
+            "period": 10.0,
+            "waveform": "0.000 5.000",
+            "virtual": false,
+            "generated": true,
+            "source": "u_mmcm/CLKFBOUT",
+            "input_jitter": 0.0
+          },
+          "c0": {
+            "period": 5.0,
+            "waveform": "0.000 2.500",
+            "virtual": false,
+            "generated": true,
+            "source": "u_mmcm/CLKOUT0",
+            "input_jitter": 0.0
+          },
+          "fbh": {
+            "period": 10.0,
+            "waveform": "0.000 5.000",
+            "virtual": false,
+            "generated": true,
+            "source": "u_mmcm_h/CLKFBOUT",
+            "input_jitter": 0.0
+          },
+          "ch0": {
+            "period": 2.5,
+            "waveform": "0.000 1.250",
+            "virtual": false,
+            "generated": true,
+            "source": "u_mmcm_h/CLKOUT0",
+            "input_jitter": 0.0
+          }
+        },
+        "worst": {
+          "setup": {
+            "slack": -0.948,
+            "requirement": 5.0,
+            "start_clock": "c0",
+            "end_clock": "c0",
+            "corner": "Slow",
+            "uncertainty": 0.067,
+            "pessimism": 0.311,
+            "from": "u_core/g_adc.u_w/u_dut/bw_reg[2]/C",
+            "to": "u_core/g_adc.u_w/u_dut/g_dist.mem_reg_r2_0_63_15_15/DP/I"
+          },
+          "hold": {
+            "slack": 0.051,
+            "requirement": 0.0,
+            "start_clock": "ch0",
+            "end_clock": "ch0",
+            "corner": "Fast",
+            "uncertainty": null,
+            "pessimism": -0.29,
+            "from": "u_heater/g_bank[12].q_reg[284]/C",
+            "to": "u_heater/g_bank[12].q_reg[285]/D"
+          }
+        },
+        "uncertainty": {
+          "setup": {
+            "total_ns": 0.067,
+            "formula": "((TSJ^2 + DJ^2)^1/2) / 2 + PE",
+            "tsj_ns": 0.071,
+            "dj_ns": 0.113,
+            "pe_ns": 0.0,
+            "pessimism_ns": 0.311,
+            "requirement_ns": 5.0,
+            "slack_ns": -0.948
+          },
+          "hold": null
+        }
+      },
+      "timing_margin": null,
+      "ila_hub_crossing": null,
+      "config_voltage": {
+        "applies": false,
+        "board": "nexys_a7_100t",
+        "rows": [],
+        "ok": true
+      },
+      "cdc_margin": {
+        "evaluated": true,
+        "pass": true,
+        "findings": [],
+        "bus_skew": [],
+        "mtbf": null,
+        "mtbf_target_years": 1000000000.0,
+        "mtbf_requirement": null,
+        "mtbf_basis": "none",
+        "settling": null
+      },
+      "warnings": [],
+      "unconstrained_ports": {},
+      "pass": false
+    },
+    "bitstream": {
+      "ran": true,
+      "gates": {
+        "bitstream_present": true
+      },
+      "pass": true
+    }
+  },
+  "timing": {
+    "wns_ns": -0.948,
+    "tns_ns": -10.987,
+    "tns_failing_endpoints": 52,
+    "tns_total_endpoints": 16632,
+    "whs_ns": 0.051,
+    "ths_ns": 0.0,
+    "ths_failing_endpoints": 0,
+    "ths_total_endpoints": 16632,
+    "wpws_ns": 0.345,
+    "tpws_ns": 0.0,
+    "tpws_failing_endpoints": 0,
+    "tpws_total_endpoints": 14865,
+    "timing_met": false
+  },
+  "check_timing": {
+    "no_clock": 0,
+    "constant_clock": 0,
+    "pulse_width_clock": 0,
+    "unconstrained_internal_endpoints": 0,
+    "no_input_delay": 0,
+    "no_output_delay": 0,
+    "multiple_clock": 0,
+    "generated_clocks": 0,
+    "loops": 0,
+    "partial_input_delay": 0,
+    "partial_output_delay": 0,
+    "latch_loops": 0
+  },
+  "utilization": {
+    "lut": 14448,
+    "lut_available": 63400,
+    "lutram": 44,
+    "lutram_available": 19000,
+    "ff": 14792,
+    "ff_available": 126800,
+    "carry4": 77,
+    "bram_tile": 0,
+    "bram_tile_available": 135,
+    "dsp": 2,
+    "dsp_available": 240,
+    "iob": 4,
+    "iob_available": 210,
+    "bufg": 18,
+    "bufg_available": 32
+  },
+  "drc": {
+    "errors": 0,
+    "critical_warnings": 0,
+    "warnings": 6,
+    "rules": [
+      {
+        "rule": "DPIP-1",
+        "severity": "Warning",
+        "description": "Input pipelining",
+        "count": 2
+      },
+      {
+        "rule": "DPOP-1",
+        "severity": "Warning",
+        "description": "PREG Output pipelining",
+        "count": 2
+      },
+      {
+        "rule": "DPOP-2",
+        "severity": "Warning",
+        "description": "MREG Output pipelining",
+        "count": 2
+      }
+    ]
+  },
+  "methodology": {
+    "errors": 0,
+    "critical_warnings": 0,
+    "warnings": 4,
+    "rules": [
+      {
+        "rule": "XDCB-1",
+        "severity": "Warning",
+        "description": "Runtime intensive exceptions",
+        "count": 1
+      },
+      {
+        "rule": "XDCH-2",
+        "severity": "Warning",
+        "description": "Same min and max delay values on IO port",
+        "count": 3
+      }
+    ]
+  },
+  "cdc": {
+    "safely_timed": false,
+    "rules": [
+      {
+        "rule": "CDC-3",
+        "severity": "Info",
+        "count": 52,
+        "description": "1-bit synchronized with ASYNC_REG property"
+      },
+      {
+        "rule": "CDC-6",
+        "severity": "Warning",
+        "count": 2,
+        "description": "Multi-bit synchronized with ASYNC_REG property"
+      },
+      {
+        "rule": "CDC-9",
+        "severity": "Info",
+        "count": 1,
+        "description": "Asynchronous reset synchronized with ASYNC_REG property"
+      }
+    ]
+  },
+  "power": {
+    "total_w": 1.73,
+    "dynamic_w": 1.54,
+    "static_w": 0.191,
+    "confidence": "Medium",
+    "clocks_w": 0.335,
+    "slice_logic_w": 0.608,
+    "signals_w": 0.392,
+    "io_w": 0.0005,
+    "core_w": 1.5405
+  },
+  "power_environment": {
+    "junction_c": 71.5,
+    "max_ambient_c": 53.5,
+    "theta_ja_c_per_w": 18.2,
+    "ambient_c": 40.0,
+    "airflow_lfm": 0.0,
+    "heatsink": "none",
+    "board": "small (4\"x4\")",
+    "board_layers": "4to7 (4 to 7 Layers)"
+  },
+  "bitstream": {
+    "file": "b295_nexys_hot_top.bit",
+    "bytes": 1751084
+  },
+  "build_stamp": "a3203587",
+  "sources_sha256": "a3203587c0a8973564e05ac0af8a8bd6c3a59af1815a421d7a0280973b59df59"
+}

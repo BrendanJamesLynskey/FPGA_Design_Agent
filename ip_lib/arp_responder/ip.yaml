@@ -1,7 +1,7 @@
 # ip.yaml for arp_responder: the declared parameter space and contract (the library's reuse rules; brief 63D).
 name: arp_responder
-version: 0.2.0
-status: 'With the block boundary timed (input and output delays of a quarter of the period, brief 283), meets 125 MHz out of context on xc7a100t-1 with 4 cache entries (Fmax estimate 126 MHz, WNS +0.06 ns) and misses it with 16 (120 MHz, WNS -0.31 ns, worst path from an input port), with margin on xck26-2LV (187-212 MHz); with the ports unconstrained it read 151 and 127 MHz on the Artix-7. Version 0.2.0 sends the first reply byte 4 clocks after the
+version: 0.3.0
+status: 'With the block boundary timed (input and output delays of a quarter of the period, brief 283), meets 125 MHz out of context on xc7a100t-1 with 4 cache entries (Fmax estimate 126 MHz, WNS +0.06 ns) and misses it with 16 (120 MHz, WNS -0.31 ns, worst path from an input port), with margin on xck26-2LV (178-203 MHz for the base variant and 167-175 MHz for reg_in with the clock buffer modelled, brief 292); with the ports unconstrained it read 151 and 127 MHz on the Artix-7. Version 0.2.0 sends the first reply byte 4 clocks after the
   request''s last byte (was 3). Simulated against an RFC 826 model, with scapy as a second decoder and an independent
   adversarial bench; built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board
   (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see
@@ -61,10 +61,35 @@ parameters:
     - 1
     - 16777215
     note: clocks before a second request for the same address
+  IMPL:
+    type: string
+    default: base
+    set:
+    - base
+    - reg_in
+    note: implementation variant (see variants); reg_in registers the inputs once (brief 286)
 constraints: []
+variant_param: IMPL
+variants:
+  base:
+    summary: the receive stream, the lookup request, flush and the own address go straight into the parser and the cache compare
+    when: 'the lowest latency (lookup answered one clock after the request); with the boundary timed the lookup address port is the worst path and 16 cache entries miss 125 MHz on the Artix-7'
+    uses:
+      bram_tiles: 0
+      dsp: 0
+    latency: 1
+    ii: 1
+  reg_in:
+    summary: the receive stream (data, valid, last, user), the lookup request (valid, address), flush and the own MAC and IP address are registered once at the ports
+    when: 'the lookup or receive ports come from another block or a pin and the unit must meet a faster clock than base does with its boundary timed; one clock more on every input-to-output path (lookup answer 2 clocks, first reply byte 5 clocks after the request, flush effective one clock later); m_axis_tready is a handshake input and is not registered; about 150 flip-flops (8+1+1+1+1+32+1+48+32)'
+    uses:
+      bram_tiles: 0
+      dsp: 0
+    latency: 2
+    ii: 1
 latency:
   reply: the first reply byte on m_axis 4 clocks after the request's last byte when idle (measured in the bench)
-  lookup: 1 clock
+  lookup: 1 clock (base), 2 clocks (reg_in; the reply start is 5 clocks, flush one clock later)
 throughput: one reply waiting while another is sent; requests in the receive stream at line rate are parsed without back-pressure
 guards:
 - CACHE_N: 0
@@ -72,7 +97,8 @@ guards:
 - HOLDOFF: 0
 - HOLDOFF: 16777216
 sweep_tested:
-- CACHE_N: 4
+- IMPL: [base, reg_in]
+  CACHE_N: 4
   HOLDOFF: 100
 - CACHE_N: 1
   HOLDOFF: 40

@@ -11,6 +11,7 @@ def test_site_for_measured_families_and_none_elsewhere(monkeypatch):
     assert oc.site("xc7a100tcsg324-1") == "BUFGCTRL_X0Y16"
     assert oc.site("xc7z020clg484-1") == "BUFGCTRL_X0Y16"
     assert oc.site("xczu3eg-sfvc784-2-e") is None          # not measured: no property, as before
+    assert oc.site("xck26-sfvc784-2LV-c") == "BUFGCE_X0Y24"   # brief 289: UltraScale+ has BUFGCE sites, not BUFGCTRL_X0Y16
     assert oc.site("") is None
 
 

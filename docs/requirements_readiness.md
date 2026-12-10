@@ -2,8 +2,8 @@
 
 The agent's process has two stages, and an evaluation reports both:
 
-1. **Requirements building (stage 0).** Iterate with the user until every requirement is unambiguous and the agent is satisfied by a stated measure. Then **freeze** the set.
-2. **Build and verify (stages 1 onward).** Read the frozen set. A change after the freeze returns the design to stage 0 and is recorded.
+1. **Requirements building (stage 0).** Before each round of building, iterate with the user until every requirement is unambiguous and the agent is satisfied by a stated measure. The user validates the requirements, including any the agent drafted, against the goals. Then **freeze** the set for that round.
+2. **Build and verify (stages 1 onward).** Read the frozen set. A change after the freeze returns the design to stage 0 and is recorded. The process is iterative, not a waterfall: each round's evidence (verification, then the user's validation) sharpens the requirements and the checks for the next round.
 
 The reason is the project's own measurements: a design that passes its own checks and fails an independent one almost always rests on a requirement that was missing or read two ways
 (brief 215: 15 of 35 finished runs; brief 226: the agent's testbench shares the agent's reading of the spec; brief 218: most requirements could not even be stated at the ports).

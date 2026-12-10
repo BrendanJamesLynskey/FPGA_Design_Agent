@@ -71,7 +71,7 @@ def build():
         ("both", "agent_both (97C)", "both_E", "both_L", "two latency changes (brief 97)"),
         ("all3", "all3 (97C)", "all3_E", "all3_L", "three latency changes (brief 97)"),
         ("buf", "with the AMD-macro elastic buffer (96C)", "buf_E", "buf_L", "needed for a real network card"),
-        ("gp", "with our own elastic buffer (96E)", "gp_E", "gp_L", "the same job, less delay")]:
+        ("gp", "with its own elastic buffer (96E)", "gp_E", "gp_L", "the same job, less delay")]:
         E_, L_ = facts[e], facts[l]
         facts[f"{k}_ttt"] = ttt(E_, L_)
         facts[f"{k}_LE"] = L_ - E_
@@ -159,7 +159,7 @@ def flow(lay):
 
 
 TITLE = ("The flow: you write the specification; the agent implements it in stages; two layers of evidence come back, tool checks "
-         "and hardware verification on the board with instruments; you judge the traceability matrix and send work back if it is not thorough enough.")
+         "and hardware verification on the board with instruments; you judge the traceability matrix, send work back if it is not thorough enough, and validate that the requirements and checks serve the goals.")
 
 
 def flow_both():

@@ -1,6 +1,9 @@
 # ooc_boundary.tcl: boundary delays for a block-alone out-of-context run (briefs 274 and 276). Sourced by flow/ipchar.tcl and by the run.tcl that
 # flow/arith_pareto.py writes; never by a board flow. Call it after synth_design and after HD.CLK_SRC is set:
-#   ooc_boundary <clock port> <clock ns> <fraction of the period, 0: none> <reference: insertion | clk | <ns>>
+#   ooc_boundary <clock port> <clock ns> <fraction of the period, 0: none> <reference: insertion | clk | <ns>> [<pad ports>]
+# Brief 306 (opt-in, default empty): <pad ports> is a list of {port direction delay_ns}; each named port (a bus name matches its bits) gets that absolute delay (ns, slow
+# corner, from flow/pad_charge.py) instead of the period fraction, because a pad's buffer delay is fixed in nanoseconds. With the list empty the commands are exactly the
+# ones issued before brief 306.
 # Reference "clk" (brief 274): the delays are relative to the port clock, which carries no insertion delay, so every output path reads about the
 # clock's insertion (1.6 ns on 7-series) pessimistic and every input path optimistic by the same amount.
 # Reference "insertion" (brief 276, default) or a number of ns: the delays are relative to a virtual clock of the same period whose source latency
@@ -22,7 +25,7 @@ proc ooc_insertion {clkport} {
     return -1
 }
 
-proc ooc_boundary {clkport clock_ns io_frac ref} {
+proc ooc_boundary {clkport clock_ns io_frac ref {pad {}}} {
     if {$io_frac <= 0} { return 0.0 }
     set clk [get_clocks -quiet -of_objects [get_ports $clkport]]
     if {$clk eq ""} { puts "ooc_boundary: no clock on port $clkport, no boundary delays"; return 0.0 }
@@ -46,6 +49,28 @@ proc ooc_boundary {clkport clock_ns io_frac ref} {
     }
     set io_in [get_ports -quiet -filter "DIRECTION == IN && NAME != $clkport" *]
     set io_out [get_ports -quiet -filter "DIRECTION == OUT" *]
+    set npad 0
+    foreach pp $pad {
+        lassign $pp pname pdir pdelay
+        set want [expr {$pdir eq "in" ? "IN" : "OUT"}]
+        set found [get_ports -quiet -filter "DIRECTION == $want" [list $pname "${pname}\[*\]"]]
+        if {![llength $found]} { puts "ooc_boundary: pad port $pname ($pdir) not found"; continue }
+        if {$pdir eq "in"} {
+            if {[catch {set_input_delay -clock $refclk $pdelay $found} e]} { puts "ooc_boundary: $e" }
+        } else {
+            if {[catch {set_output_delay -clock $refclk $pdelay $found} e]} { puts "ooc_boundary: $e" }
+        }
+        set names {}
+        foreach f $found { lappend names [get_property NAME $f] }
+        set keep {}
+        foreach x $io_in { if {[lsearch -exact $names [get_property NAME $x]] < 0} { lappend keep $x } }
+        set io_in $keep
+        set keep {}
+        foreach x $io_out { if {[lsearch -exact $names [get_property NAME $x]] < 0} { lappend keep $x } }
+        set io_out $keep
+        incr npad [llength $found]
+        puts "ooc_boundary: pad port $pname ($pdir): $pdelay ns absolute (flow/pad_charge.py), [llength $found] bit(s)"
+    }
     if {[llength $io_in]} { if {[catch {set_input_delay -clock $refclk $io_d $io_in} e]} { puts "ooc_boundary: $e" } }
     if {[llength $io_out]} { if {[catch {set_output_delay -clock $refclk $io_d $io_out} e]} { puts "ooc_boundary: $e" } }
     puts "ooc_boundary: delay $io_d ns on [llength $io_in] inputs and [llength $io_out] outputs, reference $refclk, insertion $ins ns ($how)"

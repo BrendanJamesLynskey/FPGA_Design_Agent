@@ -1,0 +1,79 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Tue Dec  8 16:44:48 2026
+| Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_timing -from [get_ports JA1] -delay_type max -corner Fast -path_type full_clock_expanded -max_paths 1 -nworst 1 -file /home/brendan/Claude_sandbox/_worktrees/304-realpin/results/304_boundary_real_pin/records/paths/b304_pt_C_a_in_fast.rpt
+| Design       : b304_nexys_realpin_top
+| Device       : 7a100t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Routed
+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (MET) :             4.726ns  (required time - arrival time)
+  Source:                 JA1
+                            (input port clocked by c0  {rise@0.000ns fall@4.000ns period=8.000ns})
+  Destination:            u_core/g_iob.ib_q_reg/D
+                            (rising edge-triggered cell FDRE clocked by c0  {rise@0.000ns fall@4.000ns period=8.000ns})
+  Path Group:             c0
+  Path Type:              Setup (Max at Fast Process Corner)
+  Requirement:            8.000ns  (c0 rise@8.000ns - c0 rise@0.000ns)
+  Data Path Delay:        0.466ns  (logic 0.466ns (100.000%)  route 0.000ns (0.000%))
+  Logic Levels:           1  (IBUF=1)
+  Input Delay:            4.000ns
+  Clock Path Skew:        1.266ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    2.859ns = ( 10.859 - 8.000 ) 
+    Source Clock Delay      (SCD):    2.116ns
+    Clock Pessimism Removal (CPR):    0.522ns
+  Clock Uncertainty:      0.071ns  ((TSJ^2 + DJ^2)^1/2) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Discrete Jitter          (DJ):    0.124ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock c0 rise edge)         0.000     0.000 r  <hidden>
+    E3                                                0.000     0.000 r  CLK100MHZ
+                         net (fo=0)                   0.000     0.000    CLK100MHZ
+    E3                   IBUF (Prop_ibuf_I_O)         0.438     0.438 r  CLK100MHZ_IBUF_inst/O
+                         net (fo=1, routed)           0.699     1.136    CLK100MHZ_IBUF
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.029     1.165 r  CLK100MHZ_IBUF_BUFG_inst/O
+                         net (fo=1010, routed)        0.898     2.063    CLK100MHZ_IBUF_BUFG
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.053     2.116 r  u_mmcm/CLKOUT0
+  -------------------------------------------------------------------    -------------------
+                         input delay                  4.000     6.116    <hidden>
+    C17                                               0.000     6.116 r  JA1
+                         net (fo=1, unset)            0.000     6.116    u_pad/IO
+    C17                  IBUF (Prop_ibuf_I_O)         0.466     6.582 r  u_pad/IBUF/O
+                         net (fo=1, routed)           0.000     6.582    u_core/pad_i
+    ILOGIC_X0Y109        FDRE                                         r  u_core/g_iob.ib_q_reg/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock c0 rise edge)         8.000     8.000 r  <hidden>
+    E3                                                0.000     8.000 r  CLK100MHZ
+                         net (fo=0)                   0.000     8.000    CLK100MHZ
+    E3                   IBUF (Prop_ibuf_I_O)         0.250     8.250 r  CLK100MHZ_IBUF_inst/O
+                         net (fo=1, routed)           0.644     8.894    CLK100MHZ_IBUF
+    BUFGCTRL_X0Y16       BUFG (Prop_bufg_I_O)         0.026     8.920 r  CLK100MHZ_IBUF_BUFG_inst/O
+                         net (fo=1010, routed)        0.624     9.544    CLK100MHZ_IBUF_BUFG
+    MMCME2_ADV_X0Y0      MMCME2_ADV (Prop_mmcme2_adv_CLKIN1_CLKOUT0)
+                                                      0.050     9.594 r  u_mmcm/CLKOUT0
+                         net (fo=1, routed)           0.648    10.242    c0
+    BUFGCTRL_X0Y0        BUFG (Prop_bufg_I_O)         0.026    10.268 r  u_bg/O
+                         net (fo=230, routed)         0.592    10.859    u_core/clk_t
+    ILOGIC_X0Y109        FDRE                                         r  u_core/g_iob.ib_q_reg/C
+                         clock pessimism              0.522    11.381    <hidden>
+                         clock uncertainty           -0.071    11.310    <hidden>
+    ILOGIC_X0Y109        FDRE (Setup_fdre_C_D)       -0.002    11.308    u_core/g_iob.ib_q_reg
+  -------------------------------------------------------------------
+                         required time                         11.308    <hidden>
+                         arrival time                          -6.582    <hidden>
+  -------------------------------------------------------------------
+                         slack                                  4.726    <hidden>
+
+
+
+

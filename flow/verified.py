@@ -50,7 +50,7 @@ LIMITS = [
     "Verified never means interoperability with a device the design talks to unless a board measurement against that device is listed in the record; a design that checks its own output against its own model accepts its own symmetric mistakes.",
     "Verified never means timing beyond the stated corner: a post-route timing result is for the part, speed grade, clock and tool version in its evidence file, not for other corners, temperatures or devices.",
     "Verified never means beyond the widths and depths checked: a simulation covers the vectors it ran, a bounded formal result covers the stated depth only, and a per-width proof covers the widths it names; only a Lean proof marked all widths covers every width, and only for its model.",
-    "Verified never means the requirement is the right one: the text of a requirement is the human's check (or the planner's, where the record says delegated), and a record shows that checks exist and pass, not that nothing was left out.",
+    "Verified never means the requirement is the right one: the text of a requirement is the human's to validate (or the planner's, where the record says delegated), and a record shows that checks exist and pass, not that nothing was left out.",
     "Verified never means a hardware or board result unless a board measurement item is listed; a simulation is not the board.",
     "Verified is about the files in the manifest at the hashes given. A change to any of them makes the record out of date (the CI check fails), and the evidence stale until it is re-recorded.",
     "An agreement or acceptance recorded as delegated is the planner's decision on the owner's delegation, not a human sign-off; the record counts it apart.",
@@ -192,7 +192,7 @@ def criteria(c: dict, reqs: list[dict]) -> list[dict]:
     stale = [i["id"] for i in c["items"] if i["status"] == "stale"]
     fresh_run = c.get("fresh_run")
     if stale:
-        out.append(crit("fresh", "unmet", f"{len(stale)} items are stale (a file they are about changed after the evidence was recorded)", stale))
+        out.append(crit("fresh", "unmet", f"{len(stale)} {'item is' if len(stale) == 1 else 'items are'} stale (a file they are about changed after the evidence was recorded)", stale))
     elif not isinstance(fresh_run, dict) or "differs" not in fresh_run:
         out.append(crit("fresh", "not_measured", "no item is stale by its pins; the nightly fresh re-run comparison is brief 143d and " + NOT_YET))
     else:
@@ -219,7 +219,7 @@ def label_of(crits: list[dict], reqs: list[dict]) -> tuple[str, str]:
             m = len(k["ids"])
             bits.append({"evidence": f"{m} of {n} requirements without passing evidence", "agreement": f"{m} of {n} requirements not agreed",
                          "method_mix": f"{m} of {n} requirements short of their method mix", "mutation": "mutation floor not met",
-                         "formal_rigour": "formal rigour checks not met", "fresh": f"{m} stale or differing evidence items"}[k["id"]])
+                         "formal_rigour": "formal rigour checks not met", "fresh": f"{m} stale or differing evidence {'item' if m == 1 else 'items'}"}[k["id"]])
     return ("verified", "verified") if not bits else ("verified_except", "verified except: " + "; ".join(bits))
 
 

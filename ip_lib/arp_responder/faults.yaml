@@ -11,7 +11,7 @@ faults:
     test: flow/net/tests/test_63d_arp_rtl.py -k cache4
   - name: arp_answers_any_address
     file: arp_responder.sv
-    old: "assign for_me = arp_ok && tpa == own_ip;"
+    old: "assign for_me = arp_ok && tpa == o_ip;"
     new: "assign for_me = arp_ok;"
     class: missing check
     why: requests for other hosts' addresses are answered
@@ -32,22 +32,29 @@ faults:
     test: flow/net/tests/test_63d_arp_rtl.py -k cache4
   - name: arp_no_holdoff
     file: arp_responder.sv
-    old: "assign ask = lk_valid && !lk_h && !req_pend && !(ho_t != '0 && ho_ip == lk_ip);"
-    new: "assign ask = lk_valid && !lk_h && !req_pend;"
+    old: "assign ask = q_valid && !lk_h && !req_pend && !(ho_t != '0 && ho_ip == q_ip);"
+    new: "assign ask = q_valid && !lk_h && !req_pend;"
     class: missing check
     why: repeated misses for one address send a request each time
     test: flow/net/tests/test_63d_arp_rtl.py -k cache4
   - name: arp_learns_gratuitous_unknown
     file: arp_responder.sv
-    old: "assign learn = fin && arp_ok && spa != 32'd0 && spa != own_ip && (for_me || known);"
-    new: "assign learn = fin && arp_ok && spa != 32'd0 && spa != own_ip && (for_me || known || tpa == spa);"
+    old: "assign learn = fin && arp_ok && spa != 32'd0 && spa != o_ip && (for_me || known);"
+    new: "assign learn = fin && arp_ok && spa != 32'd0 && spa != o_ip && (for_me || known || tpa == spa);"
     class: protocol
     why: a gratuitous ARP from an unknown host is learnt (RFC 826 merges only known senders; found by the independent review)
     test: flow/net/tests/test_63d_adversarial_rtl.py -k arp
   - name: arp_learns_own_ip_claim
     file: arp_responder.sv
-    old: "assign learn = fin && arp_ok && spa != 32'd0 && spa != own_ip && (for_me || known);"
+    old: "assign learn = fin && arp_ok && spa != 32'd0 && spa != o_ip && (for_me || known);"
     new: "assign learn = fin && arp_ok && spa != 32'd0 && (for_me || known);"
     class: protocol
     why: another station claiming own_ip is cached (RFC 5227 address conflict; found by the independent review)
     test: flow/net/tests/test_63d_adversarial_rtl.py -k arp
+  - name: arp_regin_lookup_ip_stale
+    file: arp_responder.sv
+    old: "q_ip    <= lk_ip;"
+    new: "q_ip    <= q_ip;"
+    class: value
+    why: the reg_in variant never captures the lookup address (every lookup misses)
+    test: flow/net/tests/test_63d_arp_rtl.py -k reg_in

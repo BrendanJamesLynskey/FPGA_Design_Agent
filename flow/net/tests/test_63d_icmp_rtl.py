@@ -13,7 +13,10 @@ ROOT = Path(__file__).resolve().parents[3]
 TB = ROOT / "ip_lib" / "icmp_echo" / "tb"
 POINTS = {"bram_2048": {"BUF_BYTES": 2048, "TTL": 64, "RAM": '"bram"'},
           "lutram_128": {"BUF_BYTES": 128, "TTL": 255, "RAM": '"lutram"'},
-          "bram_16384": {"BUF_BYTES": 16384, "TTL": 128, "RAM": '"bram"'}}
+          "bram_16384": {"BUF_BYTES": 16384, "TTL": 128, "RAM": '"bram"'},
+          # brief 286: own_mac and own_ip registered once
+          "bram_reg_2048": {"BUF_BYTES": 2048, "TTL": 64, "RAM": '"bram_reg"'},
+          "lutram_reg_128": {"BUF_BYTES": 128, "TTL": 255, "RAM": '"lutram_reg"'}}
 
 
 @pytest.mark.parametrize("point", sorted(POINTS))

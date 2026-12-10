@@ -91,7 +91,18 @@ def first_failure(text: str) -> dict[str, Any] | None:
 
 #: every build.yaml key the flow reads (flow/prepare.py, flow/vhdl.py); anything else is refused in agent sessions
 BUILD_YAML_KEYS = frozenset({"top", "part", "board", "sources", "constraints", "generics", "probes", "timing_margin_ns",
-                             "hdl", "ip_tcl", "netlists"})
+                             "hdl", "ip_tcl", "netlists", "place_directive"})
+
+
+def place_directive_error(cfg: dict[str, Any]) -> str | None:
+    """Brief 300: the ``place_directive`` of a build.yaml, checked by the flow's own list (``flow.prepare.PLACE_DIRECTIVES``, brief 299: one source of
+    truth, no copy here). None when the key is absent, empty or a listed name; otherwise the flow's refusal text."""
+    from flow import prepare
+    try:
+        prepare.place_directive(cfg)
+    except SystemExit as e:
+        return str(e).removeprefix("prepare.py: ")
+    return None
 
 
 #: stages that run before the RTL is written (agent/graph/stages.py): a `sources` glob over the design's own rtl/ may match nothing yet
@@ -119,6 +130,9 @@ def load_build_cfg(s: Session) -> dict[str, Any]:
     unknown = sorted(set(cfg) - BUILD_YAML_KEYS)
     if unknown:
         raise SecurityError("build-yaml", f"build.yaml has unknown key(s) {unknown}; allowed: {sorted(BUILD_YAML_KEYS)}")
+    err = place_directive_error(cfg)
+    if err:
+        raise SecurityError("build-yaml", err)
     if cfg.get("ip_tcl"):
         from flow import ip_tcl_allow
         try:

@@ -108,7 +108,7 @@ core.
 `clock_ns` on port `clk` and, since brief 283, the block boundary timed (an input and an output delay of a quarter of the
 period on every other port, against a virtual clock that carries the block's clock insertion: briefs 274 and 276,
 `FDA_OOC_IO_DELAY_FRAC`, `FDA_OOC_IO_REF`, [docs/ooc_clock_source.md](ooc_clock_source.md)). Each point takes a few minutes and up to about 6 GB of memory, so run
-characterisations one at a time. The files are for the Artix-7 (xc7a100t-1) and, for some entries, the Kria K26 (xck26-2LV; no clock-buffer model there, so its insertion is about 0.04 ns) and the Zynq-7000 (xc7z020-1).
+characterisations one at a time. The files are for the Artix-7 (xc7a100t-1) and, for some entries, the Kria K26 (xck26-2LV; since brief 289 the flow models a BUFGCE there, and all K26 rows (20 base rows and the 10 registered-variant rows of brief 286) were re-measured with it in [results/292_k26_remeasure](../results/292_k26_remeasure/README.md); each row keeps the figures measured with no clock-buffer model (insertion about 0.04 ns) in `before_clock_source`, as brief 283's rows keep theirs in `before_boundary`) and the Zynq-7000 (xc7z020-1).
 
 ```json
 {
@@ -214,3 +214,72 @@ the hierarchy report can be far above the out-of-context count, because synthesi
 it (`crc32_step` `word`: 95 LUTs out of context, 283 in the BRV32P core's report, 97 there with its hierarchy kept;
 the core grows by 371 (387 with the hierarchy kept): results/64a_hwsw/core_ooc.json). Measure such a block by the growth of the design
 around it.
+
+## 5. Registered-boundary variants (brief 286)
+
+With the block boundary timed (brief 283) the worst path of some entries starts or ends at a port, so a user who connects the block
+combinationally gets a lower Fmax than a user who registers around it. A **registered-boundary variant** is a named variant of an entry
+(the `IMPL` value with the suffix `_reg`, or `reg_in` / `reg_cfg` where the entry had only one variant) with flip-flops at the ports that
+carry the worst path. The existing variants and their rows are unchanged; the new rows sit in the same char file.
+
+What each variant registers, in the entry's own `ip.yaml` and README:
+
+| Entry | Variants | Registered | Latency added |
+|---|---|---|---|
+| `crc32_step` | `word_reg`, `byte_reg` | `in_valid`, `crc_in`, `data_in` | 1 clock |
+| `arp_responder` | `reg_in` | the receive stream, the lookup request, `flush`, `own_mac`, `own_ip` (not `m_axis_tready`) | 1 clock on every input-to-output path |
+| `mdio_master` | `reg_in` | `go`, `rd`, `phy`, `reg_a`, `wdata`, `mdio_i` (sampled at the same instant on the line) | 1 clock before busy rises |
+| `fir` | `dsp_bram_reg`, `dist_ram_reg`, `serial_reg` | one holding register per input stream (not `m_ready`) | 1 clock |
+| `dds_awg` | `bram_reg`, `lut_reg` | `tick`, `step`, `wave`, `amp_shift` | 1 clock |
+| `igmp_join` | `reg_in` | the receive stream, own addresses, group table and enables (not `m_axis_tready`) | 1 clock |
+| `ipv4_udp_rx` | `reg_cfg` | `own_ip`, `ports`, `port_en` (the stream is a handshake and is left alone) | configuration takes effect 1 clock later |
+
+Rules every registered variant follows:
+
+- **A port that belongs to a handshake is never registered by a plain flip-flop.** A ready input (`m_axis_tready`, `m_ready`) feeds the block's
+  own state in the same clock; registering it would let a beat be taken or lost. Such a port is left unregistered and named in the entry's
+  documentation. A valid/data input with a ready output gets a holding register whose ready comes from registers only (`fir`).
+- **Behaviour that a user could guess wrong is written down.** `fir`: the base variants never accept a sample while `c_valid` is high; the
+  registered ones cannot make `s_ready` depend on `c_valid`, so no sample is accepted once `c_valid` has been high for a clock, and a sample offered
+  in the same clock as `c_valid` rises is accepted in that clock and applied after the first coefficient beat, in acceptance order. The first
+  gap between two accepted samples is 2 clocks (the register takes one sample ahead of the core); the steady spacing is the declared II.
+  `mdio_master`: a frame starts one clock after `go`. `igmp_join`: a join, leave or query verdict is seen one clock later.
+- **The cost is one flip-flop per registered input bit plus the latency**, both measured and in the entry's variants table.
+- **The lookup chooses by the measured row.** `agent ip` / `ipvariants.choose` with a clock returns a registered variant only when its own row at that
+  point reaches the clock; where registering did not help (the next-worst path is the reset port, or an internal path) it is not recommended.
+  The size of each gain, and where it did not help, is in [results/286_registered_boundary](../results/286_registered_boundary/README.md).
+- Rows of a registered variant have no `before_boundary`: they were never measured with the ports unconstrained.
+- **What the board showed (brief 296, Nexys A7-100T, one die at 31 C).** Two pairs were swept upward in clock until their results went wrong. `igmp_join` `reg_in` failed 4.3 % higher than `base` (350.0 against 335.714 MHz, 3 loads each), the size the tool's Fmax for the two builds gave (+4.1 %), where the char rows show no change; `arp_responder` `reg_in` failed at the same clock as `base` (428.571 MHz, 3 loads each), where the char rows show +23.8 % and the tool's Fmax for the two builds showed 4.3 % less. The gain in the char row comes from the quarter-period charge on a port; in a harness whose generator sits on the same die and does not make that path the worst, it did not appear. A registered variant's gain is therefore a statement about the boundary it was timed with, not about the block alone ([results/296_nexys_registered_margin](../results/296_nexys_registered_margin/README.md)). A repeat with three placements per variant of `igmp_join` (brief 297) gave first failures of 325.0 to 341.667 MHz for `base` and 330.0 to 350.0 MHz for `reg_in`, overlapping ranges, so the 4.3 % is inside the 5 to 6 % that placements of one variant spread by and is not shown to belong to the variant ([results/297_regpair_placement_spread](../results/297_regpair_placement_spread/README.md)). Six placements per variant (brief 299: brief 297's three rebuilt and reproduced exactly, and three drawn by the new `place_directive` setting) spread the base's first failure over 325.0 to 355.556 MHz and the registered variant's over 325.0 to 350.0 MHz, with medians of 341.667 and 335.833 MHz (a ratio of 0.983; exact Mann-Whitney p = 0.43), so the 4.3 % is one value a placement can give and no gain is seen beyond placement ([results/299_regpair_more_placements](../results/299_regpair_more_placements/README.md)) Brief 301 asked whether counting failures at fixed clocks would see a 2 to 4 % effect through that spread: from the twelve builds' own spread (3.12 %), ten placements per variant give a power of 0.62 to 0.76 at a true 4 % difference and 0.20 to 0.24 at 2 % for every way of reading the threshold, so the board step was not run ([results/301_fixed_clock_failure_count](../results/301_fixed_clock_failure_count/README.md)). Brief 304 put the boundary on a real pad (one Pmod pin, a pattern path with a register at each side): packing the two registers into the pad's logic moved the first failure from 123.3 to 223.8 MHz (ratio 1.815, the tool's loop figure 1.899), and a faster pad to 387.5 MHz, so a port that crosses a real pad is costed by its pad buffers (1.51 ns in, 3.0 to 4.3 ns out) and route, which the quarter-period charge does not include; one pin, one die, the pattern path stands in for a block ([results/304_boundary_real_pin](../results/304_boundary_real_pin/README.md)).
+
+## 6. Pad-facing ports (brief 306, opt-in)
+
+The block-alone char run gives every port a quarter of the clock period (sections 2 and 5). That is the right kind of charge for a port that meets another block's
+register inside the chip. A port that goes through a real pad is different: the buffer delay is fixed in nanoseconds and depends on the output's drive and slew, and
+packing the register into the pad's input/output logic (`IOB TRUE`) removes the route between register and buffer. Brief 304 measured both on the Nexys A7-100T (slow corner:
+input buffer 1.510 ns, output buffer 4.283 ns at drive 4 with slow slew and 3.033 ns at drive 12 with fast slew, route 1.530 ns on the output side and 4.243 ns on the input
+side when the register was not packed). `flow/pad_charge.py` holds those figures (`flow/data/pad_charge_7series.json`, every entry naming its report) and the loop figure
+built from them; brief 306 tested them on three more pads ([results](../results/306_pad_charge/README.md)).
+
+**How to mark a pad-facing port.** In the entry's `characterisation` block list the ports, one string per port (a bus name stands for all its bits):
+
+```yaml
+characterisation:
+  pad_ports:                      # optional; absent means every port keeps the period fraction (the default)
+  - "dout=out:LVCMOS33:12:FAST:packed"       # <port>=<in|out>:<iostandard>:<drive|->:<slew|->:<packed|unpacked>[:<bank>]
+  - "din=in:LVCMOS33:-:-:packed"
+```
+
+or set `FDA_OOC_PAD_PORTS` to the same strings separated by commas (`none` turns the list off; the variable wins over the file). The runner then issues `set_input_delay` or
+`set_output_delay` of the table's absolute delay for those ports (pad delay, plus the fabric route when the setting says `unpacked`) and leaves every other port on the period
+fraction. What a user could guess wrong:
+
+- **Off by default.** Without `pad_ports` the constraints and the jobs file are exactly those of briefs 274 and 276 (tested); no existing char file changes.
+- **It needs the boundary timed** (`FDA_OOC_IO_DELAY_FRAC` above 0, the default); with the boundary off the runner refuses a pad port rather than ignore it.
+- **The charge is the buffer and the route only.** The register's own clock-to-output or setup stays in the block's path, and an external device's own timing (its output delay, its
+  trace) is not in the table. The pad in 304 had no connector or load.
+- **Only measured settings are in the table; nothing is guessed.** Output, LVCMOS33, packed, bank 15: drive 4 and 12 at slow and fast slew (all four pairs), plus drive 4 slow unpacked; input: the
+  buffer (which did not depend on drive or slew), packed and unpacked; bank 35: drive 12 fast and its input buffer. A setting that is not there (another drive, another standard, another part)
+  raises an error. Brief 306 tested the guess that only the slew moves the output delay and it was wrong: at the slow corner drive 12 took 0.72 ns off the output buffer at slow slew and 0.70 ns at
+  fast slew, slew took 0.55 and 0.53 ns off.
+- **A port's bank** can be given as a sixth field (`...:packed:35`); it defaults to 15, where most of the table was measured. The one bank-35 pin measured had both buffers 0.05 ns faster.
+- **`packed` is the user's statement**, not checked against a netlist here: say `packed` only when the register at that port is placed in the pad's input/output logic.

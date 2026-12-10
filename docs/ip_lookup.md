@@ -55,3 +55,18 @@ tool too; before brief 150 it told the model to run `python3 -m flow.ipvariants 
 ## Measured
 
 The retrieval probe, its labelled set and the stage-1 trial are in [results/150_ip_lookup](../results/150_ip_lookup/README.md).
+
+## Which figures are board-validated (brief 293)
+
+The Fmax and the other figures the lookup reads are block-alone estimates, one run each. Two blocks have also been run on the Nexys A7-100T
+at clocks around those figures: `adc_histogram` (both variants, SAMP_W 12, BIN_W 6, CNT_W 16) and `ipv4_udp_tx` (bram at MAX_PAYLOAD 1472
+and lutram at 8972). Each gave the simulation's signature in three of three runs at its quoted figure and at a clock above it, and the
+routed slack of the harness build is in [results/293_nexys_fmax_validation](../results/293_nexys_fmax_validation/README.md). The page says
+what that shows: nothing the library quotes was contradicted, the harness did not fail even far above the tool's slack, and for both
+`adc_histogram` variants the quoted clock itself had negative slack in the harness build (by about 4 to 6 % of the quoted figure). Every other
+block and variant is not board-validated, and the lookup does not mark any entry as such.
+Brief 294 then drove a 128-bit carry chain to failure on the same board: it first gave a wrong answer at 381.25 MHz, 2.032 times the tool's routed Fmax for that build, so a
+single-run Fmax figure is a conservative bound on this die at 29 C; `adc_histogram` still did not fail up to 457 MHz
+([results/294_nexys_timing_margin](../results/294_nexys_timing_margin/README.md)).
+Brief 295 then ran both with an on-chip heater: the adder's first failure fell to 350.0 MHz at a die temperature of 49 C and `adc_histogram` first failed at 442.857 MHz, but the heater also lowers the core supply by 16 mV, and with the heater off the failure clocks returned to the 29 to 32 C values, so the supply sag, not the die temperature, is what the measurement supports
+([results/295_nexys_hot_margin](../results/295_nexys_hot_margin/README.md)).

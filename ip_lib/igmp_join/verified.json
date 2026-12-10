@@ -49,10 +49,10 @@
  "declared": {
   "note": "the entry's own declared status; not traced to requirements and not checked by this record",
   "source": "ip.yaml",
-  "status": "Meets 125 MHz out of context on xc7a100t-1 (Fmax estimates 128 MHz at 4 and 8 groups, WNS +0.16 to +0.21 ns, the same as before the block boundary was timed, brief 283) and with margin on xck26-2LV (226-228 MHz). Version 0.2.0 starts a frame 3 clocks after the group is picked and acts on a received query or report 1 clock later. Simulated against RFC 2236 (directed sequence, every frame compared with the model, scapy decoding); built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md)"
+  "status": "Meets 125 MHz out of context on xc7a100t-1 (Fmax estimates 128 MHz at 4 and 8 groups, WNS +0.16 to +0.21 ns, the same as before the block boundary was timed, brief 283) and with margin on xck26-2LV (215-220 MHz for the base variant and 216-249 MHz for reg_in with the clock buffer modelled, brief 292). Version 0.2.0 starts a frame 3 clocks after the group is picked and acts on a received query or report 1 clock later. Simulated against RFC 2236 (directed sequence, every frame compared with the model, scapy decoding); built alone out of context with Vivado 2026.1 (single runs at 8 ns, estimates); not yet run on a board (the Nexys A7 network design carries it behind eth_mac_rmii; built, not yet run: a cable check comes first, see designs/b63d_nexys_net/host/PLAN.md)"
  },
  "definition": "docs/verified.md",
- "git_commit": "90b44dc31665dadbd00b3754f9b422daf47ce63b",
+ "git_commit": "7cdaf12be3c9045532da86418b22e26de28e4e11",
  "kind": "ip_lib",
  "label": "not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement",
  "label_kind": "not_assessed",
@@ -60,19 +60,19 @@
   "Verified never means interoperability with a device the design talks to unless a board measurement against that device is listed in the record; a design that checks its own output against its own model accepts its own symmetric mistakes.",
   "Verified never means timing beyond the stated corner: a post-route timing result is for the part, speed grade, clock and tool version in its evidence file, not for other corners, temperatures or devices.",
   "Verified never means beyond the widths and depths checked: a simulation covers the vectors it ran, a bounded formal result covers the stated depth only, and a per-width proof covers the widths it names; only a Lean proof marked all widths covers every width, and only for its model.",
-  "Verified never means the requirement is the right one: the text of a requirement is the human's check (or the planner's, where the record says delegated), and a record shows that checks exist and pass, not that nothing was left out.",
+  "Verified never means the requirement is the right one: the text of a requirement is the human's to validate (or the planner's, where the record says delegated), and a record shows that checks exist and pass, not that nothing was left out.",
   "Verified never means a hardware or board result unless a board measurement item is listed; a simulation is not the board.",
   "Verified is about the files in the manifest at the hashes given. A change to any of them makes the record out of date (the CI check fails), and the evidence stale until it is re-recorded.",
   "An agreement or acceptance recorded as delegated is the planner's decision on the owner's delegation, not a human sign-off; the record counts it apart."
  ],
  "manifest": {
-  "ip_lib/igmp_join/char/xc7a100tcsg324-1.json": "e4358e479fa8db4c8c8994984b883fd6908c093e2d0b839ecb3397cbe5980fe1",
-  "ip_lib/igmp_join/char/xck26-sfvc784-2LV-c.json": "7ee1d07f398d55ab3638f9fef181ed5b09d34997057b3b4e21b53b4904c5c289",
-  "ip_lib/igmp_join/faults.yaml": "3d6241c70a47802368babc7a6798b4d5edd97fdf6795725c853fadfb9fb943ef",
-  "ip_lib/igmp_join/ip.yaml": "dc19d5989eee4d5293d7f63145c4ee0b702b62c443c634201f49da03be8c4895",
+  "ip_lib/igmp_join/char/xc7a100tcsg324-1.json": "6d5909726a546d084bb1328686ce66cae2476c93037b8ebf320f138be2ecbe6a",
+  "ip_lib/igmp_join/char/xck26-sfvc784-2LV-c.json": "eba890bf1d7c992684bd4ad7ed0dd3cd9302f55297a37e3a720a544413a5a86e",
+  "ip_lib/igmp_join/faults.yaml": "00307519310b6cc9800ae858a7a88b67607d430bb7d88bc6bf19532a7df68de7",
+  "ip_lib/igmp_join/ip.yaml": "b74c1b015ee05253938e092ffd337578404f860ccd13adbd5bb2dfff5937c051",
   "ip_lib/igmp_join/model.py": "e9b7b96cf7688f9b216fcc900c132e05f0274b0eb1551fc6c8ec23e37b63fe55",
-  "ip_lib/igmp_join/rtl/igmp_join.sv": "388149a85d55650bb93b363dc6595ed3d36f9e33a7d4c7e709b8fbd059036a51",
-  "ip_lib/igmp_join/tb/igmp_cocotb.py": "a92c2d1e7a154ec3217077a63a52515d4e0f4a8fbb9577541e2edf937a2b1d5c"
+  "ip_lib/igmp_join/rtl/igmp_join.sv": "6ee55b24eed04abd14b1d50b8d0a8a7be49cbd4de548ef984babb005b6a1d42b",
+  "ip_lib/igmp_join/tb/igmp_cocotb.py": "bc82801e089f38dc48ead29f29dbb6015f4cd4cf3168949caede502f0c7c0486"
  },
  "name": "igmp_join",
  "path": "ip_lib/igmp_join",

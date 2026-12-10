@@ -66,6 +66,15 @@ Its weight (1.0) is below every other rule's, so the search tries it only after 
 The measurement did not meet the rule, so the default stays: no committed build uses a pblock, and a design that has none is not changed
 (`agent/tests/test_248_pblock.py` checks the generated lines against the Tcl of the real runs and that nothing else moves).
 
+**The 248 study runner counts distinct placements (brief 290).** `python3 -m tools.pblock248.run_matrix <design>` writes the fingerprint of `flow/placement_id.py` for every run (the same
+Tcl as the closure runner, `flow/placement_id.tcl`: a dump after place and one after the last step, kept as `placement_id.json` in the run folder) and ends with "N distinct placements of M runs".
+A run whose placement and routing fingerprint equals an earlier setting's of the same design and arm (earlier = `SEEDS` order) is recorded as `duplicate_of` that setting. Different arms are never
+compared: arms B and C hold a pblock, so they differ by construction. The budget rule is the closure search's and the tournament's: every run is still made, a duplicate uses its share of the
+budget and is not a separate placement. A failed run, or a run without a fingerprint, is never a duplicate. `tools.pblock248.collect` copies `placement_id.json`, adds `fingerprint` and
+`duplicate_of` to `runs.json` and `summary.csv`, and adds a `distinct` block to `decision.json` per arm, per design and overall; the registered decision rule is applied to the same rows as before.
+The recorded 45 runs carry no fingerprint and were not re-run or edited ([results/248_pblock](../results/248_pblock/README.md) keeps its brief 284 note as the retro-count). Checked with a mocked runner
+(a duplicate, all distinct, a failed run), no Vivado: [agent/tests/test_290_pblock_fingerprint.py](../agent/tests/test_290_pblock_fingerprint.py).
+
 The thresholds are first values chosen before the measurement, not fitted; they change only with a dated note and a measurement.
 
 ## The search
@@ -95,7 +104,25 @@ Placer directives can give **bit-identical** placements on a design (the decoder
   `built` trust needs two *distinct* placements when the fingerprints were recorded (older evidence without them keeps the count tried).
 * **What a fingerprint cannot show.** A different hash proves a different placement (a different site for at least one primitive), not a meaningfully different one. An identical hash proves an identical placement, not that the
   design's behaviour is equal (it is: same sites, same routes, same netlist). Records made before this brief have no fingerprint; their identity is judged only from reports, as a hint (`results/284_placement_fingerprint/retro_count.py`).
+* **In the tournament (brief 287).** `flow/tournament.py` records the same fingerprint on every implementation run and applies the same rule: a candidate whose fingerprint equals an earlier entrant's is `duplicate_of` it, counts against the budget, is not ranked and is not carried into the top k ([docs/tournament.md](tournament.md)).
 * **Cost.** Measured in the report (seconds to dump and to hash per design size). The routing lines dominate: the build flow writes them after routing; see the report for the size at which that stops being cheap.
+
+## Placer-directive candidates (brief 300)
+
+`Features.place_directives` (default empty) asks the search to try `place_design -directive <name>` as one more candidate. Only three names are offered
+(`closure_search.PLACE_CANDIDATES`): `Explore`, `AltSpreadLogic_high` and `ExtraNetDelay_high`, the three brief 299 built on `xc7a100tcsg324-1` and found to
+give placements distinct from each other and from the no-directive builds. Each is the `impl_directive` recipe with `step: place` (key `dir:place:<name>`), weighted
+22 to 20, below the path-class rules, the named sets and the AMD sweep, so it is tried after them; a name outside the three raises `ValueError`. **What a user
+could guess wrong:** (1) with the default the candidate list is exactly the list it was before this brief (192 feature sets compared with the code at main: identical
+recipe, arguments, weight and reason); (2) a directive is not a seed and brief 299 measured no timing gain from any of them, so these are further placements to
+try, not a better first choice; (3) the duplicate check of brief 284 applies unchanged: a directive that gives the placement and routing of an earlier node is
+marked `duplicate_of`, counts against the budget and is not kept; (4) the candidates reach the search through `Features`, not through `build.yaml`: the
+`place_directive` key of `build.yaml` (the full flow's `place_design`, agent sessions may now write it, checked against `flow/prepare.py`'s `PLACE_DIRECTIVES`)
+is a separate path and the search does not write it.
+
+**Measured on the real part (brief 303).** Built through the search's own runner on two designs that miss timing (`fir16` at 4.0 ns, `udp_tx` at 6.5 ns; `xc7a100tcsg324-1`, one build per arm), against the no-directive build and by a rule fixed first (better by more than 0.1 ns and a distinct placement): `ExtraNetDelay_high` helped on both (0.325 and 0.110 ns), `AltSpreadLogic_high` on one (0.217 ns on `fir16`, a tie on `udp_tx`), `Explore` on neither; 3 of 6 cells help, none hurts, no placement was a duplicate, and no build met timing. `AltSpreadLogic_high` and `ExtraNetDelay_high` each repeated exactly on `udp_tx` (same placements, routing and slack). **What a user could guess wrong:** (1) the directives are not ranked by this evidence: the code tries `Explore` first, `ExtraNetDelay_high` last, and ranks all three 13th or later, so a default search (budget 6, beam 3) never runs one; (2) a root slack worse than -1.5 ns ends the search before any candidate, which is the case for `fir16`; (3) the named set `extra_netdelay` contains the same placer directive with others and was not compared here, so the duplicate check may drop the directive; (4) `ExtraNetDelay_high` costs about 3 to 4 times the no-directive run time. Records: [results/303_closure_directives_live](../results/303_closure_directives_live/README.md).
+
+**Weights checked against the named set (brief 305).** The named set `extra_netdelay` already contains `place ExtraNetDelay_high`. Built on the same two designs, it gave a placement distinct from the bare directive's but almost the same slack (0.017 ns worse on `fir16`, 0.002 ns worse on `udp_tx` at 6.5 ns), so by the rule fixed first (the bare directive must win by more than 0.1 ns) the weights were not changed. On `fir64` at 8.0 ns, a small miss, the bare directive gained 0.084 ns over no directive, under the 0.1 ns margin. One build per arm, three designs ([report](../reports/305_directive_weights_report.md), [results](../results/305_directive_weights/README.md)).
 
 ## Where it plugs in
 

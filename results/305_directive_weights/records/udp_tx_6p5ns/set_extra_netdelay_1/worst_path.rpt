@@ -1,0 +1,76 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Wed Dec  9 00:31:15 2026
+| Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_timing -max_paths 1 -path_type full -file /home/brendan/Claude_sandbox/_worktrees/305-dirweights/build/305_work/udp_tx_6p5ns/set_extra_netdelay_1/worst_path.rpt
+| Design       : ipv4_udp_tx
+| Device       : 7a100t-csg324
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Physopt postRoute
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Timing Report
+
+Slack (VIOLATED) :        -0.818ns  (required time - arrival time)
+  Source:                 j_reg[1]_replica/C
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.250ns period=6.500ns})
+  Destination:            g_lutram.rq_reg[5]/D
+                            (rising edge-triggered cell FDRE clocked by clk  {rise@0.000ns fall@3.250ns period=6.500ns})
+  Path Group:             clk
+  Path Type:              Setup (Max at Slow Process Corner)
+  Requirement:            6.500ns  (clk rise@6.500ns - clk rise@0.000ns)
+  Data Path Delay:        7.265ns  (logic 2.243ns (30.874%)  route 5.022ns (69.126%))
+  Logic Levels:           7  (CARRY4=1 LUT6=3 MUXF7=1 MUXF8=1 RAMD64E=1)
+  Clock Path Skew:        -0.049ns (DCD - SCD + CPR)
+    Destination Clock Delay (DCD):    0.924ns = ( 7.424 - 6.500 ) 
+    Source Clock Delay      (SCD):    0.973ns
+    Clock Pessimism Removal (CPR):    0.000ns
+  Clock Uncertainty:      0.035ns  ((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE
+    Total System Jitter     (TSJ):    0.071ns
+    Total Input Jitter      (TIJ):    0.000ns
+    Discrete Jitter          (DJ):    0.000ns
+    Phase Error              (PE):    0.000ns
+
+    Location             Delay type                Incr(ns)  Path(ns)    Netlist Resource(s)
+  -------------------------------------------------------------------    -------------------
+                         (clock clk rise edge)        0.000     0.000 r  <hidden>
+                         propagated clock network latency
+                                                      0.973     0.973    <hidden>
+    SLICE_X63Y110        FDRE                         0.000     0.973 r  j_reg[1]_replica/C
+    SLICE_X63Y110        FDRE (Prop_fdre_C_Q)         0.456     1.429 r  j_reg[1]_replica/Q
+                         net (fo=2, routed)           0.532     1.961    j_reg_n_0_[1]_repN
+    SLICE_X62Y111        CARRY4 (Prop_carry4_DI[1]_O[3])
+                                                      0.610     2.571 r  g_lutram.mem_reg_0_63_0_2_i_3/O[3]
+                         net (fo=1269, routed)        1.820     4.391    g_lutram.mem_reg_576_639_3_5/ADDRC3
+    SLICE_X66Y93         RAMD64E (Prop_ramd64e_RADR3_O)
+                                                      0.307     4.698 r  g_lutram.mem_reg_576_639_3_5/RAMC/O
+                         net (fo=1, routed)           1.514     6.212    g_lutram.mem_reg_576_639_3_5_n_2
+    SLICE_X65Y114        LUT6 (Prop_lut6_I3_O)        0.124     6.336 r  g_lutram.rq[5]_i_64/O
+                         net (fo=1, routed)           0.000     6.336    g_lutram.rq[5]_i_64_n_0
+    SLICE_X65Y114        MUXF7 (Prop_muxf7_I0_O)      0.212     6.548 r  g_lutram.rq_reg[5]_i_33/O
+                         net (fo=1, routed)           0.000     6.548    g_lutram.rq_reg[5]_i_33_n_0
+    SLICE_X65Y114        MUXF8 (Prop_muxf8_I1_O)      0.094     6.642 r  g_lutram.rq_reg[5]_i_15/O
+                         net (fo=1, routed)           0.578     7.220    g_lutram.rq_reg[5]_i_15_n_0
+    SLICE_X64Y115        LUT6 (Prop_lut6_I5_O)        0.316     7.536 r  g_lutram.rq[5]_i_4/O
+                         net (fo=1, routed)           0.578     8.114    g_lutram.rq[5]_i_4_n_0
+    SLICE_X64Y116        LUT6 (Prop_lut6_I5_O)        0.124     8.238 r  g_lutram.rq[5]_i_1/O
+                         net (fo=1, routed)           0.000     8.238    rq0[5]
+    SLICE_X64Y116        FDRE                                         r  g_lutram.rq_reg[5]/D
+  -------------------------------------------------------------------    -------------------
+
+                         (clock clk rise edge)        6.500     6.500 r  <hidden>
+                         propagated clock network latency
+                                                      0.924     7.424    <hidden>
+                         clock pessimism              0.000     7.424    <hidden>
+                         clock uncertainty           -0.035     7.389    <hidden>
+    SLICE_X64Y116        FDRE (Setup_fdre_C_D)        0.031     7.420    g_lutram.rq_reg[5]
+  -------------------------------------------------------------------
+                         required time                          7.420    <hidden>
+                         arrival time                          -8.238    <hidden>
+  -------------------------------------------------------------------
+                         slack                                 -0.818    <hidden>
+
+
+
+

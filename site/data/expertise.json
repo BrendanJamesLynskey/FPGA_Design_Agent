@@ -576,7 +576,7 @@
     "STD-CDC-04 warns on every pulse crossing in the committed designs, because none states its pulse spacing.",
     "A reset cleared on one side only, in an asynchronous FIFO or a handshake, gets past the gate; only the rig's simulation catches it.",
     "The gate's simulation works cycle by cycle, so it finds lost pulses and bits crossed separately but not route skew, glitches or true metastability.",
-    "The bus-skew gate has no failing case from our own designs: neither tested part could be routed past a realistic bound; its negative case is a recorded over-tight bound."
+    "The bus-skew gate has no failing case from the project's own designs: neither tested part could be routed past a realistic bound; its negative case is a recorded over-tight bound."
    ],
    "id": "cdc",
    "level": "checked",
@@ -2283,7 +2283,7 @@
    "summary": "AXI4, AXI4-Lite and AXI4-Stream handshakes, bursts, bridges and crossing clocks, AMD's AXI IP, and the PS-PL ports of Zynq-7000 and UltraScale+."
   },
   {
-   "about": "A DMA engine moves blocks of data between memory and a stream, or between two memories, without the processor touching each word. The area covers the choice of engine (AMD's AXI DMA, central, multichannel and video DMA, the PCIe bridges, or a small engine written for the job), how descriptors, burst length and the number of bursts in flight set the throughput, the page-boundary rule every burst must keep, how a transfer's end is reported to software, and, on the Zynq processors, whether the caches see what the fabric reads and writes. The agent knows this from skills, asks the standing intake questions when a request moves blocks of data, and has an advisory check that flags a design reaching processor memory through a port that does not snoop the caches without a stated software contract. The library holds one engine of our own, simulated and proved against the AXI rules, and measured in simulation only: no board run exists yet.",
+   "about": "A DMA engine moves blocks of data between memory and a stream, or between two memories, without the processor touching each word. The area covers the choice of engine (AMD's AXI DMA, central, multichannel and video DMA, the PCIe bridges, or a small engine written for the job), how descriptors, burst length and the number of bursts in flight set the throughput, the page-boundary rule every burst must keep, how a transfer's end is reported to software, and, on the Zynq processors, whether the caches see what the fabric reads and writes. The agent knows this from skills, asks the standing intake questions when a request moves blocks of data, and has an advisory check that flags a design reaching processor memory through a port that does not snoop the caches without a stated software contract. The library holds one engine of its own, simulated and proved against the AXI rules, and measured in simulation only: no board run exists yet.",
    "cap_reason": null,
    "cards": [],
    "checks": [
@@ -2318,7 +2318,7 @@
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/241_dma/summary.json"
       }
      ],
-     "text": "In simulation against a memory with 20 clocks of read latency, our scatter-gather engine reads 0.2 of the memory port's limit for descriptors of 64 bytes, 0.94 for 4096 bytes and 0.98 for 16,384 bytes, with four bursts in flight; with one burst in flight it stays at 0.44. Descriptor overhead, not the data, sets the small-transfer figure."
+     "text": "In simulation against a memory with 20 clocks of read latency, the scatter-gather engine reads 0.2 of the memory port's limit for descriptors of 64 bytes, 0.94 for 4096 bytes and 0.98 for 16,384 bytes, with four bursts in flight; with one burst in flight it stays at 0.44. Descriptor overhead, not the data, sets the small-transfer figure."
     },
     {
      "kind": "model",
@@ -2387,7 +2387,7 @@
    },
    "figures": [],
    "gaps": [
-    "No board run: throughput and latency are simulation figures against a memory model of ours, with fixed latency and no other masters; the board measurement is pre-registered and not run.",
+    "No board run: throughput and latency are simulation figures against a memory model written for the project, with fixed latency and no other masters; the board measurement is pre-registered and not run.",
     "AMD's DMA cores were not run: the comparison is with a behavioural model built from the product guide's published numbers, and the guide does not state its test bench's memory.",
     "The engine has no descriptor prefetch, handles one descriptor at a time, does not end a receive on the stream's last-beat flag, and moves whole beats only.",
     "The agent has not been run on a DMA task yet (it waits for the brief that fixes the harness it would run on); whether it picks and wires the engine correctly is not known.",
@@ -2476,7 +2476,7 @@
      "unit": "family/zynq_ultrascale_plus"
     }
    ],
-   "summary": "Moving blocks of data between memory and a stream, choosing between AMD's DMA cores and a small engine of our own, descriptors, bursts and the page-boundary rule, interrupts, and the software cache contract on the Zynq ports."
+   "summary": "Moving blocks of data between memory and a stream, choosing between AMD's DMA cores and a small engine of its own, descriptors, bursts and the page-boundary rule, interrupts, and the software cache contract on the Zynq ports."
   },
   {
    "about": "AMD supplies free IP cores, such as filters, signal generators, FFTs and memories, that are normally set up through GUI wizards. The agent has no GUI, so the flow drives the wizards from scripts and reads back what they generated. That lets their checks be tested without the GUI.",
@@ -4044,7 +4044,7 @@
     "Two parts only (Artix-7 and the Kria K26); the part on the Alveo trading card is refused by the installed licence tier (Brief 186's licence check), so nothing is measured on it.",
     "Each point is one routed run at one clock, an estimate of the speed; no repeats, no spread.",
     "The multiply tests use narrow operands and no carry-in or accumulate except the dot product; wide accumulators and time multiplexing are not measured.",
-    "The pre-adder, SIMD and pattern-detect modes have one point each; why the SIMD coding was not mapped to a slice is open (AMD's own template codes it differently from our test, and that coding was not run) and the pre-adder is on one width.",
+    "The pre-adder, SIMD and pattern-detect modes have one point each; why the SIMD coding was not mapped to a slice is open (AMD's own template codes it differently from the project's test, and that coding was not run) and the pre-adder is on one width.",
     "The rebuilt asynchronous reset (fabric logic at the output when all three registers are written) is measured at one point per part; its cost in speed was not seen in this test.",
     "The advisory check's limits are best cases from these few runs; no agent run has used the check yet.",
     "No development task of the agent targets slice usage, so nothing here is shown in agent runs."
@@ -5027,7 +5027,7 @@
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/tree/main/results/board_v2"
       }
      ],
-     "text": "There are 20 board-check result files, each a design built by the flow and run on the board, and 20 are marked pass."
+     "text": "There are 52 board-check result files, each a design built by the flow and run on the board, and 52 are marked pass."
     },
     {
      "kind": "agent",

@@ -19,6 +19,9 @@ def extremes(w, rng):
     return rng.randint(lo, hi)
 
 
+IMPL_REG = os.environ.get("FIR_IMPL", "").endswith("_reg")       # brief 286: the input-registered variants
+
+
 @cocotb.test()
 async def adv(dut):
     taps, dw, cw = int(dut.TAPS.value), int(dut.DATA_W.value), int(dut.COEF_W.value)
@@ -44,7 +47,7 @@ async def adv(dut):
                 events.append(("r",)); continue
             c = dut.c_valid.value == 1 and dut.c_ready.value == 1
             s = dut.s_valid.value == 1 and dut.s_ready.value == 1
-            if c and s:
+            if c and s and not IMPL_REG:       # brief 286: the _reg variants accept both in one clock and apply the coefficient first
                 errors.append("c and s in one clock")
             if c: events.append(("c", dut.c_data.value.to_signed(), int(dut.c_last.value)))
             if s: events.append(("s", dut.s_data.value.to_signed()))

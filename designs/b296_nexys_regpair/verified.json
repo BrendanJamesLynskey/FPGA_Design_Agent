@@ -1,0 +1,127 @@
+{
+ "counts": {
+  "requirements": 0
+ },
+ "criteria": [
+  {
+   "detail": "no requirements recorded",
+   "id": "evidence",
+   "ids": [],
+   "state": "not_measured",
+   "title": "Every requirement has passing evidence"
+  },
+  {
+   "detail": "no requirements recorded",
+   "id": "agreement",
+   "ids": [],
+   "state": "not_measured",
+   "title": "Every requirement is agreed (human, or delegated and labelled so)"
+  },
+  {
+   "detail": "no requirements recorded",
+   "id": "method_mix",
+   "ids": [],
+   "state": "not_measured",
+   "title": "Every requirement meets its required method mix"
+  },
+  {
+   "detail": "no requirements recorded",
+   "id": "mutation",
+   "ids": [],
+   "state": "not_measured",
+   "title": "The bench passes the mutation floor"
+  },
+  {
+   "detail": "no requirements recorded",
+   "id": "formal_rigour",
+   "ids": [],
+   "state": "not_measured",
+   "title": "The formal results pass the rigour checks"
+  },
+  {
+   "detail": "no requirements recorded",
+   "id": "fresh",
+   "ids": [],
+   "state": "not_measured",
+   "title": "The evidence is fresh"
+  }
+ ],
+ "declared": {
+  "evidence": [
+   {
+    "activity": "simulation",
+    "id": "E1",
+    "record": "designs/b296_nexys_regpair/tests/test_b296_harness.py",
+    "result": "pass"
+   },
+   {
+    "activity": "board",
+    "id": "E2",
+    "record": "results/296_nexys_registered_margin/records/board/b296_pt_arp_base_a.json",
+    "result": "pass"
+   },
+   {
+    "activity": "board",
+    "id": "E3",
+    "record": "results/296_nexys_registered_margin/records/board/b296_pt_arp_reg_a.json",
+    "result": "pass"
+   },
+   {
+    "activity": "board",
+    "id": "E4",
+    "record": "results/296_nexys_registered_margin/records/board/b296_pt_igmp_base_b.json",
+    "result": "pass"
+   },
+   {
+    "activity": "board",
+    "id": "E5",
+    "record": "results/296_nexys_registered_margin/records/board/b296_pt_igmp_reg_b.json",
+    "result": "pass"
+   }
+  ],
+  "note": "the design's own declared evidence; not traced to requirements and not checked by this record",
+  "source": "handover.yaml",
+  "status": "board-verified"
+ },
+ "definition": "docs/verified.md",
+ "git_commit": "f1b870035677756d4e9c38a44689aa70eb07126b",
+ "kind": "designs",
+ "label": "not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement",
+ "label_kind": "not_assessed",
+ "limits": [
+  "Verified never means interoperability with a device the design talks to unless a board measurement against that device is listed in the record; a design that checks its own output against its own model accepts its own symmetric mistakes.",
+  "Verified never means timing beyond the stated corner: a post-route timing result is for the part, speed grade, clock and tool version in its evidence file, not for other corners, temperatures or devices.",
+  "Verified never means beyond the widths and depths checked: a simulation covers the vectors it ran, a bounded formal result covers the stated depth only, and a per-width proof covers the widths it names; only a Lean proof marked all widths covers every width, and only for its model.",
+  "Verified never means the requirement is the right one: the text of a requirement is the human's to validate (or the planner's, where the record says delegated), and a record shows that checks exist and pass, not that nothing was left out.",
+  "Verified never means a hardware or board result unless a board measurement item is listed; a simulation is not the board.",
+  "Verified is about the files in the manifest at the hashes given. A change to any of them makes the record out of date (the CI check fails), and the evidence stale until it is re-recorded.",
+  "An agreement or acceptance recorded as delegated is the planner's decision on the owner's delegation, not a human sign-off; the record counts it apart."
+ ],
+ "manifest": {
+  "designs/b296_nexys_regpair/handover.yaml": "1872453e50244538c7b1d7b269a56ad6bbc03e7ec5839c77d824989cc6ad86f5",
+  "designs/b296_nexys_regpair/rtl/b296_nexys_regpair_top.sv": "b7b87b96f8b4029c05c055079c2c655cad1b35eddbecb21067538695dc9d6e9a",
+  "designs/b296_nexys_regpair/rtl/m6_core.sv": "6e4518c913dad8def362c22fa42fc9867fb211cc2c722c6d9a2e197fcc1e95f4",
+  "designs/b296_nexys_regpair/rtl/m6_drp_seq.sv": "3f9617539ddbf2c7d6db3c7c8cb6f581c00af8653c42d3acb0c81686f6ba9221",
+  "designs/b296_nexys_regpair/rtl/m6_igmp_rom.sv": "27e7ce57d1bc2d12ca455648c10d08f306b2f2099214404fa1098aeeb51fd8c6",
+  "designs/b296_nexys_regpair/rtl/m6_mmcm_tab.sv": "ac3ecdf388dc5fc182e93fbc7550c7a60885aef5280cf02c4e19b45ec312d473",
+  "designs/b296_nexys_regpair/rtl/m6_regs.sv": "593493e2b600497a02ee7f47b2129850eaf9e6e03de7a58c5c214f42e03fb0e5",
+  "designs/b296_nexys_regpair/rtl/m6_wrap_arp.sv": "3b8fa45efa41a206bb52b5fe9923835f7c8c1425b2fc948662824b0c3781b022",
+  "designs/b296_nexys_regpair/rtl/m6_wrap_igmp.sv": "25348f68e00464bc5adecf4a40bb65e4f729687d8f25835ff6d8a44f1d843dce",
+  "designs/b296_nexys_regpair/rtl/m6_xadc.sv": "4fa8d16e5ad1ca9189058d604eda4c2f248132ebd39046fea19b7ec11d563168",
+  "designs/b296_nexys_regpair/tests/test_b296_harness.py": "51a3a82fd2da0119dbfd7f38e32e32bda82d5242c91fc1a745116ea64616dcc9",
+  "results/296_nexys_registered_margin/records/board/b296_pt_arp_base_a.json": "b94edf697e996ffa32abf9438cf99a06e4cb716cff1583a7a245664cf62fcbc4",
+  "results/296_nexys_registered_margin/records/board/b296_pt_arp_reg_a.json": "a8371c3fdf393b83565867490795690f752b196a31433fe598deb00fd398cbf3",
+  "results/296_nexys_registered_margin/records/board/b296_pt_igmp_base_b.json": "0c466fa043acb10ec71b30ed666646b3dfa66100f68800388a4c26b4ba4e82e4",
+  "results/296_nexys_registered_margin/records/board/b296_pt_igmp_reg_b.json": "6670bc376750e023441def085a2895a8456e6df57681b2aea0df1e275f762a93"
+ },
+ "name": "b296_nexys_regpair",
+ "path": "designs/b296_nexys_regpair",
+ "reproduce": [
+  {
+   "cmd": "python3 -m pytest -q designs/b296_nexys_regpair/tests",
+   "what": "simulate the harness and the host sweep"
+  }
+ ],
+ "requirements": [],
+ "schema": "fda-verified/1"
+}

@@ -1,4 +1,4 @@
-# mdio_master 0.1.0
+# mdio_master 0.2.0
 
 PHY management (MDIO, IEEE 802.3 clause 22): the two-wire bus (MDC clock, MDIO data) that reads and writes an Ethernet PHY chip's registers; one access at a time, MDC = clk / (2 x DIV), the line released for the PHY in a read from the turnaround on.
 
@@ -13,6 +13,7 @@ Status: Meets 125 MHz out of context (263-270 MHz estimated at a 250 MHz target 
 | Name | Default | Allowed | Note |
 |---|---|---|---|
 | `DIV` | 32 | 2..1024 | clocks per half MDC period |
+| `IMPL` | base | base, reg_in | implementation variant (see variants); reg_in registers the inputs once (brief 286) |
 
 Out-of-space values fail at elaboration with `$error` (tested: `DIV=1`, `DIV=1025`).
 
@@ -25,6 +26,7 @@ Clocks: `clk` (any; DIV sets MDC (at 125 MHz, DIV 32 gives 1.95 MHz, under the 2
 
 ## Latency and throughput
 
+- go_to_busy: 1 clock (base) or 2 clocks (reg_in), counted from the go clock to the first clock with busy high
 - frame: 64 bit times of 2 x DIV clocks from go to busy falling (measured in the bench and proved formally)
 - throughput: one register access per 128 x DIV clocks plus one idle clock
 
@@ -34,7 +36,7 @@ cocotb against a clause 22 PHY written from IEEE 802.3 clause 22.2.4.5 (ip_lib/m
 
 Try it: `python3 -m pytest flow/net/tests/test_63d_mdio_rtl.py flow/net/tests/test_63d_formal.py` (the formal jobs need SymbiYosys on PATH; they are skipped without it).
 
-Parameter points simulated: `DIV=32`; `DIV=2`; `DIV=5`.
+Parameter points simulated: `IMPL=['base', 'reg_in'], DIV=32`; `DIV=2`; `DIV=5`.
 
 Terms (ARP, ICMP, IGMP, MDIO, RMII, RGMII, VLAN, pause, OOC, WNS, Fmax) are defined in [the library's terms](../README.md#terms).
 
@@ -46,19 +48,38 @@ Seeded faults (`faults.yaml`, run by `flow/net/faults.py`):
 | `mdio_turnaround_driven` | in a read the station drives the second turnaround bit that belongs to the PHY | caught |
 | `mdio_read_lsb_first` | the read value is assembled least significant bit first (clause 22 sends the most significant first) | caught |
 | `mdio_release_without_hold` | the line is released one clock after the last rising edge of MDC, short of the hold time at small DIV | caught |
+| `mdio_regin_line_not_captured` | the reg_in variant never captures the line, so every read returns the reset value of the register | not run |
 
-## Cost (out of context)
+## Variants
 
-Built alone (out of context) on an Artix-7, xc7a100tcsg324-1, for a 4.0 ns clock (250 MHz), Vivado 2026.1 (build 6511674); source: [char/xc7a100tcsg324-1.json](char/xc7a100tcsg324-1.json). Not run on a board.
+Selected by `IMPL`; every variant has the same ports, the same bit-exact result and the same tests. Latency is clocks from an accepted input to its result; II (initiation interval) is clocks between accepted inputs, 1 meaning a new input every clock.
 
-| DIV | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) |
-|---|---|---|---|---|---|---|---|---|
-| 2 | 101 | 167 | 0 | 0 | 0 | 0.196 | 262.9 | 0.003 |
-| 32 | 99 | 162 | 0 | 0 | 0 | 0.294 | 269.8 | 0.002 |
+| Variant | What | Latency | II | Use when |
+|---|---|---|---|---|
+| `base` | go, rd, phy, reg_a, wdata and mdio_i go straight into the frame logic | `1` | `128 * DIV + 1` | the command comes from registers in the same clock domain; with the boundary timed the go and rd ports are the worst path (263-270 MHz estimated at a 4 ns target) |
+| `reg_in` | go, rd, phy, reg_a, wdata and mdio_i are registered once at the ports; mdio_i is sampled one clock later from its register, which is the same instant on the line | `2` | `128 * DIV + 2` | the command ports come from another block or a pin and the unit must meet a faster clock than base does with its boundary timed; a frame starts one clock after go (busy rises one clock later), the MDC waveform, the sampling instant, the hold times and rdata are unchanged; 5 + 5 + 16 + 1 + 1 + 1 = 29 flip-flops |
 
-Defaults: DIV 32. WNS is the worst negative slack (the timing margin at the target clock; below zero the target is missed).
+Measured at DIV 32: built alone (out of context) on an Artix-7, xc7a100tcsg324-1, for a 4.0 ns clock (250 MHz), Vivado 2026.1 (build 6511674). Not run on a board.
 
-Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); dynamic power is vectorless (default toggle rates). The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained. Regenerate with `python3 -m flow.ipchar mdio_master` (Vivado, minutes per point).
+| Variant | DSP | Block RAM tiles | LUT | Fmax estimate (MHz) | II | Latency |
+|---|---|---|---|---|---|---|
+| `base` | 0 | 0 | 99 | 270 | - | - |
+| `reg_in` | 0 | 0 | 98 | 274 | 4098 | 2 |
+
+Fmax is estimated from one routed run at the target clock (1000 / (period - WNS)); it is not a closure at that frequency. WNS (worst slack against the clock) below zero means the target was missed. The block's ports are timed: every input and output has a delay of a quarter of the period against a virtual clock that carries the block's clock insertion (briefs 274 and 276; an assumed budget, not a measured parent), so WNS and Fmax include the paths at the ports. Each row's `before_boundary` field in the JSON keeps the figures measured with the ports unconstrained.
+
+<details><summary>Every measured point (4 rows; source: <a href="char/xc7a100tcsg324-1.json">char/xc7a100tcsg324-1.json</a>)</summary>
+
+| Variant | DIV | LUT | FF | LUT RAM | Block RAM tiles | DSP | WNS (ns) | Fmax estimate (MHz) | Dynamic power (W) | Latency | II |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| `base` | 32 | 99 | 162 | 0 | 0 | 0 | 0.294 | 269.8 | 0.002 | - | - |
+| `base` | 2 | 101 | 167 | 0 | 0 | 0 | 0.196 | 262.9 | 0.003 | - | - |
+| `reg_in` | 32 | 98 | 191 | 0 | 0 | 0 | 0.353 | 274.2 | 0.004 | 2 | 4098 |
+| `reg_in` | 2 | 104 | 196 | 0 | 0 | 0 | 0.220 | 264.6 | 0.004 | 2 | 258 |
+
+Dynamic power is vectorless (default toggle rates, no simulation activity): use it to rank variants, not as a measurement. Regenerate with `python3 -m flow.ipchar mdio_master` (Vivado, minutes per point).
+
+</details>
 
 ## Boundary and reuse
 
@@ -77,6 +98,7 @@ Licence: MIT (this repository).
 
 - Clause 22 only (no clause 45 indirect access); no preamble suppression; one access at a time; the line changes DIV clocks after each rising edge of MDC, so the hold time is DIV clock periods (at least 10 ns asks DIV >= 2 at 125 MHz).
 - Board: no board run of this entry is recorded; its evidence is simulation and out-of-context builds.
+- Seeded faults not run: `mdio_regin_line_not_captured`.
 
 ## Next steps
 
@@ -84,6 +106,7 @@ Licence: MIT (this repository).
 
 ## History
 
+- 0.2.0 (brief 286): New variant `reg_in` (parameter `IMPL`, default `base`): the command inputs and mdio_i are registered once; busy rises one clock after go, mdio_i is sampled at the same instant on the line as before. `base` is unchanged. Bench, seeded faults at both.
 - 0.1.0 (2026-11-12): Initial version: simulated against a Python model, seeded faults caught, formal checks (bounded except where the README says proved), out-of-context cost on an Artix-7 (Vivado 2026.1); not run on a board. See README.md.
 
 Full entries: [CHANGELOG.md](CHANGELOG.md).

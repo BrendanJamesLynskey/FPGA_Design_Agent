@@ -1,7 +1,7 @@
 # ip.yaml for crc32_step: the declared parameter space and contract (the library's reuse rules), with a function-unit
 # contract (brief 64A+) that hwsw/cfu.py reads to wrap the entry as a CPU custom instruction.
 name: crc32_step
-version: 0.1.0
+version: 0.2.0
 status: 'simulated bit-exact against model.py and zlib in both variants; built into a pinned copy of the BRV32P RV32 core as a custom instruction and run there in simulation (results/64a_hwsw); not run on a board'
 summary: 'One CRC-32 update (IEEE 802.3, reflected, polynomial 0xEDB88320) by a 32-bit word: two operands, one result, no state; the shape of a CPU custom instruction.'
 top: crc32_step
@@ -21,14 +21,16 @@ parameters:
     set:
     - word
     - byte
-    note: implementation variant (see variants)
+    - word_reg
+    - byte_reg
+    note: implementation variant (see variants); the _reg variants register the operand inputs once (brief 286)
 latency:
-  result: the variant's latency (1 or 4 clocks) from the in_valid pulse to the out_valid pulse
+  result: the variant's latency (1, 4, 2 or 5 clocks for word, byte, word_reg, byte_reg) from the in_valid pulse to the out_valid pulse
 throughput: the variant's II (a new word every clock, or every 4 clocks)
 guards:
 - IMPL: nibble
 sweep_tested:
-- IMPL: [word, byte]
+- IMPL: [word, byte, word_reg, byte_reg]
 variant_param: IMPL
 variants:
   word:
@@ -41,11 +43,27 @@ variants:
     ii: 1
   byte:
     summary: one byte per clock through an 8-bit update, four clocks per word
-    when: 'area before speed. Measured: out of context no saving (96 LUTs against 95), but inside the BRV32P core it grows the core by 148 LUTs against 371 for word; as a custom instruction it costs three more stall clocks per word (2.29 against 1.54 cycles per byte)'
+    when: 'area before speed. Measured: out of context no saving (98 LUTs against 95), but inside the BRV32P core it grows the core by 148 LUTs against 371 for word; as a custom instruction it costs three more stall clocks per word (2.29 against 1.54 cycles per byte)'
     uses:
       bram_tiles: 0
       dsp: 0
     latency: 4
+    ii: 4
+  word_reg:
+    summary: the word update with the three operand inputs registered once, so no path runs from a port into the XOR network
+    when: 'the operands come from another block or a port and the unit must meet a faster clock than the word variant does with its boundary timed; costs one clock of latency and 65 flip-flops (in_valid, crc_in, data_in)'
+    uses:
+      bram_tiles: 0
+      dsp: 0
+    latency: 2
+    ii: 1
+  byte_reg:
+    summary: the byte-per-clock update with the three operand inputs registered once
+    when: 'the same, for the area-first byte variant: the first byte update no longer starts at a port; one more clock of latency (5), the same II of 4'
+    uses:
+      bram_tiles: 0
+      dsp: 0
+    latency: 5
     ii: 4
 characterisation:
   part: xc7a100tcsg324-1
@@ -65,7 +83,7 @@ boundary:
   registered_outputs: 'yes'
   cdc: none
   part_specific: none
-limits: 'the word variant has a combinational XOR network from the operand inputs to the result register: out of context that path has no register before it, so no Fmax is recorded there. Inside a core, synthesis can merge the logic that drives the operands into the network, so the unit''s line in a hierarchy report overstates it (283 LUTs in the BRV32P core, 97 with its hierarchy kept, 95 out of context); read the cost as the whole core''s growth (371 LUTs: results/64a_hwsw/core_ooc.json)'
+limits: 'the word variant has a combinational XOR network from the operand inputs to the result register: out of context that path has no register before it; with the boundary timed (brief 283) it is the worst path (from crc_in, WNS -0.524 ns at a 4 ns clock, Fmax estimate 221 MHz), and word_reg registers the operands (283 MHz). Inside a core, synthesis can merge the logic that drives the operands into the network, so the unit''s line in a hierarchy report overstates it (283 LUTs in the BRV32P core, 97 with its hierarchy kept, 95 out of context); read the cost as the whole core''s growth (371 LUTs: results/64a_hwsw/core_ooc.json)'
 resets:
 - name: rst
   polarity: high
@@ -82,4 +100,4 @@ constraints: []
 licence: MIT (this repository)
 next_steps:
 - Run the BRV32P core with the custom instruction on a board and compare its CRC results with zlib.
-- Register the word variant's operand path if it must meet a faster clock inside the core.
+- Run word_reg inside the BRV32P core and compare the core's own Fmax with the word variant (registering the operands is built; not yet measured in the core).

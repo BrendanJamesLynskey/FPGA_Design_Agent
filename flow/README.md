@@ -66,6 +66,23 @@ Python code only.
   new build opens its `post_synth.dcp` or `post_route.dcp` and copies that build's reports for the stages it skips.
   The ILA variant starts from the base build's `post_synth.dcp` when the synthesis inputs match. `FDA_BUILD_CACHE=0`
   turns it off. The resumed builds gave the same placement, routing and WNS as fresh builds (results/33_vivado_speed_2026_1).
+- **Placer directive** (brief 299, `build.yaml` key `place_directive`; `prepare.py`, `build.tcl`). One of `Default`, `Explore`, `RuntimeOptimized`,
+  `Quick`, `ExtraNetDelay_high`, `_medium`, `_low`, `ExtraPostPlacementOpt`, `ExtraTimingOpt`, `EarlyBlockPlacement`, `AltSpreadLogic_high`,
+  `_medium`, `_low`, `WLDrivenBlockPlacement` (the names Vivado 2026.1 accepted for `xc7a100tcsg324-1`, measured): `build.tcl` then calls
+  `place_design -directive <name>`. **What a user could guess wrong:** (1) the key is absent by default and the build is then the plain
+  `place_design`, with no `set place_directive` line in `inputs.tcl`, the same fingerprint as before the key existed (brief 299 rebuilt six builds
+  of brief 297 and got its placement and routing hashes); (2) it is **not a seed**: Vivado 2026.1 has no placer seed (no `place_design` option,
+  no parameter in `list_param`), so a directive gives a different search, not an independent random draw, and two directives may give the same
+  placement (compare the fingerprints, `docs/closure_recipes.md`); (3) the same directive on the same inputs gives the same placement
+  (the rebuilds above are the evidence for the default; for a directive, brief 300 built `Explore` twice on one design, cache off, and got the same placement hash after place and after route, the same routing hash and the same WNS both times and equal to brief 299's record of the same build: one directive on one design, two builds, so a repeat is shown for that case and not for every directive or design; the two bitstream files differ in three header bytes, the build time stamp); (4) `Default` is written into the Tcl and
+  recorded, and is Vivado's own default; (5) a name outside the list is refused by `prepare.py` before Vivado starts (`AggressiveExplore` is in
+  Vivado's help but this part refuses it; the SSI names act only on stacked-silicon parts); another family may accept other names, which a
+  maintainer adds after measuring them there; (6) it changes the build ID and the build-cache key (it is in `inputs.tcl`), the manifest records it
+  as `settings.directives.place_design`, the build directory has `place_directive.txt` and `gates.json` carries `place_directive` in
+  `stages.post_route`; (7) it applies to `place_design` of the full flow only (not `phys_opt_design`, `route_design`, the char flow or the closure
+  runners, which have their own settings); (8) agent sessions accept the key (brief 300: `place_directive` is in `BUILD_YAML_KEYS` in `agent/core/tools.py`, and the value is checked by the
+  same `PLACE_DIRECTIVES` list, one source, so a name this part refuses, such as `AggressiveExplore`, is refused in a session as well); the closure search
+  can try placer directives as candidates (`docs/closure_recipes.md`, "Placer-directive candidates") through its own feature setting, not through this key. Measured use: [results/299_regpair_more_placements](../results/299_regpair_more_placements/README.md); repeat: [results/300_closure_place_directive](../results/300_closure_place_directive/README.md).
 - `FDA_INCREMENTAL=1` (off by default; Vivado 2026.1 refuses it under the free Basic licence, `Vivado 12-29181`, measured in
   [results/b100b](../results/b100b/README.md)) runs `read_checkpoint -incremental` against the previous build's
   `post_route.dcp` when the inputs changed; the gates' reference builds never use it. The build ID includes the hash of

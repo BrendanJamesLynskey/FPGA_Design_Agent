@@ -719,6 +719,15 @@ def _margin(d: Path) -> dict[str, Any] | None:
     return out
 
 
+def _place_directive(d: Path) -> str | None:
+    """Brief 299: the ``place_design -directive`` the build used (place_directive.txt from flow/build.tcl), None for the plain command."""
+    f = d / "place_directive.txt"
+    if not f.exists():
+        return None
+    parts = f.read_text().split()
+    return parts[1] if len(parts) > 1 else None
+
+
 def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any]:
     d = build_dir
     prep = json.loads((d / "prepare.json").read_text()) if (d / "prepare.json").exists() else {}
@@ -885,7 +894,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         io_r = _io(d, "route", strict, route_gates, "io_timing_clean")
         iob_r = _iob_packing(d, prep, strict, route_gates)
         stages["post_route"] = {"ran": True, "gates": route_gates, "qor_assessment": q_r, "exceptions": exc_r,
-                                "io_timing": io_r, "timing_margin": _margin(d), "ila_hub_crossing": hub_info,
+                                "io_timing": io_r, "timing_margin": _margin(d), "place_directive": _place_directive(d), "ila_hub_crossing": hub_info,
                                 "config_voltage": cfg_info,
                                 **({"iob_packing": iob_r} if iob_r is not None else {}),
                                 "cdc_margin": cdcm,

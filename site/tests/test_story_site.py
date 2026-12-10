@@ -31,7 +31,7 @@ def test_pages_tell_the_story_and_link_the_matrix_from_one_place():
     for fn in ("index.html", "worked-example.html", "inspect.html"):
         assert fn in pages
     home = pages["index.html"]
-    assert "You specify and judge" in home and "Hardware verification is its own layer" in home
+    assert "You specify, verify and validate" in home and "Hardware verification is its own layer" in home
     assert 'id="evm"' in home and "EVIDENCE 2: hardware" in home
     for fn in ("index.html", "worked-example.html", "inspect.html"):
         assert f'href="{worked.TRACE_HREF}"' in pages[fn]

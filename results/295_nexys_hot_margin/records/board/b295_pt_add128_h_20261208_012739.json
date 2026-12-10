@@ -1,0 +1,5434 @@
+{
+  "design": "designs/b295_pt_add128_h",
+  "started": "2026-12-08T01:27:39",
+  "git_commit": "bf62d95deaa85185801f8b1e044660166c47b1f7",
+  "git_dirty": true,
+  "steps": {
+    "power_ok": {
+      "pass": true,
+      "source": "wall",
+      "source_from": "/home/brendan/.config/fpga_design_agent/boards.yaml boards.nexys_a7_100t.power_source",
+      "limit_w": 2.0,
+      "junction_limit_c": 85.0,
+      "total_w": 1.755,
+      "junction_c": 71.9,
+      "dynamic_w": 1.562,
+      "static_w": 0.193,
+      "confidence": "Medium",
+      "environment": {
+        "ambient_c": 40.0,
+        "airflow_lfm": 0.0,
+        "heatsink": "none",
+        "theta_ja_c_per_w": 18.2,
+        "board": "small (4\"x4\")",
+        "board_layers": "4to7 (4 to 7 Layers)"
+      },
+      "supplies_a": {
+        "register": 16353.0,
+        "mmcm": 2.0,
+        "vccint": 1.451,
+        "vccaux": 0.139,
+        "vcco33": 0.004,
+        "vccbram": 0.002,
+        "vccadc": 0.021
+      },
+      "rails": {
+        "vccint": {
+          "a": 1.451,
+          "limit_a": 2.4
+        },
+        "rail_1v8": {
+          "a": 0.16,
+          "limit_a": 0.38
+        },
+        "vcco33": {
+          "a": 0.004,
+          "limit_a": 1.9
+        }
+      },
+      "why": "",
+      "seconds": 0.0
+    },
+    "discover": {
+      "pass": true,
+      "board": "nexys_a7_100t",
+      "cable_serial": "...B73A",
+      "part": "xc7a100t",
+      "idcode": "13631093",
+      "uart": "FT2232 interface 1 (found)",
+      "targets_seen": 2,
+      "vivado_version": "2026.1",
+      "seconds": 25.4
+    },
+    "program": {
+      "variant": "base",
+      "build_stamp": "817394c5",
+      "build_id": "a750ef5d",
+      "manifest_stamp": "817394c5",
+      "cable_serial": "...B73A",
+      "power_ok": {
+        "pass": true,
+        "source": "wall",
+        "source_from": "/home/brendan/.config/fpga_design_agent/boards.yaml boards.nexys_a7_100t.power_source",
+        "limit_w": 2.0,
+        "junction_limit_c": 85.0,
+        "total_w": 1.755,
+        "junction_c": 71.9,
+        "dynamic_w": 1.562,
+        "static_w": 0.193,
+        "confidence": "Medium",
+        "environment": {
+          "ambient_c": 40.0,
+          "airflow_lfm": 0.0,
+          "heatsink": "none",
+          "theta_ja_c_per_w": 18.2,
+          "board": "small (4\"x4\")",
+          "board_layers": "4to7 (4 to 7 Layers)"
+        },
+        "supplies_a": {
+          "register": 16353.0,
+          "mmcm": 2.0,
+          "vccint": 1.451,
+          "vccaux": 0.139,
+          "vcco33": 0.004,
+          "vccbram": 0.002,
+          "vccadc": 0.021
+        },
+        "rails": {
+          "vccint": {
+            "a": 1.451,
+            "limit_a": 2.4
+          },
+          "rail_1v8": {
+            "a": 0.16,
+            "limit_a": 0.38
+          },
+          "vcco33": {
+            "a": 0.004,
+            "limit_a": 1.9
+          }
+        },
+        "why": ""
+      },
+      "pass": true,
+      "device": "xc7a100t_0",
+      "part": "xc7a100t",
+      "done_pin": "1",
+      "program_ms": 1083,
+      "ila_cores": 0,
+      "vivado_version": "2026.1",
+      "seconds": 27.0,
+      "conditions": {
+        "read": true,
+        "now": {
+          "TEMPERATURE": 31.3,
+          "VCCINT": 1.005,
+          "VCCAUX": 1.79,
+          "VCCBRAM": 1.006
+        },
+        "max": {
+          "TEMPERATURE": 31.75,
+          "VCCINT": 1.0071,
+          "VCCAUX": 1.7944,
+          "VCCBRAM": 1.0071
+        },
+        "min": {
+          "TEMPERATURE": 30.39,
+          "VCCINT": 1.0049,
+          "VCCAUX": 1.7893,
+          "VCCBRAM": 1.0049
+        },
+        "flags": "0000",
+        "inside_roc": true,
+        "outside": [],
+        "limits": {
+          "VCCINT": [
+            0.95,
+            1.05
+          ],
+          "VCCAUX": [
+            1.71,
+            1.89
+          ],
+          "VCCBRAM": [
+            0.95,
+            1.05
+          ],
+          "TEMPERATURE": [
+            null,
+            85.0
+          ]
+        },
+        "limits_source": "AMD DS181 table 2 (Artix-7 -1)",
+        "note": "XADC through JTAG at programming time; min/max are latched since this configuration; the XADC samples at about 1 MSPS across channels, so nanosecond supply droop is not visible to it"
+      },
+      "build_id_jtag": {
+        "checked": true,
+        "where": "jtag",
+        "expected": "a750ef5d",
+        "read": "a750ef5d",
+        "match": true
+      }
+    },
+    "identify": {
+      "pass": true,
+      "design_id": "B295",
+      "build_id_uart": {
+        "checked": true,
+        "where": "uart",
+        "expected": "a750ef5d",
+        "read": "a750ef5d",
+        "match": true,
+        "register": "BUILD_ID (0x05)",
+        "stamp": {
+          "checked": true,
+          "where": "uart",
+          "expected": "817394c5",
+          "read": "817394c5",
+          "match": true
+        }
+      },
+      "build_stamp": "817394c5",
+      "shell_version": "0x00010001",
+      "seconds": 0.1
+    },
+    "selfcheck": {
+      "row": "add128",
+      "build": "add128_h",
+      "pass": true,
+      "stages_asked": [
+        "amb"
+      ],
+      "stages": {
+        "amb": {
+          "kind": "amb",
+          "settle": {
+            "kind": "amb",
+            "settled": true,
+            "cooled_to_ambient": false,
+            "seconds": 360.6,
+            "banks": 0,
+            "temp_c": 31.73,
+            "spread_c": 0.29,
+            "drift_c_per_min": 0.075
+          },
+          "xadc_start": {
+            "temp_c": 31.56,
+            "vccint_v": 1.0059,
+            "vccaux_v": 1.7901
+          },
+          "heater_status": "0x10040000",
+          "up": [
+            {
+              "mhz": 100.0,
+              "m": 12,
+              "d": 1,
+              "o": 12,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.68,
+                "vccint_v": 1.0064,
+                "vccaux_v": 1.7898
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 100000,
+              "expected_khz": 100000.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                1,
+                12,
+                12
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.85,
+                "vccint_v": 1.0065,
+                "vccaux_v": 1.7887
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 101.587,
+              "m": 64,
+              "d": 7,
+              "o": 9,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.77,
+                "vccint_v": 1.0065,
+                "vccaux_v": 1.7889
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 101588,
+              "expected_khz": 101587.302,
+              "freq_error": 7e-06,
+              "cur_dmo": [
+                7,
+                64,
+                9
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.7,
+                "vccint_v": 1.0062,
+                "vccaux_v": 1.79
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 103.125,
+              "m": 33,
+              "d": 4,
+              "o": 8,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.83,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.79
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 103125,
+              "expected_khz": 103125.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                4,
+                33,
+                8
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.58,
+                "vccint_v": 1.0067,
+                "vccaux_v": 1.7905
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 300.0,
+              "m": 12,
+              "d": 1,
+              "o": 4,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.8,
+                "vccint_v": 1.0063,
+                "vccaux_v": 1.7902
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 300000,
+              "expected_khz": 300000.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                1,
+                12,
+                4
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.87,
+                "vccint_v": 1.006,
+                "vccaux_v": 1.7884
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 304.762,
+              "m": 64,
+              "d": 7,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.88,
+                "vccint_v": 1.0058,
+                "vccaux_v": 1.7886
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 304762,
+              "expected_khz": 304761.905,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                7,
+                64,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.88,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.79
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 305.0,
+              "m": 61,
+              "d": 10,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.79,
+                "vccint_v": 1.0057,
+                "vccaux_v": 1.7896
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 305000,
+              "expected_khz": 305000.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                10,
+                61,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.75,
+                "vccint_v": 1.0064,
+                "vccaux_v": 1.7907
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 305.556,
+              "m": 55,
+              "d": 6,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.79,
+                "vccint_v": 1.0063,
+                "vccaux_v": 1.791
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 305556,
+              "expected_khz": 305555.556,
+              "freq_error": 1e-06,
+              "cur_dmo": [
+                6,
+                55,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.89,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.79
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 306.25,
+              "m": 49,
+              "d": 8,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.92,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.7896
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 306250,
+              "expected_khz": 306250.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                8,
+                49,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.74,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.7909
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 306.667,
+              "m": 46,
+              "d": 5,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.98,
+                "vccint_v": 1.0063,
+                "vccaux_v": 1.7913
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 306667,
+              "expected_khz": 306666.667,
+              "freq_error": 1e-06,
+              "cur_dmo": [
+                5,
+                46,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.15,
+                "vccint_v": 1.0064,
+                "vccaux_v": 1.7898
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 307.143,
+              "m": 43,
+              "d": 7,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.85,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.7893
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 307143,
+              "expected_khz": 307142.857,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                7,
+                43,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.82,
+                "vccint_v": 1.0048,
+                "vccaux_v": 1.7908
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 308.333,
+              "m": 37,
+              "d": 4,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.88,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.7908
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 308333,
+              "expected_khz": 308333.333,
+              "freq_error": -1e-06,
+              "cur_dmo": [
+                4,
+                37,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.91,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.7899
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 310.0,
+              "m": 31,
+              "d": 5,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.8,
+                "vccint_v": 1.0058,
+                "vccaux_v": 1.7897
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 310000,
+              "expected_khz": 310000.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                5,
+                31,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.92,
+                "vccint_v": 1.0058,
+                "vccaux_v": 1.7905
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 311.111,
+              "m": 28,
+              "d": 3,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.79,
+                "vccint_v": 1.0057,
+                "vccaux_v": 1.7906
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 311111,
+              "expected_khz": 311111.111,
+              "freq_error": -0.0,
+              "cur_dmo": [
+                3,
+                28,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.95,
+                "vccint_v": 1.0058,
+                "vccaux_v": 1.7894
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 312.5,
+              "m": 25,
+              "d": 4,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.91,
+                "vccint_v": 1.0062,
+                "vccaux_v": 1.7899
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 312500,
+              "expected_khz": 312500.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                4,
+                25,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.76,
+                "vccint_v": 1.0062,
+                "vccaux_v": 1.791
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 313.333,
+              "m": 47,
+              "d": 5,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.85,
+                "vccint_v": 1.006,
+                "vccaux_v": 1.7905
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 313334,
+              "expected_khz": 313333.333,
+              "freq_error": 2e-06,
+              "cur_dmo": [
+                5,
+                47,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.85,
+                "vccint_v": 1.0062,
+                "vccaux_v": 1.7897
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 314.286,
+              "m": 44,
+              "d": 7,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.02,
+                "vccint_v": 1.0057,
+                "vccaux_v": 1.789
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 314286,
+              "expected_khz": 314285.714,
+              "freq_error": 1e-06,
+              "cur_dmo": [
+                7,
+                44,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.85,
+                "vccint_v": 1.006,
+                "vccaux_v": 1.7905
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 315.0,
+              "m": 63,
+              "d": 10,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.85,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.7909
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 315000,
+              "expected_khz": 315000.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                10,
+                63,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.85,
+                "vccint_v": 1.0066,
+                "vccaux_v": 1.7907
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 316.667,
+              "m": 19,
+              "d": 2,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.74,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.7905
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 316667,
+              "expected_khz": 316666.667,
+              "freq_error": 1e-06,
+              "cur_dmo": [
+                2,
+                19,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.87,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.789
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 318.75,
+              "m": 51,
+              "d": 8,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.98,
+                "vccint_v": 1.0066,
+                "vccaux_v": 1.7894
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 318750,
+              "expected_khz": 318750.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                8,
+                51,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.85,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.7905
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 320.0,
+              "m": 48,
+              "d": 5,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.94,
+                "vccint_v": 1.0063,
+                "vccaux_v": 1.7904
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 320000,
+              "expected_khz": 320000.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                5,
+                48,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.88,
+                "vccint_v": 1.0056,
+                "vccaux_v": 1.7896
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 321.429,
+              "m": 45,
+              "d": 7,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.81,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.7893
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 321429,
+              "expected_khz": 321428.571,
+              "freq_error": 1e-06,
+              "cur_dmo": [
+                7,
+                45,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.83,
+                "vccint_v": 1.0064,
+                "vccaux_v": 1.79
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 322.222,
+              "m": 29,
+              "d": 3,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.02,
+                "vccint_v": 1.0063,
+                "vccaux_v": 1.7903
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 322223,
+              "expected_khz": 322222.222,
+              "freq_error": 2e-06,
+              "cur_dmo": [
+                3,
+                29,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.8,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.7894
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 325.0,
+              "m": 13,
+              "d": 2,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.11,
+                "vccint_v": 1.0058,
+                "vccaux_v": 1.7893
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 325000,
+              "expected_khz": 325000.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                2,
+                13,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.89,
+                "vccint_v": 1.0058,
+                "vccaux_v": 1.7907
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 326.667,
+              "m": 49,
+              "d": 5,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.96,
+                "vccint_v": 1.0064,
+                "vccaux_v": 1.7909
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 326667,
+              "expected_khz": 326666.667,
+              "freq_error": 1e-06,
+              "cur_dmo": [
+                5,
+                49,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.93,
+                "vccint_v": 1.0057,
+                "vccaux_v": 1.7894
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 327.778,
+              "m": 59,
+              "d": 6,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.06,
+                "vccint_v": 1.0063,
+                "vccaux_v": 1.7896
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 327778,
+              "expected_khz": 327777.778,
+              "freq_error": 1e-06,
+              "cur_dmo": [
+                6,
+                59,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.98,
+                "vccint_v": 1.006,
+                "vccaux_v": 1.7894
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 328.571,
+              "m": 46,
+              "d": 7,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.08,
+                "vccint_v": 1.0055,
+                "vccaux_v": 1.7886
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 328572,
+              "expected_khz": 328571.429,
+              "freq_error": 2e-06,
+              "cur_dmo": [
+                7,
+                46,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.55,
+                "vccint_v": 1.0056,
+                "vccaux_v": 1.7905
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 330.0,
+              "m": 33,
+              "d": 5,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.99,
+                "vccint_v": 1.0054,
+                "vccaux_v": 1.7902
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 330000,
+              "expected_khz": 330000.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                5,
+                33,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.82,
+                "vccint_v": 1.0055,
+                "vccaux_v": 1.7908
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 331.25,
+              "m": 53,
+              "d": 8,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.89,
+                "vccint_v": 1.006,
+                "vccaux_v": 1.7911
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 331250,
+              "expected_khz": 331250.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                8,
+                53,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.9,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.7908
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 333.333,
+              "m": 10,
+              "d": 1,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.05,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.7908
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 333333,
+              "expected_khz": 333333.333,
+              "freq_error": -1e-06,
+              "cur_dmo": [
+                1,
+                10,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.94,
+                "vccint_v": 1.006,
+                "vccaux_v": 1.7894
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 335.714,
+              "m": 47,
+              "d": 7,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.01,
+                "vccint_v": 1.0057,
+                "vccaux_v": 1.7893
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 335715,
+              "expected_khz": 335714.286,
+              "freq_error": 2e-06,
+              "cur_dmo": [
+                7,
+                47,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.98,
+                "vccint_v": 1.0054,
+                "vccaux_v": 1.7904
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 337.5,
+              "m": 27,
+              "d": 4,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.79,
+                "vccint_v": 1.0063,
+                "vccaux_v": 1.7906
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 337500,
+              "expected_khz": 337500.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                4,
+                27,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.98,
+                "vccint_v": 1.0062,
+                "vccaux_v": 1.7906
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 338.889,
+              "m": 61,
+              "d": 6,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.71,
+                "vccint_v": 1.0057,
+                "vccaux_v": 1.7905
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 338889,
+              "expected_khz": 338888.889,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                6,
+                61,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.03,
+                "vccint_v": 1.0062,
+                "vccaux_v": 1.7897
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 340.0,
+              "m": 51,
+              "d": 5,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.98,
+                "vccint_v": 1.0062,
+                "vccaux_v": 1.7895
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 340000,
+              "expected_khz": 340000.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                5,
+                51,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.87,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.7894
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 341.667,
+              "m": 41,
+              "d": 4,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.96,
+                "vccint_v": 1.0058,
+                "vccaux_v": 1.7895
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 341666,
+              "expected_khz": 341666.667,
+              "freq_error": -2e-06,
+              "cur_dmo": [
+                4,
+                41,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.04,
+                "vccint_v": 1.0058,
+                "vccaux_v": 1.7895
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 342.857,
+              "m": 48,
+              "d": 7,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.91,
+                "vccint_v": 1.0063,
+                "vccaux_v": 1.7894
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 342857,
+              "expected_khz": 342857.143,
+              "freq_error": -0.0,
+              "cur_dmo": [
+                7,
+                48,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.81,
+                "vccint_v": 1.006,
+                "vccaux_v": 1.7905
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 343.75,
+              "m": 55,
+              "d": 8,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.91,
+                "vccint_v": 1.006,
+                "vccaux_v": 1.7905
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 343750,
+              "expected_khz": 343750.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                8,
+                55,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.03,
+                "vccint_v": 1.006,
+                "vccaux_v": 1.7907
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 344.444,
+              "m": 31,
+              "d": 3,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.05,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.7903
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 344444,
+              "expected_khz": 344444.444,
+              "freq_error": -1e-06,
+              "cur_dmo": [
+                3,
+                31,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.01,
+                "vccint_v": 1.0062,
+                "vccaux_v": 1.7896
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 346.667,
+              "m": 52,
+              "d": 5,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.88,
+                "vccint_v": 1.0058,
+                "vccaux_v": 1.7895
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 346666,
+              "expected_khz": 346666.667,
+              "freq_error": -2e-06,
+              "cur_dmo": [
+                5,
+                52,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.94,
+                "vccint_v": 1.0058,
+                "vccaux_v": 1.7888
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 350.0,
+              "m": 7,
+              "d": 1,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.04,
+                "vccint_v": 1.0063,
+                "vccaux_v": 1.7895
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 350000,
+              "expected_khz": 350000.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                1,
+                7,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.04,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.7904
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 353.333,
+              "m": 53,
+              "d": 5,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.06,
+                "vccint_v": 1.006,
+                "vccaux_v": 1.7907
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 353333,
+              "expected_khz": 353333.333,
+              "freq_error": -1e-06,
+              "cur_dmo": [
+                5,
+                53,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.18,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.7897
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 355.556,
+              "m": 32,
+              "d": 3,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.05,
+                "vccint_v": 1.0055,
+                "vccaux_v": 1.7895
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 355555,
+              "expected_khz": 355555.556,
+              "freq_error": -2e-06,
+              "cur_dmo": [
+                3,
+                32,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.24,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.7888
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 356.25,
+              "m": 57,
+              "d": 8,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.08,
+                "vccint_v": 1.0058,
+                "vccaux_v": 1.7893
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 356250,
+              "expected_khz": 356250.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                8,
+                57,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.19,
+                "vccint_v": 1.0062,
+                "vccaux_v": 1.7906
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 357.143,
+              "m": 50,
+              "d": 7,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.06,
+                "vccint_v": 1.006,
+                "vccaux_v": 1.7905
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 357142,
+              "expected_khz": 357142.857,
+              "freq_error": -2e-06,
+              "cur_dmo": [
+                7,
+                50,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.04,
+                "vccint_v": 1.0062,
+                "vccaux_v": 1.7904
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 358.333,
+              "m": 43,
+              "d": 4,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.18,
+                "vccint_v": 1.0057,
+                "vccaux_v": 1.7901
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 358333,
+              "expected_khz": 358333.333,
+              "freq_error": -1e-06,
+              "cur_dmo": [
+                4,
+                43,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.0,
+                "vccint_v": 1.0058,
+                "vccaux_v": 1.7895
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 360.0,
+              "m": 54,
+              "d": 5,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.04,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.7888
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 360000,
+              "expected_khz": 360000.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                5,
+                54,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.11,
+                "vccint_v": 1.0058,
+                "vccaux_v": 1.7895
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 362.5,
+              "m": 29,
+              "d": 4,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.14,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.7892
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 362500,
+              "expected_khz": 362500.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                4,
+                29,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.08,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.7903
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 364.286,
+              "m": 51,
+              "d": 7,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.88,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.7905
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 364286,
+              "expected_khz": 364285.714,
+              "freq_error": 1e-06,
+              "cur_dmo": [
+                7,
+                51,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.04,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.7906
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 366.667,
+              "m": 11,
+              "d": 1,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.11,
+                "vccint_v": 1.0062,
+                "vccaux_v": 1.7903
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 366667,
+              "expected_khz": 366666.667,
+              "freq_error": 1e-06,
+              "cur_dmo": [
+                1,
+                11,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.01,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.7889
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 368.75,
+              "m": 59,
+              "d": 8,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.09,
+                "vccint_v": 1.0058,
+                "vccaux_v": 1.7892
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 368750,
+              "expected_khz": 368750.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                8,
+                59,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.11,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.7908
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 370.0,
+              "m": 37,
+              "d": 5,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.22,
+                "vccint_v": 1.006,
+                "vccaux_v": 1.7903
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 370000,
+              "expected_khz": 370000.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                5,
+                37,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.0,
+                "vccint_v": 1.0059,
+                "vccaux_v": 1.7894
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 371.429,
+              "m": 52,
+              "d": 7,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 31.99,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.7902
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 371429,
+              "expected_khz": 371428.571,
+              "freq_error": 1e-06,
+              "cur_dmo": [
+                7,
+                52,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.08,
+                "vccint_v": 1.006,
+                "vccaux_v": 1.7905
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 373.333,
+              "m": 56,
+              "d": 5,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.11,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.7903
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 373333,
+              "expected_khz": 373333.333,
+              "freq_error": -1e-06,
+              "cur_dmo": [
+                5,
+                56,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.05,
+                "vccint_v": 1.0064,
+                "vccaux_v": 1.789
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 375.0,
+              "m": 15,
+              "d": 2,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2ada9548",
+                  "nfold": 4194304,
+                  "errcnt": 0,
+                  "err_bits": [],
+                  "cleared": true,
+                  "ok": true
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.13,
+                "vccint_v": 1.0057,
+                "vccaux_v": 1.7888
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 375000,
+              "expected_khz": 375000.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                2,
+                15,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 31.92,
+                "vccint_v": 1.0064,
+                "vccaux_v": 1.79
+              },
+              "nfail": 0,
+              "err_bits_union": [],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 377.778,
+              "m": 34,
+              "d": 3,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "d3ce6ef6",
+                  "nfold": 4194304,
+                  "errcnt": 6,
+                  "err_bits": [
+                    127
+                  ],
+                  "cleared": true,
+                  "ok": false
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "104b881e",
+                  "nfold": 4194304,
+                  "errcnt": 13,
+                  "err_bits": [
+                    127
+                  ],
+                  "cleared": true,
+                  "ok": false
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "4a4cb39d",
+                  "nfold": 4194304,
+                  "errcnt": 8,
+                  "err_bits": [
+                    127
+                  ],
+                  "cleared": true,
+                  "ok": false
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "4a5a591b",
+                  "nfold": 4194304,
+                  "errcnt": 5,
+                  "err_bits": [
+                    127
+                  ],
+                  "cleared": true,
+                  "ok": false
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2b991fc9",
+                  "nfold": 4194304,
+                  "errcnt": 9,
+                  "err_bits": [
+                    127
+                  ],
+                  "cleared": true,
+                  "ok": false
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.13,
+                "vccint_v": 1.006,
+                "vccaux_v": 1.7903
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 377778,
+              "expected_khz": 377777.778,
+              "freq_error": 1e-06,
+              "cur_dmo": [
+                3,
+                34,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.18,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.7885
+              },
+              "nfail": 5,
+              "err_bits_union": [
+                127
+              ],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 378.571,
+              "m": 53,
+              "d": 7,
+              "o": 2,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "2f3be08e",
+                  "nfold": 4194304,
+                  "errcnt": 75,
+                  "err_bits": [
+                    127
+                  ],
+                  "cleared": true,
+                  "ok": false
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "047332f0",
+                  "nfold": 4194304,
+                  "errcnt": 64,
+                  "err_bits": [
+                    127
+                  ],
+                  "cleared": true,
+                  "ok": false
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "0e6dc48f",
+                  "nfold": 4194304,
+                  "errcnt": 72,
+                  "err_bits": [
+                    127
+                  ],
+                  "cleared": true,
+                  "ok": false
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "5e704803",
+                  "nfold": 4194304,
+                  "errcnt": 65,
+                  "err_bits": [
+                    127
+                  ],
+                  "cleared": true,
+                  "ok": false
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "d747d99a",
+                  "nfold": 4194304,
+                  "errcnt": 77,
+                  "err_bits": [
+                    127
+                  ],
+                  "cleared": true,
+                  "ok": false
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.16,
+                "vccint_v": 1.0056,
+                "vccaux_v": 1.7889
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 378571,
+              "expected_khz": 378571.429,
+              "freq_error": -1e-06,
+              "cur_dmo": [
+                7,
+                53,
+                2
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.13,
+                "vccint_v": 1.0056,
+                "vccaux_v": 1.7897
+              },
+              "nfail": 5,
+              "err_bits_union": [
+                127
+              ],
+              "hung_runs": 0
+            },
+            {
+              "mhz": 380.0,
+              "m": 57,
+              "d": 5,
+              "o": 3,
+              "void": false,
+              "runs": [
+                {
+                  "run": 1,
+                  "done": true,
+                  "sig": "d5e92f9c",
+                  "nfold": 4194304,
+                  "errcnt": 2286,
+                  "err_bits": [
+                    127
+                  ],
+                  "cleared": true,
+                  "ok": false
+                },
+                {
+                  "run": 2,
+                  "done": true,
+                  "sig": "369c985f",
+                  "nfold": 4194304,
+                  "errcnt": 2482,
+                  "err_bits": [
+                    127
+                  ],
+                  "cleared": true,
+                  "ok": false
+                },
+                {
+                  "run": 3,
+                  "done": true,
+                  "sig": "85f1feb9",
+                  "nfold": 4194304,
+                  "errcnt": 2544,
+                  "err_bits": [
+                    127
+                  ],
+                  "cleared": true,
+                  "ok": false
+                },
+                {
+                  "run": 4,
+                  "done": true,
+                  "sig": "27311640",
+                  "nfold": 4194304,
+                  "errcnt": 2747,
+                  "err_bits": [
+                    127
+                  ],
+                  "cleared": true,
+                  "ok": false
+                },
+                {
+                  "run": 5,
+                  "done": true,
+                  "sig": "2e1734ea",
+                  "nfold": 4194304,
+                  "errcnt": 2606,
+                  "err_bits": [
+                    127
+                  ],
+                  "cleared": true,
+                  "ok": false
+                }
+              ],
+              "xadc_before": {
+                "temp_c": 32.16,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.79
+              },
+              "locked": true,
+              "drp_bad": false,
+              "measured_khz": 380000,
+              "expected_khz": 380000.0,
+              "freq_error": 0.0,
+              "cur_dmo": [
+                5,
+                57,
+                3
+              ],
+              "attempts": 1,
+              "xadc_after": {
+                "temp_c": 32.21,
+                "vccint_v": 1.0061,
+                "vccaux_v": 1.7891
+              },
+              "nfail": 5,
+              "err_bits_union": [
+                127
+              ],
+              "hung_runs": 0
+            }
+          ],
+          "up_stop": "two steps after the first all-fail step",
+          "summary": {
+            "f_clean_mhz": 375.0,
+            "f_first_mhz": 377.778,
+            "f_all_mhz": 377.778,
+            "void_steps": 0,
+            "steps": 56
+          },
+          "at_first_fail": {
+            "mhz": 377.778,
+            "temp_c": 32.16,
+            "vccint_v": 1.0061
+          },
+          "conditions": {
+            "temp_c_min": 31.55,
+            "temp_c_max": 32.24,
+            "vccint_v_min": 1.0048,
+            "vccint_v_max": 1.0067
+          },
+          "sanity_ok": true
+        }
+      },
+      "config": {
+        "cfg0": "0x02000000",
+        "expected_cfg0": "0x02000000",
+        "ncyc": 4194304,
+        "cur_dmo": [
+          1,
+          10,
+          4
+        ],
+        "expected_cur_dmo": [
+          1,
+          10,
+          4
+        ]
+      },
+      "heater_cfg": {
+        "hcfg": "0x02950340",
+        "flip_flops_per_bank": 832,
+        "banks": 16
+      },
+      "xadc_start": {
+        "temp_c": 31.35,
+        "vccint_v": 1.0058,
+        "vccaux_v": 1.7907
+      },
+      "reference": {
+        "sig": "2ada9548",
+        "nfold": 4194304
+      },
+      "settle_log": [
+        {
+          "t_s": 0.0,
+          "temp_c": 31.2,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 5.0,
+          "temp_c": 31.48,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 10.0,
+          "temp_c": 31.38,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 15.0,
+          "temp_c": 31.49,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 20.1,
+          "temp_c": 31.31,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 25.1,
+          "temp_c": 31.48,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 30.1,
+          "temp_c": 31.44,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 35.1,
+          "temp_c": 31.52,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 40.1,
+          "temp_c": 31.55,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 45.1,
+          "temp_c": 31.5,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 50.1,
+          "temp_c": 31.57,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 55.1,
+          "temp_c": 31.43,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 60.1,
+          "temp_c": 31.45,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 65.1,
+          "temp_c": 31.52,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 70.1,
+          "temp_c": 31.43,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 75.1,
+          "temp_c": 31.63,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 80.1,
+          "temp_c": 31.49,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 85.2,
+          "temp_c": 31.49,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 90.2,
+          "temp_c": 31.59,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 95.2,
+          "temp_c": 31.49,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 100.2,
+          "temp_c": 31.59,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 105.2,
+          "temp_c": 31.6,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 110.2,
+          "temp_c": 31.57,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 115.2,
+          "temp_c": 31.57,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 120.2,
+          "temp_c": 31.56,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 125.2,
+          "temp_c": 31.41,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 130.2,
+          "temp_c": 31.57,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 135.2,
+          "temp_c": 31.61,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 140.2,
+          "temp_c": 31.68,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 145.2,
+          "temp_c": 31.63,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 150.3,
+          "temp_c": 31.56,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 155.3,
+          "temp_c": 31.61,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 160.3,
+          "temp_c": 31.58,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 165.3,
+          "temp_c": 31.64,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 170.3,
+          "temp_c": 31.77,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 175.3,
+          "temp_c": 31.61,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 180.3,
+          "temp_c": 31.7,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 185.3,
+          "temp_c": 31.61,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 190.3,
+          "temp_c": 31.67,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 195.3,
+          "temp_c": 31.51,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 200.3,
+          "temp_c": 31.48,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 205.3,
+          "temp_c": 31.48,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 210.4,
+          "temp_c": 31.67,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 215.4,
+          "temp_c": 31.62,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 220.4,
+          "temp_c": 31.64,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 225.4,
+          "temp_c": 31.64,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 230.4,
+          "temp_c": 31.76,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 235.4,
+          "temp_c": 31.59,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 240.4,
+          "temp_c": 31.71,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 245.4,
+          "temp_c": 31.56,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 250.4,
+          "temp_c": 31.68,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 255.4,
+          "temp_c": 31.74,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 260.4,
+          "temp_c": 31.55,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 265.4,
+          "temp_c": 31.37,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 270.4,
+          "temp_c": 31.51,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 275.5,
+          "temp_c": 31.79,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 280.5,
+          "temp_c": 31.65,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 285.5,
+          "temp_c": 31.51,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 290.5,
+          "temp_c": 31.48,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 295.5,
+          "temp_c": 31.59,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 300.5,
+          "temp_c": 31.65,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 305.5,
+          "temp_c": 31.66,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 310.5,
+          "temp_c": 31.86,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 315.5,
+          "temp_c": 31.68,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 320.5,
+          "temp_c": 31.84,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 325.5,
+          "temp_c": 31.61,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 330.5,
+          "temp_c": 31.57,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 335.5,
+          "temp_c": 31.58,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 340.6,
+          "temp_c": 31.73,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 345.6,
+          "temp_c": 31.73,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 350.6,
+          "temp_c": 31.7,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 355.6,
+          "temp_c": 31.67,
+          "banks": 0,
+          "kind": "amb"
+        },
+        {
+          "t_s": 360.6,
+          "temp_c": 31.73,
+          "banks": 0,
+          "kind": "amb"
+        }
+      ],
+      "heater_off": {
+        "heat_reg": "0x10040000",
+        "banks_running": 0,
+        "ot_latch": false,
+        "timeout_latch": false
+      },
+      "xadc_end": {
+        "temp_c": 32.12,
+        "vccint_v": 1.006,
+        "vccaux_v": 1.7891
+      },
+      "seconds": 424.2,
+      "sanity_ok": true,
+      "aborted": null,
+      "heater_is_off": true,
+      "rule": "Pass rule (pre-registered in results/295_nexys_hot_margin/PREREG.md, written before any build or board run). This check does not pass or fail the timing; it passes when the measurement is valid: - the configuration registers name this build (circuit, variant, cycle count, the build's own clock) and the heater register is the heater of brief 295; - for every stage asked for (environment variable B295_STAGES: a comma list of amb, mid, hot; amb alone if unset) the die was brought to the stage's temperature under the settle rule, the clock was reconfigured to every step it was asked for, LOCKED was seen, and the clock measured by the 1 ms gate was within 0.5 % of 100 MHz * M / (D * O) (a step that is not is repeated once and then void); - the three lowest steps (100 to 103 MHz) gave the reference signature and word count in all 5 runs (and, for add128, no error) in every stage; - the die temperature stayed under 75 C (else the heater is switched off and the stage ends) and the heater was read back off at the end, always; - no stage was cut short by the hold's time (B295_HOLD_S, default 1500 s). The sweep itself (steps, runs, first-failure and all-fail frequencies, the bits that failed, temperature and VCCINT) is the record in the result."
+    },
+    "still_alive": {
+      "pass": true,
+      "scratch_kept": true,
+      "status": {
+        "checksum_errors": 0,
+        "request_errors": 0,
+        "uart_framing_errors": 0,
+        "timeouts": 0
+      },
+      "seconds": 0.1
+    }
+  },
+  "pass": true,
+  "cable_serial": "...B73A",
+  "vivado_version": "2026.1",
+  "build_stamp": "817394c5",
+  "build_id": "a750ef5d",
+  "manifest_stamp": "817394c5",
+  "seconds": 476.8
+}

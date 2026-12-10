@@ -11,7 +11,7 @@
     --lean {recorded,live,auto}                      where a formal_lean item's build status comes from: the committed record (default for `write`, `check`,
                                                      so committed matrices do not depend on the machine), `lake build` now, or live when the toolchain exists
 
-The human specifies the requirements and checks that the verification is thorough; the agent holds the knowledge to implement and to
+The human specifies the requirements, checks that the verification is thorough and validates that the requirements and checks serve the goals; the agent holds the knowledge to implement and to
 verify; the user can read any of the implementation but does not have to. This module is the place where those two meet: it reads
 ``designs/<d>/verif/testplan.yaml`` (schema v1, or v0 which is upgraded in memory), reads the evidence files the items point at, and
 COMPUTES every status. A status is never typed in the plan.
@@ -86,8 +86,10 @@ LABEL = {"sim_test": "simulation test", "uvm_test": "UVM test", "assertion": "as
          "timing": "post-route timing", "sim_measurement": "simulation measurement", "board_measurement": "board measurement", "review": "review"}
 COL = {"sim_test": "sim test", "uvm_test": "UVM", "assertion": "SVA", "formal": "formal", "formal_lean": "Lean", "coverage_bin": "coverage", "timing": "timing",
        "sim_measurement": "sim measure", "board_measurement": "board", "review": "review"}
-FRAMING = ("The human specifies the requirements and checks that the verification is thorough enough. The agent holds the knowledge to "
-           "implement and to verify. You can open any of the implementation or the evidence, and you do not have to. Hardware on the board, "
+FRAMING = ("The human specifies the requirements, checks that the verification is thorough enough, and validates that the requirements and the checks "
+           "serve what the design is for (verification asks whether the work meets its specification; validation asks whether the specification, and the checks, "
+           "serve the goals). The work goes round in short loops of specify, build, verify and validate, and each round's evidence sharpens the requirements "
+           "and the checks for the next. The agent holds the knowledge to implement and to verify. You can open any of the implementation or the evidence, and you do not have to. Hardware on the board, "
            "with attached instruments, is a verification layer of its own: where a requirement depends on something outside the design "
            "(an optical link, a network card, a data source) it may be the only way to close it.")
 
@@ -748,7 +750,7 @@ def summary_line(s: dict) -> str:
     ver = st.get("verified", 0)
     dele = s.get("verified_on_delegated", 0)
     bits = [f"{s['requirements']} requirements ({kinds}); {ver} verified" + (f", of which {dele} rest on delegated acceptances (the planner accepted the Lean statement on the owner's delegation; not human approvals)" if dele else "")]
-    for k, lab in (("partially_verified", "partially verified (the required mix of methods is not met)"), ("waived", "verified under a waiver"), ("bounded", "bounded only"), ("stale", "stale"), ("fail", "failing"), ("no_measurement", "performance with no measurement"), ("not_run", "with no passing evidence")):
+    for k, lab in (("partially_verified", "partially verified (the required mix of methods is not met)"), ("waived", "verified under a waiver"), ("bounded", "bounded only"), ("stale", "stale"), ("fail", "failing"), ("no_measurement", "performance with no measurement")):
         if st.get(k):
             bits.append(f"{st[k]} {lab}")
     nop = st.get("not_run", 0) + st.get("not_in_run", 0) + st.get("skipped", 0)      # brief 138: all three are "no passing evidence", none is failing

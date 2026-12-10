@@ -44,3 +44,10 @@ faults:
     class: protocol
     why: a query with a longer Max Response Time restarts a running timer (found by the independent review)
     test: flow/net/tests/test_63d_igmp_rtl.py -k g4
+  - name: igmp_join_regin_table_not_captured
+    file: igmp_join.sv
+    old: "grp_c   <= groups;"
+    new: "grp_c   <= grp_c;"
+    class: value
+    why: the reg_in variant never captures the group table (every group is zero)
+    test: flow/net/tests/test_63d_igmp_rtl.py -k reg_in

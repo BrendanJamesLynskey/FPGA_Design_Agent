@@ -30,7 +30,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from flow import fmax_cap  # noqa: E402
-from flow import ooc_clock_src  # noqa: E402
+from flow import ooc_clock_src, pad_charge  # noqa: E402
 from flow import ipvariants as iv  # noqa: E402
 from flow import placement_id  # noqa: E402
 
@@ -72,7 +72,7 @@ def jobs(block: str, part: str, only: set[str], clock_ns: float | None = None) -
             gen = {k: (f'"{v}"' if isinstance(v, str) else v) for k, v in full.items()}
             out.append({"block": block, "variant": name, "params": params, "generics": gen, "top": y["top"],
                         "clock_ns": clock_ns or ch["clock_ns"], "clock_port": ch.get("clock_port", "clk"), "wd": BUILD / block / (part if part != iv.DEFAULT_PART else "") / f"{name}_{point_id(params)}",
-                        "sources": sources(y)})
+                        "sources": sources(y), "pad_ports": ooc_clock_src.pad_ports(ch.get("pad_ports"))})
     return out
 
 
@@ -94,8 +94,13 @@ def write_jobs(js: list[dict], part: str, path: Path) -> None:
              f"set ipchar(boundary_tcl) {{{ooc_clock_src.tcl_boundary_file()}}}", "set ipchar(jobs) {}"]
     for j in js:
         g = [x for k, v in j["generics"].items() for x in (k, v)]
-        lines.append("lappend ipchar(jobs) " + tcl_list([f"{j['block']}/{j['wd'].name}", j["top"], str(j["wd"]),
-                                                          j["clock_ns"], g, j.get("clock_port", "clk")]))
+        item = [f"{j['block']}/{j['wd'].name}", j["top"], str(j["wd"]), j["clock_ns"], g, j.get("clock_port", "clk")]
+        if j.get("pad_ports"):                    # brief 306, opt-in: {port direction delay_ns} per pad-facing port; absent (the old jobs file, byte for byte) when none
+            if ooc_clock_src.io_fraction() <= 0:
+                raise ValueError("pad ports need the boundary timed (FDA_OOC_IO_DELAY_FRAC above 0): the absolute pad delays are boundary delays")
+            d = pad_charge.pad_delays([pad_charge.pad_spec(x) for x in j["pad_ports"]])
+            item.append([[s["port"], s["direction"], d[s["port"]]] for s in map(pad_charge.pad_spec, j["pad_ports"])])
+        lines.append("lappend ipchar(jobs) " + tcl_list(item))
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(lines) + "\n")
 
@@ -186,15 +191,26 @@ def record(block: str, part: str, js: list[dict]) -> Path:
     old = json.loads(f.read_text()) if f.exists() else {"results": []}
     rows = {(r["variant"], json.dumps(r["params"], sort_keys=True)): r for r in old["results"]}
     timed = ooc_clock_src.io_fraction() > 0
+    csite = ooc_clock_src.site(part)
+    # brief 292: the K26 files made before brief 289 modelled no clock buffer; their rows keep their figures as before_clock_source (the 283 form)
+    since_289 = fmax_cap.family(part) == "k26" and bool(csite) and "clock_source" not in old
     for j in js:
         r = {"variant": j["variant"], "params": j["params"], **parse(j["wd"], j["clock_ns"], part, timed)}
         prev = rows.get((j["variant"], json.dumps(j["params"], sort_keys=True)))
         if timed and prev and prev.get("status") == "ok" and r["status"] == "ok":
             # brief 283: keep the figures of the run made before the boundary was timed, never overwrite them
-            r["before_boundary"] = prev["before_boundary"] if "before_boundary" in prev else {
-                k: prev[k] for k in ("lut", "ff", "wns_ns", "fmax_setup_mhz", "fmax_mhz", "fmax_bound") if k in prev}
-            if "before_boundary" not in prev:
+            # (not for a row of a file that already timed its boundary: brief 286's registered rows were never measured with the ports unconstrained)
+            if "before_boundary" in prev:
+                r["before_boundary"] = prev["before_boundary"]
+            elif not old.get("boundary"):
+                r["before_boundary"] = {k: prev[k] for k in ("lut", "ff", "wns_ns", "fmax_setup_mhz", "fmax_mhz", "fmax_bound") if k in prev}
                 r["before_boundary"]["date"] = old.get("date")
+        if prev and prev.get("status") == "ok" and r["status"] == "ok":
+            if since_289:
+                r["before_clock_source"] = {k: prev[k] for k in ("lut", "ff", "wns_ns", "fmax_setup_mhz", "fmax_mhz", "fmax_bound", "worst_path_port") if k in prev}
+                r["before_clock_source"]["date"] = old.get("date")
+            elif "before_clock_source" in prev:
+                r["before_clock_source"] = prev["before_clock_source"]
         if y.get("variants"):
             pr = iv.predict(block, j["variant"], j["params"])
             r["latency"], r["ii"] = pr.get("latency"), pr.get("ii")
@@ -203,11 +219,14 @@ def record(block: str, part: str, js: list[dict]) -> Path:
     out = {"schema": iv.SCHEMA, "block": block, "version": y["version"], "part": part, "clock_ns": js[0]["clock_ns"] if js else ch["clock_ns"],
            "tool": tool_version() if js else old.get("tool"),
            "date": datetime.date.today().isoformat(),
-           **({"boundary": {"timed": True, "io_delay_frac": ooc_clock_src.io_fraction(), "io_ref": ooc_clock_src.io_reference()}} if timed else {}),
+           **({"clock_source": {"site": csite, "family": fmax_cap.family(part)}} if csite else {}),
+           **({"boundary": {"timed": True, "io_delay_frac": ooc_clock_src.io_fraction(), "io_ref": ooc_clock_src.io_reference(),
+                            **({"pad_ports": sorted({x for j in js for x in j.get("pad_ports") or []})} if any(j.get("pad_ports") for j in js) else {})}} if timed else {}),
            "flow": "out-of-context synth_design, opt_design, place_design, route_design; one thread; clock on port clk"
                    + (f"; boundary timed (brief 274 and 276): set_input_delay and set_output_delay of {ooc_clock_src.io_fraction()} of the period on every other port, "
                       f"relative to a virtual clock carrying the block's clock insertion (io_ref {ooc_clock_src.io_reference()}); before_boundary holds the figures measured "
                       "with the I/O paths unconstrained" if timed else " only (I/O paths unconstrained)")
+                   + (f"; clock buffer modelled: HD.CLK_SRC {csite} on the clock port (briefs 271 and 289)" + ("; before_clock_source holds the figures measured with no buffer modelled (K26 rows, brief 292)" if since_289 or any("before_clock_source" in r for r in rows.values()) else "") if csite else "")
                    + "; Fmax = 1000 / (period - WNS) after routing, an estimate from one "
                    "run at the target clock, capped at the part's clock-buffer minimum period (flow/fmax_cap.py); power: report_power, vectorless, default toggle rates",
            "results": sorted(rows.values(), key=lambda r: (list(y.get("variants") or {BASE: {}}).index(r["variant"]),

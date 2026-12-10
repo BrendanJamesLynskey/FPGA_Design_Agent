@@ -18,6 +18,7 @@ from ip_lib.mdio_master import model
 
 SEED = int(os.environ.get("MDIO_SEED", "1"))
 N = int(os.environ.get("MDIO_N", "12"))
+REGI = os.environ.get("MDIO_IMPL", "base") == "reg_in"       # brief 286: inputs registered once, busy rises one clock after go
 
 
 @cocotb.test()
@@ -50,7 +51,7 @@ async def frames(dut):
             dut.go.value = 1
             await RisingEdge(dut.clk)
             dut.go.value = 0
-            busy_clks = 1
+            busy_clks = 0 if REGI else 1                  # reg_in: busy rises one clock later, so the clock between is not busy yet
         seen, rises, hist = [], [], []
         pend = []                                        # (clock, value) the PHY will drive
         clk_n, prev_mdc = 0, 0

@@ -121,7 +121,7 @@ def test_choose_on_a_part_without_data_says_so_and_ranks_on_predictions():
     ranked = iv.choose("fir", {"TAPS": 16, "FOLD": 4}, part="xc7z020clg484-1", budget={"dsp": 4})
     assert all("no characterisation on xc7z020clg484-1" in r["note"] for r in ranked)
     fits = [r["variant"] for r in ranked if r["fits"]]
-    assert fits[0] == "lut_mult" and set(fits) == {"lut_mult", "serial", "dsp_bram", "dist_ram"}
+    assert fits[0] == "lut_mult" and set(fits) == {"lut_mult", "serial", "dsp_bram", "dist_ram", "serial_reg", "dsp_bram_reg", "dist_ram_reg"}
 
 
 def test_search_finds_entries_by_words():
@@ -175,7 +175,7 @@ def _edit(path, old, new):
 
 def test_validate_refuses_a_variant_without_rtl_or_tests(lib):
     y = lib / "ip_lib/fir/ip.yaml"
-    _edit(y, "    - lut_mult\n    note: implementation variant", "    - lut_mult\n    - csd\n    note: implementation variant")
+    _edit(y, "    - serial_reg\n    note: implementation variant", "    - serial_reg\n    - csd\n    note: implementation variant")
     _edit(y, "variants:\n", "variants:\n  csd:\n    summary: x\n    when: x\n    uses: {dsp: 0}\n    latency: 3\n    ii: 1\n")
     errs = iv.validate("fir")
     assert any("csd: no RTL branch" in e for e in errs), errs
