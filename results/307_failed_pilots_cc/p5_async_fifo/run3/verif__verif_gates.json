@@ -1,0 +1,991 @@
+{
+  "design": "p5_async_fifo_r3",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "p5_async_fifo_r3_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "46/46",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 90,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 75,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat) [testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet [testplan asked 60%, the floor is 70% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 60%, the floor is 70% (flow/verif_floors.yaml)"
+        },
+        "cdc_structure_clean": {
+          "value": "missing",
+          "threshold": "no unsafe crossing",
+          "pass": false,
+          "why": "no structural CDC result: build the design through the post-synthesis stage (flow/build.tcl writes cdc_paths_synth.rpt) and pass its gates.json as --gates"
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-01:hardware=pending",
+            "REQ-02:hardware=pending",
+            "REQ-03:hardware=pending",
+            "REQ-04:hardware=pending",
+            "REQ-11:analysis=pending",
+            "REQ-14:hardware=pending",
+            "REQ-15:hardware=pending",
+            "REQ-23:hardware=pending",
+            "REQ-24:hardware=pending",
+            "REQ-25:hardware=pending",
+            "REQ-26:hardware=pending",
+            "REQ-28:hardware=pending",
+            "REQ-29:analysis=pending",
+            "REQ-30:analysis=pending",
+            "REQ-31:analysis=pending",
+            "REQ-32:analysis=pending",
+            "REQ-33:analysis=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "Register 0x000 reads 0x20950001.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_reset_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "Register 0x000 reads 0x20950001.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "Register 0x004 reads the USR_ACCESSE2 word.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Register 0x008 reads back the last value written.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_scratch_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Register 0x008 reads back the last value written.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "Register 0x008 reads 0 after reset.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_reset_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "Register 0x008 reads 0 after reset.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "A read of an address not in the map returns 0.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_unmapped_and_ro",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "A write to an address not in the map changes no register.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_unmapped_and_ro",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "h_rdata shows the addressed register within 2 clocks of h_re.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_read_timing_and_hold",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "h_rdata shows the addressed register within 2 clocks of h_re.",
+      "method": "formal",
+      "artefact": "p5_async_fifo_r3_bench.test_read_timing_and_hold",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here so no formal job can run; the 2-clock read latency is exercised in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "h_rdata holds its value after it shows the addressed register until the next h_re.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_read_timing_and_hold",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "h_rdata holds its value after it shows the addressed register until the next h_re.",
+      "method": "formal",
+      "artefact": "p5_async_fifo_r3_bench.test_read_timing_and_hold",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the hold of h_rdata until the next h_re is checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "The writer generates PRBS-31 x^31 + x^28 + 1 with seed 0x7FFFFFFF, 32 new bits per word.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_run_fast",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "While RUN is 1 and the FIFO is not full the writer writes one word on every clk25 clock.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_run_fast",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "The FIFO holds 512 words of 32 bits.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_slow_read_fill",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "The FIFO holds 512 words of 32 bits.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "no flow gates result"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The reader checks each word against its own PRBS-31 copy started from the seed 0x7FFFFFFF when RUN begins.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_clear_run0",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "With SLOW_READ = 1 the reader takes at most one word per 8 gt_refclk clocks.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_slow_read_fill",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "With SLOW_READ = 1 the FIFO fills and STALL_W increments.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_slow_read_fill",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "With SLOW_READ = 1 the FIFO fills and STALL_W increments.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "Writing CTRL.INJECT = 1 makes DATA_ERRS rise by exactly 1.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_inject",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "Writing CTRL.INJECT = 1 makes DATA_ERRS rise by exactly 1.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "CTRL.INJECT reads 0 once the flipped word has been taken.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_inject",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "CTRL.CLEAR with RUN = 0 resets all counters to 0.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_clear_run0",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "CTRL.CLEAR with RUN = 0 resets both PRBS sequences to the seed 0x7FFFFFFF.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_clear_run0",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "CTRL.CLEAR written with RUN = 1 changes no counter.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_clear_ignored_while_run",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "CTRL.CLEAR reads 0 within 4 clk25 clocks after it is written.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_clear_run0",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "A write to 0x030 latches the counters at 0x014 to 0x02C at one instant.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_snapshot_hold",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "A write to 0x030 latches the counters at 0x014 to 0x02C at one instant.",
+      "method": "formal",
+      "artefact": "p5_async_fifo_r3_bench.test_snapshot_hold",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; snapshot stability and coherence are checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "Counters wrap at 32 bits.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_counter_wrap",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "Counters wrap at 32 bits.",
+      "method": "formal",
+      "artefact": "p5_async_fifo_r3_bench.test_counter_wrap",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; wrap is shown in simulation with COUNTER_WIDTH=16.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "OVERFLOWS stays 0 in a 10 minute run.",
+      "method": "formal",
+      "artefact": "p5_async_fifo_r3_bench.test_slow_read_fill",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; OVERFLOWS staying 0 is checked in the fill-to-full simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "OVERFLOWS stays 0 in a 10 minute run.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "UNDERFLOWS stays 0 in a 10 minute run.",
+      "method": "formal",
+      "artefact": "p5_async_fifo_r3_bench.test_run_fast",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; UNDERFLOWS staying 0 is checked in the run simulations.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "UNDERFLOWS stays 0 in a 10 minute run.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "DATA_ERRS stays 0 in a 10 minute run without INJECT.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "WORDS_W advances at 25 million words per second with SLOW_READ = 0 and no stall.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "OCC_MAX never exceeds 512.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_slow_read_fill",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "OCC_MAX never exceeds 512.",
+      "method": "formal",
+      "artefact": "p5_async_fifo_r3_bench.test_slow_read_fill",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; OCC_MAX at most 512 is checked with the FIFO driven full.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "sfp_tx_disable is 1 at all times.",
+      "method": "simulation",
+      "artefact": "p5_async_fifo_r3_bench.test_sfp_tx_disable_constant",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "sfp_tx_disable is 1 at all times.",
+      "method": "formal",
+      "artefact": "p5_async_fifo_r3_bench.test_sfp_tx_disable_constant",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; sfp_tx_disable is checked on every clock of every test.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "sfp_tx_disable is 1 at all times.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "The design uses 0 GT transceiver channels.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "no flow gates result"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "The build constrains clk25 and gt_refclk as asynchronous clock groups.",
+      "method": "analysis",
+      "artefact": "post_route:cdc",
+      "result": "pending",
+      "detail": "no flow gates result"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "The CDC report shows 0 unsafe crossings.",
+      "method": "analysis",
+      "artefact": "post_route:cdc",
+      "result": "pending",
+      "detail": "no flow gates result"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "Timing is met on both clocks (WNS >= 0).",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pending",
+      "detail": "no flow gates result"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "jtag_bus.sv is used unchanged.",
+      "method": "analysis",
+      "artefact": "post_synth:jtag_bus_unchanged",
+      "result": "pending",
+      "detail": "no flow gates result"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "registers.map.ID",
+          "behaviour.id_build_scratch[0]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "registers.map.BUILD",
+          "behaviour.id_build_scratch[1]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "registers.map.SCRATCH",
+          "behaviour.id_build_scratch[2]",
+          "behaviour.register_bus[1]",
+          "timing.latency.register_write"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_scratch_rw",
+          "p5_async_fifo_r3_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_reset_values",
+          "p5_async_fifo_r3_bench.test_scratch_rw"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "registers.unmapped",
+          "behaviour.register_bus[3]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_unmapped_and_ro",
+          "p5_async_fifo_r3_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_unmapped_and_ro",
+          "p5_async_fifo_r3_bench.test_scratch_rw"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.register_bus[2]",
+          "timing.latency.register_read"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_read_timing_and_hold"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.register_bus[2]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_read_timing_and_hold"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.writer[1]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_run_fast"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.writer[0]",
+          "timing.latency.writer_rate",
+          "behaviour.misc[1]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_run_fast",
+          "p5_async_fifo_r3_bench.test_slow_read_fill"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.cdc[0]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_slow_read_fill"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "behaviour.reader[0]",
+          "behaviour.reader[1]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_run_fast",
+          "p5_async_fifo_r3_bench.test_clear_run0",
+          "p5_async_fifo_r3_bench.test_inject"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.reader[3]",
+          "timing.latency.slow_read_rate"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_slow_read_fill"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "behaviour.writer[2]",
+          "registers.map.STALL_W"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_slow_read_fill"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "behaviour.inject[0]",
+          "registers.map.DATA_ERRS",
+          "registers.map.CTRL"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_inject"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "behaviour.inject[0]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_inject"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "behaviour.clear[0]",
+          "registers.map.WORDS_W",
+          "registers.map.WORDS_R"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_clear_run0"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "behaviour.clear[0]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_clear_run0"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "behaviour.clear[1]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_clear_ignored_while_run"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "behaviour.clear[0]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_clear_run0",
+          "p5_async_fifo_r3_bench.test_clear_ignored_while_run"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "behaviour.snapshot[0]",
+          "registers.map.SNAPSHOT",
+          "timing.latency.snapshot",
+          "behaviour.cdc[1]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_snapshot_hold"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "behaviour.snapshot[1]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_counter_wrap"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.writer[3]",
+          "registers.map.OVERFLOWS"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_slow_read_fill"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "behaviour.reader[2]",
+          "registers.map.UNDERFLOWS"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_run_fast"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [
+          "registers.map.DATA_ERRS"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_run_fast"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "registers.map.WORDS_W"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_run_fast"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [
+          "behaviour.snapshot[2]",
+          "registers.map.OCC_MAX"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_slow_read_fill"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "behaviour.misc[0]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_sfp_tx_disable_constant"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [
+          "behaviour.misc[0]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "behaviour.cdc[3]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [
+          "behaviour.cdc[2]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [
+          "behaviour.cdc[3]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-33",
+        "spec": [
+          "behaviour.register_bus[0]"
+        ],
+        "tests": [
+          "p5_async_fifo_r3_bench.test_reset_values"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

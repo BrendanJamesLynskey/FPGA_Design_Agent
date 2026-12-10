@@ -15,7 +15,8 @@
    "2026-12-06",
    "2026-12-07",
    "2026-12-08",
-   "2026-12-09"
+   "2026-12-09",
+   "2026-12-10"
   ],
   "prs": [
    232,
@@ -162,15 +163,23 @@
    434,
    435,
    436,
-   437
+   437,
+   439
   ],
   "values": {
    "at278_cost": 4.0777,
    "at278_rtl_reads": 1,
    "at278_turns": 103,
+   "cc7_clean": 0,
+   "cc7_cut": 0,
+   "cc7_n": 5,
+   "cc7_p4": 2,
+   "cc7_p5": 2,
+   "cc7_p6": 1,
+   "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 115,
+   "changes_n": 116,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -2915,6 +2924,13 @@
     "pages": [],
     "pr": 437,
     "title": "A model of what a real pad costs a port was built from the earlier pad measurement alone"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 439,
+    "title": "The three larger pilot designs that failed every run in the first KR260 pilot (a filter on the multiplier blocks"
    }
   ],
   "smaller": {
@@ -4048,20 +4064,51 @@
       }
      ],
      "text": "A model of what a real pad costs a port was built from the earlier pad measurement alone, as absolute delays in nanoseconds rather than a fraction of the clock period, with the register-in-the-pad case costing no route, and was tested on three new pads whose predictions were written before any build. It passed for 1 of the three (within ten percent of the tool's loop figure): the pad on a second bank of pins was matched to within a fraction of one percent (predicted over tool 1.007), while the two pads that separate drive from slew were missed (predicted over tool 1.155 and 0.886), because the model had assumed that only the slew sets the output buffer's delay and the tool's own reports show that drive sets about as much. On the board the first failures were 252.381, 315 and 393.333 MHz for the three pads, drive mattered more than slew (a ratio of 1.47 against 1.178), and the second bank's pad failed within three percent of the same setting on the first (ratio 0.985). The table was then amended with the measured values, labelled as fitted to the same builds and so not a test, and the charge was added to the characterisation flow as an opt-in setting that is off by default and leaves every existing constraint unchanged. One part, one die, two pins, an unpopulated connector."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/307_failed_pilots_cc/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/307_failed_pilots_cc/README.md"
+      },
+      {
+       "path": "results/307_failed_pilots_cc/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/307_failed_pilots_cc/summary.json"
+      },
+      {
+       "path": "reports/307_failed_pilots_cc_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/307_failed_pilots_cc_report.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-10",
+       "n": 439,
+       "title": "307: the three failed pilot designs re-run through the Claude Code arm (5 of 9 reached the stage 9 pause; two diagnosed gate faults)"
+      }
+     ],
+     "text": "The three larger pilot designs that failed every run in the first KR260 pilot (a filter on the multiplier blocks, an asynchronous FIFO, a glitch-free clock mux) were run again, nine runs through the Claude Code arm on a subscription, with the plan written down first. 5 of the 9 runs reached the pause for the programming approval (the filter 2 of three, the FIFO 2 of three, the mux 1 of three), against none of nine in the first pilot and one of eight in the second arm; no reply was cut off (0). This is now against then, not a controlled comparison: the harness, the agent and the knowledge bank all changed. None of the five passes every gate (0 have a clean final gate record): each fails the bus-skew gate because the checker reads the report text for a very long mean time between failures as a low one, and the run carried on because no later stage checks that gate. Nothing was programmed and the agent was not changed; the four runs that stopped hit a frozen architecture file, a constraint step that cannot handle a block-RAM FIFO, and a gate that sent a constraints fix to the RTL stage. Single draws."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 115 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 116 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
    "at278_rtl_reads": 1,
    "at278_turns": 103,
+   "cc7_clean": 0,
+   "cc7_cut": 0,
+   "cc7_n": 5,
+   "cc7_p4": 2,
+   "cc7_p5": 2,
+   "cc7_p6": 1,
+   "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 115,
+   "changes_n": 116,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
