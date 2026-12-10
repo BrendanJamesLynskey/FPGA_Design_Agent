@@ -1,0 +1,199 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Thu Dec 10 02:38:03 2026
+| Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_synchronizer_mtbf -file build/base/mtbf_route.rpt
+| Design       : p5_async_fifo_soak_top
+| Device       : xck26-sfvc784-2LV-c
+| Design State : Routed
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Mean Time Between Failures (MTBF) due to metastability
+
+Table of Contents
+-----------------
+1. Design summary
+2. Default Synchronizer Chain Summary
+3. Default Hard FIFO Summary
+
+1. Design summary
+-----------------
+
++----------------+-----------------+-----------------+
+| Structure Type | Total in Design | MTBF            |
++----------------+-----------------+-----------------+
+| Synchronizers  | 150             | 6.18e+124 years |
+| FIFOs          | 0               |  ---            |
+| Overall        | 150             |  ---            |
++----------------+-----------------+-----------------+
+
+
+2. Default Synchronizer Chain Summary
+-------------------------------------
+
++----------+------------------+------------------------+-----------------------+-------------------------+----------------+------------------+---------------+-------------------------------------------------------------------+
+| CDC Path |    MTBF          | Data Toggle Rate(Mtrs) | Data Sample Rate(Mhz) | Total Settling Time(ns) | Sending Domain | Receiving Domain | Number Stages | CDC Net Name                                                      |
++----------+------------------+------------------------+-----------------------+-------------------------+----------------+------------------+---------------+-------------------------------------------------------------------+
+| 1        | 2.66e+130 years  | 5.8e-07                | 156                   | 15.5                    | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/g_ctl[0].u_ctl/p_0_in[0]                            |
+| 2        | 6.18e+124 years  | 0.00331                | 156                   | 15.3                    | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/g_ctl[1].u_ctl/p_0_in[0]                            |
+| 3        | 3.68e+136 years  | 0.279                  | 156                   | 17.2                    | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/g_ret[0].u_sret/xpm_cdc_single_dest2src_inst/src_in |
+| 4        | > 1.8e+308 years | 1.74                   | 25                    | 77.9                    | gt_refclk      | sys_clk_pin      | 2             | u_core/u_core/g_ret[0].u_sret/xpm_cdc_single_src2dest_inst/src_in |
+| 5        | 5.76e+133 years  | 0.279                  | 156                   | 16.8                    | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/g_ret[1].u_sret/xpm_cdc_single_dest2src_inst/src_in |
+| 6        | > 1.8e+308 years | 1.74                   | 25                    | 77.8                    | gt_refclk      | sys_clk_pin      | 2             | u_core/u_core/g_ret[1].u_sret/xpm_cdc_single_src2dest_inst/src_in |
+| 7        | 6.72e+136 years  | 0.279                  | 156                   | 17.2                    | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/g_ret[2].u_sret/xpm_cdc_single_dest2src_inst/src_in |
+| 8        | > 1.8e+308 years | 1.74                   | 25                    | 77.9                    | gt_refclk      | sys_clk_pin      | 2             | u_core/u_core/g_ret[2].u_sret/xpm_cdc_single_src2dest_inst/src_in |
+| 9        | UNDEFINED        | 2.44                   | 25                    | INFINITE                | gt_refclk      | sys_clk_pin      | 2             | u_core/u_core/g_stat[0].u_stat/src_in                             |
+| 10       | > 1.8e+308 years | 0.242                  | 25                    | 78.3                    | gt_refclk      | sys_clk_pin      | 2             | u_core/u_core/g_stat[1].u_stat/src_in                             |
+| 11       | > 1.8e+308 years | 0.0061                 | 25                    | 78.3                    | gt_refclk      | sys_clk_pin      | 2             | u_core/u_core/u_cmd/xpm_cdc_single_dest2src_inst/src_in           |
+| 12       | 1.94e+137 years  | 0.00151                | 156                   | 17                      | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/u_cmd/xpm_cdc_single_src2dest_inst/src_in           |
+| 13       | UNDEFINED        | ZERO*                  | 25                    | 118                     | gt_refclk      | sys_clk_pin      | 3             | u_core/u_core/u_fifo/u_rptr_x/async_path[0]                       |
+| 14       | UNDEFINED        | ZERO*                  | 25                    | 118                     | gt_refclk      | sys_clk_pin      | 3             | u_core/u_core/u_fifo/u_rptr_x/async_path[1]                       |
+| 15       | UNDEFINED        | ZERO*                  | 25                    | 119                     | gt_refclk      | sys_clk_pin      | 3             | u_core/u_core/u_fifo/u_rptr_x/async_path[2]                       |
+| 16       | UNDEFINED        | ZERO*                  | 25                    | 119                     | gt_refclk      | sys_clk_pin      | 3             | u_core/u_core/u_fifo/u_rptr_x/async_path[3]                       |
+| 17       | UNDEFINED        | ZERO*                  | 25                    | 118                     | gt_refclk      | sys_clk_pin      | 3             | u_core/u_core/u_fifo/u_rptr_x/async_path[4]                       |
+| 18       | UNDEFINED        | ZERO*                  | 25                    | 118                     | gt_refclk      | sys_clk_pin      | 3             | u_core/u_core/u_fifo/u_rptr_x/async_path[5]                       |
+| 19       | UNDEFINED        | ZERO*                  | 25                    | 117                     | gt_refclk      | sys_clk_pin      | 3             | u_core/u_core/u_fifo/u_rptr_x/async_path[6]                       |
+| 20       | UNDEFINED        | ZERO*                  | 25                    | 117                     | gt_refclk      | sys_clk_pin      | 3             | u_core/u_core/u_fifo/u_rptr_x/async_path[7]                       |
+| 21       | UNDEFINED        | ZERO*                  | 25                    | 118                     | gt_refclk      | sys_clk_pin      | 3             | u_core/u_core/u_fifo/u_rptr_x/async_path[8]                       |
+| 22       | UNDEFINED        | ZERO*                  | 25                    | 117                     | gt_refclk      | sys_clk_pin      | 3             | u_core/u_core/u_fifo/u_rptr_x/async_path[9]                       |
+| 23       | 1.27e+149 years  | 3.65e-08               | 156                   | 18                      | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/u_fifo/u_wptr_x/async_path[0]                       |
+| 24       | 2.21e+147 years  | 3.65e-08               | 156                   | 17.7                    | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/u_fifo/u_wptr_x/async_path[1]                       |
+| 25       | 2.6e+146 years   | 3.65e-08               | 156                   | 17.6                    | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/u_fifo/u_wptr_x/async_path[2]                       |
+| 26       | 7.88e+144 years  | 3.65e-08               | 156                   | 17.4                    | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/u_fifo/u_wptr_x/async_path[3]                       |
+| 27       | 8.92e+141 years  | 3.65e-08               | 156                   | 17                      | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/u_fifo/u_wptr_x/async_path[4]                       |
+| 28       | 3.85e+139 years  | 3.65e-08               | 156                   | 16.7                    | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/u_fifo/u_wptr_x/async_path[5]                       |
+| 29       | 1.33e+141 years  | 3.65e-08               | 156                   | 16.9                    | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/u_fifo/u_wptr_x/async_path[6]                       |
+| 30       | 3.98e+142 years  | 3.65e-08               | 156                   | 17.1                    | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/u_fifo/u_wptr_x/async_path[7]                       |
+| 31       | 2.56e+140 years  | 3.65e-08               | 156                   | 16.8                    | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/u_fifo/u_wptr_x/async_path[8]                       |
+| 32       | 5.62e+142 years  | 1.82e-08               | 156                   | 17.1                    | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/u_fifo/u_wptr_x/async_path[9]                       |
+| 33       | > 1.8e+308 years | 0.0143                 | 25                    | 78.8                    | gt_refclk      | sys_clk_pin      | 2             | u_core/u_core/u_sreq/xpm_cdc_single_dest2src_inst/src_in          |
+| 34       | 1.65e+143 years  | 0.0143                 | 156                   | 17.9                    | sys_clk_pin    | gt_refclk        | 3             | u_core/u_core/u_sreq/xpm_cdc_single_src2dest_inst/src_in          |
+| 35       | > 1.8e+308 years | 6.25                   | 25                    | 79                      | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[0]                 |
+| 36       | > 1.8e+308 years | 6.25                   | 25                    | 79                      | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[10]                |
+| 37       | > 1.8e+308 years | 6.25                   | 25                    | 79                      | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[11]                |
+| 38       | > 1.8e+308 years | 6.25                   | 25                    | 79.1                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[12]                |
+| 39       | > 1.8e+308 years | 6.25                   | 25                    | 78.9                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[13]                |
+| 40       | > 1.8e+308 years | 6.25                   | 25                    | 79.2                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[14]                |
+| 41       | > 1.8e+308 years | 6.25                   | 25                    | 79.1                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[15]                |
+| 42       | > 1.8e+308 years | 6.25                   | 25                    | 78.9                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[16]                |
+| 43       | > 1.8e+308 years | 6.25                   | 25                    | 79                      | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[17]                |
+| 44       | > 1.8e+308 years | 6.25                   | 25                    | 79.2                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[18]                |
+| 45       | > 1.8e+308 years | 6.25                   | 25                    | 79.2                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[19]                |
+| 46       | > 1.8e+308 years | 6.25                   | 25                    | 79.1                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[1]                 |
+| 47       | > 1.8e+308 years | 6.25                   | 25                    | 78.6                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[20]                |
+| 48       | > 1.8e+308 years | 6.25                   | 25                    | 79                      | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[21]                |
+| 49       | > 1.8e+308 years | 6.25                   | 25                    | 78.4                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[22]                |
+| 50       | > 1.8e+308 years | 6.25                   | 25                    | 79.2                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[23]                |
+| 51       | > 1.8e+308 years | 6.25                   | 25                    | 79.1                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[24]                |
+| 52       | > 1.8e+308 years | 6.25                   | 25                    | 78                      | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[25]                |
+| 53       | > 1.8e+308 years | 6.25                   | 25                    | 79                      | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[26]                |
+| 54       | > 1.8e+308 years | 6.25                   | 25                    | 79.2                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[27]                |
+| 55       | > 1.8e+308 years | 6.25                   | 25                    | 79.1                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[28]                |
+| 56       | > 1.8e+308 years | 6.25                   | 25                    | 79.2                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[29]                |
+| 57       | > 1.8e+308 years | 6.25                   | 25                    | 78.4                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[2]                 |
+| 58       | > 1.8e+308 years | 6.25                   | 25                    | 79.2                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[30]                |
+| 59       | > 1.8e+308 years | 6.25                   | 25                    | 79.1                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[31]                |
+| 60       | > 1.8e+308 years | 6.25                   | 25                    | 78.9                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[3]                 |
+| 61       | > 1.8e+308 years | 6.25                   | 25                    | 78.7                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[4]                 |
+| 62       | > 1.8e+308 years | 6.25                   | 25                    | 79.2                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[5]                 |
+| 63       | > 1.8e+308 years | 6.25                   | 25                    | 78.9                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[6]                 |
+| 64       | > 1.8e+308 years | 6.25                   | 25                    | 79                      | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[7]                 |
+| 65       | > 1.8e+308 years | 6.25                   | 25                    | 78.8                    | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[8]                 |
+| 66       | > 1.8e+308 years | 6.25                   | 25                    | 79                      | usr_cclk       | sys_clk_pin      | 2             | u_core/u_core/u_wr/u_build_sync/async_path_bit[9]                 |
+| 67       | > 1.8e+308 years | 0.148                  | 25                    | 79.2                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[0]                                    |
+| 68       | > 1.8e+308 years | 0.014                  | 25                    | 79.2                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[10]                                   |
+| 69       | > 1.8e+308 years | 0.0131                 | 25                    | 78.8                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[11]                                   |
+| 70       | > 1.8e+308 years | 0.0135                 | 25                    | 79                      | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[12]                                   |
+| 71       | > 1.8e+308 years | 0.0141                 | 25                    | 79.1                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[13]                                   |
+| 72       | > 1.8e+308 years | 0.0134                 | 25                    | 79                      | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[14]                                   |
+| 73       | > 1.8e+308 years | 0.0141                 | 25                    | 79                      | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[15]                                   |
+| 74       | > 1.8e+308 years | 0.0152                 | 25                    | 79                      | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[16]                                   |
+| 75       | > 1.8e+308 years | 0.015                  | 25                    | 79.1                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[17]                                   |
+| 76       | > 1.8e+308 years | 0.0151                 | 25                    | 78.4                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[18]                                   |
+| 77       | > 1.8e+308 years | 0.0148                 | 25                    | 78.6                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[19]                                   |
+| 78       | > 1.8e+308 years | 0.014                  | 25                    | 79.2                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[1]                                    |
+| 79       | > 1.8e+308 years | 0.0148                 | 25                    | 79.1                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[20]                                   |
+| 80       | > 1.8e+308 years | 0.0143                 | 25                    | 79                      | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[21]                                   |
+| 81       | > 1.8e+308 years | 0.0158                 | 25                    | 78.4                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[22]                                   |
+| 82       | > 1.8e+308 years | 0.0187                 | 25                    | 78.7                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[23]                                   |
+| 83       | > 1.8e+308 years | 0.0219                 | 25                    | 78.7                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[24]                                   |
+| 84       | > 1.8e+308 years | 0.0285                 | 25                    | 79.1                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[25]                                   |
+| 85       | > 1.8e+308 years | 0.0414                 | 25                    | 78.9                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[26]                                   |
+| 86       | > 1.8e+308 years | 0.0682                 | 25                    | 78.8                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[27]                                   |
+| 87       | > 1.8e+308 years | 0.119                  | 25                    | 79.2                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[28]                                   |
+| 88       | > 1.8e+308 years | 0.216                  | 25                    | 78.9                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[29]                                   |
+| 89       | > 1.8e+308 years | 0.0143                 | 25                    | 79.1                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[2]                                    |
+| 90       | > 1.8e+308 years | 0.395                  | 25                    | 79.3                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[30]                                   |
+| 91       | > 1.8e+308 years | 0.726                  | 25                    | 79.2                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[31]                                   |
+| 92       | > 1.8e+308 years | 0.521                  | 25                    | 78.5                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[34]                                   |
+| 93       | > 1.8e+308 years | 0.388                  | 25                    | 78.6                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[35]                                   |
+| 94       | > 1.8e+308 years | 0.322                  | 25                    | 79.1                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[36]                                   |
+| 95       | > 1.8e+308 years | 0.29                   | 25                    | 79.1                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[37]                                   |
+| 96       | > 1.8e+308 years | 0.276                  | 25                    | 79.2                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[38]                                   |
+| 97       | > 1.8e+308 years | 0.274                  | 25                    | 79                      | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[39]                                   |
+| 98       | > 1.8e+308 years | 0.0149                 | 25                    | 78.8                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[3]                                    |
+| 99       | > 1.8e+308 years | 0.286                  | 25                    | 78.5                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[40]                                   |
+| 100      | > 1.8e+308 years | 0.286                  | 25                    | 79.2                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[41]                                   |
+| 101      | > 1.8e+308 years | 0.286                  | 25                    | 78.8                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[42]                                   |
+| 102      | > 1.8e+308 years | 0.286                  | 25                    | 79.2                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[43]                                   |
+| 103      | > 1.8e+308 years | 0.286                  | 25                    | 78                      | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[44]                                   |
+| 104      | > 1.8e+308 years | 0.0142                 | 25                    | 79.1                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[4]                                    |
+| 105      | > 1.8e+308 years | 0.0142                 | 25                    | 79                      | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[5]                                    |
+| 106      | > 1.8e+308 years | 0.0142                 | 25                    | 79.2                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[6]                                    |
+| 107      | > 1.8e+308 years | 0.0142                 | 25                    | 78.8                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[7]                                    |
+| 108      | > 1.8e+308 years | 0.0142                 | 25                    | 79.1                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[8]                                    |
+| 109      | > 1.8e+308 years | 0.0141                 | 25                    | 78.8                    | jtag_tck       | sys_clk_pin      | 2             | u_jtag/u_cmd/async_path_bit[9]                                    |
+| 110      | > 1.8e+308 years | 2.29                   | 25                    | 117                     | jtag_tck       | sys_clk_pin      | 3             | u_jtag/u_req/src_in                                               |
+| 111      | > 1.8e+308 years | 0.0043                 | 30                    | 65.8                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[0]                                   |
+| 112      | > 1.8e+308 years | 0.00355                | 30                    | 65.8                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[10]                                  |
+| 113      | > 1.8e+308 years | 0.00265                | 30                    | 65.8                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[11]                                  |
+| 114      | > 1.8e+308 years | 0.00265                | 30                    | 65.8                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[12]                                  |
+| 115      | > 1.8e+308 years | 0.00355                | 30                    | 65.6                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[13]                                  |
+| 116      | > 1.8e+308 years | 0.00265                | 30                    | 65.7                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[14]                                  |
+| 117      | > 1.8e+308 years | 0.00265                | 30                    | 65.8                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[15]                                  |
+| 118      | > 1.8e+308 years | 0.0034                 | 30                    | 65.2                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[16]                                  |
+| 119      | > 1.8e+308 years | 0.00355                | 30                    | 65.5                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[17]                                  |
+| 120      | > 1.8e+308 years | 0.0034                 | 30                    | 65.8                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[18]                                  |
+| 121      | > 1.8e+308 years | 0.00355                | 30                    | 65.9                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[19]                                  |
+| 122      | > 1.8e+308 years | 0.00322                | 30                    | 65.9                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[1]                                   |
+| 123      | > 1.8e+308 years | 0.0034                 | 30                    | 65.6                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[20]                                  |
+| 124      | > 1.8e+308 years | 0.00265                | 30                    | 65.8                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[21]                                  |
+| 125      | > 1.8e+308 years | 0.00265                | 30                    | 65.6                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[22]                                  |
+| 126      | > 1.8e+308 years | 0.0034                 | 30                    | 65.6                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[23]                                  |
+| 127      | > 1.8e+308 years | 0.00355                | 30                    | 65.3                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[24]                                  |
+| 128      | > 1.8e+308 years | 0.00355                | 30                    | 65.9                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[25]                                  |
+| 129      | > 1.8e+308 years | 0.00265                | 30                    | 65.8                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[26]                                  |
+| 130      | > 1.8e+308 years | 0.00266                | 30                    | 65.6                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[27]                                  |
+| 131      | > 1.8e+308 years | 0.00267                | 30                    | 65.8                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[28]                                  |
+| 132      | > 1.8e+308 years | 0.00345                | 30                    | 65.5                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[29]                                  |
+| 133      | > 1.8e+308 years | 0.00321                | 30                    | 65.8                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[2]                                   |
+| 134      | > 1.8e+308 years | 0.00274                | 30                    | 65.5                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[30]                                  |
+| 135      | > 1.8e+308 years | 0.00362                | 30                    | 65.6                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[31]                                  |
+| 136      | > 1.8e+308 years | 0.0977                 | 30                    | 65.7                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[32]                                  |
+| 137      | > 1.8e+308 years | 0.0972                 | 30                    | 65.8                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[33]                                  |
+| 138      | > 1.8e+308 years | 0.097                  | 30                    | 65.7                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[34]                                  |
+| 139      | > 1.8e+308 years | 0.0969                 | 30                    | 65.9                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[35]                                  |
+| 140      | > 1.8e+308 years | 0.0968                 | 30                    | 65.7                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[36]                                  |
+| 141      | > 1.8e+308 years | 0.0968                 | 30                    | 65.7                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[37]                                  |
+| 142      | > 1.8e+308 years | 0.0967                 | 30                    | 65.7                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[38]                                  |
+| 143      | > 1.8e+308 years | 0.0967                 | 30                    | 65.8                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[39]                                  |
+| 144      | > 1.8e+308 years | 0.00342                | 30                    | 65.4                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[3]                                   |
+| 145      | > 1.8e+308 years | 0.00302                | 30                    | 65.6                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[4]                                   |
+| 146      | > 1.8e+308 years | 0.00302                | 30                    | 65.7                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[5]                                   |
+| 147      | > 1.8e+308 years | 0.00302                | 30                    | 65.5                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[6]                                   |
+| 148      | > 1.8e+308 years | 0.00302                | 30                    | 65.8                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[7]                                   |
+| 149      | > 1.8e+308 years | 0.00302                | 30                    | 65.8                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[8]                                   |
+| 150      | > 1.8e+308 years | 0.00302                | 30                    | 65.7                    | sys_clk_pin    | jtag_tck         | 2             | u_jtag/u_resp/async_path_bit[9]                                   |
++----------+------------------+------------------------+-----------------------+-------------------------+----------------+------------------+---------------+-------------------------------------------------------------------+
+* Summary: Overall Synchronizer MTBF:6.18e+124 years
+
+
+3. Default Hard FIFO Summary
+----------------------------
+
+Glossary:
+
+   MTBF: Mean Time Between Failures
+   CDC: Clock Domain Crossing
+   Synchronizer Chain: A chain of registers connected as a shift register that captures a logic value from a different clock domain

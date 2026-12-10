@@ -164,29 +164,42 @@ def parse_exceptions_dpo(text: str) -> list[dict[str, Any]]:
     return rows
 
 
+_MTBF_RE = r"\s*([<>]=?)?\s*([\d.eE+-]+)\s*(year|day|hour|min|sec|s\b)"
+
+
+def _bound(s: str) -> str:
+    """The bound kind of a report_synchronizer_mtbf figure: ``>`` (at least, Vivado's ``> 1.8e+308 years`` for a figure above its range), ``<`` (at most) or
+    "" (a plain figure, or none: UNDEFINED)."""
+    m = re.match(_MTBF_RE, s)
+    return (m.group(1) or "")[:1] if m else ""
+
+
 def _years(s: str) -> float | None:
-    m = re.match(r"\s*([\d.eE+-]+)\s*(year|day|hour|min|sec|s\b)", s)
+    """A figure in years. A ``>`` figure is read as its value (a lower bound: at least that long), a ``<`` figure as its value (an upper bound); see :func:`_bound`."""
+    m = re.match(_MTBF_RE, s)
     if not m:
         return None
-    v = float(m.group(1))
+    v = float(m.group(2))
     scale = {"year": 1.0, "day": 1 / 365.25, "hour": 1 / 8766.0, "min": 1 / 525960.0, "sec": 1 / 31557600.0, "s": 1 / 31557600.0}
-    return v * scale[m.group(2)]
+    return v * scale[m.group(3)]
 
 
 def parse_mtbf(text: str) -> dict[str, Any]:
-    """report_synchronizer_mtbf: the overall synchroniser MTBF and one dict per chain (MTBF in years, None if UNDEFINED)."""
-    res: dict[str, Any] = {"overall_years": None, "overall_text": "", "n_sync": 0, "chains": []}
+    """report_synchronizer_mtbf: the overall synchroniser MTBF and one dict per chain (MTBF in years, None if UNDEFINED; ``mtbf_bound`` is ``>`` for
+    a figure Vivado writes as ``> 1.8e+308 years`` (at least that value), ``<`` for an upper bound, "" for a plain figure; brief 308)."""
+    res: dict[str, Any] = {"overall_years": None, "overall_bound": "", "overall_text": "", "n_sync": 0, "chains": []}
     m = re.search(r"\|\s*Synchronizers\s*\|\s*(\d+)\s*\|\s*([^|]+?)\s*\|", text)
     if m:
         res["n_sync"] = int(m.group(1))
         res["overall_text"] = m.group(2)
         res["overall_years"] = _years(m.group(2))
+        res["overall_bound"] = _bound(m.group(2))
     if "Synchronizer Chain Summary" in text:
         body = text.rsplit("Synchronizer Chain Summary", 1)[1]
         for line in body.splitlines():
             f = [x.strip() for x in line.strip().strip("|").split("|")]
             if len(f) >= 9 and f[0].isdigit():
-                res["chains"].append({"path": int(f[0]), "mtbf_text": f[1], "mtbf_years": _years(f[1]),
+                res["chains"].append({"path": int(f[0]), "mtbf_text": f[1], "mtbf_years": _years(f[1]), "mtbf_bound": _bound(f[1]),
                                       "toggle_mtrs": f[2], "sample_mhz": f[3], "settling_ns": f[4],
                                       "src_clock": f[5], "dst_clock": f[6], "stages": f[7], "net": f[8]})
             elif "Hard FIFO Summary" in line:
@@ -420,10 +433,11 @@ def evaluate(build_dir: Path, crossings: list[dict[str, Any]] | None = None, mtb
                 static = str(c["toggle_mtrs"]).upper().startswith("ZERO") or str(c["settling_ns"]).upper().startswith("INFINITE")
                 if c["mtbf_years"] is None and gate_mtbf and static:
                     continue                      # static data: no failure rate to compute (UG835), not a miss
-                if c["mtbf_years"] is None or c["mtbf_years"] < target:
-                    findings.append({"code": "CDCM-MTBF-LOW", "level": mlevel, "net": c["net"], "mtbf": c["mtbf_text"], "target_years": target})
-            if (not gate_mtbf or scope == "system") and mtbf["overall_years"] is not None and mtbf["overall_years"] < target:
-                findings.append({"code": "CDCM-MTBF-LOW", "level": mlevel, "net": "overall", "mtbf": mtbf["overall_text"], "target_years": target})
+                # a "> X" figure is at least X: it meets the target when X does; a "< X" figure is at most X and never shows the target met
+                if c["mtbf_years"] is None or c["mtbf_years"] < target or c["mtbf_bound"] == "<":
+                    findings.append({"code": "CDCM-MTBF-LOW", "level": mlevel, "net": c["net"], "mtbf": c["mtbf_text"], "bound": c["mtbf_bound"], "target_years": target})
+            if (not gate_mtbf or scope == "system") and mtbf["overall_years"] is not None and (mtbf["overall_years"] < target or mtbf["overall_bound"] == "<"):
+                findings.append({"code": "CDCM-MTBF-LOW", "level": mlevel, "net": "overall", "mtbf": mtbf["overall_text"], "bound": mtbf["overall_bound"], "target_years": target})
             if gate_mtbf and scope == "system" and mtbf["overall_years"] is None and mtbf["n_sync"]:
                 findings.append({"code": "CDCM-MTBF-LOW", "level": "gate", "net": "overall", "mtbf": mtbf["overall_text"], "target_years": target})
     elif gate_mtbf:
