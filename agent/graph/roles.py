@@ -21,6 +21,7 @@ from pathlib import Path
 
 from agent.core.security import PathJail, SecurityError
 from agent.core.session import Session
+from flow.architecture import CHANGE_REQUEST
 
 #: brief 254: the gap report of brief 229. Every role the note reaches (the Modeller, the Verifier and the Designer, stages 1 to 9) may write it; before this the
 #: write tool refused it ("the rtl sub-agent may not write GAP_REPORT.yaml", brief 253's plant_r7 log), so no role could ever raise a gap. The Clarifier (stage 0)
@@ -51,7 +52,7 @@ ROLES: dict[str, dict[str, tuple[str, ...]]] = {
     "tests": {"read": ("spec.yaml", "model.py", "data/*", "tests/*", "verif/*", "probes.yaml", "BRINGUP.md", "hw_checks.py", GAP_REPORT),
               "write": ("tests/*", "verif/*", "hw_checks.py", GAP_REPORT)},       # hw_checks.py: stage 9 bring-up checks, against the model
     "rtl": {"read": ("*",), "write": ("rtl/*", "build.yaml", "design.xdc", "probes.yaml", "BRINGUP.md",
-                                      "ARCHITECTURE.md", "architecture.yaml", "hw_checks.py", "lint/*", "BUILD_NOTE.md", GAP_REPORT)},
+                                      "ARCHITECTURE.md", "architecture.yaml", "hw_checks.py", "lint/*", "BUILD_NOTE.md", GAP_REPORT, CHANGE_REQUEST)},
 }
 #: tool names each role may call at all (on top of the stage's own list)
 ROLE_TOOLS = {"clarify": {"read_file", "write_file", "list_files", "search_docs", "load_skill"},
@@ -93,7 +94,9 @@ class RoleJail(PathJail):
         if write and self.role == "rtl" and inside in ("architecture.yaml", "ARCHITECTURE.md") \
                 and (self.root / "build" / "approvals" / "architecture.json").is_file():
             raise SecurityError("role", f"{inside} is approved and frozen; a change goes back to the architecture stage "
-                                        f"for a new approval (brief 05d)")
+                                        f"for a new approval (brief 05d). To ask for one, write {CHANGE_REQUEST} in the design directory: a mapping with "
+                                        f"'reason' (why the architecture must change) and 'change' (the edit you propose, as a diff or in words); the run "
+                                        f"then goes back to the architecture stage with both, and the approval step decides (brief 309)")
         if write and inside in (APPROVALS_FILE, REQUIREMENTS_DOC, VERIFICATION_PLAN_DOC, DESIGN_SPEC_DOC):
             raise SecurityError("role", f"the {self.role} sub-agent may not write {inside}: the generated documents are written by code from the records, "
                                         f"and an approval ({APPROVALS_FILE}) is the user's alone (brief 267)")

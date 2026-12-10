@@ -250,13 +250,105 @@ def digest(design: Path) -> str:
 
 def write_approval(design: Path, by: str, source: str, note: str = "") -> dict[str, Any]:
     """Record an approval. ``by``: ``owner`` (a person approved it), ``auto`` (``--review off``). ``source``:
-    ``agent`` (the agent wrote it) or ``owner`` (the owner supplied or edited it)."""
+    ``agent`` (the agent wrote it) or ``owner`` (the owner supplied or edited it).
+
+    Brief 309: a copy of the approved files is kept (``build/approvals/architecture_approved/``). An approval after an earlier one, with the files
+    different from that copy, is a **change of the frozen architecture**: it is recorded with its unified diff, the reason (the change request
+    that sent the run back to stage 1, when there was one) and who approved it, in ``build/approvals/architecture_changes.json``."""
     rec = {"decision": "approve", "by": by, "source": source, "note": note, "sha256": digest(design),
            "time": time.strftime("%Y-%m-%d %H:%M:%S")}
+    _record_change(design, rec)
     p = design / APPROVAL
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(rec, indent=1) + "\n")
+    _keep_copy(design)
     return rec
+
+
+# ---- the change path for the frozen architecture (brief 309) ----------------------------------------------------------------------------
+#: A sub-agent after the architecture stage may not write the approved ``architecture.yaml`` (the write is refused: ``roles.RoleJail``). When a repair
+#: needs a change to it, the Designer writes this file instead (``reason``: why, ``change``: the proposed edit, as a diff or a description). The stage
+#: machine takes it at the end of the visit, sends the run to stage 1 with both texts, and the architecture stage's own exit and approval step (the
+#: owner's, or automatic with ``--review off``, exactly as for the first approval) accept the new file. Stage 1's visit limit bounds a loop of requests.
+CHANGE_REQUEST = "ARCH_CHANGE_REQUEST.yaml"
+_APPROVED_COPY = Path("build") / "approvals" / "architecture_approved"
+_PENDING = Path("build") / "approvals" / "architecture_change_pending.json"
+_CHANGES = Path("build") / "approvals" / "architecture_changes.json"
+
+
+def read_change_request(design: Path) -> dict[str, Any] | None:
+    """The request in the design directory: ``None`` when there is none, else ``{"reason", "change", "problems"}`` (``problems`` lists what makes it
+    unusable: no reason, no change, not a mapping)."""
+    p = design / CHANGE_REQUEST
+    if not p.is_file():
+        return None
+    try:
+        data = yaml.safe_load(p.read_text())
+    except yaml.YAMLError as e:
+        return {"reason": "", "change": "", "problems": [f"{CHANGE_REQUEST} is not valid YAML: {' '.join(str(e).split())[:160]}"]}
+    if not isinstance(data, dict):
+        return {"reason": "", "change": "", "problems": [f"{CHANGE_REQUEST} must be a mapping with 'reason' and 'change'"]}
+    reason, change = str(data.get("reason") or "").strip(), str(data.get("change") or "").strip()
+    problems = [f"{CHANGE_REQUEST}: '{k}' is empty" for k, v in (("reason", reason), ("change", change)) if not v]
+    return {"reason": reason, "change": change, "problems": problems}
+
+
+def take_change_request(design: Path, from_stage: int | None = None) -> dict[str, Any] | None:
+    """Move a valid request out of the design directory into the pending record (so the next visit does not route again); ``None`` when there is no valid one."""
+    r = read_change_request(design)
+    if r is None or r["problems"]:
+        return None
+    rec = {"reason": r["reason"], "change": r["change"], "from_stage": from_stage, "time": time.strftime("%Y-%m-%d %H:%M:%S")}
+    p = design / _PENDING
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(json.dumps(rec, indent=1) + "\n")
+    (design / CHANGE_REQUEST).unlink()
+    return rec
+
+
+def pending_change(design: Path) -> dict[str, Any] | None:
+    try:
+        return json.loads((design / _PENDING).read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def change_records(design: Path) -> list[dict[str, Any]]:
+    try:
+        return json.loads((design / _CHANGES).read_text())
+    except (OSError, ValueError):
+        return []
+
+
+def _keep_copy(design: Path) -> None:
+    d = design / _APPROVED_COPY
+    d.mkdir(parents=True, exist_ok=True)
+    for n in FILES:
+        if (design / n).is_file():
+            (d / n).write_text((design / n).read_text())
+
+
+def _record_change(design: Path, rec: dict[str, Any]) -> None:
+    import difflib
+    d = design / _APPROVED_COPY
+    if not d.is_dir():
+        return                                       # the first approval: nothing to change from
+    diff: list[str] = []
+    for n in FILES:
+        old = (d / n).read_text().splitlines(keepends=True) if (d / n).is_file() else []
+        new = (design / n).read_text().splitlines(keepends=True) if (design / n).is_file() else []
+        diff += list(difflib.unified_diff(old, new, f"approved/{n}", f"proposed/{n}"))
+    pend = pending_change(design)
+    if not diff:
+        (design / _PENDING).unlink(missing_ok=True)      # a request that led to no change leaves nothing to attach to a later one
+        return
+    row = {"time": rec["time"], "by": rec["by"], "source": rec["source"],
+           "reason": (pend or {}).get("reason") or "no change request: the architecture stage was visited again after a failure and changed the files",
+           "requested_change": (pend or {}).get("change"), "requested_from_stage": (pend or {}).get("from_stage"),
+           "diff": "".join(diff), "sha256": rec["sha256"]}
+    p = design / _CHANGES
+    p.write_text(json.dumps([*change_records(design), row], indent=1) + "\n")
+    (design / _PENDING).unlink(missing_ok=True)
 
 
 def read_approval(design: Path) -> dict[str, Any] | None:

@@ -126,6 +126,35 @@ def run(argv: list[str], *, cwd: Path, env: dict[str, str], timeout: float, inpu
             f.close()
 
 
+#: brief 309: ``claude auth status --json`` answers per (CLI path, token present); the answer does not change inside a process, so it is asked once.
+_LOGIN_CACHE: dict[tuple, dict[str, Any]] = {}
+#: the only fields of the CLI's answer that are kept: no account name, no e-mail, no directory, never a token
+_LOGIN_KEYS = {"loggedIn": "logged_in", "authMethod": "auth_method", "apiProvider": "api_provider"}
+
+
+def login_source(env: dict[str, str], cwd: Path, exe: str = EXE) -> dict[str, Any]:
+    """Brief 309 (307's w7: 55 text calls had no session init event, so no ``apiKeySource`` was recorded): where the login of a headless call comes from.
+
+    A JSON text call has no init event, so the source is asked of the CLI itself once per process: ``claude auth status --json`` in the same isolated
+    environment the calls use (no model call, no spend). Returns ``{"auth_method", "api_provider", "logged_in", "via"}`` taken from its answer
+    (``auth_method`` ``oauth_token`` is the Max-plan login; ``api_key`` would be an API key). Only those fields are kept, so no token, e-mail or directory
+    is ever stored. When the CLI cannot be asked, ``logged_in`` is ``None`` and ``auth_method`` is ``"unknown"``: a gap that is recorded, never an error."""
+    import json
+    key = (shutil.which(exe) or exe, bool(env.get("CLAUDE_CODE_OAUTH_TOKEN")), bool(env.get("ANTHROPIC_API_KEY")))
+    if key in _LOGIN_CACHE:
+        return dict(_LOGIN_CACHE[key])
+    rec: dict[str, Any] = {"auth_method": "unknown", "api_provider": None, "logged_in": None, "via": "claude auth status --json"}
+    try:
+        p = subprocess.run([shutil.which(exe) or exe, "auth", "status", "--json"], cwd=cwd, env=env, capture_output=True, text=True, timeout=60)
+        data = json.loads(p.stdout)
+        if isinstance(data, dict):
+            rec.update({v: data.get(k) for k, v in _LOGIN_KEYS.items() if k in data})
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    _LOGIN_CACHE[key] = rec
+    return dict(rec)
+
+
 def text_call(system: str, user: str, *, model: str, effort: str | None = None, timeout_s: float = 900,
               prefix: str = "fda_cc_") -> dict[str, Any]:
     """One tool-less single-turn call; returns the parsed ``--output-format json`` result (``{}`` when it was not JSON).
@@ -142,11 +171,15 @@ def text_call(system: str, user: str, *, model: str, effort: str | None = None, 
         raise ArmBlocked("CLAUDE_CODE_OAUTH_TOKEN is not set and the token file is missing")
     work = Path(tempfile.mkdtemp(prefix=prefix))
     try:
-        p = run(build_argv(system=system, prompt=user, model=model, effort=effort), cwd=work,
-                env=arm.isolated_env(work, token), timeout=timeout_s)
+        env = arm.isolated_env(work, token)
+        login = login_source(env, work)                   # brief 309: the JSON result carries no init event, so ask the CLI once where the login comes from
+        p = run(build_argv(system=system, prompt=user, model=model, effort=effort), cwd=work, env=env, timeout=timeout_s)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     try:
-        return json.loads(p.stdout)
+        out = json.loads(p.stdout)
     except ValueError:
-        return {}
+        out = {}
+    if isinstance(out, dict) and "apiKeySource" in out:   # a CLI that puts it in the result: that value wins, it is the call's own
+        login = {**login, "api_key_source": out["apiKeySource"]}
+    return {**out, "fda_login": login} if isinstance(out, dict) else out

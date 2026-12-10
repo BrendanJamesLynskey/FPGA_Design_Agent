@@ -3002,6 +3002,9 @@ def _advance_core(rt: Runtime, n: int, state: State) -> dict:
     if n == 9 and state.get("hw_approved") and not (state.get("evidence") or {}).get("bringup"):
         return {"stage": 9}                                   # approved: run stage 9 again with hardware
     fails = state.get("fails") or []
+    ch = arch_change_step(rt, n, state)                               # brief 309: a change to the frozen architecture file, asked for by a later stage
+    if ch is not None:
+        return ch
     if getattr(rt.cfg, "spec_return", "off") == "on" and n >= 1:       # brief 229: a gap report, or a cause the tools found in the specification
         upd = spec_return_step(rt, n, state)
         if upd is not None:
@@ -3026,6 +3029,36 @@ def _advance_core(rt: Runtime, n: int, state: State) -> dict:
     if n == 9 or (rt.cfg.stop_after is not None and n >= rt.cfg.stop_after):
         return {"stop": stop_status(rt)}
     return {"stage": n + 1}
+
+
+def arch_change_step(rt: Runtime, n: int, state: State) -> dict | None:
+    """Brief 309: the change path for the approved, frozen ``architecture.yaml``. A sub-agent after stage 1 cannot write it (``roles.RoleJail``); when a repair needs
+    a change it writes ``ARCH_CHANGE_REQUEST.yaml`` (a reason and the proposed change). At the end of the visit the request is taken, logged, and the run goes to
+    stage 1 with both texts as the note, whatever else the visit ended on. Stage 1's own exit gate and its approval step then decide, exactly as for the first
+    approval (the owner, or automatic with ``--review off``; ``flow.architecture.write_approval`` records the diff, the reason and who approved it in
+    ``build/approvals/architecture_changes.json``). The stage's visit count is not reset, so stage 1's visit limit bounds a loop of requests. ``None`` when there
+    is no request, the stage is not after stage 1, or the request is not usable (it stays in place, and its problems go to the next visit as a note)."""
+    if n < 2:
+        return None
+    req = arch_mod.read_change_request(rt.design)
+    if req is None:
+        return None
+    if req["problems"]:
+        log_routing_event(rt, "arch_change_request_unusable", from_stage=n, problems=req["problems"])
+        (rt.design / arch_mod.CHANGE_REQUEST).unlink()
+        return None
+    rec = arch_mod.take_change_request(rt.design, n)
+    log_routing_event(rt, "arch_change_requested", from_stage=n, to_stage=1, reason=rec["reason"][:300])
+    old_v = state.get("visits") or {}
+    upd: dict[str, Any] = {"stage": 1, "visits": visits_after_route(old_v, n, 1), "note_role": "rtl",
+                           "note": ("A later stage asks for a change to the approved architecture (brief 309). Reason: " + rec["reason"]
+                                    + "\nProposed change: " + rec["change"]
+                                    + "\nChange architecture.yaml and ARCHITECTURE.md only as far as this needs, and keep the rest as approved; the "
+                                    "change is recorded with its diff and goes through the architecture approval again.")}
+    hist = state.get("history") or []
+    if hist and hist[-1].get("gated", True):
+        upd["history"] = [*hist[:-1], {**hist[-1], "cause": "arch_change_request", "routed_to": {"stage": 1, "stage_name": MACHINE[1].name}}]
+    return upd
 
 
 def spec_return_step(rt: Runtime, n: int, state: State) -> dict | None:

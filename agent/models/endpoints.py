@@ -378,6 +378,6 @@ class ClaudeCodeChat:
                 f.write(json.dumps({"tag": self.label, "role": self.label, "model_requested": self.model, "effort": self.effort or "cli-default",
                                     "turns": res.get("num_turns"), "wall_s": round(time.time() - t0, 1), "is_error": res.get("is_error"),
                                     "tokens": tok_in + tok_out, "cost_usd": "unreported",
-                                    "plan_cost_estimate_usd": res.get("total_cost_usd")}) + "\n")
+                                    "plan_cost_estimate_usd": res.get("total_cost_usd"), "login": res.get("fda_login")}) + "\n")   # brief 309
         return Reply(text=str(res.get("result", "")), tool_calls=[], prompt_tokens=tok_in, completion_tokens=tok_out, cost=0.0,
                      seconds=round(time.time() - t0, 2), provider="claude_code")

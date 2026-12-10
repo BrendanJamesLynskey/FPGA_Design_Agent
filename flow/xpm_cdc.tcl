@@ -46,6 +46,14 @@ proc xpm_amd_applied {} {
     return $res
 }
 
+# Brief 309 (307's p5 run 3 and p4 run 2: "no RAM clock or output pins found" for a FIFO in block RAM): the write-side clock pins of a FIFO memory's cells.
+# Distributed RAM (RAM32M16, RAM64M8, RAM64X1D, ...) is clocked by WCLK, or by CLK for the single-port RAM*X1S; a block RAM (RAMB18/RAMB36, 7 series E1 and
+# UltraScale+ E2) writes through port B, CLKBWRCLK, in the simple-dual-port mode xpm_memory_sdpram uses (its read port is CLKARDCLK, which this never names:
+# the read clock's own paths to the read-side registers are not relaxed).
+proc xpm_ram_write_clk_pins {ram} {
+    return [get_pins -quiet -of_objects $ram -filter {REF_PIN_NAME == CLK || REF_PIN_NAME == WCLK || REF_PIN_NAME == CLKBWRCLK}]
+}
+
 proc apply_xpm_cdc_constraints {} {
     set amd [xpm_amd_applied]
     # xpm_cdc_single, xpm_cdc_sync_rst: false path to the first synchroniser stage
@@ -114,7 +122,7 @@ proc apply_xpm_cdc_constraints {} {
     }
     foreach root $froots {
         set ram [get_cells -quiet -hierarchical -filter "NAME =~ ${root}.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/* && REF_NAME =~ RAM*"]
-        set clkpins [get_pins -quiet -of_objects $ram -filter {REF_PIN_NAME == CLK || REF_PIN_NAME == WCLK}]
+        set clkpins [xpm_ram_write_clk_pins $ram]
         set outpins [get_pins -quiet -of_objects $ram -filter {DIRECTION == OUT}]
         if {[llength $clkpins] == 0 || [llength $outpins] == 0} { error "xpm_cdc: FIFO $root: no RAM clock or output pins found" }
         set clk [get_clocks -quiet -of_objects [lindex $clkpins 0]]

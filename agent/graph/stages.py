@@ -36,7 +36,7 @@ MACHINE: tuple[Stage, ...] = (
     Stage(1, "board-and-device-planning", (*FILES, "board_constraints", "check_constraints", "gates", "check", "gt_plan", "ip_lookup"),
           ("arch_note", "arch_yaml", "inventory"), (0,), _L),
     Stage(2, "rtl-design-creation", (*FILES, "lint", "simulate", "formal", "gates", "check", "gt_plan"),
-          ("arch_approved", "lint", "model_contract", "simulate", "standards_rtl", "constants", "verif_v3", "stage_rtl", "report_gates"), (0, 1),
+          ("arch_approved", "lint", "model_contract", "simulate", "standards_rtl", "constants", "verif_v3", "stage_rtl", "report_gates"), (0, 1, 3),   # brief 309: 3, a report-gate finding the XDC fixes
           {"turns": 80, "seconds": 3600, "usd": 0.80}),      # 05g: 60 -> 80, the tests role keeps a reserve (run.ROLE_TURN_RESERVE)
     Stage(3, "constraints", (*FILES, "board_constraints", "check_constraints", "build", "gates", "report", "check", "gt_plan"), ("constants", "constraints_post_synth", "report_gates"), (2,), _L),   # f2-stage3-io: + report
     Stage(4, "synthesis", (*FILES, "build", "gates", "report", "check"), ("stage_post_synth", "standards_post_synth", "report_gates"), (1, 2, 3), _L),
@@ -388,7 +388,7 @@ def classify(stage: Stage, fails: list[str]) -> str | None:
     if "snapshot verification:" in text:
         return "rtl"                     # brief 265: the simulation of the RTL snapshot being built fails: the RTL's (stage 2's repair loop)
     if "report gate RPT-" in text:
-        return "rtl"                     # brief 209a: a path that cannot close, too many control sets or an unused generic is the RTL's
+        return report_gate_cause(fails)   # brief 209a: a path that cannot close, too many control sets or an unused generic is the RTL's; brief 309: unless the XDC fixes it
     if "constants CONST-CLK" in text:
         return "constraints"             # a clock period against the board file is the constraints' to fix
     if "constants CONST-ID-01" in text and "held by spec.yaml" in text:
@@ -404,8 +404,9 @@ def classify(stage: Stage, fails: list[str]) -> str | None:
     if stage.n == 4 and "standards STD-" in text:
         return "constraints"             # CDC and clock-network findings after synthesis are constraint-shaped
     if stage.n == 2 and "standards STD-" in text:
-        # a finding in the (frozen) architecture.yaml is the architecture's to fix, not the Designer's
-        return "arch" if all("architecture.yaml:" in f for f in fails if "standards STD-" in f) else "rtl"
+        # a finding in the (frozen) architecture.yaml is the architecture's to fix, not the Designer's; brief 309: so is a declaration the finding says
+        # architecture.yaml lacks (a clock mux the spec asks for, a clock gate), which the Designer can never write there
+        return "arch" if all("architecture.yaml:" in f or _ARCH_DECLARATION.search(f) for f in fails if "standards STD-" in f) else "rtl"
     if stage.n == 2 and "model" in text and "spec" in text:
         return "spec"
     if stage.n in (4, 8) and any(k in text for k in ("unconstrained", "TIMING", "XDC", "methodology")):
@@ -427,6 +428,28 @@ def classify(stage: Stage, fails: list[str]) -> str | None:
             return None
         return "timing" if "bitstream" in text else ("rtl" if "bring-up" in text else None)
     return None
+
+
+#: brief 309: a standards finding that names a missing declaration in architecture.yaml as what it needs ("a clock mux not declared in architecture.yaml clock_muxes")
+_ARCH_DECLARATION = re.compile(r"\bnot declared in architecture\.yaml\b")
+#: brief 309: the constraint-side RPT-LL-02 findings. A path with a requirement of 0 ns is two clocks that Vivado times as one (they meet in a mux or a
+#: generated clock's source): no pipelining of the RTL changes a requirement, the clock groups, clock sense or false path in the XDC do. An endpoint on an
+#: asynchronous set or clear pin is a reset path into a synchroniser (recovery is a constraint matter: false path or max delay on the reset). A path
+#: from or to a Gray-coded pointer is a crossing the XDC bounds (set_max_delay -datapath_only, set_bus_skew, asynchronous clock groups).
+_RPT_ZERO_REQ = re.compile(r"requirement 0(?:\.0+)? ns")
+_RPT_ASYNC_PIN = re.compile(r"/(?:PRE|CLR|ACLR|ARST|SET|RST)\b[:\s]")
+_RPT_GRAY = re.compile(r"(?:gray|gry|_gc_|_g2b|_b2g)", re.I)
+
+
+def report_gate_cause(fails: list[str]) -> str:
+    """Brief 309: where a report-gate failure (RPT-LL-02, RPT-CS-02, RPT-LOG-03) goes. ``constraints`` only when every blocking finding is an RPT-LL-02
+    whose cause the XDC owns (a 0 ns requirement, an asynchronous reset pin, a Gray-coded crossing), and nothing else failed; one logic finding, any other code or
+    any other failing gate keeps the
+    run with the RTL (``rtl``), which is repaired first. 307's p6 run 3 sent such a failure to the RTL stage three times; the fix was in the XDC."""
+    rows = [f for f in fails if "report gate RPT-" in f]
+    if len(rows) == len(fails) and rows and all("report gate RPT-LL-02" in f and (_RPT_ZERO_REQ.search(f) or _RPT_ASYNC_PIN.search(f) or _RPT_GRAY.search(f)) for f in rows):
+        return "constraints"
+    return "rtl"
 
 
 def resource_cause(fails: list[str]) -> str:

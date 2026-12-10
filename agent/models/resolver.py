@@ -236,7 +236,8 @@ class Resolver:
                                         "purpose": e.purpose, "endpoint": e.endpoint, "entry_hash": e.hash, "table_hash": self.table.hash,
                                         "effort": effort or "cli-default", "claude_code_version": None, "turns": res.get("num_turns"),
                                         "wall_s": round(time.time() - t0, 1), "is_error": res.get("is_error"), "tokens": tok,
-                                        "cost_usd": "unreported", "plan_cost_estimate_usd": res.get("total_cost_usd")}) + "\n")
+                                        "cost_usd": "unreported", "plan_cost_estimate_usd": res.get("total_cost_usd"),
+                                        "login": res.get("fda_login")}) + "\n")       # brief 309: where the login came from (no token)
             self.log_text_call(e, time.time() - t0, tokens=None)
             if res.get("is_error") and any(k in str(res.get("result", "")).lower() for k in ("login", "authenticat", "oauth", "401")):
                 raise ArmBlocked("Claude Code could not authenticate: " + str(res.get("result", ""))[:200])
