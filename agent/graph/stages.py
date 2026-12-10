@@ -324,8 +324,10 @@ def exit_check(stage: Stage, ev: dict[str, Any]) -> tuple[bool, list[str]]:
                                                         {"post_synth_no_unconstrained_endpoints",
                                                          "post_synth_methodology_no_critical"}))
         elif g == "timing":
-            ok, why = _stage_pass(ev.get("gates_base"), "post_route", only=_with_exceptions(ev.get("gates_base"), "post_route",
-                                                                                           _ROUTE_RULES))
+            # brief 308: stage 5 sends every post-route gate failure here (classify: "timing"), so this stage reads every post-route gate except the
+            # ones stages 7 (power) and 8 (drc) own. It read only _ROUTE_RULES and the exception/I-O gates before, so a stage-5 failure on another
+            # gate (post_route_bus_skew_met) passed here untouched and the run went on to the programming pause.
+            ok, why = _stage_pass(ev.get("gates_base"), "post_route", skip=_POWER_RULES | _DRC_RULES)
         elif g == "power":
             ok, why = _stage_pass(ev.get("gates_base"), "post_route", only=_POWER_RULES)
             if ok and ev.get("power_ok") is False:
@@ -413,7 +415,7 @@ def classify(stage: Stage, fails: list[str]) -> str | None:
     if stage.n == 5:
         return "timing"
     if stage.n == 6:
-        return "constraints" if "unconstrained" in text or "cdc" in text else "rtl"
+        return "constraints" if "unconstrained" in text or "cdc" in text or "bus_skew" in text else "rtl"   # brief 308: a skew or MTBF finding is the constraints' (set_bus_skew, max_delay, async groups)
     if stage.n == 7:
         return "rtl"
     if stage.n == 9:

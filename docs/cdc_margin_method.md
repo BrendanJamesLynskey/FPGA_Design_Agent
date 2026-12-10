@@ -192,6 +192,11 @@ turns the MTBF finding from an advisory into a gate:
 
 A spec with no requirement keeps the old behaviour: an advisory against the default target.
 
+**Figures with a bound (brief 308).** Vivado writes a figure above its range as `> 1.8e+308 years`. The parser reads it as a lower bound: the value is 1.8e+308 years, the
+chain's `mtbf_bound` is `>`, and it meets any target up to that value. A `< X` figure is an upper bound and never shows a target met. A finding records the bound
+(`bound`: `>`, `<` or empty) so that a report prints it. No threshold changed. Before brief 308 the leading `>` made the figure unreadable (None), and every such chain
+failed the gate `CDCM-MTBF-LOW` and with it `post_route_bus_skew_met` (a chain with no figure is a miss unless its data is static).
+
 ## 4b. Pulse spacing, configuration applied at a point, and the time value (brief 252; Edwards 2026 ch. 5.4, 5.5, 5.8)
 
 Three more intents of a crossing, each stated by the design and checked before any routing (rules `HDL-CDC-04`, `HDL-CDC-05`; standards `STD-CDC-03`, `STD-CDC-04`):
