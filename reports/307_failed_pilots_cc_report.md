@@ -11,7 +11,7 @@ Results: [results/307_failed_pilots_cc/README.md](../results/307_failed_pilots_c
 ## Done
 
 1. Pre-registered 9 runs (p4, p5, p6 x 3, one at a time, order fixed), the settings, the pinned CLI, the stop classes, the infrastructure rule and the usage rules; one smoke turn (not scored) confirmed `apiKeySource: none` and endpoint `claude_code` before the first run.
-2. Ran all 9 through `--harness claude_code --cc-model claude-sonnet-5-5 --oracle claude_code` on the subscription, each in its own heavy slot (slot 2 was admitted every time; Vivado declared 6G), 2026-12-09 22:48 to 2026-12-10 15:23. No run was an infrastructure failure, so none was re-run.
+2. Ran all 9 through `--harness claude_code --cc-model claude-sonnet-5-5 --oracle claude_code` on the subscription, each in its own heavy slot (slot 2 for 6 runs, slot 1 for 3; p6 run 1 waited for a slot about 10 minutes; Vivado declared 6G), 2026-12-09 22:48 to 2026-12-10 15:23. No run was an infrastructure failure, so none was re-run.
 3. Recorded every run (derived by `record_run.py`), diagnosed the 4 that did not reach stage 9 and the gate record of the 5 that did, grouped the causes and ranked generic fixes below. No agent change.
 
 ## Results
