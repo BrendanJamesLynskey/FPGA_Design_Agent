@@ -1,0 +1,1183 @@
+{
+  "design": "p4_fir_dsp_r3",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "fir_bench",
+            "fir_struct"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "35/35",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 90,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 75,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat) [testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet [testplan asked 60%, the floor is 70% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 60%, the floor is 70% (flow/verif_floors.yaml)"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-01:hardware=pending",
+            "REQ-02:hardware=pending",
+            "REQ-03:hardware=pending",
+            "REQ-04:hardware=pending",
+            "REQ-09:hardware=pending",
+            "REQ-10:hardware=pending",
+            "REQ-11:hardware=pending",
+            "REQ-12:analysis=fail",
+            "REQ-13:analysis=fail",
+            "REQ-14:analysis=fail",
+            "REQ-16:analysis=fail",
+            "REQ-17:analysis=fail",
+            "REQ-20:hardware=pending",
+            "REQ-24:hardware=pending",
+            "REQ-25:hardware=pending",
+            "REQ-36:hardware=pending",
+            "REQ-38:hardware=pending",
+            "REQ-40:hardware=pending",
+            "REQ-41:analysis=fail",
+            "REQ-42:analysis=fail",
+            "REQ-43:analysis=fail",
+            "REQ-43:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "Register ID at 0x000 reads 0x20940001.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_reset_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "Register ID at 0x000 reads 0x20940001.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "Register BUILD at 0x004 reads the USR_ACCESSE2 word of the bitstream.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Register SCRATCH at 0x008 reads back the 32-bit value written.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_scratch_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Register SCRATCH at 0x008 reads back the 32-bit value written.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "Register SCRATCH resets to 0.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_reset_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "Register SCRATCH resets to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "Unmapped addresses read 0.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_unmapped",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "Writes to unmapped addresses change no register.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_unmapped",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "h_rdata shows the addressed register within 2 clocks after h_re.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_read_window_hold",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "h_rdata shows the addressed register within 2 clocks after h_re.",
+      "method": "formal",
+      "artefact": "fir_bench.test_read_window_hold",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the 2-clock read window is checked by the cocotb bench against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "h_rdata holds its value after it shows the addressed register until the next h_re.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_read_window_hold",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "h_rdata holds its value after it shows the addressed register until the next h_re.",
+      "method": "formal",
+      "artefact": "fir_bench.test_read_window_hold",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so h_rdata holding is checked in simulation, with writes and address changes on the bus.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "Every output equals the bit-exact result of the formula (sum of h[k]*x[n-k] + 0x4000) >>> 15 saturated to 16-bit signed, for an impulse input.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_impulse",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "Every output equals the bit-exact result of the formula (sum of h[k]*x[n-k] + 0x4000) >>> 15 saturated to 16-bit signed, for an impulse input.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "Every output equals the bit-exact formula result for a step input.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_step",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "Every output equals the bit-exact formula result for a step input.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "Every output equals the bit-exact formula result for 10,000 random samples sent in chunks of 1,000 with no CLEAR between chunks.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_random_chunks",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "Every output equals the bit-exact formula result for 10,000 random samples sent in chunks of 1,000 with no CLEAR between chunks.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The filter uses 16 multipliers by pre-adding the symmetric tap pairs.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "fail",
+      "detail": "gate post_synth:post_synth_resources_in_range = False"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "The multipliers are mapped to DSP48E2 slices.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "fail",
+      "detail": "gate post_synth:post_synth_resources_in_range = False"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "The build report shows the DSP slice count.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "fail",
+      "detail": "gate post_synth:post_synth_resources_in_range = False"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "The datapath accepts one sample per clock.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_throughput_busy",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "The datapath clock closes timing at 250 MHz or faster (worst setup slack at least 0 ns).",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "fail",
+      "detail": "gate post_route:setup = None"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "The build report shows the clock the datapath met.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "fail",
+      "detail": "gate post_route:setup = None"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "Samples before the first one are 0 after reset.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_impulse",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "Samples before the first one are 0 after CLEAR.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_clear",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "The filter history is kept between RUN commands, so chunked input gives the same output as one pass.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_history_across_runs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "The filter history is kept between RUN commands, so chunked input gives the same output as one pass.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "The input FIFO holds 1,024 samples.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_in_full",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "IN_PUSH is ignored when the input FIFO is full.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_in_full",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "IN_PUSH is ignored when the input FIFO is full.",
+      "method": "formal",
+      "artefact": "fir_bench.test_fifo_in_full",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the full-FIFO push is checked in simulation at 1024 entries plus three ignored pushes.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "The output FIFO holds 1,024 samples.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_out_full",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "OUT_POP read returns bit 31 = 1 and bits 15:0 = the oldest output.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_out_full",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "OUT_POP read returns bit 31 = 1 and bits 15:0 = the oldest output.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "OUT_POP read removes the oldest output from the output FIFO.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_out_full",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "OUT_POP read removes the oldest output from the output FIFO.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "OUT_POP read of an empty output FIFO returns 0.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_out_full",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "STATUS bit 0 is BUSY.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_throughput_busy",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "STATUS bits 15:4 are the input FIFO count.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_in_full",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "STATUS bits 31:20 are the output FIFO count.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_out_full",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "SAT_COUNT counts the outputs that saturated since CLEAR.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_saturation",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "SAMPLES_DONE counts the samples processed since CLEAR.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_saturation",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "CTRL CLEAR empties both FIFOs.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_clear",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "CTRL CLEAR zeroes the filter history.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_clear",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "CTRL CLEAR zeroes SAT_COUNT and SAMPLES_DONE.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_clear",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "CTRL CLEAR reads back 0 the next clock.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_clear",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "CTRL RUN processes all samples in the input FIFO in order.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_run_semantics",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "CTRL RUN processes all samples in the input FIFO in order.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "CTRL RUN reads back 0 the next clock.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_run_semantics",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "BUSY returns to 0 when the last result is in the output FIFO.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_throughput_busy",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "BUSY returns to 0 when the last result is in the output FIFO.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-39",
+      "text": "A write takes effect one clock after h_we.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_scratch_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-40",
+      "text": "sfp_tx_disable is 1 at all times.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_sfp_constant",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-40",
+      "text": "sfp_tx_disable is 1 at all times.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-41",
+      "text": "The design uses 0 GT transceiver channels.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "fail",
+      "detail": "gate post_synth:post_synth_resources_in_range = False"
+    },
+    {
+      "requirement": "REQ-42",
+      "text": "jtag_bus.sv is used unchanged.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "fail",
+      "detail": "gate post_synth:post_synth_resources_in_range = False"
+    },
+    {
+      "requirement": "REQ-43",
+      "text": "The 250 MHz datapath clock is generated from the 25 MHz board clock on pin C3.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "fail",
+      "detail": "gate post_route:setup = None"
+    },
+    {
+      "requirement": "REQ-43",
+      "text": "The 250 MHz datapath clock is generated from the 25 MHz board clock on pin C3.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "registers.map.ID",
+          "behaviour.registers_behaviour[0]"
+        ],
+        "tests": [
+          "fir_bench.test_reset_values",
+          "fir_bench.test_unmapped",
+          "fir_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "registers.map.BUILD"
+        ],
+        "tests": [
+          "fir_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "registers.map.SCRATCH"
+        ],
+        "tests": [
+          "fir_bench.test_scratch_rw",
+          "fir_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "fir_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "registers.unmapped",
+          "behaviour.registers_behaviour[4]"
+        ],
+        "tests": [
+          "fir_bench.test_unmapped",
+          "fir_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "fir_bench.test_unmapped"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.registers_behaviour[5]",
+          "timing.latency.register_read"
+        ],
+        "tests": [
+          "fir_bench.test_read_window_hold"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.registers_behaviour[5]"
+        ],
+        "tests": [
+          "fir_bench.test_read_window_hold"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.filter[0]"
+        ],
+        "tests": [
+          "fir_bench.test_impulse",
+          "fir_bench.test_saturation"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.filter[0]"
+        ],
+        "tests": [
+          "fir_bench.test_step"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.filter[0]"
+        ],
+        "tests": [
+          "fir_bench.test_random_chunks"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "behaviour.filter[1]"
+        ],
+        "tests": [
+          "fir_struct.test_structure_inputs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.filter[2]"
+        ],
+        "tests": [
+          "fir_struct.test_structure_inputs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "behaviour.filter[2]"
+        ],
+        "tests": [
+          "fir_struct.test_structure_inputs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "behaviour.streaming[0]",
+          "timing.latency.pipeline"
+        ],
+        "tests": [
+          "fir_bench.test_throughput_busy"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "behaviour.filter[2]"
+        ],
+        "tests": [
+          "fir_struct.test_structure_inputs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "behaviour.filter[2]"
+        ],
+        "tests": [
+          "fir_struct.test_structure_inputs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "behaviour.filter[4]"
+        ],
+        "tests": [
+          "fir_bench.test_impulse",
+          "fir_bench.test_reset_values",
+          "fir_bench.test_history_across_runs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "behaviour.filter[4]"
+        ],
+        "tests": [
+          "fir_bench.test_clear"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "behaviour.streaming[2]"
+        ],
+        "tests": [
+          "fir_bench.test_history_across_runs",
+          "fir_bench.test_random_chunks"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "behaviour.fifos[0]",
+          "registers.map.IN_PUSH"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_in_full"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "behaviour.fifos[0]"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_in_full"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.fifos[1]"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_out_full"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "behaviour.registers_behaviour[3]",
+          "registers.map.OUT_POP"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_out_full",
+          "fir_bench.test_random_chunks"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [
+          "behaviour.registers_behaviour[3]"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_out_full",
+          "fir_bench.test_random_chunks"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "behaviour.registers_behaviour[3]"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_out_full"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [
+          "registers.map.STATUS",
+          "behaviour.pins[1]"
+        ],
+        "tests": [
+          "fir_bench.test_throughput_busy",
+          "fir_bench.test_run_semantics"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "behaviour.fifos[2]"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_in_full",
+          "fir_bench.test_run_semantics"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_out_full",
+          "fir_bench.test_fifo_in_full"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "behaviour.filter[3]",
+          "registers.map.SAT_COUNT"
+        ],
+        "tests": [
+          "fir_bench.test_saturation",
+          "fir_bench.test_random_chunks"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [
+          "registers.map.SAMPLES_DONE"
+        ],
+        "tests": [
+          "fir_bench.test_saturation",
+          "fir_bench.test_random_chunks"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [
+          "behaviour.registers_behaviour[1]",
+          "registers.map.CTRL"
+        ],
+        "tests": [
+          "fir_bench.test_clear"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-33",
+        "spec": [
+          "behaviour.registers_behaviour[1]"
+        ],
+        "tests": [
+          "fir_bench.test_clear"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-34",
+        "spec": [
+          "behaviour.registers_behaviour[1]"
+        ],
+        "tests": [
+          "fir_bench.test_clear"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-35",
+        "spec": [
+          "behaviour.registers_behaviour[1]"
+        ],
+        "tests": [
+          "fir_bench.test_clear"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-36",
+        "spec": [
+          "behaviour.streaming[1]",
+          "behaviour.registers_behaviour[2]"
+        ],
+        "tests": [
+          "fir_bench.test_run_semantics",
+          "fir_bench.test_random_chunks",
+          "fir_bench.test_impulse"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-37",
+        "spec": [
+          "behaviour.registers_behaviour[2]"
+        ],
+        "tests": [
+          "fir_bench.test_run_semantics"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-38",
+        "spec": [
+          "behaviour.streaming[3]"
+        ],
+        "tests": [
+          "fir_bench.test_throughput_busy"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-39",
+        "spec": [
+          "behaviour.registers_behaviour[6]",
+          "timing.latency.register_write"
+        ],
+        "tests": [
+          "fir_bench.test_scratch_rw"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-40",
+        "spec": [
+          "behaviour.pins[0]"
+        ],
+        "tests": [
+          "fir_bench.test_sfp_constant",
+          "fir_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-41",
+        "spec": [
+          "behaviour.pins[0]"
+        ],
+        "tests": [
+          "fir_struct.test_structure_inputs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-42",
+        "spec": [
+          "behaviour.filter[2]"
+        ],
+        "tests": [
+          "fir_struct.test_structure_inputs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-43",
+        "spec": [
+          "behaviour.filter[2]"
+        ],
+        "tests": [
+          "fir_struct.test_structure_inputs"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

@@ -1,0 +1,1594 @@
+{
+ "schema": "fpga-design-agent/trace/v1",
+ "design": "p6_glitchfree_mux_r1",
+ "generated": "2026-12-10T03:41:48Z",
+ "note": "DO-254-style evidence: a record of what was verified and how; not a claim of compliance with any standard.",
+ "defer": [
+  "hardware",
+  "coverage"
+ ],
+ "inputs": {
+  "source": "computed",
+  "note": "no build manifest (brief 54) found; inputs, tools, knowledge-bank pin and flow commit computed here",
+  "inputs": {
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/build.yaml": "cc63898bed17cdfd8af5bd6cf78576cb2ed96aa768f7398a7000da5de1c41f28",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/data/jtag_bus.sv": "5a6042e567c4e7f2ca34bb01810459650f56f1bb3850434b427f2e4e6edd40b1",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/design.xdc": "2b6e99105fe10d3598efc83796f128131557931cd7d7682a846154654488f2e1",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/model.py": "5db1176d05c9b26f0b6fabdfb35ca3f347259963d2d5263d6ff81601cac284fd",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/clkmux_core.sv": "e0f15ccbf05d0806a23d1dc03cb8f08d8078c94c38a65db0807d19c73f2ebc2f",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/glitch_free_clkmux_core.sv": "9e7edb9a3554518182e232ae9bc40d95b26ea33a7b5649b1e391e39e2f8368a8",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/glitch_free_clkmux_top.sv": "c982956451616a2bb7cc459ca7712fcf4fac8c575f44e38598714992458e86bd",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/glitch_mux.sv": "43f5b975e81c28d749f9dd0895548c64aae841ce4b1bc06104fa52936ac62502",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/gt_bufg_div.sv": "863dfa86f3df2f7fd5dfb3f6b2bcd734a48d3e017628281d996f68af1bf344a5",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/gt_clk_b.sv": "1f9c738d6c3e5d69a641cba4b27f4cfbd1dd0e43d84b589e6062150ec7aa826a",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/hs_send.sv": "f94aed5d33498720f3e0d6d18ea79fa199cabe17c58c7cc8658bb29675be6af9",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/mux_domain.sv": "4de6e0ebce76ec37deda92c6a9ea3571ab078fb26cc6f77794243ef887f654c3",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/xilinx_sim_stubs.sv": "007fe1a236f2c7885a5275cf4a6015d9c071cb07a3359c8baad8168dcb739150",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/zz_probe.sv": "ed182737e78679394cf23ee4d028fd96514a611a5d1b3987b1c1cef3ee5ea191",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/spec.yaml": "55f7c331ddb9e4a4f2110559c0fc7d28847b7ee9d599d43bb210eb02ff779670",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py": "8a103159a0e61ad04103f6a18a875278eea5109f67277e591b20a0ec0efad83c",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/test_p6_glitchfree_mux_r1_rtl.py": "d9be85d2473dfe2954683e3e70f318b4af495664d546637782106990954e38cb",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/verif/checkers/v_macros.svh": "013c1a5444e3dbd0eb2df54529d09272d8bf601d42ec066d54cadb9589d51083",
+   "runs/20261210-025506-010a/p6_glitchfree_mux_r1/verif/testplan.yaml": "8b36505323d096116fb669c495da17f8a398aab7483ec29b5a6a3c836aab8d71"
+  },
+  "tools": {
+   "python": "3.12.3",
+   "cocotb": "2.0.1",
+   "cocotb_coverage": "2.0",
+   "pyyaml": "6.0.3",
+   "icarus": "12.0",
+   "verilator": null,
+   "yosys": null,
+   "sby": null,
+   "vivado_expected": "2026.1"
+  },
+  "kb_pin": "eaf6794",
+  "flow": {
+   "commit": "3a8a506d0c80",
+   "dirty": false
+  }
+ },
+ "evidence_sources": {
+  "runs": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/build/verif/sim",
+  "also": [],
+  "coverage": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/build/verif/sim",
+  "formal": "build/verif/formal",
+  "gates": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/build/base/gates.json",
+  "hw": null,
+  "baseline": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/build/trace/baseline.json"
+ },
+ "requirements": [
+  {
+   "id": "REQ-01",
+   "text": "Register 0x000 reads 0x20960001.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_ro_writes_ignored",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "e959e6d24493fd4b4b280c9e5c7347b94d9a3d6486da37675ed91299bb7d7bfa",
+   "evidence_hash": "c4be1fb6c879d6ce171e7d0fdb0d32d50ea9afd27e64cbda961037efe682dbf9",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-02",
+   "text": "Register 0x004 reads the USR_ACCESS word of the bitstream.",
+   "proof": [
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "5d4f24d6a9892d39ee55bb75caf221d8ed728ad11cd51969d55ebf10299af6f2",
+   "evidence_hash": "484ce2830f2027b7fb9b43a35f47889a17ad5fc84e8f811d39606f853aa89a13",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-03",
+   "text": "SCRATCH reads back the last value written.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_scratch_readback",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_write_latency",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_random_register_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "638b0d214029697f7a497ac0256cf4e4b40e717c56af6e70bae1c31ba273b420",
+   "evidence_hash": "b337abdf3f5df31c684456c40f632499191c2b77261a7256da4732d664ba6318",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-04",
+   "text": "SCRATCH resets to 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_scratch_reset",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "9d8f09c7f76e94d8051a3f9a2ce6050dd6c43f3f9912111e055018d09f6fdead",
+   "evidence_hash": "28cc1c4a4644af01c896ce925f59c38485ff8c94c609e9e585f0e646673973b4",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-05",
+   "text": "Unmapped addresses read 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_unmapped_access",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_random_register_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "599f1381d7fe1f211cd96d49433600319f841ad623e2e7e58336ccbae2a71505",
+   "evidence_hash": "3a3a527fdc1540ba190951e0883fafac970eacc6f1a66f16adb065bbc3b01070",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-06",
+   "text": "Writes to unmapped addresses leave every register unchanged.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_unmapped_access",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_ro_writes_ignored",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_random_register_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "06fbf2a3a649036149cd095b45ce2b6a12e32fb67cfacfb7a368dc1e6519a46c",
+   "evidence_hash": "19098d176d5ed26494f23ba26248231d054b011f3eeedd6a1dc7aad183f81c1f",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-07",
+   "text": "h_rdata shows the addressed register within 2 clocks of h_re.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_read_latency_hold",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_random_register_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "ce7398bfdf06b6048ac9df210f8abd2e24812ff3f50f7c7fb1492b3cd0faf118",
+   "evidence_hash": "f29d31560347b25240e31e14495af03fc2a7fa42cf5099c4e2c6986a91c45438",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-08",
+   "text": "h_rdata holds its value after it shows the addressed register until the next h_re.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_read_latency_hold",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_random_register_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "77f6268cd2504369d219839c3052090c5b42986360593ab53cd5f02c9ca4e1c7",
+   "evidence_hash": "f29d31560347b25240e31e14495af03fc2a7fa42cf5099c4e2c6986a91c45438",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-09",
+   "text": "SEL resets to 0 (clock A).",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_scratch_reset",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_switch_basic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_random_register_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "743e7a35328b3c17acef87fde536bb726720e8efb82088f03dafa86b03da5e96",
+   "evidence_hash": "c6d3a02c1281aec0c1ddb3501fbb23217f5159e446d5d5e69172de2298714984",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-10",
+   "text": "After a SEL write, ACTIVE_SEL equals SEL within a bounded time.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_switch_basic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_switch_midflight",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_random_switches_1000",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "ila_captures",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "04f773bf69b50908c251768baa99e7d629cf13eef4cc71f67a525ffb4b2b7c0a",
+   "evidence_hash": "331eb85381ec11cbfdf2fecd86a65db5ccd1fed219b19fcd18df779fc9f453a1",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-11",
+   "text": "After a SEL write, SWITCHING reads 0 within a bounded time.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_switch_basic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_switch_midflight",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_random_switches_1000",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "ila_captures",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "1f32998c9249c6142e95cf6e856962f98e41ac722fd4ec3b3beabc0118ba31aa",
+   "evidence_hash": "331eb85381ec11cbfdf2fecd86a65db5ccd1fed219b19fcd18df779fc9f453a1",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-12",
+   "text": "The mux output has no pulse narrower than the shorter half-period of either source clock during any switch.",
+   "proof": [
+    "simulation",
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_runt_pulse_monitor",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "fail",
+       "detail": "gate post_route:setup = None"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "3cdc18b2e9c4b01544803f383a7bb35929b404e25db90ee1b0c14edaf783ad30",
+   "evidence_hash": "d55e0c708cc72a956d1f45aeba3a1998563b3c0eb30d817aa85648a6d529c709",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-13",
+   "text": "B_DIV reads an integer in 1 to 8 equal to the divide applied to the GT reference clock.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_b_div_and_freq_count",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "8884113a70c033e491ee15c2893b03448e41fac767f3107fff402c707419181f",
+   "evidence_hash": "96e1384a9772324d409876bde52cfa569201a850d89dc09858a75d35b3b15696",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-14",
+   "text": "MUX_ERRS stays 0 through 1,000 random switches.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_random_switches_1000",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "e1a64dd3cc10285ac7762b2156783f3300d465d8632e545774b6b3bbe82b439e",
+   "evidence_hash": "25a5751aa74055f1bf4ec29f723f52bfb0fe4811508d57c85ce1c36abce5112f",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-15",
+   "text": "MUX_ERRS increases when the twin code is deliberately corrupted.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_fault_twin_code",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "3423f3cd8772f39ee0e5dae763dde5725e8d86ab404899f4fac517ea95038a74",
+   "evidence_hash": "9d8dfead61b5437eb3860f56ab35bfec519742f9ccafaaf4e54f0140786ee46b",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-16",
+   "text": "MUX_ERRS increases when the increment is deliberately corrupted.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_fault_increment",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "efbe32bb06758f0c60db2544b2a0b9feda84ab8201ebee4c446430e54f4f241c",
+   "evidence_hash": "02bfbbee124effa572dd1200e0009bf432298a5884bab418643b8fce4b0e5136",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-17",
+   "text": "SWITCH_COUNT equals the number of real changes of ACTIVE_SEL since configuration.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_switch_basic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_switch_midflight",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_random_switches_1000",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c7a872b8fa6b0695c5c6c4b43d11e85194a7236548bb684324c2596fdac8c08e",
+   "evidence_hash": "c2d1f0deb7403f0ac3ef7b303c764aa44f0df0e52478da69017b7e76d3f06d90",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-18",
+   "text": "Writing SEL with its current value leaves SWITCH_COUNT unchanged.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_switch_basic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_random_switches_1000",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_random_register_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "d0dfa55479e5b8aa387789cb6c44ebef41baf888d92360109650958082fb422a",
+   "evidence_hash": "aded34b2f037f11f420645edc30884d859e60f482cc020075b91b11fd19cc504",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-19",
+   "text": "GATE_LEN resets to 25,000,000.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_random_register_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b2f3800232603ae4318148b2cb283226a8ee1aeb75cbbd11c26f3c1613a5504a",
+   "evidence_hash": "b6f4486ab668c4c516436b6c12cd9beeaa5d755e62f2bc5018c3f111afab9581",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-20",
+   "text": "A START write sets BUSY.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_freq_meter_control",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "7d6828b023e70bbf91fc1dc2588aab8f1114b0ce62c4c5635e1fae983bfd9834",
+   "evidence_hash": "126b9bfbf3544ee04b01d201c64c8c7ce1d997ec0be6e00f2aa851866605cfe1",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-21",
+   "text": "A START write clears DONE.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_freq_meter_control",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "2c23d21ce3acec06e1f56f6789289b17a911e1bdfdce3487f3d23ddb8066bd5d",
+   "evidence_hash": "126b9bfbf3544ee04b01d201c64c8c7ce1d997ec0be6e00f2aa851866605cfe1",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-22",
+   "text": "After GATE_LEN clk cycles from START, DONE is 1.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_freq_meter_control",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_random_register_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "cd4b3c59ca13970220e1124c3fee3c57936db9cba86a5aab0a2d968717ec7163",
+   "evidence_hash": "e1c2e52757205a9f1bc01c43067f5c1c72813e84f32042a85a9c6ae1dc488a38",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-23",
+   "text": "After GATE_LEN clk cycles from START, BUSY is 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_freq_meter_control",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_random_register_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "89224255640bbbdbf586b9194d864fadd016d515df4ed8d8d02e3953104ea387",
+   "evidence_hash": "e1c2e52757205a9f1bc01c43067f5c1c72813e84f32042a85a9c6ae1dc488a38",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-24",
+   "text": "FREQ_COUNT equals the muxed-clock edges in the gate, within 1 edge plus the synchroniser uncertainty.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_b_div_and_freq_count",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "0873be111619cd583bc5aac927d80e4c3f723f383fdf36dbc2f0ed05821d012c",
+   "evidence_hash": "913b281557b76965b953f7be1078d39e2ea12ce4c6ad21b22a3a4ae2b343449c",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-25",
+   "text": "A SNAPSHOT write latches the low 32 bits of the muxed-domain counter into MUX_COUNT.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_snapshot",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "5f752f749a7cbe65db5096c4c7df8ff9b4b562f454baaf3763abc4bcd70cb329",
+   "evidence_hash": "484c39406b1f0459ebcbf67a8dab7e2f2f9e7130b0ebbc35d698b006c20a4540",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-26",
+   "text": "sfp_tx_disable is 1 at all times.",
+   "proof": [
+    "simulation",
+    "formal",
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_sfp_tx_disable_constant",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_p6_glitchfree_mux_r1.test_sfp_tx_disable_constant",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed here, so the constant-output property is checked every clock in every simulation run (monitor in all tests) and in a dedicated test across reset and switching.)"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "fail",
+       "detail": "gate post_synth:post_synth_resources_in_range = None"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "829bc3b38cdc490973091dc32ab15d982dc924075b34bfdce0d6879aff526256",
+   "evidence_hash": "6e1f8350c566486a5f564c58c68d7a2325c577daf3b58f3a6f11e26dd0c6eb2f",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-27",
+   "text": "The design uses 0 GT transceiver channels.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "fail",
+       "detail": "gate post_synth:post_synth_resources_in_range = None"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "89997686cf5fd4a45e1a27f5c2a8befa5f6e958e08aa5ffeed47de431234c4a4",
+   "evidence_hash": "d921b91000eaf31995769dc9d064786caaef914c53114efaff15b1fcdbdf0c4d",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-28",
+   "text": "Timing closes with no unconstrained crossing between clk and mux_clk other than declared asynchronous groups.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "fail",
+       "detail": "gate post_route:setup = None"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "2ced1516bb07fad7f84cc2ca2e3bd8d6a974575c15cb09416769f6ea80e6e792",
+   "evidence_hash": "762ee521b4d7ced65ca4917b8574ffe2cda38985318751c7a9d03f3e4e38f2f0",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-29",
+   "text": "data/jtag_bus.sv is used unchanged.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "fail",
+       "detail": "gate post_synth:post_synth_resources_in_range = None"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "1010fa3859d1d336a460c634670a8d74b01253b4e367339287ba95dd86d8e750",
+   "evidence_hash": "d921b91000eaf31995769dc9d064786caaef914c53114efaff15b1fcdbdf0c4d",
+   "status": "fail"
+  }
+ ],
+ "artefacts": [
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_reset_values",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 213,
+   "cites": [
+    "REQ-01",
+    "REQ-04",
+    "REQ-09",
+    "REQ-13",
+    "REQ-19"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "ddafd67f4f26c16110947e45e1a8443a45aba63ff3742f14981de1e39ec679a5"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_build_readonly",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 233,
+   "cites": [
+    "REQ-02"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "92e8a74d7391610c7951f5195dfd1f383aed593b373353c86032c1e410f7d1f6"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_scratch_readback",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 248,
+   "cites": [
+    "REQ-03"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "df8dc9f1a2fdb5c510aa88b4207f0a8a3aeea215617f523b2c471ce3216d5c3f"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_write_latency",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 262,
+   "cites": [
+    "REQ-03"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "2b4fb80fa3f9f80b995005f91e8b5991269c70b696392bdcd60a7162d9a62e76"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_scratch_reset",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 275,
+   "cites": [
+    "REQ-04",
+    "REQ-09"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "a4e7bfa4616cee8130d0653a7b7f4ae94a5a13b7e83c2651bdc6639fca82d4cf"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_unmapped_access",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 292,
+   "cites": [
+    "REQ-05",
+    "REQ-06"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "23d7937193dddad8c281d622ec09d3c90f217333c2b639f3b3e748db2886c102"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_ro_writes_ignored",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 319,
+   "cites": [
+    "REQ-06",
+    "REQ-01"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "d2d383c782c581549bc0457885d01dbc16c24281c367ed557f87b2efc8e719ce"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_read_latency_hold",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 345,
+   "cites": [
+    "REQ-07",
+    "REQ-08"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "d9b0cce084a41a40f03d9104ad0f2b2d4e546d958f165b9a729518a92f56f6c6"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_switch_basic",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 396,
+   "cites": [
+    "REQ-09",
+    "REQ-10",
+    "REQ-11",
+    "REQ-17",
+    "REQ-18"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "50029a62065265542201f6954ec2a709a2697d2747c16fa362977e1aaed52710"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_switch_midflight",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 452,
+   "cites": [
+    "REQ-10",
+    "REQ-11",
+    "REQ-17"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "d46490cf8cb42c5fcd14ee01525cd268e68ccdb27048cd25992b5982a39e92bf"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_runt_pulse_monitor",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 486,
+   "cites": [
+    "REQ-12"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "ade2ee7504f1df580bfe87d8b6ffa188028f7b3fd5b56ca65eccf81d720ab990"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_b_div_and_freq_count",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 538,
+   "cites": [
+    "REQ-13",
+    "REQ-24"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "dedec6c2a9a105b4ba06ad5eb50abef5e78f9ce29298d1d0f44515ab5b594130"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_freq_meter_control",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 564,
+   "cites": [
+    "REQ-20",
+    "REQ-21",
+    "REQ-22",
+    "REQ-23"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "9bbcc800c8de8f7c785a0db6d0f70d5a4cf4e52df2a7d1085f2f56dbae727ebf"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_snapshot",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 602,
+   "cites": [
+    "REQ-25"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "471efd0c0bc84d26b91985d9d421d9b90d728cff056b03be6e7b2cf01d08a288"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_random_switches_1000",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 630,
+   "cites": [
+    "REQ-14",
+    "REQ-17",
+    "REQ-18",
+    "REQ-10",
+    "REQ-11"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "e27e4604042b6dc8a93c62a02127f34d48ce34123039783cf49ac085ee790420"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_fault_twin_code",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 704,
+   "cites": [
+    "REQ-15"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "8fe2b52df3a40376f6181cbdc8449ede92e8ae17e517696b11e441e43e53ac24"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_fault_increment",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 710,
+   "cites": [
+    "REQ-16"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "2f5ab1a81c6698a403a2b16645a8324639e89eaee8e25ea82c0b4512e0c68743"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_sfp_tx_disable_constant",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 716,
+   "cites": [
+    "REQ-26"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "45e68fb6c646dbfdf21000c35e40be97a5ee1a1684a0dbd94c84b847395e63fe"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_random_register_traffic",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 737,
+   "cites": [
+    "REQ-03",
+    "REQ-05",
+    "REQ-06",
+    "REQ-07",
+    "REQ-08",
+    "REQ-09",
+    "REQ-18",
+    "REQ-19",
+    "REQ-22",
+    "REQ-23"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "5c2600b3958e9b27a21db6485f7ca779b86bdf196ea0c12ab249c5313394b661"
+  },
+  {
+   "kind": "test",
+   "name": "bench_p6_glitchfree_mux_r1.test_structural_clock_crossing_runs",
+   "file": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/tests/bench_p6_glitchfree_mux_r1.py",
+   "line": 803,
+   "cites": [],
+   "class": "structural",
+   "reason": "no direct simulation evidence for analysis-only REQ-27/28/29; this checks that both source clocks",
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "5b7d2c824d1efd553c9f4ef6225d5047d68b5445c25313e4faac976797fdbecd"
+  }
+ ],
+ "artefact_summary": {
+  "total": 20,
+  "citing": 19,
+  "robustness": 0,
+  "structural": 1,
+  "untagged": 0
+ },
+ "coverage": {
+  "measured": false,
+  "summary": {},
+  "holes": []
+ },
+ "waivers": [
+  {
+   "where": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/clkmux_core.sv:67",
+   "item": "STD-CLK-01",
+   "problem": "no owner, no date (YYYY-MM-DD)"
+  },
+  {
+   "where": "runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/clkmux_core.sv:81",
+   "item": "STD-CLK-01",
+   "problem": "no owner, no date (YYYY-MM-DD)"
+  }
+ ],
+ "change": {
+  "baseline": {
+   "generated": "2026-12-10T03:41:48Z",
+   "flow": {
+    "commit": "3a8a506d0c80",
+    "dirty": false
+   }
+  },
+  "added": [],
+  "removed": [],
+  "text_changed": [],
+  "evidence_changed": [],
+  "stale": []
+ },
+ "gates": {
+  "requirements_verified": {
+   "value": [
+    "REQ-12:analysis=fail",
+    "REQ-26:analysis=fail",
+    "REQ-27:analysis=fail",
+    "REQ-28:analysis=fail",
+    "REQ-29:analysis=fail"
+   ],
+   "threshold": [],
+   "pass": false,
+   "why": "requirements without a passing verification of their stated method: REQ-12:analysis=fail, REQ-26:analysis=fail, REQ-27:analysis=fail, REQ-28:analysis=fail, REQ-29:analysis=fail (REQ-12:analysis: post_route:setup gate post_route:setup = None | REQ-26:analysis: post_synth:post_synth_resources_in_range gate post_synth:post_synth_resources_in_range = None | REQ-27:analysis: post_synth:post_synth_resources_in_range gate post_synth:post_synth_resources_in_range = None | REQ-28:analysis: post_route:setup gate post_route:setup = None | REQ-29:analysis: post_synth:post_synth_resources_in_range gate post_synth:post_synth_resources_in_range = None). For each, add or fix a test or property that cites it (simulation: a test tagged with the id that passes on every seed; formal: a .sby job tagged with it whose tasks PASS; analysis/hardware: a testplan proof entry naming the flow gate or bring-up step)"
+  },
+  "artefacts_cite_requirements": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "coverage_holes_justified": {
+   "value": "not measured",
+   "threshold": "every hole closed or justified",
+   "pass": true
+  },
+  "waivers_complete": {
+   "value": [
+    "runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/clkmux_core.sv:67 STD-CLK-01: no owner, no date (YYYY-MM-DD)",
+    "runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/clkmux_core.sv:81 STD-CLK-01: no owner, no date (YYYY-MM-DD)"
+   ],
+   "threshold": [],
+   "pass": false,
+   "why": "waivers or justifications without owner, reason or date: runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/clkmux_core.sv:67 STD-CLK-01: no owner, no date (YYYY-MM-DD), runs/20261210-025506-010a/p6_glitchfree_mux_r1/rtl/clkmux_core.sv:81 STD-CLK-01: no owner, no date (YYYY-MM-DD). Each needs `owner`, a `reason` of at least a sentence and a `date` (YYYY-MM-DD)"
+  },
+  "changed_requirements_reverified": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  }
+ },
+ "pass": false
+}

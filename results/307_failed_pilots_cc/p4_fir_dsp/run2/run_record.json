@@ -1,0 +1,115 @@
+{
+ "design": "p4_fir_dsp",
+ "run": 2,
+ "run_id": "20261210-034327-2236",
+ "agent_commit": "3646fbb39",
+ "stop": "stage 2 visited more than 6 times; last failing gate: post_synth:post_synth_resources_in_range, resources: lut used 2922 outside the predicted [400.0, 1300.0] by more than 2x (above; all; the failure was in stage 4 synthesis (visit 3), routed to stage 2 rtl-design-creation; stage 2 was refused before any gate ran",
+ "stop_detail": {
+  "stage": 2,
+  "limit": 6,
+  "gates": [
+   "post_synth:post_synth_resources_in_range",
+   "resources: lut used 2922 outside the predicted [400.0, 1300.0] by more than 2x (above; all"
+  ],
+  "roles": [],
+  "owners_last_visit": [],
+  "last_failing_assertion": null,
+  "same_signature_visits": null,
+  "last_fails": [
+   "post_synth:post_synth_resources_in_range",
+   "resources: lut used 2922 outside the predicted [400.0, 1300.0] by more than 2x (above; allowed [200.0, 2600.0])",
+   "resources: bram_tile used 0 outside the predicted [2.0, 4.0] by more than 2x (below; allowed [1.0, 8.0])"
+  ],
+  "last_failed_gate": {
+   "stage": 4,
+   "stage_name": "synthesis",
+   "visit": 3,
+   "fails": [
+    "post_synth:post_synth_resources_in_range",
+    "resources: lut used 2922 outside the predicted [400.0, 1300.0] by more than 2x (above; allowed [200.0, 2600.0])",
+    "resources: bram_tile used 0 outside the predicted [2.0, 4.0] by more than 2x (below; allowed [1.0, 8.0])"
+   ],
+   "routed_to": {
+    "stage": 2,
+    "stage_name": "rtl-design-creation"
+   }
+  }
+ },
+ "stages_visited": [
+  0,
+  0,
+  1,
+  1,
+  2,
+  2,
+  2,
+  3,
+  2,
+  3,
+  4,
+  2,
+  3,
+  4,
+  2,
+  3,
+  4,
+  2
+ ],
+ "visits": {
+  "0": 2,
+  "1": 2,
+  "2": 7,
+  "3": 4,
+  "4": 3
+ },
+ "truncated_calls": 0,
+ "turns": 318,
+ "wall_s_agent": 7694.3,
+ "harness_fault": null,
+ "plan_cost_estimate_usd": 10.4627,
+ "cc_calls": 32,
+ "tokens": 14651135,
+ "gates_last": {
+  "clarify": true,
+  "board-and-device-planning": true,
+  "rtl-design-creation": true,
+  "constraints": true,
+  "synthesis": false
+ },
+ "reached_stage9_pause": false,
+ "all_stage_gates_pass": false,
+ "api_key_source": [
+  "none"
+ ],
+ "cli_versions": [
+  "2.1.321 (Claude Code)",
+  "None"
+ ],
+ "model_call_endpoints": [
+  "claude_code"
+ ],
+ "usage_before_pct": "36",
+ "usage_after_pct": "37",
+ "vivado_scope_peak_gib": 1.35,
+ "slot_line": "slot /home/brendan/Claude_sandbox/_handoff/heavy_slot2.lock taken 2026-12-10 03:43:20",
+ "start_line": "start 2026-12-10 03:43:26",
+ "exit_line": "exit 0 2026-12-10 06:06:19",
+ "bitstream_built": false,
+ "final_gates_json": {
+  "pass": false,
+  "first_failed_stage": "post_synth",
+  "failed_gates": [
+   "post_synth_resources_in_range"
+  ],
+  "cdc_margin_gate_findings": [],
+  "n_gate_findings": 0
+ },
+ "vivado_last_build": {
+  "wall_s": 231.2,
+  "vivado_peak_rss_mib": 4182,
+  "scope_memory_peak_mib": 3698,
+  "scope_anon_peak_mib": 3540,
+  "memory_cap": "6G"
+ },
+ "stop_class": "other (frozen-architecture resource prediction; stopped by the stage 2 visit limit)"
+}
