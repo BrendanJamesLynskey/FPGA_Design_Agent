@@ -1077,11 +1077,15 @@ def check_constraints(s: Session) -> dict:
     if not files:
         return {"ok": False, "output": "no design.xdc yet: call board_constraints to write it", "findings": []}
     found = []
+    sports = spec_ports_of(s)
     for f in files:
         text = f.read_text()
-        for x in con.check_xdc(text, s.root / "boards" / s.board) + con.check_xdc_safety(text):
+        for x in con.check_xdc(text, s.root / "boards" / s.board, spec_ports=sports) + con.check_xdc_safety(text):
             found.append({"file": f.name, **x})
     notes: list[str] = []
+    note = record_port_map(s, sports)                       # brief 309: a spec port matched to a board port by a unique normalised name
+    if note:
+        notes.append(note)
     if (s.design / "build.yaml").is_file():
         found += top_port_findings(s, load_build_cfg(s))      # 08a: FDA-CON-8 / FDA-CON-9
         more, notes = complete_findings(s, load_build_cfg(s))       # brief 230: FDA-CON-14 / FDA-CON-15, and what the flow writes itself
@@ -1092,6 +1096,36 @@ def check_constraints(s: Session) -> dict:
         found += more
     out = "\n".join(f"{x['file']}:{x['line']}: {x['rule']} {x['message']}\n    {x['text']}" for x in found)
     return {"ok": not found, "output": (out or "no findings") + ("\n" + "\n".join(notes) if notes else ""), "findings": found}
+
+
+def spec_ports_of(s: Session) -> list[str]:
+    """The port names of the design's ``spec.yaml`` (empty when there is none or it cannot be read)."""
+    try:
+        spec = yaml.safe_load((s.design / "spec.yaml").read_text()) if (s.design / "spec.yaml").is_file() else None
+    except yaml.YAMLError:
+        return []
+    return con.spec_port_names(spec)
+
+
+def record_port_map(s: Session, spec_ports: list[str]) -> str | None:
+    """Brief 309: write ``build/constraints_port_map.json`` (the spec ports matched to board ports by a unique normalised name, and the ambiguous ones with their
+    candidates) and return the one-line note for the tool's output; ``None`` when nothing was matched or ambiguous (an existing record is then removed)."""
+    path = s.design / "build" / "constraints_port_map.json"
+    try:
+        board_dir = s.root / "boards" / s.board
+        board = yaml.safe_load((board_dir / "board.yaml").read_text())
+        from tools.inventory_check import parse_xdc
+        m = con.match_board_ports(spec_ports, set(parse_xdc((board_dir / board["master_xdc"]).read_text())[0]))
+    except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError):
+        return None
+    if not m["mapped"] and not m["ambiguous"]:
+        path.unlink(missing_ok=True)
+        return None
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"board": s.board, **m}, indent=1) + "\n")
+    parts = [f"spec port {k} is the board's {v}" for k, v in m["mapped"].items()]
+    parts += [f"spec port {k} matches {', '.join(v)}: ambiguous, no match made" for k, v in m["ambiguous"].items()]
+    return "port names (brief 309, build/constraints_port_map.json): " + "; ".join(parts)
 
 
 def block_top_ports(s: Session) -> dict | None:
@@ -1162,7 +1196,7 @@ def board_constraints(s: Session, map: list[dict[str, str]] | None = None, write
     r = con.generate_xdc(board_dir, map)
     if not r["ok"]:
         return {"ok": False, "output": "not written:\n" + "\n".join(r["errors"]), "errors": r["errors"]}
-    found = [x for x in con.check_xdc(r["xdc"], board_dir) + con.check_xdc_safety(r["xdc"])]
+    found = [x for x in con.check_xdc(r["xdc"], board_dir, spec_ports=spec_ports_of(s)) + con.check_xdc_safety(r["xdc"])]
     wrote = None
     if write:
         p = s.jail.resolve("design.xdc", write=True)

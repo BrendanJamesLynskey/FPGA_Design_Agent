@@ -57,6 +57,6 @@ def cc_oracle(model: str, log: Path | None = None, timeout_s: float = 300, entry
         if log:
             with log.open("a") as f:
                 f.write(json.dumps({"model": model, "question": user[:400], "reply": out, "is_error": res.get("is_error"),
-                                    "plan_cost_estimate_usd": res.get("total_cost_usd")}) + "\n")
+                                    "plan_cost_estimate_usd": res.get("total_cost_usd"), "login": res.get("fda_login")}) + "\n")   # brief 309
         return out
     return llm

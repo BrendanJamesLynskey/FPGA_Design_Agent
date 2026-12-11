@@ -1,0 +1,96 @@
+{
+ "base": "fbc877c7c",
+ "rows": [
+  {
+   "run": "p6 r1",
+   "stop": "stage 2 visited more than 6 times; last failing gate: other gates; owned by the rtl role",
+   "failure": "stage 2 STD-CLK-01 on an undeclared clock mux (the checker's own message, taken from a BUFGMUX_CTRL fixture of flow/tests/test_standards_check.py; the run's primitive was a BUFGCTRL, whose message has the same wording; the record keeps only the agent's last message, not the finding text)",
+   "text": [
+    "standards STD-CLK-01: rtl/m.sv:4: instance u_mux (BUFGMUX_CTRL) in m: a clock mux not declared in architecture.yaml clock_muxes (declare it with its inputs, condition and reason, or use a clock enable)"
+   ],
+   "before": {
+    "cause": "rtl",
+    "to_stage": 2
+   },
+   "after": {
+    "cause": "arch",
+    "to_stage": 1
+   },
+   "note": "alone, the finding now goes to stage 1 (the architecture stage declares the mux and the approval step runs again). With a second, RTL-side finding (the agent said the checker also refused the BUFG_GT fed from the reference-clock buffer) the mixed failure still goes to stage 2 first, as designed; there the agent's write of architecture.yaml is still refused, but the refusal now says to write ARCH_CHANGE_REQUEST.yaml, which sends the run to stage 1 at the end of the visit",
+   "mixed_finding_constructed": "standards STD-CLK-01: rtl/gt_clk_b.sv:41: module gt_clk_b: clock gt_ref is driven inside the module (clock-primitive output not accepted as a clock source): a derived or gated clock; use a clock enable",
+   "mixed_before": {
+    "cause": "rtl",
+    "to_stage": 2
+   },
+   "mixed_after": {
+    "cause": "rtl",
+    "to_stage": 2
+   }
+  },
+  {
+   "run": "p4 r2",
+   "stop": "stage 2 visited more than 6 times; last failing gate: post_synth:post_synth_resources_in_range, resources: lut used 2922 outside the predicted [400.0, 1300.0] by more than 2x (above; all; the failure was in stage 4 synthesis (visit 3), routed to stage 2 rtl-design-creation; stage 2 was refused before any gate ran",
+   "failure": "stage 4 resources_in_range (recorded text, summary.json)",
+   "text": [
+    "post_synth:post_synth_resources_in_range",
+    "resources: lut used 2922 outside the predicted [400.0, 1300.0] by more than 2x (above; allowed [200.0, 2600.0])",
+    "resources: bram_tile used 0 outside the predicted [2.0, 4.0] by more than 2x (below; allowed [1.0, 8.0])"
+   ],
+   "before": {
+    "cause": "rtl",
+    "to_stage": 2
+   },
+   "after": {
+    "cause": "rtl",
+    "to_stage": 2
+   },
+   "note": "the route is unchanged and right: a block RAM that did not map while LUTs are over is the RTL's. What ended the run was the agent's block-RAM attempt failing in the flow's CDC step (item 2: now finds the pins, see the Vivado table) and the predicted range it could not amend (item 1: a change request now reaches stage 1 from stage 2)"
+  },
+  {
+   "run": "p5 r3",
+   "stop": "stage 3 visited more than 4 times; last failing gate: post_synth:post_synth_exceptions_clean (EXC-IGNORED design.xdc:14 set_max_delay -datapath_",
+   "failure": "spec port clk25 against the KR260 board file's clk_25 (boards/kr260/kr260-pins.xdc)",
+   "text": [
+    "XDC names the port clk25",
+    "top names the port clk_25"
+   ],
+   "before": {
+    "xdc_with_spec_name": [
+     "FDA-CON-7"
+    ],
+    "top_with_board_name": [
+     "FDA-CON-8"
+    ]
+   },
+   "after": {
+    "xdc_with_spec_name": [],
+    "top_with_board_name": [],
+    "mapping_recorded": {
+     "clk25": "clk_25"
+    },
+    "ambiguous": {}
+   },
+   "note": "both names now pass: the match is unique (clk25 -> clk_25) and is written to build/constraints_port_map.json by check_constraints. The other cause in this run, the block-RAM FIFO in the CDC step (item 2), and the EXC-IGNORED finding the agent also met (not one of the four causes) are separate"
+  },
+  {
+   "run": "p6 r3",
+   "stop": "stage 2 visited more than 6 times; last failing gate: report gates; owned by the rtl role; the same failure on 3 consecutive visits",
+   "failure": "stage 2 report gate RPT-LL-02 (the last four recorded finding lines, cut at 300 characters by the record)",
+   "text": [
+    "report gate RPT-LL-02 timing_summary_synth.rpt:rst_reg/C->u_core/u_rst_m/arststages_ff_reg[0]/PRE: setup path rst_reg/C to u_core/u_rst_m/arststages_ff_reg[0]/PRE (sys_clk_pin, requirement 0.0 ns) has",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:rst_reg/C->u_core/u_rst_m/arststages_ff_reg[1]/PRE: setup path rst_reg/C to u_core/u_rst_m/arststages_ff_reg[1]/PRE (sys_clk_pin, requirement 0.0 ns) has",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:rst_reg/C->u_core/u_rst_m/arststages_ff_reg[2]/PRE: setup path rst_reg/C to u_core/u_rst_m/arststages_ff_reg[2]/PRE (sys_clk_pin, requirement 0.0 ns) has",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_mux/gray_reg[62]/C->u_core/u_mux/errs_reg[12]/CE: setup path u_core/u_mux/gray_reg[62]/C to u_core/u_mux/errs_reg[12]/CE (sys_clk_pin, requireme"
+   ],
+   "before": {
+    "cause": "rtl",
+    "to_stage": 2
+   },
+   "after": {
+    "cause": "constraints",
+    "to_stage": 3
+   },
+   "note": "the findings are a 0.0 ns requirement into an asynchronous-set pin and a Gray-pointer path: constraint-side. They now go to stage 3, which owns design.xdc and builds, instead of burning stage 2 visits 4 to 6 (and the stale-report loop of the agent's last message). Whether stage 3 then closes them was not run"
+  }
+ ]
+}

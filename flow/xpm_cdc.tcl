@@ -46,6 +46,19 @@ proc xpm_amd_applied {} {
     return $res
 }
 
+# Brief 309 (307's p5 run 3 and p4 run 2: "no RAM clock or output pins found" for a FIFO in block RAM). Distributed RAM (RAM32M16, RAM64M8, RAM64X1D, ...) is
+# clocked by WCLK (CLK for the single-port RAM*X1S) and its output is an asynchronous read of the array, so write clock -> output is a timing path and gets the
+# exception below. A block RAM (RAMB18/RAMB36, 7 series E1 and UltraScale+ E2) writes through port B, CLKBWRCLK, and its output changes only on the read clock
+# CLKARDCLK: Vivado has no CLKBWRCLK -> DOUT arc, so no path crosses the memory, and an exception from CLKBWRCLK is reported "Non-existent path" (ignored;
+# measured in Vivado 2026.1, results/309_pilot_stop_causes) and report_methodology shows no TIMING-7 without it. So a block-RAM memory is found (its
+# clock and output pins must exist) and counted, and no exception is written for it.
+proc xpm_ram_write_clk_pins {ram} {
+    return [get_pins -quiet -of_objects $ram -filter {REF_PIN_NAME == CLK || REF_PIN_NAME == WCLK}]
+}
+proc xpm_ram_bram_write_pins {ram} {
+    return [get_pins -quiet -of_objects $ram -filter {REF_PIN_NAME == CLKBWRCLK}]
+}
+
 proc apply_xpm_cdc_constraints {} {
     set amd [xpm_amd_applied]
     # xpm_cdc_single, xpm_cdc_sync_rst: false path to the first synchroniser stage
@@ -104,6 +117,7 @@ proc apply_xpm_cdc_constraints {} {
     # RAM's clock pins to exactly the register pins the RAM outputs reach (all_fanout, endpoints only). Applied once per FIFO instance, nothing for a design with
     # no xpm_fifo_async; if the exception cannot be built the build fails (a FIFO without it is a Critical methodology warning, not a pass).
     set nxf 0
+    set nxb 0
     set froots {}
     set allram [get_cells -quiet -hierarchical -filter {NAME =~ *xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/* && REF_NAME =~ RAM*}]
     if {[llength $allram]} {
@@ -114,8 +128,9 @@ proc apply_xpm_cdc_constraints {} {
     }
     foreach root $froots {
         set ram [get_cells -quiet -hierarchical -filter "NAME =~ ${root}.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/* && REF_NAME =~ RAM*"]
-        set clkpins [get_pins -quiet -of_objects $ram -filter {REF_PIN_NAME == CLK || REF_PIN_NAME == WCLK}]
+        set clkpins [xpm_ram_write_clk_pins $ram]
         set outpins [get_pins -quiet -of_objects $ram -filter {DIRECTION == OUT}]
+        if {[llength $clkpins] == 0 && [llength [xpm_ram_bram_write_pins $ram]] > 0 && [llength $outpins] > 0} { incr nxb; continue }
         if {[llength $clkpins] == 0 || [llength $outpins] == 0} { error "xpm_cdc: FIFO $root: no RAM clock or output pins found" }
         set clk [get_clocks -quiet -of_objects [lindex $clkpins 0]]
         if {$clk eq ""} { error "xpm_cdc: FIFO $root: the RAM's write clock has no clock definition (cannot take its period)" }
@@ -125,6 +140,6 @@ proc apply_xpm_cdc_constraints {} {
         set_max_delay -datapath_only -from $clkpins -to $endpins $per
         incr nxf
     }
-    puts "xpm_cdc: false path to $nxs first stages, $nxg Gray instances, $nxh handshake data buses, $nxf FIFO memories"
+    puts "xpm_cdc: false path to $nxs first stages, $nxg Gray instances, $nxh handshake data buses, $nxf FIFO memories, $nxb block-RAM FIFO memories (no exception: no write-clock to output path)"
     puts "xpm_cdc: AMD's own scoped XPM exceptions already present (flow rule skipped for these kinds): $amd"
 }

@@ -47,6 +47,10 @@ Rules (raw findings, rule id plus the offending line; no fix hints):
   measured 15 ns where 10 ns was meant).
 - ``FDA-CON-8`` (``check_top_ports``) a port that ``spec.yaml`` declares is not a port of the top module. The hidden
   bench of a task is written against the spec's ports, so a port the design "does not need" must still exist.
+  Brief 309: a spec port that matches one board port by a unique **normalised** name (case, underscores and hyphens ignored, a bus index dropped: ``clk25``
+  for ``clk_25``) counts as that board port for FDA-CON-7 and FDA-CON-8, so the XDC and the top may use either name; ``match_board_ports`` returns the mapping
+  (recorded by the ``check_constraints`` tool in ``build/constraints_port_map.json``) and, for a name that matches several board ports, the candidates
+  (the finding then names them and no match is made).
 - ``FDA-CON-9`` (``check_top_ports``) the board's USB-UART is a pair (``board.yaml`` ``uart``): when the design uses the
   test shell, or uses either UART pin, the top has both, and design.xdc constrains both. Brief 08a: ``c14_nexys_tiny_cnn``
   run 1 left ``UART_TXD_IN`` out because the design only sends, and the bench, which drives it, scored 0 of 5.
@@ -133,11 +137,50 @@ SCALAR_BUS_FAMILIES = re.compile(r"^(J[A-D]|XA_[NP]|QSPI_DQ|ACL_INT|ETH_RXD|ETH_
 _PORT_BASE = re.compile(r"^([A-Za-z_]\w*?)(?:\[(\d+)\])?$")
 
 
-def port_name_problem(port: str, master_ports: set[str]) -> str | None:
+def _norm_port(name: str) -> str:
+    """Brief 309: a port name as compared across the spec and the board file: case and underscores (and hyphens) ignored, a bus index dropped."""
+    return re.sub(r"[_\-]", "", re.sub(r"\[\d+\]$", "", str(name).strip())).lower()
+
+
+def match_board_ports(spec_ports: Any, master_ports: set[str]) -> dict[str, dict[str, Any]]:
+    """Brief 309 (307's p5 run 3: the spec said ``clk25``, the board file ``clk_25``, and checks FDA-CON-7 and FDA-CON-8 refused either name).
+
+    A spec port that is not a master-XDC name (or a bus of one) is matched to a board port by its **normalised** name (case, underscores and hyphens
+    ignored, a bus index dropped), and only when the match is **unique**. Returns ``{"mapped": {spec port: board port}, "ambiguous": {spec port: [board
+    ports]}}``; a name with no normalised match is in neither (it is judged as before). Mapped names are recorded by the ``check_constraints`` tool in the
+    run's ``build/constraints_port_map.json``; an ambiguous one stays an error that names its candidates."""
+    bases = {re.sub(r"\[\d+\]$", "", p) for p in master_ports}
+    by_norm: dict[str, list[str]] = {}
+    for b in sorted(bases):
+        by_norm.setdefault(_norm_port(b), []).append(b)
+    mapped: dict[str, str] = {}
+    ambiguous: dict[str, list[str]] = {}
+    for sp in dict.fromkeys(_base(p) for p in spec_ports or []):
+        if sp in master_ports or sp in bases:
+            continue
+        cands = by_norm.get(_norm_port(sp), [])
+        if len(cands) == 1:
+            mapped[sp] = cands[0]
+        elif len(cands) > 1:
+            ambiguous[sp] = cands
+    return {"mapped": mapped, "ambiguous": ambiguous}
+
+
+def port_name_problem(port: str, master_ports: set[str], aliases: dict[str, Any] | None = None) -> str | None:
     """None if ``port`` (as written in a ``get_ports``) is a master-XDC name, a bit of a master bus, or a
-    benchmark-convention scalar of a connector bus; else the message naming the master-XDC form."""
+    benchmark-convention scalar of a connector bus; else the message naming the master-XDC form.
+
+    ``aliases`` (brief 309): ``match_board_ports``'s result for the spec's ports. A port that is one of the spec's uniquely mapped names is the design's own name for
+    that board port (the pin and the I/O standard are then checked by pin, as for any design name); an ambiguous one names its candidates."""
     if port in master_ports:
         return None
+    if aliases:
+        if port in aliases.get("mapped", {}):
+            return None
+        if port in aliases.get("ambiguous", {}):
+            c = aliases["ambiguous"][port]
+            return (f"port {port} (a name of the spec) matches more than one board port by name: {', '.join(c)}; the match is not made. Use the board's own "
+                    f"name for the pin you mean ({c[0]} or {c[-1]}) and map the spec's port to it in the top")
     m = _PORT_BASE.match(port)
     bases = {re.sub(r"\[\d+\]$", "", p) for p in master_ports}
     if m and m.group(1) in bases:
@@ -155,7 +198,9 @@ def port_name_problem(port: str, master_ports: set[str]) -> str | None:
             f"XDC's names (e.g. CLK100MHZ, BTNC, LED[0] of bus LED, SW[0] of bus SW)")
 
 
-def check_xdc(xdc_text: str, board_dir: Path) -> list[dict[str, Any]]:
+def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None) -> list[dict[str, Any]]:
+    """``spec_ports`` (brief 309): the spec's port names; one that matches a board port by a unique normalised name (``match_board_ports``) may be the
+    design's own name for it in the XDC."""
     board = yaml.safe_load((board_dir / "board.yaml").read_text())
     master, _ = parse_xdc((board_dir / board["master_xdc"]).read_text())
     clock_port = board["clock"]["port"]
@@ -192,9 +237,10 @@ def check_xdc(xdc_text: str, board_dir: Path) -> list[dict[str, Any]]:
     out += io_delay_findings(xdc_text, board)
     seen: dict[str, str] = {}
     master_ports = set(master)
+    aliases = match_board_ports(spec_ports, master_ports) if spec_ports else None
     for port, (pin, std) in mine.items():
         n = next((i for i, l in enumerate(lines, 1) if f"{{ {port} }}" in l or f"{{{port}}}" in l), 1)
-        problem = port_name_problem(port, master_ports)
+        problem = port_name_problem(port, master_ports, aliases)
         if problem:
             add("FDA-CON-7", n, problem)
         if port in master:                                     # the master's own name: pin and standard must match
@@ -319,12 +365,19 @@ def check_top_ports(top: str, top_ports: set[str] | None, spec_ports: list[str],
     have = {_base(p) for p in top_ports}
     elsewhere = {_base(p) for p in (other_module_ports or ())}
     out: list[dict[str, Any]] = []
+    # brief 309: a spec port that maps uniquely to a board port by a normalised name is on the top when the top has either name
+    try:
+        _b = yaml.safe_load((board_dir / "board.yaml").read_text())
+        from tools.inventory_check import parse_xdc as _parse
+        mapped = match_board_ports(spec_ports, set(_parse((board_dir / _b["master_xdc"]).read_text())[0]))["mapped"]
+    except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError):
+        mapped = {}
 
     def add(rule: str, msg: str) -> None:
         out.append({"file": "rtl", "rule": rule, "line": 0, "text": f"module {top}", "message": msg})
 
     for name in dict.fromkeys(spec_ports):
-        if name not in have and name not in elsewhere and re.split(r"[:.\s]+", name.strip())[-1] not in elsewhere:
+        if name not in have and name not in elsewhere and re.split(r"[:.\s]+", name.strip())[-1] not in elsewhere and mapped.get(name) not in have:
             add("FDA-CON-8", f"spec.yaml declares port {name}, but the top module {top} has no port {name}. Every port "
                 f"the spec declares must exist on the top, even when the design does not use it: declare it and mark an "
                 f"unused input with `/* verilator lint_off UNUSEDSIGNAL */`; never delete the port.")
