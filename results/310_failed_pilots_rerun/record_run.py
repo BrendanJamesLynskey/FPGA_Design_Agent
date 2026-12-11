@@ -63,6 +63,8 @@ rec["p309_paths"] = {
     "stage2_to_3_forward_or_route": [e for e in (S.get("routing_events") or []) if "report_gate" in str(e.get("event")) and e.get("event") != "report_gates_checked"][:3],
     "port_map_file": sorted(str(x.relative_to(run)) for x in run.rglob("constraints_port_map.json"))[:5],
 }
+_busy = subprocess.run(["grep","-rhoE","[0-9] Vivado job\\(s\\) running \\(PIDs [0-9, ]*\\)",str(run),"--include","trace.jsonl"],capture_output=True,text=True).stdout.split("\n")
+rec["vivado_busy_refusals"] = len([x for x in _busy if x]); rec["vivado_busy_distinct_pids"] = len({x for x in _busy if x})
 rec["text_call_logins"] = sorted({json.dumps(c.get("login"), sort_keys=True) for c in calls if "login" in c})
 rec["calls_without_login_info"] = sum(1 for c in calls if not c.get("init") and not c.get("login"))
 d = Path(f"results/310_failed_pilots_rerun/{did}/run{k}"); d.mkdir(parents=True, exist_ok=True)
