@@ -4175,6 +4175,10 @@
       {
        "path": "results/312_lutram_fifo_segmentation/records/summary.json",
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/312_lutram_fifo_segmentation/records/summary.json"
+      },
+      {
+       "path": "results/312_lutram_fifo_segmentation/records_followup/gate_verdicts.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/312_lutram_fifo_segmentation/records_followup/gate_verdicts.json"
       }
      ],
      "prs": [
@@ -4184,7 +4188,7 @@
        "title": "312: the distributed-RAM FIFO delay exception ends on registers only, so it no longer splits timing paths (path segmentation warnings 8 and 12 to none; synthesis only)"
       }
      ],
-     "text": "The delay exception that the constraint step writes for a FIFO whose memory is distributed RAM was found to split timing paths: the list of end points it gave the synthesis tool included the RAM's own output pins that drive nothing, and a pin named as an end point is forced to be one, which the tool reports as a critical warning about path segmentation (and, in the methodology report, as timing paths ignored). The earlier change had recorded the warnings and left them. The list now holds only the registers behind the memory, with the same start points' clock and the same period, so the same paths are constrained and no threshold changed. The test was written first and failed on the old code. Run through the real synthesis tool on two parts, with and without the asynchronous clock groups, before and after: the segmentation warnings went to none on both parts, the timing report through the RAM is the same before and after, and the block-RAM case is unchanged. With the clock groups set the exception is overridden by the group like the Gray-pointer rows beside it, so only the runs without the groups show it exists. One small FIFO per part, synthesis only; deeper FIFOs, placement and UltraRAM were not run."
+     "text": "The delay exception that the constraint step writes for a FIFO whose memory is distributed RAM was found to split timing paths: the list of end points it gave the synthesis tool included the RAM's own output pins that drive nothing, and a pin named as an end point is forced to be one, which the tool reports as a critical warning about path segmentation (and, in the methodology report, as timing paths ignored). The earlier change had recorded the warnings and left them. The list now holds only the registers behind the memory, with the same start points' clock and the same period, so the same paths are constrained and no threshold changed. The test was written first and failed on the old code. Run through the real synthesis tool on two parts, with and without the asynchronous clock groups, before and after: the segmentation warnings went to none on both parts, the timing report through the RAM is the same before and after, and the block-RAM case is unchanged. Where the clock groups already make the FIFO's two clocks asynchronous the exception would be overridden, which the exception gate fails because the flow wrote it, so it is not written there (the skip is logged); the gate was run on the real reports before and after and the memory's row fails before and is absent after. The gate still fails the artificial test runs on the flow's synchroniser and Gray-pointer rows overridden by the same groups, which this change does not touch. One small FIFO per part, synthesis only; deeper FIFOs, placement and UltraRAM were not run."
     }
    ]
   },

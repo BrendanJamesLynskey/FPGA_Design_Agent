@@ -117,3 +117,25 @@ def test_no_fifo_memory_exception_when_set_clock_groups_already_makes_the_write_
 def test_the_fifo_memory_exception_is_kept_when_there_are_no_clock_groups(tmp_path, key):
     out = _run(tmp_path, key, "").stdout
     assert "SET set_max_delay" in out and "1 FIFO memories" in out
+
+
+REC = FLOW.parent / "results" / "312_lutram_fifo_segmentation" / "records_followup"
+
+
+@pytest.mark.parametrize("part", ["xck26-sfvc784-2LV-c", "xc7a100tcsg324-1"])
+def test_recorded_real_vivado_reports_the_fifo_row_is_ignored_before_and_absent_after_with_clock_groups(part):
+    """Real Vivado 2026.1 report_exceptions -ignored of the distributed-RAM FIFO with set_clock_groups, before (PR 441's file) and after the skip. The gate does not
+    excuse the flow's own row, so before the skip it is a failing EXC-IGNORED; after, the row is not written."""
+    import json
+    import sys
+    sys.path.insert(0, str(FLOW.parent))
+    from flow import exceptions_check as ec
+
+    def rows(tag):
+        return ec.parse_exceptions((REC / f"{part}_distributed_{tag}_grp" / "exceptions_ignored_synth.rpt").read_text())
+    fifo = lambda rs: [r for r in rs if "xpm_memory_base_inst" in json.dumps(r)]
+    before, after = rows("before"), rows("after")
+    assert len(fifo(before)) == 1 and not fifo(after)
+    assert not ec.is_xpm_scoped_exception(fifo(before)[0], 0, {r["position"] for r in before})
+    v = json.loads((REC / "gate_verdicts.json").read_text())
+    assert v[f"{part}_distributed_before_grp"]["fifo_memory_row_failed"] and not v[f"{part}_distributed_after_grp"]["fifo_memory_row_failed"]

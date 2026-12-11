@@ -3,7 +3,7 @@
 timing_through_ram.txt,timing_to_read_reg.txt} and records/summary.json (counts per run: Constraints 18-514, 18-402, ignored exceptions, methodology codes)."""
 import json, re, sys
 from pathlib import Path
-src = Path(sys.argv[1]); dst = Path(__file__).parent / "records"
+src = Path(sys.argv[1]); dst = Path(__file__).parent / (sys.argv[2] if len(sys.argv) > 2 else "records")
 rows = {}
 def head(t, n=40):
     return "\n".join(t.splitlines()[:n]) + "\n"

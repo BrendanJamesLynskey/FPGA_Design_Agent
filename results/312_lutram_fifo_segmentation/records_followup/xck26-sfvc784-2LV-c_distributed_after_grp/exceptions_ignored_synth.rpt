@@ -1,0 +1,48 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version      : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date              : Fri Dec 11 18:22:20 2026
+| Host              : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command           : report_exceptions -ignored -file /tmp/claude-1000/-home-brendan-Claude-sandbox/1bf9986a-f26f-4173-b2c6-e1f07ff8677f/scratchpad/runs312b/xck26-sfvc784-2LV-c_distributed_after_grp/exceptions_ignored_synth.rpt
+| Design            : fifo_top
+| Device            : xck26-sfvc784
+| Speed File        : -2LV  PRODUCTION 1.31 12-08-2025
+| Design State      : Synthesized
+| Temperature Grade : C
+-------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+Exceptions Report
+
+Position  From                                                                              Through         To                                                                                Setup           Hold            Status                         
+--------  --------------------------------------------------------------------------------  --------------  --------------------------------------------------------------------------------  --------------  --------------  -------------------------------
+4         *                                                                                 *               [get_pins -quiet -of_objects [get_cells -quiet -hierarchical -filter {IS_PRIMITI  false           false           Totally overridden path by CG 3
+                                                                                                            VE && NAME =~ *syncstages_ff_reg?0?*}] -filter {REF_PIN_NAME == D}]                                               
+5         [get_cells -quiet -of_objects [all_fanin -quiet -startpoints_only -flat [get_pin  *               [get_pins -quiet -of_objects {{u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_c  max_dpo=6.206   -               Totally overridden path by CG 3
+          s -quiet -of_objects {{u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.                  dc_pntr.rd_pntr_cdc_dc_inst/dest_graysync_ff_reg[0][0]} {u_fifo/gnuram_async_fif                                  
+          rd_pntr_cdc_dc_inst/dest_graysync_ff_reg[0][0]} {u_fifo/gnuram_async_fifo.xpm_fi                  o.xpm_fifo_base_inst/gen_cdc_pntr.rd_pntr_cdc_dc_inst/dest_graysync_ff_reg[0][1]                                  
+          fo_base_inst/gen_cdc_pntr.rd_pntr_cdc_dc_inst/dest_graysync_ff_reg[0][1]} {u_fif                  } {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.rd_pntr_cdc_dc_inst/                                  
+          o/gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.rd_pntr_cdc_dc_inst/dest_gra                  dest_graysync_ff_reg[0][2]} {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc                                  
+          ysync_ff_reg[0][2]} {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.rd                  _pntr.rd_pntr_cdc_dc_inst/dest_graysync_ff_reg[0][3]} {u_fifo/gnuram_async_fifo.                                  
+          _pntr_cdc_dc_inst/dest_graysync_ff_reg[0][3]} {u_fifo/gnuram_async_fifo.xpm_fifo                  xpm_fifo_base_inst/gen_cdc_pntr.rd_pntr_cdc_dc_inst/dest_graysync_ff_reg[0][4]}}                                  
+          _base_inst/gen_cdc_pntr.rd_pntr_cdc_dc_inst/dest_graysync_ff_reg[0][4]}} -filter                   -filter {REF_PIN_NAME == D}]                                                                                     
+           {REF_PIN_NAME == D}]]]                                                                                                                                                                                             
+7         [get_cells [list {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.rd_pn  *               [get_pins [list {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.rd_pnt  max_dpo=6.206   -               Totally overridden path by CG 3
+          tr_cdc_inst/src_gray_ff_reg[0]} {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen                  r_cdc_inst/dest_graysync_ff_reg[0][0]/D} {u_fifo/gnuram_async_fifo.xpm_fifo_base                                  
+          _cdc_pntr.rd_pntr_cdc_inst/src_gray_ff_reg[1]} {u_fifo/gnuram_async_fifo.xpm_fif                  _inst/gen_cdc_pntr.rd_pntr_cdc_inst/dest_graysync_ff_reg[0][1]/D} {u_fifo/gnuram                                  
+          o_base_inst/gen_cdc_pntr.rd_pntr_cdc_inst/src_gray_ff_reg[2]} {u_fifo/gnuram_asy                  _async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.rd_pntr_cdc_inst/dest_graysync_ff_re                                  
+          nc_fifo.xpm_fifo_base_inst/gen_cdc_pntr.rd_pntr_cdc_inst/src_gray_ff_reg[3]}]]                    g[0][2]/D} {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.rd_pntr_cdc                                  
+                                                                                                            _inst/dest_graysync_ff_reg[0][3]/D}]]                                                                             
+9         [get_cells [list {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.wr_pn  *               [get_pins [list {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.wr_pnt  max_dpo=10      -               Totally overridden path by CG 3
+          tr_cdc_dc_inst/src_gray_ff_reg[0]} {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/                  r_cdc_dc_inst/dest_graysync_ff_reg[0][0]/D} {u_fifo/gnuram_async_fifo.xpm_fifo_b                                  
+          gen_cdc_pntr.wr_pntr_cdc_dc_inst/src_gray_ff_reg[1]} {u_fifo/gnuram_async_fifo.x                  ase_inst/gen_cdc_pntr.wr_pntr_cdc_dc_inst/dest_graysync_ff_reg[0][1]/D} {u_fifo/                                  
+          pm_fifo_base_inst/gen_cdc_pntr.wr_pntr_cdc_dc_inst/src_gray_ff_reg[2]} {u_fifo/g                  gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.wr_pntr_cdc_dc_inst/dest_grays                                  
+          nuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.wr_pntr_cdc_dc_inst/src_gray_ff                  ync_ff_reg[0][2]/D} {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.wr                                  
+          _reg[3]} {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.wr_pntr_cdc_d                  _pntr_cdc_dc_inst/dest_graysync_ff_reg[0][3]/D} {u_fifo/gnuram_async_fifo.xpm_fi                                  
+          c_inst/src_gray_ff_reg[4]}]]                                                                      fo_base_inst/gen_cdc_pntr.wr_pntr_cdc_dc_inst/dest_graysync_ff_reg[0][4]/D}]]                                     
+11        [get_cells [list {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.wr_pn  *               [get_pins [list {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.wr_pnt  max_dpo=10      -               Totally overridden path by CG 3
+          tr_cdc_inst/src_gray_ff_reg[0]} {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen                  r_cdc_inst/dest_graysync_ff_reg[0][0]/D} {u_fifo/gnuram_async_fifo.xpm_fifo_base                                  
+          _cdc_pntr.wr_pntr_cdc_inst/src_gray_ff_reg[1]} {u_fifo/gnuram_async_fifo.xpm_fif                  _inst/gen_cdc_pntr.wr_pntr_cdc_inst/dest_graysync_ff_reg[0][1]/D} {u_fifo/gnuram                                  
+          o_base_inst/gen_cdc_pntr.wr_pntr_cdc_inst/src_gray_ff_reg[2]} {u_fifo/gnuram_asy                  _async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.wr_pntr_cdc_inst/dest_graysync_ff_re                                  
+          nc_fifo.xpm_fifo_base_inst/gen_cdc_pntr.wr_pntr_cdc_inst/src_gray_ff_reg[3]}]]                    g[0][2]/D} {u_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_cdc_pntr.wr_pntr_cdc                                  
+                                                                                                            _inst/dest_graysync_ff_reg[0][3]/D}]]                                                                             
+

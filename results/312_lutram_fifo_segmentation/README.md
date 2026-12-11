@@ -31,9 +31,20 @@ The exception was `set_max_delay -datapath_only -from <RAM clock pins> -to <all_
 | xc7a100t, none | 12 / 0 | 7 / 0 | 0 / 0 | TIMING-18 / TIMING-18 |
 | xc7a100t, set | 12 / 0 | 7 / 0 | 5 / 6 | TIMING-13 TIMING-18 TIMING-24 / TIMING-18 TIMING-24 |
 
-With the clock groups set, every FIFO exception shows "Totally overridden path by CG" (309 found the same), so the runs without them are the ones that show the exception exists; the sixth row after the fix is the FIFO exception, overridden by the group like the Gray-pointer and synchroniser rows beside it. Before the fix the segmentation made that exception effective at the RAM pins, which is the distortion. No new methodology code appears; `TIMING-13` goes away.
+With the clock groups set, the first fix left the FIFO exception as an ignored row ("Totally overridden path by CG"; 6 ignored against 5), and `flow/exceptions_check.py` fails a row the flow wrote itself (`EXC-IGNORED`). The follow-up below removes it. No new methodology code appears; `TIMING-13` goes away.
 
 Timing through the RAM (`report_timing -through` a RAM output pin, to the read register), xck26, no groups, before and after identical: slack 5.432 ns (MET), `rdp_inst/count_value_i_reg[1]/C` to `doutb_reg_reg[...]/D`, requirement 6.206 ns, data path 0.771 ns (one `RAMD32` level). Files: `records/xck26-sfvc784-2LV-c_distributed_{before,after}_nogrp/timing_through_ram.txt`.
+
+## Follow-up: no FIFO exception when set_clock_groups already covers the clocks
+
+`xpm_clocks_in_groups` reads `report_exceptions` for a `clock_group` row whose From and To clock lists hold the FIFO's write clock and the clock of its read register; if there is one, no FIFO-memory exception is written (it would be overridden) and the `xpm_cdc:` line says `1 FIFO memories skipped (the write and read clocks are already asynchronous through set_clock_groups ...)`. Without clock groups the exception is written as before. Real Vivado 2026.1, the four distributed-RAM runs with clock groups, "before" being PR 441's file and "after" this one; records in [records_followup](records_followup), verdicts of `flow/exceptions_check.py` (stage synth, via `gate_verdict.py`) in [records_followup/gate_verdicts.json](records_followup/gate_verdicts.json):
+
+| Part | Constraints 18-514 | Ignored rows before / after | FIFO-memory row failed by the gate before / after | Timing through the RAM |
+|---|---|---|---|---|
+| xck26 | 0 / 0 | 6 / 5 | yes / no | reported, same |
+| xc7a100t | 0 / 0 | 6 / 5 | yes / no | reported, same |
+
+The gate still fails these out-of-context runs (rows 4, 5, 7, 9, 11: the flow's synchroniser and Gray-pointer exceptions, overridden by the same artificial clock groups, and `TIMING-24` for them). Those rows are not the FIFO's, are unchanged by this work, and were present before it; the out-of-context runs set the groups before applying the flow's rules and have none of AMD's scoped XPM files. They are not changed here.
 
 ## Known gaps and limits
 

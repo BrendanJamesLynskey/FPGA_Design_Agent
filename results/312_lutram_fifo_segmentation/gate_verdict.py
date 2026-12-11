@@ -16,4 +16,4 @@ for d in map(Path, args):
                    "fifo_memory_row_failed": bool(fifo)}
     print(d.name, out[d.name])
 if "--write" in sys.argv:
-    (Path(__file__).parent / "records" / "gate_verdicts.json").write_text(json.dumps(out, indent=1) + "\n")
+    (Path(__file__).parent / "records_followup" / "gate_verdicts.json").write_text(json.dumps(out, indent=1) + "\n")
