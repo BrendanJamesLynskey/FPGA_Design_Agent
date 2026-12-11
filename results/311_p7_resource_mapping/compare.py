@@ -40,11 +40,12 @@ def main():
             rows.append({"name": n, "status": (r2 or {}).get("status", "not run")}); continue
         fm = None
         src = r125 if (r125 and r125["status"] == "ok" and r125.get("fmax_mhz")) else r2
-        if src.get("fmax_mhz"):
-            fm = src["fmax_mhz"]
-            fm_bound = src.get("fmax_bound") or "setup slack at the target clock"
-            if src.get("min_period_mhz") and src["min_period_mhz"] < fm:     # a primitive's own Min Period check (RAMB36 1.96 ns, SRL16E 1.524 ns) binds below the setup estimate
-                fm, fm_bound = src["min_period_mhz"], "minimum period of a primitive in the design"
+        if src.get("fmax_setup_mhz"):
+            # setup-derived estimate, the smallest Min Period of a primitive, and the clock-buffer limit (the 2 x pulse-width rule of flow.ipchar over-penalises a Min Period shortfall, brief 185)
+            cands = [(src["fmax_setup_mhz"], "setup slack at the target clock of the run"), (725.2, "clock-buffer limit (BUFG minimum period)")]
+            if src.get("min_period_mhz"):
+                cands.append((src["min_period_mhz"], "minimum period of a primitive in the design"))
+            fm, fm_bound = min(cands)
         row = {"name": n, "status": "ok", "bits": p["bits"],
                "lut": r2["lut"], "lut_pred": p["lut"], "lut_err": err(r2["lut"], p["lut"]),
                "ff": r2["ff_design"], "ff_pred": p["ff"], "ff_err": err(r2["ff_design"], p["ff"]),
