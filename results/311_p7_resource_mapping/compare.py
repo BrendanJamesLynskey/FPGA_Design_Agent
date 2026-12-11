@@ -4,7 +4,7 @@
 Error = (measured - predicted) / predicted, in percent (absolute counts when the prediction is 0). Measured FFs are the design's (wrapper registers removed).
 Fmax is from the 1.25 ns stress run when its setup slack is negative, else the 2.0 ns run is a lower bound; both are capped by the clock-buffer limit (flow.fmax_cap).
 """
-import json
+import json, re
 from pathlib import Path
 HERE = Path(__file__).resolve().parent
 
@@ -28,6 +28,15 @@ def main():
         d = by.get(n, {})
         r2, r125 = d.get("2.0"), d.get("1.25")
         if not r2 or r2["status"] != "ok":
+            sy = HERE / "raw" / f"synth_{n}" / "utilization_synth.rpt"
+            if sy.exists():            # synthesis only (no implementation slot was admitted): counts before opt/place/route
+                u = sy.read_text()
+                g = lambda lab: int(re.search(rf"^\|\s*{re.escape(lab)}\*?\s*\|\s*(\d+)", u, re.M).group(1))
+                row = {"name": n, "status": "synth only", "bits": p["bits"], "lut": g("CLB LUTs"), "lut_pred": p["lut"], "ff": g("CLB Registers") - var[n]["wrapper_ffs"], "ff_pred": p["ff"],
+                       "bram": g("Block RAM Tile"), "bram_pred": p["bram"], "uram": g("URAM"), "uram_pred": p["uram"], "lutram": g("LUT as Distributed RAM"), "lutram_pred": p["lutram"],
+                       "srl": g("LUT as Shift Register"), "srl_pred": p["srl"], "dsp": g("DSPs"), "dsp_pred": p["dsp"], "latency_sim": tb.get(n, {}).get("latency_first"), "latency_pred": p["latency"]}
+                row["lut_err"], row["ff_err"] = err(row["lut"], p["lut"]), err(row["ff"], p["ff"])
+                rows.append(row); continue
             rows.append({"name": n, "status": (r2 or {}).get("status", "not run")}); continue
         fm = None
         src = r125 if (r125 and r125["status"] == "ok" and r125.get("fmax_mhz")) else r2

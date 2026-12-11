@@ -1,8 +1,31 @@
-INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 1 processes.
-INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
-INFO: [Synth 8-7075] Helper process launched with PID 3926889
+# Command line       : vivado -mode batch -nojournal -log /home/brendan/Claude_sandbox/_worktrees/311-p7map/build/311/run/2.0/_batch/p7_s_srl_lut_b1.log -source /home/brendan/Claude_sandbox/_worktrees/311-p7map/results/311_p7_resource_mapping/p7_char.tcl -tclargs /home/brendan/Claude_sandbox/_worktrees/311-p7map/build/311/run/2.0/_batch/p7_s_srl_lut_b1.tcl
+# Log file           : /home/brendan/Claude_sandbox/_worktrees/311-p7map/build/311/run/2.0/_batch/p7_s_srl_lut_b1.log
+## set p7(sources) {/home/brendan/Claude_sandbox/_worktrees/311-p7map/results/311_p7_resource_mapping/rtl/p7_s_srl_lut_b1.sv /home/brendan/Claude_sandbox/_worktrees/311-p7map/results/311_p7_resource_mapping/rtl/p7_s_srl_lut_b1_ooc.sv}
+## lappend p7(jobs) {p7_s_srl_lut_b1 p7_s_srl_lut_b1_ooc /home/brendan/Claude_sandbox/_worktrees/311-p7map/build/311/run/2.0/p7_s_srl_lut_b1 2.0}
+P7-START p7_s_srl_lut_b1
+Command: synth_design -top p7_s_srl_lut_b1_ooc -part xck26-sfvc784-2LV-c -mode out_of_context
 INFO: [Synth 8-6157] synthesizing module 'p7_s_srl_lut_b1_ooc' [/home/brendan/Claude_sandbox/_worktrees/311-p7map/results/311_p7_resource_mapping/rtl/p7_s_srl_lut_b1_ooc.sv:2]
 INFO: [Synth 8-6157] synthesizing module 'p7_s_srl_lut_b1' [/home/brendan/Claude_sandbox/_worktrees/311-p7map/results/311_p7_resource_mapping/rtl/p7_s_srl_lut_b1.sv:2]
 INFO: [Synth 8-6155] done synthesizing module 'p7_s_srl_lut_b1' (0#1) [/home/brendan/Claude_sandbox/_worktrees/311-p7map/results/311_p7_resource_mapping/rtl/p7_s_srl_lut_b1.sv:2]
 INFO: [Synth 8-6155] done synthesizing module 'p7_s_srl_lut_b1_ooc' (0#1) [/home/brendan/Claude_sandbox/_worktrees/311-p7map/results/311_p7_resource_mapping/rtl/p7_s_srl_lut_b1_ooc.sv:2]
-INFO: [Synth 8-6742] Reading net delay rules and data
+Start Handling Custom Attributes
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:09 ; elapsed = 00:00:09 . Memory (MB): peak = 3014.266 ; gain = 261.820 ; free physical = 9067 ; free virtual = 18314
+Parsing XDC File [/home/brendan/Claude_sandbox/_worktrees/311-p7map/build/311/run/2.0/p7_s_srl_lut_b1/clock.xdc]
+Finished Parsing XDC File [/home/brendan/Claude_sandbox/_worktrees/311-p7map/build/311/run/2.0/p7_s_srl_lut_b1/clock.xdc]
+BRAMs: 288 (col length: RAMB18 96 RAMB36 48)
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:45 ; elapsed = 00:00:45 . Memory (MB): peak = 3940.766 ; gain = 1188.320 ; free physical = 8086 ; free virtual = 17405
+|Module Name         | RTL Name              | Length | Width | Reset Signal | Pull out first Reg | Pull out last Reg | SRL16E | SRLC32E |
+|p7_s_srl_lut_b1_ooc | u_dut/ring_reg[7][71] | 8      | 69    | NO           | NO                 | YES               | 69     | 0       |
+|p7_s_srl_lut_b1_ooc | u_dut/fv_reg          | 10     | 1     | NO           | NO                 | YES               | 1      | 0       |
+|p7_s_srl_lut_b1_ooc | u_dut/s6_1_reg[3]     | 4      | 4     | NO           | NO                 | YES               | 4      | 0       |
+|p7_s_srl_lut_b1_ooc | u_dut/fc_reg[1]       | 10     | 3     | NO           | NO                 | YES               | 3      | 0       |
+|8     |SRL16E |    77|
+INFO: [Opt 31-1064] SRL Remap converted 0 SRLs to 0 registers and converted 0 registers of register chains to 0 SRLs
+INFO: [Physopt 32-670] No setup violation found.  URAM Register Optimization was not performed.
+|  URAM Register                                    |            0  |              0  |                     0  |           0  |           0  |  00:00:00  |
+Command: report_power -file /home/brendan/Claude_sandbox/_worktrees/311-p7map/build/311/run/2.0/p7_s_srl_lut_b1/power.rpt
+Command: report_methodology -file /home/brendan/Claude_sandbox/_worktrees/311-p7map/build/311/run/2.0/p7_s_srl_lut_b1/methodology.rpt
+INFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file /home/brendan/Claude_sandbox/_worktrees/311-p7map/build/311/run/2.0/p7_s_srl_lut_b1/methodology.rpt.
+Command: report_drc -file /home/brendan/Claude_sandbox/_worktrees/311-p7map/build/311/run/2.0/p7_s_srl_lut_b1/drc.rpt
+INFO: [Vivado_Tcl 2-168] The results of DRC are in file /home/brendan/Claude_sandbox/_worktrees/311-p7map/build/311/run/2.0/p7_s_srl_lut_b1/drc.rpt.
+P7-END p7_s_srl_lut_b1 216 s

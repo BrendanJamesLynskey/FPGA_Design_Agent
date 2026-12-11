@@ -40,6 +40,10 @@ def table_main():
     L = ["| design | patch rate | LUT | FF | LUTRAM | SRL | BRAM | URAM | DSP | WNS at 2.0 ns | Fmax MHz (bound) | latency (clocks) | power W (estimate) |",
          "| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for n in VAR:
+        if CMP.get(n, {}).get("status") == "synth only":
+            r = CMP[n]
+            L.append(f"| `{n}` ({label(n)}) | 1 per 8 clocks | {r['lut']} | {r['ff']} | {r['lutram']} | {r['srl']} | {r['bram']} | {r['uram']} | {r['dsp']} | synthesis only | synthesis only | {r['latency_sim']} | synthesis only |")
+            continue
         if not ok(n):
             L.append(f"| `{n}` ({label(n)}) | | not run | | | | | | | | | | |")
             continue
@@ -53,6 +57,10 @@ def table_pred():
     L = ["| design | LUT predicted / measured (error) | FF predicted / measured (error) | Fmax MHz predicted / measured (error) | DSP | BRAM | URAM | LUTRAM | SRL |",
          "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
     for n in VAR:
+        if CMP.get(n, {}).get("status") == "synth only":
+            r = CMP[n]
+            L.append(f"| `{n}` (synthesis only) | {r['lut_pred']} / {r['lut']} ({r['lut_err']}) | {r['ff_pred']} / {r['ff']} ({r['ff_err']}) | not measured | {r['dsp_pred']} / {r['dsp']} | {r['bram_pred']} / {r['bram']} | {r['uram_pred']} / {r['uram']} | {r['lutram_pred']} / {r['lutram']} | {r['srl_pred']} / {r['srl']} |")
+            continue
         if not ok(n):
             continue
         r = CMP[n]
@@ -147,7 +155,7 @@ def body():
     h.append(f"- **Memory-backed weights** are the way to a model whose weights change or do not fit as constants: LUTRAM at 4 bit ({f_('p7_s_lutram_lut_b4')['lut']} LUTs, {f_('p7_s_lutram_lut_b4')['lutram']} as LUTRAM, {f_('p7_s_lutram_lut_b4')['fmax_mhz']} MHz) was the best serial 4-bit store; block RAM costs the fewest flip-flops, but clocks at 510 MHz at most and used {f_('p7_s_bram_lut_b4')['bram']} RAMB36 for an 8-word store.")
     h.append("- **Proposed for stage C** (whole model on the board, about five mappings): (1) every layer as folded constants at 2 bit; (2) folded constants at 4 bit; (3) serial LUTRAM weights at 4 bit; (4) serial block-RAM weights with DSP compute at 8 bit, after re-testing that the weight RAM can be a block RAM next to the DSPs (registered output outside the slice); (5) a mixed per-layer mapping: the 8-bit first layer on DSPs, the middle layers as folded 2- and 4-bit constants, the dense layer with serial LUTRAM weights. Accuracy per precision (1 bit 66.4 %, 2 bit 80.4 %, 4 bit 86.7 %, 8 bit 88.6 %) belongs beside the cost in that choice.\n")
     h.append("## Attributes Vivado ignored or could not apply (from the synthesis logs)\n")
-    h.append("- `ram_style = \"ultra\"` with initial values: ignored (WARNING Synth 8-12183, \"ignored because a non-zero INIT value is applied\"); the RAM became a block RAM. A new design without initial values and with a write port (the bench loads the words first) is the real UltraRAM test.")
+    h.append("- `ram_style = \"ultra\"` with initial values: ignored (WARNING Synth 8-12183, \"ignored because a non-zero INIT value is applied\"); the RAM became a block RAM. A second design without initial values and with a write port (the bench loads the words first) was implemented as UltraRAM: 1 URAM and no block RAM at synthesis (`raw/synth_p7_s_uram_lut_b1/`); it was synthesised only, not placed and routed, because no implementation slot was admitted for it (so no WNS, Fmax or power for that design). The first design is reported as `p7_s_uraminit_lut_b1` (its run was made under the earlier module name `p7_s_uram_lut_b1`, the RTL is identical).")
     h.append("- `ram_style = \"block\"` next to DSP multipliers: infeasible (WARNING Synth 8-6849), built as LUTRAM.")
     h.append("- `ram_style = \"block\"` on an 8-word RAM: honoured, with INFO Synth 8-7082 saying the RAM is better mapped onto distributed LUT RAM (shallow depth).")
     h.append("- Honoured (no message, and the resource counts agree): `rom_style = \"distributed\"`, `ram_style = \"distributed\"`, `shreg_extract` yes and no, `use_dsp = \"no\"`, and `use_dsp = \"yes\"` (which also moved adders into DSP slices).")
@@ -167,7 +175,7 @@ def report():
     L.append(f"A 72-tap, 8-output convolution layer of a small Fashion-MNIST classifier was built {len(VAR)} ways for the K26 and run through Vivado 2026.1 out of context. With the weights folded into logic as constants the 2-bit layer (576 multiply-accumulates per clock) takes {f_('p7_p_const_lut_b2')['lut']} LUTs and the 4-bit one {f_('p7_p_const_lut_b4')['lut']}; letting the 4-bit weights be loaded into flip-flops takes {f_('p7_p_ff_lut_b4')['lut']}. The pre-registered LUT predictions were too high in all {S['lut_over']} of {S['n']} cases (median error {S['lut_med']} %), the largest misses being constant weights and DSP designs, and Vivado ignored two forced mappings (UltraRAM with initial values, block RAM next to DSPs). Nothing here is on the board yet.\n")
     L.append("Interview note: predictions were written and committed before any run, so the misses are measured results, and each is traced to a line in the synthesis log. The main lesson for the agent is that LUT cost of a folded layer depends on the weight values (zeros and repeated values), which a size model must take as input.\n")
     L.append("## What was done\n")
-    L.append("- Trained the model at 1, 2, 4 and 8 bits (Fashion-MNIST, MIT licence), froze conv2, wrote the pre-registration (`results/311_p7_resource_mapping/PREREG.md`), generated and simulated bit-exact RTL for every mapping, ran out-of-context synthesis, placement and routing at 2.0 ns for all designs and a 1.25 ns stress run for those with slack, and compared prediction with measurement. Tables, causes and the stage C proposal are in `results/311_p7_resource_mapping/README.md`.")
+    L.append("- Trained the model at 1, 2, 4 and 8 bits (Fashion-MNIST, MIT licence), froze conv2, wrote the pre-registration (`results/311_p7_resource_mapping/PREREG.md`), generated and simulated bit-exact RTL for every mapping, ran out-of-context synthesis, placement and routing at 2.0 ns for 22 designs (the UltraRAM design with synthesis only) and a 1.25 ns stress run for those listed in the README, and compared prediction with measurement. Tables, causes and the stage C proposal are in `results/311_p7_resource_mapping/README.md`.")
     L.append(f"- Accuracy per precision: " + ", ".join(f"{b} bit {100 * ACC[b]['test_accuracy']:.1f} %" for b in ('1', '2', '4', '8')) + ".\n")
     L.append("## How it was verified\n")
     L.append(f"- `python3 results/311_p7_resource_mapping/run_tb.py`: {ntb} of {len(TB)} designs pass the Icarus bench bit-exact against the integer layer computed in Python (404 patches each, including all-ones, all-zeros and alternating patterns; torch's own convolution agrees with the integer rule, asserted in `train.py`). Latency measured by the bench: 19 clocks serial, 10 parallel.")
@@ -223,6 +231,7 @@ Retraining (`train.py`, CPU, about 7 minutes) needs PyTorch (a venv under `_work
 - One layer of one model, one trained seed; accuracy is for the stated recipe, with the two recipe changes disclosed. The 1-bit model's accuracy (66.4 %) is low; it is a cost study, not an accuracy claim.
 - Serial designs write whole words (or a replicated value) through a port that only forces RAM inference, except the UltraRAM design which is loaded by the bench; the parallel flip-flop and DSP designs pay a write-address decoder per weight (about 1 to 2 LUTs per weight) that a real loader might avoid.
 - Not run, with reasons in `PREREG.md`: DSP logic unit and SIMD modes for the 1-bit popcount, DSP-register weights in the serial engine, DDR through the PS (stage C needs the board), 2-bit with stores other than block RAM, URAM and SRL beyond 1 bit.
+- `p7_s_uram_lut_b1` is a synthesis-only record (utilisation after synthesis, before optimisation, placement and routing); its LUT and FF counts are not comparable to the routed ones above to better than a few percent.
 - Vivado 2026.1 only; the parts and speed grade are as named, with the clock-buffer limit of 725 MHz applied by `flow.fmax_cap`.
 """
 

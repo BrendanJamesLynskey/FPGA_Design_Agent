@@ -36,8 +36,8 @@ Two architectures behind one port rule (patch in, 8 accumulators out, valid in, 
 | `p7_s_srl_lut_b1` (1-bit, serial, weights in SRL, compute in LUT) | 1 per 8 clocks | 284 | 562 | 0 | 48 | 0 | 0 | 0 | 0.644 | 656.2 (minimum period of a primitive in the design, 2.0 ns run) | 19 | 0.31 |
 | `p7_s_ff_lut_b1` (1-bit, serial, weights in FF, compute in LUT) | 1 per 8 clocks | 244 | 1045 | 0 | 8 | 0 | 0 | 0 | 0.575 | 656.2 (minimum period of a primitive in the design, 2.0 ns run) | 19 | 0.321 |
 | `p7_s_bram_lut_b1` (1-bit, serial, weights in BRAM, compute in LUT) | 1 per 8 clocks | 248 | 425 | 0 | 8 | 1 | 0 | 0 | 0.204 | 510.2 (minimum period of a primitive in the design, 2.0 ns run) | 19 | 0.331 |
-| `p7_s_uraminit_lut_b1` (1-bit, serial, weights in URAM requested, with initial values, compute in LUT) | | not run | | | | | | | | | | |
-| `p7_s_uram_lut_b1` (1-bit, serial, weights in URAM, compute in LUT) | 1 per 8 clocks | 248 | 354 | 0 | 8 | 1 | 0 | 0 | 0.204 | 510.2 (minimum period of a primitive in the design, 2.0 ns run) | 19 | 0.331 |
+| `p7_s_uraminit_lut_b1` (1-bit, serial, weights in URAM requested, with initial values, compute in LUT) | 1 per 8 clocks | 248 | 425 | 0 | 8 | 1 | 0 | 0 | 0.204 | 510.2 (minimum period of a primitive in the design, 2.0 ns run) | 19 | 0.331 |
+| `p7_s_uram_lut_b1` (1-bit, serial, weights in URAM, compute in LUT) | 1 per 8 clocks | 248 | 424 | 0 | 8 | 0 | 1 | 0 | synthesis only | synthesis only | 19 | synthesis only |
 | `p7_s_bram_lut_b2` (2-bit, serial, weights in BRAM, compute in LUT) | 1 per 8 clocks | 727 | 948 | 0 | 11 | 2 | 0 | 0 | 0.074 | 510.2 (minimum period of a primitive in the design, 2.0 ns run) | 19 | 0.38 |
 | `p7_s_lutrom_lut_b4` (4-bit, serial, weights in lutrom, compute in LUT) | 1 per 8 clocks | 2250 | 1835 | 0 | 12 | 0 | 0 | 0 | 0.047 | 512.0 (setup slack at the target clock, 2.0 ns run) | 19 | 0.462 |
 | `p7_s_lutram_lut_b4` (4-bit, serial, weights in lutram, compute in LUT) | 1 per 8 clocks | 2219 | 2003 | 168 | 12 | 0 | 0 | 0 | 0.28 | 581.4 (setup slack at the target clock, 2.0 ns run) | 19 | 0.409 |
@@ -62,7 +62,7 @@ Cost per unit of work (a serial design does 72 multiply-accumulates per clock, a
 | `p7_p_const_lut_b1` | 1.72 | 0.0 | 0.14 |
 | `p7_s_ff_lut_b1` | 3.39 | 0.0 | 0.46 |
 | `p7_s_bram_lut_b1` | 3.44 | 0.0 | 0.58 |
-| `p7_s_uram_lut_b1` | 3.44 | 0.0 | 0.58 |
+| `p7_s_uraminit_lut_b1` | 3.44 | 0.0 | 0.58 |
 | `p7_s_lutrom_lut_b1` | 3.53 | 0.0 | 0.17 |
 | `p7_p_ff_lut_b1` | 3.92 | 0.0 | 0.21 |
 | `p7_s_srl_lut_b1` | 3.94 | 0.0 | 0.31 |
@@ -93,7 +93,8 @@ Error = (measured - predicted) / predicted. FF counts exclude the wrapper regist
 | `p7_s_srl_lut_b1` | 338 / 284 (-16 %) | 548 / 562 (+3 %) | 720 / 656.2 (-9 %) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 72 / 48 |
 | `p7_s_ff_lut_b1` | 266 / 244 (-8 %) | 1124 / 1045 (-7 %) | 720 / 656.2 (-9 %) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 8 |
 | `p7_s_bram_lut_b1` | 266 / 248 (-7 %) | 476 / 425 (-11 %) | 620 / 510.2 (-18 %) | 0 / 0 | 1 / 1 | 0 / 0 | 0 / 0 | 0 / 8 |
-| `p7_s_uram_lut_b1` | 266 / 248 (-7 %) | 476 / 354 (-26 %) | 600 / 510.2 (-15 %) | 0 / 0 | 0 / 1 | 1 / 0 | 0 / 0 | 0 / 8 |
+| `p7_s_uraminit_lut_b1` | 266 / 248 (-7 %) | 476 / 425 (-11 %) | 600 / 510.2 (-15 %) | 0 / 0 | 0 / 1 | 1 / 0 | 0 / 0 | 0 / 8 |
+| `p7_s_uram_lut_b1` (synthesis only) | 266 / 248 (-7 %) | 476 / 424 (-11 %) | not measured | 0 / 0 | 0 / 0 | 1 / 1 | 0 / 0 | 0 / 8 |
 | `p7_s_bram_lut_b2` | 735 / 727 (-1 %) | 993 / 948 (-5 %) | 620 / 510.2 (-18 %) | 0 / 0 | 2 / 2 | 0 / 0 | 0 / 0 | 0 / 11 |
 | `p7_s_lutrom_lut_b4` | 2461 / 2250 (-9 %) | 2056 / 1835 (-11 %) | 600 / 512.0 (-15 %) | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 12 |
 | `p7_s_lutram_lut_b4` | 2338 / 2219 (-5 %) | 2056 / 2003 (-3 %) | 600 / 581.4 (-3 %) | 0 / 0 | 0 / 0 | 0 / 0 | 165 / 168 | 0 / 12 |
@@ -130,7 +131,7 @@ Error = (measured - predicted) / predicted. FF counts exclude the wrapper regist
 
 ## Attributes Vivado ignored or could not apply (from the synthesis logs)
 
-- `ram_style = "ultra"` with initial values: ignored (WARNING Synth 8-12183, "ignored because a non-zero INIT value is applied"); the RAM became a block RAM. A new design without initial values and with a write port (the bench loads the words first) is the real UltraRAM test.
+- `ram_style = "ultra"` with initial values: ignored (WARNING Synth 8-12183, "ignored because a non-zero INIT value is applied"); the RAM became a block RAM. A second design without initial values and with a write port (the bench loads the words first) was implemented as UltraRAM: 1 URAM and no block RAM at synthesis (`raw/synth_p7_s_uram_lut_b1/`); it was synthesised only, not placed and routed, because no implementation slot was admitted for it (so no WNS, Fmax or power for that design). The first design is reported as `p7_s_uraminit_lut_b1` (its run was made under the earlier module name `p7_s_uram_lut_b1`, the RTL is identical).
 - `ram_style = "block"` next to DSP multipliers: infeasible (WARNING Synth 8-6849), built as LUTRAM.
 - `ram_style = "block"` on an 8-word RAM: honoured, with INFO Synth 8-7082 saying the RAM is better mapped onto distributed LUT RAM (shallow depth).
 - Honoured (no message, and the resource counts agree): `rom_style = "distributed"`, `ram_style = "distributed"`, `shreg_extract` yes and no, `use_dsp = "no"`, and `use_dsp = "yes"` (which also moved adders into DSP slices).
@@ -138,7 +139,7 @@ Error = (measured - predicted) / predicted. FF counts exclude the wrapper regist
 
 - `p7_s_lutram_lut_b1`: 
 - `p7_s_bram_lut_b1`: INFO: [Synth 8-7082] The signal mem_reg is implemented as Block RAM but is better mapped onto distributed LUT RAM for the following reason(s): The depth (3 address bits) is shallow. Please use attribute (* ram_style = "distributed; INFO: [Synth 8-7082] The signal u_dut/mem_reg is implemented as Block RAM but is better mapped onto distributed LUT RAM for the following reason(s): The depth (3 address bits) is shallow. Please use attribute (* ram_style = "distr
-- `p7_s_uram_lut_b1`: INFO: [Synth 8-7082] The signal mem_reg is implemented as Block RAM but is better mapped onto distributed LUT RAM for the following reason(s): The depth (3 address bits) is shallow. Please use attribute (* ram_style = "distributed; INFO: [Synth 8-7082] The signal u_dut/mem_reg is implemented as Block RAM but is better mapped onto distributed LUT RAM for the following reason(s): The depth (3 address bits) is shallow. Please use attribute (* ram_style = "distr; WARNING: [Synth 8-12183] The ram_style = "ultra" set on RAM "p7_s_uram_lut_b1:/mem_reg" is ignored because a non-zero INIT value is applied.; WARNING: [Synth 8-12183] The ram_style = "ultra" set on RAM "p7_s_uram_lut_b1_ooc/u_dut/mem_reg" is ignored because a non-zero INIT value is applied.
+- `p7_s_uraminit_lut_b1`: INFO: [Synth 8-7082] The signal mem_reg is implemented as Block RAM but is better mapped onto distributed LUT RAM for the following reason(s): The depth (3 address bits) is shallow. Please use attribute (* ram_style = "distributed; INFO: [Synth 8-7082] The signal u_dut/mem_reg is implemented as Block RAM but is better mapped onto distributed LUT RAM for the following reason(s): The depth (3 address bits) is shallow. Please use attribute (* ram_style = "distr; WARNING: [Synth 8-12183] The ram_style = "ultra" set on RAM "p7_s_uram_lut_b1:/mem_reg" is ignored because a non-zero INIT value is applied.; WARNING: [Synth 8-12183] The ram_style = "ultra" set on RAM "p7_s_uram_lut_b1_ooc/u_dut/mem_reg" is ignored because a non-zero INIT value is applied.
 - `p7_s_lutram_lut_b4`: 
 - `p7_s_bram_dsp_b4`: WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "p7_s_bram_dsp_b4_ooc/u_dut/mem_reg",trying to implement using LUTRAM
 - `p7_s_bram_dsp_b8`: WARNING: [Synth 8-6849] Infeasible attribute ram_style = "block" set for RAM "p7_s_bram_dsp_b8_ooc/u_dut/mem_reg",trying to implement using LUTRAM
@@ -177,4 +178,5 @@ Retraining (`train.py`, CPU, about 7 minutes) needs PyTorch (a venv under `_work
 - One layer of one model, one trained seed; accuracy is for the stated recipe, with the two recipe changes disclosed. The 1-bit model's accuracy (66.4 %) is low; it is a cost study, not an accuracy claim.
 - Serial designs write whole words (or a replicated value) through a port that only forces RAM inference, except the UltraRAM design which is loaded by the bench; the parallel flip-flop and DSP designs pay a write-address decoder per weight (about 1 to 2 LUTs per weight) that a real loader might avoid.
 - Not run, with reasons in `PREREG.md`: DSP logic unit and SIMD modes for the 1-bit popcount, DSP-register weights in the serial engine, DDR through the PS (stage C needs the board), 2-bit with stores other than block RAM, URAM and SRL beyond 1 bit.
+- `p7_s_uram_lut_b1` is a synthesis-only record (utilisation after synthesis, before optimisation, placement and routing); its LUT and FF counts are not comparable to the routed ones above to better than a few percent.
 - Vivado 2026.1 only; the parts and speed grade are as named, with the clock-buffer limit of 725 MHz applied by `flow.fmax_cap`.

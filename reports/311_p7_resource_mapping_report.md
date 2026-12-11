@@ -8,7 +8,7 @@ Interview note: predictions were written and committed before any run, so the mi
 
 ## What was done
 
-- Trained the model at 1, 2, 4 and 8 bits (Fashion-MNIST, MIT licence), froze conv2, wrote the pre-registration (`results/311_p7_resource_mapping/PREREG.md`), generated and simulated bit-exact RTL for every mapping, ran out-of-context synthesis, placement and routing at 2.0 ns for all designs and a 1.25 ns stress run for those with slack, and compared prediction with measurement. Tables, causes and the stage C proposal are in `results/311_p7_resource_mapping/README.md`.
+- Trained the model at 1, 2, 4 and 8 bits (Fashion-MNIST, MIT licence), froze conv2, wrote the pre-registration (`results/311_p7_resource_mapping/PREREG.md`), generated and simulated bit-exact RTL for every mapping, ran out-of-context synthesis, placement and routing at 2.0 ns for 22 designs (the UltraRAM design with synthesis only) and a 1.25 ns stress run for those listed in the README, and compared prediction with measurement. Tables, causes and the stage C proposal are in `results/311_p7_resource_mapping/README.md`.
 - Accuracy per precision: 1 bit 66.4 %, 2 bit 80.4 %, 4 bit 86.7 %, 8 bit 88.6 %.
 
 ## How it was verified
