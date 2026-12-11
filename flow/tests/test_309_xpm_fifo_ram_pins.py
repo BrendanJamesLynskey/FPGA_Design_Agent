@@ -82,12 +82,14 @@ def test_a_fifo_memory_in_block_or_distributed_ram_gets_its_clock_and_output_pin
     p = _run(tmp_path, key)
     assert p.returncode == 0, p.stderr + p.stdout
     assert "no RAM clock or output pins found" not in p.stdout + p.stderr
-    assert "1 FIFO memories" in p.stdout
+    assert ("1 FIFO memories" in p.stdout) == key.startswith("lutram")
+    assert ("1 block-RAM FIFO memories" in p.stdout) == key.startswith("bram")
 
 
-def test_the_exception_starts_at_the_write_clock_pins_only(tmp_path):
-    out = _run(tmp_path, "bram").stdout
-    line = next(x for x in out.splitlines() if x.startswith("SET set_max_delay"))
-    assert "CLKBWRCLK" in line and "CLKARDCLK" not in line                  # the read clock's own paths to the read-side registers are not relaxed
+def test_a_block_ram_gets_no_exception_because_no_path_crosses_it_and_distributed_ram_does(tmp_path):
+    """Measured in Vivado 2026.1 (results/309_pilot_stop_causes): a set_max_delay from CLKBWRCLK is "Non-existent path" (ignored, which the exception gate
+    reports) because a block RAM has no write-clock to output arc; report_methodology shows no TIMING-7 without it. Distributed RAM keeps its exception."""
+    assert "SET set_max_delay" not in _run(tmp_path, "bram").stdout
+    assert "SET set_max_delay" not in _run(tmp_path, "bram7").stdout
     out = _run(tmp_path, "lutram").stdout
     assert "WCLK" in next(x for x in out.splitlines() if x.startswith("SET set_max_delay"))
