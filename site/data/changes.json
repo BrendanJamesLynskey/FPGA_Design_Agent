@@ -16,7 +16,8 @@
    "2026-12-07",
    "2026-12-08",
    "2026-12-09",
-   "2026-12-10"
+   "2026-12-10",
+   "2026-12-11"
   ],
   "prs": [
    232,
@@ -166,7 +167,8 @@
    437,
    438,
    439,
-   440
+   440,
+   441
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -181,7 +183,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 118,
+   "changes_n": 119,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -2947,6 +2949,13 @@
     "pages": [],
     "pr": 440,
     "title": "The four faults that stopped the earlier pilot runs were fixed in the flow"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 441,
+    "title": "The delay exception that the constraint step writes for a FIFO whose memory is distributed RAM was found to split timing paths"
    }
   ],
   "smaller": {
@@ -4152,12 +4161,36 @@
       }
      ],
      "text": "The four faults that stopped the earlier pilot runs were fixed in the flow, each as a general change with its test written first. A repair that needs a change to the approved architecture file can now ask for one: it writes a request with a reason and the proposed change, the run goes back to the architecture stage and through the same approval step as the first approval (a pause for the owner, or automatic when the run is unattended), and the difference, the reason and who approved it are recorded; a silent edit is still refused, and the architecture stage's visit limit still ends a loop of requests. A finding that asks for a declaration the file lacks, such as a clock multiplexer, goes to the architecture stage directly. The constraint step for asynchronous FIFOs no longer fails on a block-RAM memory. A first version wrote a delay exception from the memory's write clock; the synthesis tool showed that this exception refers to a path that does not exist and reports it as ignored, so the final version writes none for block RAM, which has no such path, and keeps the exception for distributed RAM. Measured on two small FIFOs on two parts, synthesis only. A timing finding that only the constraints file can fix (a zero-nanosecond requirement, an asynchronous reset pin, a Gray-coded crossing) now goes to the constraints stage instead of the design stage. A port name in the specification that matches one board port name once case and underscores are ignored (a clock named with and without an underscore before its frequency) is accepted, when the match is unique, and the mapping is recorded; an ambiguous match is still an error that names the candidates. The text calls of the Claude Code arm now record where the login comes from, without storing the token. Re-checked on the saved failures of the four stopped runs: three now route or match differently and the fourth routes as before, correctly. Nothing was re-run through the agent, so whether those runs would now reach the pause for the programming approval is not measured; no board."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/312_lutram_fifo_segmentation_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/312_lutram_fifo_segmentation_report.md"
+      },
+      {
+       "path": "results/312_lutram_fifo_segmentation/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/312_lutram_fifo_segmentation/README.md"
+      },
+      {
+       "path": "results/312_lutram_fifo_segmentation/records/summary.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/312_lutram_fifo_segmentation/records/summary.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-11",
+       "n": 441,
+       "title": "312: the distributed-RAM FIFO delay exception ends on registers only, so it no longer splits timing paths (path segmentation warnings 8 and 12 to none; synthesis only)"
+      }
+     ],
+     "text": "The delay exception that the constraint step writes for a FIFO whose memory is distributed RAM was found to split timing paths: the list of end points it gave the synthesis tool included the RAM's own output pins that drive nothing, and a pin named as an end point is forced to be one, which the tool reports as a critical warning about path segmentation (and, in the methodology report, as timing paths ignored). The earlier change had recorded the warnings and left them. The list now holds only the registers behind the memory, with the same start points' clock and the same period, so the same paths are constrained and no threshold changed. The test was written first and failed on the old code. Run through the real synthesis tool on two parts, with and without the asynchronous clock groups, before and after: the segmentation warnings went to none on both parts, the timing report through the RAM is the same before and after, and the block-RAM case is unchanged. With the clock groups set the exception is overridden by the group like the Gray-pointer rows beside it, so only the runs without the groups show it exists. One small FIFO per part, synthesis only; deeper FIFOs, placement and UltraRAM were not run."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 118 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 119 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4172,7 +4205,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 118,
+   "changes_n": 119,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
