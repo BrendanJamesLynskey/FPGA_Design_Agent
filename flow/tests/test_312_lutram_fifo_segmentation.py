@@ -25,6 +25,7 @@ CELLS = {
 }
 
 STUB = r"""
+set ::exc_report {%(exc)s}
 set ::cell_name {%(name)s}
 set ::cell_ref %(ref)s
 array set ::pinref {%(pinref)s}
@@ -56,7 +57,7 @@ proc get_pins {args} {
 proc get_clocks {args} { return clkw }
 proc all_fanout {args} { return [list dst_reg/D ${::cell_name}/RAMH/O ${::cell_name}/RAMC_D1/O] }
 proc all_fanin {args} { return {} }
-proc report_exceptions {args} { return {} }
+proc report_exceptions {args} { return $::exc_report }
 proc set_max_delay {args} { puts "SET set_max_delay $args" }
 proc set_false_path {args} { puts "SET set_false_path $args" }
 proc set_bus_skew {args} { puts "SET set_bus_skew $args" }
@@ -65,14 +66,14 @@ apply_xpm_cdc_constraints
 """
 
 
-def _run(tmp_path, key):
+def _run(tmp_path, key, exc=""):
     tclsh = shutil.which("tclsh")
     if tclsh is None:
         pytest.skip("tclsh not installed")
     name, ref, pins = CELLS[key]
     # get_cells is asked twice (the REF_NAME filter selects RAM cells): the stub returns the cell for any xpm_fifo_base_inst query
     stub = tmp_path / "stub.tcl"
-    stub.write_text(STUB % {"name": name, "ref": ref, "tcl": FLOW / "xpm_cdc.tcl",
+    stub.write_text(STUB % {"exc": exc, "name": name, "ref": ref, "tcl": FLOW / "xpm_cdc.tcl",
                             "pinref": " ".join(f"{{{p}}} {{{r}}}" for p, (r, _d) in pins.items()),
                             "pindir": " ".join(f"{{{p}}} {{{d}}}" for p, (_r, d) in pins.items())})
     return subprocess.run([tclsh, str(stub)], capture_output=True, text=True)
@@ -94,3 +95,25 @@ def test_the_distributed_ram_exception_ends_on_registers_only_not_on_the_rams_ow
 def test_the_distributed_ram_exception_is_still_written_from_the_write_clock_pins_with_the_write_clock_period(tmp_path, key):
     line = _max_delay_line(tmp_path, key)
     assert "-datapath_only" in line and "WCLK" in line and "10.000" in line
+
+
+# report_exceptions as Vivado 2026.1 prints the flow's asynchronous clock groups (a row from the 312 records, results/312_lutram_fifo_segmentation)
+GROUP_ROW = """Position  From                     Through         To                       Setup           Hold            Status
+--------  -----------------------  --------------  -----------------------  --------------  --------------  -----------------
+3         [get_clocks { clkw }]                  [get_clocks { clkw }]  clock_group     clock_group     
+"""
+
+
+@pytest.mark.parametrize("key", ["lutram", "lutram1"])
+def test_no_fifo_memory_exception_when_set_clock_groups_already_makes_the_write_and_read_clocks_asynchronous(tmp_path, key):
+    """With set_clock_groups the FIFO exception shows as "Totally overridden path by CG" in report_exceptions -ignored; flow/exceptions_check.py fails a row the flow
+    wrote itself (EXC-IGNORED), so the exception is not written and the skip is logged on the xpm_cdc line."""
+    out = _run(tmp_path, key, GROUP_ROW).stdout
+    assert "SET set_max_delay" not in out, out
+    assert "FIFO memories skipped" in out and "clock groups" in out
+
+
+@pytest.mark.parametrize("key", ["lutram", "lutram1"])
+def test_the_fifo_memory_exception_is_kept_when_there_are_no_clock_groups(tmp_path, key):
+    out = _run(tmp_path, key, "").stdout
+    assert "SET set_max_delay" in out and "1 FIFO memories" in out
