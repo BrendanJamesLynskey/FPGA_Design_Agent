@@ -58,7 +58,9 @@ def _grep(pattern, *globs):
 rec["p309_paths"] = {
     "arch_change_requested": _grep("arch_change_request", "*.jsonl", "*.json", "*.md", "*.log", "*.yaml")[:8],
     "arch_change_request_file": sorted(str(x.relative_to(run)) for x in run.rglob("ARCH_CHANGE_REQUEST*"))[:5],
-    "block_ram_fifo_line_xpm_cdc": _grep("block-RAM FIFO memories", "*.log", "*.txt", "*.rpt", "*.json", "*.md")[:5],
+    "block_ram_fifo_line_xpm_cdc": _grep("xpm_cdc: false path to [0-9]+ first stages.*, [1-9][0-9]* block-RAM FIFO memories", "vivado.log", "stdout.txt")[:5],
+    "report_gate_blocked_events": [{"stage": e.get("stage"), "visit": e.get("visit"), "codes": e.get("codes")} for e in (S.get("routing_events") or []) if e.get("event") == "report_gates_checked" and e.get("blocked")],
+    "stage2_to_3_forward_or_route": [e for e in (S.get("routing_events") or []) if "report_gate" in str(e.get("event")) and e.get("event") != "report_gates_checked"][:3],
     "port_map_file": sorted(str(x.relative_to(run)) for x in run.rglob("constraints_port_map.json"))[:5],
 }
 rec["text_call_logins"] = sorted({json.dumps(c.get("login"), sort_keys=True) for c in calls if "login" in c})
