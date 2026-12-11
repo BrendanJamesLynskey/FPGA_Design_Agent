@@ -111,6 +111,14 @@ def parse():
                             seen.add(l); uniq.append(l)
                     lines = uniq
                     (dst / "synth_messages.txt").write_text("\n".join(lines[:300]) + "\n")
+                    pat = re.compile(r"Synth 8-(6849|12183|7082)|^\|\S+ +\| \S+ +\| (User Attribute|Implied) |^\|\S+ +\| \S+ +\| (User|Auto) ", re.I)
+                    fl = []
+                    for l in lg.read_text(errors="replace").splitlines():
+                        if pat.search(l):
+                            l = re.sub(r"\[[^]]*\.sv:\d+\]", "", l).rstrip()
+                            if l not in fl:
+                                fl.append(l)
+                    (dst / "attribute_findings.txt").write_text("\n".join(fl) + "\n")
                     r["attribute_messages"] = len([l for l in lines if re.search(r"ignor|attribute", l, re.I)])
             rows.append(r)
     out = {"schema": "fda-311/measured/1", "part": PART, "date": datetime.date.today().isoformat(), "rows": rows}

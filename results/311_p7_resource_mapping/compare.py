@@ -30,10 +30,12 @@ def main():
         if not r2 or r2["status"] != "ok":
             rows.append({"name": n, "status": (r2 or {}).get("status", "not run")}); continue
         fm = None
-        if r125 and r125["status"] == "ok" and r125.get("fmax_mhz"):
-            fm = r125["fmax_mhz"]
-        elif r2.get("fmax_mhz"):
-            fm = r2["fmax_mhz"]
+        src = r125 if (r125 and r125["status"] == "ok" and r125.get("fmax_mhz")) else r2
+        if src.get("fmax_mhz"):
+            fm = src["fmax_mhz"]
+            fm_bound = src.get("fmax_bound") or "setup slack at the target clock"
+            if src.get("min_period_mhz") and src["min_period_mhz"] < fm:     # a primitive's own Min Period check (RAMB36 1.96 ns, SRL16E 1.524 ns) binds below the setup estimate
+                fm, fm_bound = src["min_period_mhz"], "minimum period of a primitive in the design"
         row = {"name": n, "status": "ok", "bits": p["bits"],
                "lut": r2["lut"], "lut_pred": p["lut"], "lut_err": err(r2["lut"], p["lut"]),
                "ff": r2["ff_design"], "ff_pred": p["ff"], "ff_err": err(r2["ff_design"], p["ff"]),
@@ -41,9 +43,13 @@ def main():
                "bram": r2["bram_tiles"], "bram_pred": p["bram"], "uram": r2["uram"], "uram_pred": p["uram"],
                "dsp": r2["dsp"], "dsp_pred": p["dsp"],
                "wns_2ns": r2["wns_ns"], "fmax_mhz": fm, "fmax_pred": p["fmax_mhz"], "fmax_err": err(round(fm), p["fmax_mhz"]) if fm else None,
-               "fmax_run": "1.25 ns" if (r125 and r125["status"] == "ok") else "2.0 ns (lower bound if slack positive)",
+               "fmax_run": "1.25 ns" if src is r125 else "2.0 ns", "fmax_bound": fm_bound, "wns_stress": (r125 or {}).get("wns_ns"),
                "latency_sim": tb.get(n, {}).get("latency_first"), "latency_pred": p["latency"],
                "power_total_w": (r2.get("power_w") or {}).get("total"), "power_dynamic_w": (r2.get("power_w") or {}).get("dynamic")}
+        mpc = 72 if var[n]["arch"] == "S" else 576
+        row.update({"macs_per_clock": mpc, "patches_per_clock": 0.125 if var[n]["arch"] == "S" else 1.0,
+                    "lut_per_mac_clock": round(row["lut"] / mpc, 2), "dsp_per_mac_clock": round(row["dsp"] / mpc, 3),
+                    "dynamic_mw_per_mac_clock": round(1000 * row["power_dynamic_w"] / mpc, 2) if row["power_dynamic_w"] is not None else None})
         rows.append(row)
     (HERE / "data" / "comparison.json").write_text(json.dumps(rows, indent=1) + "\n")
     print("| mapping | LUT meas (pred, err) | FF meas (pred, err) | LUTRAM | SRL | BRAM | URAM | DSP | WNS@2.0 | Fmax MHz meas (pred, err) | latency sim (pred) | power W (vectorless) |")
