@@ -27,6 +27,11 @@ report_exceptions -file $out/exceptions.rpt
 report_exceptions -ignored -file $out/exceptions_ignored.rpt
 report_methodology -file $out/methodology.rpt
 report_utilization -file $out/utilization.rpt
+# brief 312 follow-up: the files flow/exceptions_check.py reads for stage "synth" (names as flow/build.tcl writes them), so it can be run on this folder
+report_exceptions -file $out/exceptions_synth.rpt
+report_exceptions -ignored -file $out/exceptions_ignored_synth.rpt
+report_exceptions -coverage -file $out/exceptions_coverage_synth.rpt
+report_methodology -file $out/methodology_synth.rpt
 # brief 312: the timing of the paths through the RAM, so before and after can be compared. The paths end at the register behind the memory output (the FIFO's
 # own read register); one path through a RAM output pin (a leaf O pin for distributed RAM, DOUTADOUT for block RAM) and the first path into that register.
 set ramc [get_cells -quiet -hierarchical -filter {NAME =~ *xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/* && REF_NAME =~ RAM*}]

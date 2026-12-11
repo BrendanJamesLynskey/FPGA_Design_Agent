@@ -110,7 +110,7 @@ def test_no_fifo_memory_exception_when_set_clock_groups_already_makes_the_write_
     wrote itself (EXC-IGNORED), so the exception is not written and the skip is logged on the xpm_cdc line."""
     out = _run(tmp_path, key, GROUP_ROW).stdout
     assert "SET set_max_delay" not in out, out
-    assert "FIFO memories skipped" in out and "clock groups" in out
+    assert "FIFO memories skipped" in out and "set_clock_groups" in out
 
 
 @pytest.mark.parametrize("key", ["lutram", "lutram1"])
