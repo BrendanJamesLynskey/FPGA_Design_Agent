@@ -168,7 +168,8 @@
    438,
    439,
    440,
-   441
+   441,
+   442
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -183,7 +184,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 119,
+   "changes_n": 120,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -2956,6 +2957,13 @@
     "pages": [],
     "pr": 441,
     "title": "The delay exception that the constraint step writes for a FIFO whose memory is distributed RAM was found to split timing paths"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 442,
+    "title": "A study of which resource of the target chip suits which weights and arithmetic"
    }
   ],
   "smaller": {
@@ -4189,12 +4197,36 @@
       }
      ],
      "text": "The delay exception that the constraint step writes for a FIFO whose memory is distributed RAM was found to split timing paths: the list of end points it gave the synthesis tool included the RAM's own output pins that drive nothing, and a pin named as an end point is forced to be one, which the tool reports as a critical warning about path segmentation (and, in the methodology report, as timing paths ignored). The earlier change had recorded the warnings and left them. The list now holds only the registers behind the memory, with the same start points' clock and the same period, so the same paths are constrained and no threshold changed. The test was written first and failed on the old code. Run through the real synthesis tool on two parts, with and without the asynchronous clock groups, before and after: the segmentation warnings went to none on both parts, the timing report through the RAM is the same before and after, and the block-RAM case is unchanged. Where the clock groups already make the FIFO's two clocks asynchronous the exception would be overridden, which the exception gate fails because the flow wrote it, so it is not written there (the skip is logged); the gate was run on the real reports before and after and the memory's row fails before and is absent after. The gate still fails the artificial test runs on the flow's synchroniser and Gray-pointer rows overridden by the same groups, which this change does not touch. One small FIFO per part, synthesis only; deeper FIFOs, placement and UltraRAM were not run."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/311_p7_resource_mapping_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/311_p7_resource_mapping_report.md"
+      },
+      {
+       "path": "results/311_p7_resource_mapping/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/311_p7_resource_mapping/README.md"
+      },
+      {
+       "path": "results/311_p7_resource_mapping/PREREG.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/311_p7_resource_mapping/PREREG.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-11",
+       "n": 442,
+       "title": "311: (p7) one small model mapped onto each resource type of the K26, stages A and B (predictions, then 23 one-layer micro-benchmarks)"
+      }
+     ],
+     "text": "A study of which resource of the target chip suits which weights and arithmetic, ahead of the camera showcase on the KR260. One layer of a small image classifier (trained on a public clothing-image set under the MIT licence) was built many ways: the weights as constants folded into logic, in distributed RAM, in shift registers, in flip-flops, in block RAM, in UltraRAM or in the registers of the multiplier blocks, and the arithmetic in logic or in multiplier blocks, at one, two, four and eight bits. The predictions were written and committed before any run. Runs of Vivado 2026.1 on the real part showed that constants folded into logic are the cheapest way per multiply-accumulate and that zero weights cost nothing, that the size model was biased high, and that the tool ignored two requested memory types. Written by a Claude Sonnet model; no board, no agent run, one run per design, power is an estimate."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 119 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 120 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4209,7 +4241,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 119,
+   "changes_n": 120,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
