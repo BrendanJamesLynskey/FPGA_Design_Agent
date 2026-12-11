@@ -59,6 +59,47 @@ proc xpm_ram_bram_write_pins {ram} {
     return [get_pins -quiet -of_objects $ram -filter {REF_PIN_NAME == CLKBWRCLK}]
 }
 
+# Brief 312 (309's follow-up: "Constraints 18-514", path segmentation, 8 on xck26 and 12 on xc7a100t for a distributed-RAM FIFO). all_fanout -endpoints_only
+# from the RAM's output pins also returns the RAM's own output pins that drive nothing (a RAMS32 write-port read-back, a spare RAMD32 output): they are their own
+# endpoints. Used as -to pins of a set_max_delay each is forced to be a timing endpoint, which segments the path (no hold paths to the pin). The -to list is
+# therefore the endpoints outside the RAM cells (the registers behind the memory), and the same paths are constrained. The start pins drop the macro's own WCLK
+# (RAM32M16 and the like: "not a valid startpoint", Constraints 18-402); the macro's leaf cells carry CLK, which is the start point.
+proc xpm_ram_read_endpoints {ram outpins} {
+    set own [dict create]
+    foreach n [get_property NAME $ram] { dict set own $n 1 }
+    set ends {}
+    foreach p [all_fanout -from $outpins -endpoints_only -flat] {
+        set parent [file dirname [get_property NAME $p]]
+        if {[dict exists $own $parent] || [dict exists $own [file dirname $parent]]} { continue }
+        lappend ends $p
+    }
+    return $ends
+}
+proc xpm_ram_start_pins {clkpins} {
+    set keep {}
+    foreach p $clkpins {
+        set c [get_cells -quiet -of_objects $p]
+        if {[llength $c] && [get_property PRIMITIVE_LEVEL $c] eq "MACRO"} { continue }
+        lappend keep $p
+    }
+    if {[llength $keep] == 0} { return $clkpins }
+    return $keep
+}
+
+# Brief 312 follow-up: when set_clock_groups already makes the FIFO's write and read clocks asynchronous, Vivado lists a max-delay exception between them as
+# "Totally overridden path by CG" in report_exceptions -ignored, and flow/exceptions_check.py fails an ignored row that the flow wrote (EXC-IGNORED). The
+# group's own rows in report_exceptions say "clock_group" for a From and To clock list; if the write clock is in one and the read clock in the other, no
+# FIFO-memory exception is written (and the skip is logged on the xpm_cdc line).
+proc xpm_clocks_in_groups {wclk rclk} {
+    if {$wclk eq "" || $rclk eq "" || [catch {report_exceptions -return_string} rep]} { return 0 }
+    foreach l [split $rep "\n"] {
+        if {[regexp {^\s*\d+\s+\[get_clocks \{ (.*?) \}\]\s+\[get_clocks \{ (.*?) \}\]\s+clock_group\s+clock_group} $l -> from to]} {
+            if {([lsearch -exact $from $wclk] >= 0 && [lsearch -exact $to $rclk] >= 0) || ([lsearch -exact $from $rclk] >= 0 && [lsearch -exact $to $wclk] >= 0)} { return 1 }
+        }
+    }
+    return 0
+}
+
 proc apply_xpm_cdc_constraints {} {
     set amd [xpm_amd_applied]
     # xpm_cdc_single, xpm_cdc_sync_rst: false path to the first synchroniser stage
@@ -118,6 +159,7 @@ proc apply_xpm_cdc_constraints {} {
     # no xpm_fifo_async; if the exception cannot be built the build fails (a FIFO without it is a Critical methodology warning, not a pass).
     set nxf 0
     set nxb 0
+    set nxg2 0
     set froots {}
     set allram [get_cells -quiet -hierarchical -filter {NAME =~ *xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/* && REF_NAME =~ RAM*}]
     if {[llength $allram]} {
@@ -135,11 +177,13 @@ proc apply_xpm_cdc_constraints {} {
         set clk [get_clocks -quiet -of_objects [lindex $clkpins 0]]
         if {$clk eq ""} { error "xpm_cdc: FIFO $root: the RAM's write clock has no clock definition (cannot take its period)" }
         set per [get_property PERIOD $clk]
-        set endpins [all_fanout -from $outpins -endpoints_only -flat]
+        set endpins [xpm_ram_read_endpoints $ram $outpins]
         if {[llength $endpins] == 0} { error "xpm_cdc: FIFO $root: the RAM output reaches no register" }
-        set_max_delay -datapath_only -from $clkpins -to $endpins $per
+        set rclk [get_clocks -quiet -of_objects [get_pins -quiet -of_objects [get_cells -quiet -of_objects [lindex $endpins 0]] -filter {REF_PIN_NAME == C}]]
+        if {[xpm_clocks_in_groups [lindex $clk 0] [lindex $rclk 0]]} { incr nxg2; continue }
+        set_max_delay -datapath_only -from [xpm_ram_start_pins $clkpins] -to $endpins $per
         incr nxf
     }
-    puts "xpm_cdc: false path to $nxs first stages, $nxg Gray instances, $nxh handshake data buses, $nxf FIFO memories, $nxb block-RAM FIFO memories (no exception: no write-clock to output path)"
+    puts "xpm_cdc: false path to $nxs first stages, $nxg Gray instances, $nxh handshake data buses, $nxf FIFO memories, $nxb block-RAM FIFO memories (no exception: no write-clock to output path), $nxg2 FIFO memories skipped (the write and read clocks are already asynchronous through set_clock_groups: an exception would be overridden)"
     puts "xpm_cdc: AMD's own scoped XPM exceptions already present (flow rule skipped for these kinds): $amd"
 }
