@@ -12,8 +12,9 @@ def run(v):
     nv = sum(1 for _ in open(HERE / "tb" / "data" / f"patch_b{b}.hex"))
     d = ["-DDUT=" + n, f'-DDUTS="{n}"', f"-DB={b}", f"-DBS=\"{b}\"", f"-DAW={v['acc_bits']}", f"-DNV={nv}", f"-DWA={max(v['w_addr_bits'], 1)}",
          f"-DGAP={9 if serial else 0}", f'-DDATA="{HERE / "tb" / "data"}"']
+    d.append(f"-DWDW={72 * b if v.get('store') == 'uram' else b}")
     if v["has_write_port"]:
-        d.append("-DLOADW" if v["arch"] == "P" else "-DRAMW")
+        d.append("-DLOADW" if v["arch"] == "P" else ("-DURAMW" if v.get("store") == "uram" else "-DRAMW"))
     OUT.mkdir(parents=True, exist_ok=True)
     exe = OUT / n
     r = subprocess.run(["iverilog", "-g2012", "-o", str(exe)] + d + [str(HERE / "tb" / "p7_tb.sv"), str(HERE / "rtl" / f"{n}.sv")], capture_output=True, text=True)

@@ -70,10 +70,14 @@ def gen_serial(b, store, comp):
     L.append("    input  logic clk,")
     L.append("    input  logic in_valid,")
     L.append(f"    input  logic [{W - 1}:0] in_patch,")
-    if store in ("lutram", "bram", "uram"):
+    if store in ("lutram", "bram", "uraminit"):
         L.append("    input  logic w_we,")
         L.append("    input  logic [2:0] w_addr,")
         L.append(f"    input  logic [{B - 1}:0] w_data,       // written to all 72 taps of word w_addr: it only forces RAM inference, it is not a loader")
+    elif store == "uram":
+        L.append("    input  logic w_we,")
+        L.append("    input  logic [2:0] w_addr,")
+        L.append(f"    input  logic [{W - 1}:0] w_data,       // a whole weight word: UltraRAM takes no initial values, so the words are written through this port")
     L.append("    output logic out_valid,")
     L.append(f"    output logic [{NO * aw - 1}:0] out_acc")
     L.append(");")
@@ -89,14 +93,20 @@ def gen_serial(b, store, comp):
     L.append("    end")
     L.append("    initial begin busy = 1'b0; cnt = 3'd0; wv = 1'b0; wch = 3'd0; end")
     # storage
-    if store in ("lutrom", "lutram", "bram", "uram"):
-        attr = {"lutrom": 'rom_style = "distributed"', "lutram": 'ram_style = "distributed"', "bram": 'ram_style = "block"', "uram": 'ram_style = "ultra"'}[store]
+    if store in ("lutrom", "lutram", "bram", "uram", "uraminit"):
+        attr = {"lutrom": 'rom_style = "distributed"', "lutram": 'ram_style = "distributed"', "bram": 'ram_style = "block"', "uram": 'ram_style = "ultra"',
+                "uraminit": 'ram_style = "ultra"'}[store]
         L.append(f"    (* {attr} *) logic [{W - 1}:0] mem [0:7];")
-        L.append("    initial begin")
-        for c in range(NO):
-            L.append(f"        mem[{c}] = {W}'h{words[c]:x};")
-        L.append("    end")
-        if store != "lutrom":
+        if store != "uram":
+            L.append("    initial begin")
+            for c in range(NO):
+                L.append(f"        mem[{c}] = {W}'h{words[c]:x};")
+            L.append("    end")
+        if store == "uram":
+            L.append("    always_ff @(posedge clk) begin")
+            L.append("        if (w_we) mem[w_addr] <= w_data;")
+            L.append("    end")
+        elif store != "lutrom":
             L.append("    always_ff @(posedge clk) begin")
             L.append(f"        if (w_we) mem[w_addr] <= {{{NT}{{w_data}}}};")
             L.append("    end")
@@ -225,17 +235,18 @@ def gen_parallel(b, wsrc, comp):
 
 def ooc_wrapper(name, meta):
     b = meta["bits"]; aw = AW[b]; W = NT * b
-    has_w = (meta["arch"] == "S" and meta["store"] in ("lutram", "bram", "uram")) or (meta["arch"] == "P" and meta["wsrc"] != "const")
+    has_w = (meta["arch"] == "S" and meta["store"] in ("lutram", "bram", "uram", "uraminit")) or (meta["arch"] == "P" and meta["wsrc"] != "const")
     wa = 3 if meta["arch"] == "S" else 10
+    wd = W if (meta["arch"] == "S" and meta["store"] == "uram") else b
     L = [f"// {name}_ooc: kept (DONT_TOUCH) registers on every port, so the timed path is register to register through the design (brief 185 convention).",
          f"module {name}_ooc ("]
     L += ["    input  logic clk,", "    input  logic in_valid,", f"    input  logic [{W - 1}:0] in_patch,"]
     if has_w:
-        L += ["    input  logic w_we,", f"    input  logic [{wa - 1}:0] w_addr,", f"    input  logic [{b - 1}:0] w_data,"]
+        L += ["    input  logic w_we,", f"    input  logic [{wa - 1}:0] w_addr,", f"    input  logic [{wd - 1}:0] w_data,"]
     L += ["    output logic out_valid,", f"    output logic [{NO * aw - 1}:0] out_acc", ");"]
     L += ["    (* dont_touch = \"true\" *) logic iv_q;", f"    (* dont_touch = \"true\" *) logic [{W - 1}:0] ip_q;"]
     if has_w:
-        L += ["    (* dont_touch = \"true\" *) logic we_q;", f"    (* dont_touch = \"true\" *) logic [{wa - 1}:0] wa_q;", f"    (* dont_touch = \"true\" *) logic [{b - 1}:0] wd_q;"]
+        L += ["    (* dont_touch = \"true\" *) logic we_q;", f"    (* dont_touch = \"true\" *) logic [{wa - 1}:0] wa_q;", f"    (* dont_touch = \"true\" *) logic [{wd - 1}:0] wd_q;"]
     L += ["    logic ov_w;", f"    logic [{NO * aw - 1}:0] oa_w;", "    (* dont_touch = \"true\" *) logic ov_q;", f"    (* dont_touch = \"true\" *) logic [{NO * aw - 1}:0] oa_q;"]
     L += ["    always_ff @(posedge clk) begin"]
     L += ["        iv_q <= in_valid; ip_q <= in_patch; ov_q <= ov_w; oa_q <= oa_w;"]
@@ -244,12 +255,12 @@ def ooc_wrapper(name, meta):
     L += ["    end", "    assign out_valid = ov_q; assign out_acc = oa_q;"]
     conn = ".clk(clk), .in_valid(iv_q), .in_patch(ip_q)" + (", .w_we(we_q), .w_addr(wa_q), .w_data(wd_q)" if has_w else "") + ", .out_valid(ov_w), .out_acc(oa_w)"
     L += [f"    {name} u_dut ({conn});", "endmodule"]
-    wrap_ff = 1 + W + (1 + wa + b if has_w else 0) + 1 + NO * aw
+    wrap_ff = 1 + W + (1 + wa + wd if has_w else 0) + 1 + NO * aw
     return "\n".join(L) + "\n", has_w, wa, wrap_ff
 
 
 # the run matrix (design list): (kind, args)
-SERIAL = [(1, s, "lut") for s in ("lutrom", "lutram", "srl", "ff", "bram", "uram")] + \
+SERIAL = [(1, s, "lut") for s in ("lutrom", "lutram", "srl", "ff", "bram", "uraminit", "uram")] + \
          [(2, "bram", "lut")] + [(4, s, "lut") for s in ("lutrom", "lutram", "bram")] + [(4, "bram", "dsp")] + \
          [(8, "lutrom", "lut"), (8, "bram", "lut"), (8, "bram", "dsp")]
 PARALLEL = [(b, "const", "lut") for b in (1, 2, 4, 8)] + [(1, "ff", "lut"), (4, "ff", "lut"), (4, "dsp", "dsp"), (8, "dsp", "dsp")]
@@ -267,6 +278,9 @@ def tb_data():
         with open(d / f"acc_b{b}.hex", "w") as f:
             for a in v["acc"]:
                 f.write(f"{sum((x & ((1 << aw) - 1)) << (c * aw) for c, x in enumerate(a)):x}\n")
+        with open(d / f"wword_b{b}.hex", "w") as f:        # one whole weight word per channel (UltraRAM variant loads these)
+            for c in range(NO):
+                f.write(f"{word(b, w[c]):x}\n")
         with open(d / f"wload_b{b}.hex", "w") as f:        # index n = c*72 + t, B-bit values
             for c in range(NO):
                 for t in range(NT):
@@ -284,9 +298,10 @@ def main():
         variants.append((nm, txt, meta))
     manifest = []
     for nm, txt, meta in variants:
-        (out / f"{nm}.sv").write_text(txt)
         wtxt, has_w, wa, wff = ooc_wrapper(nm, meta)
-        (out / f"{nm}_ooc.sv").write_text(wtxt)
+        for fn, t in ((f"{nm}.sv", txt), (f"{nm}_ooc.sv", wtxt)):
+            if not (out / fn).exists() or (out / fn).read_text() != t:       # never rewrite an identical file (a Vivado run may be reading it)
+                (out / fn).write_text(t)
         meta.update({"name": nm, "has_write_port": has_w, "w_addr_bits": wa, "wrapper_ffs": wff, "acc_bits": AW[meta["bits"]]})
         manifest.append(meta)
     (HERE / "variants.json").write_text(json.dumps(manifest, indent=1) + "\n")

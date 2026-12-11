@@ -5,7 +5,7 @@ module p7_s_uram_lut_b1 (
     input  logic [71:0] in_patch,
     input  logic w_we,
     input  logic [2:0] w_addr,
-    input  logic [0:0] w_data,       // written to all 72 taps of word w_addr: it only forces RAM inference, it is not a loader
+    input  logic [71:0] w_data,       // a whole weight word: UltraRAM takes no initial values, so the words are written through this port
     output logic out_valid,
     output logic [63:0] out_acc
 );
@@ -20,18 +20,8 @@ module p7_s_uram_lut_b1 (
     end
     initial begin busy = 1'b0; cnt = 3'd0; wv = 1'b0; wch = 3'd0; end
     (* ram_style = "ultra" *) logic [71:0] mem [0:7];
-    initial begin
-        mem[0] = 72'h93490d9b7d936c9692;
-        mem[1] = 72'h5ffff6c5b7fecb6809;
-        mem[2] = 72'hfa7e2cd30dcf484cd0;
-        mem[3] = 72'h3fb65f737e56dff683;
-        mem[4] = 72'hedc25b7f10dedb2600;
-        mem[5] = 72'hec36780583efc30859;
-        mem[6] = 72'hf6ef6cfb7da74ace08;
-        mem[7] = 72'hfced6c13f7cb248db8;
-    end
     always_ff @(posedge clk) begin
-        if (w_we) mem[w_addr] <= {72{w_data}};
+        if (w_we) mem[w_addr] <= w_data;
     end
     always_ff @(posedge clk) wr <= mem[cnt];
     (* use_dsp = "no" *) logic [0:0] prod [0:71];

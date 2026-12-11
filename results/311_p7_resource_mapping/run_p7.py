@@ -103,9 +103,15 @@ def parse():
                 (dst / "timing_summary_head.txt").write_text("\n".join(ts.splitlines()[:60]) + "\n")
                 lg = WORK / clk / "_batch" / f"{v['name']}.log"
                 if lg.exists():
-                    lines = [l for l in lg.read_text(errors="replace").splitlines() if re.search(r"Synth 8-(3|4|5|6|7)\d+|ignor|not (support|infer|mapped)|ram_style|rom_style|use_dsp|shreg", l, re.I)]
-                    (dst / "synth_messages.txt").write_text("\n".join(lines[:400]) + "\n")
-                    r["attribute_messages"] = len([l for l in lines if ATTR_RE.search(l)])
+                    kw = re.compile(r"Mapping Report|User Attribute|\bAuto\b|ignor|attribute|shreg|SRL|ram_style|rom_style|use_dsp|DSP Report|URAM|Block RAM|RAMB|Extracted|Synth 8-(3|5)\d{3}", re.I)
+                    lines = [l.rstrip() for l in lg.read_text(errors="replace").splitlines() if kw.search(l) and "Route 35" not in l and "Multithreading" not in l]
+                    seen, uniq = set(), []
+                    for l in lines:
+                        if l not in seen:
+                            seen.add(l); uniq.append(l)
+                    lines = uniq
+                    (dst / "synth_messages.txt").write_text("\n".join(lines[:300]) + "\n")
+                    r["attribute_messages"] = len([l for l in lines if re.search(r"ignor|attribute", l, re.I)])
             rows.append(r)
     out = {"schema": "fda-311/measured/1", "part": PART, "date": datetime.date.today().isoformat(), "rows": rows}
     d = HERE / "data"; d.mkdir(exist_ok=True)

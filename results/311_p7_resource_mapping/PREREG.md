@@ -78,3 +78,7 @@ Rules of the model are at the top of `predict.py`. FF is the design's flip-flops
 ## Method notes
 
 Attributes forced, by design: `rom_style = "distributed"` (LUT ROM), `ram_style = "distributed" | "block" | "ultra"`, `shreg_extract = "yes" | "no"` (SRL or flip-flop ring), `use_dsp = "no" | "yes"` on the product registers. Which of them Vivado ignored is read from the synthesis logs per design and reported in the README (`raw/*/synth_messages.txt`).
+
+## Addendum, 2026-12-11 14:35 (after the first six 2.0 ns runs, before the 1.25 ns pass; not a change of any prediction above)
+
+The first six runs showed that Vivado 2026.1 ignores `ram_style = "ultra"` on a RAM that carries initial values (WARNING Synth 8-12183: "ignored because a non-zero INIT value is applied"), and implemented the 1-bit "URAM" design in a block RAM. That design is kept as `p7_s_uraminit_lut_b1` (its prediction above, 1 URAM, was made for the design as written; the measured 0 URAM is a result). A real UltraRAM design needs no initial values and a loader, so a new design `p7_s_uram_lut_b1` has no initial block and takes whole weight words through a write port (the bench loads them first). Its prediction is the same as the first one (1 URAM, 266 LUT, 476 FF, 600 MHz, latency 19); no other prediction changed (`predictions.json` gained two rows with the same numbers for the two names; the old row for the old name is that of `p7_s_uraminit_lut_b1`). The prediction made for the 1.25 ns pass is unchanged for all designs. 23 designs in all.

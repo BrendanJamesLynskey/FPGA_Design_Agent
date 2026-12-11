@@ -86,12 +86,12 @@ def predict(v):
         elif s == "srl": lut += W; srl += W; note.append(f"weights: SRL ring, one SRL per word bit ({W})")
         elif s == "ff": ff += 8 * W; note.append(f"weights: ring of {8 * W} flip-flops")
         elif s == "bram": bram += math.ceil(W / 72); ff -= W; note.append(f"weights: {math.ceil(W / 72)} RAMB36 (72 b wide, 8 of 512 words used), output register absorbs wr")
-        elif s == "uram": uram += math.ceil(W / 72); ff -= W; note.append(f"weights: {math.ceil(W / 72)} URAM288 (72 b wide, 8 of 4096 words), output register absorbs wr")
+        elif s in ("uram", "uraminit"): uram += math.ceil(W / 72); ff -= W; note.append(f"weights: {math.ceil(W / 72)} URAM288 (72 b wide, 8 of 4096 words), output register absorbs wr")
         fm_list = [720]
         if v["comp"] == "lut" and b > 1: fm_list.append({2: 700, 4: 600, 8: 400}[b])
         if v["comp"] == "dsp": fm_list.append(700)
         if s == "bram": fm_list.append(620)
-        if s == "uram": fm_list.append(600)
+        if s in ("uram", "uraminit"): fm_list.append(600)
         if s in ("lutrom", "lutram", "srl", "ff") and W > 300: fm_list.append(620)
         fm = min(fm_list)
     else:

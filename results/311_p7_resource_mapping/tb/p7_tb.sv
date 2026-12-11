@@ -10,13 +10,16 @@ module p7_tb;
     logic [W-1:0] in_patch = '0;
     logic w_we = 0;
     logic [`WA-1:0] w_addr = '0;
-    logic [`B-1:0] w_data = '0;
+    logic [`WDW-1:0] w_data = '0;
     wire out_valid;
     wire [8*`AW-1:0] out_acc;
     logic [W-1:0] patch [0:NV-1];
     logic [8*`AW-1:0] expv [0:NV-1];
     logic [`B-1:0] wl [0:575];
+    logic [W-1:0] ww [0:7];
 `ifdef LOADW
+    `DUT dut (.clk(clk), .in_valid(in_valid), .in_patch(in_patch), .w_we(w_we), .w_addr(w_addr), .w_data(w_data), .out_valid(out_valid), .out_acc(out_acc));
+`elsif URAMW
     `DUT dut (.clk(clk), .in_valid(in_valid), .in_patch(in_patch), .w_we(w_we), .w_addr(w_addr), .w_data(w_data), .out_valid(out_valid), .out_acc(out_acc));
 `elsif RAMW
     `DUT dut (.clk(clk), .in_valid(in_valid), .in_patch(in_patch), .w_we(w_we), .w_addr(w_addr), .w_data(w_data), .out_valid(out_valid), .out_acc(out_acc));
@@ -29,6 +32,16 @@ module p7_tb;
         $readmemh({`DATA, "/patch_b", `BS, ".hex"}, patch);
         $readmemh({`DATA, "/acc_b", `BS, ".hex"}, expv);
         errs = 0; got = 0; first_lat = -1; last_lat = -1; cyc = 0;
+`ifdef URAMW
+        $readmemh({`DATA, "/wword_b", `BS, ".hex"}, ww);
+        repeat (3) @(posedge clk);
+        for (i = 0; i < 8; i++) begin
+            w_we <= 1; w_addr <= i; w_data <= ww[i];
+            @(posedge clk);
+        end
+        w_we <= 0;
+        repeat (3) @(posedge clk);
+`endif
 `ifdef LOADW
         $readmemh({`DATA, "/wload_b", `BS, ".hex"}, wl);
         repeat (3) @(posedge clk);

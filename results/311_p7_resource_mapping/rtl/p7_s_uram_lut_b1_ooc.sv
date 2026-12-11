@@ -5,7 +5,7 @@ module p7_s_uram_lut_b1_ooc (
     input  logic [71:0] in_patch,
     input  logic w_we,
     input  logic [2:0] w_addr,
-    input  logic [0:0] w_data,
+    input  logic [71:0] w_data,
     output logic out_valid,
     output logic [63:0] out_acc
 );
@@ -13,7 +13,7 @@ module p7_s_uram_lut_b1_ooc (
     (* dont_touch = "true" *) logic [71:0] ip_q;
     (* dont_touch = "true" *) logic we_q;
     (* dont_touch = "true" *) logic [2:0] wa_q;
-    (* dont_touch = "true" *) logic [0:0] wd_q;
+    (* dont_touch = "true" *) logic [71:0] wd_q;
     logic ov_w;
     logic [63:0] oa_w;
     (* dont_touch = "true" *) logic ov_q;
