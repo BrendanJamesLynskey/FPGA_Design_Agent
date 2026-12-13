@@ -55,7 +55,7 @@ def test_a_refused_build_is_not_the_old_result(session, monkeypatch):
     session.runner = BusyRunner(busy=99)
     r = dispatch(session, "build", {"until": "synth"})
     assert r["ok"] is False
-    assert r["refused"] == "Vivado busy"
+    assert r["status"] == "refused: Vivado busy" and r["vivado_busy"] is True and r["refused"] is False     # "refused" stays the security flag
     assert r["output"].startswith("refused: Vivado busy")
     assert "build_stamp" not in r and "wall_s" not in r            # nothing of the earlier build is passed on as this one's
 
@@ -68,7 +68,7 @@ def test_a_busy_build_waits_and_then_runs(session, monkeypatch):
     session.permissions_run_dir = run_dir
     session.runner = BusyRunner(busy=2)
     r = dispatch(session, "build", {"until": "synth"})
-    assert r["ok"] is True and "refused" not in r
+    assert r["ok"] is True and "vivado_busy" not in r
     assert session.runner.builds == 3
     ev = [json.loads(x) for x in (run_dir / "vivado_busy.jsonl").read_text().splitlines()]
     assert [e["event"] for e in ev] == ["refused", "refused", "ran_after_wait"]
@@ -83,7 +83,7 @@ def test_the_wait_is_bounded(session, monkeypatch):
     session.permissions_run_dir = run_dir
     session.runner = BusyRunner(busy=99)
     r = dispatch(session, "build", {"until": "synth"})
-    assert r["refused"] == "Vivado busy" and r["ok"] is False
+    assert r["status"] == "refused: Vivado busy" and r["ok"] is False
     assert session.runner.builds == 4                               # the first try and one after each of three waits of 30 s
     ev = [json.loads(x) for x in (run_dir / "vivado_busy.jsonl").read_text().splitlines()]
     assert ev[-1]["event"] == "gave_up" and ev[-1]["waited_s"] == 90 and ev[-1]["pids"] == "3925564"
@@ -95,7 +95,7 @@ def test_a_failed_build_that_is_not_a_refusal_is_unchanged(session, monkeypatch)
             return RunResult(1, "", "run_vivado: Vivado failed for designs/x (base), exit 2", 1.0)
     session.runner = Fail()
     r = dispatch(session, "build", {"until": "synth"})
-    assert r["ok"] is False and "refused" not in r and r["returncode"] == 1
+    assert r["ok"] is False and "vivado_busy" not in r and r["returncode"] == 1
 
 
 @pytest.fixture
@@ -118,7 +118,7 @@ def test_a_refusal_that_outlasts_the_wait_stops_the_run_and_is_not_a_visit(rt, m
 
     def role_that_builds(rt_, role, prompt, allowed=(), repair=False):
         r = dispatch(rt_.session, "build", {"until": "synth"})
-        assert r["refused"] == "Vivado busy"
+        assert r["status"] == "refused: Vivado busy"
         return {}
     monkeypatch.setattr(gr, "run_role", role_that_builds)
     out = gr.node_work({"run_id": rt.run_id, "stage": 3, "visits": {"3": 2}})
