@@ -20,7 +20,7 @@ command -v systemd-run >/dev/null || die "systemd-run not found"
 max="${FDA_VIVADO_MAX:-1}"; case "$max" in ''|*[!0-9]*) max=1 ;; esac; [ "$max" -le 2 ] || max=2
 n="$(pgrep -af 'unwrapped/lnx64.o/vivado' | grep -vc task_worker.tcl || true)"
 if [ -n "${FDA_TEST_VIVADO_RUNNING:-}" ]; then n="$FDA_TEST_VIVADO_RUNNING"; fi
-[ "${n:-0}" -lt "$max" ] || die "$n Vivado job(s) running, limit FDA_VIVADO_MAX=$max on this PC"
+[ "${n:-0}" -lt "$max" ] || { echo "run_vivado_checks: $n Vivado job(s) running, limit FDA_VIVADO_MAX=$max on this PC" >&2; exit 75; }   # brief 314: 75 = refused for the limit, nothing ran
 mkdir -p "$OUT"
 OUT="$(realpath "$OUT")"
 unit="fda-checks-$$"

@@ -842,7 +842,10 @@ def build(s: Session, until: str = "bitstream", variant: str = "base") -> dict:
     if getattr(s, "policy_run_dir", None):             # brief 196: the run's pinned security request, which the design's build.yaml cannot override
         from agent.graph import profiles as _profiles
         env.update(_profiles.security_env(s.policy_run_dir))
-    r = s.runner.run("build", [str(s.root / "flow" / "run_vivado.sh"), str(s.design), variant], s.root, env, timeout=3600)
+    from agent.core import vivado_busy as _vb           # brief 314: a build refused for the Vivado limit is waited out, recorded, and never an old result
+    r, busy = _vb.run_waiting(s, "build", [str(s.root / "flow" / "run_vivado.sh"), str(s.design), variant], env, 3600, "build")
+    if busy is not None:
+        return _vb.refused_result(busy, until, variant)
     bdir = s.design / "build" / variant
     try:                                               # brief 106: inputs as they were before the run, stamped only if it succeeded
         from flow import stale_check
@@ -1052,8 +1055,11 @@ def check(s: Session, names: list[str] | None = None, scope: str = "auto", level
         names = ["all"]
 
     def vivado_hook(dcp: Path, out: Path, reports: list[str]) -> tuple[int, str]:
-        r = s.runner.run("check-vivado", [str(s.root / "flow" / "checks" / "run_vivado_checks.sh"), str(dcp), str(out),
-                                          ",".join(reports)], s.root, timeout=3600)
+        from agent.core import vivado_busy as _vb       # brief 314: the same wait and record as the build tool
+        r, busy = _vb.run_waiting(s, "check-vivado", [str(s.root / "flow" / "checks" / "run_vivado_checks.sh"), str(dcp), str(out),
+                                                       ",".join(reports)], None, 3600, "check")
+        if busy is not None:
+            return r.returncode, _vb.refused_result(busy, scope, variant, "check")["output"]
         return r.returncode, _text_out(r)
 
     def cmd_hook(kind: str, argv: list[str], timeout: int) -> int:

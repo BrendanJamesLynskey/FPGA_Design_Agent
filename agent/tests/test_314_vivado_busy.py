@@ -110,15 +110,18 @@ def rt(monkeypatch):
     shutil.rmtree(runs, ignore_errors=True)
 
 
-def test_a_refusal_that_outlasts_the_wait_stops_the_run_and_is_not_a_visit(rt, monkeypatch):
+def test_a_refusal_that_outlasts_the_wait_stops_the_run_and_is_not_a_visit(rt, session, monkeypatch):
     """The visit that met the busy machine is not counted, and the stop is a harness fault with its own cause, not an agent stop."""
     monkeypatch.setenv("FDA_VIVADO_WAIT_S", "0")
     rt.meter.start_stage(MACHINE[3].limits)
     rt.session.stage = MACHINE[3].name
 
+    session.runner = BusyRunner(busy=99)
+    session.permissions_run_dir = rt.run_dir                       # the run's directory, as the arm's tool server gets it in FDA_RUN_DIR
+
     def role_that_builds(rt_, role, prompt, allowed=(), repair=False):
-        r = dispatch(rt_.session, "build", {"until": "synth"})
-        assert r["status"] == "refused: Vivado busy"
+        r = dispatch(session, "build", {"until": "synth"})
+        assert r.get("status") == "refused: Vivado busy", r
         return {}
     monkeypatch.setattr(gr, "run_role", role_that_builds)
     out = gr.node_work({"run_id": rt.run_id, "stage": 3, "visits": {"3": 2}})
@@ -139,3 +142,32 @@ def test_the_summary_counts_refusals_apart_from_agent_failures(tmp_path):
             resolver=NS(table=NS(hash="h")))
     s = gr.summary(rt, {"history": [], "stop": "done"})
     assert s["vivado_busy"] == {"refusals": 3, "waited_s": 60, "gave_up": 1, "distinct_pids": 2}
+
+
+def test_the_flow_scripts_refuse_with_exit_75_and_put_the_earlier_build_back(tmp_path):
+    """The real flow/run_vivado.sh with the busy count forced (no Vivado runs): exit 75, the message the build tool reads, the earlier build restored."""
+    import shutil
+    fake = tmp_path / "vivado"
+    fake.write_text("#!/bin/sh\nexit 1\n")
+    fake.chmod(0o755)
+    if not shutil.which("systemd-run"):
+        pytest.skip("needs systemd-run (the build PC)")
+    design = ROOT / "designs" / "t1_dimmer_counter"
+    build = design / "build"
+    keep = tmp_path / "kept_build"
+    if build.exists():
+        shutil.move(str(build), keep)
+    try:
+        (build / "base").mkdir(parents=True)
+        (build / "base" / "run.json").write_text(json.dumps({"exit_code": 0, "build_stamp": "0ceed3fe"}))
+        env = {**__import__("os").environ, "VIVADO": str(fake), "MIN_AVAIL_GB": "0", "FDA_VIVADO_MAX": "1", "FDA_TEST_VIVADO_RUNNING": "1"}
+        r = subprocess.run([str(ROOT / "flow" / "run_vivado.sh"), str(design), "base"], cwd=ROOT, env=env, capture_output=True, text=True)
+        assert r.returncode == 75, (r.returncode, r.stdout[-300:], r.stderr[-300:])
+        from agent.core import vivado_busy as VB
+        assert VB.refusal(r.returncode, r.stderr)["limit"] == 1
+        assert json.loads((build / "base" / "run.json").read_text())["build_stamp"] == "0ceed3fe"        # put back, as before
+    finally:
+        if build.exists():
+            shutil.rmtree(build)
+        if keep.exists():
+            shutil.move(str(keep), build)

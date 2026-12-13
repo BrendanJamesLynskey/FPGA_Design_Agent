@@ -1416,6 +1416,25 @@ def bus_accept_bitstream(rt: Runtime, ok: bool, fails: list[str]) -> tuple[bool,
     return ok, fails
 
 
+def vivado_busy_stop(rt: Runtime, n: int, visits: dict, n0: int) -> dict | None:
+    """Brief 314: a build or check in this visit was refused for the machine-wide Vivado limit and the bounded wait ran out (``agent.core.vivado_busy``).
+    That is a fault of the machine, not of the design: the run stops as a harness fault with its own cause, and the visit is given back (it is not
+    counted, and it is not a failed gate). ``n0`` is the number of waits that had run out before the visit began."""
+    from agent.core import vivado_busy as _vb
+    if _vb.gave_up_count(rt.run_dir) <= n0:
+        return None
+    g = _vb.last_gave_up(rt.run_dir) or {}
+    visits = dict(visits)
+    visits[str(n)] = visits.get(str(n), 1) - 1
+    if visits[str(n)] <= 0:
+        visits.pop(str(n), None)
+    msg = (f"Vivado busy: the {g.get('what', 'build')} was refused {g.get('refusals', '?')} times for the machine-wide Vivado limit "
+           f"(PIDs {g.get('pids') or 'unknown'}, limit {g.get('limit', '?')}) and the bounded wait of {g.get('waited_s', '?')} s ran out; nothing was built")
+    return {"visits": visits, "stop": f"harness fault: {msg}",
+            "stop_detail": {"kind": "harness_fault", "cause": "vivado_busy", "stage": n, "message": msg, "refusals": g.get("refusals"),
+                            "waited_s": g.get("waited_s"), "pids": g.get("pids"), "limit": g.get("limit"), "visits_charged": 0}}
+
+
 def node_work(state: State) -> dict:
     rt, n = _rt(state), state["stage"]
     if state.get("hand_edit_only"):                    # the owner edited by hand: gate their files, do not rewrite them
@@ -1444,6 +1463,8 @@ def node_work(state: State) -> dict:
     rt.meter.start_stage(st.limits)
     rt.session.stage = st.name
     rt.visit, rt.budget_notes = visits[str(n)], []
+    from agent.core import vivado_busy as _vb
+    busy0 = _vb.gave_up_count(rt.run_dir)               # brief 314: waits that ran out before this visit
     _run_event(rt, "stage_start", st.name, n=n, visit=visits[str(n)])
     follow_spec_language(rt)                 # brief 55: `language: vhdl` in spec.yaml works like --hdl vhdl
     fmt = {"board": rt.cfg.board, "name": rt.cfg.name, "stage": n, "stage_name": st.name,
@@ -1542,6 +1563,9 @@ def node_work(state: State) -> dict:
                  and "__pycache__" not in p.parts]
         ownership.record(rt.design, "agent", st.name, f"stage {n} work, visit {visits[str(n)]}",
                          f"{len(files)} files in the design", n=n)
+        stopped = vivado_busy_stop(rt, n, visits, busy0)
+        if stopped:
+            return stopped
     except ReplyTooLong as e:                              # brief 224: say what stalled, not "stage 2 visited more than 6 times"
         role = str(e)
         rtl, missing = files_status(rt.design)
@@ -1560,8 +1584,11 @@ def node_work(state: State) -> dict:
     except BudgetExceeded as e:
         if str(e).startswith("run "):                      # run limit: stop the run
             return {"visits": visits, "stop": f"budget: {e}"}
-        return {"visits": visits, "note": "", "detail": f"stage visit ended: {e}"}   # stage limit: gate decides
-    if rt.budget_notes:           # a role ended on its turn budget: the gate decides, and the next visit hears about it
+        return vivado_busy_stop(rt, n, visits, busy0) or {"visits": visits, "note": "", "detail": f"stage visit ended: {e}"}   # stage limit: gate decides
+    if rt.budget_notes:
+        stopped = vivado_busy_stop(rt, n, visits, busy0)
+        if stopped:
+            return stopped           # a role ended on its turn budget: the gate decides, and the next visit hears about it
         return {"visits": visits, "note": "", "detail": "stage visit ended on the turn budget: " + "; ".join(rt.budget_notes)}
     return {"visits": visits, "note": ""}
 
@@ -3557,6 +3584,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "token_split": dict(getattr(rt.meter, "split", {})), "budget_scale": getattr(rt.meter, "usd_scale", 1.0), "truncated_calls": getattr(rt.meter, "truncated", 0),       # brief 209b: input / output / cache write / cache read tokens
             "turns": rt.meter.run["turns"], "wall_s": rt.meter.run["seconds"],
             "questions": (state.get("interview") or {}), "stop": state.get("stop"), "stop_detail": state.get("stop_detail"),
+            "vivado_busy": __import__("agent.core.vivado_busy", fromlist=["x"]).summarise(rt.run_dir),      # brief 314: refusals for the Vivado limit, apart from agent failures
             "harness_fault": state["stop_detail"] if (state.get("stop_detail") or {}).get("kind") == "harness_fault" else None,      # brief 280: a fault of the harness, not a design failure
             "last_rtl_message": (getattr(rt, "last_role_message", None) or {}).get("rtl"),
             "routing_events": routing_events(rt),
