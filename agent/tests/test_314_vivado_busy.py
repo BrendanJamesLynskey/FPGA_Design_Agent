@@ -1,0 +1,141 @@
+"""Brief 314: a build refused because Vivado is busy is reported as refused, never as the previous build's result, and it is not a stage visit.
+No model, no Vivado: a fake runner that answers the way flow/run_vivado.sh does when FDA_VIVADO_MAX is reached (the 310 runs p5 r3 and p6 r3)."""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+import uuid
+from pathlib import Path
+
+import pytest
+
+from agent.core import dispatch
+from agent.core.runner import RunResult
+from agent.core.session import ROOT
+from agent.graph import run as gr
+from agent.graph.stages import MACHINE
+
+T1 = ROOT / "designs" / "t1_dimmer_counter"
+BUSY_TEXT = "run_vivado: 1 Vivado job(s) running (PIDs 3925564), limit FDA_VIVADO_MAX=1 on this PC"
+
+
+class BusyRunner:
+    """Refuses the first ``busy`` builds the way run_vivado.sh does (exit 1 on main, its own busy code after the fix), then builds."""
+
+    def __init__(self, busy: int, rc: int = 1):
+        self.busy, self.rc, self.builds = busy, rc, 0
+
+    def run(self, kind, argv, cwd, env=None, timeout=600):
+        if kind != "build":
+            return RunResult(0, f"{kind} ok", "", 0.1)
+        self.builds += 1
+        if self.builds <= self.busy:
+            return RunResult(self.rc, "", BUSY_TEXT, 0.4)
+        return RunResult(0, "build ok", "", 0.1)
+
+
+def _old_build(design: Path) -> None:
+    """The earlier build that run_vivado.sh puts back when it refuses: a run.json with exit 0 and the earlier stamp."""
+    b = design / "build" / "base"
+    b.mkdir(parents=True, exist_ok=True)
+    (b / "run.json").write_text(json.dumps({"exit_code": 0, "wall_s": 136.7, "build_stamp": "0ceed3fe", "vivado_version": "2025.2"}))
+
+
+@pytest.fixture(autouse=True)
+def _no_sleep(monkeypatch):
+    import agent.core.tools as T
+    monkeypatch.setattr(T.time, "sleep", lambda s: None, raising=False)
+
+
+def test_a_refused_build_is_not_the_old_result(session, monkeypatch):
+    """310 p5 r3: three builds in a row came back as stamp 0ceed3fe, 136.7 s: the refused build read as the old one, with ok true for a synth build."""
+    monkeypatch.setenv("FDA_VIVADO_WAIT_S", "0")
+    _old_build(session.design)
+    session.runner = BusyRunner(busy=99)
+    r = dispatch(session, "build", {"until": "synth"})
+    assert r["ok"] is False
+    assert r["refused"] == "Vivado busy"
+    assert r["output"].startswith("refused: Vivado busy")
+    assert "build_stamp" not in r and "wall_s" not in r            # nothing of the earlier build is passed on as this one's
+
+
+def test_a_busy_build_waits_and_then_runs(session, monkeypatch):
+    monkeypatch.setenv("FDA_VIVADO_WAIT_S", "600")
+    monkeypatch.setenv("FDA_VIVADO_POLL_S", "30")
+    run_dir = session.design.parent / "rundir"
+    run_dir.mkdir()
+    session.permissions_run_dir = run_dir
+    session.runner = BusyRunner(busy=2)
+    r = dispatch(session, "build", {"until": "synth"})
+    assert r["ok"] is True and "refused" not in r
+    assert session.runner.builds == 3
+    ev = [json.loads(x) for x in (run_dir / "vivado_busy.jsonl").read_text().splitlines()]
+    assert [e["event"] for e in ev] == ["refused", "refused", "ran_after_wait"]
+    assert ev[-1]["refusals"] == 2 and ev[-1]["waited_s"] == 60
+
+
+def test_the_wait_is_bounded(session, monkeypatch):
+    monkeypatch.setenv("FDA_VIVADO_WAIT_S", "90")
+    monkeypatch.setenv("FDA_VIVADO_POLL_S", "30")
+    run_dir = session.design.parent / "rundir"
+    run_dir.mkdir()
+    session.permissions_run_dir = run_dir
+    session.runner = BusyRunner(busy=99)
+    r = dispatch(session, "build", {"until": "synth"})
+    assert r["refused"] == "Vivado busy" and r["ok"] is False
+    assert session.runner.builds == 4                               # the first try and one after each of three waits of 30 s
+    ev = [json.loads(x) for x in (run_dir / "vivado_busy.jsonl").read_text().splitlines()]
+    assert ev[-1]["event"] == "gave_up" and ev[-1]["waited_s"] == 90 and ev[-1]["pids"] == "3925564"
+
+
+def test_a_failed_build_that_is_not_a_refusal_is_unchanged(session, monkeypatch):
+    class Fail:
+        def run(self, kind, argv, cwd, env=None, timeout=600):
+            return RunResult(1, "", "run_vivado: Vivado failed for designs/x (base), exit 2", 1.0)
+    session.runner = Fail()
+    r = dispatch(session, "build", {"until": "synth"})
+    assert r["ok"] is False and "refused" not in r and r["returncode"] == 1
+
+
+@pytest.fixture
+def rt(monkeypatch):
+    runs = ROOT / "runs" / f"_pytest_{uuid.uuid4().hex[:8]}"
+    monkeypatch.setattr(gr, "RUNS", runs)
+    cfg = gr.Config(spec_md=T1 / "spec.md", name="t1_dimmer_counter", harness="claude_code", cc_model="claude-haiku-5-5")
+    r = gr.new_runtime(cfg, lambda *a, **k: None, runner=BusyRunner(busy=99))
+    (r.design / "spec.yaml").write_text("name: x\n")
+    yield r
+    import shutil
+    shutil.rmtree(runs, ignore_errors=True)
+
+
+def test_a_refusal_that_outlasts_the_wait_stops_the_run_and_is_not_a_visit(rt, monkeypatch):
+    """The visit that met the busy machine is not counted, and the stop is a harness fault with its own cause, not an agent stop."""
+    monkeypatch.setenv("FDA_VIVADO_WAIT_S", "0")
+    rt.meter.start_stage(MACHINE[3].limits)
+    rt.session.stage = MACHINE[3].name
+
+    def role_that_builds(rt_, role, prompt, allowed=(), repair=False):
+        r = dispatch(rt_.session, "build", {"until": "synth"})
+        assert r["refused"] == "Vivado busy"
+        return {}
+    monkeypatch.setattr(gr, "run_role", role_that_builds)
+    out = gr.node_work({"run_id": rt.run_id, "stage": 3, "visits": {"3": 2}})
+    assert out["stop"].startswith("harness fault:") and "Vivado busy" in out["stop"]
+    assert out["visits"] == {"3": 2}                                # the entry into the visit was given back
+    d = out["stop_detail"]
+    assert d["kind"] == "harness_fault" and d["cause"] == "vivado_busy" and d["visits_charged"] == 0
+
+
+def test_the_summary_counts_refusals_apart_from_agent_failures(tmp_path):
+    from types import SimpleNamespace as NS
+    (tmp_path / "claude_code_calls.jsonl").write_text("")
+    (tmp_path / "vivado_busy.jsonl").write_text("\n".join(json.dumps(e) for e in [
+        {"event": "refused", "pids": "1"}, {"event": "refused", "pids": "1"}, {"event": "ran_after_wait", "refusals": 2, "waited_s": 60},
+        {"event": "refused", "pids": "2"}, {"event": "gave_up", "refusals": 1, "waited_s": 0}]) + "\n")
+    rt = NS(run_id="r", run_dir=tmp_path, design=tmp_path, cfg=gr.Config(spec_md=T1 / "spec.md", name="d", cc_model="claude-haiku-5-5",
+            harness="claude_code", review="off"), meter=NS(run={"tokens": 0, "usd": 0.0, "turns": 0, "seconds": 1.0}, unreported=0),
+            resolver=NS(table=NS(hash="h")))
+    s = gr.summary(rt, {"history": [], "stop": "done"})
+    assert s["vivado_busy"] == {"refusals": 3, "waited_s": 60, "gave_up": 1, "distinct_pids": 2}
