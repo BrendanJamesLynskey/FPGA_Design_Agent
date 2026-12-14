@@ -1,4 +1,5 @@
-"""Brief 314: a Vivado build or check refused because the machine-wide Vivado limit (``FDA_VIVADO_MAX``) is reached.
+"""Brief 314: a Vivado build or check refused because the machine-wide Vivado limit (``FDA_VIVADO_MAX``) is reached. Brief 317: and a build refused for too little
+free memory (exit 69, kind ``low_memory``), which takes the same wait, record and stop.
 
 ``flow/run_vivado.sh`` puts the earlier build back and exits when another Vivado is running. Until brief 314 the ``build`` tool read the earlier
 build's ``run.json`` after that exit and returned it as this build's result (same stamp, same wall time, ``ok`` true for a synthesis build),
@@ -18,22 +19,31 @@ import re
 import time
 from pathlib import Path
 
+LOW_MEMORY_EXIT = 69                # brief 317: EX_UNAVAILABLE: flow/run_vivado.sh refuses for too little free memory (MIN_AVAIL_GB); nothing ran
 BUSY_EXIT = 75                      # EX_TEMPFAIL: flow/run_vivado.sh and flow/checks/run_vivado_checks.sh exit with it when they refuse for the limit
 DEFAULT_WAIT_S = 1200
 DEFAULT_POLL_S = 30
 FILE = "vivado_busy.jsonl"
 STATUS = "refused: Vivado busy"
+STATUS_MEMORY = "refused: low memory"
+_RX_MEM = re.compile(r"only (\d+) MiB available, need (\d+) GiB")
 _RX = re.compile(r"(\d+) Vivado job\(s\) running(?: \(PIDs ([0-9, ]*|\(test override\))\))?, limit FDA_VIVADO_MAX=(\d+)")
 
 
 def refusal(rc: int, text: str) -> dict | None:
-    """The refusal in a finished ``run_vivado.sh`` call, or None. Exit 75 is the flow's own code; the message alone is read too (runs made
-    before the exit code existed, and a script that still exits 1)."""
-    m = _RX.search(text or "")
+    """The refusal in a finished ``run_vivado.sh`` call, or None. ``kind`` is ``busy`` (the Vivado limit; exit 75) or ``low_memory`` (too little free memory;
+    exit 69, brief 317). The flow's own exit codes are read, and the messages alone too (runs made before the codes existed, and a script that still exits 1)."""
+    t = text or ""
+    m = _RX.search(t)
     if m and rc != 0:
-        return {"running": int(m.group(1)), "pids": (m.group(2) or "").strip(), "limit": int(m.group(3))}
+        return {"kind": "busy", "running": int(m.group(1)), "pids": (m.group(2) or "").strip(), "limit": int(m.group(3))}
+    mm = _RX_MEM.search(t)
+    if mm and rc != 0:
+        return {"kind": "low_memory", "running": None, "pids": "", "limit": None, "available_mib": int(mm.group(1)), "need_gib": int(mm.group(2))}
     if rc == BUSY_EXIT:
-        return {"running": None, "pids": "", "limit": None}
+        return {"kind": "busy", "running": None, "pids": "", "limit": None}
+    if rc == LOW_MEMORY_EXIT:
+        return {"kind": "low_memory", "running": None, "pids": "", "limit": None, "available_mib": None, "need_gib": None}
     return None
 
 
@@ -92,6 +102,7 @@ def summarise(run_dir: Path | str) -> dict:
     """What the run record keeps: refusals, the seconds spent waiting for them, how many waits ran out, the distinct busy PIDs."""
     ev = events(run_dir)
     return {"refusals": sum(1 for e in ev if e.get("event") == "refused"),
+            "low_memory": sum(1 for e in ev if e.get("event") == "refused" and e.get("kind") == "low_memory"),
             "waited_s": round(sum(float(e.get("waited_s") or 0) for e in ev if e.get("event") in ("ran_after_wait", "gave_up"))),
             "gave_up": sum(1 for e in ev if e.get("event") == "gave_up"),
             "distinct_pids": len({e.get("pids") for e in ev if e.get("event") == "refused" and e.get("pids")})}
@@ -123,11 +134,17 @@ def run_waiting(s, kind: str, argv: list[str], env: dict | None, timeout: int, w
 
 def refused_result(busy: dict, until: str, variant: str, what: str = "build") -> dict:
     """The tool result for a refusal that outlasted the wait: explicit, with nothing of an earlier build in it."""
-    who = f" (PIDs {busy['pids']})" if busy.get("pids") else ""
-    return {"ok": False, "status": STATUS, "vivado_busy": True, "returncode": busy.get("returncode", BUSY_EXIT), "until": until, "variant": variant,
-            "refusals": busy["refusals"], "waited_s": busy["waited_s"],
-            "output": (f"{STATUS}. Nothing was run: {busy.get('running', '?')} other Vivado job(s) running{who}, the limit on this PC is "
-                       f"{busy.get('limit', '?')}, and the {what} waited {busy['waited_s']} s for them. This is not a result: no report, stamp or time of an earlier "
+    mem = busy.get("kind") == "low_memory"
+    if mem:
+        have = f"{busy['available_mib']} MiB" if busy.get("available_mib") is not None else "too little memory"
+        why = f"only {have} of memory was available, the flow needs {busy.get('need_gib', '?')} GiB free before it starts Vivado"
+    else:
+        who = f" (PIDs {busy['pids']})" if busy.get("pids") else ""
+        why = f"{busy.get('running', '?')} other Vivado job(s) running{who}, the limit on this PC is {busy.get('limit', '?')}"
+    status = STATUS_MEMORY if mem else STATUS
+    return {"ok": False, "status": status, "vivado_busy": True, "kind": "low_memory" if mem else "busy", "returncode": busy.get("returncode", LOW_MEMORY_EXIT if mem else BUSY_EXIT),
+            "until": until, "variant": variant, "refusals": busy["refusals"], "waited_s": busy["waited_s"],
+            "output": (f"{status}. Nothing was run: {why}, and the {what} waited {busy['waited_s']} s for it to clear. This is not a result: no report, stamp or time of an earlier "
                        f"{what} is passed on as this one's, your last edit has not been tested, and it is a fault of the machine, not of the design. "
                        "The run stops here and the stage visit is not counted. Do not edit the design to work around it; end your turn with one line saying what you "
                        "changed and what was not tested.")}

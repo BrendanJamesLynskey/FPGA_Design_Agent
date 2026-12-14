@@ -129,7 +129,8 @@ def test_resource_failures_route_to_architecture_or_rtl():
     # a standards finding in the frozen architecture.yaml goes back to stage 1; one in the RTL stays with the Designer
     f_arch = ["standards STD-CDC-01: architecture.yaml:1: crossings[0]: primitive x is listed but not instantiated in the RTL"]
     assert route_failure(MACHINE[2], classify(MACHINE[2], f_arch)) == 1
-    assert classify(MACHINE[2], f_arch + ["standards STD-CLK-01: rtl/a.sv:3: gated"]) == "rtl"
+    assert classify(MACHINE[2], ["standards STD-CLK-01: rtl/a.sv:3: gated"]) == "rtl"
+    assert classify(MACHINE[2], f_arch + ["standards STD-CLK-01: rtl/a.sv:3: gated"]) == "arch"      # brief 317: a mix goes to the earliest owner and keeps both lines
     # a standards finding after synthesis is constraint-shaped
     assert classify(MACHINE[4], ["standards STD-CDC-02: x:1: y"]) == "constraints"
 

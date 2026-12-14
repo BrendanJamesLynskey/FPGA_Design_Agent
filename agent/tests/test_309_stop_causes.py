@@ -50,7 +50,7 @@ def test_a_finding_that_asks_for_a_declaration_in_architecture_yaml_goes_to_the_
     assert route_failure(MACHINE[2], "arch") == 1
     other = "standards STD-CLK-01: rtl/x.sv:9: module m: clock c is driven inside the module (logic): a derived or gated clock; use a clock enable"
     assert classify(MACHINE[2], [other]) == "rtl"                       # an ordinary RTL finding stays the Designer's
-    assert classify(MACHINE[2], [MUX, other]) == "rtl"                  # a mix: the RTL part is repaired first
+    assert classify(MACHINE[2], [MUX, other]) == "arch"                 # a mix: the earliest owner takes it and keeps both lines (brief 317; 309 sent it to the RTL first)
 
 
 def test_the_rtl_writer_may_write_a_change_request_but_still_not_the_frozen_file(rt):
