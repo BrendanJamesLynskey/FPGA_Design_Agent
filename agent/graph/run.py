@@ -55,7 +55,7 @@ from agent.graph import ownership
 from agent.graph.snapshot import Snapshots
 from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, SpecError, clock_hz, load_spec, propose_proof, rate_params,
                                      validate)
-from agent.graph.stages import MACHINE, RUN_LIMITS, classify, exit_check, failed_gates, route_failure, run_turn_cap, visit_limit, visits_after_route, visits_after_spec_return
+from agent.graph.stages import MACHINE, RUN_LIMITS, classify, exit_check, failed_gates, route_failure, route_lines, run_turn_cap, visit_limit, visits_after_route, visits_after_spec_return
 from flow import architecture as arch_mod
 from flow import srcorder
 
@@ -3036,6 +3036,30 @@ def node_advance(state: State) -> dict:
     return rq.safe_point(rt, state, _advance_core)
 
 
+def route_exhausted_stop(rt: Runtime, n: int, target: int, cause: str | None, rows: list[dict], visits: dict, state: dict) -> dict:
+    """Brief 317 (review 315 F4): the failure of stage ``n`` belongs to stage ``target``, whose visits are all used. Entering it would be refused before any gate ran
+    (310 p6 r3), so the run stops here instead, with the cause named: which stage failed, which stage owns the cause, the owner's lines and the others."""
+    lim = visit_limit(target, rt.cfg.run_limits)
+    used = int(visits.get(str(target), 0))
+    own = [r["line"] for r in rows if r["target"] == target]
+    rest = [r["line"] for r in rows if r["target"] != target]
+    tname = MACHINE[target].name
+    why = (f"stage {n} {MACHINE[n].name} failed; the cause belongs to stage {target} {tname}, which has no visits left ({used} of {lim} used); "
+           f"owner's failing line: {own[0][:200] if own else 'none recorded'}" + (f"; {len(own) - 1} more of its lines" if len(own) > 1 else "")
+           + (f"; {len(rest)} other lines are with stage {n}" if rest else ""))
+    upd: dict[str, Any] = {"visits": visits, "stop": why,
+                           "stop_detail": {"kind": "route_exhausted", "cause": cause, "from_stage": n, "from_stage_name": MACHINE[n].name, "owner_stage": target,
+                                           "owner_stage_name": tname, "visits_used": used, "limit": lim, "gates": list(state.get("fail_gates") or []),
+                                           "failing_line": own[0][:200] if own else None, "owner_lines": [x[:200] for x in own[:6]],
+                                           "other_lines": [x[:200] for x in rest[:6]]}}
+    hist = state.get("history") or []
+    if hist and hist[-1].get("gated", True):
+        upd["history"] = [*hist[:-1], {**hist[-1], "cause": cause, "routed_to": {"stage": target, "stage_name": tname, "refused": "no visits left"},
+                                       "routed_by_line": [{"line": r["line"][:300], "cause": r["cause"], "stage": r["target"]} for r in rows[:12]]}]
+    log_routing_event(rt, "route_refused_no_visits", from_stage=n, to_stage=target, visits_used=used, limit=lim)
+    return upd
+
+
 def _advance_core(rt: Runtime, n: int, state: State) -> dict:
     hist = state.get("history") or []
     last = hist[-1] if hist else {}
@@ -3058,18 +3082,22 @@ def _advance_core(rt: Runtime, n: int, state: State) -> dict:
     if fails:
         if fails == ["reviewer asked for changes"]:
             return {"stage": n}
+        rows = route_lines(MACHINE[n], fails)                       # brief 317: every line on its own; the earliest owner decides, all the lines are kept
         cause = classify(MACHINE[n], fails)
         target = route_failure(MACHINE[n], cause)
         if n == 2 and target == 0 and any("held by spec.yaml" in f for f in fails):
             log_routing_event(rt, "const_id_routed_to_spec_yaml_owner", to_stage=0)       # brief 82P6
         old_v = state.get("visits") or {}
         visits = visits_after_route(old_v, n, target)               # brief 234: a loop back re-validates the stages it passes again
+        if target != n and int(visits.get(str(target), 0)) >= visit_limit(target, rt.cfg.run_limits):
+            return route_exhausted_stop(rt, n, target, cause, rows, visits, state)      # brief 317: never route to a stage with no visits left
         if visits != old_v:
             log_routing_event(rt, "route_back_fresh_visits", from_stage=n, to_stage=target,
                               reset=[k for k in sorted(old_v) if visits.get(k) != old_v.get(k)])
         upd: dict[str, Any] = {"stage": target, "visits": visits}
         if hist and hist[-1].get("gated", True):
-            hist = [*hist[:-1], {**hist[-1], "cause": cause, "routed_to": {"stage": target, "stage_name": MACHINE[target].name}}]   # brief 234: where this failure went
+            hist = [*hist[:-1], {**hist[-1], "cause": cause, "routed_to": {"stage": target, "stage_name": MACHINE[target].name},   # brief 234: where this failure went
+                                 "routed_by_line": [{"line": r["line"][:300], "cause": r["cause"], "stage": r["target"]} for r in rows[:12]]}]    # brief 317: and why, line by line
             upd["history"] = hist
         return upd
     if n == 9 or (rt.cfg.stop_after is not None and n >= rt.cfg.stop_after):

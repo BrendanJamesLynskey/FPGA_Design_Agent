@@ -380,8 +380,9 @@ _HARNESS_MARKERS = ("ModuleNotFoundError", "ImportError", "SyntaxError", "NameEr
                     "too many comparators", "no tests/test_", "cannot load", "fixture '")
 
 
-def classify(stage: Stage, fails: list[str]) -> str | None:
-    """Map gate failures to the owning cause, following methodology.md's "Loops back to" column."""
+def _classify_text(stage: Stage, fails: list[str]) -> str | None:
+    """Map one group of gate failure lines to the owning cause, following methodology.md's "Loops back to" column. :func:`classify` calls it per line
+    (or per group of lines that only make sense together); it is never given a mixed failure."""
     text = " ".join(fails)
     if "portable PORT-" in text:
         return "rtl"                     # brief 268: the portable target's rules are the RTL's
@@ -407,8 +408,8 @@ def classify(stage: Stage, fails: list[str]) -> str | None:
         # a finding in the (frozen) architecture.yaml is the architecture's to fix, not the Designer's; brief 309: so is a declaration the finding says
         # architecture.yaml lacks (a clock mux the spec asks for, a clock gate), which the Designer can never write there
         return "arch" if all("architecture.yaml:" in f or _ARCH_DECLARATION.search(f) for f in fails if "standards STD-" in f) else "rtl"
-    if stage.n == 2 and "model" in text and "spec" in text:
-        return "spec"
+    if stage.n == 2 and "model" in text and "spec" in text and not text.startswith("model contract:"):
+        return "spec"                    # brief 317: a model.py contract finding is never the clarifier's, whatever words it holds
     if stage.n in (4, 8) and any(k in text for k in ("unconstrained", "TIMING", "XDC", "methodology")):
         return "constraints"
     if stage.n == 4:
@@ -428,6 +429,49 @@ def classify(stage: Stage, fails: list[str]) -> str | None:
             return None
         return "timing" if "bitstream" in text else ("rtl" if "bring-up" in text else None)
     return None
+
+
+def _groups(stage: Stage, fails: list[str]) -> list[list[str]]:
+    """Brief 317: the lines of a failure grouped for routing. A line stands alone, except the lines that are one finding told in several rows: the report-gate rows
+    (one cause for the set, :func:`report_gate_cause`) and the resource-sanity rows (stage 4, :func:`resource_cause`, which reads them together)."""
+    out: list[list[str]] = []
+    rep: list[str] = []
+    res: list[str] = []
+    for f in fails:
+        if "report gate RPT-" in f:
+            if not rep:
+                out.append(rep)
+            rep.append(f)
+        elif stage.n == 4 and f.startswith("resources:"):
+            if not res:
+                out.append(res)
+            res.append(f)
+        else:
+            out.append([f])
+    return out
+
+
+def route_lines(stage: Stage, fails: list[str]) -> list[dict]:
+    """Brief 317 (review 315 F4): where each failing line goes on its own. One row per line, in the gate's order: ``line``, ``cause`` (``None``: the stage
+    itself repairs it), ``target`` (the stage :func:`route_failure` names for that cause). The report-gate rows and the resource rows are one finding each
+    and share a cause. Before this, one ``report gate RPT-`` row decided the owner of the whole failure (310 p6 r3: three constraint lines and one
+    constraint-shaped RPT-LL-02 went to the RTL stage, which had no visits left)."""
+    rows: list[dict] = []
+    for g in _groups(stage, fails):
+        cause = _classify_text(stage, g)
+        target = route_failure(stage, cause)
+        rows += [{"line": x, "cause": cause, "target": target} for x in g]
+    return rows
+
+
+def classify(stage: Stage, fails: list[str]) -> str | None:
+    """The cause that decides where a failure goes: the cause of the earliest stage that owns any of its lines (brief 317). One line: that line's cause. A
+    mixed failure goes to the earliest owner and keeps every line (the next visit is shown them all; :func:`route_lines` says who owns which). Of two lines
+    that go to the same stage, the one that names a cause is the cause. ``None`` when every line stays with this stage and none names a cause."""
+    rows = route_lines(stage, fails)
+    if not rows:
+        return None
+    return min(rows, key=lambda r: (r["target"], r["cause"] is None))["cause"]
 
 
 #: brief 309: a standards finding that names a missing declaration in architecture.yaml as what it needs ("a clock mux not declared in architecture.yaml clock_muxes")
