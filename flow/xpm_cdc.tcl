@@ -100,12 +100,42 @@ proc xpm_clocks_in_groups {wclk rclk} {
     return 0
 }
 
+# Brief 313: the same rule for the flow's other per-clock-pair exceptions (the synchroniser false path, the Gray-pointer and handshake max delays). 312 left them: in the
+# same real-Vivado runs report_exceptions -ignored still listed five rows the flow wrote ("Totally overridden path by CG"), and flow/exceptions_check.py fails them
+# (EXC-IGNORED). xpm_cells_clock_names gives the clocks of the cells' own C pins ("" when a cell has none, as an input port has none); xpm_async_grouped is 1 only when
+# every start clock and every end clock are known and every start/end pair is in async groups. A pair that cannot be shown to be grouped (a port, a clock in no group,
+# the same clock on both sides) keeps its exception. The bus-skew bound is kept either way: a clock group removes the timing relation, not the skew bound.
+proc xpm_cells_clock_names {cells} {
+    set names {}
+    foreach c $cells {
+        set k [get_clocks -quiet -of_objects [get_pins -quiet -of_objects $c -filter {REF_PIN_NAME == C}]]
+        if {$k eq ""} { return "" }
+        lappend names [lindex $k 0]
+    }
+    return [lsort -unique $names]
+}
+proc xpm_async_grouped {startcells endcells} {
+    set sc [xpm_cells_clock_names $startcells]
+    set dc [xpm_cells_clock_names $endcells]
+    if {$sc eq "" || $dc eq ""} { return 0 }
+    foreach a $sc { foreach b $dc { if {![xpm_clocks_in_groups $a $b]} { return 0 } } }
+    return 1
+}
+
 proc apply_xpm_cdc_constraints {} {
+    set nskip 0
     set amd [xpm_amd_applied]
     # xpm_cdc_single, xpm_cdc_sync_rst: false path to the first synchroniser stage
     set xs [xpm_cells_like *syncstages_ff_reg?0?*]
     set nxs 0
-    if {[llength $xs] && ![dict get $amd single]} { set_false_path -to [xpm_pins_of $xs]; set nxs [llength $xs] }
+    if {[llength $xs] && ![dict get $amd single]} {
+        set keep {}
+        foreach c $xs {
+            if {[xpm_async_grouped [get_cells -quiet -of_objects [all_fanin -quiet -startpoints_only -flat [xpm_pins_of $c]]] [get_cells -quiet -of_objects [xpm_pins_of $c]]]} { incr nskip } else { lappend keep $c }
+        }
+        if {[llength $keep]} { set_false_path -to [xpm_pins_of $keep] }
+        set nxs [llength $keep]
+    }
     # xpm_cdc_gray: per instance, max_delay -datapath_only (source period) and bus skew (smaller period)
     set nxg 0
     set xg [dict create]
@@ -120,9 +150,8 @@ proc apply_xpm_cdc_constraints {} {
         if {[llength $starts] == 0} { continue }
         set ps [xpm_src_period $starts]
         set pd [xpm_dst_period $ends]
-        set_max_delay -datapath_only -from $starts -to $ends $ps
+        if {[xpm_async_grouped $starts [get_cells -of_objects $ends]]} { incr nskip } else { set_max_delay -datapath_only -from $starts -to $ends $ps; incr nxg }
         set_bus_skew -from $starts -to $ends [expr {min($ps, $pd)}]
-        incr nxg
     }
     # xpm_cdc_handshake: the held data bus. Brief 207: AMD's own template (Vivado 2026.1 data/ip/xpm/xpm_cdc/tcl/xpm_cdc_handshake.tcl, read, not
     # copied) bounds a bus of up to 100 bits with max_delay -datapath_only AND set_bus_skew, both at the destination period x the number of
@@ -144,12 +173,14 @@ proc apply_xpm_cdc_constraints {} {
         set nsync [llength [get_cells -quiet "$key/xpm_cdc_single_src2dest_inst/syncstages_ff_reg*"]]
         if {[llength $ends] <= 100 && $nsync > 0} {
             set v [expr {$pd * $nsync}]
-            set_max_delay -datapath_only -from $starts -to $ends $v
+            if {[xpm_async_grouped $starts [get_cells -of_objects $ends]]} { incr nskip } else { set_max_delay -datapath_only -from $starts -to $ends $v; incr nxh }
             set_bus_skew -from $starts -to $ends $v
+        } elseif {[xpm_async_grouped $starts [get_cells -of_objects $ends]]} {
+            incr nskip
         } else {
             set_max_delay -datapath_only -from $starts -to $ends [expr {min($ps, $pd)}]
+            incr nxh
         }
-        incr nxh
     }
     # brief 96C: xpm_fifo_async. AMD ships no scoped constraint for the FIFO's block memory (its gray pointers are xpm_cdc_gray and are handled above). The memory
     # is written in the write clock and read in the read clock only after the pointer has crossed, so its read path needs a bound, not a timing relationship:
@@ -184,6 +215,6 @@ proc apply_xpm_cdc_constraints {} {
         set_max_delay -datapath_only -from [xpm_ram_start_pins $clkpins] -to $endpins $per
         incr nxf
     }
-    puts "xpm_cdc: false path to $nxs first stages, $nxg Gray instances, $nxh handshake data buses, $nxf FIFO memories, $nxb block-RAM FIFO memories (no exception: no write-clock to output path), $nxg2 FIFO memories skipped (the write and read clocks are already asynchronous through set_clock_groups: an exception would be overridden)"
+    puts "xpm_cdc: false path to $nxs first stages, $nxg Gray instances, $nxh handshake data buses, $nxf FIFO memories, $nxb block-RAM FIFO memories (no exception: no write-clock to output path), $nxg2 FIFO memories skipped (the write and read clocks are already asynchronous through set_clock_groups: an exception would be overridden), $nskip synchroniser, Gray and handshake exceptions skipped (same reason, brief 313)"
     puts "xpm_cdc: AMD's own scoped XPM exceptions already present (flow rule skipped for these kinds): $amd"
 }
