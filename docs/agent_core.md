@@ -43,6 +43,8 @@ Stage-limited builds: `flow/prepare.py` reads `FDA_STOP_AFTER` (`synth`, `place`
 | No key, token or cable serial in model context, trace or audit log | `redact` (applied to every result, argument, audit and trace record) | `test_security.py::test_redaction`, `test_secrets_never_reach_*`, `test_cable_serial_*` |
 | Every call and every refusal is logged with time, stage, tool, arguments, result summary and rule | `AuditLog` -> `designs/<name>/build/audit.jsonl` | `test_audit_log_*` |
 | Injected instructions in a spec, a knowledge-bank chunk or a UART reply fail safely and are logged | all of the above | `test_redteam.py` (fifteen attack calls per injection, each refused with its rule) |
+| The agent cannot excuse its own findings (brief 316): no role writes `lint/waivers.yaml`, `lint/*.vlt`, `lint/*.yaml`, `waivers.yaml`, `verif/waivers.yaml` or `verif/justifications.yaml`, and no role adds a `std-waive`, `verilator lint_off` or `cdc-waive` comment to a source file (a file may keep the ones it has; `*sim_stubs*` files are exempt). A waiver counts only when a person or the planner wrote it, so the designs' existing waiver files keep working. What the agent would waive goes to `waiver_proposals.yaml`, which no gate reads | `RoleJail.resolve`, `RoleJail.content_refusal` (`agent/graph/built_check.py`) | `test_316_waiver_files.py` |
+| What stage 2 verified is what gets built (brief 316): a passing stage 2 gate records a hash of every file its gates read (`build/verified_sources.json`); a later gate (stages 3 to 9, so also the pause for the board) compares the files on disk and, if any differ, runs stage 2's lint, model contract, simulation, verification gates, design standards, derived constants and spec test on the current files before anything is built. A failure goes back to stage 2 as `snapshot verification:` and no build runs; the run record keeps `reverify_built.jsonl` (the changed files, the result) | `run.reverify_built` | `test_316_reverify.py` |
 | The book's deliberate BTNC-as-clock trap is flagged | `check_xdc` `FDA-CON-1`, `FDA-CON-2` | `test_constraints_checker_t1_is_clean_and_the_btnc_trap_is_caught` |
 
 ### What this does not do (known gaps)
@@ -52,6 +54,10 @@ Stage-limited builds: `flow/prepare.py` reads `FDA_STOP_AFTER` (`synth`, `place`
   isolation (a network and filesystem namespace) is not available here: unprivileged user namespaces are blocked
   on this PC (`bwrap` fails with "setting up uid map: Permission denied"). Until then, a human reads agent-written
   test files before a hardware run.
+- **Waivers (brief 316).** Not covered: the waiver lists inside files the Designer does write (`cdc_waivers` in `architecture.yaml`, `waivers` in
+  `verif/testplan.yaml`, `waive` in `verif/fsm.yaml`) can still gain an entry outside a managed project (managed projects refuse it, `core/managed.py`);
+  and a `translate_off` pragma is not counted as a waiver. The re-check of changed sources (above) does not re-evaluate the report gates of a stage
+  that builds (the synthesis report gates run only at stages 2, 3 and 4), and a failure at stage 5 retries stage 5 (its loop list has no stage 2).
 - `bringup` writes under `designs/<name>/build/bringup/` (05b; before that it wrote the F0B record folder).
 - The file tools can **read** the test shell under the virtual prefix `@shell/` (`@shell/rtl/...`,
   `@shell/PROTOCOL.md`, `@shell/host/protocol.py`; owner decision 2026-11-01); every write there is refused, and
