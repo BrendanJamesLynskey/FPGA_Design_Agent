@@ -18,7 +18,8 @@
    "2026-12-09",
    "2026-12-10",
    "2026-12-11",
-   "2026-12-13"
+   "2026-12-13",
+   "2026-12-14"
   ],
   "prs": [
    232,
@@ -172,7 +173,8 @@
    441,
    442,
    443,
-   444
+   444,
+   445
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -187,7 +189,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 122,
+   "changes_n": 123,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -2981,6 +2983,13 @@
     "pages": [],
     "pr": 444,
     "title": "The constraint step also wrote the flow's own exceptions for reset synchronisers and Gray-coded pointers where the design's clock groups already make the two clocks asynchronous. The synthesis tool then lists them as totally overridden"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 445,
+    "title": "A build that the flow refuses because another synthesis job is already running on the machine used to come back to the agent as the previous build's result"
    }
   ],
   "smaller": {
@@ -4286,12 +4295,36 @@
       }
      ],
      "text": "The constraint step also wrote the flow's own exceptions for reset synchronisers and Gray-coded pointers where the design's clock groups already make the two clocks asynchronous. The synthesis tool then lists them as totally overridden, and the exception gate fails a build on a row the flow wrote itself. The same rule as for the FIFO memory now applies to each of them: where the clock groups cover the pair of clocks the exception is not written and the skip is counted in the log line; where they do not, or a start point has no clock, it is written as before. The bound on skew between the bits of a bus is kept. The test was written first and failed on the old code. Run through the real synthesis tool on two parts, with and without clock groups: with groups the ignored exceptions went from five to none on both parts and the gate from fail to pass, without groups the same six exceptions were written, and no new methodology code appeared. A first version passed its stub test and failed one row in the real tool, and was corrected. The row that stopped the earlier asynchronous-FIFO pilot run is a different one, written by another part of the flow, and was not changed. One small FIFO per part, synthesis only, groups set by hand; a placed design was not run."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/314_refused_build_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/314_refused_build_report.md"
+      },
+      {
+       "path": "results/314_refused_build/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/314_refused_build/README.md"
+      },
+      {
+       "path": "results/314_refused_build/replay.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/314_refused_build/replay.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-14",
+       "n": 445,
+       "title": "314: a Vivado build refused for the machine-wide limit is reported as refused, waited out, and not a stage visit (replay over the 310 p5 r3 and p6 r3 records)"
+      }
+     ],
+     "text": "A build that the flow refuses because another synthesis job is already running on the machine used to come back to the agent as the previous build's result: the same build stamp and time a few seconds later, reported as successful for a synthesis build. Two of the nine repeated pilot runs saw this fifteen and six times, read it as their change having no effect, and each such round cost a stage visit until the stage limit ended the run. The build tool (and the check tool) now return an explicit result, refused because the tool is busy, with nothing of an earlier build in it, wait for the other job and try again for up to twenty minutes, and, if the wait runs out, stop the run as a fault of the machine with its own cause; that visit is not counted. Each refusal and wait is written to the run record, and the run summary counts them apart from agent failures. No limit or threshold changed. The test was written first and failed on the old code. Replayed over the saved records of the two runs, not run again: the constraint stage of one would have had at most three visits (five recorded) and the design stage of the other at most six (seven recorded); this does not show that either run would have passed. No board, no synthesis run, no model run."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 122 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 123 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4306,7 +4339,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 122,
+   "changes_n": 123,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,

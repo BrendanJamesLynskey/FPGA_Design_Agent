@@ -72,7 +72,8 @@ preflight() {
   # tests only: a test that runs a fake Vivado sets the count it wants, so other sessions' real jobs on the PC do not
   # decide its result (flow/tests/test_33_build_cache.py)
   if [ -n "${FDA_TEST_VIVADO_RUNNING:-}" ]; then n="$FDA_TEST_VIVADO_RUNNING"; running="(test override)"; fi
-  [ "${n:-0}" -lt "$max" ] || die "$n Vivado job(s) running (PIDs $running), limit FDA_VIVADO_MAX=$max on this PC"
+  # brief 314: exit 75 (EX_TEMPFAIL) says "refused for the Vivado limit, nothing ran": the agent's build tool waits and retries on it
+  [ "${n:-0}" -lt "$max" ] || { echo "run_vivado: $n Vivado job(s) running (PIDs $running), limit FDA_VIVADO_MAX=$max on this PC" >&2; exit 75; }
   local avail_kb need_kb
   avail_kb="$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)"
   need_kb=$((MIN_AVAIL_GB * 1024 * 1024))
@@ -117,10 +118,12 @@ rj.write_text(json.dumps(run, indent=2) + "\n")' "$out" "$decision"
     return
   fi
   # Vivado will run: check the machine first, and put the earlier build back if it refuses
-  if ! (preflight); then
+  pf=0
+  (preflight) || pf=$?
+  if [ "$pf" -ne 0 ]; then
     rm -rf "$out"
     if [ -d "$prev" ]; then mv "$prev" "$out"; fi
-    exit 1
+    exit "$pf"
   fi
   echo "$decision" >"$out/cache.json"
 

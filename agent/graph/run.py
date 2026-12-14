@@ -78,6 +78,10 @@ class HarnessFault(ArmBlocked):
         self.detail = detail or {}
 
 
+class VivadoBusy(HarnessFault):
+    """Brief 314: the gate's build was refused for the machine-wide Vivado limit and the bounded wait ran out (``detail`` is the ``gave_up`` record)."""
+
+
 class State(TypedDict, total=False):
     detail: str
     run_id: str
@@ -1416,6 +1420,29 @@ def bus_accept_bitstream(rt: Runtime, ok: bool, fails: list[str]) -> tuple[bool,
     return ok, fails
 
 
+def vivado_busy_stop(rt: Runtime, n: int, visits: dict, n0: int) -> dict | None:
+    """Brief 314: a build or check in this visit was refused for the machine-wide Vivado limit and the bounded wait ran out (``agent.core.vivado_busy``).
+    That is a fault of the machine, not of the design: the run stops as a harness fault with its own cause, and the visit is given back (it is not
+    counted, and it is not a failed gate). ``n0`` is the number of waits that had run out before the visit began."""
+    from agent.core import vivado_busy as _vb
+    if _vb.gave_up_count(rt.run_dir) <= n0:
+        return None
+    return vivado_busy_fault_stop(n, visits, _vb.last_gave_up(rt.run_dir) or {})
+
+
+def vivado_busy_fault_stop(n: int, visits: dict, g: dict) -> dict:
+    """The state update for a wait that ran out in stage ``n``: stop as a harness fault (cause vivado_busy) and give the stage's visit back."""
+    visits = dict(visits)
+    visits[str(n)] = visits.get(str(n), 1) - 1
+    if visits[str(n)] <= 0:
+        visits.pop(str(n), None)
+    msg = (f"Vivado busy: the {g.get('what', 'build')} was refused {g.get('refusals', '?')} times for the machine-wide Vivado limit "
+           f"(PIDs {g.get('pids') or 'unknown'}, limit {g.get('limit', '?')}) and the bounded wait of {g.get('waited_s', '?')} s ran out; nothing was built")
+    return {"visits": visits, "stop": f"harness fault: {msg}",
+            "stop_detail": {"kind": "harness_fault", "cause": "vivado_busy", "stage": n, "message": msg, "refusals": g.get("refusals"),
+                            "waited_s": g.get("waited_s"), "pids": g.get("pids"), "limit": g.get("limit"), "visits_charged": 0}}
+
+
 def node_work(state: State) -> dict:
     rt, n = _rt(state), state["stage"]
     if state.get("hand_edit_only"):                    # the owner edited by hand: gate their files, do not rewrite them
@@ -1444,6 +1471,8 @@ def node_work(state: State) -> dict:
     rt.meter.start_stage(st.limits)
     rt.session.stage = st.name
     rt.visit, rt.budget_notes = visits[str(n)], []
+    from agent.core import vivado_busy as _vb
+    busy0 = _vb.gave_up_count(rt.run_dir)               # brief 314: waits that ran out before this visit
     _run_event(rt, "stage_start", st.name, n=n, visit=visits[str(n)])
     follow_spec_language(rt)                 # brief 55: `language: vhdl` in spec.yaml works like --hdl vhdl
     fmt = {"board": rt.cfg.board, "name": rt.cfg.name, "stage": n, "stage_name": st.name,
@@ -1542,6 +1571,9 @@ def node_work(state: State) -> dict:
                  and "__pycache__" not in p.parts]
         ownership.record(rt.design, "agent", st.name, f"stage {n} work, visit {visits[str(n)]}",
                          f"{len(files)} files in the design", n=n)
+        stopped = vivado_busy_stop(rt, n, visits, busy0)
+        if stopped:
+            return stopped
     except ReplyTooLong as e:                              # brief 224: say what stalled, not "stage 2 visited more than 6 times"
         role = str(e)
         rtl, missing = files_status(rt.design)
@@ -1560,8 +1592,11 @@ def node_work(state: State) -> dict:
     except BudgetExceeded as e:
         if str(e).startswith("run "):                      # run limit: stop the run
             return {"visits": visits, "stop": f"budget: {e}"}
-        return {"visits": visits, "note": "", "detail": f"stage visit ended: {e}"}   # stage limit: gate decides
-    if rt.budget_notes:           # a role ended on its turn budget: the gate decides, and the next visit hears about it
+        return vivado_busy_stop(rt, n, visits, busy0) or {"visits": visits, "note": "", "detail": f"stage visit ended: {e}"}   # stage limit: gate decides
+    if rt.budget_notes:
+        stopped = vivado_busy_stop(rt, n, visits, busy0)
+        if stopped:
+            return stopped           # a role ended on its turn budget: the gate decides, and the next visit hears about it
         return {"visits": visits, "note": "", "detail": "stage visit ended on the turn budget: " + "; ".join(rt.budget_notes)}
     return {"visits": visits, "note": ""}
 
@@ -1856,6 +1891,9 @@ def _build(rt: Runtime, until: str, variant: str = "base") -> dict:
             waited += VIVADO_POLL_S
             _run_event(rt, "slot_wait", getattr(rt.session, "stage", None), waited_s=round(waited), reason="another Vivado holds the PC's slot")
             b = dispatch(rt.session, "build", {"until": until, "variant": variant})
+        if b.get("vivado_busy"):                          # brief 314: refused, and the wait ran out: no build, no cache entry, no gate on old reports
+            from agent.core import vivado_busy as _vb
+            raise VivadoBusy(str(b.get("output", ""))[:300], _vb.last_gave_up(rt.run_dir) or {"what": "build", "refusals": b.get("refusals"), "waited_s": b.get("waited_s")})
         if not b.get("ok"):
             rt.last_build_output = str(b.get("output", ""))[-2000:]
         cache.write_text(json.dumps({"sources": key, "until": until, "ok": bool(b.get("ok"))}))
@@ -2355,6 +2393,14 @@ def services_failure(rt: Runtime, state: State, ev: dict, owners: dict, out: dic
 
 
 def node_gate(state: State) -> dict:
+    """Brief 314: the gate's build can meet a busy machine whose wait ran out; that is a harness fault with the visit given back, never a gate result."""
+    try:
+        return _node_gate(state)
+    except VivadoBusy as e:
+        return vivado_busy_fault_stop(state["stage"], state.get("visits") or {}, e.detail)
+
+
+def _node_gate(state: State) -> dict:
     rt, n = _rt(state), state["stage"]
     if state.get("stop"):
         return {}
@@ -3557,6 +3603,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "token_split": dict(getattr(rt.meter, "split", {})), "budget_scale": getattr(rt.meter, "usd_scale", 1.0), "truncated_calls": getattr(rt.meter, "truncated", 0),       # brief 209b: input / output / cache write / cache read tokens
             "turns": rt.meter.run["turns"], "wall_s": rt.meter.run["seconds"],
             "questions": (state.get("interview") or {}), "stop": state.get("stop"), "stop_detail": state.get("stop_detail"),
+            "vivado_busy": __import__("agent.core.vivado_busy", fromlist=["x"]).summarise(rt.run_dir),      # brief 314: refusals for the Vivado limit, apart from agent failures
             "harness_fault": state["stop_detail"] if (state.get("stop_detail") or {}).get("kind") == "harness_fault" else None,      # brief 280: a fault of the harness, not a design failure
             "last_rtl_message": (getattr(rt, "last_role_message", None) or {}).get("rtl"),
             "routing_events": routing_events(rt),
