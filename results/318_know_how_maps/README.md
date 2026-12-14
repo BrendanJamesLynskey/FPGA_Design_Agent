@@ -45,6 +45,7 @@ Code: `agent/core/know_how_maps.py` (build, load, validate, lookup), tests `agen
 - The saved records cut each failing line at 200 characters and hold the last failing gate of a stop, not every visit's gate output. Spec items come from the pilots' `spec.md`, not a clarified `spec.yaml`.
 - One catalogue (KR260, `xck26`) for every item, including the two 312/313 families measured on both parts; one board and one family tested.
 - A is given the whole item text as its query; a role would call the index with a shorter query it wrote. B's owner field (the stage that owns a code) was not scored.
+- `label_blind.py` was edited after the 49 labelling calls, only to call the repository's shared `claude` argv builder (a gate test forbids a second one); the calls themselves, and `label_calls.jsonl`, are from the earlier version, which built the same flags. One further test call of the new version (reply `ok`, `apiKeySource` none, served `claude-opus-5-5`) was made and is not in the log.
 - The first scoring run used a tie-break the PREREG did not state; both orders are reported (Bev, Cev).
 - Not tested: the third map (fact, skill, tool version, record; a maintenance tool), any wiring, any live run.
 

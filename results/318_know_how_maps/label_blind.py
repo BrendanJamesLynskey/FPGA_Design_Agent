@@ -7,6 +7,10 @@ limit, rate or overload fault.
     python3 results/318_know_how_maps/label_blind.py [--only F001,S01]      (from the repo root)
 
 The OAuth token is read from the owner's env file by this process and passed to the child only; it is never printed or logged.
+
+The 49 calls that made labels_b.json ran an earlier version of this file that built the same argv itself; it was changed afterwards, and only in how the call is
+made (the repository's gate test forbids a second claude argv outside agent/models), to ``agent.models.claude_cli.build_argv`` and ``run``: the same flags, the same
+isolation. The per-call log in label_calls.jsonl is the record of the original calls.
 """
 from __future__ import annotations
 
@@ -44,23 +48,23 @@ def token() -> str:
 
 
 def call(system: str, user: str, tok: str, timeout: int = 900) -> dict:
-    h, w = tempfile.mkdtemp(), tempfile.mkdtemp()
-    env = {"PATH": f"{Path(CLI).parent}:{os.environ['PATH']}", "LANG": "C.UTF-8", "HOME": h, "CLAUDE_CONFIG_DIR": f"{h}/.claude",
-           "CLAUDE_CODE_OAUTH_TOKEN": tok, "DISABLE_AUTOUPDATER": "1", "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1"}
-    cmd = [CLI, "-p", "--output-format", "stream-json", "--verbose", "--system-prompt", system, "--tools", "", "--strict-mcp-config",
-           "--permission-mode", "dontAsk", "--setting-sources", "", "--disable-slash-commands", "--no-session-persistence",
-           "--model", MODEL, "--effort", "medium", "--max-turns", "1"]
+    """One isolated call through the repository's one claude argv builder (``agent/models/claude_cli``; the gate test of brief 108 forbids a second one)."""
+    from agent.claude_code_arm import arm
+    from agent.models import claude_cli
+    work = Path(tempfile.mkdtemp())
     t0 = time.time()
     try:
-        p = subprocess.run(cmd, input=user, capture_output=True, text=True, env=env, cwd=w, timeout=timeout)
-        rc, out, err = p.returncode, p.stdout, p.stderr
-    except subprocess.TimeoutExpired:
-        rc, out, err = -9, "", "timeout"
+        env = arm.isolated_env(work, tok)
+        argv = claude_cli.build_argv(system=system, prompt=None, model=MODEL, output_format="stream-json", verbose=True, effort="medium", exe=CLI)
+        try:
+            p = claude_cli.run(argv, cwd=work, env=env, timeout=timeout, input=user)
+            rc, out, err = p.returncode, p.stdout, p.stderr
+        except subprocess.TimeoutExpired:
+            rc, out, err = -9, "", "timeout"
     finally:
-        shutil.rmtree(h, ignore_errors=True)
-        shutil.rmtree(w, ignore_errors=True)
+        shutil.rmtree(work, ignore_errors=True)
     events = []
-    for ln in out.splitlines():
+    for ln in (out or "").splitlines():
         if ln.strip().startswith("{"):
             try:
                 events.append(json.loads(ln))
