@@ -315,9 +315,10 @@ def stage2_rules_note() -> str:
         "not; a port declared `direction: internal` is a signal between blocks, not a pin of the top) and FDA-CON-9 (the USB-UART pair).\n"
         f"- Files under data/ are supplied and stay byte-identical; {', '.join(SUPPLIED_STYLE_RULES)} are not raised for them, nor for "
         "files whose name holds `sim_stubs`. Every other finding in them, and an error, still fails; do not edit them.\n"
-        "- A deliberate warning of your own code is waived only in lint/waivers.yaml (a list of {rule: <HDL id>, match: "
-        "'verilator:<CODE> <file>:<line>' as a glob, reason, owner, date}); a `/* verilator ... */` pragma in another file does not "
-        "apply to the file being linted.\n"
+        "- A waiver counts only when a person wrote it (lint/waivers.yaml is theirs: you may not write it, and you may not add a "
+        "`std-waive`, `verilator lint_off` or `cdc-waive` comment to a source file). Fix the finding. If you believe a warning of your own code "
+        "is deliberate, write the proposal to waiver_proposals.yaml (a list of {rule: <HDL id>, match: 'verilator:<CODE> <file>:<line>' "
+        "as a glob, reason}); no gate reads that file, so the finding still fails until a person decides.\n"
         "- Verilator-backed rules (id, warning codes, fix):\n" + "\n".join(rows) + "\n"
         "- Then model contract, simulate, the design standards listed above (STD-*), the derived constants (CONST-*) and verification "
         "level V2 or V3; call `check` with [\"all\"] before you reply DONE to see them all at once.\n")
@@ -665,6 +666,10 @@ def _jail_backend(rt: Runtime, role: str):
             except SecurityError as e:
                 from deepagents.backends.protocol import WriteResult
                 return WriteResult(error=str(e))
+            why = jail.content_refusal(_canon(rt, file_path), content)         # brief 316: no new waiver comment through this backend either
+            if why:
+                from deepagents.backends.protocol import WriteResult
+                return WriteResult(error=why)
             bad = check_artefact(_canon(rt, file_path), content)
             if bad:
                 from deepagents.backends.protocol import WriteResult
@@ -682,6 +687,9 @@ def _jail_backend(rt: Runtime, role: str):
                 from deepagents.backends.protocol import EditResult
                 from deepagents.backends.utils import perform_string_replacement
                 r = perform_string_replacement(f.read_text(errors="replace"), old_string, new_string, replace_all)
+                why = None if isinstance(r, str) else jail.content_refusal(_canon(rt, file_path), r[0])
+                if why:
+                    return EditResult(error=why)
                 bad = None if isinstance(r, str) else check_artefact(_canon(rt, file_path), r[0])
                 if bad:
                     return EditResult(error=f"not written: {bad}")
@@ -1407,6 +1415,76 @@ def bus_reverify_finish(rt: Runtime, job: "ReverifyJob | None", ok: bool, fails:
     msg = "snapshot verification: the simulation of the RTL snapshot " + job.snap + " fails while this stage was building it; the build of it is not credited"
     detail.append("[" + msg + "] " + str(res.get("text") or "")[-800:])
     return False, [*fails, msg]
+
+
+def reverify_built(rt: Runtime, state: State, n: int) -> dict | None:
+    """Brief 316 (review 315 F1): the sources stage 2's gates read changed after the last passing stage 2 gate (the Designer may write ``rtl/*`` at every
+    stage; 4 of the 5 paused runs of 307 and 1 of the 4 of 310 had RTL written after their last stage 2 visit). Before this stage's own build or gate, run
+    stage 2's checks (lint, model contract, simulation, the verification gates, the design standards, the derived constants, the independent spec test) on the
+    current files in code. Re-run, not re-route: a route costs a stage 2 visit (six, and a route to a stage with none left is a certain stop, review F4) and a
+    Designer session even when the change was harmless, while the checks cost minutes of local CPU and no tokens, and only when a file changed.
+    Returns None when nothing changed, else ``{"ok", "changed", "fails", "ev"}``; a pass moves the record to the new files, a failure goes back to stage 2
+    as ``snapshot verification:`` (classify) and no build runs on a design that no longer passes. Every re-check is a row of ``reverify_built.jsonl``."""
+    from agent.graph import built_check as bc
+    if len(tuple(rt.cfg.services)) < 3 or n < 3:               # a run with a service off is simulation only and has no later stage
+        return None
+    rec = bc.load_record(rt.design)
+    if rec is None and not (state.get("visits") or {}).get("2"):       # no stage 2 gate ever passed in this run: nothing was verified, nothing to compare
+        return None
+    changed = bc.changed_since(rt.design, rec)
+    if not changed:
+        return None
+    t0 = time.time()
+    st2, here = MACHINE[2], rt.session.stage
+    rt.session.stage = st2.name
+    detail: list[str] = []
+
+    def d(name, r):
+        if not r.get("ok"):
+            detail.append(f"[{name}] " + str(r.get("output", r.get("text", "")))[-800:])
+        return r
+    ev2: dict[str, Any] = {}
+    try:
+        lr = d("lint", dispatch(rt.session, "lint", {}))
+        ev2["lint"] = {"ok": lr.get("ok"), "text": str(lr.get("output", ""))[-1500:]}
+        ev2["contract"] = _contract(rt, detail) if "verif" in rt.cfg.services else {"ok": True}
+        ev2["simulate"] = simulate_gate(rt.session, d) if ev2["contract"]["ok"] else {"ok": False}
+        ev2["verif"] = d("verif_gates", dispatch(rt.session, "gates", {"kind": "verif"})).get("gates") or {}
+        ev2["verif_level"] = rt.cfg.verif_level
+        if rt.cfg.verif_level == "V3" and ev2["lint"]["ok"] and ev2["simulate"]["ok"] and (ev2["verif"].get("reached") or "") >= "V2":
+            ev2["v3_evidence"] = v3_evidence(rt, True)
+            ev2["verif"] = d("verif_gates", dispatch(rt.session, "gates", {"kind": "verif"})).get("gates") or {}
+        std = dispatch(rt.session, "gates", {"kind": "standards"})
+        ev2["standards"] = std.get("gates")
+        from agent.graph.stages import standards_stage
+        ev2["standards_fails"] = standards_stage(ev2["standards"], "rtl")[1]
+        if ev2["standards_fails"]:
+            detail.append("[standards] " + "\n".join(ev2["standards_fails"])[:1800])
+        ev2["constants"] = constants_gate(rt)
+        if constants_blocks(ev2):
+            detail.append("[constants] " + "\n".join(f["message"] for f in ev2["constants"]["findings"] if f.get("blocking"))[:1800])
+        if (rt.cfg.spec_tests and ev2["lint"]["ok"] and ev2["simulate"]["ok"] and not ev2["standards_fails"] and not constants_blocks(ev2)
+                and (ev2["verif"].get("reached") or "") >= rt.cfg.verif_level):
+            ev2["spec_test"] = spec_test_gate(rt)
+            if ev2["spec_test"]["blocks"]:
+                detail.append(ev2["spec_test"]["evidence"][:3000])
+    finally:
+        rt.session.stage = here
+    gates = ("lint", "model_contract", "simulate", "standards_rtl", "constants", "verif_v3")
+    ok, fails = exit_check(dataclasses.replace(st2, gates=gates), ev2)
+    if ok and (ev2.get("spec_test") or {}).get("blocks"):
+        ok, fails = False, ["spec test: an independent bench written from the request alone fails against the design"]
+    shown = ", ".join(changed[:6]) + (f" (+{len(changed) - 6} more)" if len(changed) > 6 else "")
+    detail.insert(0, "[verified files changed since stage 2] " + ", ".join(changed[:20]))
+    bc.log_recheck(rt.run_dir, stage=n, visit=(state.get("visits") or {}).get(str(n)), ok=ok, changed=changed, recorded=bool(rec),
+                   fails=fails[:8], seconds=round(time.time() - t0, 1), gates=list(gates))
+    _run_event(rt, "reverify_built", MACHINE[n].name, ok=ok, changed=changed[:20], seconds=round(time.time() - t0, 1))
+    if ok:
+        bc.record_pass(rt.design, visit=(state.get("visits") or {}).get(str(n)), stage=n)
+        return {"ok": True, "changed": changed, "fails": [], "ev": ev2, "detail": []}
+    head = f"snapshot verification: the files stage 2 verified changed since its last passing gate ({shown}); stage 2's checks on the current files fail"
+    return {"ok": False, "changed": changed, "ev": ev2, "detail": detail,
+            "fails": [head + ": " + f for f in fails]}
 
 
 def bus_accept_bitstream(rt: Runtime, ok: bool, fails: list[str]) -> tuple[bool, list[str]]:
@@ -2419,6 +2497,15 @@ def _node_gate(state: State) -> dict:
     detail: list[str] = []
     hw_ok = False
     bus_snap: str | None = None
+    rc = reverify_built(rt, state, n)                    # brief 316 (review 315 F1): RTL changed after the last passing stage 2 gate is checked again first
+    if rc is not None and not rc["ok"]:                  # no build and no later gate on a design that no longer passes stage 2's checks
+        o2: dict[str, Any] = {}
+        if route_failure(st, classify(st, rc["fails"])) == 2:
+            from agent.graph.repair import stage2_owners as _s2o
+            o2["owners"], o2["sig"] = _s2o(rc["ev"])[0], ""
+            o2["repeat"] = 0
+        return {**o2, "evidence": {**ev, "reverify": {"ok": False, "changed": rc["changed"]}}, "fails": rc["fails"], "fail_gates": ["reverify_built"],
+                "detail": "\n".join(rc["detail"])}
     rv = bus_reverify_start(rt, n) if not state.get("stop") else None      # brief 265 (concurrency on, stages 3 to 9): an unverified snapshot is simulated while the stage builds it
 
     def d(name, r):
@@ -2680,6 +2767,9 @@ def _node_gate(state: State) -> dict:
         from agent.graph import feedback as _fb
         fp = _fb.fingerprint(rt.design)
         out["fp"] = fp
+    if n == 2 and ok:                                                    # brief 316: what this gate verified; a later gate compares the files on disk with it
+        from agent.graph import built_check as _bc
+        _bc.record_pass(rt.design, visit=(state.get("visits") or {}).get("2"))
     if n == 2:
         bus_gate_results(rt, bus_snap, ev, ok)                           # brief 265: pass or fail per requirement id against the snapshot
     if n == 2:                                   # 05c2 fix 1: the roles that own this visit's failures, and the repeat count
@@ -3637,6 +3727,19 @@ def portable_summary(rt: Runtime) -> dict:
                          "not_evidence": ["ASIC sign-off: no scan or DFT, no power intent, no library-cell clock-crossing sign-off, no physical design, no foundry PDK"]}}
 
 
+def _built_check_summary(rt: Runtime) -> dict:
+    """Brief 316: ``waivers`` (the lint/waivers.yaml in force, written by a person: copied to ``waivers_in_force.yaml`` with its hash; None when the design has none),
+    ``waiver_proposals`` (what the agent proposed, copied likewise; no gate read it) and ``reverify_built`` (each re-check of changed verified sources)."""
+    from agent.graph import built_check as bc
+    try:
+        w = bc.waiver_record(rt.design, rt.run_dir)
+    except OSError as e:
+        w = {"waivers": None, "proposals": None, "error": str(e)[:200]}
+    rec = bc.load_record(rt.design) or {}
+    return {"waivers": w["waivers"], "waiver_proposals": w["proposals"], "reverify_built": bc.recheck_summary(rt.run_dir),
+            "verified_sources_sha256": rec.get("sha256")}
+
+
 def summary(rt: Runtime, state: dict) -> dict:
     hist = state.get("history") or []
     roles = rt.cfg.role_models()
@@ -3672,6 +3775,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "harness_fault": state["stop_detail"] if (state.get("stop_detail") or {}).get("kind") == "harness_fault" else None,      # brief 280: a fault of the harness, not a design failure
             "last_rtl_message": (getattr(rt, "last_role_message", None) or {}).get("rtl"),
             "routing_events": routing_events(rt),
+            **_built_check_summary(rt),                      # brief 316: the waivers in force (file and hash), the agent's proposals, the re-checks of changed RTL
             **({"cost_routing": cost_routing_summary(rt, usage)} if (rt.cfg.routing == "on" or rt.cfg.kway > 1) else {}),     # brief 214
             **({"repair_feedback": {"arms": [a for a in rt.cfg.arms if a in ("R1", "R2", "R3", "R4")], "ledger": state.get("ledger") or [],
                                     "regrade": (((state.get("evidence") or {}).get("regrade")) or None)}}
