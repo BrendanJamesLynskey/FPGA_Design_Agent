@@ -159,7 +159,9 @@ def _stage_pass(gates: dict | None, flow_stage: str, only: set[str] | None = Non
         who = f"{flow_stage} ({label})" if label else flow_stage
         err = (gates or {}).get("error")
         return False, [f"{who}: did not run" + (f" (its gates record is unreadable: {str(err)[:160]})" if err else
-                                                 " (no gates record)" if not gates else "")]
+                                                 " (no gates record)" if not gates else
+                                                 f" (the gates record has no {flow_stage} stage: that build was not run, or it was refused)" if flow_stage not in ((gates or {}).get("stages") or {}) else
+                                                 f" (the {flow_stage} stage is in the gates record but not marked as run)")]
     g = st.get("gates") or {}
     if only is not None and not only <= set(g):
         return False, [f"{flow_stage}:{n} missing" for n in sorted(only - set(g))]

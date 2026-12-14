@@ -141,7 +141,7 @@ def test_the_summary_counts_refusals_apart_from_agent_failures(tmp_path):
             harness="claude_code", review="off"), meter=NS(run={"tokens": 0, "usd": 0.0, "turns": 0, "seconds": 1.0}, unreported=0),
             resolver=NS(table=NS(hash="h")))
     s = gr.summary(rt, {"history": [], "stop": "done"})
-    assert s["vivado_busy"] == {"refusals": 3, "waited_s": 60, "gave_up": 1, "distinct_pids": 2}
+    assert s["vivado_busy"] == {"refusals": 3, "low_memory": 0, "waited_s": 60, "gave_up": 1, "distinct_pids": 2}
 
 
 def test_the_flow_scripts_refuse_with_exit_75_and_put_the_earlier_build_back(tmp_path):
