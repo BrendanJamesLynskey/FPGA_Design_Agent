@@ -1,0 +1,1166 @@
+[
+{
+"name": "kr260-clocks-and-pl-io",
+"axis": "board",
+"section": "clocking",
+"description": "Use when: a KR260 PL design needs a clock: the programmable Si5332 clock outputs on the HPA and HPB banks (25 MHz), the PS pl_clk, and the SFP+ reference; pins and standards."
+},
+{
+"name": "kr260-som-ddr4",
+"axis": "board",
+"section": "dram",
+"description": "Use when: a KR260 design needs memory: the SOM's 4 GB DDR4 belongs to the PS; there is no PL DDR; how the preset configures it and how the PL reaches it."
+},
+{
+"name": "kr260-four-gbe",
+"axis": "board",
+"section": "ethernet",
+"description": "Use when: a KR260 task uses the four RJ45 Gigabit Ethernet ports: which two are PS (SGMII and RGMII) and which two are PL (RGMII on the HPA/HPB banks), the PHYs and the clocks."
+},
+{
+"name": "kr260-sfp-plus",
+"axis": "board",
+"section": "ethernet",
+"description": "Use when: a KR260 design uses the SFP+ cage (10G or 1G): GTH quad 224 pins, 156.25 MHz reference clock, TX_DISABLE, MOD_ABS, RX_LOS, TX_FAULT and I2C pins with their confirmation status."
+},
+{
+"name": "kr260-pmod-and-rpi-header",
+"axis": "board",
+"section": "expansion-io",
+"description": "Use when: a KR260 design uses the four Pmod connectors or the Raspberry Pi header: voltage, power budgets, interface names, pin status."
+},
+{
+"name": "kr260-som-qspi-and-emmc",
+"axis": "board",
+"section": "flash",
+"description": "Use when: a KR260 task mentions the SOM's QSPI flash or eMMC: the primary boot device and firmware, read-only, never written."
+},
+{
+"name": "kr260-fan-power-and-thermal",
+"axis": "board",
+"section": "power-config",
+"description": "Use when: a KR260 task concerns the fan, thermal headroom, power draw or supply budgets of the PL peripherals."
+},
+{
+"name": "kr260-power-boot-and-safety",
+"axis": "board",
+"section": "power-config",
+"description": "Use when: powering, programming or testing the KR260: carrier plus SOM, 12 V supply, boot devices left untouched, JTAG paths, buttons that must not be pressed, safety rules."
+},
+{
+"name": "kr260-microsd",
+"axis": "board",
+"section": "sd-card",
+"description": "Use when: a KR260 task touches the microSD slot J11, the secondary boot device holding the Linux image; read-only rules."
+},
+{
+"name": "kr260-usb3",
+"axis": "board",
+"section": "usb",
+"description": "Use when: a KR260 task uses the four USB 3.0 ports (USB cameras, storage): PS USB0 and USB1, PS-GTR lanes, hubs, power."
+},
+{
+"name": "kr260-leds-and-buttons",
+"axis": "board",
+"section": "user-io",
+"description": "Use when: a KR260 design uses the user LEDs or reads the buttons: PL LED pins, PS LEDs, what SW1 and SW2 do."
+},
+{
+"name": "kr260-displayport-and-slvs-ec",
+"axis": "board",
+"section": "video",
+"description": "Use when: a KR260 task needs video: the PS DisplayPort output (J6) or the Framos SLVS-EC camera input (J22); note there is no HDMI and no MIPI connector."
+},
+{
+"name": "zynqmp-clock-enabled-synchroniser",
+"axis": "family",
+"section": "cdc",
+"description": "Use when an MTBF requirement on a single-bit level crossing on Zynq UltraScale+ (K26) is the design driver: how report_synchronizer_mtbf credits a clock-enabled synchroniser (ip_lib ce_sync) against XPM stages, its latency, the DONT_TOUCH trap, and when to propose it instead of the XPM default."
+},
+{
+"name": "zynqmp-pulse-config-and-time-crossings",
+"axis": "family",
+"section": "cdc",
+"description": "Use when: a pulse, a configuration value or a time-of-day (PTP) value crosses into a fast Zynq UltraScale+ (K26) clock domain: the closest safe spacing of pulses through xpm_cdc_pulse (UG974) and what a delay-model simulation loses below it, a configuration limit that must take effect at a commit or frame boundary (staged value, handshake), and ts_cross, a free-running destination time counter corrected by a handshake, with its accuracy bound and the step at each update."
+},
+{
+"name": "zynqmp-mmcme4-plle4-and-buffers",
+"axis": "family",
+"section": "clocking",
+"description": "Use when: generating PL clocks on Zynq UltraScale+ (K26, speed grade -2LV): MMCME4/PLLE4 limits and M/D/O ranges, PLL versus MMCM, fine and dynamic phase shift, DRP, compensation AUTO, BUFGCE/BUFGCE_DIV/BUFGCTRL/BUFG_PS choice, and how they differ from 7-series."
+},
+{
+"name": "zynqmp-pl-clocks-pl-clk",
+"axis": "family",
+"section": "clocking",
+"description": "Use when: a Zynq UltraScale+ (K26) PL design takes its clock from the PS: pl_clk0-3, default 100 MHz, how the board preset sets it, and the PS input clock."
+},
+{
+"name": "zynqmp-ps-pl-axi-interface-table",
+"axis": "family",
+"section": "dram",
+"description": "Use when: choosing and configuring a Zynq UltraScale+ PS-PL AXI port: the confirmed table of data widths, ID and address widths, PS-side AXI3 versus PL-side AXI4, HPM address ranges in the system map, HP FIFO and upsizing rules, and which port to use for coherent or streaming traffic."
+},
+{
+"name": "zynqmp-ps-pl-axi-ports",
+"axis": "family",
+"section": "dram",
+"description": "Use when: connecting K26 PL logic to the Zynq UltraScale+ PS over AXI: HPM masters, HPC/HP slave ports to DDR, LPD ports, widths and what to choose."
+},
+{
+"name": "zynqmp-dsp-registers-cascades-fmax",
+"axis": "family",
+"section": "dsp",
+"description": "Use when clock speed or latency on Zynq UltraScale+ (K26) depends on DSP48E2 registers: which of A/B, M, P to write, wide multiplies and dot products from slices (tool split, cascade, fabric sum), cascade versus adder tree, SRL-mapped skew registers, the pre-adder, and how to state speed against latency."
+},
+{
+"name": "gth-buffer-bypass-and-latency",
+"axis": "family",
+"section": "high-speed-serial",
+"description": "Use when: bypassing the GTH TX and RX buffers for lower, fixed latency (Wizard settings, attributes, the bypass controllers' reset and timeout), predicting the saving, planning single-clock loop timing, or stating a latency next to STAC-T0's."
+},
+{
+"name": "gth-clocking-plls-and-line-rates",
+"axis": "family",
+"section": "high-speed-serial",
+"description": "Use when: choosing the reference clock, CPLL or QPLL, dividers and line rate of a GTH link, or checking the TXUSRCLK2/RXUSRCLK2 frequency; K26 (-2LV) numbers."
+},
+{
+"name": "gth-design-gates-for-the-agent",
+"axis": "family",
+"section": "high-speed-serial",
+"description": "Use when: writing or repairing RTL and constraints around a GTH transceiver on the K26 and a GT gate fails, or before building: what each gate checks, the usual cause and fix, and the design pattern that passed all of them."
+},
+{
+"name": "gth-ip-licences-2026-1",
+"axis": "family",
+"section": "high-speed-serial",
+"description": "Use when: choosing a transceiver-based AMD IP (GT Wizard, IBERT, Aurora, 10G/25G Ethernet, JESD204, PCIe/XDMA) for the K26 on the free Vivado 2026.1 Basic tier, or when a GT build or simulation is refused: what was allowed, what was refused, with the exact texts."
+},
+{
+"name": "gth-line-coding-alignment-and-bonding",
+"axis": "family",
+"section": "high-speed-serial",
+"description": "Use when: choosing RAW, 8b/10b or 64b/66b on a GTH, aligning words (comma, sync header), clock correction or channel bonding, or deciding what the transceiver does and what the fabric must."
+},
+{
+"name": "gth-loopback-prbs-and-eye-scan",
+"axis": "family",
+"section": "high-speed-serial",
+"description": "Use when: testing or tuning a GTH link: LPM against DFE, TX swing and pre/post-cursor, the four loopback modes, the PRBS generator and checker (and their reset rules), eye scan, and what each cannot show."
+},
+{
+"name": "gth-on-chip-eye-scan",
+"axis": "family",
+"section": "high-speed-serial",
+"description": "Use when: measuring or displaying a GTH receiver's margin with its own eye-scan counters (DRP sequence, the attributes the Wizard leaves off, masks for the 32-bit width, units, BER floor per point, time cost), or deciding what an on-chip eye can and cannot claim."
+},
+{
+"name": "gth-protocol-ips-above-the-transceiver",
+"axis": "family",
+"section": "high-speed-serial",
+"description": "Use when: deciding which protocol layer to put on a GTH: PCIe (endpoint, XDMA, AXI bridge), Aurora 8b/10b or 64b/66b, 10G/25G Ethernet, JESD204B/C, or a raw link layer of our own; what each adds above the GT and what limits it on a K26."
+},
+{
+"name": "gth-reset-and-initialisation",
+"axis": "family",
+"section": "high-speed-serial",
+"description": "Use when: bringing up a GTH link or debugging one that does not reach reset-done: the Wizard's reset helper, its ports, the order of PLL lock, CDR and user-clock steps, and which resets a loopback change needs."
+},
+{
+"name": "zynqmp-gth-basics",
+"axis": "family",
+"section": "high-speed-serial",
+"description": "Use when: using a GTH transceiver on a Zynq UltraScale+ (K26: quad 224): channel and site names, reference-clock pins, which PLL, line-rate limit of the -2LV part, the Wizard, and which sibling skill holds the detail."
+},
+{
+"name": "zynqmp-hp-io-delays-and-serdes",
+"axis": "family",
+"section": "io-standards",
+"description": "Use when: tuning or capturing I/O timing on Zynq UltraScale+ (K26/KR260): IDELAYE3/ODELAYE3 in HP banks (TIME vs COUNT, EN_VTC, Align_Delay, cascade, IDELAYCTRL), ISERDESE3/OSERDESE3 and IDDRE1/ODDRE1, no BITSLIP, native-mode bitslices, and what HD banks lack."
+},
+{
+"name": "zynqmp-iob-register-packing",
+"axis": "family",
+"section": "io-standards",
+"description": "Use when: a first input or last output flip-flop must sit in the I/O logic on Zynq UltraScale+ (K26/KR260): IOB TRUE on a plain flop packs into the bit slice (IN_FF/OUT_FF), IDDRE1/ODDRE1 need no mark, and the warnings Vivado gives when a gate stops it."
+},
+{
+"name": "zynqmp-mio-emio-and-pl-io-banks",
+"axis": "family",
+"section": "io-standards",
+"description": "Use when: using Zynq UltraScale+ PS MIO/EMIO or choosing PL I/O banks on the K26: HD banks 3.3 V, HP banks 1.8 V, which PS peripherals use PS-GTR lanes."
+},
+{
+"name": "zynqmp-power-levers",
+"axis": "family",
+"section": "low-power",
+"description": "Use when: a Zynq UltraScale+ (K26, KR260) PL design has a power, idle-power or energy goal: BUFGCE and BUFGCE_DIV gating, block RAM SLEEP and enables, DSP48E2 power rules, the -2LV 0.72 V grade, and what differs from 7-series."
+},
+{
+"name": "zynqmp-pin-planning-hp-hd-banks",
+"axis": "family",
+"section": "pin-planning",
+"description": "Use when: planning PL pins on a Zynq UltraScale+ (K26) or other UltraScale+ part: HP vs HD bank limits, DCI and the single VRP pin, GC and HDGC clock pins, byte-lane clocks (DBC/QBC), memory I/O planned in the main I/O planner, configuration bank 65, and which checks exist (no report_ssn on the K26)."
+},
+{
+"name": "k26-som-specifics",
+"axis": "family",
+"section": "power-config",
+"description": "Use when: any K26 SOM question: what is on the SOM (xck26, 4 GB DDR4, QSPI, eMMC), the two 240-pin connectors, carrier supplies, boot, and what must not be changed."
+},
+{
+"name": "zynqmp-block-design-flow-and-xsa",
+"axis": "family",
+"section": "power-config",
+"description": "Use when: building a Zynq UltraScale+ (K26) design with a zynq_ultra_ps_e block design in Vivado non-project mode, with the SOM board flow, then exporting an XSA."
+},
+{
+"name": "zynqmp-bram-uram-dsp48e2-carry8",
+"axis": "family",
+"section": "primitives",
+"description": "Use when: choosing or configuring memory, DSP or carry primitives on Zynq UltraScale+ (K26): RAMB36E2/RAMB18E2 changes from 7-series (built-in cascade, all SDP write modes), URAM288 (4K x 72, no init, ECC, cascade, one clock), DSP48E2 (27 x 18, 27-bit pre-adder, W mux, wide XOR), CARRY8; counts on the xck26."
+},
+{
+"name": "zynqmp-oss-synthesis-gaps",
+"axis": "family",
+"section": "primitives",
+"description": "Use when: a netlist, a resource count or a timing estimate for a Zynq UltraScale+ (K26/KR260) design would come from Yosys (synth_xilinx -family xcup) instead of Vivado: what Yosys maps differently (CARRY4 not CARRY8, DSP48E2 accumulate and pre-adder not absorbed, no hard muxes by default, fabric flip-flops for BRAM output registers, variable-tap shift registers) and what Vivado does with the result."
+},
+{
+"name": "zynqmp-porting-from-7-series",
+"axis": "family",
+"section": "primitives",
+"description": "Use when: moving RTL, XDC or a block design from a 7-series board (Nexys A7, ZedBoard) to the K26/KR260: which 7-series primitives do not exist on Zynq UltraScale+, which Vivado retargets, the HP/HD bank voltage traps, TMDS and LVDS standards, and the tool features that change (MTBF report, IDR, ML strategies)."
+},
+{
+"name": "zup-reset-polarity-and-cost",
+"axis": "family",
+"section": "reset",
+"description": "Use when: choosing a reset for UltraScale+ (K26, Zynq UltraScale+) PL logic: polarity, synchronous or asynchronous, which registers to reset, a reset reaching a DSP48E2 or block RAM; what each costs (measured, Vivado 2026.1) and where it differs from 7-series; the house rule that resets are synchronous."
+},
+{
+"name": "zynqmp-pl-resetn-and-isolation",
+"axis": "family",
+"section": "reset",
+"description": "Use when: a Zynq UltraScale+ PL design needs a reset from the PS (pl_resetn0), or must survive PS subsystem restarts and PL isolation."
+},
+{
+"name": "bus-and-register-interfaces",
+"axis": "functions",
+"section": "buses-axi",
+"description": "CSR/register maps, APB, AXI4-Lite, Wishbone; access types (RW, RO, W1C, RC), address decode, responses."
+},
+{
+"name": "caches-and-memory-systems",
+"axis": "functions",
+"section": "caches-and-dma",
+"description": "direct-mapped or set-associative caches, tag/index/offset, write and replacement policies, hit/miss timing, DMA engines."
+},
+{
+"name": "crc-lfsr-and-line-codes",
+"axis": "functions",
+"section": "crc-and-line-codes",
+"description": "CRC/FCS, LFSR, PRBS, scramblers, 8b/10b, 64b/66b, Manchester, AMI/HDB3; CRC parameters and published check values."
+},
+{
+"name": "block-ciphers-in-hardware",
+"axis": "functions",
+"section": "crypto",
+"description": "AES, DES, Feistel or RC5-style ARX ciphers and key schedules; round loop vs unrolled, byte and bit order, known-answer test vectors."
+},
+{
+"name": "dsp-filter-structures",
+"axis": "functions",
+"section": "dsp",
+"description": "FIR forms (direct, transposed, systolic, symmetric), time-multiplexed MAC, CIC droop, CORDIC vectoring; group delay."
+},
+{
+"name": "fixed-point-and-dsp-datapaths",
+"axis": "functions",
+"section": "dsp",
+"description": "Q-format data, multipliers/MACs, rounding and saturation, complex multiply, FIR, CIC, CORDIC, colour-space conversion."
+},
+{
+"name": "memories-and-register-files",
+"axis": "functions",
+"section": "on-chip-memory",
+"description": "RAM, ROM, register file, byte enables; sync vs async read, read-during-write behaviour, RAM inference."
+},
+{
+"name": "memory-and-arithmetic-inference",
+"axis": "functions",
+"section": "on-chip-memory",
+"description": "RAM, ROM, multiplier or MAC that should map to hard blocks; read-during-write modes, output registers, pipelined multiply-accumulate."
+},
+{
+"name": "serial-and-network-protocols",
+"axis": "functions",
+"section": "serial-buses",
+"description": "UART, SPI modes, I2C, Ethernet MII/RMII framing (preamble, SFD, FCS), AXI4-Stream packets with tlast/tkeep."
+},
+{
+"name": "serial-link-timing",
+"axis": "functions",
+"section": "serial-buses",
+"description": "baud divisors and error, 16x UART receive, SPI master SCLK edges, I2C master stretching, arbitration, NACK."
+},
+{
+"name": "display-and-video-timing",
+"axis": "functions",
+"section": "video",
+"description": "button press events, LED dimming, scanned seven-segment displays, VGA/raster sync; VESA 640x480 timing."
+},
+{
+"name": "board-onboarding",
+"axis": "procedures",
+"section": "board-onboarding",
+"description": "Use when: a new FPGA board must be described before anyone designs for it (Nexys A7 done in 04c; KV260 in F6; third-party boards in D1): documents, inventory, pin check, power budget, self-checks, board skills."
+},
+{
+"name": "portable-rtl-coding",
+"axis": "procedures",
+"section": "portable-rtl",
+"description": "Use when: rtl.target is portable (the block is for an ASIC, a standard-cell flow or another vendor's FPGA): what to leave out of the RTL, where memories, synchronisers and resets go, and how open tools check it."
+},
+{
+"name": "pre-build-review",
+"axis": "procedures",
+"section": "requirements-review",
+"description": "Use when: requirements for an FPGA design are written and nobody has built yet: the questions an experienced engineer asks first, by topic, which are blocking, and the early compliance judgement per requirement."
+},
+{
+"name": "requirement-writing-rules",
+"axis": "procedures",
+"section": "requirements-review",
+"description": "Use when: a requirement is being written, reviewed or rewritten and a REQ-STYLE finding (vague word, escape clause, and/or, compound, unit or tolerance missing, pronoun, negative, cross-reference, no verification method) or an EARS pattern is in question: what each rule means, how to fix it and when a finding is a false alarm."
+},
+{
+"name": "board-and-device-planning",
+"axis": "procedures",
+"section": "ultrafast",
+"description": "Use when: a design is about to be started on a board: choosing the part, mapping ports to board pins and I/O standards, planning clocks, the power budget and how the device is configured (UG949 ch. 2)."
+},
+{
+"name": "configuration-and-debug",
+"axis": "procedures",
+"section": "ultrafast",
+"description": "Use when: a bitstream is ready for the board: programming it (SRAM by JTAG, by cable serial), what to check if configuration fails, adding ILA/VIO debug without breaking timing, and the automated bring-up (UG949 ch. 6)."
+},
+{
+"name": "constraints",
+"axis": "procedures",
+"section": "ultrafast",
+"description": "Use when: writing or checking the XDC: UG949's four timing-constraint steps (clocks, I/O delays, clock groups and CDC, exceptions), physical and power constraints, and the reports that prove coverage (UG949 ch. 4)."
+},
+{
+"name": "drc-closure",
+"axis": "procedures",
+"section": "ultrafast",
+"description": "Use when: report_drc, report_methodology or report_cdc shows violations at any stage, or write_bitstream refuses: which severities block, when, waivers, and the debug-core DRCs (UG949 ch. 5 and 6)."
+},
+{
+"name": "implementation",
+"axis": "procedures",
+"section": "ultrafast",
+"description": "Use when: running opt, place, physical optimisation and route in the non-project flow, reading timing after each step, and deciding what to fix before routing (UG949 ch. 5 and ch. 6)."
+},
+{
+"name": "power-closure",
+"axis": "procedures",
+"section": "ultrafast",
+"description": "Use when: judging a routed design's power and junction temperature against the board's budget, making report_power accurate, and reducing power when it is over (UG949 ch. 6 Power Closure)."
+},
+{
+"name": "rtl-design-creation",
+"axis": "procedures",
+"section": "ultrafast",
+"description": "Use when: writing the architecture note, the RTL and any IP for a clarified spec: hierarchy, IP by Tcl, AMD coding rules, clocking, CDC, and the RTL methodology DRCs that end the stage (UG949 ch. 3)."
+},
+{
+"name": "sta-report-interpretation",
+"axis": "procedures",
+"section": "ultrafast",
+"description": "Use when: reading Vivado timing reports to find out why a path fails: report_timing_summary, report_timing, report_design_analysis; classify the failing path (logic depth, net delay or fanout, skew or uncertainty, CDC or unconstrained, hold) and choose the fix the flow allows (UG949 ch. 6, UG906 ch. 4)."
+},
+{
+"name": "synthesis",
+"axis": "procedures",
+"section": "ultrafast",
+"description": "Use when: running or judging synthesis: defaults first, then the post-synthesis checks that decide whether to implement (log, DRC, methodology, timing, utilisation, clocks, QoR assessment) (UG949 ch. 5)."
+},
+{
+"name": "timing-closure",
+"axis": "procedures",
+"section": "ultrafast",
+"description": "Use when: a build fails the setup, hold, pulse-width, coverage or methodology gates: the closure criteria, the order of fixes (constraints, clocks, then paths), root-cause analysis and the techniques by cause (UG949 ch. 6)."
+},
+{
+"name": "v-hw-bringup",
+"axis": "procedures",
+"section": "verification-stages",
+"description": "Use when: V3 has passed and a bitstream exists: closing verification on the board, with the same model as the oracle (V-HW), and when hardware and model disagree."
+},
+{
+"name": "v0-v1-testplan",
+"axis": "procedures",
+"section": "verification-stages",
+"description": "Use when: a spec.yaml is signed off and RTL verification is about to start: writing the testplan and traceability matrix (V0, V1) and connecting the bench to the blind golden model."
+},
+{
+"name": "v2-tests-assertions-formal",
+"axis": "procedures",
+"section": "verification-stages",
+"description": "Use when: the testplan exists and RTL tests are being written or run: directed and constrained-random cocotb tests, bound assertion checkers, and formal on control logic (V2)."
+},
+{
+"name": "v3-coverage-closure",
+"axis": "procedures",
+"section": "verification-stages",
+"description": "Use when: V2 passes and sign-off is next: functional and code coverage thresholds, waivers with reasons, all seeds passing, and the bench's mutation score (V3)."
+},
+{
+"name": "arbiters-encoders-and-muxes",
+"axis": "techniques",
+"section": "arbitration-and-muxing",
+"description": "shared resource, priority encoder, fixed or round-robin arbiter, one-hot/binary conversion, wide muxes."
+},
+{
+"name": "arithmetic-and-widths",
+"axis": "techniques",
+"section": "arithmetic",
+"description": "add/sub/multiply/compare/shift, signed or fixed-point data, overflow, saturation, rounding, width and sign-extension rules."
+},
+{
+"name": "clock-domain-crossing",
+"axis": "techniques",
+"section": "cdc",
+"description": "two clocks, asynchronous inputs, synchronisers, pulse crossing, Gray code, async FIFO."
+},
+{
+"name": "clock-enables-not-gated-clocks",
+"axis": "techniques",
+"section": "clocking",
+"description": "stopping or slowing part of a design, divided clocks, gated-clock logic in existing code; enables instead of gating the clock."
+},
+{
+"name": "counters-timers-and-edges",
+"axis": "techniques",
+"section": "counters-and-timers",
+"description": "counters, timers, prescalers, clock enables, PWM, edge detection, debouncing, \"wait N cycles\"."
+},
+{
+"name": "rtl-debugging",
+"axis": "techniques",
+"section": "debugging",
+"description": "a test fails, output is wrong or late, or \"find and fix the bug\"; reproduce-localise-explain method, lint warnings, common RTL bug classes, assertions."
+},
+{
+"name": "minimal-change-modification",
+"axis": "techniques",
+"section": "existing-code",
+"description": "adding a feature, mode, parameter or port to working RTL; backward-compatible defaults, additive ports, regression against the old design."
+},
+{
+"name": "working-in-existing-code",
+"axis": "techniques",
+"section": "existing-code",
+"description": "the task gives existing RTL files to read, fix or extend; map the hierarchy, build files and house style, keep interfaces unchanged."
+},
+{
+"name": "fifo-design",
+"axis": "techniques",
+"section": "fifo",
+"description": "single-clock FIFO/queue/buffer with full/empty/count; pointer extra bit, simultaneous push/pop, FWFT vs standard read."
+},
+{
+"name": "fsm-design",
+"axis": "techniques",
+"section": "fsm",
+"description": "spec describes states, modes, phases, sequences or a controller; Moore vs Mealy timing, two-block enum FSM, sequence detectors."
+},
+{
+"name": "hardware-algorithms",
+"axis": "techniques",
+"section": "hardware-algorithms",
+"description": "sorting networks and sorters, search, GCD, division/square root, systolic arrays; turning a loop into datapath plus FSM, latency vs area."
+},
+{
+"name": "module-integration",
+"axis": "techniques",
+"section": "integration",
+"description": "building a top level from given submodules; named port maps, parameter propagation, width and clock-domain checks, handshake glue."
+},
+{
+"name": "rtl-hierarchy-and-register-boundaries",
+"axis": "techniques",
+"section": "integration",
+"description": "splitting a design into modules, registered module outputs, a target clock rate, or a critical path crossing a module boundary."
+},
+{
+"name": "pipelining-and-latency",
+"axis": "techniques",
+"section": "pipelining-handshakes",
+"description": "spec gives a latency in cycles, \"pipelined\", \"registered output\", or a test is off by a cycle; valid shift registers, side-band alignment."
+},
+{
+"name": "valid-ready-handshake",
+"axis": "techniques",
+"section": "pipelining-handshakes",
+"description": "valid/ready, tvalid/tready, back-pressure or stall; transfer rules, pipeline stage with ready, skid buffer, req/ack."
+},
+{
+"name": "control-sets-resets-and-enables",
+"axis": "techniques",
+"section": "reset",
+"description": "many resets or enables, which registers to reset, reset vs enable precedence, sync vs async reset in implementation terms; the spec's reset values win."
+},
+{
+"name": "reset-strategy",
+"axis": "techniques",
+"section": "reset",
+"description": "any register with a reset; polarity from port name, sync vs async choice, reset values, reset synchroniser."
+},
+{
+"name": "sequential-and-combinational-coding",
+"axis": "techniques",
+"section": "rtl-coding",
+"description": "writing always_ff/always_comb; blocking vs nonblocking, latches, multiple drivers, sizing literals, unique/priority case."
+},
+{
+"name": "synthesisable-subset-and-parameters",
+"axis": "techniques",
+"section": "rtl-coding",
+"description": "what synthesises, parameters/localparams, generate, $clog2 edge cases, packages, open-tool portability."
+},
+{
+"name": "spec-reading",
+"axis": "techniques",
+"section": "spec-reading",
+"description": "start of every RTL task; extract ports, parameters, latency/throughput, reset, corner cases; list ambiguities with stated assumptions and silent-spec defaults."
+},
+{
+"name": "coding-for-timing-and-power",
+"axis": "techniques",
+"section": "timing-concepts",
+"description": "a slow path, high fanout, deep logic or needless toggling; logic levels, replication, retiming-friendly code, operand isolation, enables for power."
+},
+{
+"name": "self-check-and-cocotb",
+"axis": "techniques",
+"section": "verification",
+"description": "after writing RTL or when writing a testbench; lint commands, cocotb 2.x idioms and Makefile, self-review checklist."
+},
+{
+"name": "apb-ahb-and-axi-lite-bridges",
+"axis": "vendor",
+"section": "amba",
+"description": "Use when: writing an APB completer or an AXI4-Lite to APB bridge, reading AHB-Lite signals, or choosing AMD's AXI APB and AHB-Lite bridges: setup and access phases, PREADY, PSLVERR, PSTRB, HTRANS, HREADY and the pipelined address and data phases."
+},
+{
+"name": "axi-clock-domain-crossing",
+"axis": "vendor",
+"section": "amba",
+"description": "Use when: an AXI, AXI-Stream or APB interface crosses clock domains: AMD clock converter IP, async FIFOs on streams, per-channel crossing of memory-mapped AXI, reset handling on both sides and the constraints the generated crossing needs."
+},
+{
+"name": "axi-handshake-rules-and-register-slices",
+"axis": "vendor",
+"section": "amba",
+"description": "Use when: writing or checking any AXI, AXI-Stream or APB-style VALID/READY interface: the legal dependency directions on every channel, what may and may not be combinational, holding payload, reset values, and register slices and skid buffers that keep full throughput."
+},
+{
+"name": "axi4-bursts-addressing-and-4kb-rule",
+"axis": "vendor",
+"section": "amba",
+"description": "Use when: generating or checking AXI4 (full) burst addresses and lengths: INCR, WRAP and FIXED, AxLEN and AxSIZE, the 4 KB boundary rule, splitting long transfers, WLAST and RLAST placement, and the write-address generator used by DMA and memory-controller RTL."
+},
+{
+"name": "axi4-ids-ordering-narrow-exclusive-attributes",
+"axis": "vendor",
+"section": "amba",
+"description": "Use when: dealing with AXI4 transaction IDs and ordering, narrow or unaligned transfers and WSTRB lanes, exclusive accesses, or the AxCACHE and AxPROT/AxQOS defaults a design must drive when the spec is silent."
+},
+{
+"name": "axi4-lite-common-bugs-and-checks",
+"axis": "vendor",
+"section": "amba",
+"description": "Use when: reviewing, debugging or grading an AXI4-Lite slave or master: the bug list (lost channel, ignored WSTRB, BVALID or RVALID drop, response before handshake, stuck READY), what is legal but fragile, and the stimulus that exposes each."
+},
+{
+"name": "axi4-lite-slave-and-master-design",
+"axis": "vendor",
+"section": "amba",
+"description": "Use when: writing an AXI4-Lite register slave or a simple AXI4-Lite master in RTL: the five channels, independent AW and W acceptance, WSTRB, BRESP and RRESP, the one-outstanding design, and an address-decode and read-mux structure that is correct under back-pressure."
+},
+{
+"name": "axi4-stream-fifos-width-converters-and-arbitration",
+"axis": "vendor",
+"section": "amba",
+"description": "Use when: building or choosing AXI4-Stream plumbing: packet FIFOs with drop-on-error, width up and down converters, muxes and demuxes, arbiters that grant on TLAST, and AMD's axis data FIFO, dwidth converter, register slice, switch and broadcaster IP."
+},
+{
+"name": "axi4-stream-signals-and-packets",
+"axis": "vendor",
+"section": "amba",
+"description": "Use when: designing or checking an AXI4-Stream interface: TVALID/TREADY, TDATA, TKEEP versus TSTRB byte types, TLAST packets, TID and TDEST, TUSER sideband, default values when signals are absent, and what a stream block may and may not change."
+},
+{
+"name": "assurance-levels-and-standards",
+"axis": "vendor",
+"section": "assurance-traceability",
+"description": "Use when: a request mentions DO-254, ED-80, IEC 61508, ISO 26262, a design assurance level (DAL A-E), a SIL or an ASIL, or safety-critical FPGA work: what each standard covers, what changes between levels, what AMD publishes per device family, and how to describe our evidence without claiming compliance."
+},
+{
+"name": "independence-and-change-control",
+"axis": "vendor",
+"section": "assurance-traceability",
+"description": "Use when: setting up who verifies what (independence between author and verifier), recording what a build and its evidence were made from (configuration identification, baselines, hashes), deciding what a change invalidates (change control, impact analysis), and writing problem reports."
+},
+{
+"name": "requirement-quality-and-methods",
+"axis": "vendor",
+"section": "assurance-traceability",
+"description": "Use when: writing or reviewing the requirements of an FPGA design (spec.yaml) and choosing how each is verified: atomic, verifiable, uniquely identified requirements; the four verification methods (test, analysis, inspection, demonstration); requirements-based tests and robustness tests; tagging tests and properties with requirement ids so a matrix can be built."
+},
+{
+"name": "structural-coverage-justification",
+"axis": "vendor",
+"section": "assurance-traceability",
+"description": "Use when: deciding what to do with coverage holes in HDL (unhit lines, branches, toggles, functional bins, cover properties): closing them with requirements-based tests or justifying them (dead, deactivated, constant-by-parameter, unreachable-by-spec code); and when elemental analysis (every design element exercised by requirements-based tests) is asked for."
+},
+{
+"name": "tool-assessment-and-qualification",
+"axis": "vendor",
+"section": "assurance-traceability",
+"description": "Use when: deciding how far a tool's output can be trusted in an evidence chain (Vivado, Icarus, Verilator, SymbiYosys, cocotb, the flow's own gates): design tools against verification tools, independent assessment of the output, relevant history, and when tool qualification would be needed."
+},
+{
+"name": "fpga-build-nondeterminism",
+"axis": "vendor",
+"section": "build-reproducibility",
+"description": "Use when: checking that the same sources and tools give the same bitstream, or explaining why two builds differ: seeds and directives, thread count, source order, absolute paths, timestamps in the .bit, incremental and cached flows; how to pin and record each in a build manifest, and how to compare two bitstreams field by field."
+},
+{
+"name": "fpga-release-bundles",
+"axis": "vendor",
+"section": "build-reproducibility",
+"description": "Use when: releasing a bitstream to someone else (a lab, a customer, a later you): what a release bundle holds (bit, ltx, manifest, gates, key reports, traceability, review), SHA256SUMS, a short RELEASE.md, and a checker that verifies the bundle on its own."
+},
+{
+"name": "usr-access-build-id",
+"axis": "vendor",
+"section": "build-reproducibility",
+"description": "Use when: putting a build or version ID into a bitstream and reading it back on the board: BITSTREAM.CONFIG.USR_ACCESS (hex value or TIMESTAMP), the USR_ACCESSE2 primitive, REGISTER.USR_ACCESS over JTAG, where the word sits in the .bit, and checking it before any board test."
+},
+{
+"name": "clocking-ip-non-project",
+"axis": "vendor",
+"section": "clocking-ip",
+"description": "Use when: a clock other than the board oscillator is needed (MMCM/PLL via clk_wiz or MMCME2 directly) in the non-project flow; achieved frequency, LOCKED."
+},
+{
+"name": "xdc-cdc-crossing-margin-method",
+"axis": "vendor",
+"section": "constraints",
+"description": "Use when: constraining an asynchronous clock-domain crossing and deciding where its timing margin goes, in Vivado or Quartus: per-crossing latency bound, skew bound and MTBF target by crossing type (level, pulse, Gray, handshake/CE bus, FIFO memory, reset release, quasi-static), how each maps to set_max_delay -datapath_only/set_bus_skew (Vivado) and set_max_delay/set_net_delay/set_max_skew (Quartus Standard), why a clock-uncertainty percentage is not crossing margin, and which report proves the bound is present and met."
+},
+{
+"name": "xdc-clock-definitions",
+"axis": "vendor",
+"section": "constraints",
+"description": "Use when: writing the clock part of an XDC: create_clock (-add, waveform), which generated clocks Vivado derives by itself and which need create_generated_clock (fabric dividers, forwarded clocks), renaming derived clocks, virtual clocks, input and system jitter, set_clock_uncertainty, set_clock_latency -source, and exclusive clock groups for muxed clocks."
+},
+{
+"name": "xdc-clock-uncertainty-budget",
+"axis": "vendor",
+"section": "constraints",
+"description": "Use when: a spec gives an oscillator's jitter or asks for timing margin, or a timing report's Clock Uncertainty line needs explaining: the parts (system jitter, input jitter, MMCM discrete jitter, phase error, user uncertainty) with measured values, set_input_jitter and set_system_jitter, an implementation-only setup margin removed before sign-off, clock pessimism removal, timing corners, half-period paths, and the Clocking Wizard's jitter figures against timing's."
+},
+{
+"name": "xdc-constraints-basics",
+"axis": "vendor",
+"section": "constraints",
+"description": "Use when: writing or reviewing XDC: clocks, I/O delays, asynchronous I/O, false paths, clock groups, max_delay -datapath_only, multicycle, order and precedence."
+},
+{
+"name": "xdc-coverage-and-audit-checks",
+"axis": "vendor",
+"section": "constraints",
+"description": "Use when: proving an XDC is complete and honest before trusting timing: what each check_timing category means and its usual fix, report_exceptions -ignored/-coverage/-ignored_objects, report_clock_interaction colours and pair classes, the report_methodology TIMING checks to gate on, and a Tcl audit that fails on any of them."
+},
+{
+"name": "xdc-exceptions-right-and-masking",
+"axis": "vendor",
+"section": "constraints",
+"description": "Use when: deciding whether a timing exception is justified: set_false_path, set_multicycle_path (setup N, hold N-1), set_max_delay -datapath_only, set_clock_groups, set_bus_skew, set_case_analysis, set_disable_timing; for each, when it is right, when it hides a real violation, and the check that exposes the masking."
+},
+{
+"name": "xdc-io-delay-derivation",
+"axis": "vendor",
+"section": "constraints",
+"description": "Use when: turning an external device's data-sheet numbers and the board's trace delays into set_input_delay/set_output_delay -min/-max values: the derivation for system-synchronous and source-synchronous ports with worked numbers, sign conventions, DDR edges, and how to read the values back to compare them with a reference."
+},
+{
+"name": "xdc-io-timing-measured",
+"axis": "vendor",
+"section": "constraints",
+"description": "Use when: writing or reviewing set_input_delay/set_output_delay, a virtual clock or a forwarded clock, or deciding what a button, LED or UART pin needs; what Vivado 2025.2 reports (and does not) for each I/O-delay mistake, with measured slack: -max only, min/max swapped, wrong sign, 0 ns placeholders, invented delays on slow ports, DDR edges, a virtual clock defined late or at the wrong period, delays against the wrong clock."
+},
+{
+"name": "xdc-multicycle-slow-fsm-measured",
+"axis": "vendor",
+"section": "constraints",
+"description": "Use when: writing or reviewing set_multicycle_path for a clock-enable design, in particular a slow control FSM advanced by a 1-in-N enable on a shared fast clock; what Vivado 2025.2 reports (and does not) for each multicycle, false-path and max-delay mistake, with measured slack, and the slow-FSM pattern against a divided clock."
+},
+{
+"name": "xdc-physical-constraints",
+"axis": "vendor",
+"section": "constraints",
+"description": "Use when: adding physical constraints to an XDC and deciding whether they are needed: Pblocks (create_pblock, resize_pblock, add_cells_to_pblock, CONTAIN_ROUTING, EXCLUDE_PLACEMENT), LOC and BEL with fixed vs unfixed placement, IOB TRUE, DONT_TOUCH vs KEEP vs KEEP_HIERARCHY, ASYNC_REG, CLOCK_DEDICATED_ROUTE, PROHIBIT."
+},
+{
+"name": "xdc-precedence-order-and-scoping",
+"axis": "vendor",
+"section": "constraints",
+"description": "Use when: an XDC has more than one file or more than one constraint on the same object: file and line order, last-one-wins for equivalent constraints and physical properties, -add and -add_delay, exception priority and specificity, -reset_path, PROCESSING_ORDER of user and IP files, scoped constraints (read_xdc -ref/-cells), synthesis-only and implementation-only files."
+},
+{
+"name": "xdc-sta-textbook-rules",
+"axis": "vendor",
+"section": "constraints",
+"description": "Use when: writing or reviewing an XDC against general static-timing rules, or an FDA-CON-10/-16/-17/-18 finding needs its reason: a clock made in fabric (generated, not primary), multicycle setup N with hold N-1 and -start/-end, multicycle instead of false path for a known sampling time, output -min delay sign, virtual clocks, non-integer related clocks, half-cycle paths, what STA does not prove, clock groups that name only a primary clock."
+},
+{
+"name": "ila-capture-batch-tcl",
+"axis": "vendor",
+"section": "debug-ila-vio",
+"description": "Use when: inserting an ILA, or arming, triggering, uploading and exporting captures from batch hardware-manager Tcl; compare values, .ltx maps."
+},
+{
+"name": "vio-batch-tcl",
+"axis": "vendor",
+"section": "debug-ila-vio",
+"description": "Use when: a VIO core must be read or driven from batch hardware-manager Tcl; refresh, commit, reset outputs, activity."
+},
+{
+"name": "drc-and-cdc-report-triage",
+"axis": "vendor",
+"section": "drc-and-cdc-reports",
+"description": "Use when: report_drc or report_cdc has violations or write_bitstream refuses: NSTD-1, UCIO-1, CFGBVS, CDC-1 to CDC-26, waivers."
+},
+{
+"name": "fpga-instrument-ip",
+"axis": "vendor",
+"section": "hardware-in-the-loop",
+"description": "Use when: putting measurement instruments inside the FPGA under test and reading them from the host: a register-mapped logic analyser, a frequency and duty counter, a frame CRC and statistics block for video, a DDS/AWG stimulus, a code-density histogram for converter tests; with registers, costs, and the traps."
+},
+{
+"name": "hil-sensing-paths",
+"axis": "vendor",
+"section": "hardware-in-the-loop",
+"description": "Use when: planning or writing hardware-in-the-loop checks for a design on a board: which sensing path (UART shell registers, ILA, XADC, video, audio, logic analyser, analogue, RF) fits a signal, how to set it up, its limits, and a pass rule with a seeded fault that must fail."
+},
+{
+"name": "ila-in-batch",
+"axis": "vendor",
+"section": "hardware-in-the-loop",
+"description": "Use when: capturing internal signals with an ILA from a script (no Vivado GUI): inserting the core after synthesis, arming, triggering and exporting CSV/VCD through hw_server in batch, mapping probes back to signals, comparing with the model, and the limits (depth, block RAM, trigger)."
+},
+{
+"name": "instruments-m2k-redpitaya",
+"axis": "vendor",
+"section": "hardware-in-the-loop",
+"description": "Use when: driving external instruments from Python for hardware-in-the-loop: the ADALM2000 (libm2k: scope, generator, 16-channel logic analyser), Red Pitaya (SCPI), the ADALM-Pluto as a swept spectrum analyser and tracking generator, an RTL-SDR; with input ranges, safety rules and what is and is not verified."
+},
+{
+"name": "redpitaya-shell-bus-slot",
+"axis": "vendor",
+"section": "hardware-in-the-loop",
+"description": "Use when: a user block is placed in a slot of the Red Pitaya STEMlab 125-14 vendor FPGA shell (system bus, 0x40x00000 windows) and its reads return 0 or stale data on the board while the block's own simulation passes: the vendor's clock-crossing bridge reads rdata 2 to 3 clocks after ack, so rdata must be held or the block put behind a bus adapter."
+},
+{
+"name": "custom-instruction-or-accelerator",
+"axis": "vendor",
+"section": "hw-sw-codesign",
+"description": "Use when: choosing, for one kernel, between pure software, a custom instruction in a soft CPU and a separate accelerator behind DMA: the eligibility gates (operands, state, memory access, stall, Fmax), the cost comparison across sizes, toolchain and reuse, and which IP-library variant a custom instruction wants."
+},
+{
+"name": "hw-sw-partitioning-cost-model",
+"axis": "vendor",
+"section": "hw-sw-codesign",
+"description": "Use when: deciding whether a kernel should stay in software or move into the fabric: profile first, the Amdahl ceiling, transfer and setup cost both ways, the break-even size below which the CPU wins, energy per result, and stating the answer with intervals from a cost model rather than by assertion."
+},
+{
+"name": "linux-uio-drivers-and-dt-overlays",
+"axis": "vendor",
+"section": "hw-sw-codesign",
+"description": "Use when: giving Linux on a Zynq-7000 or Zynq UltraScale+ (ZedBoard, KR260) access to a PL block: a UIO device (generic-uio, mmap of the register window, interrupts by read and write), when a small kernel platform driver is needed instead (DMA, shared IRQs, several users), and loading the bitstream and its nodes with a device-tree overlay."
+},
+{
+"name": "register-maps-for-software",
+"axis": "vendor",
+"section": "hw-sw-codesign",
+"description": "Use when: designing the AXI4-Lite register map a driver will use: one source for RTL, C header, driver and datasheet, ID and scratch registers, access types (RW, RO, W1C, W1S, W1P), why not clear-on-read, read-modify-write safety, wide values, interrupts, window size, unmapped responses, error capture, interface profiles (house, amd_compatible, strict)."
+},
+{
+"name": "stream-dma-doorbells-and-interrupts",
+"axis": "vendor",
+"section": "hw-sw-codesign",
+"description": "Use when: moving data between a CPU and a fabric block: AXI-Stream with simple or scatter-gather DMA, descriptor rings with producer and consumer indices, doorbells, the publish-then-ring ordering, completion by interrupt or by polling and the cost of each, interrupt lines (level against edge) and coalescing."
+},
+{
+"name": "zynq-cache-coherency-for-dma",
+"axis": "vendor",
+"section": "hw-sw-codesign",
+"description": "Use when: a PL master (DMA or accelerator) shares buffers with the Arm cores of a Zynq-7000 or Zynq UltraScale+: which port (HP, HPC, ACP, ACE) is coherent and on what conditions, the clean and invalidate rules on a non-coherent port and their order, cache-line alignment (32 against 64 bytes), and the Linux DMA API and dma-coherent property."
+},
+{
+"name": "amd-axi-dma-simple-and-sg",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: moving data between memory and AXI4-Stream with the AMD AXI DMA IP (PG021): simple (direct register) versus scatter-gather mode, the register programming order, the S2MM length rule with TLAST, descriptors, interrupts, and the failure modes of a first bring-up."
+},
+{
+"name": "amd-axi-infrastructure-ip-and-licences",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: picking AMD AXI infrastructure and peripheral IP: which AXI cores are free or fee-based in Vivado 2026.1 (axi_dma, axi_gpio, axi_bram_ctrl, protocol checker, VIP, bridges, interconnect cores), their register maps for the simple ones, and JTAG-to-AXI for bring-up."
+},
+{
+"name": "amd-axi-smartconnect-and-address-maps",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: connecting several AXI masters and slaves in a Vivado block design: choosing SmartConnect or AXI Interconnect or AXI Crossbar, setting NUM_SI and NUM_MI, assigning address ranges from Tcl, and the interconnect limits that surprise a design (FIXED bursts, IDs, no APB, resets)."
+},
+{
+"name": "amd-axi4-lite-ip-register-behaviour",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: a design puts AMD AXI4-Lite IP (AXI GPIO, UART Lite, Timer, Interrupt Controller, IIC, Quad SPI, the DMA register port, SmartConnect, AXI Interconnect) on a bus or driver with our generated register blocks, and you need to know what AMD's blocks do at the register port: holes, aliases, byte strobes, read side effects, same-clock races, outstanding writes, interrupts, DECERR."
+},
+{
+"name": "amd-ip-dds-cordic-fft",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: configuring or checking the free AMD DDS Compiler 6.0, CORDIC 6.0 or Fast Fourier Transform 9.1: functions and modes, number formats (1QN/2QN, scaled radians), phase increment and offset modes, SFDR and noise shaping, FFT architecture, scaling schedule and ordering, the AXI-Stream config packets, and C models."
+},
+{
+"name": "amd-ip-divider-float-multiplier",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: configuring or checking the free AMD Divider Generator 5.1, Floating-Point 7.1 or Multiplier 12.0 cores: algorithm choice (Radix2, High_Radix, LutMult), remainder or fractional output, throughput (clocks per division), floating-point operations and IEEE-754 deviations, latency and DSP use, multiplier pipelining; ports and checks."
+},
+{
+"name": "amd-ip-fir-and-cic",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: configuring or checking the free AMD FIR Compiler 7.2 or CIC Compiler 4.0: filter and rate types, coefficient sets and reload, architecture and DSP use, widths and rounding, CIC bit growth, AXI-Stream DATA/CONFIG/RELOAD channels and tlast events, latency, and the bit-accurate C models."
+},
+{
+"name": "amd-ip-memory-fifo-clock-xadc",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: configuring or checking the free AMD infrastructure cores Block Memory Generator 8.4, FIFO Generator 13.2, Clocking Wizard 6.0 and XADC Wizard 3.3 (System Management Wizard on UltraScale+): main CONFIG parameters, interface types, reset and busy rules, latency, and when an XPM or RTL is the better choice."
+},
+{
+"name": "amd-ip-non-project-flow-and-licences",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: a design uses an AMD IP catalogue core in a batch non-project Vivado flow: which cores are free in Vivado 2026.1 (REQUIRES_LICENSE), create_ip and CONFIG.* properties, generate_target, synth_ip (out-of-context DCP) versus global synthesis, reading .xci files, locked IP, and the rule for choosing IP over RTL."
+},
+{
+"name": "amd-ip-reset-map",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: a design uses AMD IP (Processor System Reset, AXI GPIO, UART Lite, Timer, INTC, IIC, Quad SPI, AXI DMA, AXI Interconnect, SmartConnect, FIFO Generator, XPM FIFO and CDC macros) and you must decide what reset it needs: polarity, synchronous or asynchronous, minimum pulse, what each block-design reset output drives, where AMD's own IP uses asynchronous resets."
+},
+{
+"name": "amd-ip-simulation-and-c-models",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: simulating or grading a design that contains AMD IP cores: which cores need xsim (encrypted VHDL) and which ship plain Verilog models, the xvhdl/xvlog/xelab/xsim batch flow with glbl and export_simulation, file-based stimulus and response, and the bit-accurate C models (shared libraries, MATLAB MEX) as the reference."
+},
+{
+"name": "axi-error-responses-reach-arm-cores",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: a PL slave answers SLVERR or DECERR (a hole in a register block, an address no block decodes) and you need to know what the Arm core does: abort type, precise or imprecise, DFSR and DFAR, whether a write error is reported at all, and what to log in the slave."
+},
+{
+"name": "dma-coherency-and-driver-contract",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: a PL DMA reads or writes PS (processor) memory on a Zynq: HP versus HPC versus ACP ports, what the processors' caches do, when software must flush (clean) and invalidate, the ownership rule for a buffer, and the spec declaration an advisory check looks for."
+},
+{
+"name": "dma-engine-selection",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: a design must move blocks of data between memory and a stream or between memories and you must choose an AMD DMA IP (AXI DMA, CDMA, MCDMA, VDMA, XDMA/QDMA) or a small custom engine: which fits which job, simple versus scatter-gather descriptors, burst length, outstanding transactions, the 4 KB rule, data width, interrupt coalescing, backpressure, and who owns a buffer and when."
+},
+{
+"name": "ipgen-bmg-adapter",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: a table made in Python (a sine, a window, a lookup) must live in an AMD Block Memory Generator 8.4 ROM: the .coe file (hex, two's complement), the CONFIG.* set, read latency with and without the output register, BRAM count, the xsim read-back of every word, and the .mif gotcha in out-of-context synthesis."
+},
+{
+"name": "ipgen-cic-adapter",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: a CIC decimator is chosen from a spec (input rate, rate change, pass band, alias rejection) and built as an AMD CIC Compiler 4.0: stage count from the alias band, gain and bit growth, droop for the compensating FIR, the CONFIG.* set, read-back, and the bit-exact xsim check against an integer model."
+},
+{
+"name": "ipgen-dds-adapter",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: an NCO or DDS is sized from a spec (frequency resolution, SFDR, output frequency) and built as an AMD DDS Compiler 6.0: phase width, output width, phase increment, Hardware_Parameters settings, the phase-output check, sine/cosine word layout, SFDR measurement by FFT and why a coherent tone flatters it."
+},
+{
+"name": "ipgen-fir-adapter",
+"axis": "vendor",
+"section": "ip-cores",
+"description": "Use when: a filter must be designed from a spec (band edges, ripple, attenuation, rate change) and built as an AMD FIR Compiler 7.2: scipy design, integer coefficient quantisation and the attenuation it costs, the .coe file, the CONFIG.* set (one set_property call), read-back of output width, DSP count and latency, and the bit-exact xsim check."
+},
+{
+"name": "rtl-lint-triage",
+"axis": "vendor",
+"section": "lint",
+"description": "Use when: running synth_design -lint or reading its report; ASSIGN-n, INFER-n, RESET-n, CLOCK-1, QOR-1."
+},
+{
+"name": "synth-message-triage",
+"axis": "vendor",
+"section": "lint",
+"description": "Use when: synth_design fails or logs [Synth 8-n] errors/warnings: undeclared, latches, undriven or multi-driven nets, width mismatches, removed registers."
+},
+{
+"name": "non-project-flow-and-checkpoints",
+"axis": "vendor",
+"section": "non-project-flow",
+"description": "Use when: writing or changing the batch Vivado build Tcl (read_*, synth, opt/place/route, reports, bitstream) or reopening a checkpoint to analyse."
+},
+{
+"name": "reproducible-builds",
+"axis": "vendor",
+"section": "non-project-flow",
+"description": "Use when: deciding what to version-control for a Vivado design, adding IP or memory-init files, or making a build reproducible from a clean clone."
+},
+{
+"name": "ethernet-mac-rmii-and-fcs",
+"axis": "vendor",
+"section": "packet-processing",
+"description": "Use when: writing or checking a 10/100 Ethernet MAC for an RMII PHY, or any FCS (CRC-32) generator or checker: dibit order, preamble and SFD, CRS_DV toggling at frame end, 10 Mb/s sampling, padding, inter-frame gap, FCS byte order and residue, and the tests that catch the usual mistakes."
+},
+{
+"name": "match-action-tables-on-fpga",
+"axis": "vendor",
+"section": "packet-processing",
+"description": "Use when: building an exact-match (hash/CAM), longest-prefix-match or ternary (TCAM-like) table in FPGA memory with lookups every clock and updates over AXI4-Lite without stopping traffic: structures, memory mapping per family, update atomicity, control-plane rules, and how to test consistency under updates."
+},
+{
+"name": "packet-buffering-and-scheduling",
+"axis": "vendor",
+"section": "packet-processing",
+"description": "Use when: buffering packets in FPGA memory with per-queue descriptors and choosing which queue sends next (round-robin, strict priority, deficit round-robin), including whole-packet drop and its counters, store-and-forward against cut-through, and a learning switch built from these parts."
+},
+{
+"name": "streaming-header-parsing",
+"axis": "vendor",
+"section": "packet-processing",
+"description": "Use when: writing or checking a line-rate packet header parser (Ethernet, VLAN, IPv4, IPv6, UDP/TCP) that extracts fields from a byte or word stream without storing the packet: position counters, variable offsets (tags, IPv4 options), checksum check on the fly, truncated and malformed frames, and how to emit a parsed-header word beside the payload."
+},
+{
+"name": "table-sizing-and-bounded-lookup",
+"axis": "vendor",
+"section": "packet-processing",
+"description": "Use when: sizing a direct-mapped table (order table, flow table, session table) indexed by low bits or a hash of a key, deciding how many slots a live-item count needs, or deciding whether to give each key two candidate slots so a lookup has a fixed worst case; the birthday bound with its derivation, the per-insert rate, measured refusal rates on a realistic reference stream, and the counters to expose."
+},
+{
+"name": "low-power-levers-ranked",
+"axis": "vendor",
+"section": "power-analysis",
+"description": "Use when: a spec has a power, idle-power or energy-per-operation requirement and the RTL must be shaped for it: the levers in order of effect (clock gating at the source, data gating, clock enables, block RAM and DSP controls, fewer resources, lower clock, resets, I/O), what each costs, and what only the requirement can allow."
+},
+{
+"name": "vivado-power-estimation-and-saif",
+"axis": "vendor",
+"section": "power-analysis",
+"description": "Use when: a spec states a power, idle-power or energy goal, or a report_power number is about to be quoted: what the vectorless estimate is, what a SAIF-annotated one is, how to make a SAIF that annotates, how to read the coverage and the confidence level, and what neither can show."
+},
+{
+"name": "vivado-power-opt-design",
+"axis": "vendor",
+"section": "power-analysis",
+"description": "Use when: deciding whether to run Vivado power optimisation: what opt_design already does for block RAM, what power_opt_design adds (generated enables, WRITE_MODE changes), what it never does, how to read report_power_opt, and why it can fail to find enables."
+},
+{
+"name": "axi-protocol-assertions-and-formal",
+"axis": "vendor",
+"section": "simulation",
+"description": "Use when: writing SystemVerilog assertions or SymbiYosys properties for an AXI, AXI-Stream or APB block: the hold rule, response ordering, beat-count conservation, the assume side for the master, reset handling, and the Yosys 0.33 limits (no hierarchical references)."
+},
+{
+"name": "axi-protocol-checker-and-vip-in-xsim",
+"axis": "vendor",
+"section": "simulation",
+"description": "Use when: checking AXI protocol compliance in Vivado simulation with AMD's AXI Protocol Checker IP (pc_status, pc_asserted) and AXI Verification IP (master, slave, pass-through agents in SystemVerilog), including what is free, what runs only in xsim or another licensed-capable simulator, and how to read violations."
+},
+{
+"name": "axi-verification-with-cocotb",
+"axis": "vendor",
+"section": "simulation",
+"description": "Use when: writing a cocotb testbench for an AXI4-Lite, AXI4 or AXI4-Stream block with Icarus or Verilator: random READY and VALID back-pressure, a protocol monitor that fails the test, a scoreboard, mutant testing, and what cocotbext-axi provides and how it is licensed."
+},
+{
+"name": "cocotb-coverage-usage",
+"axis": "vendor",
+"section": "simulation",
+"description": "Use when: a cocotb bench samples functional coverage with cocotb_coverage (CoverPoint, CoverCross, coverage_db), or a run dies at import with 'CoverPoint must have a parent'."
+},
+{
+"name": "free-simulator-capabilities",
+"axis": "vendor",
+"section": "simulation",
+"description": "Use when: writing a SystemVerilog bench or checker that must run in Icarus 12, Verilator, xsim or the Questa Starter edition, or a free simulator rejects a construct (error signatures and workarounds)."
+},
+{
+"name": "fsm-coverage",
+"axis": "vendor",
+"section": "simulation",
+"description": "Use when: the testplan or review asks whether the tests reach every state and every legal transition of a state machine, or a bench needs FSM coverage on Icarus, Verilator or xsim (none of them reports it by itself): what each simulator gives, the trace-based check, the cover-property trap."
+},
+{
+"name": "icarus-elaboration-limits",
+"axis": "vendor",
+"section": "simulation",
+"description": "Use when: Icarus 12 fails at elaboration on code Verilator accepts: 'is not a constant function', 'Unable to evaluate parameter', 'Array ... needs an array index here', ROM tables built by a function."
+},
+{
+"name": "vhdl-cocotb-psl-and-formal",
+"axis": "vendor",
+"section": "simulation",
+"description": "Use when: verifying a VHDL design with the flow's own tools: cocotb benches on GHDL or on the GHDL netlist, PSL assertions and covers in VHDL (simulated by GHDL with a report), and formal proofs on VHDL through the GHDL Yosys plugin and SymbiYosys; which V-stage evidence each gives."
+},
+{
+"name": "vhdl-ghdl-and-xsim",
+"axis": "vendor",
+"section": "simulation",
+"description": "Use when: simulating or linting VHDL in the flow: GHDL as the free VHDL simulator and linter (versions, flags, what analysis, elaboration and --synth each catch), the mixed-language runs with the SystemVerilog test shell (GHDL netlist under Icarus/Verilator, or xsim), and the semantic gaps between them."
+},
+{
+"name": "vhdl-vunit-osvvm-uvvm",
+"axis": "vendor",
+"section": "simulation",
+"description": "Use when: a VHDL testbench is wanted (a customer or team that keeps its benches in VHDL): VUnit's structure and Python runner, OSVVM scoreboards, functional coverage and constrained random, UVVM's VVC structure in outline, and how they sit beside the flow's cocotb benches."
+},
+{
+"name": "xsim-batch-and-error-signatures",
+"axis": "vendor",
+"section": "simulation",
+"description": "Use when: simulating with xvlog/xelab/xsim from a script, or xsim fails with XSIM 43-n, VRFC 10-n, USF-XSim-n; classifying simulation failures."
+},
+{
+"name": "power-up-values-amd-and-altera",
+"axis": "vendor",
+"section": "synthesis-attributes",
+"description": "Use when: a register, memory or I/O register has an initial (power-up) value, or a design moves between AMD and Altera parts: what INIT costs per family, where it is silently lost or costs a hard block, and when a reset is the better choice."
+},
+{
+"name": "vivado-inference-templates",
+"axis": "vendor",
+"section": "synthesis-attributes",
+"description": "Use when: writing SystemVerilog that Vivado must map to SRL shift registers, LUT RAM, block RAM (simple and true dual port, byte write) or ROM on Artix-7; copyable templates, what each infers, and what breaks the inference."
+},
+{
+"name": "vivado-inference-templates-datapath",
+"axis": "vendor",
+"section": "synthesis-attributes",
+"description": "Use when: writing SystemVerilog that Vivado must map to a DSP48E1 (multiply, MAC, pre-adder, wide add), carry-chain arithmetic, MUXF7/F8 wide muxes, one-hot or sequential FSMs and synchronous resets on Artix-7; copyable templates and what breaks them."
+},
+{
+"name": "vivado-synthesis-attributes",
+"axis": "vendor",
+"section": "synthesis-attributes",
+"description": "Use when: steering Vivado synthesis from RTL or XDC: KEEP, DONT_TOUCH, KEEP_HIERARCHY, MAX_FANOUT, RAM_STYLE, ROM_STYLE, SRL_STYLE, SHREG_EXTRACT, USE_DSP, FSM_ENCODING, EXTRACT_ENABLE/RESET, DIRECT_ENABLE/RESET, ASYNC_REG, IOB, MARK_DEBUG: meaning, values, scope and side effects."
+},
+{
+"name": "amd-clock-mux-constraints",
+"axis": "vendor",
+"section": "timing-methodology",
+"description": "Use when: a clock mux (BUFGMUX, BUFGCTRL, LUT) must be constrained or a check reports CLKMUX-NO-GROUPS/SRC-GROUPED/CASE, multiple_clock or TIMING-56: generated clocks on the mux output vs groups on the sources, what each wrong choice hides (measured, Vivado 2026.1)."
+},
+{
+"name": "amd-clock-mux-switching",
+"axis": "vendor",
+"section": "timing-methodology",
+"description": "Use when: deciding whether and how to switch clocks on AMD (7 series, UltraScale+): alternatives, BUFGMUX_CTRL/BUFGCTRL on S, never a LUT, the safe-switch protocol for a clock that can stop (IGNORE), cascade limits, BUFGCE for power (measured, Vivado 2026.1)."
+},
+{
+"name": "fanout-replication-and-physopt",
+"axis": "vendor",
+"section": "timing-methodology",
+"description": "Use when: a net with many loads (reset, enable, address, mux select) limits timing; choosing between manual copies, MAX_FANOUT, opt_design -hier_fanout_limit and phys_opt_design; which attribute keeps replicas (KEEP or DONT_TOUCH); finding the nets with report_high_fanout_nets."
+},
+{
+"name": "gated-clock-output-registers",
+"axis": "vendor",
+"section": "timing-methodology",
+"description": "Use when: a block gates its own clock (BUFGCE, BUFGCTRL, a gate cell) and its outputs feed a larger design, or a block passes alone and misses timing in its parent (STD-CLK-04, HDL-CLK-05): re-register outputs on the free-running clock, and model the clock buffer in a block-alone run with HD.CLK_SRC (measured, Vivado 2026.1)."
+},
+{
+"name": "reading-timing-reports",
+"axis": "vendor",
+"section": "timing-methodology",
+"description": "Use when: the setup, hold or pulse-width gate fails, or timing reports must be explained: WNS/TNS/WHS, path anatomy, logic vs net delay, skew."
+},
+{
+"name": "timing-checks-clock-definitions",
+"axis": "vendor",
+"section": "timing-methodology",
+"description": "Use when: methodology.rpt lists TIMING-1/2/3/4/5/14/17/19/20/21/27/28/36 or check_timing no_clock: a clock defined in the wrong place, twice or not at all."
+},
+{
+"name": "timing-checks-clock-relationships",
+"axis": "vendor",
+"section": "timing-methodology",
+"description": "Use when: methodology.rpt lists TIMING-6/7/8/9/10/11/13/15/16/18/23/24/29: clocks timed together, CDC exceptions, missing I/O delays, large violations."
+},
+{
+"name": "ultrafast-rtl-checklist",
+"axis": "vendor",
+"section": "timing-methodology",
+"description": "Use when: writing or reviewing RTL for AMD fabric: resets, clock enables, control sets, clock gating, pipelining, ASYNC_REG, report_methodology."
+},
+{
+"name": "vhdl-mixed-language-boundary",
+"axis": "vendor",
+"section": "vhdl",
+"description": "Use when: VHDL and SystemVerilog/Verilog meet: instantiating the SystemVerilog test shell or any Verilog module from VHDL (component, not entity), generic and port types across the boundary, names and case, one library for both languages, and how the flow builds and simulates the mix."
+},
+{
+"name": "vhdl-processes-resets-and-fsms",
+"axis": "vendor",
+"section": "vhdl",
+"description": "Use when: writing VHDL processes: clocked and combinational templates, sensitivity lists and process(all), latch traps, reset styles that follow the bank's reset rules, initial values, and state machines written to the bank's FSM discipline (enumerated state, one clocked process, registered or lookahead outputs)."
+},
+{
+"name": "vhdl-records-arrays-generics-generate",
+"axis": "vendor",
+"section": "vhdl",
+"description": "Use when: structuring VHDL with records, arrays and packages, parameterising it with generics (including VHDL-2008 generic types and generic packages), or replicating hardware with for/if/case generate; what crosses a port, a netlist or the language boundary and what does not."
+},
+{
+"name": "vhdl-synthesisable-subset-vivado",
+"axis": "vendor",
+"section": "vhdl",
+"description": "Use when: choosing which VHDL-2008 constructs to use in a design for Vivado, or reading Vivado's messages on VHDL: which 2008 features Vivado 2026.1 synthesis accepts (each probed), how it reports latches, multiple drivers and incomplete sensitivity lists, what it does with resets, initial values, ASYNC_REG, enumerated FSMs and RAM arrays, and what GHDL reports for the same code."
+},
+{
+"name": "vhdl-types-drivers-and-numeric-std",
+"axis": "vendor",
+"section": "vhdl",
+"description": "Use when: writing or reviewing VHDL types and arithmetic: std_logic against std_ulogic and what resolution hides, multiple drivers in simulation and in synthesis, numeric_std (never std_logic_arith), conversions, widths, and the 'U' start of a VHDL simulation."
+}
+]
