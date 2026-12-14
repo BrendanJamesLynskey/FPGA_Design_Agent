@@ -171,3 +171,14 @@ def test_the_flow_scripts_refuse_with_exit_75_and_put_the_earlier_build_back(tmp
             shutil.rmtree(build)
         if keep.exists():
             shutil.move(str(keep), build)
+
+
+def test_the_replay_over_the_310_records_gives_the_recorded_counts():
+    """The replay is deterministic over committed records: recorded visits are the 310 run records', the fixed counts give back the refused visit."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("replay314", ROOT / "results" / "314_refused_build" / "replay.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    p5, p6 = m.replay("p5_async_fifo"), m.replay("p6_glitchfree_mux")
+    assert p5["visits_recorded"] == {"0": 2, "1": 2, "2": 1, "3": 5} and p5["visits_under_the_fix_at_most"] == {"0": 2, "1": 2, "2": 1, "3": 3}
+    assert p6["visits_recorded"] == {"0": 2, "1": 4, "2": 7, "3": 2} and p6["visits_under_the_fix_at_most"] == {"0": 2, "1": 4, "2": 6, "3": 1}
