@@ -55,7 +55,7 @@ from agent.graph import ownership
 from agent.graph.snapshot import Snapshots
 from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, SpecError, clock_hz, load_spec, propose_proof, rate_params,
                                      validate)
-from agent.graph.stages import MACHINE, RUN_LIMITS, classify, exit_check, failed_gates, route_failure, run_turn_cap, visit_limit, visits_after_route, visits_after_spec_return
+from agent.graph.stages import MACHINE, RUN_LIMITS, classify, exit_check, failed_gates, route_failure, route_lines, run_turn_cap, visit_limit, visits_after_route, visits_after_spec_return
 from flow import architecture as arch_mod
 from flow import srcorder
 
@@ -98,6 +98,8 @@ class State(TypedDict, total=False):
     hw_approved: bool
     owners: dict        # stage 2: role -> the failure text that role owns (05c2: repair, do not regenerate)
     sig: str            # stage 2: signature of the last failure
+    fail_stage: int     # brief 317: the stage whose gate evaluation ``fails`` and ``fail_gates`` come from (``sig`` and ``owners`` are stage 2's only)
+    fail_gates: list    # brief 317: declared (an undeclared key a node returns is dropped by LangGraph, so this never reached the state before)
     repeat: int         # stage 2: consecutive visits with an unchanged signature
     ledger: list        # brief 213 (R2): stage 2, one entry per failed visit (gates, finding, first failing check, files the repair before it changed)
     fp: dict            # brief 213 (R2): fingerprint of the repair roles' files at the last stage-2 gate evaluation
@@ -1436,11 +1438,18 @@ def vivado_busy_fault_stop(n: int, visits: dict, g: dict) -> dict:
     visits[str(n)] = visits.get(str(n), 1) - 1
     if visits[str(n)] <= 0:
         visits.pop(str(n), None)
-    msg = (f"Vivado busy: the {g.get('what', 'build')} was refused {g.get('refusals', '?')} times for the machine-wide Vivado limit "
-           f"(PIDs {g.get('pids') or 'unknown'}, limit {g.get('limit', '?')}) and the bounded wait of {g.get('waited_s', '?')} s ran out; nothing was built")
+    mem = g.get("kind") == "low_memory"
+    if mem:
+        have = f"only {g['available_mib']} MiB" if g.get("available_mib") is not None else "too little memory"
+        msg = (f"low memory: the {g.get('what', 'build')} was refused {g.get('refusals', '?')} times because {have} was free (the flow needs {g.get('need_gib', '?')} GiB) "
+               f"and the bounded wait of {g.get('waited_s', '?')} s ran out; nothing was built")
+    else:
+        msg = (f"Vivado busy: the {g.get('what', 'build')} was refused {g.get('refusals', '?')} times for the machine-wide Vivado limit "
+               f"(PIDs {g.get('pids') or 'unknown'}, limit {g.get('limit', '?')}) and the bounded wait of {g.get('waited_s', '?')} s ran out; nothing was built")
     return {"visits": visits, "stop": f"harness fault: {msg}",
-            "stop_detail": {"kind": "harness_fault", "cause": "vivado_busy", "stage": n, "message": msg, "refusals": g.get("refusals"),
-                            "waited_s": g.get("waited_s"), "pids": g.get("pids"), "limit": g.get("limit"), "visits_charged": 0}}
+            "stop_detail": {"kind": "harness_fault", "cause": "low_memory" if mem else "vivado_busy", "stage": n, "message": msg, "refusals": g.get("refusals"),
+                            "waited_s": g.get("waited_s"), "pids": g.get("pids"), "limit": g.get("limit"),
+                            **({"available_mib": g.get("available_mib"), "need_gib": g.get("need_gib")} if mem else {}), "visits_charged": 0}}
 
 
 def node_work(state: State) -> dict:
@@ -2704,7 +2713,7 @@ def _node_gate(state: State) -> dict:
         for rec in written:
             log_routing_event(rt, "repair_record_written", id=rec["id"], gate=rec["trigger"]["gate"], finding_id=rec["trigger"]["finding_id"],
                               signature_class=rec["trigger"]["signature_class"], files=rec["fix"]["files"][:6])
-    return {**out, "evidence": ev, "fails": [] if ok else fails, "fail_gates": [] if ok else fail_gates, "detail": "\n".join(detail)}
+    return {**out, "evidence": ev, "fails": [] if ok else fails, "fail_gates": [] if ok else fail_gates, "fail_stage": n, "detail": "\n".join(detail)}
 
 
 ARCH_FILES = ("architecture.yaml", "ARCHITECTURE.md")
@@ -2784,7 +2793,8 @@ def node_review(state: State) -> dict:
     hist.append({"n": n, "stage": st.name, "page": str(page), "passed": passed, "approval": decision,
                  "snapshot": snap["commit"], "visit": info["visits"], "used": dict(rt.meter.stage),
                  **({"gated": False} if ungated else {}),
-                 **({"fails": [str(f)[:300] for f in (state.get("fails") or [])[:6]]} if not passed and not ungated else {})})   # brief 234
+                 **({"fails": [str(f)[:300] for f in (state.get("fails") or [])[:6]], "fail_gates": [str(g) for g in (state.get("fail_gates") or [])]}
+                    if not passed and not ungated else {})})   # brief 234; brief 317: the names of the failed gates, for gates_last
     if n >= 2:                                    # brief 53: refresh the matrix with this stage's evidence for the index
         trace_record(rt.design, rt.session.root)
     rv.write_index(rt.design, hist, rt.cfg.role_models())
@@ -2876,8 +2886,35 @@ def route(state: State) -> str:
     return "work"
 
 
+def _gate_kind(name: str) -> str:
+    """A failed gate's kind: its name without the rule suffix (``standards_rtl:STD-RST-01`` is the ``standards_rtl`` gate)."""
+    return str(name).split(":")[0]
+
+
+def gates_superseded(state: dict) -> dict:
+    """Brief 317 (review 315 F12): the stages whose last gate entry failed only on gates that a later, passing entry of another stage checked again. Since
+    brief 309 stage 2 may fail on a constraint-type RPT-LL-02 (``report_gates``) and go on to stage 3, whose own gates include the report gate and pass; stage 2
+    then never passes, and ``gates_last`` read it as a failed gate (310's pre-registered measure: 2 of 9 against 4 of 9). ``{stage name: [the gates]}``. An entry
+    with no recorded gate names (a record made before this) is never superseded, and neither is a stage with a gate no later passing stage checks."""
+    hist = [h for h in state.get("history") or [] if h.get("gated", True)]
+    last: dict[str, int] = {}
+    for i, h in enumerate(hist):
+        last[h["stage"]] = i
+    out: dict[str, list[str]] = {}
+    for name, i in last.items():
+        h = hist[i]
+        failed = [_gate_kind(g) for g in h.get("fail_gates") or []]
+        if h["passed"] or not failed:
+            continue
+        later = {g for x in hist[i + 1:] if x["passed"] and x["stage"] != name for g in MACHINE[x["n"]].gates}
+        if all(g in later for g in failed):
+            out[name] = sorted(set(failed))
+    return out
+
+
 def gates_last(state: dict) -> dict:
-    return {h["stage"]: h["passed"] for h in state.get("history") or [] if h.get("gated", True)}
+    sup = gates_superseded(state)
+    return {h["stage"]: (True if h["stage"] in sup else h["passed"]) for h in state.get("history") or [] if h.get("gated", True)}
 
 
 def node_document(state: State) -> dict:
@@ -3036,6 +3073,30 @@ def node_advance(state: State) -> dict:
     return rq.safe_point(rt, state, _advance_core)
 
 
+def route_exhausted_stop(rt: Runtime, n: int, target: int, cause: str | None, rows: list[dict], visits: dict, state: dict) -> dict:
+    """Brief 317 (review 315 F4): the failure of stage ``n`` belongs to stage ``target``, whose visits are all used. Entering it would be refused before any gate ran
+    (310 p6 r3), so the run stops here instead, with the cause named: which stage failed, which stage owns the cause, the owner's lines and the others."""
+    lim = visit_limit(target, rt.cfg.run_limits)
+    used = int(visits.get(str(target), 0))
+    own = [r["line"] for r in rows if r["target"] == target]
+    rest = [r["line"] for r in rows if r["target"] != target]
+    tname = MACHINE[target].name
+    why = (f"stage {n} {MACHINE[n].name} failed; the cause belongs to stage {target} {tname}, which has no visits left ({used} of {lim} used); "
+           f"owner's failing line: {own[0][:200] if own else 'none recorded'}" + (f"; {len(own) - 1} more of its lines" if len(own) > 1 else "")
+           + (f"; {len(rest)} other lines are with stage {n}" if rest else ""))
+    upd: dict[str, Any] = {"visits": visits, "stop": why,
+                           "stop_detail": {"kind": "route_exhausted", "cause": cause, "from_stage": n, "from_stage_name": MACHINE[n].name, "owner_stage": target,
+                                           "owner_stage_name": tname, "visits_used": used, "limit": lim, "gates": list(state.get("fail_gates") or []),
+                                           "failing_line": own[0][:200] if own else None, "owner_lines": [x[:200] for x in own[:6]],
+                                           "other_lines": [x[:200] for x in rest[:6]]}}
+    hist = state.get("history") or []
+    if hist and hist[-1].get("gated", True):
+        upd["history"] = [*hist[:-1], {**hist[-1], "cause": cause, "routed_to": {"stage": target, "stage_name": tname, "refused": "no visits left"},
+                                       "routed_by_line": [{"line": r["line"][:300], "cause": r["cause"], "stage": r["target"]} for r in rows[:12]]}]
+    log_routing_event(rt, "route_refused_no_visits", from_stage=n, to_stage=target, visits_used=used, limit=lim)
+    return upd
+
+
 def _advance_core(rt: Runtime, n: int, state: State) -> dict:
     hist = state.get("history") or []
     last = hist[-1] if hist else {}
@@ -3058,18 +3119,22 @@ def _advance_core(rt: Runtime, n: int, state: State) -> dict:
     if fails:
         if fails == ["reviewer asked for changes"]:
             return {"stage": n}
+        rows = route_lines(MACHINE[n], fails)                       # brief 317: every line on its own; the earliest owner decides, all the lines are kept
         cause = classify(MACHINE[n], fails)
         target = route_failure(MACHINE[n], cause)
         if n == 2 and target == 0 and any("held by spec.yaml" in f for f in fails):
             log_routing_event(rt, "const_id_routed_to_spec_yaml_owner", to_stage=0)       # brief 82P6
         old_v = state.get("visits") or {}
         visits = visits_after_route(old_v, n, target)               # brief 234: a loop back re-validates the stages it passes again
+        if target != n and int(visits.get(str(target), 0)) >= visit_limit(target, rt.cfg.run_limits):
+            return route_exhausted_stop(rt, n, target, cause, rows, visits, state)      # brief 317: never route to a stage with no visits left
         if visits != old_v:
             log_routing_event(rt, "route_back_fresh_visits", from_stage=n, to_stage=target,
                               reset=[k for k in sorted(old_v) if visits.get(k) != old_v.get(k)])
         upd: dict[str, Any] = {"stage": target, "visits": visits}
         if hist and hist[-1].get("gated", True):
-            hist = [*hist[:-1], {**hist[-1], "cause": cause, "routed_to": {"stage": target, "stage_name": MACHINE[target].name}}]   # brief 234: where this failure went
+            hist = [*hist[:-1], {**hist[-1], "cause": cause, "routed_to": {"stage": target, "stage_name": MACHINE[target].name},   # brief 234: where this failure went
+                                 "routed_by_line": [{"line": r["line"][:300], "cause": r["cause"], "stage": r["target"]} for r in rows[:12]]}]    # brief 317: and why, line by line
             upd["history"] = hist
         return upd
     if n == 9 or (rt.cfg.stop_after is not None and n >= rt.cfg.stop_after):
@@ -3616,7 +3681,8 @@ def summary(rt: Runtime, state: dict) -> dict:
                 rt.run_dir, rt.cfg.verif_profile, rt.cfg.verif_sets, rt.design)},
             "constants": constants_summary(rt),
             **portable_summary(rt),
-            "gates_last": {h["stage"]: h["passed"] for h in hist if h.get("gated", True)},   # 68F: not an entry that ran no gate
+            "gates_last": gates_last(state),      # 68F: not an entry that ran no gate; brief 317: a later passing gate of the same kind supersedes an earlier false
+            "gates_superseded": gates_superseded(state),   # brief 317: which stages that rewrote, and on which gates
             "approvals": [{"n": h["n"], **h["approval"]} for h in hist],
             "permissions": __import__("agent.core.permissions", fromlist=["x"]).summarise(rt.run_dir, _policy(rt)),      # brief 222: the mode and every gated decision
             **({"plan_estimate": json.loads((rt.run_dir / "plan_estimate.json").read_text())} if (rt.run_dir / "plan_estimate.json").is_file() else {}),

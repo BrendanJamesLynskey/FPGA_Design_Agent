@@ -234,11 +234,19 @@ def stop_diagnosis(n: int, limit: int, state: dict[str, Any]) -> tuple[str, dict
     gate(s), the role(s) that owned the failure, the failing assertion, and how many consecutive visits had the same failure
     signature. Facts only, from the evidence the graph already holds (tool output, never a prompt)."""
     ev = state.get("evidence") or {}
-    owners = state.get("owners") or {}
-    sig = str(state.get("sig") or "")
+    lf = last_failure(state)
+    # brief 317 (review 315 F5): ``sig``, ``owners`` and the simulate evidence are written by the stage 2 gate only, so after a failure of any other stage they
+    # are the last stage 2 failure's. The stop names the gate, role and assertion of the stage whose failure it is (``fail_stage``, or the last failed gate
+    # in the history for a record without it), from that gate's own result (``fail_gates``, ``fails``), never from the leftovers.
+    src = state.get("fail_stage")
+    if src is None and lf:
+        src = lf["stage"]
+    own2 = src in (None, 2)
+    owners = (state.get("owners") or {}) if own2 else {}
+    sig = str(state.get("sig") or "") if own2 else ""
     gates: list[str] = []
     roles: list[str] = []
-    for part in sig.split("|"):
+    for part in sig.split("|") if sig else []:
         role, _, tag = part.partition(":")
         key = tag.split(":")[0].split(" ")[0]
         if key.startswith("verif"):
@@ -249,22 +257,25 @@ def stop_diagnosis(n: int, limit: int, state: dict[str, Any]) -> tuple[str, dict
             gates.append(g)
         if role and role not in roles:
             roles.append(role)
-    if not gates:                                        # a stage other than 2: the gate lines the stage failed on
+    if not gates and not own2:                           # another stage: the gates that failed, by their own names (the gate's own result)
+        gates = [str(g) for g in (state.get("fail_gates") or [])[:4]] or [str(f)[:90] for f in (state.get("fails") or [])[:2]]
+    elif not gates:
         gates = [str(f)[:90] for f in (state.get("fails") or [])[:2]]
-    ff = ((ev.get("simulate") or {}).get("first_failure")) or {}
+    ff = ((ev.get("simulate") or {}).get("first_failure")) or {} if own2 else {}
     assertion = ""
     if ff:
         msgs = [m for m in ff.get("message", []) if "cocotb run failed" not in m] or ff.get("message", [])    # skip the wrapper's line
         assertion = f"{ff.get('test')}: " + " | ".join(msgs[:2]) + (f" ({ff['where']})" if ff.get("where") else "")
-    elif (ev.get("verif") or {}).get("first_failed"):
+    elif own2 and (ev.get("verif") or {}).get("first_failed"):
         vf = verif_failures(ev.get("verif"), ev.get("verif_level") or "V3", limit=3)
         assertion = vf[0] if vf else ""
     assertion = assertion[:240]
-    lf = last_failure(state)
     if not gates and lf:                                 # the entry was refused before any gate ran: name the failure that led here
         gates = [str(f)[:90] for f in (lf.get("fails") or [])[:3]] or [f"stage {lf['stage']} {lf.get('stage_name') or ''} (gate names not recorded)".replace("  ", " ")]
-    rep = int(state.get("repeat") or 0)
-    detail = {"stage": n, "limit": limit, "gates": gates, "roles": roles, "owners_last_visit": sorted(owners),
+    rep = int(state.get("repeat") or 0) if own2 else 0
+    fails_now = [str(f) for f in (state.get("fails") or []) if f != "reviewer asked for changes"] or [str(f) for f in ((lf or {}).get("fails") or [])]
+    detail = {"kind": "visit_limit", "stage": n, "limit": limit, "gates": gates, "failing_line": fails_now[0][:240] if fails_now else None,
+              "failed_stage": src, "roles": roles, "owners_last_visit": sorted(owners),
               "last_failing_assertion": assertion or None, "same_signature_visits": rep + 1 if sig else None,
               "last_fails": [str(f)[:200] for f in (state.get("fails") or [])[:4]],
               "last_failed_gate": ({"stage": lf["stage"], "stage_name": lf.get("stage_name"), "visit": lf.get("visit"),
@@ -272,6 +283,8 @@ def stop_diagnosis(n: int, limit: int, state: dict[str, Any]) -> tuple[str, dict
                                    if lf else None),
               **({"ledger": state["ledger"]} if state.get("ledger") else {})}
     why = f"stage {n} visited more than {limit} times; last failing gate: {', '.join(gates) or 'none recorded'}"
+    if not own2 and fails_now and gates and fails_now[0][:90] not in "".join(gates):
+        why += f" (failing line: {fails_now[0][:160]})"        # brief 317: the gate's own line, for a gate name alone does not say what failed
     if lf and lf["stage"] != n:                          # the failed stage is not the refused one: say which stage failed and where it sent the run
         to = lf.get("routed_to") or {}
         why += (f"; the failure was in stage {lf['stage']} {lf.get('stage_name') or ''}".replace("  ", " ")

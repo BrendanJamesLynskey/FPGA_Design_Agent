@@ -78,7 +78,9 @@ preflight() {
   avail_kb="$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)"
   need_kb=$((MIN_AVAIL_GB * 1024 * 1024))
   if [ "$avail_kb" -lt "$need_kb" ]; then
-    die "only $((avail_kb / 1024)) MiB available, need ${MIN_AVAIL_GB} GiB; close something (Chrome, other builds) and retry"
+    # brief 317: exit 69 (EX_UNAVAILABLE) says "refused for too little free memory, nothing ran": the agent's build tool waits and retries on it, like 75
+    echo "run_vivado: only $((avail_kb / 1024)) MiB available, need ${MIN_AVAIL_GB} GiB; close something (Chrome, other builds) and retry" >&2
+    exit 69
   fi
   echo "run_vivado: preflight ok ($((avail_kb / 1024)) MiB available, no other Vivado)"
 }

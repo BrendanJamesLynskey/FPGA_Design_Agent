@@ -322,7 +322,9 @@ def run_subagent_cc(rt, plan: dict[str, Any]) -> dict[str, str]:
     text = str(res.get("result", ""))
     from agent.graph.run import record_role_message
     record_role_message(rt, plan["role"], text if not res.get("is_error") else "")      # brief 82P6 (P3)
-    if res.get("is_error") and any(k in text.lower() + err.lower() for k in ("login", "authenticat", "oauth", "401")):
+    from agent.core import model_faults                       # brief 317: a usage or rate limit, an overloaded reply, a call that hung: the model service's, not the design's
+    mfault = model_faults.classify(res, text, err, timed_out, not info["tool_calls"] and not (info["tokens"]["input"] + info["tokens"]["output"]))
+    if mfault is None and res.get("is_error") and any(k in text.lower() + err.lower() for k in ("login", "authenticat", "oauth", "401")):
         raise ArmBlocked("Claude Code could not authenticate: " + text[:200])
     turns = int(res.get("num_turns") or 0)
     rt.meter.add_turns(turns, info["tokens"]["input"] + info["tokens"]["output"])     # brief 265: under the meter's lock
@@ -331,13 +333,17 @@ def run_subagent_cc(rt, plan: dict[str, Any]) -> dict[str, str]:
            "turns": turns, "max_turns": left, "tool_calls": info["tool_calls"], "wall_s": secs, "timed_out": timed_out,
            "subtype": res.get("subtype"), "is_error": res.get("is_error"), "tokens": info["tokens"],
            "cost_usd": "unreported", "plan_cost_estimate_usd": res.get("total_cost_usd"),
-           "init": init_report(info["init"]), "stderr_tail": err[-500:]}
+           "init": init_report(info["init"]), "stderr_tail": err[-500:], **({"harness_fault": mfault} if mfault else {})}
     from agent.models.config import ROLE_PURPOSE
     ent = rt.resolver.entry(ROLE_PURPOSE[plan["role"]], plan["stage"])           # brief 108: which table entry made this call
     rec.update(purpose=ent.purpose, endpoint=ent.endpoint, entry_hash=ent.hash, table_hash=rt.resolver.table.hash)
     with (rt.run_dir / "claude_code_calls.jsonl").open("a") as f:
         f.write(json.dumps(rec) + "\n")
     rt.resolver.log_text_call(ent, secs, tokens=info["tokens"]["input"] + info["tokens"]["output"])
+    if mfault:                                                   # brief 317: stop at once; the visit is given back by the node (visits_charged 0), the tokens are in the meter
+        from agent.graph.run import HarnessFault
+        raise HarnessFault(mfault["message"], {"role": plan["role"], "cause": mfault["cause"], "message": mfault["message"], "call": tag, "wall_s": secs,
+                                               "model": model, "claude_code_version": ver})
     written = {str(p.relative_to(rt.design)): "" for p in rt.design.rglob("*")
                if p.is_file() and "build" not in p.parts and "__pycache__" not in p.parts
                and p.stat().st_mtime > before.get(str(p), 0)}
