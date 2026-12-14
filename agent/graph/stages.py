@@ -436,6 +436,8 @@ def _classify_text(stage: Stage, fails: list[str]) -> str | None:
 def _groups(stage: Stage, fails: list[str]) -> list[list[str]]:
     """Brief 317: the lines of a failure grouped for routing. A line stands alone, except the lines that are one finding told in several rows: the report-gate rows
     (one cause for the set, :func:`report_gate_cause`) and the resource-sanity rows (stage 4, :func:`resource_cause`, which reads them together)."""
+    if stage.n == 9:                       # the stage 9 rules read the lines together (a missing bring-up file also makes the later bring-up and sign-off lines fail)
+        return [list(fails)] if fails else []
     out: list[list[str]] = []
     rep: list[str] = []
     res: list[str] = []
