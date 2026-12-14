@@ -182,3 +182,55 @@ def test_the_replay_over_the_310_records_gives_the_recorded_counts():
     p5, p6 = m.replay("p5_async_fifo"), m.replay("p6_glitchfree_mux")
     assert p5["visits_recorded"] == {"0": 2, "1": 2, "2": 1, "3": 5} and p5["visits_under_the_fix_at_most"] == {"0": 2, "1": 2, "2": 1, "3": 3}
     assert p6["visits_recorded"] == {"0": 2, "1": 4, "2": 7, "3": 2} and p6["visits_under_the_fix_at_most"] == {"0": 2, "1": 4, "2": 6, "3": 1}
+
+
+class RealScriptBusy:
+    """The real flow/run_vivado.sh with the busy count forced to 1 (no Vivado starts): its real refusal branch, exit code and message."""
+
+    def __init__(self, fake: Path):
+        self.extra = {"VIVADO": str(fake), "MIN_AVAIL_GB": "0", "FDA_VIVADO_MAX": "1", "FDA_TEST_VIVADO_RUNNING": "1"}
+        self.builds = 0
+
+    def run(self, kind, argv, cwd, env=None, timeout=600):
+        from agent.core.runner import LocalRunner
+        self.builds += kind == "build"
+        return LocalRunner().run(kind, argv, cwd, {**(env or {}), **self.extra}, timeout)
+
+
+def _real_refusal_session(session, tmp_path):
+    import shutil
+    if not shutil.which("systemd-run"):
+        pytest.skip("needs systemd-run (the build PC)")
+    fake = tmp_path / "vivado"
+    fake.write_text("#!/bin/sh\nexit 1\n")
+    fake.chmod(0o755)
+    session.runner = RealScriptBusy(fake)
+    assert (session.root / "flow" / "run_vivado.sh").is_file()
+    _old_build(session.design)                                       # the earlier build the script puts back: exit_code 0
+    return session
+
+
+def test_the_real_refusal_branch_is_never_ok_never_stamped(session, tmp_path, monkeypatch):
+    """Planner's note: drive the real run_vivado.sh refusal (preflight fails, earlier build put back, exit), not a hand-written result."""
+    monkeypatch.setenv("FDA_VIVADO_WAIT_S", "0")
+    s = _real_refusal_session(session, tmp_path)
+    r = dispatch(s, "build", {"until": "synth"})
+    assert r["ok"] is False and r["status"] == "refused: Vivado busy" and "build_stamp" not in r
+    lin = s.design / "build" / "lineage.json"
+    assert not lin.exists() or "build:base" not in json.loads(lin.read_text()).get("stamps", {})          # the new sources were not stamped as built
+    assert json.loads((s.design / "build" / "base" / "run.json").read_text())["build_stamp"] == "0ceed3fe"   # the earlier build is back, untouched
+
+
+def test_the_gates_build_stops_the_run_and_is_not_a_visit(rt, session, tmp_path, monkeypatch):
+    """The gate's own build (agent.graph.run._build) meets the real refusal: no gate on old reports, a harness fault, the visit given back."""
+    monkeypatch.setenv("FDA_VIVADO_WAIT_S", "0")
+    s = _real_refusal_session(session, tmp_path)
+    s.permissions_run_dir = rt.run_dir
+    rt.session = s
+    with pytest.raises(gr.VivadoBusy):
+        gr._build(rt, "synth")
+    assert not (rt.run_dir / "build_cache_base.json").exists()       # a refusal is not cached as a build result
+    monkeypatch.setattr(gr, "_node_gate", lambda state: gr._build(rt, "synth"))
+    out = gr.node_gate({"run_id": rt.run_id, "stage": 3, "visits": {"3": 3}})
+    assert out["stop"].startswith("harness fault:") and out["visits"] == {"3": 2}
+    assert out["stop_detail"]["cause"] == "vivado_busy" and out["stop_detail"]["visits_charged"] == 0

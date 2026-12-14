@@ -78,6 +78,10 @@ class HarnessFault(ArmBlocked):
         self.detail = detail or {}
 
 
+class VivadoBusy(HarnessFault):
+    """Brief 314: the gate's build was refused for the machine-wide Vivado limit and the bounded wait ran out (``detail`` is the ``gave_up`` record)."""
+
+
 class State(TypedDict, total=False):
     detail: str
     run_id: str
@@ -1423,7 +1427,11 @@ def vivado_busy_stop(rt: Runtime, n: int, visits: dict, n0: int) -> dict | None:
     from agent.core import vivado_busy as _vb
     if _vb.gave_up_count(rt.run_dir) <= n0:
         return None
-    g = _vb.last_gave_up(rt.run_dir) or {}
+    return vivado_busy_fault_stop(n, visits, _vb.last_gave_up(rt.run_dir) or {})
+
+
+def vivado_busy_fault_stop(n: int, visits: dict, g: dict) -> dict:
+    """The state update for a wait that ran out in stage ``n``: stop as a harness fault (cause vivado_busy) and give the stage's visit back."""
     visits = dict(visits)
     visits[str(n)] = visits.get(str(n), 1) - 1
     if visits[str(n)] <= 0:
@@ -1883,6 +1891,9 @@ def _build(rt: Runtime, until: str, variant: str = "base") -> dict:
             waited += VIVADO_POLL_S
             _run_event(rt, "slot_wait", getattr(rt.session, "stage", None), waited_s=round(waited), reason="another Vivado holds the PC's slot")
             b = dispatch(rt.session, "build", {"until": until, "variant": variant})
+        if b.get("vivado_busy"):                          # brief 314: refused, and the wait ran out: no build, no cache entry, no gate on old reports
+            from agent.core import vivado_busy as _vb
+            raise VivadoBusy(str(b.get("output", ""))[:300], _vb.last_gave_up(rt.run_dir) or {"what": "build", "refusals": b.get("refusals"), "waited_s": b.get("waited_s")})
         if not b.get("ok"):
             rt.last_build_output = str(b.get("output", ""))[-2000:]
         cache.write_text(json.dumps({"sources": key, "until": until, "ok": bool(b.get("ok"))}))
@@ -2382,6 +2393,14 @@ def services_failure(rt: Runtime, state: State, ev: dict, owners: dict, out: dic
 
 
 def node_gate(state: State) -> dict:
+    """Brief 314: the gate's build can meet a busy machine whose wait ran out; that is a harness fault with the visit given back, never a gate result."""
+    try:
+        return _node_gate(state)
+    except VivadoBusy as e:
+        return vivado_busy_fault_stop(state["stage"], state.get("visits") or {}, e.detail)
+
+
+def _node_gate(state: State) -> dict:
     rt, n = _rt(state), state["stage"]
     if state.get("stop"):
         return {}
