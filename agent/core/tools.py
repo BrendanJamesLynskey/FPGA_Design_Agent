@@ -255,6 +255,11 @@ def write_file(s: Session, path: str, content: str) -> dict:
             f"not written: {rel.name} is also the name of a test-shell file (@shell/rtl/{rel.name}); the shell's modules are "
             f"compiled into every build and the scorer refuses a file of that name, so a design file cannot carry it. Instantiate "
             f"the shell's module instead, or put your own module in a file with another name.")}
+    refuse = getattr(s.jail, "content_refusal", None)
+    if refuse is not None:                            # brief 316 (review 315 F3): a role may not add a waiver comment to a source file
+        why = refuse(rel.as_posix(), content)
+        if why:
+            raise SecurityError("role", f"the {s.jail.role} sub-agent may not write {rel}: {why}")
     if s.jail.policy is not None:                     # brief 102: contract changes and build.yaml coverage, before anything is written
         s.jail.policy.check_content(rel.as_posix(), content)
     bad = check_artefact(str(rel), content)

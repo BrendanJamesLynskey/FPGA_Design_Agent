@@ -21,6 +21,7 @@ from pathlib import Path
 
 from agent.core.security import PathJail, SecurityError
 from agent.core.session import Session
+from agent.graph.built_check import PROPOSALS_FILE
 from flow.architecture import CHANGE_REQUEST
 
 #: brief 254: the gap report of brief 229. Every role the note reaches (the Modeller, the Verifier and the Designer, stages 1 to 9) may write it; before this the
@@ -52,7 +53,8 @@ ROLES: dict[str, dict[str, tuple[str, ...]]] = {
     "tests": {"read": ("spec.yaml", "model.py", "data/*", "tests/*", "verif/*", "probes.yaml", "BRINGUP.md", "hw_checks.py", GAP_REPORT),
               "write": ("tests/*", "verif/*", "hw_checks.py", GAP_REPORT)},       # hw_checks.py: stage 9 bring-up checks, against the model
     "rtl": {"read": ("*",), "write": ("rtl/*", "build.yaml", "design.xdc", "probes.yaml", "BRINGUP.md",
-                                      "ARCHITECTURE.md", "architecture.yaml", "hw_checks.py", "lint/*", "BUILD_NOTE.md", GAP_REPORT)},
+                                      "ARCHITECTURE.md", "architecture.yaml", "hw_checks.py", "lint/*", "BUILD_NOTE.md", GAP_REPORT,
+                                      PROPOSALS_FILE)},       # brief 316: lint/* stays for stubs; a waiver file in it is refused (resolve), proposals go to PROPOSALS_FILE
 }
 #: tool names each role may call at all (on top of the stage's own list)
 ROLE_TOOLS = {"clarify": {"read_file", "write_file", "list_files", "search_docs", "load_skill"},
@@ -97,6 +99,11 @@ class RoleJail(PathJail):
                                         f"for a new approval (brief 05d). To ask for one, write {CHANGE_REQUEST} in the design directory: a mapping with "
                                         f"'reason' (why the architecture must change) and 'change' (the edit you propose, as a diff or in words); the run "
                                         f"then goes back to the architecture stage with both, and the approval step decides (brief 309)")
+        if write:                                              # brief 316 (review 315 F3): a file the gates read to excuse a finding is a person's, in every role
+            from agent.graph.built_check import waiver_refusal
+            why = waiver_refusal(inside)
+            if why:
+                raise SecurityError("role", f"the {self.role} sub-agent may not write {inside}: {why}")
         if write and inside in (APPROVALS_FILE, REQUIREMENTS_DOC, VERIFICATION_PLAN_DOC, DESIGN_SPEC_DOC):
             raise SecurityError("role", f"the {self.role} sub-agent may not write {inside}: the generated documents are written by code from the records, "
                                         f"and an approval ({APPROVALS_FILE}) is the user's alone (brief 267)")
@@ -122,6 +129,19 @@ class RoleJail(PathJail):
         if not self._ok(inside, self.rules["write" if write else "read"]):
             raise SecurityError("role", f"the {self.role} sub-agent may not {'write' if write else 'read'} {inside}")
         return real
+
+
+def content_refusal(self, rel: str, content: str) -> str | None:
+    """Brief 316: the text a write is refused with when it adds a waiver comment to a source file (the count in the file may not rise), else None."""
+    from agent.graph.built_check import inline_waiver_refusal
+    try:
+        old = (self.root / rel).read_text(errors="replace") if (self.root / rel).is_file() else None
+    except OSError:
+        old = None
+    return inline_waiver_refusal(rel, content, old)
+
+
+RoleJail.content_refusal = content_refusal
 
 
 def role_session(s: Session, role: str) -> Session:
