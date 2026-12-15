@@ -176,7 +176,8 @@
    444,
    445,
    446,
-   447
+   447,
+   448
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -191,7 +192,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 125,
+   "changes_n": 126,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -266,6 +267,13 @@
    "ic286_med": 4.9,
    "ic286_rows": 37,
    "ic286_thr": 3,
+   "kh_a": 0.381,
+   "kh_b": 0.085,
+   "kh_c": 0.396,
+   "kh_d": 0.679,
+   "kh_dp": 0.485,
+   "kh_mdd": 0.149,
+   "kh_n": 43,
    "kr_cost": 79.71,
    "kr_cut_runs": 9,
    "kr_reached": 7,
@@ -3006,6 +3014,13 @@
     "pages": [],
     "pr": 447,
     "title": "Two gaps in what a passing run means were closed. First"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 448,
+    "title": "Whether a lookup from a gate code or a design feature to the right know-how skills picks better than the current skill search was tested before anything was wired in. Two small lookups were derived from the skills' own text"
    }
   ],
   "smaller": {
@@ -4383,12 +4398,40 @@
       }
      ],
      "text": "Two gaps in what a passing run means were closed. First, only the design stage ran the lint, the simulation and the verification checks, but the design agent could change the RTL at every later stage: in the saved records of the nine runs that reached the programming pause, five (four of five, then one of four) had RTL written after the last design-stage visit. The design stage now records a fingerprint of every file its checks read; any later stage that finds one changed first runs those checks again on the current files, and if they fail the run goes back to the design stage and nothing is built on it (re-running was chosen over only re-routing because it costs minutes of computer time and no model calls, and only when a file changed). Second, the design agent could write the file that excuses lint, report and standards findings, and did so in three saved runs, one of them a paused run. No agent role can now write a waiver file or add a waiver comment to a source file; what it believes should be waived goes to a proposals file that no check reads, and every run record keeps the waivers in force and their fingerprint. Waiver lists inside files the agent still writes, and the synthesis-report checks of a stage that builds, are not covered and are listed in the report. The tests were written first and failed on the old code. The saved runs were replayed, not run again: five paused runs would have been re-checked and one would have lost a waiver; no pass or fail is claimed. No board, no synthesis run, no model run."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/318_know_how_maps_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/318_know_how_maps_report.md"
+      },
+      {
+       "path": "results/318_know_how_maps/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/318_know_how_maps/README.md"
+      },
+      {
+       "path": "results/318_know_how_maps/scores.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/318_know_how_maps/scores.json"
+      },
+      {
+       "path": "results/318_know_how_maps/related_structures.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/318_know_how_maps/related_structures.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-14",
+       "n": 448,
+       "title": "318: two know-how maps (feature to skills, gate code to skills) tested on 43 saved pilot failures against labels fixed first (no detectable gain over the current skill index; nothing wired in)"
+      }
+     ],
+     "text": "Whether a lookup from a gate code or a design feature to the right know-how skills picks better than the current skill search was tested before anything was wired in. Two small lookups were derived from the skills' own text, the section vocabulary and the repository's documentation, with a source on every edge, and scored on 43 saved pilot failures against lists of skills a reviewer would load, written first by the agent and then by a second model working blind (they shared at least one skill for all but one of the items). The measure was the share of the labelled skills found in the top six. The current search found 0.381; the code lookup alone 0.085 (it had no answer for half the failures, which name no code any skill names); the lookup followed by the search 0.396, no better than the search alone, since 0.149 was the smallest difference this many items could detect. A lookup of the most similar earlier failure found 0.679, but 0.485 when the similar failure had to come from a different design, which is below the same threshold. Nothing was wired into the agent. The labels were made by a model, the same one that built the lookups, with a second model as a check; no person labelled. Related structures (graph, rule table, case-based, facets, failure-mode table, code index) were compared in writing first. No board, no synthesis, no agent run."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 125 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 126 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4403,7 +4446,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 125,
+   "changes_n": 126,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -4478,6 +4521,13 @@
    "ic286_med": 4.9,
    "ic286_rows": 37,
    "ic286_thr": 3,
+   "kh_a": 0.381,
+   "kh_b": 0.085,
+   "kh_c": 0.396,
+   "kh_d": 0.679,
+   "kh_dp": 0.485,
+   "kh_mdd": 0.149,
+   "kh_n": 43,
    "kr_cost": 79.71,
    "kr_cut_runs": 9,
    "kr_reached": 7,
