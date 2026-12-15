@@ -405,6 +405,7 @@ def _driver(monkeypatch):
     import agent.access
     import agent.models
     monkeypatch.setattr(agent.access, "require_or_exit", lambda *a, **k: None)
+    monkeypatch.setenv("PATH", LT._env()["PATH"])        # brief 320: the driver runs a bare `lake`; elan's folder is on PATH only in a login shell
     return m, agent.models
 
 
