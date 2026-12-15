@@ -129,3 +129,43 @@ def test_the_real_vivado_rows_of_242s_replays_are_recognised_by_content():
         got = E.parse_exceptions((d / "exceptions_ignored_synth.rpt").read_text())
         assert keys and got and all(E.is_flow_pair_bound(r, {}, keys, set()) for r in got), n
         assert not any(E.is_flow_pair_bound(r, {}, keys, {k for k in keys}) for r in got), n      # the design bounding the pair too: not excused
+
+
+# ---- the flow writes no bound beside a clock group that the design wrote for the same pair -----------------------------------------------------------
+# Measured (results/319_clock_objects_xpm_exceptions/gate_verdicts.json, plant_cg, Vivado 2026.1, xck26): a design group over the FIFO's two clocks, named by their
+# Vivado clock names (sys_clk_pin, gt_refclk), while the flow wrote its pair bound by port: Vivado listed both flow rows "Totally overridden path by CG 8", the
+# gate failed on rows of known_post.xdc, which nothing in design.xdc could change, and the cause (the design's group) was in TIMING-24.
+GRAY_TOP = """
+module top (input logic clk_a, input logic clk_b, input logic [3:0] g, output logic [3:0] q);
+    logic [3:0] s;
+    xpm_cdc_gray u_g (.src_clk(clk_a), .src_in_bin(g), .dest_clk(clk_b), .dest_out_bin(s));
+    always_ff @(posedge clk_b) q <= s;
+endmodule
+"""
+NAMED_XDC = ("create_clock -name sys_a -period 40.0 [get_ports clk_a]\ncreate_clock -name gt_b -period 6.4 [get_ports clk_b]\n")
+GRAY = {"clock_relations": [{"between": ["a", "b"], "kind": "async", "reason": "unrelated oscillators"}],
+        "crossings": [{"from": "a", "to": "b", "signal": "g", "primitive": "xpm_cdc_gray"}]}
+
+
+def _plan(tmp_path, xdc):
+    from agent.tests.test_242_clock_groups import design
+    from flow import known_constraints as KC
+    ctx, x = design(tmp_path, GRAY, xdc=xdc, top=GRAY_TOP)
+    return KC.clock_group_plan(ctx, x)
+
+
+def test_the_pair_is_bounded_when_the_design_has_no_group(tmp_path):
+    p = _plan(tmp_path, NAMED_XDC)
+    assert len(p["written"]) == 1 and p["written"][0].get("mode") == "bound"
+
+
+def test_no_bound_is_written_beside_a_design_group_that_separates_the_pair_by_vivado_clock_names(tmp_path):
+    p = _plan(tmp_path, NAMED_XDC + "set_clock_groups -asynchronous -group [get_clocks sys_a] -group [get_clocks gt_b]\n")
+    assert not p["written"] and "design's" in p["skipped"][0]["why"], p
+
+
+def test_a_design_group_that_does_not_separate_the_pair_does_not_stop_the_bound(tmp_path):
+    """A group of one clock with a third clock (310's usr_cclk against the board clock) says nothing about the pair."""
+    xdc = NAMED_XDC + "create_clock -name usr -period 10.0 [get_pins u_x/CCLK]\nset_clock_groups -asynchronous -group [get_clocks sys_a] -group [get_clocks usr]\n"
+    p = _plan(tmp_path, xdc)
+    assert len(p["written"]) == 1 and p["written"][0].get("mode") == "bound", p
