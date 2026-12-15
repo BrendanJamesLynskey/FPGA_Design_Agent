@@ -19,7 +19,8 @@
    "2026-12-10",
    "2026-12-11",
    "2026-12-13",
-   "2026-12-14"
+   "2026-12-14",
+   "2026-12-15"
   ],
   "prs": [
    232,
@@ -177,7 +178,8 @@
    445,
    446,
    447,
-   448
+   448,
+   449
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -192,7 +194,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 126,
+   "changes_n": 127,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3021,6 +3023,13 @@
     "pages": [],
     "pr": 448,
     "title": "Whether a lookup from a gate code or a design feature to the right know-how skills picks better than the current skill search was tested before anything was wired in. Two small lookups were derived from the skills' own text"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 449,
+    "title": "Four tests in the flow test suite had been reported as failing on the unmodified main branch. Three of them read the private prompt text and fail wherever the private repository is not at its pinned commit"
    }
   ],
   "smaller": {
@@ -4426,12 +4435,36 @@
       }
      ],
      "text": "Whether a lookup from a gate code or a design feature to the right know-how skills picks better than the current skill search was tested before anything was wired in. Two small lookups were derived from the skills' own text, the section vocabulary and the repository's documentation, with a source on every edge, and scored on 43 saved pilot failures against lists of skills a reviewer would load, written first by the agent and then by a second model working blind (they shared at least one skill for all but one of the items). The measure was the share of the labelled skills found in the top six. The current search found 0.381; the code lookup alone 0.085 (it had no answer for half the failures, which name no code any skill names); the lookup followed by the search 0.396, no better than the search alone, since 0.149 was the smallest difference this many items could detect. A lookup of the most similar earlier failure found 0.679, but 0.485 when the similar failure had to come from a different design, which is below the same threshold. Nothing was wired into the agent. The labels were made by a model, the same one that built the lookups, with a second model as a check; no person labelled. Related structures (graph, rule table, case-based, facets, failure-mode table, code index) were compared in writing first. No board, no synthesis, no agent run."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/320_flow_tests_waiver_lists_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/320_flow_tests_waiver_lists_report.md"
+      },
+      {
+       "path": "results/320_flow_tests_waiver_lists/recount.txt",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/320_flow_tests_waiver_lists/recount.txt"
+      },
+      {
+       "path": "flow/tests/test_320_waiver_trust.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/tests/test_320_waiver_trust.py"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-15",
+       "n": 449,
+       "title": "320: four flow tests explained and fixed, agent-added waiver lists ignored, translate_off scanned in agent files, report gates on later builds"
+      }
+     ],
+     "text": "Four tests in the flow test suite had been reported as failing on the unmodified main branch. Three of them read the private prompt text and fail wherever the private repository is not at its pinned commit, which is every workstation checkout and every working copy; the build server checks it out at the pin, so they run there. They now skip, naming that reason, when the prompts are not available. The fourth asked the Lean tool for its version from the wrong folder and recorded the default toolchain instead of the pinned one; it now asks from inside the project. Separately, three lists inside files the design and verification agents write could excuse a finding: the clock-crossing waivers in the architecture file, the waivers in the test plan and the waivers in the state-machine coverage file. An agent run now takes a copy of them before its first role speaks, and an entry that is neither in that copy nor in a file only the owner writes excuses nothing; the gate result lists it as ignored. A region switched off with a synthesis pragma in a file the agent wrote is now scanned by the standards and portability checks instead of skipped. The checks of the synthesis report also run at the later stages that rebuild, because two of the eighteen saved runs wrote RTL after the synthesis stage. The waiver tests were written first and failed on the old code. Not changed: lint itself, two further agent-written files that soften a check (the declared crossing types and the formal depth justifications), and a second agent run in the same design takes the first run's waivers as its starting point. No board, no synthesis, no agent run."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 126 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 127 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4446,7 +4479,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 126,
+   "changes_n": 127,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
