@@ -119,3 +119,13 @@ def test_the_310_gate_record_has_the_row_this_reproduces():
     rec = json.loads((ROOT / "results/310_failed_pilots_rerun/p5_async_fifo/run3/run_record.json").read_text())
     text = json.dumps(rec)
     assert f"From={FROM25} Through=* To={TOGT} Setup=max_dpo=6.4" in text
+
+
+def test_the_real_vivado_rows_of_242s_replays_are_recognised_by_content():
+    """Real ``report_exceptions -ignored`` text and the flow's real known_post.xdc (Vivado 2026.1, the replays of 242's p5 designs)."""
+    for n in ("replay_p5", "replay_r2", "replay_r3"):
+        d = ROOT / "results/242_clock_groups" / n / "records"
+        keys = E.datapath_bound_keys((d / "known_post.xdc").read_text())
+        got = E.parse_exceptions((d / "exceptions_ignored_synth.rpt").read_text())
+        assert keys and got and all(E.is_flow_pair_bound(r, {}, keys, set()) for r in got), n
+        assert not any(E.is_flow_pair_bound(r, {}, keys, {k for k in keys}) for r in got), n      # the design bounding the pair too: not excused
