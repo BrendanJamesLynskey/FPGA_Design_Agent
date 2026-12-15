@@ -5,6 +5,7 @@ unchanged except that the repo-relative paths inside the testplan and coverage.d
 That run set cover_properties_pct 0, toggle_pct 60 and mutation_score_pct 60 in its own testplan and passed V3 on
 6 of 20 sampled mutants."""
 
+from agent.tests.prompt_checks import needs_prompts
 import json
 import shutil
 from pathlib import Path
@@ -170,6 +171,7 @@ def test_reference_t1_still_passes_v3_with_its_own_files():
 
 # ---- the tests role is told -------------------------------------------------------------------------------------------------
 
+@needs_prompts
 def test_tests_role_checklist_and_prompt_state_the_floors_and_name_no_missing_tool():
     from agent.graph import run as R
     text = R.floors_text()

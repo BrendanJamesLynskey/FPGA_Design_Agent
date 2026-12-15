@@ -352,6 +352,14 @@ def load_inputs(design: Path, plan_path: Path) -> tuple[dict, dict]:
     except (TypeError, KeyError, AttributeError):
         raise PlanError(f"{plan['spec']} does not have the shape the gates read: 'behaviour' a mapping of lists, "
                         f"'registers' a mapping with a 'map' list of entries with a 'name', 'timing' a mapping") from None
+    if isinstance(plan.get("waivers"), dict):       # brief 320: a waiver an agent run added to the plan excuses nothing; it is listed, not read
+        try:
+            from flow import waiver_trust
+        except ImportError:
+            import waiver_trust
+        plan["waivers"], ignored = waiver_trust.filter_plan(design, plan["waivers"])
+        if ignored:
+            plan["ignored_agent_waivers"] = ignored
     return plan, spec
 
 
@@ -489,6 +497,8 @@ def evaluate(design: Path, runs: Path, also: list[Path], formal: Path, mutation:
         v0["testplan_valid"] = chk(str(e), "valid testplan and spec", False)
         return finish(out)
     reqs = plan["requirements"]
+    if plan.get("ignored_agent_waivers"):
+        out["ignored_agent_waivers"] = plan["ignored_agent_waivers"]       # brief 320: listed, not read
     floors = load_floors()
     th, below = effective_thresholds(plan["thresholds"], floors)      # 05n: the plan may raise a threshold, never lower it
     bench_dir, chk_dir, formal_src = (plan_file(design, plan["bench"]["dir"]), plan_file(design, plan["checkers"]),

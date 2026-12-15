@@ -451,6 +451,7 @@ def _cdc_structure(d: Path, architecture: Path | None) -> dict[str, Any]:
     except ImportError:      # run as a script: flow/ is on sys.path, not the repo
         import cdc_structure
     waivers: list[dict[str, str]] = []
+    ignored: list[dict[str, str]] = []
     p = architecture or d.parent.parent / "architecture.yaml"
     try:
         data = yaml.safe_load(p.read_text()) if p.is_file() else None
@@ -458,7 +459,15 @@ def _cdc_structure(d: Path, architecture: Path | None) -> dict[str, Any]:
             waivers = [w for w in (data.get("cdc_waivers") or []) if isinstance(w, dict)]
     except yaml.YAMLError:
         pass
-    return cdc_structure.evaluate(d / "cdc_paths_synth.rpt", d / "cdc_synth.rpt", waivers)
+    try:
+        from flow import waiver_trust
+    except ImportError:      # run as a script: flow/ is on sys.path, not the repo
+        import waiver_trust
+    waivers, ignored = waiver_trust.filter_list(p.parent, "cdc_waivers", waivers)       # brief 320: an agent-written entry excuses nothing
+    r = cdc_structure.evaluate(d / "cdc_paths_synth.rpt", d / "cdc_synth.rpt", waivers)
+    if ignored:
+        r["ignored_agent_waivers"] = ignored
+    return r
 
 
 def _cdc_margin(d: Path, architecture: Path | None, prep: dict[str, Any]) -> dict[str, Any] | None:

@@ -3,6 +3,7 @@
 The simulator tests (GHDL netlist under Icarus, native GHDL, formal) are in test_55_vhdl_rtl.py."""
 
 from __future__ import annotations
+from agent.tests.prompt_checks import needs_prompts
 
 from pathlib import Path
 
@@ -82,6 +83,7 @@ def test_vhdl_mutation_operators():
     assert new is not None and new != src and "/=" in new.splitlines()[c["line"] - 1]
 
 
+@needs_prompts
 def test_vhdl_conventions_name_the_boundary():
     from agent.graph.run import conventions_text
     fmt = {"board": "nexys_a7_100t", "name": "x", "stage": 2, "stage_name": "rtl-design-creation", "allowed": "",

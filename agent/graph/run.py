@@ -1761,6 +1761,8 @@ def _pin_run(rt: "Runtime") -> None:
     """Brief 194: the verification settings are variables, fixed by the user for the run. Write the pin (outside the design directory, where
     no role can reach it) and record who set them in the ledger. A resumed run keeps its first pin."""
     from agent.graph import profiles
+    from flow import waiver_trust                          # brief 320: the waiver lists as they are before the first role speaks (a resumed run keeps its first)
+    waiver_trust.snapshot(rt.design)
     pin = profiles.write_pin(rt.run_dir, rt.cfg.verif_profile, rt.cfg.verif_sets)
     if pin.get("new"):
         given = bool(rt.cfg.verif_sets) or not getattr(rt.cfg, "verif_ask", False)
@@ -2726,6 +2728,9 @@ def _node_gate(state: State) -> dict:
             ev["bringup"] = br.get("bringup") or {"pass": False, "failed_step": br.get("rule") or "bringup",
                                                   "why": str(br.get("output", ""))[:300]}
             ev["signoff"] = dispatch(rt.session, "gates", {"kind": "verif"}).get("gates")      # traceability with the board result
+    if n >= 5 and "gates_base" in ev:                       # brief 320: a later build re-synthesises when the RTL changed (a closure fix), and its synthesis report is judged too
+        ev["report_gates"] = report_gates_eval(rt)
+        report_gates_detail(ev, detail, rt)
     if rt.last_build_output:
         ev["build_output"] = rt.last_build_output           # the repair visit's Designer is shown it (05d live run 3)
         detail.append("[build] " + rt.last_build_output)
@@ -3736,7 +3741,8 @@ def _built_check_summary(rt: Runtime) -> dict:
     except OSError as e:
         w = {"waivers": None, "proposals": None, "error": str(e)[:200]}
     rec = bc.load_record(rt.design) or {}
-    return {"waivers": w["waivers"], "waiver_proposals": w["proposals"], "reverify_built": bc.recheck_summary(rt.run_dir),
+    return {"waivers": w["waivers"], "approved_waivers": w.get("approved_waivers"), "waiver_baseline": w.get("waiver_baseline"),
+            "waiver_proposals": w["proposals"], "reverify_built": bc.recheck_summary(rt.run_dir),
             "verified_sources_sha256": rec.get("sha256")}
 
 

@@ -40,12 +40,12 @@ MACHINE: tuple[Stage, ...] = (
           {"turns": 80, "seconds": 3600, "usd": 0.80}),      # 05g: 60 -> 80, the tests role keeps a reserve (run.ROLE_TURN_RESERVE)
     Stage(3, "constraints", (*FILES, "board_constraints", "check_constraints", "build", "gates", "report", "check", "gt_plan"), ("constants", "constraints_post_synth", "report_gates"), (2,), _L),   # f2-stage3-io: + report
     Stage(4, "synthesis", (*FILES, "build", "gates", "report", "check"), ("stage_post_synth", "standards_post_synth", "report_gates"), (1, 2, 3), _L),
-    Stage(5, "implementation", (*FILES, "build", "gates", "report", "check"), ("stage_post_place", "stage_post_route"), (6,), _L),
-    Stage(6, "timing-closure", (*FILES, "build", "gates", "report", "check"), ("timing",), (3, 2, 5), _L),
-    Stage(7, "power-closure", (*FILES, "build", "gates", "report", "check"), ("power",), (2, 0), _L),
-    Stage(8, "drc-closure", (*FILES, "build", "gates", "report", "check"), ("drc",), (3, 2), _L),
+    Stage(5, "implementation", (*FILES, "build", "gates", "report", "check"), ("stage_post_place", "stage_post_route", "report_gates"), (6,), _L),
+    Stage(6, "timing-closure", (*FILES, "build", "gates", "report", "check"), ("timing", "report_gates"), (3, 2, 5), _L),
+    Stage(7, "power-closure", (*FILES, "build", "gates", "report", "check"), ("power", "report_gates"), (2, 0), _L),
+    Stage(8, "drc-closure", (*FILES, "build", "gates", "report", "check"), ("drc", "report_gates"), (3, 2), _L),
     Stage(9, "configuration-and-debug", (*FILES, "build", "gates", "report", "check", "program", "bringup"),
-          ("bitstream_base", "bitstream_ila", "bringup_ready", "bringup", "signoff"), (6, 2, 0), {"turns": 45, "seconds": 3600, "usd": 0.40}),   # 05g: 30 -> 45, 15 held for the tests role
+          ("bitstream_base", "bitstream_ila", "bringup_ready", "bringup", "signoff", "report_gates"), (6, 2, 0), {"turns": 45, "seconds": 3600, "usd": 0.40}),   # 05g: 30 -> 45, 15 held for the tests role
 )
 assert tuple(s.name for s in MACHINE) == STAGES
 

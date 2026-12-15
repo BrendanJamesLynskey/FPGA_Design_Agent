@@ -217,7 +217,9 @@ def build_live(project: str, theorems: list[tuple[str, str]]) -> dict[str, Any]:
             res[th] = {"module": mod, "build_ok": False, "axioms": ax, "tier": None, "first_error": next((ln.strip()[:200] for ln in log.splitlines() if "error" in ln), "")}
         else:
             res[th] = {"module": mod, "build_ok": True, "axioms": ax, "tier": tier_of(ax)}
-    ver = subprocess.run([str(Path(lp).parent / "lean"), "--version"], capture_output=True, text=True, env=_env())
+    # brief 320: ask from inside the project, so elan resolves the project's lean-toolchain; from the repo root it answers with the default toolchain (4.37.0 on this
+    # workstation) while the build above ran on the pinned one (4.36.0), and the recorded version then disagreed with the record
+    ver = subprocess.run([str(Path(lp).parent / "lean"), "--version"], capture_output=True, text=True, env=_env(), cwd=ROOT / project)
     return {"build_ok": ok, "lean_version": ver.stdout.strip(), "log_sha256": sha_text(log), "theorems": res}
 
 

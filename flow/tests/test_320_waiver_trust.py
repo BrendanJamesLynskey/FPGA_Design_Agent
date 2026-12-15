@@ -116,3 +116,46 @@ def test_roles_cannot_write_the_baseline_or_the_owners_file():
     from agent.graph.roles import ROLES
     for role, r in ROLES.items():
         assert not any(__import__("fnmatch").fnmatch("build/waiver_baseline.json", p) for p in r["write"]), role
+
+
+# ---- translate_off --------------------------------------------------------------------------------------------------
+
+OFF_SV = """module m(input logic clk, output logic q);
+  always @(*) q = clk;      // STD-COMB-01 finding, hidden by the region below when it counts
+endmodule
+"""
+
+
+def _off_design(tmp: Path, hide: bool) -> Path:
+    d = tmp / "d"
+    (d / "rtl").mkdir(parents=True)
+    body = ("// synthesis translate_off\n" if hide else "") + OFF_SV + ("// synthesis translate_on\n" if hide else "")
+    (d / "rtl" / "m.sv").write_text(body)
+    (d / "build.yaml").write_text("top: m\nsources: [rtl/m.sv]\n")
+    return d
+
+
+def _comb_findings(d: Path) -> list:
+    from flow import standards_check as S
+    c = S.Check(d, ROOT)
+    c.rule_comb()
+    return c.findings["STD-COMB-01"]
+
+
+def test_translate_off_in_an_agent_written_file_hides_nothing(tmp_path):
+    d = _off_design(tmp_path, hide=True)
+    assert not _comb_findings(d), "no baseline: a person's run, the region hides the lines as before"
+    shutil.rmtree(d)
+    d = _off_design(tmp_path, hide=True)
+    (d / "rtl" / "m.sv").rename(d / "m.sv.keep")           # the run starts with an empty rtl/ ...
+    _trust().snapshot(d)
+    (d / "m.sv.keep").rename(d / "rtl" / "m.sv")           # ... and the Designer writes the file
+    assert _comb_findings(d), "the finding inside the agent's region must be reported"
+
+
+def test_translate_off_in_a_file_supplied_at_the_start_still_hides(tmp_path):
+    d = _off_design(tmp_path, hide=True)
+    _trust().snapshot(d)                                   # the file came with the design, with its one pragma
+    assert not _comb_findings(d)
+    (d / "rtl" / "m.sv").write_text("// synthesis translate_off\n// synthesis translate_off\n" + OFF_SV + "// synthesis translate_on\n")
+    assert _comb_findings(d), "a file that gained a pragma is scanned"

@@ -474,3 +474,22 @@ def test_the_committed_matrices_are_written_from_the_record_so_they_do_not_depen
     for p, text in out.items():
         assert p.read_text() == text, p
     assert "recorded build" in out[REPO / "designs" / "b96_kr260_10g" / "verif" / "matrix.md"]
+
+
+def test_the_version_is_asked_from_inside_the_project(monkeypatch, tmp_path):
+    """Brief 320: ``lean --version`` run outside the project answers with elan's default toolchain, not the pinned one the build used."""
+    calls = []
+
+    class R:
+        returncode, stdout, stderr = 0, "", ""
+
+    def fake(cmd, **kw):
+        calls.append((Path(cmd[0]).name, cmd[1:], kw.get("cwd")))
+        r = R()
+        r.stdout = "Lean (version 4.36.0)" if cmd[-1] == "--version" else ""
+        return r
+    monkeypatch.setattr(LT, "lake_path", lambda: "/x/bin/lake")
+    monkeypatch.setattr(LT.subprocess, "run", fake)
+    LT.build_live("formal/lean", [])
+    ver = next(c for c in calls if c[1] == ["--version"])
+    assert ver[0] == "lean" and Path(ver[2]).name == "lean" and Path(ver[2]).parent.name == "formal"

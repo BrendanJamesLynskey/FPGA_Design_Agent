@@ -220,7 +220,11 @@ def _check_union(cfg: dict, seen: set[str], taken: set[tuple[str, str]], design:
     by_val = {v: n for n, v in states.items()}
     legal = {(a, b) for a, b in (cfg.get("transitions") or [])}
     bad_names = sorted({n for pair in legal for n in pair if n not in states})
-    waive = cfg.get("waive") or []
+    try:
+        from flow import waiver_trust
+    except ImportError:
+        import waiver_trust
+    waive, ignored_waivers = waiver_trust.filter_list(design, "fsm_waive", cfg.get("waive") or [])     # brief 320: agent-added entries excuse nothing
     no_reason = [w.get("item", "?") for w in waive if not str(w.get("reason", "")).strip()]
     waived = {str(w["item"]) for w in waive if str(w.get("reason", "")).strip()}
     reset = cfg.get("reset_state")
@@ -237,6 +241,8 @@ def _check_union(cfg: dict, seen: set[str], taken: set[tuple[str, str]], design:
         "waivers_without_reason": no_reason, "unknown_names_in_table": bad_names,
         "transitions_observed": len(taken), "runs": len(runs),
     }
+    if ignored_waivers:
+        res["ignored_agent_waivers"] = ignored_waivers
     reg = next(iter(viv.values()), None) if viv else None
     if reg:
         res["vivado_extracted_states"] = len(reg["states"])
