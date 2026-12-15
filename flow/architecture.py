@@ -274,6 +274,11 @@ CHANGE_REQUEST = "ARCH_CHANGE_REQUEST.yaml"
 _APPROVED_COPY = Path("build") / "approvals" / "architecture_approved"
 _PENDING = Path("build") / "approvals" / "architecture_change_pending.json"
 _CHANGES = Path("build") / "approvals" / "architecture_changes.json"
+_REQUESTS = Path("build") / "approvals" / "architecture_change_requests.json"
+#: Brief 319: a change request has its own budget. The visits stage 1 had used before the request repaired the plan as it was, so they are not counted against
+#: the changed one (``agent.graph.stages.visits_after_arch_change``); what ends a loop of requests is this cap, taken per run. 310's p6 run 2 (two stage 1 visits,
+#: one request, the request visit and two repairs) stopped on "stage 1 visited more than 4 times" with the request still the only one it had made.
+ARCH_CHANGE_CAP = 3
 
 
 def read_change_request(design: Path) -> dict[str, Any] | None:
@@ -303,7 +308,22 @@ def take_change_request(design: Path, from_stage: int | None = None) -> dict[str
     p.parent.mkdir(parents=True, exist_ok=True)
     p.write_text(json.dumps(rec, indent=1) + "\n")
     (design / CHANGE_REQUEST).unlink()
+    q = design / _REQUESTS
+    q.write_text(json.dumps([*_read_list(q), {k: rec[k] for k in ("reason", "from_stage", "time")}], indent=1) + "\n")
     return rec
+
+
+def _read_list(path: Path) -> list[Any]:
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return []
+    return data if isinstance(data, list) else []
+
+
+def change_request_count(design: Path) -> int:
+    """Brief 319: how many valid change requests this run has taken (``build/approvals/architecture_change_requests.json``)."""
+    return len(_read_list(design / _REQUESTS))
 
 
 def pending_change(design: Path) -> dict[str, Any] | None:
