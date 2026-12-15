@@ -10,6 +10,8 @@ Code: `flow/waiver_trust.py`, `flow/gates.py`, `flow/verif_gates.py`, `flow/fsm_
 
 ## Reproduce
 
+Run the recount script from the repository root, then the two new test files with the private prompts available:
+
 ```
 python3 results/320_flow_tests_waiver_lists/recount.py > results/320_flow_tests_waiver_lists/recount.txt
 FDA_PROMPTS_DIR=<private prompts> FDA_PROMPTS_UNPINNED=1 python -m pytest flow/tests/test_320_waiver_trust.py agent/tests/test_320_gates_and_files.py
