@@ -773,6 +773,37 @@ def _clock_object(ctx: Ctx, name: str, text: str, doms: list[dict[str, Any]]) ->
     return None, cand[-1] if cand else name
 
 
+def _vivado_names(obj: str | None, text: str) -> set[str]:
+    """Brief 319: the Vivado clock names an object stands for, read from the ``create_clock -name`` lines of the XDC text: ``[get_clocks N]`` is N, and
+    ``[get_clocks -of_objects [get_ports {p}]]`` is the name of the create_clock on port p. A pin object (a mux, MMCM or BUFG_GT output) has none the text can show."""
+    if not obj:
+        return set()
+    m = re.fullmatch(r"\[get_clocks\s+\{?([\w.\[\]]+)\}?\]", obj.strip())
+    if m:
+        return {m.group(1)}
+    m = re.fullmatch(r"\[get_clocks\s+-of_objects\s+\[get_ports\s+\{?\s*([\w.\[\]]+)\s*\}?\]\]", obj.strip())
+    if not m:
+        return set()
+    port = m.group(1)
+    clean = re.sub(r"(?m)#.*$", "", text)
+    out: set[str] = set()
+    for cm in re.finditer(r"create_clock\b[^\n;]*", clean):
+        line = cm.group(0)
+        n = re.search(r"-name\s+\{?([\w.\[\]]+)", line)
+        if n and re.search(rf"get_ports\s+\{{?\s*{re.escape(port)}\b", line):
+            out.add(n.group(1))
+    return out
+
+
+def _group_separates(group_text: str, a: set[str], b: set[str]) -> bool:
+    """Brief 319: one ``set_clock_groups`` whose groups put a clock of ``a`` and a clock of ``b`` into different groups: the design already cuts the pair."""
+    groups = re.split(r"\s-group\b", " " + re.sub(r"\s+", " ", group_text))[1:]
+    words = [set(re.findall(r"\w[\w.]*", g)) for g in groups]
+    ina = [i for i, w in enumerate(words) if w & a]
+    inb = [i for i, w in enumerate(words) if w & b]
+    return any(i != j for i in ina for j in inb)
+
+
 def clock_group_plan(ctx: Ctx, xdc: list[tuple[str, str]]) -> dict[str, list[dict[str, Any]]]:
     """What the flow writes for the declared clock relations, and what it refuses. ``written``: one set_clock_groups per async or exclusive pair;
     ``refused``: a pair whose crossing is not through a recognised synchroniser (a clock group would hide a real bug), whose clock the flow cannot
@@ -816,6 +847,11 @@ def clock_group_plan(ctx: Ctx, xdc: list[tuple[str, str]]) -> dict[str, list[dic
                 else:
                     plan["refused"].append({**row, "why": why})
                 continue
+        va, vb = _vivado_names(objs[0][0], text) | {pair[0]}, _vivado_names(objs[1][0], text) | {pair[1]}      # brief 319: by the clocks' Vivado names too
+        if any(_group_separates(c, va, vb) for c in own):
+            plan["skipped"].append({**row, "why": "the design's own set_clock_groups already puts these two clocks in different groups: the flow writes nothing beside it (a bound or a "
+                                                  "group under the design's group is listed as ignored, and the gate would fail on a row nothing in design.xdc can change)"})
+            continue
         bad = [n for n, o in zip(pair, objs) if o[0] is None]
         if bad and r.get("derived"):
             plan["skipped"].append({**row, "why": f"derived from a declared crossing; the flow cannot name the Vivado clock of {', '.join(bad)}: nothing written"})
