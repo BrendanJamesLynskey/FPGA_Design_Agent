@@ -1,23 +1,23 @@
 # Brief 320 report: the four flow tests that failed on clean main, and the waiver lists 316 left agent-written
 
-Plain headline: **The four flow tests did not fail because of a regression: three read private prompt text and fail wherever the private repository is not at its pinned commit (every workstation checkout and worktree), and one asked the Lean tool for its version from the wrong folder and got the default toolchain instead of the pinned one. A waiver an agent run adds to `architecture.yaml`, `verif/testplan.yaml` or `verif/fsm.yaml` now excuses nothing. A `translate_off` region in a file the agent wrote no longer hides lines from the standards and portability scans. The synthesis-report gates now also judge the synthesis a later build wrote.**
+Plain headline: **The four flow tests did not fail because of a regression in the agent: two failed because another test deleted `FDA_PROMPTS_UNPINNED` for the tests after it, one needs private prompts that a worktree does not have (now a named skip), and one asked the Lean tool for its version from the wrong folder and got the default toolchain instead of the pinned one (and its driver test needed elan on PATH). A waiver an agent run adds to `architecture.yaml`, `verif/testplan.yaml` or `verif/fsm.yaml` now excuses nothing. A `translate_off` region in a file the agent wrote no longer hides lines from the standards and portability scans. The synthesis-report gates now also judge the synthesis a later build wrote.**
 
 Executor: Sonnet 5.5, 2026-12-15 (stamps from `date`). Branch `b320-tests` from main `aecacc20a`. Code and tests only: no Vivado, no board, no model run.
 
 ## 1. The four flow tests (item 1)
 
-Each was run on clean main `aecacc20a` first (worktree and the main checkout), alone and with the environment the earlier briefs used.
+Each was run on clean main `aecacc20a` first (worktree and the main checkout), alone and with the environment the earlier briefs used (`FDA_PROMPTS_DIR` set, `FDA_PROMPTS_UNPINNED=1`), and then in the whole `flow/tests` run. The four do not fail the same way, and two of the causes are in the tests themselves.
 
 | Test | Cause | Fix |
 |---|---|---|
-| `test_05n_floors::test_tests_role_checklist_and_prompt_state_the_floors_and_name_no_missing_tool` | environment: reads the private Verifier prompt; without `FDA_PROMPTS_DIR`, or with a checkout whose manifest hash is not the pinned one, `PromptUnavailable` ("prompt manifest hash cc6c78a97941 is not the pinned b5dd42afeaa8", and in a worktree "manifest not found") | skip with the named reason when the prompts are not available at the pin |
-| `test_55_vhdl::test_vhdl_conventions_name_the_boundary` | same | same |
-| `test_73_axi_profile::test_the_clarify_and_rtl_prompts_describe_the_three_profiles` | same | same |
-| `test_125_lean_tier::test_a_live_build_agrees_with_the_committed_record` | a real fault in `flow/lean_tier.build_live`: `lean --version` ran from the repo root, where elan answers with its default toolchain (4.37.0 here), while the build ran in the project on the pinned 4.36.0; the recorded version was the wrong one | run the version probe with the project as its working directory; a test checks the folder |
+| `test_55_vhdl::test_vhdl_conventions_name_the_boundary` and `test_73_axi_profile::test_the_clarify_and_rtl_prompts_describe_the_three_profiles` | test pollution: `test_114_doc_crossread` set `FDA_PROMPTS_UNPINNED=1` and then **deleted** it, so the owner's own setting was gone for every later test. 55 and 73 sort after 114 and fail with "prompt manifest hash ... is not the pinned ..." (reproduced on main: `pytest flow/tests/test_114_doc_crossread.py flow/tests/test_55_vhdl.py flow/tests/test_73_axi_profile.py` with the variables set fails 2 of 64) | `test_114` uses `monkeypatch.setenv`, which restores the value; 64 pass |
+| `test_05n_floors::test_tests_role_checklist_and_prompt_state_the_floors_and_name_no_missing_tool` | environment: needs the private Verifier prompt. It sorts before 114, so it fails only without the variables, or in a worktree (no `FDA_Design_Agent_Knowledge` beside it): `PromptUnavailable` | skip, naming the reason, when the prompts are not available at the pin (`needs_prompts` in `agent/tests/prompt_checks.py`; also applied to 55 and 73) |
+| `test_125_lean_tier` (`test_a_live_build_agrees_with_the_committed_record`, and `test_the_driver_feeds_the_checker_back_and_stops_when_it_builds`) | two faults. `flow/lean_tier.build_live` asked `lean --version` from the repo root, where elan answers with its default toolchain (4.37.0 here) while the build ran on the pinned 4.36.0: a real fault in the recorded version (fixed: ask from inside the project). The driver test ran `prove.py`, which calls a bare `lake`, with elan's folder missing from PATH outside a login shell (fixed: the test puts it on PATH) | both fixed; 31 pass in 197 s (they need elan and both toolchains: CI skips them as before) |
 
-- The three prompt tests pass with `FDA_PROMPTS_DIR` set and `FDA_PROMPTS_UNPINNED=1` (15, 19 and 29 pass) and CI runs them (it checks the private repository out at the pin). The skip is `needs_prompts` in `agent/tests/prompt_checks.py`; it names the reason. No assertion was changed or weakened: the three tests assert what they did, and run wherever the prompts are there. Without the prompts a plain `pytest` now shows `1 skipped` instead of `1 failed` in each file.
-- The failing-test state before each fix is main `aecacc20a` itself (the tests exist there and fail); no new test was needed for the three, and the Lean test's cause is covered by `test_the_version_is_asked_from_inside_the_project`. The Lean live test passes (it needs elan and both toolchains, which the workstation has; CI skips it, as before).
-- Gap: a plain `pytest` on a workstation now skips the three prompt tests unless the environment variables are set; the owner's habit of setting `FDA_PROMPTS_DIR` is what keeps them running locally.
+- No assertion was changed or weakened. The skip for the prompt tests is for a machine that does not have the prompts at the pin; CI has them (it checks the private repository out at the pin) and runs the tests.
+- The failing-test state before each fix is main `aecacc20a` itself (the tests exist there and fail as above). Tests added for the causes: `test_the_version_is_asked_from_inside_the_project`; the pollution is checked by the 64-test command above.
+- Whole `flow/tests` after the fixes on this branch (with the variables set): 2564 passed, 3 failed, 18 skipped before the 114 and driver fixes (the 3 were exactly 55, 73 and the Lean driver test); after them the three files pass.
+- Still failing in this environment, not in the brief and not changed: 4 agent tests that compare against the pinned private prompts and fail wherever the private checkout is newer than the pin (`test_08f_golden_requests::test_every_request_path_is_unchanged_from_the_golden`, `test_99_prompts` two tests, `test_104_options::test_more_assigns_unique_ids_and_edit_keeps_the_order`); all four fail the same way on clean main in the main checkout with the same variables (run for this report). CI runs them at the pin.
 
 ## 2. Waiver lists (item 2)
 
@@ -60,7 +60,7 @@ The three waiver tests use one fixture each (`cdcfx_m3`, the `t1_dimmer_counter`
 
 ## Known gaps
 
-The two files in the table above (`crossings`, `rigour.yaml`); lint and `translate_off`; the baseline of a second agent run in the same design; the later-build report gate not seen live; the prompt tests skip when the prompts are not at the pin.
+The two files in the table above (`crossings`, `rigour.yaml`); lint and `translate_off`; the baseline of a second agent run in the same design; the later-build report gate not seen live; the prompt tests skip when the prompts are not at the pin; four agent tests that need the pinned prompts still fail against a newer private checkout.
 
 ## Gotchas
 
