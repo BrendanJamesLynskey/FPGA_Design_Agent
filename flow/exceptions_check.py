@@ -219,8 +219,8 @@ def _bracketed(text: str, start: int) -> str | None:
 def datapath_bound_keys(xdc_text: str) -> set[tuple[str, str]]:
     """Brief 319: the ``(from, to)`` clock objects, normalised, of every ``set_max_delay`` with a clock object after both ``-from`` and ``-to`` in an XDC text
     (the flow's own ``known_post.xdc`` bounds, or the design's lines). What a ``report_exceptions`` row says (From, To) is compared with these, so a row is known
-    by what it says, not by the Position it was numbered at: Vivado also counts commands the XDC text does not show (a Tcl loop), and then every later Position
-    moves against the reader's count."""
+    by what it says, not by the Position it was numbered at (the Position is this module's reconstruction of Vivado's numbering, ``xdc_positions``; no mismatch was
+    measured, a Tcl ``foreach`` in an XDC is refused by Vivado, Designutils 20-1307, but a rule that does not depend on it cannot be moved by one)."""
     out: set[tuple[str, str]] = set()
     for raw in xdc_text.splitlines():
         code = raw.split("#", 1)[0].strip()

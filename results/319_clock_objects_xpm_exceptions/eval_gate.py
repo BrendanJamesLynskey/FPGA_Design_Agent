@@ -17,7 +17,7 @@ old.__file__ = str(ROOT / "flow" / "exceptions_check.py")          # the module 
 exec(compile(src, "exceptions_check_main.py", "exec"), old.__dict__)
 
 out = {}
-for v in ("clean", "plant_cg", "plant_bound"):
+for v in ("clean", "plant_cg", "plant_cg_after", "plant_bound"):
     b = ROOT / "results/319_clock_objects_xpm_exceptions/p5_real" / v / "p5_async_fifo/build/base"
     if not b.is_dir():
         continue

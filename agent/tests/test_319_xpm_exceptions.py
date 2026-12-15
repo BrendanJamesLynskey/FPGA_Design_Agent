@@ -74,8 +74,9 @@ def test_the_310_rows_as_vivado_numbers_them_are_information(tmp_path):
 
 
 def test_the_rows_are_known_by_what_they_say_not_by_their_position(tmp_path):
-    """Positions come from reading the XDC text; Vivado also counts commands the text does not show (a Tcl loop in design.xdc: two exceptions, one line), so
-    its Positions can be larger than the reader's. The flow's own bound must still be recognised, for every shift, in either direction."""
+    """Positions are this module's reconstruction of how Vivado numbers the XDC's commands. No mismatch was measured (the clean real run in
+    results/319_clock_objects_xpm_exceptions has none), but the rule must not depend on it: for every shift, in either direction, the flow's own bound is still
+    recognised by its From and To."""
     for shift in (1, 2, 3, -1):
         d = tmp_path / f"s{shift}"
         d.mkdir()

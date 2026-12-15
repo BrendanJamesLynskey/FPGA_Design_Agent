@@ -1,0 +1,24 @@
+{
+ "written": [],
+ "refused": [],
+ "skipped": [
+  {
+   "between": [
+    "tck",
+    "clk_wr"
+   ],
+   "kind": "async",
+   "reason": "a crossing tck -> clk_wr through xpm_cdc_array_single is declared in architecture.yaml (state clock_relations to say otherwise, e.g. related)",
+   "why": "derived from a declared crossing; the flow cannot name the Vivado clock of tck: nothing written"
+  },
+  {
+   "between": [
+    "clk_wr",
+    "clk_rd"
+   ],
+   "kind": "async",
+   "reason": "a crossing clk_wr -> clk_rd through xpm_fifo_async is declared in architecture.yaml (state clock_relations to say otherwise, e.g. related)",
+   "why": "the design's own set_clock_groups already puts these two clocks in different groups: the flow writes nothing beside it (a bound or a group under the design's group is listed as ignored, and the gate would fail on a row nothing in design.xdc can change)"
+  }
+ ]
+}
