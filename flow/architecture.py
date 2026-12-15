@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -58,6 +59,36 @@ CLOCK_MUX_CONDITIONS = ("static", "test_only", "reset_on_switch", "tolerant")
 CLOCK_RELATION_KINDS = ("async", "related", "exclusive", "logically_exclusive")
 #: ``crossings[].applied.mode`` (brief 252): when a configuration value that crosses into the design takes effect; flow/config_apply.py, standards rule STD-CDC-03
 APPLIED_MODES = ("commit", "frame_boundary", "static", "immediate")
+#: Brief 319: the text of a ``clock_domains[].clock_object`` is written into ``known_post.xdc`` as it stands, so it is one ``get_clocks`` expression of a few known
+#: forms and nothing else: by clock name, or the clocks on a pin, port or net (``[get_clocks -of_objects [get_pins {u_mux/O}]]``).
+_NAME = r"[\w.\[\]]+"
+_REF = r"[\w./\[\]]+"
+CLOCK_OBJECT_FORMS = (re.compile(rf"\[get_clocks\s+\{{?{_NAME}\}}?\]"),
+                      re.compile(rf"\[get_clocks\s+-of_objects\s+\[get_(?:pins|ports|nets)\s+\{{?{_REF}\}}?\]\]"))
+CLOCK_PIN_FORM = re.compile(r"[\w.\[\]]+(?:/[\w.\[\]]+)*/\w+")
+#: the output pins of the clock-making primitives (UG472, UG572, UG974): the pin a ``clock_pin`` may name
+CLOCK_OUTPUT_PINS: tuple[tuple[re.Pattern[str], re.Pattern[str]], ...] = (
+    (re.compile(r"^(BUFGCTRL|BUFGMUX\w*|BUFG|BUFGCE|BUFGCE_DIV|BUFG_GT|BUFH|BUFHCE|BUFR|BUFIO)$"), re.compile(r"^O$")),
+    (re.compile(r"^MMCM\w*_(ADV|BASE)$"), re.compile(r"^(CLKOUT[0-6]B?|CLKFBOUTB?)$")),
+    (re.compile(r"^PLLE\w*_(ADV|BASE)$"), re.compile(r"^(CLKOUT[0-5]B?|CLKOUTPHY|CLKFBOUT)$")),
+)
+
+
+def clock_object_problem(obj: Any) -> str | None:
+    """Brief 319: ``None`` when ``obj`` is a clock object the flow may write into an XDC (one ``get_clocks`` expression of ``CLOCK_OBJECT_FORMS``), else why not."""
+    if not isinstance(obj, str) or not obj.strip():
+        return "must be a Tcl text such as [get_clocks -of_objects [get_pins {u_mux/O}]]"
+    if any(re.fullmatch(f, obj.strip()) for f in CLOCK_OBJECT_FORMS):
+        return None
+    return ("must be exactly one [get_clocks <name>] or [get_clocks -of_objects [get_pins|get_ports|get_nets {<name>}]] (no wildcard, variable, command "
+            "separator or second command: the text is written into the XDC as it stands)")
+
+
+def clock_output_pin_ok(primitive: str, pin: str) -> bool:
+    """Brief 319: whether ``pin`` is a clock output of the library primitive ``primitive`` (a BUFGCTRL's O, an MMCM's CLKOUTn, a BUFG_GT's O)."""
+    return any(p.match(primitive) and q.match(pin) for p, q in CLOCK_OUTPUT_PINS)
+
+
 GATES_YAML = Path(__file__).with_name("gates.yaml")
 APPROVAL = Path("build") / "approvals" / "architecture.json"
 FILES = ("architecture.yaml", "ARCHITECTURE.md")
@@ -122,6 +153,16 @@ def check_architecture(data: Any) -> list[str]:
         errs.append("'clock_domains' must be a non-empty list of mappings, each with a 'name' and a 'clock' (the "
                     "clock port or net name; freq_mhz recommended)")
     dnames = {d["name"] for d in doms if isinstance(d, dict) and d.get("name")} if isinstance(doms, list) else set()
+    for d in doms if isinstance(doms, list) else []:                           # brief 319: a clock the flow cannot derive a name for
+        if not isinstance(d, dict):
+            continue
+        if d.get("clock_object") is not None and d.get("clock_pin") is not None:
+            errs.append(f"clock_domains {d.get('name')!r}: give clock_object or clock_pin, not both (brief 319)")
+        if d.get("clock_object") is not None and (why := clock_object_problem(d["clock_object"])):
+            errs.append(f"clock_domains {d.get('name')!r}: clock_object {why}")
+        if d.get("clock_pin") is not None and not (isinstance(d["clock_pin"], str) and CLOCK_PIN_FORM.fullmatch(d["clock_pin"].strip())):
+            errs.append(f"clock_domains {d.get('name')!r}: clock_pin must be <instance path>/<output pin>, for example u_mux/O or u_mmcm/CLKOUT0 (brief 319: the flow names the "
+                        "clock on that pin)")
     xs = data.get("crossings")
     if not isinstance(xs, list):
         errs.append("'crossings' must be a list (empty if there are none): each {from, to, signal, primitive}; "

@@ -657,11 +657,106 @@ def clock_relations(ctx: Ctx) -> list[dict[str, Any]]:
     return rels
 
 
+def _arch_mod() -> Any:
+    try:
+        from flow import architecture
+    except ImportError:                 # run as a script: flow/ itself is on sys.path
+        import architecture  # type: ignore[no-redef]
+    return architecture
+
+
+def clock_object_problem(obj: Any) -> str | None:
+    """Brief 319: ``None`` when ``obj`` is a clock object the flow may write into an XDC (``flow.architecture.clock_object_problem``), else why not."""
+    return _arch_mod().clock_object_problem(obj)
+
+
+def resolve_instance(ctx: Ctx, ref: str) -> tuple[str | None, str | None, str]:
+    """Brief 319: ``(hierarchical path, library type, why)`` of the instance that ``ref`` names: its full path from the top (``u_clk/u_mux``) or its last name
+    (``u_mux``), when exactly one instance of the RTL matches. ``why`` says what is wrong when none or several do."""
+    ref = str(ref).strip().strip("/")
+    hits = sorted({(path, typ) for typ, paths in ctx.tree.items() for path in paths if path == ref or path.endswith("/" + ref)})
+    exact = [h for h in hits if h[0] == ref]
+    hits = exact or hits
+    if not hits:
+        return None, None, f"no instance {ref} in the RTL under {ctx.top or 'the top'}"
+    if len(hits) > 1:
+        return None, None, f"{ref} names {len(hits)} instances ({', '.join(h[0] for h in hits[:4])}): give the full path from the top"
+    return hits[0][0], hits[0][1], ""
+
+
+def _pin_object(ctx: Ctx, ref: str) -> tuple[str | None, str]:
+    """Brief 319: (Tcl clock object, why not) of ``<instance>/<pin>``: the clocks on an output pin of a clock-making primitive of the RTL."""
+    inst, _, pin = str(ref).strip().rpartition("/")
+    if not inst:
+        return None, f"clock_pin {ref}: write <instance path>/<output pin>"
+    path, typ, why = resolve_instance(ctx, inst)
+    if path is None:
+        return None, f"clock_pin {ref}: {why}"
+    if not _arch_mod().clock_output_pin_ok(str(typ), pin):
+        return None, f"clock_pin {ref}: {pin} is not a clock output pin of {typ} (a BUFGCTRL or BUFG_GT: O; an MMCM: CLKOUT0..6, CLKFBOUT; a PLL: CLKOUT0..5, CLKFBOUT)"
+    return f"[get_clocks -of_objects [get_pins {{{path}/{pin}}}]]", ""
+
+
+def _domain_clock_object(ctx: Ctx, dom: dict[str, Any], arch: dict[str, Any]) -> tuple[str | None, str]:
+    """Brief 319: (Tcl object, why not) of a clock domain whose clock the flow cannot derive a name for: the domain's ``clock_object`` (one safe ``get_clocks``
+    expression) or its ``clock_pin`` (``<instance>/<output pin>`` of a BUFGCTRL, MMCM, PLL or BUFG_GT). ``(None, "")``: nothing declared."""
+    if dom.get("clock_object") is not None:
+        why = clock_object_problem(dom["clock_object"])
+        return (None, f"clock_object of {dom.get('name')}: {why}") if why else (str(dom["clock_object"]).strip(), "")
+    if dom.get("clock_pin") is not None:
+        return _pin_object(ctx, str(dom["clock_pin"]))
+    return None, ""
+
+
+def _mux_output_object(ctx: Ctx, dom: dict[str, Any], arch: dict[str, Any]) -> tuple[str | None, str]:
+    """Brief 319: the clocks on the O pin of the declared clock mux (``clock_muxes``) whose ``output`` is this domain: the flow names it, nothing is declared. Used last:
+    a clock the design created by name, or by a declared object, is that one."""
+    for m in arch.get("clock_muxes") or []:
+        if isinstance(m, dict) and str(m.get("output")) == str(dom.get("name")) and m.get("instance"):
+            return _pin_object(ctx, f"{m['instance']}/O")
+    return None, ""
+
+
+def clock_object_findings(ctx: Ctx) -> list[dict[str, Any]]:
+    """Brief 319, FDA-CON-19: a ``clock_object`` or ``clock_pin`` of ``architecture.yaml`` that the flow cannot use (unsafe text, an instance that is not in the RTL, a pin
+    that is not an output of that primitive). Nothing is written for the clock until it is fixed; the finding names what to change."""
+    arch = _arch(ctx)
+    out = []
+    for dom in arch.get("clock_domains") or []:
+        if isinstance(dom, dict) and (dom.get("clock_object") is not None or dom.get("clock_pin") is not None):
+            obj, why = _domain_clock_object(ctx, dom, arch)
+            if obj is None and why and (ctx.tree or dom.get("clock_object") is not None):
+                out.append({"file": "architecture.yaml", "rule": "FDA-CON-19", "line": 0, "text": f"clock domain {dom.get('name')}", "message": why})
+    return out
+
+
+def _mux_plan(ctx: Ctx, mux: dict[str, Any], pair: list[str], dn: list[str], opt: str, row: dict[str, Any]) -> tuple[dict[str, Any] | None, str]:
+    """Brief 319, brief 208's rule: the inputs of a declared clock mux are not grouped on their source clocks (that hides the crossing taken when the other input is
+    selected: CLKMUX-SRC-GROUPED). UG949's template instead: one generated clock per input on the mux output (``-source`` the input pin, the second added with its
+    master clock), and an exclusive group over the generated clocks only (``results/208/xdc/arm_gen_phys.xdc``, measured). (written entry, why not)."""
+    ins = [str(x) for x in mux.get("inputs") or []]
+    if len(ins) != 2 or mux.get("primitive") not in ("BUFGCTRL", "BUFGMUX_CTRL"):
+        return None, (f"the clock mux {mux.get('instance')} has {len(ins)} inputs: the flow writes the generated clocks of a two-input BUFGCTRL or BUFGMUX_CTRL only "
+                      "(declare a wider mux as two-input muxes in a tree, UG949, and give each its own clock_muxes entry)")
+    path, _typ, why = resolve_instance(ctx, str(mux["instance"]))
+    if path is None:
+        return None, f"the clock mux {mux['instance']}: {why}"
+    name = re.sub(r"\W+", "_", f"fda_{path}")
+    gen = [f"{name}_i0", f"{name}_i1"]
+    o = f"[get_pins {{{path}/O}}]"
+    lines = [f"create_generated_clock -name {gen[0]} -divide_by 1 -source [get_pins {{{path}/I0}}] {o}",
+             f"create_generated_clock -name {gen[1]} -divide_by 1 -add -master_clock [get_clocks -of_objects [get_pins {{{path}/I1}}]] -source [get_pins {{{path}/I1}}] {o}",
+             f"set_clock_groups {opt} -name {name}_{'logical' if 'logically' in opt else 'physical'} -group [get_clocks {gen[0]}] -group [get_clocks {gen[1]}]"]
+    return {**row, "mode": "mux", "line": "\n".join(lines)}, ""
+
+
 def _clock_object(ctx: Ctx, name: str, text: str, doms: list[dict[str, Any]]) -> tuple[str | None, str]:
     """(Tcl object for the clock, or None) of a domain or clock name: a top port that carries a create_clock, or a create_clock -name."""
     dom = next((d for d in doms if str(d.get("name")) == name or str(d.get("clock")) == name), None)
-    if dom and dom.get("clock_object"):       # a clock the flow cannot derive a name for (a GT's TXUSRCLK2): the design states the Tcl object itself
-        return str(dom["clock_object"]), str(dom.get("clock") or name)
+    if dom:       # a clock the flow cannot derive a name for (a GT's TXUSRCLK2, a mux, MMCM or BUFG_GT output): the design states it (brief 319: validated, or by pin, or a mux's output)
+        obj, _why = _domain_clock_object(ctx, dom, _arch(ctx))
+        if obj:
+            return obj, str(dom.get("clock") or name)
     cand = [name] + ([str(dom["clock"])] if dom and dom.get("clock") else []) + ([str(dom["name"])] if dom else [])
     clean = re.sub(r"(?m)#.*$", "", text)
     named = set(re.findall(r"create_clock\b[^\n;]*?-name\s+\{?([\w.\[\]]+)", clean))
@@ -671,6 +766,10 @@ def _clock_object(ctx: Ctx, name: str, text: str, doms: list[dict[str, Any]]) ->
             return f"[get_clocks -of_objects [get_ports {{{base}}}]]", c
         if c in named:
             return f"[get_clocks {c}]", c
+    if dom:                                   # brief 319: the output of a declared clock mux needs no declaration: the clocks on its O pin
+        obj, _why = _mux_output_object(ctx, dom, _arch(ctx))
+        if obj:
+            return obj, str(dom.get("clock") or name)
     return None, cand[-1] if cand else name
 
 
@@ -707,6 +806,16 @@ def clock_group_plan(ctx: Ctx, xdc: list[tuple[str, str]]) -> dict[str, list[dic
         if any(re.search(rf"\b{re.escape(n)}\b", c) for c in own for n in names):
             plan["skipped"].append({**row, "why": "the design's own XDC already has a set_clock_groups naming one of these clocks (the design's constraint wins)"})
             continue
+        if kind in ("exclusive", "physically_exclusive", "logically_exclusive"):      # brief 319 (208): the inputs of a declared mux: generated clocks on its output, never a group on the sources
+            dn_ = [next((str(d["name"]) for d in doms if n in (str(d.get("name")), str(d.get("clock")))), n) for n in pair]
+            mx = [m for m in arch.get("clock_muxes") or [] if isinstance(m, dict) and set(dn_) <= {str(x) for x in m.get("inputs") or []}]
+            if mx:
+                got, why = _mux_plan(ctx, mx[0], pair, dn_, GROUP_KINDS[kind], row)
+                if got:
+                    plan["written"].append(got)
+                else:
+                    plan["refused"].append({**row, "why": why})
+                continue
         bad = [n for n, o in zip(pair, objs) if o[0] is None]
         if bad and r.get("derived"):
             plan["skipped"].append({**row, "why": f"derived from a declared crossing; the flow cannot name the Vivado clock of {', '.join(bad)}: nothing written"})
@@ -767,7 +876,8 @@ def known_post_xdc(ctx: Ctx, xdc: list[tuple[str, str]]) -> str:
         lines.append("# Clock groups from the declared clock relations (architecture.yaml clock_relations, or spec.yaml; flow/known_constraints.py, brief 242).")
     for w in plan["written"]:
         lines.append(f"# {w['between'][0]} / {w['between'][1]}: {w['kind']}" + (f": {w['reason']}" if w["reason"] else "")
-                     + (" (bounded, not grouped: a crossing macro carries set_max_delay -datapath_only, which a clock group would override)" if w.get("mode") == "bound" else ""))
+                     + (" (bounded, not grouped: a crossing macro carries set_max_delay -datapath_only, which a clock group would override)" if w.get("mode") == "bound" else "")
+                     + (" (generated clocks on the mux output, grouped there: a group on the source clocks would hide the crossing taken when the other input is selected, brief 208)" if w.get("mode") == "mux" else ""))
         lines.append(w["line"])
     for f in plan["refused"]:
         lines.append(f"# NOT written for {f['between'][0]} / {f['between'][1]} ({f['kind']}): {f['why']}")
@@ -795,6 +905,7 @@ def findings(design: Path, root: Path, cfg: dict | None = None, board: str | Non
                     "message": f"top port {r['port']} is a {r['class']} port ({r['why']}) and no constraint covers it. Every top port needs one "
                                f"class and a line before synthesis. Add: {_fix_for(r, ctx)}"})
     out += block_findings(ctx, xdc)
+    out += clock_object_findings(ctx)
     return out
 
 
