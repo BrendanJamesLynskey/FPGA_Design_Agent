@@ -1,0 +1,812 @@
+Running as unit: run-u153536.scope; invocation ID: 9ad25ded3b1c408fa03fbc4395ff0899
+INFO: [Common 17-3922] A valid Vivado Design Suite BASIC license has been detected. Your current license is active and will expire on 10-nov-2027.
+
+****** Vivado v2026.1 (64-bit)
+  **** SW Build 6511674 on Tue Jun 16 11:01:26 MDT 2026
+  **** IP Build 6504888 on Tue Jun 09 09:05:25 MDT 2026
+  **** SharedData Build 6501428 on Mon Jun 08 17:34:18 MDT 2026
+  **** Start of session at: Tue Dec 15 22:51:55 2026
+    ** Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
+    ** Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+
+source ../../208/tcl/run_jobs.tcl
+# set_param general.maxThreads 1
+# set_param synth.maxThreads 1
+# set here [file dirname [file normalize [info script]]]
+# source [file join $here clock_mux_dump.tcl]
+## proc _cm_clocks {pin} {
+##   set c [get_clocks -quiet -of_objects $pin]
+##   if {[llength $c] == 0} { return "-" }
+##   return [join [lsort [get_property NAME $c]] ","]
+## }
+## proc _cm_driver {pin} {
+##   set net [get_nets -quiet -of_objects $pin]
+##   if {$net eq ""} { return [list "-" "-"] }
+##   set drv [get_pins -quiet -leaf -of_objects $net -filter {DIRECTION == OUT}]
+##   if {$drv eq ""} {
+##     set p [get_ports -quiet -of_objects $net]
+##     if {$p ne ""} { return [list $p PORT] }
+##     return [list "?" "?"]
+##   }
+##   set c [get_cells -of_objects [lindex $drv 0]]
+##   return [list [get_property NAME $c] [get_property REF_NAME $c]]
+## }
+## proc _cm_const {pin} {
+##   set net [get_nets -quiet -of_objects $pin]
+##   if {$net eq ""} { return "x" }
+##   set t [get_property TYPE $net]
+##   if {$t eq "GROUND"} { return 0 }
+##   if {$t eq "POWER"} { return 1 }
+##   return "-"
+## }
+## proc clock_mux_dump {out} {
+##   set fh [open $out w]
+##   set part [get_property -quiet PART [current_design]]
+##   set arch [get_property -quiet ARCHITECTURE [get_parts -quiet $part]]
+##   puts $fh [join [list PART $part $arch [expr {[regexp {^(artix7|kintex7|virtex7|zynq|spartan7|aartix7|azynq|qartix7|qkintex7|qvirtex7|qzynq)$} $arch] ? "7" : "us"}]] "\t"]
+##   set muxes [get_cells -quiet -hier -filter {IS_PRIMITIVE && (REF_NAME =~ BUFGMUX* || REF_NAME == BUFGCTRL || ORIG_REF_NAME =~ BUFGMUX*)}]
+##   foreach m $muxes {
+##     set name [get_property NAME $m]
+##     set ref [get_property REF_NAME $m]
+##     set orig [get_property ORIG_REF_NAME $m]
+##     if {$orig eq ""} { set orig "-" }
+##     set ins [get_pins -of_objects $m -filter {REF_PIN_NAME == I0 || REF_PIN_NAME == I1}]
+##     puts $fh [join [list MUX $name $ref $orig [llength $ins]] "\t"]
+##     foreach p $ins {
+##       lassign [_cm_driver $p] dc dr
+##       puts $fh [join [list MUXIN $name [get_property REF_PIN_NAME $p] $dc $dr [_cm_clocks $p]] "\t"]
+##     }
+##     set opin0 [get_pins -of_objects $m -filter {REF_PIN_NAME == O}]
+##     puts $fh [join [list MUXOUT $name [_cm_clocks $opin0]] "\t"]
+##     foreach ck [get_clocks -quiet -of_objects $opin0] {
+##       set mc [get_property -quiet MASTER_CLOCK $ck]
+##       if {$mc eq ""} { set mc "-" }
+##       puts $fh [join [list MUXOCLK $name [get_property NAME $ck] $mc] "\t"]
+##     }
+##     foreach p [get_pins -of_objects $m -filter {DIRECTION == IN && REF_PIN_NAME != I0 && REF_PIN_NAME != I1}] {
+##       lassign [_cm_driver $p] dc dr
+##       puts $fh [join [list MUXCTL $name [get_property REF_PIN_NAME $p] [_cm_const $p] $dc $dr] "\t"]
+##     }
+##     # registers clocked through this mux, and structural paths between them and registers on other clock trees
+##     set opin [get_pins -of_objects $m -filter {REF_PIN_NAME == O}]
+##     set fo [get_cells -quiet [all_fanout -quiet -flat -endpoints_only -only_cells $opin] -filter {IS_SEQUENTIAL}]
+##     puts $fh [join [list FANOUT $name [llength $fo]] "\t"]
+##     set foset [dict create]
+##     foreach c $fo { dict set foset [get_property NAME $c] 1 }
+##     # registers outside the fanout feeding it (A) and fed by it (C), grouped by their own clocks
+##     foreach dir {A C} {
+##       if {$dir eq "A"} {
+##         set pins [get_pins -quiet -of_objects $fo -filter {DIRECTION == IN && !IS_CLOCK}]
+##         set other {}
+##         if {[llength $pins]} { set other [get_cells -quiet [all_fanin -quiet -flat -startpoints_only -only_cells $pins] -filter {IS_SEQUENTIAL}] }
+##       } else {
+##         set pins [get_pins -quiet -of_objects $fo -filter {DIRECTION == OUT}]
+##         set other {}
+##         if {[llength $pins]} { set other [get_cells -quiet [all_fanout -quiet -flat -endpoints_only -only_cells $pins] -filter {IS_SEQUENTIAL}] }
+##       }
+##       set n 0; set ex "-"; set byclk [dict create]
+##       foreach c $other {
+##         set cn [get_property NAME $c]
+##         if {[dict exists $foset $cn]} continue
+##         incr n
+##         if {$ex eq "-"} { set ex $cn }
+##         set ck [_cm_clocks [get_pins -quiet -of_objects $c -filter {IS_CLOCK}]]
+##         if {![dict exists $byclk $ck]} { dict set byclk $ck [list 0 $cn] }
+##         dict set byclk $ck [list [expr {[lindex [dict get $byclk $ck] 0] + 1}] [lindex [dict get $byclk $ck] 1]]
+##       }
+##       puts $fh [join [list INTER $name $dir $n $ex] "\t"]
+##       dict for {ck v} $byclk { puts $fh [join [list INTERCLK $name $dir $ck [lindex $v 0] [lindex $v 1]] "\t"] }
+##     }
+##   }
+##   # LUTs whose output reaches a clock pin (directly or through clock buffers)
+##   foreach l [get_cells -quiet -hier -filter {IS_PRIMITIVE && REF_NAME =~ LUT*}] {
+##     set o [get_pins -of_objects $l -filter {DIRECTION == OUT}]
+##     set ck [get_pins -quiet [all_fanout -quiet -flat -endpoints_only $o] -filter {IS_CLOCK}]
+##     if {[llength $ck] > 0} {
+##       puts $fh [join [list LUTCLK [get_property NAME $l] [get_property REF_NAME $l] [llength $ck] [_cm_clocks $o]] "\t"]
+##     }
+##   }
+##   close $fh
+## }
+# lassign $argv jobs_file out_root
+# set fh [open $jobs_file r]
+# set lines [split [read $fh] "\n"]
+# close $fh
+# proc reports {d tag} {
+#   catch {check_timing -verbose -file $d/check_timing_$tag.rpt}
+#   catch {report_clocks -file $d/clocks_$tag.rpt}
+#   catch {report_clock_interaction -delay_type min_max -file $d/clock_interaction_$tag.rpt}
+#   catch {report_methodology -file $d/methodology_$tag.rpt}
+#   catch {report_cdc -details -file $d/cdc_$tag.rpt}
+#   catch {report_timing_summary -max_paths 5 -report_unconstrained -file $d/timing_summary_$tag.rpt}
+#   catch {report_exceptions -file $d/exceptions_$tag.rpt}
+#   catch {report_exceptions -ignored -file $d/exceptions_ignored_$tag.rpt}
+#   # report_clock_networks is not run: it segfaulted (Vivado 2026.1, HASTClockSniffer::isForwardedClock) on the post-synthesis
+#   # MMCM design a7_r_none with the renamed MMCM clocks (r_base.xdc); see README "Gotchas"
+#   # f2: timing paths that end on a clock-buffer control pin (select or enable)
+#   set ctl [get_pins -quiet -of_objects [get_cells -quiet -hier -filter {IS_PRIMITIVE && (REF_NAME =~ BUFG* )}] -filter {DIRECTION == IN && (REF_PIN_NAME =~ S* || REF_PIN_NAME =~ CE*)}]
+#   if {[llength $ctl] > 0} { catch {report_timing -to $ctl -max_paths 8 -nworst 2 -file $d/timing_to_bufctl_$tag.rpt} }
+#   catch {clock_mux_dump $d/clock_mux_dump_$tag.txt}
+# }
+# foreach line $lines {
+#   set line [string trim $line]
+#   if {$line eq "" || [string index $line 0] eq "#"} continue
+#   lassign $line name part rtl top generics xdcs stage
+#   set d [file join $out_root $name]
+#   file mkdir $d
+#   puts "=== JOB $name $part $top $generics $xdcs $stage [clock format [clock seconds] -format %H:%M:%S]"
+#   set gopt {}
+#   if {$generics ne "-"} { foreach kv [split $generics ","] { lappend gopt -generic $kv } }
+#   if {[catch {
+#     read_verilog $rtl
+#     synth_design -top $top -part $part {*}$gopt
+#     foreach x [split $xdcs ","] { read_xdc $x }
+#     # read_xdc on an open design applies the constraints now
+#     reports $d synth
+#     write_checkpoint -force $d/post_synth.dcp
+#     catch {report_utilization -file $d/utilization_synth.rpt}
+#     if {$stage eq "route" || $stage eq "place"} {
+#       opt_design
+#       place_design
+#       if {$stage eq "route"} { route_design }
+#       set tag $stage
+#       reports $d $tag
+#       catch {report_utilization -file $d/utilization_$tag.rpt}
+#       catch {report_power -file $d/power_$tag.rpt}
+#       catch {report_clock_utilization -file $d/clock_utilization_$tag.rpt}
+#       if {$top eq "pwr"} {
+#         # f1: vectorless power with the enable's static probability set; toggle rate 2 % of the clock
+#         foreach p {0.1 0.5 0.9} {
+#           set_switching_activity -static_probability $p -toggle_rate 2 [get_nets -hier -filter {NAME =~ *en_r}]
+#           report_power -file $d/power_en$p.rpt
+#         }
+#       }
+#       catch {write_checkpoint -force $d/post_$tag.dcp}
+#     }
+#   } err]} {
+#     puts "JOBERROR $name: $err"
+#     set ef [open $d/JOBERROR.txt w]; puts $ef $err; close $ef
+#   }
+#   close_project -quiet
+#   catch {close_design -quiet}
+#   puts "=== END $name [clock format [clock seconds] -format %H:%M:%S]"
+# }
+=== JOB p319_none xc7a35tcpg236-1 p319_mux - /home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/base.xdc,/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/arm_none.xdc synth 22:52:12
+read_verilog: Time (s): cpu = 00:00:20 ; elapsed = 00:00:24 . Memory (MB): peak = 1689.043 ; gain = 215.812 ; free physical = 2685 ; free virtual = 10511
+Command: synth_design -top p319_mux -part xc7a35tcpg236-1
+Starting synth_design
+Attempting to get a license for feature 'Vivado_Synthesis' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Vivado_Synthesis' and/or device 'xc7a35t'
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 1 processes.
+INFO: [Synth 8-7078] Launching helper process for spawning children vivado processes
+INFO: [Synth 8-7075] Helper process launched with PID 2412694
+---------------------------------------------------------------------------------
+Starting Synthesize : Time (s): cpu = 00:00:11 ; elapsed = 00:00:12 . Memory (MB): peak = 2217.043 ; gain = 522.062 ; free physical = 1939 ; free virtual = 9776
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'p319_mux' [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/p319_mux.v:3]
+INFO: [Synth 8-6157] synthesizing module 'BUFGMUX_CTRL' [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:2807]
+INFO: [Synth 8-6155] done synthesizing module 'BUFGMUX_CTRL' (0#1) [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:2807]
+INFO: [Synth 8-6157] synthesizing module 'MMCME2_BASE' [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:95844]
+	Parameter CLKFBOUT_MULT_F bound to: 9.000000e+00 - type: double 
+	Parameter CLKIN1_PERIOD bound to: 1.000000e+01 - type: double 
+	Parameter CLKOUT0_DIVIDE_F bound to: 9.000000e+00 - type: double 
+INFO: [Synth 8-6155] done synthesizing module 'MMCME2_BASE' (0#1) [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:95844]
+INFO: [Synth 8-6157] synthesizing module 'BUFG' [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:2678]
+INFO: [Synth 8-6155] done synthesizing module 'BUFG' (0#1) [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:2678]
+INFO: [Synth 8-6155] done synthesizing module 'p319_mux' (0#1) [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/p319_mux.v:3]
+---------------------------------------------------------------------------------
+Finished Synthesize : Time (s): cpu = 00:00:14 ; elapsed = 00:00:15 . Memory (MB): peak = 2302.012 ; gain = 607.031 ; free physical = 1843 ; free virtual = 9685
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:15 ; elapsed = 00:00:16 . Memory (MB): peak = 2316.855 ; gain = 621.875 ; free physical = 1845 ; free virtual = 9686
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7a35tcpg236-1
+INFO: [Device 21-403] Loading part xc7a35tcpg236-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:15 ; elapsed = 00:00:16 . Memory (MB): peak = 2324.859 ; gain = 629.879 ; free physical = 1842 ; free virtual = 9683
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:15 ; elapsed = 00:00:16 . Memory (MB): peak = 2333.766 ; gain = 638.785 ; free physical = 1766 ; free virtual = 9610
+---------------------------------------------------------------------------------
+No constraint files found.
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---XORs : 
+	   3 Input     16 Bit         XORs := 1     
+	   2 Input      1 Bit         XORs := 2     
++---XORs : 
+	               16 Bit    Wide XORs := 3     
++---Registers : 
+	               16 Bit    Registers := 4     
+	                1 Bit    Registers := 7     
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 90 (col length:60)
+BRAMs: 100 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+No constraint files found.
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:22 ; elapsed = 00:00:23 . Memory (MB): peak = 2458.656 ; gain = 763.676 ; free physical = 1871 ; free virtual = 9726
+---------------------------------------------------------------------------------
+No constraint files found.
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:22 ; elapsed = 00:00:24 . Memory (MB): peak = 2464.594 ; gain = 769.613 ; free physical = 1856 ; free virtual = 9711
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:22 ; elapsed = 00:00:24 . Memory (MB): peak = 2472.602 ; gain = 777.621 ; free physical = 1838 ; free virtual = 9692
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-5410] Found another clock driver u_mux:O [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/p319_mux.v:8]
+WARNING: [Synth 8-5410] Found another clock driver u_mux:O [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/p319_mux.v:8]
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:00:29 ; elapsed = 00:00:31 . Memory (MB): peak = 2668.414 ; gain = 973.434 ; free physical = 1777 ; free virtual = 9647
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:29 ; elapsed = 00:00:31 . Memory (MB): peak = 2668.414 ; gain = 973.434 ; free physical = 1777 ; free virtual = 9647
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:29 ; elapsed = 00:00:31 . Memory (MB): peak = 2668.414 ; gain = 973.434 ; free physical = 1776 ; free virtual = 9646
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:29 ; elapsed = 00:00:31 . Memory (MB): peak = 2668.414 ; gain = 973.434 ; free physical = 1775 ; free virtual = 9646
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:29 ; elapsed = 00:00:31 . Memory (MB): peak = 2668.414 ; gain = 973.434 ; free physical = 1774 ; free virtual = 9644
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:29 ; elapsed = 00:00:31 . Memory (MB): peak = 2668.414 ; gain = 973.434 ; free physical = 1774 ; free virtual = 9644
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+-------------+------+
+|      |Cell         |Count |
++------+-------------+------+
+|1     |BUFG         |     3|
+|2     |BUFGMUX_CTRL |     1|
+|3     |LUT2         |     2|
+|4     |LUT3         |    16|
+|5     |LUT6         |     9|
+|6     |MMCME2_BASE  |     1|
+|7     |FDRE         |    71|
+|8     |IBUF         |     4|
+|9     |OBUF         |     4|
++------+-------------+------+
+
+Report Instance Areas: 
++------+---------+-------+------+
+|      |Instance |Module |Cells |
++------+---------+-------+------+
+|1     |top      |       |   111|
++------+---------+-------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:29 ; elapsed = 00:00:31 . Memory (MB): peak = 2668.414 ; gain = 973.434 ; free physical = 1772 ; free virtual = 9642
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 2 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:29 ; elapsed = 00:00:31 . Memory (MB): peak = 2668.414 ; gain = 973.434 ; free physical = 1771 ; free virtual = 9641
+Synthesis Optimization Complete : Time (s): cpu = 00:00:29 ; elapsed = 00:00:31 . Memory (MB): peak = 2671.383 ; gain = 973.434 ; free physical = 1771 ; free virtual = 9641
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00.01 . Memory (MB): peak = 2681.289 ; gain = 0.000 ; free physical = 1803 ; free virtual = 9680
+INFO: [Netlist 29-17] Analyzing 2 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2782.852 ; gain = 0.000 ; free physical = 1651 ; free virtual = 9547
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 2 instances were transformed.
+  BUFGMUX_CTRL => BUFGCTRL (inverted pins: S0): 1 instance 
+  MMCME2_BASE => MMCME2_ADV: 1 instance 
+
+Synth Design complete | Checksum: a5bcc23c
+INFO: [Common 17-83] Releasing license: Vivado_Synthesis
+20 Infos, 2 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:00:39 ; elapsed = 00:00:37 . Memory (MB): peak = 2785.820 ; gain = 1096.777 ; free physical = 1621 ; free virtual = 9517
+INFO: [Common 17-2834] synth_design peak Physical Memory [PSS] (MB): overall = 2196.452; main = 2175.218; forked = 338.528
+INFO: [Common 17-2834] synth_design peak Virtual Memory [VSS] (MB): overall = 3668.840; main = 2785.824; forked = 1037.234
+Parsing XDC File [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/base.xdc]
+Finished Parsing XDC File [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/base.xdc]
+Parsing XDC File [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/arm_none.xdc]
+Finished Parsing XDC File [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/arm_none.xdc]
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-2] Deriving generated clocks
+check_timing: Time (s): cpu = 00:00:11 ; elapsed = 00:00:12 . Memory (MB): peak = 2785.820 ; gain = 0.000 ; free physical = 1494 ; free virtual = 9426
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+WARNING: [Timing 38-164] This design has multiple clocks. Inter clock paths are considered valid unless explicitly excluded by timing constraints such as set_clock_groups or set_false_path.
+Command: report_methodology -file /home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/records/p319_none/methodology_synth.rpt
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file /home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/records/p319_none/methodology_synth.rpt.
+report_methodology completed successfully
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-433] Consider using Xilinx recommended XPM_CDC modules to avoid Critical severities
+INFO: [Timing 38-314] The report_cdc command only analyzes and reports clock domain crossing paths where clocks have been defined on both source and destination sides. Ports with no input delay constraint are skipped. Please run check_timing to verify there are no missing clock definitions in your design, nor any unconstrained input port.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: max.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-78] ReportTimingParams: -to_pins  -max_paths 8 -nworst 2 -delay_type max -sort_by slack.
+WARNING: [Timing 38-164] This design has multiple clocks. Inter clock paths are considered valid unless explicitly excluded by timing constraints such as set_clock_groups or set_false_path.
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2785.820 ; gain = 0.000 ; free physical = 1565 ; free virtual = 9496
+INFO: [Common 17-1381] The checkpoint '/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/records/p319_none/post_synth.dcp' has been generated.
+=== END p319_none 22:53:30
+=== JOB p319_src xc7a35tcpg236-1 p319_mux - /home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/base.xdc,/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/arm_src.xdc synth 22:53:30
+Command: synth_design -top p319_mux -part xc7a35tcpg236-1
+Starting synth_design
+Attempting to get a license for feature 'Vivado_Synthesis' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Vivado_Synthesis' and/or device 'xc7a35t'
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 1 processes.
+---------------------------------------------------------------------------------
+Starting Synthesize : Time (s): cpu = 00:00:12 ; elapsed = 00:00:26 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 1082 ; free virtual = 9094
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'p319_mux' [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/p319_mux.v:3]
+INFO: [Synth 8-6157] synthesizing module 'BUFGMUX_CTRL' [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:2807]
+INFO: [Synth 8-6155] done synthesizing module 'BUFGMUX_CTRL' (0#1) [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:2807]
+INFO: [Synth 8-6157] synthesizing module 'MMCME2_BASE' [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:95844]
+	Parameter CLKFBOUT_MULT_F bound to: 9.000000e+00 - type: double 
+	Parameter CLKIN1_PERIOD bound to: 1.000000e+01 - type: double 
+	Parameter CLKOUT0_DIVIDE_F bound to: 9.000000e+00 - type: double 
+INFO: [Synth 8-6155] done synthesizing module 'MMCME2_BASE' (0#1) [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:95844]
+INFO: [Synth 8-6157] synthesizing module 'BUFG' [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:2678]
+INFO: [Synth 8-6155] done synthesizing module 'BUFG' (0#1) [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:2678]
+INFO: [Synth 8-6155] done synthesizing module 'p319_mux' (0#1) [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/p319_mux.v:3]
+---------------------------------------------------------------------------------
+Finished Synthesize : Time (s): cpu = 00:00:16 ; elapsed = 00:00:34 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 1114 ; free virtual = 9128
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:16 ; elapsed = 00:00:34 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 1068 ; free virtual = 9081
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7a35tcpg236-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:16 ; elapsed = 00:00:34 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 1061 ; free virtual = 9075
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:16 ; elapsed = 00:00:34 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 1114 ; free virtual = 9128
+---------------------------------------------------------------------------------
+No constraint files found.
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---XORs : 
+	   3 Input     16 Bit         XORs := 1     
+	   2 Input      1 Bit         XORs := 2     
++---XORs : 
+	               16 Bit    Wide XORs := 3     
++---Registers : 
+	               16 Bit    Registers := 4     
+	                1 Bit    Registers := 7     
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 90 (col length:60)
+BRAMs: 100 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+No constraint files found.
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:20 ; elapsed = 00:00:39 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 965 ; free virtual = 8984
+---------------------------------------------------------------------------------
+No constraint files found.
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:20 ; elapsed = 00:00:40 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 919 ; free virtual = 8938
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:20 ; elapsed = 00:00:40 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 976 ; free virtual = 8995
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-5410] Found another clock driver u_mux:O [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/p319_mux.v:8]
+WARNING: [Synth 8-5410] Found another clock driver u_mux:O [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/p319_mux.v:8]
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:00:28 ; elapsed = 00:00:48 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 1063 ; free virtual = 9083
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:28 ; elapsed = 00:00:48 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 1063 ; free virtual = 9083
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:28 ; elapsed = 00:00:48 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 1063 ; free virtual = 9083
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:28 ; elapsed = 00:00:48 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 1063 ; free virtual = 9083
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:28 ; elapsed = 00:00:48 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 1063 ; free virtual = 9083
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:28 ; elapsed = 00:00:48 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 1063 ; free virtual = 9083
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+-------------+------+
+|      |Cell         |Count |
++------+-------------+------+
+|1     |BUFG         |     3|
+|2     |BUFGMUX_CTRL |     1|
+|3     |LUT2         |     2|
+|4     |LUT3         |    16|
+|5     |LUT6         |     9|
+|6     |MMCME2_BASE  |     1|
+|7     |FDRE         |    71|
+|8     |IBUF         |     4|
+|9     |OBUF         |     4|
++------+-------------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:28 ; elapsed = 00:00:48 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 1063 ; free virtual = 9083
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 2 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:28 ; elapsed = 00:00:49 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 1063 ; free virtual = 9083
+Synthesis Optimization Complete : Time (s): cpu = 00:00:28 ; elapsed = 00:00:49 . Memory (MB): peak = 2793.859 ; gain = 8.004 ; free physical = 1251 ; free virtual = 9271
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00.01 ; elapsed = 00:00:00 . Memory (MB): peak = 2793.859 ; gain = 0.000 ; free physical = 1250 ; free virtual = 9270
+INFO: [Netlist 29-17] Analyzing 2 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2794.824 ; gain = 0.000 ; free physical = 1393 ; free virtual = 9413
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 2 instances were transformed.
+  BUFGMUX_CTRL => BUFGCTRL (inverted pins: S0): 1 instance 
+  MMCME2_BASE => MMCME2_ADV: 1 instance 
+
+Synth Design complete | Checksum: a5bcc23c
+INFO: [Common 17-83] Releasing license: Vivado_Synthesis
+17 Infos, 2 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:00:38 ; elapsed = 00:00:55 . Memory (MB): peak = 2818.637 ; gain = 32.816 ; free physical = 1340 ; free virtual = 9361
+INFO: [Common 17-2834] synth_design peak Physical Memory [PSS] (MB): overall = 2374.264; main = 2213.767; forked = 340.014
+INFO: [Common 17-2834] synth_design peak Virtual Memory [VSS] (MB): overall = 3831.062; main = 2818.641; forked = 1037.234
+Parsing XDC File [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/base.xdc]
+Finished Parsing XDC File [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/base.xdc]
+Parsing XDC File [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/arm_src.xdc]
+INFO: [Timing 38-35] Done setting XDC timing constraints. [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/arm_src.xdc:2]
+INFO: [Timing 38-2] Deriving generated clocks [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/arm_src.xdc:2]
+get_clocks: Time (s): cpu = 00:00:11 ; elapsed = 00:00:12 . Memory (MB): peak = 2818.637 ; gain = 0.000 ; free physical = 1329 ; free virtual = 9352
+Finished Parsing XDC File [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/arm_src.xdc]
+read_xdc: Time (s): cpu = 00:00:11 ; elapsed = 00:00:12 . Memory (MB): peak = 2818.637 ; gain = 0.000 ; free physical = 1329 ; free virtual = 9352
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+WARNING: [Timing 38-164] This design has multiple clocks. Inter clock paths are considered valid unless explicitly excluded by timing constraints such as set_clock_groups or set_false_path.
+Command: report_methodology -file /home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/records/p319_src/methodology_synth.rpt
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file /home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/records/p319_src/methodology_synth.rpt.
+report_methodology completed successfully
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-314] The report_cdc command only analyzes and reports clock domain crossing paths where clocks have been defined on both source and destination sides. Ports with no input delay constraint are skipped. Please run check_timing to verify there are no missing clock definitions in your design, nor any unconstrained input port.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: max.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-78] ReportTimingParams: -to_pins  -max_paths 8 -nworst 2 -delay_type max -sort_by slack.
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2818.637 ; gain = 0.000 ; free physical = 1402 ; free virtual = 9425
+INFO: [Common 17-1381] The checkpoint '/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/records/p319_src/post_synth.dcp' has been generated.
+=== END p319_src 22:54:40
+=== JOB p319_flow xc7a35tcpg236-1 p319_mux - /home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/base.xdc,/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/arm_flow.xdc synth 22:54:40
+Command: synth_design -top p319_mux -part xc7a35tcpg236-1
+Starting synth_design
+Attempting to get a license for feature 'Vivado_Synthesis' and/or device 'xc7a35t'
+INFO: [Common 17-349] Got license for feature 'Vivado_Synthesis' and/or device 'xc7a35t'
+INFO: [Synth 8-7079] Multithreading enabled for synth_design using a maximum of 1 processes.
+---------------------------------------------------------------------------------
+Starting Synthesize : Time (s): cpu = 00:00:11 ; elapsed = 00:00:13 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1384 ; free virtual = 9398
+---------------------------------------------------------------------------------
+INFO: [Synth 8-6157] synthesizing module 'p319_mux' [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/p319_mux.v:3]
+INFO: [Synth 8-6157] synthesizing module 'BUFGMUX_CTRL' [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:2807]
+INFO: [Synth 8-6155] done synthesizing module 'BUFGMUX_CTRL' (0#1) [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:2807]
+INFO: [Synth 8-6157] synthesizing module 'MMCME2_BASE' [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:95844]
+	Parameter CLKFBOUT_MULT_F bound to: 9.000000e+00 - type: double 
+	Parameter CLKIN1_PERIOD bound to: 1.000000e+01 - type: double 
+	Parameter CLKOUT0_DIVIDE_F bound to: 9.000000e+00 - type: double 
+INFO: [Synth 8-6155] done synthesizing module 'MMCME2_BASE' (0#1) [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:95844]
+INFO: [Synth 8-6157] synthesizing module 'BUFG' [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:2678]
+INFO: [Synth 8-6155] done synthesizing module 'BUFG' (0#1) [/opt/Xilinx/2026.1/Vivado/scripts/rt/data/unisim_comp.v:2678]
+INFO: [Synth 8-6155] done synthesizing module 'p319_mux' (0#1) [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/p319_mux.v:3]
+---------------------------------------------------------------------------------
+Finished Synthesize : Time (s): cpu = 00:00:15 ; elapsed = 00:00:16 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1419 ; free virtual = 9435
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Constraint Validation : Time (s): cpu = 00:00:15 ; elapsed = 00:00:17 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1413 ; free virtual = 9430
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Loading Part and Timing Information
+---------------------------------------------------------------------------------
+Loading part: xc7a35tcpg236-1
+---------------------------------------------------------------------------------
+Finished Loading Part and Timing Information : Time (s): cpu = 00:00:15 ; elapsed = 00:00:17 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1413 ; free virtual = 9430
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished RTL Optimization Phase 2 : Time (s): cpu = 00:00:15 ; elapsed = 00:00:17 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1412 ; free virtual = 9429
+---------------------------------------------------------------------------------
+No constraint files found.
+---------------------------------------------------------------------------------
+Start RTL Component Statistics 
+---------------------------------------------------------------------------------
+Detailed RTL Component Info : 
++---XORs : 
+	   3 Input     16 Bit         XORs := 1     
+	   2 Input      1 Bit         XORs := 2     
++---XORs : 
+	               16 Bit    Wide XORs := 3     
++---Registers : 
+	               16 Bit    Registers := 4     
+	                1 Bit    Registers := 7     
+---------------------------------------------------------------------------------
+Finished RTL Component Statistics 
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Part Resource Summary
+---------------------------------------------------------------------------------
+Part Resources:
+DSPs: 90 (col length:60)
+BRAMs: 100 (col length: RAMB18 60 RAMB36 30)
+---------------------------------------------------------------------------------
+Finished Part Resource Summary
+---------------------------------------------------------------------------------
+No constraint files found.
+---------------------------------------------------------------------------------
+Start Cross Boundary and Area Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Cross Boundary and Area Optimization : Time (s): cpu = 00:00:18 ; elapsed = 00:00:21 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1322 ; free virtual = 9344
+---------------------------------------------------------------------------------
+No constraint files found.
+---------------------------------------------------------------------------------
+Start Timing Optimization
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Timing Optimization : Time (s): cpu = 00:00:19 ; elapsed = 00:00:21 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1329 ; free virtual = 9351
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Technology Mapping
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Technology Mapping : Time (s): cpu = 00:00:19 ; elapsed = 00:00:21 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1329 ; free virtual = 9351
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Flattening Before IO Insertion
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Final Netlist Cleanup
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Final Netlist Cleanup
+---------------------------------------------------------------------------------
+WARNING: [Synth 8-5410] Found another clock driver u_mux:O [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/p319_mux.v:8]
+WARNING: [Synth 8-5410] Found another clock driver u_mux:O [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/p319_mux.v:8]
+---------------------------------------------------------------------------------
+Finished IO Insertion : Time (s): cpu = 00:00:26 ; elapsed = 00:00:30 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1370 ; free virtual = 9393
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Instances
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Instances : Time (s): cpu = 00:00:26 ; elapsed = 00:00:30 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1370 ; free virtual = 9393
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Rebuilding User Hierarchy
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Rebuilding User Hierarchy : Time (s): cpu = 00:00:26 ; elapsed = 00:00:30 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1370 ; free virtual = 9393
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Ports
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Ports : Time (s): cpu = 00:00:26 ; elapsed = 00:00:30 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1370 ; free virtual = 9393
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Handling Custom Attributes
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Handling Custom Attributes : Time (s): cpu = 00:00:26 ; elapsed = 00:00:30 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1370 ; free virtual = 9393
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Renaming Generated Nets
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Finished Renaming Generated Nets : Time (s): cpu = 00:00:26 ; elapsed = 00:00:30 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1370 ; free virtual = 9393
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+Start Writing Synthesis Report
+---------------------------------------------------------------------------------
+
+Report BlackBoxes: 
++-+--------------+----------+
+| |BlackBox name |Instances |
++-+--------------+----------+
++-+--------------+----------+
+
+Report Cell Usage: 
++------+-------------+------+
+|      |Cell         |Count |
++------+-------------+------+
+|1     |BUFG         |     3|
+|2     |BUFGMUX_CTRL |     1|
+|3     |LUT2         |     2|
+|4     |LUT3         |    16|
+|5     |LUT6         |     9|
+|6     |MMCME2_BASE  |     1|
+|7     |FDRE         |    71|
+|8     |IBUF         |     4|
+|9     |OBUF         |     4|
++------+-------------+------+
+---------------------------------------------------------------------------------
+Finished Writing Synthesis Report : Time (s): cpu = 00:00:26 ; elapsed = 00:00:30 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1370 ; free virtual = 9393
+---------------------------------------------------------------------------------
+Synthesis finished with 0 errors, 0 critical warnings and 2 warnings.
+Synthesis Optimization Runtime : Time (s): cpu = 00:00:26 ; elapsed = 00:00:30 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1366 ; free virtual = 9389
+Synthesis Optimization Complete : Time (s): cpu = 00:00:26 ; elapsed = 00:00:30 . Memory (MB): peak = 2826.676 ; gain = 8.004 ; free physical = 1366 ; free virtual = 9389
+INFO: [Project 1-571] Translating synthesized netlist
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2826.676 ; gain = 0.000 ; free physical = 1365 ; free virtual = 9388
+INFO: [Netlist 29-17] Analyzing 2 Unisim elements for replacement
+INFO: [Netlist 29-28] Unisim Transformation completed in 0 CPU seconds
+INFO: [Project 1-570] Preparing netlist for logic optimization
+INFO: [Opt 31-138] Pushed 0 inverter(s) to 0 load pin(s).
+Netlist sorting complete. Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2826.676 ; gain = 0.000 ; free physical = 1343 ; free virtual = 9371
+INFO: [Project 1-111] Unisim Transformation Summary:
+  A total of 2 instances were transformed.
+  BUFGMUX_CTRL => BUFGCTRL (inverted pins: S0): 1 instance 
+  MMCME2_BASE => MMCME2_ADV: 1 instance 
+
+Synth Design complete | Checksum: a5bcc23c
+INFO: [Common 17-83] Releasing license: Vivado_Synthesis
+17 Infos, 2 Warnings, 0 Critical Warnings and 0 Errors encountered.
+synth_design completed successfully
+synth_design: Time (s): cpu = 00:00:36 ; elapsed = 00:00:36 . Memory (MB): peak = 2833.578 ; gain = 14.941 ; free physical = 1343 ; free virtual = 9371
+INFO: [Common 17-2834] synth_design peak Physical Memory [PSS] (MB): overall = 2395.138; main = 2229.945; forked = 340.007
+INFO: [Common 17-2834] synth_design peak Virtual Memory [VSS] (MB): overall = 3863.879; main = 2833.582; forked = 1037.234
+Parsing XDC File [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/base.xdc]
+Finished Parsing XDC File [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/base.xdc]
+Parsing XDC File [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/arm_flow.xdc]
+INFO: [Timing 38-35] Done setting XDC timing constraints. [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/arm_flow.xdc:3]
+INFO: [Timing 38-2] Deriving generated clocks [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/arm_flow.xdc:3]
+get_clocks: Time (s): cpu = 00:00:11 ; elapsed = 00:00:12 . Memory (MB): peak = 2849.578 ; gain = 16.000 ; free physical = 1653 ; free virtual = 9684
+Finished Parsing XDC File [/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/arm_flow.xdc]
+read_xdc: Time (s): cpu = 00:00:11 ; elapsed = 00:00:12 . Memory (MB): peak = 2849.578 ; gain = 16.000 ; free physical = 1653 ; free virtual = 9684
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+WARNING: [Timing 38-164] This design has multiple clocks. Inter clock paths are considered valid unless explicitly excluded by timing constraints such as set_clock_groups or set_false_path.
+Command: report_methodology -file /home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/records/p319_flow/methodology_synth.rpt
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Vivado_Tcl 2-1520] The results of Report Methodology are in file /home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/records/p319_flow/methodology_synth.rpt.
+report_methodology completed successfully
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-433] Consider using Xilinx recommended XPM_CDC modules to avoid Critical severities
+INFO: [Timing 38-314] The report_cdc command only analyzes and reports clock domain crossing paths where clocks have been defined on both source and destination sides. Ports with no input delay constraint are skipped. Please run check_timing to verify there are no missing clock definitions in your design, nor any unconstrained input port.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: min_max.
+INFO: [Timing 38-91] UpdateTimingParams: Speed grade: -1, Delay Type: max.
+INFO: [Timing 38-35] Done setting XDC timing constraints.
+INFO: [Timing 38-78] ReportTimingParams: -to_pins  -max_paths 8 -nworst 2 -delay_type max -sort_by slack.
+WARNING: [Timing 38-164] This design has multiple clocks. Inter clock paths are considered valid unless explicitly excluded by timing constraints such as set_clock_groups or set_false_path.
+INFO: [Timing 38-480] Writing timing data to binary archive.
+Write ShapeDB Complete: Time (s): cpu = 00:00:00 ; elapsed = 00:00:00 . Memory (MB): peak = 2849.578 ; gain = 0.000 ; free physical = 1449 ; free virtual = 9482
+INFO: [Common 17-1381] The checkpoint '/home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/records/p319_flow/post_synth.dcp' has been generated.
+=== END p319_flow 22:55:33
+INFO: [Common 17-206] Exiting Vivado at Tue Dec 15 22:55:33 2026...

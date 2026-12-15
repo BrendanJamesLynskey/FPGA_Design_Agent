@@ -51,6 +51,8 @@ Rules (raw findings, rule id plus the offending line; no fix hints):
   for ``clk_25``) counts as that board port for FDA-CON-7 and FDA-CON-8, so the XDC and the top may use either name; ``match_board_ports`` returns the mapping
   (recorded by the ``check_constraints`` tool in ``build/constraints_port_map.json``) and, for a name that matches several board ports, the candidates
   (the finding then names them and no match is made).
+  Brief 319: a spec port with no such match that is the **only clock-role port** of the spec (a single-bit input named in ``clocks:``, or whose ``board_pin_role`` says
+  clock) counts as the board's one clock port (``board.yaml`` ``clock.port``) when that board port is not itself a spec port; with two clock-role ports no guess is made.
 - ``FDA-CON-9`` (``check_top_ports``) the board's USB-UART is a pair (``board.yaml`` ``uart``): when the design uses the
   test shell, or uses either UART pin, the top has both, and design.xdc constrains both. Brief 08a: ``c14_nexys_tiny_cnn``
   run 1 left ``UART_TXD_IN`` out because the design only sends, and the bench, which drives it, scored 0 of 5.
