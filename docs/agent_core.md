@@ -54,10 +54,17 @@ Stage-limited builds: `flow/prepare.py` reads `FDA_STOP_AFTER` (`synth`, `place`
   isolation (a network and filesystem namespace) is not available here: unprivileged user namespaces are blocked
   on this PC (`bwrap` fails with "setting up uid map: Permission denied"). Until then, a human reads agent-written
   test files before a hardware run.
-- **Waivers (brief 316).** Not covered: the waiver lists inside files the Designer does write (`cdc_waivers` in `architecture.yaml`, `waivers` in
-  `verif/testplan.yaml`, `waive` in `verif/fsm.yaml`) can still gain an entry outside a managed project (managed projects refuse it, `core/managed.py`);
-  and a `translate_off` pragma is not counted as a waiver. The re-check of changed sources (above) does not re-evaluate the report gates of a stage
-  that builds (the synthesis report gates run only at stages 2, 3 and 4), and a failure at stage 5 retries stage 5 (its loop list has no stage 2).
+- **Waivers (briefs 316 and 320).** No role writes a waiver file or adds a waiver comment (316). Brief 320 closed the three waiver lists inside files the Designer and
+  the Verifier do write (`cdc_waivers` in `architecture.yaml`, `waivers` in `verif/testplan.yaml`, `waive` in `verif/fsm.yaml`): an agent run takes a baseline of them before
+  its first role (`flow/waiver_trust.py`, `build/waiver_baseline.json`, which no role can write); an entry that is not in the baseline or in the owner's
+  `approved_waivers.yaml` (no role can write it) excuses nothing, and the gate result lists it under `ignored_agent_waivers`. With no baseline (a person running the flow,
+  and every design before an agent run) all entries count as before. A fresh agent run in a design an earlier agent run changed takes its baseline from what is
+  there, so waivers an earlier run wrote count in the later one. A `translate_off` region in an `rtl/` file the run wrote (or added a pragma to) no longer hides its
+  lines from the standards and portability scans; lint itself is not changed (how Verilator, Icarus and xvlog treat the pragma was not measured, no Verilator here).
+  Not closed, recorded in `reports/320_flow_tests_waiver_lists_report.md`: the `crossings` list in `architecture.yaml` (a `static` or `reset` type softens the CDC
+  margin findings), the `depth` and `unclaimed` entries of a formal job's `<job>.rigour.yaml`, `design.xdc` exceptions (judged by the exceptions gate, not waived),
+  and `// std-waive:` comments that were in a file before the run. The synthesis-report gates now also run at stages 5 to 9 on the synthesis report the later build wrote
+  (320; where a failure at those stages goes is as brief 317 left it).
 - `bringup` writes under `designs/<name>/build/bringup/` (05b; before that it wrote the F0B record folder).
 - The file tools can **read** the test shell under the virtual prefix `@shell/` (`@shell/rtl/...`,
   `@shell/PROTOCOL.md`, `@shell/host/protocol.py`; owner decision 2026-11-01); every write there is refused, and

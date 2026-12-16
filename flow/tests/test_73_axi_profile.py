@@ -4,6 +4,7 @@ profile and behaves as another, an edited claim, a design that mixes profiles, a
 No simulator: the check regenerates the RTL and compares text; the behaviour of each profile is simulated in
 hwsw/tests/test_64a_regmap_rtl.py."""
 from __future__ import annotations
+from agent.tests.prompt_checks import needs_prompts
 
 from pathlib import Path
 
@@ -227,6 +228,7 @@ def test_the_clarify_gate_refuses_a_bad_interfaces_section_and_accepts_a_good_on
     assert errs and "'lenient' must be one of house, amd_compatible, strict" in errs[0]
 
 
+@needs_prompts
 def test_the_clarify_and_rtl_prompts_describe_the_three_profiles() -> None:
     from agent.graph.run import PROMPTS
     c = PROMPTS["clarify"]

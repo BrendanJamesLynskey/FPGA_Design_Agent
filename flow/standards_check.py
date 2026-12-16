@@ -827,6 +827,15 @@ class Check:
     def is_stub_file(self, f: str) -> bool:
         return "sim_stubs" in Path(f).name
 
+    def drop_off(self, f: str, text: str) -> str:
+        """``drop_translate_off`` for the design's own file ``f``; brief 320: in an agent run the lines of a ``translate_off`` region in a file the agent wrote
+        are scanned, not skipped (flow/waiver_trust.py)."""
+        try:
+            from flow import waiver_trust
+        except ImportError:
+            import waiver_trust
+        return waiver_trust.drop_translate_off_for(f, text, drop_translate_off) if f in self.rtl_files else drop_translate_off(text)
+
     def rule_comb(self) -> None:
         """STD-COMB-01 (brief 246, from brief 235): ``always @(*)`` / ``always @*`` in the design's own RTL. Library, vendor and shell code is not in
         ``rtl_files`` and is not scanned; simulation stubs and ``ifndef SYNTHESIS`` regions are skipped."""
@@ -834,7 +843,7 @@ class Check:
             if self.is_stub_file(f):
                 continue
             guarded = self.guarded_lines(f)
-            text, _ = strip_comments(drop_translate_off(self.texts[f]))
+            text, _ = strip_comments(self.drop_off(f, self.texts[f]))
             for m in re.finditer(r"\balways\s*@\s*(?:\(\s*\*\s*\)|\*)(?!\w)", text):
                 ln = text.count("\n", 0, m.start()) + 1
                 if ln not in guarded:
@@ -1028,7 +1037,7 @@ class Check:
         mode = self.initial_values
         self.notes["initial_values"] = f"{SETTING_INITIAL_VALUES} = {mode} ({self.initial_values_source})"
         for f in self.rtl_files:
-            text, _ = strip_comments(drop_translate_off(self.texts[f]))
+            text, _ = strip_comments(self.drop_off(f, self.texts[f]))
             for m in re.finditer(r"\binitial\b", text):
                 j = m.end()
                 while j < len(text) and text[j].isspace():
@@ -1076,7 +1085,7 @@ class Check:
         for mod in self.modules:
             if mod.file not in self.rtl_files:
                 continue
-            body = drop_translate_off(mod.body)
+            body = self.drop_off(mod.file, mod.body)
             inits = {}
             for m in _REG_DECL_INIT.finditer(body):
                 if len(re.findall(r"\bbegin\b", body[:m.start()])) - len(re.findall(r"\bend\b", body[:m.start()])) > 0:

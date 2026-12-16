@@ -33,7 +33,7 @@ _SOURCE_SUFFIXES = {".sv", ".v", ".vhd", ".vhdl", ".svh", ".vh", ".py", ".yaml",
 _SKIP_PARTS = {"__pycache__", "sim_build", ".pytest_cache", "build"}
 
 #: files a role may never write: the flow reads them to excuse a finding. ``lint/*.sv`` stubs are not here (they are RTL, and are hashed as sources).
-AGENT_WAIVER_FILES = ("lint/waivers.yaml", "lint/*.vlt", "lint/*.yaml", "lint/*.yml", "waivers.yaml", "verif/waivers.yaml", "verif/justifications.yaml")
+AGENT_WAIVER_FILES = ("lint/waivers.yaml", "lint/*.vlt", "lint/*.yaml", "lint/*.yml", "waivers.yaml", "verif/waivers.yaml", "verif/justifications.yaml", "approved_waivers.yaml", "build/waiver_baseline.json")
 #: a waiver written inside a source file; the count in a file may not rise. Simulation stubs (``*sim_stubs*``) are exempt, as they are from the style rules.
 INLINE_WAIVER = re.compile(r"std-waive\s*:|verilator\s+lint_off|cdc-waive", re.I)
 
@@ -135,4 +135,6 @@ def waiver_record(design: Path, run_dir: Path) -> dict[str, Any]:
     design, run_dir = Path(design), Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
     return {"waivers": _keep(design / "lint" / "waivers.yaml", run_dir / "waivers_in_force.yaml"),
+            "approved_waivers": _keep(design / "approved_waivers.yaml", run_dir / "approved_waivers_in_force.yaml"),     # brief 320
+            "waiver_baseline": _keep(design / "build" / "waiver_baseline.json", run_dir / "waiver_baseline.json"),
             "proposals": _keep(design / PROPOSALS_FILE, run_dir / PROPOSALS_FILE)}

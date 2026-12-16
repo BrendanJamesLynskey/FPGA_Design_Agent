@@ -189,7 +189,7 @@ def test_quotations_are_checked_against_the_excerpt_by_code() -> None:
     assert any("quotation" in p for p in problems) and any("kind" in p for p in problems) and any("lo" in p for p in problems)
 
 
-def test_reader_sees_only_the_document_and_gets_one_repair_round(tmp_path: Path) -> None:
+def test_reader_sees_only_the_document_and_gets_one_repair_round(tmp_path: Path, monkeypatch) -> None:
     (tmp_path / "graph" / "doc_crossread").mkdir(parents=True)
     for n, t in (("system", "SYS"), ("user", "T=<<TOPIC>> G=<<TARGET>> D=<<DOCUMENT>>"), ("repair", "FIX <<PROBLEMS>>")):
         (tmp_path / "graph" / "doc_crossread" / f"{n}.txt").write_text(t)
@@ -204,12 +204,8 @@ def test_reader_sees_only_the_document_and_gets_one_repair_round(tmp_path: Path)
                                                                    "sha256": hashlib.sha256((tmp_path / "graph" / "doc_crossread" / f"{n}.txt").read_bytes()).hexdigest()}
                                     for n in ("system", "user", "repair")}}
     (tmp_path / "MANIFEST.json").write_text(json.dumps(mf))
-    import os
-    os.environ["FDA_PROMPTS_UNPINNED"] = "1"
-    try:
-        r = D.read_document(doc(), "the topic", "the target", llm, prompt_root=tmp_path)
-    finally:
-        del os.environ["FDA_PROMPTS_UNPINNED"]
+    monkeypatch.setenv("FDA_PROMPTS_UNPINNED", "1")          # brief 320: restored afterwards; the old code deleted the variable and the prompt tests after this one failed
+    r = D.read_document(doc(), "the topic", "the target", llm, prompt_root=tmp_path)
     assert r["repairs"] == 1 and len(r["facts"]) == 1 and r["facts"][0]["quote_ok"]
     assert "T=the topic G=the target D=[[page 230]]" in seen[0] and "FIX" in seen[1] and "not valid JSON" in seen[1]
 

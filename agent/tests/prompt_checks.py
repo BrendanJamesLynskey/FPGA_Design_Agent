@@ -14,3 +14,21 @@ def has(text: str, pid: str) -> bool:
     sha, n = pid.split(":")
     n = int(n)
     return any(hashlib.sha256(text[i:i + n].encode()).hexdigest() == sha for i in range(len(text) - n + 1))
+
+
+def _prompts_unavailable_reason() -> str | None:
+    """Brief 320: why the private prompts cannot be read here (no checkout, or a checkout that is not at the pinned commit), else None.
+    CI checks the private repository out at the pin; a workstation or a worktree often has neither it nor the pin."""
+    from agent.core import prompts as P
+    try:
+        P._manifest(P.prompts_dir(), P.read_pin())
+        return None
+    except P.PromptUnavailable as e:
+        return str(e)[:160]
+
+
+import pytest  # noqa: E402
+
+_WHY = _prompts_unavailable_reason()
+#: skip, naming the reason, a test that reads private prompt text when the prompts are not available at the pin (set FDA_PROMPTS_DIR, and FDA_PROMPTS_UNPINNED=1 for an unpinned checkout, to run it)
+needs_prompts = pytest.mark.skipif(_WHY is not None, reason=f"private prompts not available at the pin: {_WHY}")

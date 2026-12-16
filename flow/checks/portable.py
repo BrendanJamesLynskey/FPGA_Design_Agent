@@ -132,11 +132,20 @@ def _finding(code: str, file: str, line: int, message: str, blocking: bool, coun
             "file": file, "line": line, "key": f"portable:{code} {where}", "message": message, "fix": fix, "blocking": blocking, "count": count}
 
 
+def _off(fname: str, raw: str) -> str:
+    """``S.drop_translate_off`` for the file ``fname``; brief 320: in an agent run a region in a file the agent wrote hides nothing (flow/waiver_trust.py)."""
+    try:
+        from flow import waiver_trust
+    except ImportError:
+        import waiver_trust
+    return waiver_trust.drop_translate_off_for(fname, raw, S.drop_translate_off)
+
+
 def scan_text(raw: str, fname: str, lang: str, blocking: bool) -> list[dict[str, Any]]:
     """Findings of one file's text (the portable-RTL scan)."""
     out: list[dict[str, Any]] = []
     if lang == "vhdl":
-        text = SRC.strip_comments(S.drop_translate_off(raw.replace("--pragma", "-- pragma")), "vhdl")
+        text = SRC.strip_comments(_off(fname, raw.replace("--pragma", "-- pragma")), "vhdl")
         text = re.sub(r'"[^"\n]*"', lambda m: '"' + " " * (len(m.group(0)) - 2) + '"' if not re.fullmatch(r'"[Zz]+"', m.group(0)) else m.group(0), text)
         for m in _VENDOR_LIB_VHDL.finditer(text):
             out.append(_finding("PORT-PRIM", fname, _line(text, m.start()), f"vendor library in VHDL ({m.group(0).strip()})", blocking))
@@ -152,8 +161,8 @@ def scan_text(raw: str, fname: str, lang: str, blocking: bool) -> list[dict[str,
             out.append(_finding("PORT-SIMONLY", fname, _line(text, m.start()), f"simulation-only construct ({m.group(0).strip()[:50]})", blocking))
         return out
     sim = _sim_only_lines(raw)
-    pragmas = [(m.start(), m.group(1)) for m in _PRAGMA.finditer(S.drop_translate_off(raw))]
-    text, _ = S.strip_comments(S.drop_translate_off(raw))
+    pragmas = [(m.start(), m.group(1)) for m in _PRAGMA.finditer(_off(fname, raw))]
+    text, _ = S.strip_comments(_off(fname, raw))
 
     def keep(pos: int) -> bool:
         return _line(text, pos) not in sim
