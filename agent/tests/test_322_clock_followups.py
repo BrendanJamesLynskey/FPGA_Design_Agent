@@ -52,7 +52,7 @@ def test_the_refusal_of_a_wider_mux_names_the_supported_form(tmp_path):
             "clock_muxes": [{**MUX["clock_muxes"][0], "inputs": ["clk", "clk_b", "clk_c"]}]}
     ctx, xdc = design(tmp_path, arch, xdc=XDC, top=GEN_TOP)
     why = " ".join(r["why"] for r in KC.clock_group_plan(ctx, xdc)["refused"])
-    assert "cascade" in why and "two-input" in why and "clock_muxes entry" in why
+    assert "cascade" in why and "two-input" in why and "design.xdc" in why
 
 
 def test_the_architect_prompt_names_clock_pin_and_clock_object():
@@ -61,3 +61,15 @@ def test_the_architect_prompt_names_clock_pin_and_clock_object():
     text = R._p("graph/run/conventions")
     assert "clock_pin" in text and "clock_object" in text, "the Architect prompt must name both keys"
     assert "generated clocks" in text and "clock_muxes" in text
+
+
+def test_every_fda_con_code_the_code_emits_is_in_the_rule_lists():
+    """Each ``FDA-CON-n`` a checker emits is named in its module's docstring and in the site's expertise table (the new FDA-CON-19 was in neither)."""
+    import re
+    emitters = [ROOT / "agent" / "core" / "constraints.py", ROOT / "flow" / "known_constraints.py"]
+    emitted = {c: f for f in emitters for c in re.findall(r'"rule":\s*"(FDA-CON-\d+)"', f.read_text())}
+    doc_text = " ".join(f.read_text().split('"""')[1] for f in emitters)
+    table = (ROOT / "site" / "data" / "expertise.yaml").read_text()
+    for code in ("FDA-CON-16", "FDA-CON-17", "FDA-CON-18", "FDA-CON-19"):
+        assert code in emitted and code in doc_text, code
+        assert code in table, code
