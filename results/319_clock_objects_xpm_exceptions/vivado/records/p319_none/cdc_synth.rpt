@@ -1,0 +1,65 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Tue Dec 15 22:53:27 2026
+| Host         : bren-ubuntu24-04 running 64-bit Ubuntu 24.04.4 LTS
+| Command      : report_cdc -details -file /home/brendan/Claude_sandbox/_worktrees/319-clocks/results/319_clock_objects_xpm_exceptions/vivado/records/p319_none/cdc_synth.rpt
+| Design       : p319_mux
+| Device       : 7a35t-cpg236
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Synthesized
+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+CDC Report
+
+ID      Severity  Count  Description
+------  --------  -----  --------------------------------------------------
+CDC-1   Critical     19  1-bit unknown CDC circuitry
+CDC-2   Warning       1  1-bit synchronized with missing ASYNC_REG property
+CDC-4   Critical      2  Multi-bit unknown CDC circuitry
+CDC-13  Critical      1  1-bit CDC path on a non-FD primitive
+
+Source Clock: clk1
+Destination Clock: clk0
+CDC Type: No Common Primary Clock
+
+Row  ID     Severity  Description                      Depth  Exception  Source (From)   Destination (To)
+---  -----  --------  -------------------------------  -----  ---------  --------------  ----------------
+  1  CDC-4  Critical  Multi-bit unknown CDC circuitry      0  None       rm_reg[15:0]/C  back_reg[15:0]/D
+  2  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[4]/C     qm_reg/D
+  3  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[15]/C    rm_reg[0]/D
+  4  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[0]/C     rm_reg[1]/D
+  5  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[1]/C     rm_reg[2]/D
+  6  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[2]/C     rm_reg[3]/D
+  7  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[3]/C     rm_reg[4]/D
+  8  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[4]/C     rm_reg[5]/D
+  9  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[5]/C     rm_reg[6]/D
+ 10  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[6]/C     rm_reg[7]/D
+ 11  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[7]/C     rm_reg[8]/D
+ 12  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[8]/C     rm_reg[9]/D
+ 13  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[9]/C     rm_reg[10]/D
+ 14  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[10]/C    rm_reg[11]/D
+ 15  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[11]/C    rm_reg[12]/D
+ 16  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[12]/C    rm_reg[13]/D
+ 17  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[13]/C    rm_reg[14]/D
+ 18  CDC-1  Critical  1-bit unknown CDC circuitry          0  None       rm_reg[14]/C    rm_reg[15]/D
+
+Source Clock: clk0
+Destination Clock: clk1
+CDC Type: No Common Primary Clock
+
+Row  ID      Severity  Description                           Depth  Exception  Source (From)   Destination (To)
+---  ------  --------  ------------------------------------  -----  ---------  --------------  ----------------
+  1  CDC-1   Critical  1-bit unknown CDC circuitry               0  None       d               dd_reg/D
+  2  CDC-1   Critical  1-bit unknown CDC circuitry               0  None       rm_reg[4]/C     qm_reg/D
+  3  CDC-4   Critical  Multi-bit unknown CDC circuitry           0  None       r0_reg[15:0]/C  rm_reg[15:0]/D
+  4  CDC-13  Critical  1-bit CDC path on a non-FD primitive      0  None       sel_r_reg/C     u_mux/S1
+
+Source Clock: clk1
+Destination Clock: mm_o
+CDC Type: No Common Primary Clock
+
+Row  ID     Severity  Description                                         Depth  Exception  Source (From)  Destination (To)
+---  -----  --------  --------------------------------------------------  -----  ---------  -------------  ----------------
+  1  CDC-2  Warning   1-bit synchronized with missing ASYNC_REG property      2  None       dd_reg/C       d1_reg/D
+

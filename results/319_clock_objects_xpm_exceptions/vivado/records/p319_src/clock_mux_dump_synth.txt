@@ -1,0 +1,19 @@
+PART	xc7a35tcpg236-1	artix7	7
+MUX	u_mux	BUFGCTRL	BUFGCTRL	2
+MUXIN	u_mux	I0	clk0_p_IBUF_inst	IBUF	clk0
+MUXIN	u_mux	I1	clk1_p_IBUF_inst	IBUF	clk1
+MUXOUT	u_mux	clk0,clk1
+MUXOCLK	u_mux	clk0	-
+MUXOCLK	u_mux	clk1	-
+MUXCTL	u_mux	CE0	1	VCC_1	VCC
+MUXCTL	u_mux	CE1	1	VCC_1	VCC
+MUXCTL	u_mux	IGNORE0	0	GND_1	GND
+MUXCTL	u_mux	IGNORE1	0	GND_1	GND
+MUXCTL	u_mux	S0	-	sel_r_reg	FDRE
+MUXCTL	u_mux	S1	-	sel_r_reg	FDRE
+FANOUT	u_mux	17
+INTER	u_mux	A	32	r0_reg[0]
+INTERCLK	u_mux	A	clk0	16	r0_reg[0]
+INTERCLK	u_mux	A	clk1	16	r1_reg[0]
+INTER	u_mux	C	16	back_reg[0]
+INTERCLK	u_mux	C	clk0	16	back_reg[0]

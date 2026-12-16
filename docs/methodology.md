@@ -165,7 +165,11 @@ enforced by code, from both harnesses, and none can be switched off.
    the same rule as the first approval (the delegated-approval rule is not needed, no other approval path is added). Every approval after the first
    whose files differ from the approved copy is recorded in `build/approvals/architecture_changes.json` with its unified diff, the reason, who
    approved it and the requesting stage, and a silent edit is still refused (the `arch_approved` gate fails on any file the record does not match).
-   The route back does not reset stage 1's visit count, so stage 1's visit limit ends a loop of requests.
+   Brief 319: a request has its own budget. The route back starts stage 1's visit count again from zero (the visits it had used repaired the plan the request
+   replaces; 310's p6 run 2 spent two before its request and stopped on the fifth, three entries after it), and the stage that asked keeps its count. A run takes
+   at most `ARCH_CHANGE_CAP` (3) requests (`flow/architecture.py`, counted in `build/approvals/architecture_change_requests.json`); the next one stops the run with
+   the reason, logged as `arch_change_request_cap`. Chosen over counting a request as one stage 1 visit because that count was already one (the re-entry) and was not
+   the problem: the visits before it were.
 3. **Design standards v1.0** ([design_standards.md](design_standards.md)), checked by `flow/standards_check.py`: gate
    `standards_rtl` at stage 2, `standards_post_synth` at stage 4 (Vivado `report_cdc`, `report_methodology`,
    clock-network scan). An unchecked checkable rule counts as failed.

@@ -55,7 +55,7 @@ from agent.graph import ownership
 from agent.graph.snapshot import Snapshots
 from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, SpecError, clock_hz, load_spec, propose_proof, rate_params,
                                      validate)
-from agent.graph.stages import MACHINE, RUN_LIMITS, classify, exit_check, failed_gates, route_failure, route_lines, run_turn_cap, visit_limit, visits_after_route, visits_after_spec_return
+from agent.graph.stages import MACHINE, RUN_LIMITS, classify, exit_check, failed_gates, route_failure, route_lines, run_turn_cap, visit_limit, visits_after_arch_change, visits_after_route, visits_after_spec_return
 from flow import architecture as arch_mod
 from flow import srcorder
 
@@ -3242,7 +3242,7 @@ def arch_change_step(rt: Runtime, n: int, state: State) -> dict | None:
     a change it writes ``ARCH_CHANGE_REQUEST.yaml`` (a reason and the proposed change). At the end of the visit the request is taken, logged, and the run goes to
     stage 1 with both texts as the note, whatever else the visit ended on. Stage 1's own exit gate and its approval step then decide, exactly as for the first
     approval (the owner, or automatic with ``--review off``; ``flow.architecture.write_approval`` records the diff, the reason and who approved it in
-    ``build/approvals/architecture_changes.json``). The stage's visit count is not reset, so stage 1's visit limit bounds a loop of requests. ``None`` when there
+    ``build/approvals/architecture_changes.json``). Brief 319: stage 1's visit count starts again from zero (the earlier visits repaired the plan this request replaces), and a loop of requests is ended by their own cap (``ARCH_CHANGE_CAP``), not by stage 1's limit. ``None`` when there
     is no request, the stage is not after stage 1, or the request is not usable (it stays in place, and its problems go to the next visit as a note)."""
     if n < 2:
         return None
@@ -3253,10 +3253,14 @@ def arch_change_step(rt: Runtime, n: int, state: State) -> dict | None:
         log_routing_event(rt, "arch_change_request_unusable", from_stage=n, problems=req["problems"])
         (rt.design / arch_mod.CHANGE_REQUEST).unlink()
         return None
+    if arch_mod.change_request_count(rt.design) >= arch_mod.ARCH_CHANGE_CAP:          # brief 319: the requests' own budget ends a loop of them
+        log_routing_event(rt, "arch_change_request_cap", from_stage=n, cap=arch_mod.ARCH_CHANGE_CAP)
+        return {"stop": f"architecture change requests: this run has already made {arch_mod.ARCH_CHANGE_CAP} (the cap); a further request from stage {n} is not taken. "
+                        f"Its reason: {req['reason'][:300]}"}
     rec = arch_mod.take_change_request(rt.design, n)
     log_routing_event(rt, "arch_change_requested", from_stage=n, to_stage=1, reason=rec["reason"][:300])
     old_v = state.get("visits") or {}
-    upd: dict[str, Any] = {"stage": 1, "visits": visits_after_route(old_v, n, 1), "note_role": "rtl",
+    upd: dict[str, Any] = {"stage": 1, "visits": visits_after_arch_change(old_v, n), "note_role": "rtl",
                            "note": ("A later stage asks for a change to the approved architecture (brief 309). Reason: " + rec["reason"]
                                     + "\nProposed change: " + rec["change"]
                                     + "\nChange architecture.yaml and ARCHITECTURE.md only as far as this needs, and keep the rest as approved; the "
