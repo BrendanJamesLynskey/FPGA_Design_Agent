@@ -34,8 +34,8 @@ XING = {"crossings": [{"from": "clk", "to": "clk_mux", "signal": "d", "primitive
 OBJ_MUX = "[get_clocks -of_objects [get_pins {u_mux/O}]]"
 
 
-def plan(tmp_path, arch):
-    ctx, xdc = design(tmp_path, {**DOMS, **arch}, xdc=XDC, top=TOP)
+def plan(tmp_path, arch, top=TOP):
+    ctx, xdc = design(tmp_path, {**DOMS, **arch}, xdc=XDC, top=top)
     return KC.clock_group_plan(ctx, xdc), ctx, xdc
 
 
