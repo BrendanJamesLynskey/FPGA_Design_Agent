@@ -87,7 +87,11 @@ def test_exclusive_needs_a_declared_clock_mux(tmp_path):
     mux = {"clock_muxes": [{"instance": "u_mux", "primitive": "BUFGCTRL", "inputs": ["a", "b"], "output": "a", "condition": "static", "reason": "test"}]}
     ctx, xdc = design(tmp_path / "y", mux)           # derived: the mux inputs are exclusive with no explicit relation
     plan = KC.clock_group_plan(ctx, xdc)
-    assert plan["written"][0]["line"].startswith("set_clock_groups -physically_exclusive")
+    assert not plan["written"] and "u_mux" in plan["refused"][0]["why"]           # brief 319: the flow finds the mux in the RTL to write its generated clocks
+    top = TOP.replace("always_ff", "BUFGCTRL u_mux (.I0(clk_a), .I1(clk_b), .S0(d), .S1(d), .O(q_clk));\n    always_ff")
+    ctx, xdc = design(tmp_path / "z", mux, top=top)
+    plan = KC.clock_group_plan(ctx, xdc)
+    assert plan["written"][0]["line"].splitlines()[-1].startswith("set_clock_groups -physically_exclusive -name")     # on the generated clocks (brief 208), see test_319_clock_objects
 
 
 def test_unnameable_clock_is_refused(tmp_path):

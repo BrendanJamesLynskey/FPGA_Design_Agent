@@ -51,6 +51,8 @@ Rules (raw findings, rule id plus the offending line; no fix hints):
   for ``clk_25``) counts as that board port for FDA-CON-7 and FDA-CON-8, so the XDC and the top may use either name; ``match_board_ports`` returns the mapping
   (recorded by the ``check_constraints`` tool in ``build/constraints_port_map.json``) and, for a name that matches several board ports, the candidates
   (the finding then names them and no match is made).
+  Brief 319: a spec port with no such match that is the **only clock-role port** of the spec (a single-bit input named in ``clocks:``, or whose ``board_pin_role`` says
+  clock) counts as the board's one clock port (``board.yaml`` ``clock.port``) when that board port is not itself a spec port; with two clock-role ports no guess is made.
 - ``FDA-CON-9`` (``check_top_ports``) the board's USB-UART is a pair (``board.yaml`` ``uart``): when the design uses the
   test shell, or uses either UART pin, the top has both, and design.xdc constrains both. Brief 08a: ``c14_nexys_tiny_cnn``
   run 1 left ``UART_TXD_IN`` out because the design only sends, and the bench, which drives it, scored 0 of 5.
@@ -142,13 +144,17 @@ def _norm_port(name: str) -> str:
     return re.sub(r"[_\-]", "", re.sub(r"\[\d+\]$", "", str(name).strip())).lower()
 
 
-def match_board_ports(spec_ports: Any, master_ports: set[str]) -> dict[str, dict[str, Any]]:
+def match_board_ports(spec_ports: Any, master_ports: set[str], clock_ports: Any = None, board_clock: str | None = None) -> dict[str, dict[str, Any]]:
     """Brief 309 (307's p5 run 3: the spec said ``clk25``, the board file ``clk_25``, and checks FDA-CON-7 and FDA-CON-8 refused either name).
 
     A spec port that is not a master-XDC name (or a bus of one) is matched to a board port by its **normalised** name (case, underscores and hyphens
     ignored, a bus index dropped), and only when the match is **unique**. Returns ``{"mapped": {spec port: board port}, "ambiguous": {spec port: [board
     ports]}}``; a name with no normalised match is in neither (it is judged as before). Mapped names are recorded by the ``check_constraints`` tool in the
-    run's ``build/constraints_port_map.json``; an ambiguous one stays an error that names its candidates."""
+    run's ``build/constraints_port_map.json``; an ambiguous one stays an error that names its candidates.
+
+    Brief 319 (310's p6 run 2: the spec's one clock port ``clk`` against the board's ``clk_25``, which no normalised name joins): a spec port that has no
+    match by name and is the **only clock-role port** of the spec (``spec_clock_port_names``) is the board's single clock resource (``board_clock``,
+    board.yaml ``clock.port``) when that board port is itself not a spec port and is in the master XDC. Two clock-role ports, or none, make no such guess."""
     bases = {re.sub(r"\[\d+\]$", "", p) for p in master_ports}
     by_norm: dict[str, list[str]] = {}
     for b in sorted(bases):
@@ -163,6 +169,11 @@ def match_board_ports(spec_ports: Any, master_ports: set[str]) -> dict[str, dict
             mapped[sp] = cands[0]
         elif len(cands) > 1:
             ambiguous[sp] = cands
+    only = list(dict.fromkeys(_base(p) for p in clock_ports or []))
+    spec_names = {_base(p) for p in spec_ports or []}
+    if (len(only) == 1 and board_clock and only[0] in spec_names and only[0] not in mapped and only[0] not in ambiguous
+            and only[0] not in master_ports and only[0] not in bases and board_clock in bases and board_clock not in spec_names):
+        mapped[only[0]] = board_clock
     return {"mapped": mapped, "ambiguous": ambiguous}
 
 
@@ -198,9 +209,9 @@ def port_name_problem(port: str, master_ports: set[str], aliases: dict[str, Any]
             f"XDC's names (e.g. CLK100MHZ, BTNC, LED[0] of bus LED, SW[0] of bus SW)")
 
 
-def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None) -> list[dict[str, Any]]:
+def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None, spec_clocks: Any = None) -> list[dict[str, Any]]:
     """``spec_ports`` (brief 309): the spec's port names; one that matches a board port by a unique normalised name (``match_board_ports``) may be the
-    design's own name for it in the XDC."""
+    design's own name for it in the XDC. ``spec_clocks`` (brief 319): the spec's clock-role ports (``spec_clock_port_names``); the only one is the board's clock."""
     board = yaml.safe_load((board_dir / "board.yaml").read_text())
     master, _ = parse_xdc((board_dir / board["master_xdc"]).read_text())
     clock_port = board["clock"]["port"]
@@ -237,7 +248,7 @@ def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None) -> list[di
     out += io_delay_findings(xdc_text, board)
     seen: dict[str, str] = {}
     master_ports = set(master)
-    aliases = match_board_ports(spec_ports, master_ports) if spec_ports else None
+    aliases = match_board_ports(spec_ports, master_ports, spec_clocks, clock_port) if spec_ports else None
     for port, (pin, std) in mine.items():
         n = next((i for i, l in enumerate(lines, 1) if f"{{ {port} }}" in l or f"{{{port}}}" in l), 1)
         problem = port_name_problem(port, master_ports, aliases)
@@ -350,8 +361,34 @@ def spec_port_names(spec: Any) -> list[str]:
     return [_base(p["name"]) for p in ports or [] if isinstance(p, dict) and p.get("name") and not _internal(p)]
 
 
+_CLOCK_ROLE = re.compile(r"\b(clock|clk)\b", re.I)
+
+
+def spec_clock_port_names(spec: Any) -> list[str]:
+    """Brief 319: the clock-role ports of a spec.yaml, from the same ``ports:`` list as :func:`spec_port_names`: a single-bit input that the spec also names in its
+    ``clocks:`` list, or whose ``board_pin_role``/``role`` says clock ("C3 25 MHz clock"). A transceiver reference pair named by a role such as
+    "SFP+ MGTREFCLK0 P" is not one (the word clock is absent); a pair whose role says "reference clock" is, and then there are two, so none is taken as the only one."""
+    if not isinstance(spec, dict):
+        return []
+    ports = spec.get("ports")
+    entries = [(k, v) for k, v in ports.items()] if isinstance(ports, dict) else [(p.get("name"), p) for p in ports or [] if isinstance(p, dict)]
+    clocks = {_base(c.get("name")) for c in spec.get("clocks") or [] if isinstance(c, dict) and c.get("name")}
+    out: list[str] = []
+    for name, entry in entries:
+        if not name or _internal(entry) or not isinstance(entry, dict):
+            continue
+        if str(entry.get("direction", "")).strip().lower() not in ("in", "input"):
+            continue
+        if str(entry.get("width", 1)) not in ("1", "None", ""):
+            continue
+        role = " ".join(str(entry.get(k) or "") for k in ("board_pin_role", "role"))
+        if _base(name) in clocks or _CLOCK_ROLE.search(role):
+            out.append(_base(name))
+    return out
+
+
 def check_top_ports(top: str, top_ports: set[str] | None, spec_ports: list[str], xdc_ports: set[str] | None,
-                    board_dir: Path, shell: bool, other_module_ports: set[str] | None = None) -> list[dict[str, Any]]:
+                    board_dir: Path, shell: bool, other_module_ports: set[str] | None = None, spec_clocks: Any = None) -> list[dict[str, Any]]:
     """FDA-CON-8 and FDA-CON-9. ``top_ports`` is None when the top module's source does not exist yet (nothing to
     check); ``xdc_ports`` None when there is no design.xdc. Findings have ``file`` "rtl" and line 0.
 
@@ -369,7 +406,7 @@ def check_top_ports(top: str, top_ports: set[str] | None, spec_ports: list[str],
     try:
         _b = yaml.safe_load((board_dir / "board.yaml").read_text())
         from tools.inventory_check import parse_xdc as _parse
-        mapped = match_board_ports(spec_ports, set(_parse((board_dir / _b["master_xdc"]).read_text())[0]))["mapped"]
+        mapped = match_board_ports(spec_ports, set(_parse((board_dir / _b["master_xdc"]).read_text())[0]), spec_clocks, (_b.get("clock") or {}).get("port"))["mapped"]
     except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError):
         mapped = {}
 

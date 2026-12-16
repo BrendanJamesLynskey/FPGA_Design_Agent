@@ -196,14 +196,61 @@ def is_xpm_scoped_exception(row: dict[str, Any], last_own_position: int, ignored
     return bool(m) and int(m.group(1)) not in ignored_positions
 
 
-def is_flow_pair_bound(row: dict[str, Any], loc: dict[str, Any]) -> bool:
+def _norm_obj(text: str) -> str:
+    """A clock object as the report prints it and as the XDC writes it, compared: whitespace and braces removed."""
+    return re.sub(r"[\s{}]", "", text or "")
+
+
+def _bracketed(text: str, start: int) -> str | None:
+    """The balanced ``[...]`` that begins at ``text[start]`` (after blanks), or None."""
+    i = start
+    while i < len(text) and text[i] in " \t":
+        i += 1
+    if i >= len(text) or text[i] != "[":
+        return None
+    depth = 0
+    for j in range(i, len(text)):
+        depth += (text[j] == "[") - (text[j] == "]")
+        if depth == 0:
+            return text[i:j + 1]
+    return None
+
+
+def datapath_bound_keys(xdc_text: str) -> set[tuple[str, str]]:
+    """Brief 319: the ``(from, to)`` clock objects, normalised, of every ``set_max_delay`` with a clock object after both ``-from`` and ``-to`` in an XDC text
+    (the flow's own ``known_post.xdc`` bounds, or the design's lines). What a ``report_exceptions`` row says (From, To) is compared with these, so a row is known
+    by what it says, not by the Position it was numbered at (the Position is this module's reconstruction of Vivado's numbering, ``xdc_positions``; no mismatch was
+    measured, a Tcl ``foreach`` in an XDC is refused by Vivado, Designutils 20-1307, but a rule that does not depend on it cannot be moved by one)."""
+    out: set[tuple[str, str]] = set()
+    for raw in xdc_text.splitlines():
+        code = raw.split("#", 1)[0].strip()
+        if not code.startswith("set_max_delay"):
+            continue
+        a, b = re.search(r"-from\s", code), re.search(r"-to\s", code)
+        if not (a and b):
+            continue
+        fr, to = _bracketed(code, a.end()), _bracketed(code, b.end())
+        if fr and to:
+            out.add((_norm_obj(fr), _norm_obj(to)))
+    return out
+
+
+def is_flow_pair_bound(row: dict[str, Any], loc: dict[str, Any], flow_keys: set[tuple[str, str]] | None = None,
+                       design_keys: set[tuple[str, str]] | None = None) -> bool:
     """Brief 242: an ignored row that is the flow's own clock-pair ``set_max_delay -datapath_only`` (known_post.xdc), totally overridden by false-path or
     max-delay rows only (``FP n`` / ``DPO n``, the XPM macros' own bounds, which then cover every path of that direction). Never one overridden by a clock group,
-    and never a line of the design's own XDC."""
-    if loc.get("file") != "known_post.xdc" or not (loc.get("text") or "").lstrip().startswith("set_max_delay"):
-        return False
+    and never a line of the design's own XDC.
+
+    Brief 319 (310's p5 run 3 failed this gate on exactly such rows): with ``flow_keys`` (the ``(from, to)`` of the bound lines of ``known_post.xdc``, see
+    :func:`datapath_bound_keys`) the row is recognised by its From and To text, never by its Position; a pair that the design's own XDC also bounds
+    (``design_keys``) is not excused, because the row can no longer be told from the design's. Without ``flow_keys`` the Position's file and line decide, as in brief 242."""
     m = re.match(r"Totally overridden path by (.*)$", (row.get("Status") or "").strip())
-    return bool(m) and all(re.fullmatch(r"(FP|DPO) \d+", t.strip()) for t in re.split(r"\s+-\s+", m.group(1).strip()))
+    if not (m and all(re.fullmatch(r"(FP|DPO) \d+", t.strip()) for t in re.split(r"\s+-\s+", m.group(1).strip()))):
+        return False
+    if flow_keys is not None:
+        key = (_norm_obj(row.get("From", "")), _norm_obj(row.get("To", "")))
+        return key in flow_keys and key not in (design_keys or set()) and _norm_obj(row.get("Through", "")) in ("*", "")
+    return loc.get("file") == "known_post.xdc" and (loc.get("text") or "").lstrip().startswith("set_max_delay")
 
 
 def is_gt_wizard_exception(row: dict[str, Any]) -> bool:
@@ -476,7 +523,16 @@ def evaluate(build_dir: Path, stage: str = "synth", xdc_files: list[Path] | None
         info.append({"rule": "EXC-IGNORED-GT-WIZARD", "position": r["position"], "status": r.get("Status"),
                      "vivado": {k: v for k, v in r.items() if k in ("From", "Through", "To", "Setup", "Hold")}})
     ign_gt = [r for r in ign if r not in gt_rows]
-    pair_rows = [r for r in ign_gt if is_flow_pair_bound(r, at(r["position"]))]
+    post = d / "known_post.xdc"
+    flow_keys = datapath_bound_keys(post.read_text(errors="replace")) if post.is_file() else set()
+    design_keys: set[tuple[str, str]] = set()
+    for f in xdc_files:
+        if Path(f).name not in ("known_pre.xdc", "known_post.xdc"):
+            try:
+                design_keys |= datapath_bound_keys(Path(f).read_text(errors="replace"))
+            except OSError:
+                pass
+    pair_rows = [r for r in ign_gt if is_flow_pair_bound(r, at(r["position"]), flow_keys, design_keys)]
     for r in pair_rows:
         info.append({"rule": "EXC-IGNORED-FLOW-PAIR-BOUND", "position": r["position"], "status": r.get("Status"), "file": at(r["position"])["file"], "line": at(r["position"])["line"],
                      "vivado": {k: v for k, v in r.items() if k in ("From", "Through", "To", "Setup", "Hold")}})

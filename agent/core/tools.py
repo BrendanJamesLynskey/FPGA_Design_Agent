@@ -459,7 +459,8 @@ def top_port_findings(s: Session, cfg: dict, xdc_check: bool = True) -> list[dic
         texts = [f.read_text() for f in con_files(s, cfg)]
         xdc_ports = set().union(*(parse_xdc(t)[0] for t in texts)) if texts else None
     return con.check_top_ports(top, set(mods[0].ports), con.spec_port_names(spec), xdc_ports,
-                               s.root / "boards" / s.board, shell=not srcorder.no_shell(s.design), other_module_ports=others)
+                               s.root / "boards" / s.board, shell=not srcorder.no_shell(s.design), other_module_ports=others,
+                               spec_clocks=con.spec_clock_port_names(spec))
 
 
 def complete_findings(s: Session, cfg: dict) -> tuple[list[dict], list[str]]:
@@ -1091,10 +1092,10 @@ def check_constraints(s: Session) -> dict:
     sports = spec_ports_of(s)
     for f in files:
         text = f.read_text()
-        for x in con.check_xdc(text, s.root / "boards" / s.board, spec_ports=sports) + con.check_xdc_safety(text):
+        for x in con.check_xdc(text, s.root / "boards" / s.board, spec_ports=sports, spec_clocks=spec_clocks_of(s)) + con.check_xdc_safety(text):
             found.append({"file": f.name, **x})
     notes: list[str] = []
-    note = record_port_map(s, sports)                       # brief 309: a spec port matched to a board port by a unique normalised name
+    note = record_port_map(s, sports, spec_clocks_of(s))     # brief 309: a spec port matched to a board port by a unique normalised name
     if note:
         notes.append(note)
     if (s.design / "build.yaml").is_file():
@@ -1118,7 +1119,16 @@ def spec_ports_of(s: Session) -> list[str]:
     return con.spec_port_names(spec)
 
 
-def record_port_map(s: Session, spec_ports: list[str]) -> str | None:
+def spec_clocks_of(s: Session) -> list[str]:
+    """Brief 319: the clock-role ports of the design's ``spec.yaml`` (``agent.core.constraints.spec_clock_port_names``); empty when there is none or it cannot be read."""
+    try:
+        spec = yaml.safe_load((s.design / "spec.yaml").read_text()) if (s.design / "spec.yaml").is_file() else None
+    except yaml.YAMLError:
+        return []
+    return con.spec_clock_port_names(spec)
+
+
+def record_port_map(s: Session, spec_ports: list[str], spec_clocks: list[str] | None = None) -> str | None:
     """Brief 309: write ``build/constraints_port_map.json`` (the spec ports matched to board ports by a unique normalised name, and the ambiguous ones with their
     candidates) and return the one-line note for the tool's output; ``None`` when nothing was matched or ambiguous (an existing record is then removed)."""
     path = s.design / "build" / "constraints_port_map.json"
@@ -1126,7 +1136,7 @@ def record_port_map(s: Session, spec_ports: list[str]) -> str | None:
         board_dir = s.root / "boards" / s.board
         board = yaml.safe_load((board_dir / "board.yaml").read_text())
         from tools.inventory_check import parse_xdc
-        m = con.match_board_ports(spec_ports, set(parse_xdc((board_dir / board["master_xdc"]).read_text())[0]))
+        m = con.match_board_ports(spec_ports, set(parse_xdc((board_dir / board["master_xdc"]).read_text())[0]), spec_clocks, (board.get("clock") or {}).get("port"))
     except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError):
         return None
     if not m["mapped"] and not m["ambiguous"]:
@@ -1207,7 +1217,7 @@ def board_constraints(s: Session, map: list[dict[str, str]] | None = None, write
     r = con.generate_xdc(board_dir, map)
     if not r["ok"]:
         return {"ok": False, "output": "not written:\n" + "\n".join(r["errors"]), "errors": r["errors"]}
-    found = [x for x in con.check_xdc(r["xdc"], board_dir, spec_ports=spec_ports_of(s)) + con.check_xdc_safety(r["xdc"])]
+    found = [x for x in con.check_xdc(r["xdc"], board_dir, spec_ports=spec_ports_of(s), spec_clocks=spec_clocks_of(s)) + con.check_xdc_safety(r["xdc"])]
     wrote = None
     if write:
         p = s.jail.resolve("design.xdc", write=True)

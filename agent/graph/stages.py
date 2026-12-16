@@ -93,6 +93,17 @@ def visits_after_route(visits: dict, n: int, target: int) -> dict:
     return {k: v for k, v in visits.items() if not target < int(k) < n}
 
 
+def visits_after_arch_change(visits: dict, n: int) -> dict:
+    """Brief 319: the visit counts after stage ``n`` (2 or later) asked for a change to the approved architecture and the run went back to stage 1. As for a
+    route back (:func:`visits_after_route`), the stages in between start from zero; and stage 1 itself starts from zero too: its earlier visits repaired the
+    architecture and constraints as they were, the request replaces that plan, and the re-entry (the change, its approval, the repairs the changed plan needs)
+    gets the stage's whole limit (310's p6 run 2 spent two visits before the request and stopped on the fifth, three entries after it). Stage ``n`` keeps its count, and
+    a loop of requests is ended by their own cap (``flow.architecture.ARCH_CHANGE_CAP``), not by stage 1's limit."""
+    out = visits_after_route(visits, n, 1)
+    out.pop("1", None)
+    return out
+
+
 def visits_after_spec_return(visits: dict, n: int, target: int) -> dict:
     """Brief 229: the visit counts after a spec return from stage ``n`` (rewound to ``target``). A spec return is not a failure: the visit it happened in
     is given back (stage ``n`` loses that one count), and the stages the rewind passes again start from zero as in :func:`visits_after_route`; so does the stage it

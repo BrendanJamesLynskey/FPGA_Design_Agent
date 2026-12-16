@@ -76,7 +76,7 @@ def test_a_request_at_stage_2_routes_to_stage_1_with_the_reason_and_the_request_
     (rt.design / am.CHANGE_REQUEST).write_text(yaml.safe_dump({"reason": "predicted BRAM range was wrong", "change": "predicted_resources.bram_tile: [0, 1]"}))
     upd = gr._advance_core(rt, 2, {"fails": ["resources: bram_tile used 0 outside the predicted [2.0, 4.0]"], "visits": {"1": 1, "2": 3}, "history": []})
     assert upd["stage"] == 1 and "predicted BRAM range was wrong" in upd["note"]
-    assert upd["visits"]["1"] == 1                                       # the target keeps its count: stage 1's limit still ends a loop of requests
+    assert "1" not in upd["visits"]                                      # brief 319: stage 1 starts again from zero; the requests' own cap ends a loop of them
     assert not (rt.design / am.CHANGE_REQUEST).exists()                  # taken: a second visit does not route again
     assert am.pending_change(rt.design)["reason"] == "predicted BRAM range was wrong"
 

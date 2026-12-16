@@ -19,7 +19,8 @@
    "2026-12-10",
    "2026-12-11",
    "2026-12-13",
-   "2026-12-14"
+   "2026-12-14",
+   "2026-12-15"
   ],
   "prs": [
    232,
@@ -177,7 +178,8 @@
    445,
    446,
    447,
-   448
+   448,
+   450
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -192,7 +194,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 126,
+   "changes_n": 127,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3021,6 +3023,13 @@
     "pages": [],
     "pr": 448,
     "title": "Whether a lookup from a gate code or a design feature to the right know-how skills picks better than the current skill search was tested before anything was wired in. Two small lookups were derived from the skills' own text"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 450,
+    "title": "Two of the nine repeated pilot runs stopped on clock constraints the flow handled badly. Where the design's own constraint file already puts the two clocks of a FIFO in separate clock groups"
    }
   ],
   "smaller": {
@@ -4426,12 +4435,40 @@
       }
      ],
      "text": "Whether a lookup from a gate code or a design feature to the right know-how skills picks better than the current skill search was tested before anything was wired in. Two small lookups were derived from the skills' own text, the section vocabulary and the repository's documentation, with a source on every edge, and scored on 43 saved pilot failures against lists of skills a reviewer would load, written first by the agent and then by a second model working blind (they shared at least one skill for all but one of the items). The measure was the share of the labelled skills found in the top six. The current search found 0.381; the code lookup alone 0.085 (it had no answer for half the failures, which name no code any skill names); the lookup followed by the search 0.396, no better than the search alone, since 0.149 was the smallest difference this many items could detect. A lookup of the most similar earlier failure found 0.679, but 0.485 when the similar failure had to come from a different design, which is below the same threshold. Nothing was wired into the agent. The labels were made by a model, the same one that built the lookups, with a second model as a check; no person labelled. Related structures (graph, rule table, case-based, facets, failure-mode table, code index) were compared in writing first. No board, no synthesis, no agent run."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/319_clock_objects_xpm_exceptions_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/319_clock_objects_xpm_exceptions_report.md"
+      },
+      {
+       "path": "results/319_clock_objects_xpm_exceptions/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/319_clock_objects_xpm_exceptions/README.md"
+      },
+      {
+       "path": "results/319_clock_objects_xpm_exceptions/gate_verdicts.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/319_clock_objects_xpm_exceptions/gate_verdicts.json"
+      },
+      {
+       "path": "results/319_clock_objects_xpm_exceptions/replay_310.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/319_clock_objects_xpm_exceptions/replay_310.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-15",
+       "n": 450,
+       "title": "319: the flow writes no pair bound beside a design clock group (gate fail to pass in real synthesis), names mux, MMCM and BUFG_GT output clocks and constrains a declared mux with generated clocks on its output, gives an architecture change request its own budget, and maps the only clock port of a spec to the board's clock"
+      }
+     ],
+     "text": "Two of the nine repeated pilot runs stopped on clock constraints the flow handled badly. Where the design's own constraint file already puts the two clocks of a FIFO in separate clock groups, the flow still wrote its own bound between them; the synthesis tool listed both as overridden by the group, and the exception gate failed on lines the design could not change. The flow now writes nothing for a pair that a design group separates, read by the clocks' own names. In the real tool on one FIFO design the gate went from fail to pass, and a design-written bound that the library's own constraints override still fails it. A clock on the output of a clock multiplexer, a clock generator or a transceiver clock buffer can now be declared by pin in the architecture file, so the flow can name it when it writes clock groups, and a declared two-input multiplexer is constrained with generated clocks on its output, not a group on its inputs (which hides the crossing taken when the other input is selected, as an earlier brief measured): on a two-clock design the multiplexer check went from fail to pass against what the flow wrote before. An approved change to the frozen architecture now has its own budget (the design stage restarts its visit count, three requests per run at most), and a specification port that is the only clock port is taken as the board's clock. Tests were written first and failed on the old code. The cause of the one saved row of the earlier run is not proven, because its build directory is gone: the case that fails in the real tool is the design group, and that is what was fixed. Synthesis only, one design per question; no agent run."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 126 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 127 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4446,7 +4483,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 126,
+   "changes_n": 127,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
