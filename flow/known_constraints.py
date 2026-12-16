@@ -9,7 +9,8 @@ after a full synthesis; the Vivado run then optimised the miss unconstrained. Th
    serial pad, transceiver reference clock, forwarded clock, ...) and says whether the XDC covers it. A port nothing covers is
    ``FDA-CON-14``.
 2. ``block_findings``: each clock-generating or hard-IP primitive instantiated in the RTL (``HARD_BLOCKS``) either has an automatic
-   derivation or an XDC line; one without is ``FDA-CON-15`` with the exact line to add.
+   derivation or an XDC line; one without is ``FDA-CON-15`` with the exact line to add. A ``clock_pin`` or ``clock_object`` of
+   ``architecture.yaml`` the flow cannot use is ``FDA-CON-19`` (brief 319).
 3. ``known_pre_xdc`` / ``known_post_xdc``: what the flow already knows and writes itself (``<build>/known_pre.xdc`` before the design's XDC, ``known_post.xdc`` after it): the false
    paths of the board's ``slow_ports`` (and the spec's ``async: true`` ports) and each supplied or primitive block's own clock
    (the BSCANE2 TCK inside ``jtag_bus``; the USR_ACCESSE2 configuration clock). The model writes only the timed-interface
@@ -133,10 +134,61 @@ def _load_modules(design: Path, cfg: dict, root: Path) -> list[Any]:
             if srcorder.is_shell_source(f) or not f.lower().endswith((".sv", ".v", ".svh", ".vh")):
                 continue
             try:
-                mods += parse_modules(Path(f).read_text(errors="replace"), Path(f).name)
+                text = Path(f).read_text(errors="replace")
+                new = parse_modules(text, Path(f).name)
             except OSError:
-                pass
+                continue
+            gen = generate_prefixes(text)
+            for m in new:
+                for inst in m.instances:
+                    if inst.get("line") in gen:
+                        inst["gen"] = gen[inst["line"]]
+            mods += new
     return mods
+
+
+_GEN_TOKEN = re.compile(r"\bfor\s*\(\s*(?:genvar\s+)?(\w+)\s*=\s*(\d+)\s*;\s*\1\s*(<=|<)\s*(\d+)|\bbegin\b(?:\s*:\s*(\w+))?|\bend\b(?!\w)")
+
+
+def generate_prefixes(text: str) -> dict[int, list[str]]:
+    """Brief 322: line number -> the generate-block prefixes Vivado puts before an instance defined on that line (``g_mux[0].``: the label of a labelled
+    ``for`` generate block with its index, ``g_a.`` for a labelled ``if`` block), one per loop iteration (at most 64). Only lines inside a labelled block are listed.
+    A loop bound that is not a number counts as one iteration (index 0). A scan of ``begin``/``end``, not a parser."""
+    clean = re.sub(r"/\*.*?\*/", lambda m: re.sub(r"[^\n]", " ", m.group(0)), text, flags=re.S)
+    clean = re.sub(r"//[^\n]*", "", clean)
+    stack: list[tuple[str | None, int]] = []
+    pending: int | None = None
+    events: list[tuple[int, list[tuple[str | None, int]]]] = []
+    for m in _GEN_TOKEN.finditer(clean):
+        line = clean.count("\n", 0, m.start()) + 1
+        tok = m.group(0)
+        if m.group(1):
+            lo, hi = int(m.group(2)), int(m.group(4)) + (1 if m.group(3) == "<=" else 0)
+            pending = max(1, hi - lo)
+            continue
+        if tok.startswith("begin"):
+            stack.append((m.group(5), pending if pending is not None else 0))
+            pending = None
+        else:
+            if stack:
+                stack.pop()
+        events.append((line, list(stack)))
+    out: dict[int, list[str]] = {}
+    for n in range(1, clean.count("\n") + 2):
+        st: list[tuple[str | None, int]] = []
+        for line, state in events:
+            if line < n:
+                st = state
+            else:
+                break
+        prefixes = [""]
+        for label, count in st:
+            if not label:
+                continue
+            prefixes = [f"{p}{label}[{i}]." if count else f"{p}{label}." for p in prefixes for i in range(max(count, 1))][:64]
+        if prefixes != [""]:
+            out[n] = prefixes
+    return out
 
 
 def hierarchy(mods: list[Any], top: str) -> dict[str, list[str]]:
@@ -147,10 +199,11 @@ def hierarchy(mods: list[Any], top: str) -> dict[str, list[str]]:
 
     def walk(mod: Any, prefix: str, depth: int) -> None:
         for inst in mod.instances:
-            path = f"{prefix}{inst['name']}"
-            out.setdefault(inst["type"], []).append(path)
-            if inst["type"] in by and depth < 16:
-                walk(by[inst["type"]], path + "/", depth + 1)
+            for gen in inst.get("gen") or [""]:        # brief 322: inside a labelled generate block, Vivado's path carries the label
+                path = f"{prefix}{gen}{inst['name']}"
+                out.setdefault(inst["type"], []).append(path)
+                if inst["type"] in by and depth < 16:
+                    walk(by[inst["type"]], path + "/", depth + 1)
 
     if top in by:
         walk(by[top], "", 0)
@@ -674,7 +727,7 @@ def resolve_instance(ctx: Ctx, ref: str) -> tuple[str | None, str | None, str]:
     """Brief 319: ``(hierarchical path, library type, why)`` of the instance that ``ref`` names: its full path from the top (``u_clk/u_mux``) or its last name
     (``u_mux``), when exactly one instance of the RTL matches. ``why`` says what is wrong when none or several do."""
     ref = str(ref).strip().strip("/")
-    hits = sorted({(path, typ) for typ, paths in ctx.tree.items() for path in paths if path == ref or path.endswith("/" + ref)})
+    hits = sorted({(path, typ) for typ, paths in ctx.tree.items() for path in paths if path == ref or path.endswith(("/" + ref, "." + ref))})
     exact = [h for h in hits if h[0] == ref]
     hits = exact or hits
     if not hits:
@@ -737,7 +790,8 @@ def _mux_plan(ctx: Ctx, mux: dict[str, Any], pair: list[str], dn: list[str], opt
     ins = [str(x) for x in mux.get("inputs") or []]
     if len(ins) != 2 or mux.get("primitive") not in ("BUFGCTRL", "BUFGMUX_CTRL"):
         return None, (f"the clock mux {mux.get('instance')} has {len(ins)} inputs: the flow writes the generated clocks of a two-input BUFGCTRL or BUFGMUX_CTRL only "
-                      "(declare a wider mux as two-input muxes in a tree, UG949, and give each its own clock_muxes entry)")
+                      "(a cascade of two-input stages, as UG949 shows, is not written by the flow yet: brief 322; give the architecture a two-input mux, or constrain the "
+                      "wider mux's clocks in design.xdc)")
     path, _typ, why = resolve_instance(ctx, str(mux["instance"]))
     if path is None:
         return None, f"the clock mux {mux['instance']}: {why}"

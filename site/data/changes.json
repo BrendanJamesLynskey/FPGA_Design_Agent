@@ -20,7 +20,8 @@
    "2026-12-11",
    "2026-12-13",
    "2026-12-14",
-   "2026-12-15"
+   "2026-12-15",
+   "2026-12-16"
   ],
   "prs": [
    232,
@@ -180,7 +181,8 @@
    447,
    448,
    449,
-   450
+   450,
+   451
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -195,7 +197,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 128,
+   "changes_n": 129,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3038,6 +3040,13 @@
     "pages": [],
     "pr": 450,
     "title": "Two of the nine repeated pilot runs stopped on clock constraints the flow handled badly. Where the design's own constraint file already puts the two clocks of a FIFO in separate clock groups"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 451,
+    "title": "Three loose ends of the clock work are closed. A clock mux written inside a labelled generate block is now found and named the way the synthesis tool names it (`g_mux[i].u_mux/O`"
    }
   ],
   "smaller": {
@@ -4475,6 +4484,26 @@
     {
      "evidence": [
       {
+       "path": "reports/322_clock_followups_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/322_clock_followups_report.md"
+      },
+      {
+       "path": "results/322_clock_followups/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/322_clock_followups/README.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-16",
+       "n": 451,
+       "title": "322: a declared clock mux in a generate block is named by its Vivado path, FDA-CON-19 in the rule lists, the wider-mux refusal names what is supported"
+      }
+     ],
+     "text": "Three loose ends of the clock work are closed. A clock mux written inside a labelled generate block is now found and named the way the synthesis tool names it (`g_mux[i].u_mux/O`, checked with one small synthesis run). The code for a clock declaration the flow cannot use (`FDA-CON-19`) is now in the rule lists, with a test that keeps the lists and the checks in step. A clock mux of more than two inputs is still refused, and the refusal now says what is supported. The Architect's prompt line is in the knowledge repository (its own pull request). No model run; one tiny synthesis, no board."
+    },
+    {
+     "evidence": [
+      {
        "path": "reports/320_flow_tests_waiver_lists_report.md",
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/320_flow_tests_waiver_lists_report.md"
       },
@@ -4500,7 +4529,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 128 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 129 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4515,7 +4544,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 128,
+   "changes_n": 129,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
