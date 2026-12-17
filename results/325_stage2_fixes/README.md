@@ -15,6 +15,8 @@ Executor: Sonnet 5.5, 2026-12-17. Report: [reports/325_rtl_record_stage2_fixes_r
 
 ## Reproduce
 
+The tests and the replay need no Vivado and no model; the two Vivado commands need a heavy slot first (`_handoff/take_heavy_slot.sh`) and run under a memory cap. Paths are from the repository root.
+
 ```
 export FDA_PROMPTS_DIR=<pinned prompts> PYTHONPATH=.
 python -m pytest -q agent/tests/test_325_stage2.py flow/tests/test_325_fresh_skip.py
