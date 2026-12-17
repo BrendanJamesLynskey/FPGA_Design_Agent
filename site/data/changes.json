@@ -184,7 +184,8 @@
    449,
    450,
    451,
-   453
+   453,
+   455
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -199,7 +200,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 130,
+   "changes_n": 131,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3056,6 +3057,13 @@
     "pages": [],
     "pr": 453,
     "title": "Four loose ends of the clock and trust work are closed. A clock mux of three inputs"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 455,
+    "title": "Three of the last eleven repeated pilot runs stopped on one line"
    }
   ],
   "smaller": {
@@ -4553,12 +4561,36 @@
       }
      ],
      "text": "Four loose ends of the clock and trust work are closed. A clock mux of three inputs, built as two cascaded two-input clock buffers, is now constrained by the flow: generated clocks on each stage's output and one exclusive group over the last stage's clocks only, never a group on the sources (which would hide the crossing taken when another input is selected). In one small synthesis of such a design every generated clock has a master and the crossings through the cascade stay visible; the same run found a real fault in the first version (the tool requires a flag the flow had left off the first clock of the second stage), which unit tests could not have found and which is fixed. A mux of more than two inputs in a single entry is still refused. Second, the lists that declare a design's clock crossings and the written arguments that a bounded verification depth is enough are now treated like the waiver lists before them: an entry the agent writes during a run is ignored and reported, an entry that was there at the start or that the owner approved counts. Third, the simulator's compiler was measured on regions switched off with a synthesis pragma: it compiles them, in all three comment forms, so the flow's scans now read them too instead of skipping them. Fourth, the committed record of the b96 tests has all its tests now, but three outcomes differ from the daily fresh run (one skipped test passes there, two passing tests skip on a runner without the simulator or board lock), so it was not re-recorded and the issue stays open. Tests were written first and failed on the old code. Two tiny synthesis runs, one design; no board, no model run."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/325_rtl_record_stage2_fixes_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/325_rtl_record_stage2_fixes_report.md"
+      },
+      {
+       "path": "results/325_stage2_fixes/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/325_stage2_fixes/README.md"
+      },
+      {
+       "path": "results/325_stage2_fixes/replay.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/325_stage2_fixes/replay.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-17",
+       "n": 455,
+       "title": "325: the RTL-stage record is made by the harness, generate-block pin and declared-mux spellings, fresh-evidence skips compared by reason"
+      }
+     ],
+     "text": "Three of the last eleven repeated pilot runs stopped on one line, \"rtl: did not run\", at the design stage. The cause was not that the model forgot a step: the flow had tried a full build and refused it before synthesis because the constraints were incomplete, so the elaboration record that stage reads was never made. The flow now makes that record itself, by elaborating the design once the lint check passes, which needs no constraints (checked on one real design: about half a minute, the elaboration stage passes, later stages not run), and when it still cannot, the failing line says why and which tool call makes the record. A transceiver clock buffer written inside a labelled generate block was refused because the flow wrote the label with a slash and the synthesis tool names it with a dot (measured on one small design); both spellings are accepted now, the flow writes the tool's own name, and the standards rule for declared clock muxes accepts the same spellings. Later roles could not edit the approved architecture file already; tests now pin that. The nightly comparison of committed test records now treats a test skipped because the runner lacks a tool as not re-run, and any other skip, or a committed skip that now passes, as a difference; one real difference remains in the b96 record, which was not re-recorded here, so the issue stays open. The Architect prompt says how a clock mux of more than two inputs is declared (its own pull request). Tests were written first and failed on the old code. No board, no model run."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 130 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 131 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4573,7 +4605,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 130,
+   "changes_n": 131,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
