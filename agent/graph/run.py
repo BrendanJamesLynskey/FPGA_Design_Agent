@@ -1936,7 +1936,7 @@ def _readiness(rt: Runtime, spec: dict) -> tuple[dict, dict]:
     return RD.gate_step(rt, spec, level, who)
 
 
-_ORDER = ["synth", "place", "route", "bitstream"]
+_ORDER = ["rtl", "synth", "place", "route", "bitstream"]
 
 
 def _sources_hash(rt: Runtime) -> str:
@@ -1989,6 +1989,28 @@ def _build(rt: Runtime, until: str, variant: str = "base") -> dict:
         _run_event(rt, "build_step", getattr(rt.session, "stage", None), state="end", until=until, variant=variant, ok=bool(b.get("ok")), seconds=round(time.time() - _t_build, 1))
     g = dispatch(rt.session, "gates", {"kind": "stages", "variant": variant})
     return {"build": {k: b.get(k) for k in ("ok", "refused", "returncode", "cached")}, "gates": g.get("gates")}
+
+
+def ensure_rtl_record(rt: Runtime, ev: dict, no_build: bool) -> None:
+    """Brief 325: stage 2 ends with the flow's RTL-stage record (``methodology_rtl.rpt``, which only a Vivado elaboration writes) or says why not.
+    324's p5 r3 and p6 r3 and 310's p4 r3 stopped at the stage 2 visit limit on ``rtl: did not run``: the full build had not run (the pre-synthesis
+    constraint check, brief 230, refused it), so the record was never made, and no gate named what makes it. The record must not depend on the model
+    remembering to run an elaboration: with lint passing and no record for the current RTL, the harness builds until ``rtl`` itself (the same build
+    tool, so the Vivado slot rule and the refusal handling of brief 314 apply: a refusal that outlasts the wait is a harness fault, never a visit).
+    ``ev["rtl_record"]`` says why when it still does not exist; ``stages.exit_check`` puts that on the failing line. No-build runs never elaborate."""
+    ev.pop("rtl_record", None)
+    if no_build:
+        return
+    if ((ev.get("gates_base") or {}).get("stages") or {}).get("rtl", {}).get("ran"):
+        return
+    if not (ev.get("lint") or {}).get("ok"):
+        ev["rtl_record"] = {"started": False, "why": "lint does not pass, so the RTL cannot be elaborated yet; fix lint first"}
+        return
+    b = _build(rt, "rtl")
+    ev["gates_base"] = b["gates"]
+    if not (((b["gates"] or {}).get("stages") or {}).get("rtl") or {}).get("ran"):
+        tail = " ".join(str(getattr(rt, "last_build_output", "") or "").split())[-400:]
+        ev["rtl_record"] = {"started": True, "why": "the RTL elaboration failed" + (f": {tail}" if tail else " and left no report")}
 
 
 def _contract(rt: Runtime, detail: list) -> dict:
@@ -2687,6 +2709,7 @@ def _node_gate(state: State) -> dict:
             requirements_conflict_gate(rt, ev, out, detail)
         elif synth_job is not None:
             synth_job.discard("a verification gate after the simulation did not pass; the synthesis of this snapshot is not used")
+        ensure_rtl_record(rt, ev, no_build)                      # brief 325: the RTL-stage record is the harness's to make, never left to the model
     elif n in (3, 4):
         if n == 3:
             ev["constants"] = constants_gate(rt)                 # brief 82P4: the board clock period against the XDC

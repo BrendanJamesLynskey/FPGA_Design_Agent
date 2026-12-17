@@ -771,11 +771,17 @@ def resolve_instance(ctx: Ctx, ref: str) -> tuple[str | None, str | None, str]:
     """Brief 319: ``(hierarchical path, library type, why)`` of the instance that ``ref`` names: its full path from the top (``u_clk/u_mux``) or its last name
     (``u_mux``), when exactly one instance of the RTL matches. ``why`` says what is wrong when none or several do."""
     ref = str(ref).strip().strip("/")
-    hits = sorted({(path, typ) for typ, paths in ctx.tree.items() for path in paths if path == ref or path.endswith(("/" + ref, "." + ref))})
-    exact = [h for h in hits if h[0] == ref]
+    # brief 325: a generate label and the instance under it are joined by "." in Vivado's name (``u_clk_rd_buf.u_bufg_gt``), a module instance and what is inside
+    # it by "/"; 324's p5 r3 wrote the label with a slash and was told there was no such instance. Either separator matches, and the path written is Vivado's.
+    want = [t for t in re.split(r"[./]", ref) if t]
+    paths = sorted({(path, typ) for typ, ps in ctx.tree.items() for path in ps})
+    hits = [(p, t) for p, t in paths if (toks := [x for x in re.split(r"[./]", p) if x])[-len(want):] == want and len(want) <= len(toks)]
+    exact = [h for h in hits if [x for x in re.split(r"[./]", h[0]) if x] == want]
     hits = exact or hits
     if not hits:
-        return None, None, f"no instance {ref} in the RTL under {ctx.top or 'the top'}"
+        near = sorted({p for p, _t in paths if want and want[-1] in re.split(r"[./]", p)})[:4]
+        return None, None, (f"no instance {ref} in the RTL under {ctx.top or 'the top'}"
+                            + (f" (instances named {want[-1]}: {', '.join(near)}; a generate label is joined to its instance with a dot)" if near else ""))
     if len(hits) > 1:
         return None, None, f"{ref} names {len(hits)} instances ({', '.join(h[0] for h in hits[:4])}): give the full path from the top"
     return hits[0][0], hits[0][1], ""

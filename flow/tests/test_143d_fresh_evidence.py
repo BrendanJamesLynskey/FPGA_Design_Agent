@@ -23,7 +23,7 @@ def junit(path: Path, cases: dict[str, str]) -> Path:
         if o == "fail":
             ET.SubElement(tc, "failure", message="x")
         elif o == "skip":
-            ET.SubElement(tc, "skipped", message="x")
+            ET.SubElement(tc, "skipped", message="xsim not found on this runner")      # brief 325: a skip counts by its reason; this is the missing-tool kind
     root = ET.Element("testsuites")
     root.append(s)
     ET.ElementTree(root).write(path)

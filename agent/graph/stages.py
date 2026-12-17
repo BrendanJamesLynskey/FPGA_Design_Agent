@@ -198,6 +198,13 @@ def _stage_pass(gates: dict | None, flow_stage: str, only: set[str] | None = Non
     return not bad, bad
 
 
+def rtl_record_line(rec: dict) -> str:
+    """Brief 325: the failing line of a stage 2 that has no RTL-stage record: why, and the tool call that makes it. 324's runs read the bare "did not run" as
+    a clock problem and edited constraints for six visits; the record needs no constraints and has nothing to do with clocks."""
+    return (f"rtl: did not run: {rec.get('why')}. This record is made by the RTL elaboration, the tool call build(until=\"rtl\") (the harness runs it itself "
+            f"once lint passes); it is not a clock, constraint or simulation problem, and lint, simulate and check do not fill it")
+
+
 def standards_stage(res: dict | None, stage: str) -> tuple[bool, list[str]]:
     """The failing rules of the design-standards checker (flow/standards_check.py) for one stage, one line per finding.
     A checkable rule that did not run counts as failed."""
@@ -361,6 +368,8 @@ def exit_check(stage: Stage, ev: dict[str, Any]) -> tuple[bool, list[str]]:
             why = [f"bring-up failed at {b.get('failed_step')!r}" + (f": {b['why']}" if b.get("why") else "")]
         elif g in _FLOW_STAGES:
             ok, why = _stage_pass(ev.get("gates_base"), _FLOW_STAGES[g][0])
+            if g == "stage_rtl" and not ok and ev.get("rtl_record") and any(w.startswith("rtl: did not run") for w in why):
+                why = [rtl_record_line(ev["rtl_record"])] + [w for w in why if not w.startswith("rtl: did not run")]       # brief 325
             if g == "stage_post_synth" and not ok:
                 st = ((ev.get("gates_base") or {}).get("stages") or {}).get("post_synth") or {}
                 if st.get("resource_sanity") and not st["resource_sanity"]["pass"]:

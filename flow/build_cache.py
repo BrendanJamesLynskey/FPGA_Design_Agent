@@ -36,7 +36,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-RANK = {"synth": 1, "place": 2, "route": 3, "bitstream": 4}
+RANK = {"rtl": 1, "synth": 1, "place": 2, "route": 3, "bitstream": 4}
 # the last stages.txt entry of each stage (flow/build.tcl), and the entries a resumed build logs instead
 REACHED = {"synth_reports": 1, "resumed_synth": 1, "place_reports": 2, "reports": 3, "resumed_route": 3,
            "bitstream": 4}

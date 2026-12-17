@@ -264,7 +264,7 @@ def security_tcl(cfg: dict, part: str, out: Path) -> list[str]:
             "set security_switches {" + " ".join(f"{k} {int(v)}" for k, v in sorted(sw.items())) + "}"]
 
 
-STOP_AFTER = ("synth", "place", "route", "bitstream")
+STOP_AFTER = ("rtl", "synth", "place", "route", "bitstream")        # brief 325: "rtl" stops after the elaboration and its methodology report
 
 
 def timing_margin(cfg: dict, xdcs: list[Path]) -> float:

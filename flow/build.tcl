@@ -181,6 +181,8 @@ if {$resume_from eq ""} {
     stage elaborate
     report_methodology -file $out/methodology_rtl.rpt
     stage rtl_reports
+    # brief 325: a build that asks for the elaboration record only (the stage 2 gate) stops here, before synthesis, with no complete constraints needed
+    stop_here rtl
 
     # --- stage post_synth ----------------------------------------------------------
     synth_design -top $top -part $part {*}$gen_args
