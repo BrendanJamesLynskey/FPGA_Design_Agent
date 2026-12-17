@@ -858,8 +858,8 @@ def _mux_plan(ctx: Ctx, mux: dict[str, Any], pair: list[str], dn: list[str], opt
             for k, m in enumerate(masters or [None]):
                 g = f"{name}_i{j}" + (f"_{k}" if masters and len(masters) > 1 else "")
                 mc = f"[get_clocks {m}]" if m else f"[get_clocks -of_objects {pin}]"
-                add = " -add" if mine else ""
                 master = f" -master_clock {mc}" if (mine or masters) else ""
+                add = " -add" if master else ""               # Vivado 12-672: -master_clock needs -add, even on the first clock of an output (measured, brief 323)
                 lines.append(f"create_generated_clock -name {g} -divide_by 1{add}{master} -source {pin} {o}")
                 mine.append(g)
         gens[str(st["output"])] = mine
