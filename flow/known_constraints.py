@@ -700,14 +700,58 @@ def clock_relations(ctx: Ctx) -> list[dict[str, Any]]:
                 seen.add(pair)
                 rels.append({"between": [str(x["from"]), str(x["to"])], "kind": "async", "derived": True,
                              "reason": f"a crossing {x['from']} -> {x['to']} through {x.get('primitive')} is declared in architecture.yaml (state clock_relations to say otherwise, e.g. related)"})
-    for m in arch.get("clock_muxes") or []:
-        ins = [str(x) for x in (m.get("inputs") or [])] if isinstance(m, dict) else []
+    for root in mux_roots(arch):
+        ins = mux_leaves(arch, root)
         for i, a in enumerate(ins):
             for b in ins[i + 1:]:
                 if frozenset((a, b)) not in seen:
-                    rels.append({"between": [a, b], "kind": "exclusive", "reason": f"inputs of clock mux {m.get('instance')} (architecture.yaml clock_muxes)",
+                    rels.append({"between": [a, b], "kind": "exclusive", "reason": f"inputs of clock mux {root.get('instance')} (architecture.yaml clock_muxes)",
                                  "derived": True})
     return rels
+
+
+def _muxes(arch: dict[str, Any]) -> list[dict[str, Any]]:
+    return [m for m in arch.get("clock_muxes") or [] if isinstance(m, dict)]
+
+
+def mux_roots(arch: dict[str, Any]) -> list[dict[str, Any]]:
+    """Brief 323: the declared clock muxes whose output is not the input of another declared mux (a cascade of two-input stages, UG949's form for a wider mux, ends in one)."""
+    ms = _muxes(arch)
+    return [m for m in ms if not any(o is not m and str(m.get("output")) in {str(x) for x in o.get("inputs") or []} for o in ms)]
+
+
+def mux_stage_of(arch: dict[str, Any], domain: str, below: dict[str, Any]) -> dict[str, Any] | None:
+    """The declared mux that makes ``domain`` and feeds ``below``, if any."""
+    return next((m for m in _muxes(arch) if m is not below and str(m.get("output")) == domain and domain in {str(x) for x in below.get("inputs") or []}), None)
+
+
+def mux_leaves(arch: dict[str, Any], root: dict[str, Any], _seen: tuple[int, ...] = ()) -> list[str]:
+    """Brief 323: the source clock domains of a mux or cascade (a stage's output that feeds the next stage is not a source), in input order."""
+    if id(root) in _seen:
+        return []
+    out: list[str] = []
+    for x in (str(i) for i in root.get("inputs") or []):
+        st = mux_stage_of(arch, x, root)
+        out.extend(mux_leaves(arch, st, _seen + (id(root),)) if st else [x])
+    return out
+
+
+def mux_domains(arch: dict[str, Any], root: dict[str, Any]) -> set[str]:
+    """Every clock domain of a cascade a relation may name: its sources and the outputs of its inner stages."""
+    inner = {str(m.get("output")) for m in mux_stages(arch, root) if m is not root}
+    return set(mux_leaves(arch, root)) | inner
+
+
+def mux_stages(arch: dict[str, Any], root: dict[str, Any], _seen: tuple[int, ...] = ()) -> list[dict[str, Any]]:
+    """The stages of a cascade, the first stage first, ``root`` last."""
+    if id(root) in _seen:
+        return []
+    out: list[dict[str, Any]] = []
+    for x in (str(i) for i in root.get("inputs") or []):
+        st = mux_stage_of(arch, x, root)
+        if st:
+            out.extend(mux_stages(arch, st, _seen + (id(root),)))
+    return out + [root]
 
 
 def _arch_mod() -> Any:
@@ -786,21 +830,42 @@ def clock_object_findings(ctx: Ctx) -> list[dict[str, Any]]:
 def _mux_plan(ctx: Ctx, mux: dict[str, Any], pair: list[str], dn: list[str], opt: str, row: dict[str, Any]) -> tuple[dict[str, Any] | None, str]:
     """Brief 319, brief 208's rule: the inputs of a declared clock mux are not grouped on their source clocks (that hides the crossing taken when the other input is
     selected: CLKMUX-SRC-GROUPED). UG949's template instead: one generated clock per input on the mux output (``-source`` the input pin, the second added with its
-    master clock), and an exclusive group over the generated clocks only (``results/208/xdc/arm_gen_phys.xdc``, measured). (written entry, why not)."""
-    ins = [str(x) for x in mux.get("inputs") or []]
-    if len(ins) != 2 or mux.get("primitive") not in ("BUFGCTRL", "BUFGMUX_CTRL"):
-        return None, (f"the clock mux {mux.get('instance')} has {len(ins)} inputs: the flow writes the generated clocks of a two-input BUFGCTRL or BUFGMUX_CTRL only "
-                      "(a cascade of two-input stages, as UG949 shows, is not written by the flow yet: brief 322; give the architecture a two-input mux, or constrain the "
-                      "wider mux's clocks in design.xdc)")
-    path, _typ, why = resolve_instance(ctx, str(mux["instance"]))
-    if path is None:
-        return None, f"the clock mux {mux['instance']}: {why}"
-    name = re.sub(r"\W+", "_", f"fda_{path}")
-    gen = [f"{name}_i0", f"{name}_i1"]
-    o = f"[get_pins {{{path}/O}}]"
-    lines = [f"create_generated_clock -name {gen[0]} -divide_by 1 -source [get_pins {{{path}/I0}}] {o}",
-             f"create_generated_clock -name {gen[1]} -divide_by 1 -add -master_clock [get_clocks -of_objects [get_pins {{{path}/I1}}]] -source [get_pins {{{path}/I1}}] {o}",
-             f"set_clock_groups {opt} -name {name}_{'logical' if 'logically' in opt else 'physical'} -group [get_clocks {gen[0]}] -group [get_clocks {gen[1]}]"]
+    master clock), and an exclusive group over the generated clocks only (``results/208/xdc/arm_gen_phys.xdc``, measured). (written entry, why not).
+
+    Brief 323: ``mux`` is the last stage of a cascade of two-input stages (a stage whose output domain is an input of the next, UG949's form for a wider mux). Each stage
+    gets generated clocks on its output, one per clock on its inputs (a stage fed by an earlier stage takes that stage's generated clocks as masters, each added with
+    ``-add``); the group is over the last stage's generated clocks only."""
+    arch = _arch(ctx)
+    stages = mux_stages(arch, mux)
+    for st in stages:
+        ins = [str(x) for x in st.get("inputs") or []]
+        if len(ins) != 2 or st.get("primitive") not in ("BUFGCTRL", "BUFGMUX_CTRL"):
+            return None, (f"the clock mux {st.get('instance')} has {len(ins)} inputs: the flow writes the generated clocks of a two-input BUFGCTRL or BUFGMUX_CTRL only, "
+                          "or of a cascade of them (brief 323: declare each two-input stage in clock_muxes, the output domain of one stage an input of the next, UG949's form); "
+                          "give the architecture two-input stages, or constrain the wider mux's clocks in design.xdc")
+    gens: dict[str, list[str]] = {}                       # a stage's output domain -> the names of the generated clocks on it
+    lines: list[str] = []
+    for st in stages:
+        path, _typ, why = resolve_instance(ctx, str(st["instance"]))
+        if path is None:
+            return None, f"the clock mux {st['instance']}: {why}"
+        name = re.sub(r"\W+", "_", f"fda_{path}")
+        o = f"[get_pins {{{path}/O}}]"
+        mine: list[str] = []
+        for j, dom in enumerate(str(x) for x in st["inputs"]):
+            pin = f"[get_pins {{{path}/I{j}}}]"
+            masters = gens.get(dom)                      # the generated clocks of the stage that feeds this input, or None for a source clock
+            for k, m in enumerate(masters or [None]):
+                g = f"{name}_i{j}" + (f"_{k}" if masters and len(masters) > 1 else "")
+                mc = f"[get_clocks {m}]" if m else f"[get_clocks -of_objects {pin}]"
+                master = f" -master_clock {mc}" if (mine or masters) else ""
+                add = " -add" if master else ""               # Vivado 12-672: -master_clock needs -add, even on the first clock of an output (measured, brief 323)
+                lines.append(f"create_generated_clock -name {g} -divide_by 1{add}{master} -source {pin} {o}")
+                mine.append(g)
+        gens[str(st["output"])] = mine
+    last = gens[str(mux["output"])]
+    base = re.sub(r"\W+", "_", f"fda_{resolve_instance(ctx, str(mux['instance']))[0]}")
+    lines.append(f"set_clock_groups {opt} -name {base}_{'logical' if 'logically' in opt else 'physical'} " + " ".join(f"-group [get_clocks {g}]" for g in last))
     return {**row, "mode": "mux", "line": "\n".join(lines)}, ""
 
 
@@ -867,6 +932,7 @@ def clock_group_plan(ctx: Ctx, xdc: list[tuple[str, str]]) -> dict[str, list[dic
     except ImportError:
         from architecture import CDC_PRIMITIVES  # type: ignore[no-redef]
     plan: dict[str, list[dict[str, Any]]] = {"written": [], "refused": [], "skipped": []}
+    done_muxes: set[int] = set()                  # brief 323: cascades already written
     rels = clock_relations(ctx)
     if not rels:
         return plan
@@ -893,10 +959,14 @@ def clock_group_plan(ctx: Ctx, xdc: list[tuple[str, str]]) -> dict[str, list[dic
             continue
         if kind in ("exclusive", "physically_exclusive", "logically_exclusive"):      # brief 319 (208): the inputs of a declared mux: generated clocks on its output, never a group on the sources
             dn_ = [next((str(d["name"]) for d in doms if n in (str(d.get("name")), str(d.get("clock")))), n) for n in pair]
-            mx = [m for m in arch.get("clock_muxes") or [] if isinstance(m, dict) and set(dn_) <= {str(x) for x in m.get("inputs") or []}]
+            mx = [m for m in mux_roots(arch) if set(dn_) <= mux_domains(arch, m)]
             if mx:
+                if id(mx[0]) in done_muxes:                  # brief 323: one block for a cascade, however many pairs of its inputs are related
+                    plan["skipped"].append({**row, "why": f"covered by the generated clocks and group written for the clock mux {mx[0].get('instance')}"})
+                    continue
                 got, why = _mux_plan(ctx, mx[0], pair, dn_, GROUP_KINDS[kind], row)
                 if got:
+                    done_muxes.add(id(mx[0]))
                     plan["written"].append(got)
                 else:
                     plan["refused"].append({**row, "why": why})

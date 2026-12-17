@@ -21,7 +21,8 @@
    "2026-12-13",
    "2026-12-14",
    "2026-12-15",
-   "2026-12-16"
+   "2026-12-16",
+   "2026-12-17"
   ],
   "prs": [
    232,
@@ -182,7 +183,8 @@
    448,
    449,
    450,
-   451
+   451,
+   453
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -197,7 +199,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 129,
+   "changes_n": 130,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3047,6 +3049,13 @@
     "pages": [],
     "pr": 451,
     "title": "Three loose ends of the clock work are closed. A clock mux written inside a labelled generate block is now found and named the way the synthesis tool names it (`g_mux[i].u_mux/O`"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 453,
+    "title": "Four loose ends of the clock and trust work are closed. A clock mux of three inputs"
    }
   ],
   "smaller": {
@@ -4524,12 +4533,32 @@
       }
      ],
      "text": "Four tests in the flow test suite had been reported as failing on the unmodified main branch. Two of them failed because an earlier test set an environment variable that points the loader at the private prompts and then deleted it, so every later test lost the owner's own setting; that test now restores it. One needs the private prompt text, which a working copy does not have, and now skips naming that reason (the build server has the prompts and runs it). The fourth asked the Lean tool for its version from the wrong folder and recorded the default toolchain instead of the pinned one, and its driver test needed the Lean tool on the search path; both are fixed. Separately, three lists inside files the design and verification agents write could excuse a finding: the clock-crossing waivers in the architecture file, the waivers in the test plan and the waivers in the state-machine coverage file. An agent run now takes a copy of them before its first role speaks, and an entry that is neither in that copy nor in a file only the owner writes excuses nothing; the gate result lists it as ignored. A region switched off with a synthesis pragma in a file the agent wrote is now scanned by the standards and portability checks instead of skipped. The checks of the synthesis report also run at the later stages that rebuild, because two of the eighteen saved runs wrote RTL after the synthesis stage. The waiver tests were written first and failed on the old code. Not changed: lint itself, two further agent-written files that soften a check (the declared crossing types and the formal depth justifications), and a second agent run in the same design takes the first run's waivers as its starting point. No board, no synthesis, no agent run."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/323_mux_cascade_baselines_evidence_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/323_mux_cascade_baselines_evidence_report.md"
+      },
+      {
+       "path": "results/323_mux_cascade_baselines_evidence/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/323_mux_cascade_baselines_evidence/README.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-17",
+       "n": 453,
+       "title": "323: a three-input clock mux as a cascade of two-input stages is constrained (checked in synthesis), agent-written crossings and depth arguments ignored, translate_off regions read as xvlog compiles them"
+      }
+     ],
+     "text": "Four loose ends of the clock and trust work are closed. A clock mux of three inputs, built as two cascaded two-input clock buffers, is now constrained by the flow: generated clocks on each stage's output and one exclusive group over the last stage's clocks only, never a group on the sources (which would hide the crossing taken when another input is selected). In one small synthesis of such a design every generated clock has a master and the crossings through the cascade stay visible; the same run found a real fault in the first version (the tool requires a flag the flow had left off the first clock of the second stage), which unit tests could not have found and which is fixed. A mux of more than two inputs in a single entry is still refused. Second, the lists that declare a design's clock crossings and the written arguments that a bounded verification depth is enough are now treated like the waiver lists before them: an entry the agent writes during a run is ignored and reported, an entry that was there at the start or that the owner approved counts. Third, the simulator's compiler was measured on regions switched off with a synthesis pragma: it compiles them, in all three comment forms, so the flow's scans now read them too instead of skipping them. Fourth, the committed record of the b96 tests has all its tests now, but three outcomes differ from the daily fresh run (one skipped test passes there, two passing tests skip on a runner without the simulator or board lock), so it was not re-recorded and the issue stays open. Tests were written first and failed on the old code. Two tiny synthesis runs, one design; no board, no model run."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 129 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 130 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4544,7 +4573,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 129,
+   "changes_n": 130,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,

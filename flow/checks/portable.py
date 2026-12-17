@@ -3,8 +3,8 @@
 Two checks share this module, both by code, with no model:
 
 ``portable`` (source and elaboration, rule family HDL-PORT-01 to HDL-PORT-05)
-    A text scan of every HDL file (SystemVerilog and VHDL; comments, strings and ``ifndef SYNTHESIS`` / ``translate_off`` regions
-    blanked first) for what ties a design to one vendor: primitives, XPM macros and vendor packages (PORT-PRIM), synthesis attributes
+    A text scan of every HDL file (SystemVerilog and VHDL; comments, strings and ``ifndef SYNTHESIS`` regions
+    blanked first (a ``translate_off`` region is read: xvlog compiles it, brief 323)) for what ties a design to one vendor: primitives, XPM macros and vendor packages (PORT-PRIM), synthesis attributes
     (PORT-ATTR), initial values and ``initial`` blocks (PORT-INIT), simulation-only constructs (PORT-SIMONLY), tri-states (PORT-TRISTATE)
     and an override of a setting the portable target implies that gives no reason (PORT-OVERRIDE). Then an elaboration by Yosys with the
     ``slang`` (SystemVerilog) or ``ghdl`` (VHDL) front end, read through the netlist: a state register with no reset (PORT-RST: a register

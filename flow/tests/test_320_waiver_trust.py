@@ -144,7 +144,7 @@ def _comb_findings(d: Path) -> list:
 
 def test_translate_off_in_an_agent_written_file_hides_nothing(tmp_path):
     d = _off_design(tmp_path, hide=True)
-    assert not _comb_findings(d), "no baseline: a person's run, the region hides the lines as before"
+    assert _comb_findings(d), "brief 323: xvlog (2026.1) compiles a translate_off region, so the scan reads it, with or without a baseline"
     shutil.rmtree(d)
     d = _off_design(tmp_path, hide=True)
     (d / "rtl" / "m.sv").rename(d / "m.sv.keep")           # the run starts with an empty rtl/ ...
@@ -153,9 +153,89 @@ def test_translate_off_in_an_agent_written_file_hides_nothing(tmp_path):
     assert _comb_findings(d), "the finding inside the agent's region must be reported"
 
 
-def test_translate_off_in_a_file_supplied_at_the_start_still_hides(tmp_path):
+def test_translate_off_in_a_file_supplied_at_the_start_hides_nothing_either(tmp_path):
     d = _off_design(tmp_path, hide=True)
     _trust().snapshot(d)                                   # the file came with the design, with its one pragma
-    assert not _comb_findings(d)
+    assert _comb_findings(d), "brief 323: the region hides nothing, whoever wrote the file (xvlog compiles it)"
     (d / "rtl" / "m.sv").write_text("// synthesis translate_off\n// synthesis translate_off\n" + OFF_SV + "// synthesis translate_on\n")
     assert _comb_findings(d), "a file that gained a pragma is scanned"
+
+
+# ---- brief 323: the same baseline rule for the declared crossings and the verification depth -------------------------------
+
+R105 = ROOT / "results" / "105_constraints_survey" / "raw" / "m3_c"
+LOOSE = {"to": "q1_reg", "type": "handshake", "sync_stages": 20}
+
+
+def _margin_design(tmp: Path, crossings: list | None) -> tuple[Path, Path, Path]:
+    d = tmp / "design"
+    b = d / "build" / "synth"
+    b.mkdir(parents=True)
+    for dst, src in {"bus_skew_route.rpt": "bus_skew.rpt", "cdc_paths_synth.rpt": "cdc_paths_synth.rpt", "cdc_synth.rpt": "cdc_synth.rpt"}.items():
+        shutil.copy(R105 / src, b / dst)
+    (b / "exceptions_route.rpt").write_text((R105 / "exceptions.rpt").read_text().replace("max_dpo=10 ", "max_dpo=100"))
+    arch = d / "architecture.yaml"
+    arch.write_text(yaml.safe_dump({"predicted_resources": {"lut": 1}, **({"crossings": crossings} if crossings is not None else {})}))
+    return d, b, arch
+
+
+def _loose(r) -> bool:
+    return "CDCM-DPO-LOOSE" in {f["code"] for f in r["findings"]}
+
+
+def test_crossing_agent_added_does_not_change_the_margin_check(tmp_path):
+    d, b, arch = _margin_design(tmp_path, None)
+    _trust().snapshot(d)                                                    # the run starts: no crossing declared
+    arch.write_text(yaml.safe_dump({"predicted_resources": {"lut": 1}, "crossings": [LOOSE]}))      # the Designer declares one
+    r = gates._cdc_margin(b, arch, {})
+    assert _loose(r), "a crossing the agent added must not loosen the bound"
+    assert r["ignored_agent_crossings"] == [LOOSE]
+
+
+def test_crossing_from_the_start_or_the_owner_still_counts(tmp_path):
+    d, b, arch = _margin_design(tmp_path, [LOOSE])
+    _trust().snapshot(d)
+    r = gates._cdc_margin(b, arch, {})
+    assert not _loose(r) and not r.get("ignored_agent_crossings")
+    d2, b2, arch2 = _margin_design(tmp_path / "two", None)
+    _trust().snapshot(d2)
+    arch2.write_text(yaml.safe_dump({"predicted_resources": {"lut": 1}, "crossings": [LOOSE]}))
+    (d2 / "approved_waivers.yaml").write_text(yaml.safe_dump({"crossings": [LOOSE]}))
+    assert not _loose(gates._cdc_margin(b2, arch2, {}))
+    d3, b3, arch3 = _margin_design(tmp_path / "three", [LOOSE])            # no baseline: a person running the flow
+    assert not _loose(gates._cdc_margin(b3, arch3, {}))
+
+
+def _rigour_design(tmp: Path, depth: dict | None) -> tuple[Path, Path]:
+    d = tmp / "design"
+    (d / "verif" / "formal").mkdir(parents=True)
+    sby = d / "verif" / "formal" / "p.sby"
+    sby.write_text("[tasks]\nbmc\n[options]\nbmc: mode bmc\nbmc: depth 10\n[engines]\nsmtbmc\n[script]\nread -formal t.sv\n[files]\nt.sv\n")
+    side = {"schema": "fpga-design-agent/formal_rigour/v1", **({"depth": depth} if depth is not None else {})}
+    (d / "verif" / "formal" / "p.rigour.yaml").write_text(yaml.safe_dump(side))
+    return d, sby
+
+
+ENOUGH = {"bmc": {"enough": True, "why": "pipeline is 3 deep"}}
+
+
+def test_depth_agent_added_is_not_a_justification(tmp_path):
+    from flow import formal_rigour as FR
+    d, sby = _rigour_design(tmp_path, None)
+    _trust().snapshot(d)                                                    # the run starts with no depth argument
+    (d / "verif" / "formal" / "p.rigour.yaml").write_text(yaml.safe_dump({"schema": "fpga-design-agent/formal_rigour/v1", "depth": ENOUGH}))   # the Verifier writes one
+    side = FR.load_sidecar(sby)
+    assert not side["depth"], "the agent's own depth claim must not count"
+    assert side["ignored_agent_depth"] == [{"task": "bmc", "entry": ENOUGH["bmc"]}]
+
+
+def test_depth_from_the_start_or_no_baseline_still_counts(tmp_path):
+    from flow import formal_rigour as FR
+    d, sby = _rigour_design(tmp_path, ENOUGH)
+    assert FR.load_sidecar(sby)["depth"] == ENOUGH                         # no baseline: a person's run
+    _trust().snapshot(d)
+    side = FR.load_sidecar(sby)
+    assert side["depth"] == ENOUGH and not side.get("ignored_agent_depth")
+    p = d / "verif" / "formal" / "p.rigour.yaml"
+    p.write_text(yaml.safe_dump({"schema": "x", "depth": {"bmc": {"enough": True, "why": "changed by the agent"}}}))
+    assert not FR.load_sidecar(sby)["depth"], "an entry the agent rewrote is a new entry"
