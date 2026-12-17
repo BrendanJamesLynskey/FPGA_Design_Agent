@@ -480,9 +480,18 @@ def _cdc_margin(d: Path, architecture: Path | None, prep: dict[str, Any]) -> dic
     except ImportError:      # run as a script: flow/ is on sys.path
         import cdc_margin
     arch = _architecture_for(d, architecture) or {}
-    return cdc_margin.evaluate(d, crossings=[c for c in (arch.get("crossings") or []) if isinstance(c, dict)],
-                               mtbf_target_years=arch.get("mtbf_target_years"), part=str(prep.get("part", "")),
-                               mtbf_requirement=_mtbf_requirement(d, prep))
+    try:
+        from flow import waiver_trust
+    except ImportError:      # run as a script: flow/ is on sys.path, not the repo
+        import waiver_trust
+    decl = [c for c in (arch.get("crossings") or []) if isinstance(c, dict)]
+    p = architecture or d.parent.parent / "architecture.yaml"
+    decl, ignored = waiver_trust.filter_list(p.parent, "crossings", decl)       # brief 323: a crossing type the agent added after the baseline loosens no bound
+    r = cdc_margin.evaluate(d, crossings=decl, mtbf_target_years=arch.get("mtbf_target_years"), part=str(prep.get("part", "")),
+                            mtbf_requirement=_mtbf_requirement(d, prep))
+    if ignored:
+        r["ignored_agent_crossings"] = ignored
+    return r
 
 
 def _mtbf_requirement(d: Path, prep: dict[str, Any]) -> dict[str, Any] | None:

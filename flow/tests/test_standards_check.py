@@ -225,7 +225,7 @@ def test_init_01_deny_is_the_earlier_behaviour(tmp_path):
     assert "STD-INIT-01" in failing(run(tmp_path / "d", DECL_Q, DENY))
     assert "STD-INIT-01" in failing(run(tmp_path / "x", with_initial(CLEAN, MORE["a delay"]), DENY))
     assert "STD-INIT-01" not in failing(run(tmp_path / "r", ROM, DENY))
-    assert "STD-INIT-01" not in failing(run(tmp_path / "o", OFF, DENY))
+    assert "STD-INIT-01" in failing(run(tmp_path / "o", OFF, DENY)), "brief 323: xvlog compiles a translate_off region, so the scan reads it too"
     assert "STD-INIT-01" not in failing(run(tmp_path / "c", CLEAN, DENY))
 
 
