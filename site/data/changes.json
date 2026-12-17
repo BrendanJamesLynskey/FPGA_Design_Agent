@@ -21,7 +21,8 @@
    "2026-12-13",
    "2026-12-14",
    "2026-12-15",
-   "2026-12-16"
+   "2026-12-16",
+   "2026-12-17"
   ],
   "prs": [
    232,
@@ -182,7 +183,8 @@
    448,
    449,
    450,
-   451
+   451,
+   454
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -197,7 +199,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 129,
+   "changes_n": 130,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3047,6 +3049,13 @@
     "pages": [],
     "pr": 451,
     "title": "Three loose ends of the clock work are closed. A clock mux written inside a labelled generate block is now found and named the way the synthesis tool names it (`g_mux[i].u_mux/O`"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 454,
+    "title": "The two repeated pilot runs that had stopped on refused builds (an asynchronous FIFO and a glitch-free clock mux) were run again after the refusal"
    }
   ],
   "smaller": {
@@ -4504,6 +4513,26 @@
     {
      "evidence": [
       {
+       "path": "reports/324_p5r3_p6r3_rerun_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/324_p5r3_p6r3_rerun_report.md"
+      },
+      {
+       "path": "results/324_p5r3_p6r3_rerun/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/324_p5r3_p6r3_rerun/README.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-17",
+       "n": 454,
+       "title": "324: p5 r3 and p6 r3 run again after fixes 314 to 322 (0 of 2 reach stage 9; both stop at stage 2 on 'rtl: did not run', no refusals, no build, so the refusal and clock fixes were not exercised)"
+      }
+     ],
+     "text": "The two repeated pilot runs that had stopped on refused builds (an asynchronous FIFO and a glitch-free clock mux) were run again after the refusal, clock and `clock_pin` fixes, one run each, written down first. Neither reached the end: both stopped at the design stage on the line \"rtl: did not run\", with no refused build, because the flow's record for that stage needs a synthesis-tool elaboration that neither run ever started. The refusal and clock fixes were therefore not exercised at all. The same line had ended one of the earlier nine runs. One run per design cannot give a rate. The recommendation is to say in the failing line what produces that record, or to run the elaboration from the harness. No agent change was made."
+    },
+    {
+     "evidence": [
+      {
        "path": "reports/320_flow_tests_waiver_lists_report.md",
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/320_flow_tests_waiver_lists_report.md"
       },
@@ -4529,7 +4558,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 129 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 130 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4544,7 +4573,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 129,
+   "changes_n": 130,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
