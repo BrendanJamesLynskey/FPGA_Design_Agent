@@ -1,0 +1,35 @@
+schema: fpga-design-agent/architecture/v1
+design: p5_async_fifo_soak
+blocks:
+  - {name: jtag_bus, function: "BSCANE2 USER4 host register bus (data/jtag_bus.sv, unchanged); drives h_* in clk_wr"}
+  - {name: rst_gen_wr, function: "power-up reset counter, RST_HOLD_CYCLES, clk_wr domain"}
+  - {name: rst_gen_rd, function: "power-up reset counter, RST_HOLD_CYCLES, clk_rd domain"}
+  - {name: clk_rd_buf, function: "IBUFDS_GTE4 (O) into BUFG_GT; reference clock only, no GT channel"}
+  - {name: reg_core, function: "register map, CTRL, snapshot, LEDs, writer PRBS-31, write-side counters, OCC_MAX"}
+  - {name: async_fifo, function: "512x32 asynchronous FIFO, Gray pointers (xpm_cdc_gray), block RAM or LUTRAM"}
+  - {name: rd_checker, function: "reader PRBS-31 compare, slow-read divider, inject, read-side counters"}
+interfaces:
+  - {name: host_regbus, between: [jtag_bus, reg_core], protocol: simple, prefix: h, module: reg_core}
+  - {name: fifo_wr, between: [reg_core, async_fifo], protocol: simple, prefix: wr, module: async_fifo}
+  - {name: fifo_rd, between: [async_fifo, rd_checker], protocol: simple, prefix: rd, module: async_fifo}
+clock_domains:
+  - {name: clk_wr, clock: clk_c3, freq_mhz: 25}
+  - {name: clk_rd, clock: mgtrefclk0_p, freq_mhz: 156.25, clock_pin: "u_clk_rd_buf/u_bufg_gt/O"}
+reset:
+  synchronisers: []
+clock_relations:
+  - between: [clk_wr, clk_rd]
+    kind: async
+    reason: "25 MHz C3 oscillator and the SFP+ 156.25 MHz reference clock have no common source; every crossing goes through an XPM CDC primitive"
+crossings:
+  - {from: clk_wr, to: clk_rd, signal: fifo write pointer (Gray), primitive: xpm_cdc_gray, inline_in: async_fifo}
+  - {from: clk_rd, to: clk_wr, signal: fifo read pointer (Gray), primitive: xpm_cdc_gray, inline_in: async_fifo}
+  - {from: clk_wr, to: clk_rd, signal: RUN and SLOW_READ levels, primitive: xpm_cdc_array_single, inline_in: rd_checker}
+  - {from: clk_wr, to: clk_rd, signal: "CLEAR / INJECT / SNAPSHOT events as free-running 2-bit event counters (destination sees the difference; no pulse crossing)", primitive: xpm_cdc_gray, inline_in: rd_checker}
+  - {from: clk_rd, to: clk_wr, signal: "read-side counters WORDS_R, DATA_ERRS, UNDERFLOWS (96 bit) captured in clk_rd at the snapshot request", primitive: xpm_cdc_handshake, inline_in: reg_core,
+     applied: {mode: commit, register: snapshot read-out registers, staged: handshake data bus, qualifier: handshake dest_req, reason: "read-out registers load only when the handshake completes, after a SNAPSHOT write"}}
+predicted_resources:
+  lut: [400, 1100]
+  ff: [900, 1700]
+  bram_tile: [0, 1]
+  dsp: 0
