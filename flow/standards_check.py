@@ -115,7 +115,7 @@ RULES: dict[str, tuple[str, str, str]] = {
     "STD-INIT-01": ("rtl", "initial values in synthesisable RTL follow the setting rtl.initial_values (allow, the default: power-up "
                            "values pass, an initial block that does more is flagged; warn: reported, not failed; deny: no initial "
                            "blocks or register initial values); ROM initialisation ($readmemh/$readmemb) passes in every mode",
-                    "static scan; // synthesis translate_off regions are skipped"),
+                    "static scan; // synthesis translate_off regions are read too (xvlog compiles them, brief 323)"),
     "STD-INIT-02": ("rtl", "a register never has both a reset and a different initial value; with the reset model reset (the default) control "
                            "state (an FSM, a valid flag) keeps its reset, with the model reprogram (every reset reconfigures the FPGA) "
                            "control state has an initial value or a reset",
@@ -227,7 +227,14 @@ def strip_comments(text: str) -> tuple[str, dict[int, tuple[str, str]]]:
 
 
 def drop_translate_off(raw: str) -> str:
-    """Remove ``// synthesis translate_off`` ... ``translate_on`` regions (also ``pragma``), keeping newlines."""
+    """Brief 323: returns ``raw`` unchanged. ``// synthesis translate_off`` ... ``translate_on`` (also ``pragma``, ``synopsys``) used to be removed here, but xvlog
+    (Vivado 2026.1, measured: results/323_mux_cascade_baselines_evidence/README.md) compiles the lines inside, with a syntax error in each of the three forms
+    reported, so the scans read them too. Sim-only code belongs in a ``*sim_stubs*`` file or under ``ifndef SYNTHESIS``."""
+    return raw
+
+
+def _drop_translate_off_regions(raw: str) -> str:
+    """The earlier behaviour (kept for reference and tests of the pragma text): the regions removed, newlines kept."""
     out, off = [], False
     for line in raw.splitlines():
         low = line.lower()

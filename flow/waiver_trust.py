@@ -20,7 +20,8 @@ agent's runs, and does not rewrite the history of designs a person wrote. A fres
 its baseline from what is there: waivers an earlier run wrote are then trusted by the later one. Review ``waivers_in_force`` in the run record when a design
 has been through more than one agent run.
 
-**translate_off.** ``// synthesis translate_off`` ... ``translate_on`` hides the lines between from the standards and portability scans. In an agent run the
+**translate_off (brief 323: superseded).** xvlog compiles the lines inside a region (measured), so ``standards_check.drop_translate_off`` now hides nothing and the
+baseline count below no longer changes a result; it is kept for the record. Earlier text: ``// synthesis translate_off`` ... ``translate_on`` hides the lines between from the standards and portability scans. In an agent run the
 baseline also records, per ``rtl/*`` file present at the start, how many such pragmas it holds (:func:`translate_off_hidden`). A region hides lines only
 when the file was there at the start and has no more pragmas than it had; in a file the agent wrote (or added a pragma to) the lines inside are scanned
 and any finding is reported. Files outside the design's own ``rtl/`` (vendor, shell and the user's ``data/`` files) are never scanned by those rules
