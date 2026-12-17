@@ -144,7 +144,7 @@ def _comb_findings(d: Path) -> list:
 
 def test_translate_off_in_an_agent_written_file_hides_nothing(tmp_path):
     d = _off_design(tmp_path, hide=True)
-    assert not _comb_findings(d), "no baseline: a person's run, the region hides the lines as before"
+    assert _comb_findings(d), "brief 323: xvlog (2026.1) compiles a translate_off region, so the scan reads it, with or without a baseline"
     shutil.rmtree(d)
     d = _off_design(tmp_path, hide=True)
     (d / "rtl" / "m.sv").rename(d / "m.sv.keep")           # the run starts with an empty rtl/ ...
@@ -153,10 +153,10 @@ def test_translate_off_in_an_agent_written_file_hides_nothing(tmp_path):
     assert _comb_findings(d), "the finding inside the agent's region must be reported"
 
 
-def test_translate_off_in_a_file_supplied_at_the_start_still_hides(tmp_path):
+def test_translate_off_in_a_file_supplied_at_the_start_hides_nothing_either(tmp_path):
     d = _off_design(tmp_path, hide=True)
     _trust().snapshot(d)                                   # the file came with the design, with its one pragma
-    assert not _comb_findings(d)
+    assert _comb_findings(d), "brief 323: the region hides nothing, whoever wrote the file (xvlog compiles it)"
     (d / "rtl" / "m.sv").write_text("// synthesis translate_off\n// synthesis translate_off\n" + OFF_SV + "// synthesis translate_on\n")
     assert _comb_findings(d), "a file that gained a pragma is scanned"
 
