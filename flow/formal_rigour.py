@@ -296,7 +296,17 @@ def load_sidecar(sby: Path) -> dict[str, Any] | None:
     if not p.exists():
         return None
     d = yaml.safe_load(p.read_text()) or {}
-    return d if isinstance(d, dict) else None
+    if not isinstance(d, dict):
+        return None
+    if isinstance(d.get("depth"), dict):            # brief 323: in an agent run, a depth argument the agent wrote after the baseline is not a justification
+        try:
+            from flow import waiver_trust
+        except ImportError:
+            import waiver_trust
+        d["depth"], ignored = waiver_trust.filter_rigour_depth(p, d["depth"])
+        if ignored:
+            d["ignored_agent_depth"] = ignored
+    return d
 
 
 def antecedent_label(label: str, side: dict[str, Any]) -> str:

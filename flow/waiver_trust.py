@@ -4,6 +4,9 @@ Brief 316 stopped the roles writing the files that excuse a finding (``lint/waiv
 live inside files the Designer or the Verifier still write, and the gates honoured them:
 
 * ``cdc_waivers`` in ``architecture.yaml`` (the CDC structure gate),
+* ``crossings`` in ``architecture.yaml`` (brief 323: the declared crossing types that set the skew and latency bounds of the CDC margin check; a type the agent adds
+  can loosen a bound),
+* ``depth`` in each ``*.rigour.yaml`` sidecar (brief 323: the written argument that a bounded depth is enough; one the agent writes is a self-waiver of depth),
 * ``waivers`` in ``verif/testplan.yaml`` (functional bins and cover properties left out of the V3 coverage figure),
 * ``waive`` in each FSM of ``verif/fsm.yaml`` (states and transitions left out of FSM coverage).
 
@@ -41,7 +44,7 @@ import yaml
 
 BASELINE = ("build", "waiver_baseline.json")
 APPROVED = "approved_waivers.yaml"
-KINDS = ("cdc_waivers", "testplan_waivers", "fsm_waive")
+KINDS = ("cdc_waivers", "testplan_waivers", "fsm_waive", "crossings", "rigour_depth")
 
 
 def _key(entry: Any) -> str:
@@ -81,7 +84,19 @@ def _current(design: Path) -> dict[str, list[str]]:
     fw: list[str] = []
     if isinstance(fsm, dict):
         fw = [_key(w) for f in (fsm.get("fsms") or []) if isinstance(f, dict) for w in (f.get("waive") or [])]
-    return {"cdc_waivers": cdc, "testplan_waivers": tp, "fsm_waive": fw}
+    xs = [_key(c) for c in (arch.get("crossings") or [])] if isinstance(arch, dict) else []
+    return {"cdc_waivers": cdc, "testplan_waivers": tp, "fsm_waive": fw, "crossings": xs, "rigour_depth": _rigour_depth(design)}
+
+
+def _rigour_depth(design: Path) -> list[str]:
+    """Brief 323: every ``depth`` entry of every ``*.rigour.yaml`` sidecar under the design, as ``[sidecar path, task, entry]`` (a written argument that a bmc depth is enough)."""
+    out: list[str] = []
+    for p in sorted(Path(design).rglob("*.rigour.yaml")):
+        d = _yaml(p)
+        dep = d.get("depth") if isinstance(d, dict) else None
+        for t, e in (dep.items() if isinstance(dep, dict) else []):
+            out.append(_key([p.relative_to(design).as_posix(), t, e]))
+    return out
 
 
 def snapshot(design: Path) -> dict[str, Any]:
@@ -112,7 +127,8 @@ def _approved(design: Path) -> dict[str, list[str]]:
     tp = d.get("testplan_waivers")
     return {"cdc_waivers": [_key(w) for w in (d.get("cdc_waivers") or [])],
             "testplan_waivers": [_key([cat, w]) for cat, ws in (tp.items() if isinstance(tp, dict) else []) for w in (ws or [])],
-            "fsm_waive": [_key(w) for w in (d.get("fsm_waive") or [])]}
+            "fsm_waive": [_key(w) for w in (d.get("fsm_waive") or [])],
+            "crossings": [_key(w) for w in (d.get("crossings") or [])]}
 
 
 def trusted(design: Path, kind: str, entry: Any, category: str | None = None) -> bool:
@@ -120,8 +136,10 @@ def trusted(design: Path, kind: str, entry: Any, category: str | None = None) ->
     base = _baseline(design)
     if base is None:
         return True
+    if kind not in base["entries"]:
+        return True                                     # a baseline taken before the kind was tracked (brief 323): its history is not rewritten
     k = _key([category, entry]) if kind == "testplan_waivers" else _key(entry)
-    return k in (base["entries"].get(kind) or []) or k in _approved(design)[kind]
+    return k in (base["entries"].get(kind) or []) or k in _approved(design).get(kind, [])
 
 
 def filter_list(design: Path, kind: str, entries: list[Any]) -> tuple[list[Any], list[Any]]:
@@ -129,6 +147,34 @@ def filter_list(design: Path, kind: str, entries: list[Any]) -> tuple[list[Any],
     ok, bad = [], []
     for w in entries:
         (ok if trusted(design, kind, w) else bad).append(w)
+    return ok, bad
+
+
+def design_of(path: Path | str) -> Path | None:
+    """The agent run's design directory above ``path`` (the one that holds ``build/waiver_baseline.json``), or None when there is none (not an agent run)."""
+    for d in Path(path).resolve().parents:
+        if d.joinpath(*BASELINE).is_file():
+            return d
+    return None
+
+
+def filter_rigour_depth(sidecar: Path, depth: dict[str, Any]) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Brief 323: the ``depth`` mapping of a ``*.rigour.yaml`` with the entries the agent wrote after the baseline removed (a claim that a bounded depth is enough is a
+    self-waiver of verification depth), and the ignored ones as ``{task, entry}``. With no baseline every entry counts."""
+    sidecar = Path(sidecar).resolve()
+    design = design_of(sidecar)
+    if design is None:
+        return dict(depth or {}), []
+    ok: dict[str, Any] = {}
+    bad: list[dict[str, Any]] = []
+    rel_ = sidecar.relative_to(design).as_posix()
+    for t, e in (depth or {}).items():
+        base = _baseline(design)
+        k = _key([rel_, t, e])
+        if base is None or "rigour_depth" not in base["entries"] or k in base["entries"]["rigour_depth"]:
+            ok[t] = e
+        else:
+            bad.append({"task": t, "entry": e})
     return ok, bad
 
 
