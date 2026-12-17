@@ -805,7 +805,7 @@ def gt_plan_tool(s: Session) -> dict:
     return {"ok": r["ok"], "output": json.dumps(r, indent=2), "plan": r}
 
 
-STOPS = ["synth", "place", "route", "bitstream"]
+STOPS = ["rtl", "synth", "place", "route", "bitstream"]
 
 
 def _power_goal(design: Path) -> bool:
@@ -820,7 +820,7 @@ def _power_goal(design: Path) -> bool:
 
 
 @tool("build", "Run the Vivado flow (flow/run_vivado.sh, memory-capped) up to a stage, then the stage gates. "
-               "until: synth (post_synth reports), place, route (post_route reports), bitstream. "
+               "until: rtl (the RTL elaboration and its methodology report only: the record stage 2 needs, no complete constraints), synth (post_synth reports), place, route (post_route reports), bitstream. "
                "variant ila (debug cores from probes.yaml) always runs to the bitstream.",
       {"until": {"type": "string", "enum": STOPS}, "variant": {"type": "string", "enum": ["base", "ila"]}})
 def build(s: Session, until: str = "bitstream", variant: str = "base") -> dict:
@@ -837,7 +837,7 @@ def build(s: Session, until: str = "bitstream", variant: str = "base") -> dict:
     _refuse_on_scan(s, python=False, hdl=True)
     # brief 230: the run does not go to Vivado while a top port has no constraint class or a clock source has no clock: the same finding
     # costs a full synthesis and a stage visit after it, and the synthesis would optimise the miss unconstrained
-    missing, notes = complete_findings(s, cfg)
+    missing, notes = ([], []) if until == "rtl" else complete_findings(s, cfg)      # brief 325: the elaboration needs no constraints
     if missing:
         return {"ok": False, "returncode": 2, "until": until, "variant": variant, "not_run": "FDA-CON-14/15",
                 "output": "build not run (nothing was synthesised): constraints are incomplete before synthesis.\n" +
@@ -849,9 +849,10 @@ def build(s: Session, until: str = "bitstream", variant: str = "base") -> dict:
         from agent.graph import profiles as _profiles
         env.update(_profiles.security_env(s.policy_run_dir))
     from agent.core import vivado_busy as _vb           # brief 314: a build refused for the Vivado limit is waited out, recorded, and never an old result
-    r, busy = _vb.run_waiting(s, "build", [str(s.root / "flow" / "run_vivado.sh"), str(s.design), variant], env, 3600, "build")
+    what = "RTL elaboration (build until rtl)" if until == "rtl" else "build"
+    r, busy = _vb.run_waiting(s, "build", [str(s.root / "flow" / "run_vivado.sh"), str(s.design), variant], env, 3600, what)
     if busy is not None:
-        return _vb.refused_result(busy, until, variant)
+        return _vb.refused_result(busy, until, variant, what)
     bdir = s.design / "build" / variant
     try:                                               # brief 106: inputs as they were before the run, stamped only if it succeeded
         from flow import stale_check
@@ -864,7 +865,7 @@ def build(s: Session, until: str = "bitstream", variant: str = "base") -> dict:
         run = json.loads(rj.read_text())
         info = {k: run.get(k) for k in ("exit_code", "wall_s", "vivado_version", "build_stamp", "stages_s",
                                          "scope_anon_peak_mib", "scope_oom_kills")}
-    if r.returncode == 0 and pre is not None:
+    if r.returncode == 0 and pre is not None and until != "rtl":       # brief 325: an elaboration alone is no evidence that the design synthesises
         try:
             stale_check.stamp(s.design, f"build:{variant}", s.root, inputs=pre)
         except Exception:                              # noqa: BLE001

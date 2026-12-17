@@ -14,8 +14,9 @@ without any check noticing. This module has three parts.
 What counts as a difference (and what does not):
 
 * JUnit: a test present in both records with a different outcome (pass against fail), or a test in the fresh run that the committed record does not
-  have (the committed record is out of date). A test the fresh run skipped or did not run (an xsim test on a runner without Vivado) is "not re-run here",
-  never a difference.
+  have (the committed record is out of date). A test the fresh run did not run is "not re-run here", never a difference. A test the fresh run skipped counts by its
+  reason (brief 325, issue 326): a missing tool on the runner (xsim or Vivado's settings script, a board script outside the repository, an uninstalled package) agrees
+  with a committed pass; any other skip differs, and so does a committed skip against a fresh pass (the committed record was made without the test).
 * JSON: any value that differs once volatile keys (seconds, tool banner, time stamps) are removed.
 * Text: any difference after trailing space is removed.
 * Lean build record: build success, axioms and tier per theorem, statement and definition hashes, file hashes and the toolchain (not the build-log hash).
@@ -254,6 +255,48 @@ def junit_outcomes(p: Path) -> dict[str, str]:
     return out
 
 
+#: Brief 325 (issue 326): a skip reason that says the runner lacks a tool the test needs (xsim or Vivado's settings script, a board script outside the repository,
+#: an uninstalled package). The test was not run here; it says nothing about the committed outcome.
+TOOL_MISSING = re.compile(r"not found|not installed|no such file|not on (the )?path|lives outside the repo|\bxsim\b|\bvivado\b|needs (xsim|vivado|a board)|no (xsim|vivado|board)", re.I)
+
+
+def junit_skip_reasons(p: Path) -> dict[str, str]:
+    """``stem::test`` -> the message of its ``skipped`` element, for the skipped tests only."""
+    out: dict[str, str] = {}
+    for tc in _junit_cases(p):
+        s = tc.find("skipped")
+        if s is not None:
+            out[f"{(tc.get('classname') or '').split('.')[-1]}::{tc.get('name')}"] = (s.get("message") or s.text or "").strip()
+    return out
+
+
+def outcome_difference(t: str, committed: str | None, fresh: str, reason: str = "") -> str | None:
+    """Brief 325 (issue 326): the difference between a committed and a fresh outcome of one test, or None when they agree.
+    A fresh skip whose reason is a tool missing on the runner agrees with a committed pass (not re-run here); a fresh skip for any other reason does not.
+    A committed skip against a fresh pass or fail differs: the record was made without the test (the committed record is out of date)."""
+    if committed is None or committed == fresh:
+        return None
+    if fresh == "skip":
+        if committed == "pass" and TOOL_MISSING.search(reason or ""):
+            return None
+        return f"{t}: committed {committed}, fresh skipped ({reason or 'no reason given'})"
+    return f"{t}: committed {committed}, fresh {fresh}"
+
+
+def junit_item_state(a: dict[str, str], b: dict[str, str], reasons: dict[str, str], want: list[str]) -> dict[str, str]:
+    """Brief 325: the state of one verification item that reads the named tests: ``differs`` (with the first differences), ``agrees`` (tests re-run, same outcome) or
+    ``not_rerun`` (none of them ran in the fresh run). ``a`` committed outcomes, ``b`` fresh outcomes, ``reasons`` the fresh skip messages."""
+    det = [d for t in want if t in b and (d := outcome_difference(t, a.get(t), b[t], reasons.get(t, ""))) is not None]
+    det += [f"{t}: in the fresh run, absent from the committed record" for t in want if t in b and b[t] != "skip" and t not in a]
+    rerun = [t for t in want if t in b and b[t] != "skip"]
+    skipped_here = [t for t in want if t in b and b[t] == "skip" and a.get(t) == "pass"]
+    if det:
+        return {"state": "differs", "detail": "; ".join(det[:3])}
+    if not rerun:
+        return {"state": "not_rerun", "detail": "none of the item's tests was run in the fresh run"}
+    return {"state": "agrees", "detail": f"{len(rerun)} test(s) re-run, same outcome" + (f"; {len(skipped_here)} not re-run here (a tool is missing on the runner)" if skipped_here else "")}
+
+
 def strip_volatile(x: Any) -> Any:
     if isinstance(x, dict):
         return {k: strip_volatile(v) for k, v in x.items() if k not in VOLATILE}
@@ -313,8 +356,8 @@ def compare_record(committed: str, kind: str, fresh_dir: Path) -> dict[str, Any]
     if not c.exists():
         return {"record": committed, "kind": kind, "state": "differs", "details": ["no committed record; the fresh run made one"]}
     if kind == "junit":
-        a, b = junit_outcomes(c), junit_outcomes(f)
-        det = [f"{t}: committed {a[t]}, fresh {b[t]}" for t in sorted(a) if t in b and "skip" not in (a[t], b[t]) and a[t] != b[t]]
+        a, b, why = junit_outcomes(c), junit_outcomes(f), junit_skip_reasons(f)
+        det = [d for t in sorted(a) if t in b and (d := outcome_difference(t, a[t], b[t], why.get(t, ""))) is not None]      # brief 325: skips by reason
         new = sorted(t for t in b if t not in a and b[t] != "skip")
         if new:
             det.append(f"{len(new)} test(s) in the fresh run that the committed record does not have (the record is out of date), e.g. {', '.join(new[:3])}")
@@ -376,13 +419,7 @@ def annotate(plan: dict, results: list[dict], design: Path, fresh_dir: Path) -> 
                 else:
                     want_f.append(t)
                     want_c.append(t)
-            det = [f"{t}: committed {a.get(t, 'absent')}, fresh {b[t]}" for t in want_f if t in b and b[t] != "skip" and a.get(t) != b[t] and a.get(t) is not None]
-            det += [f"{t}: in the fresh run, absent from the committed record" for t in want_f if t in b and b[t] != "skip" and t not in a]
-            rerun = [t for t in want_f if t in b and b[t] != "skip"]
-            if not rerun:
-                res["fresh"] = {"state": "not_rerun", "detail": "none of the item's tests was run in the fresh run"}
-            else:
-                res["fresh"] = {"state": "differs" if det else "agrees", "detail": "; ".join(det[:3]) if det else f"{len(rerun)} test(s) re-run, same outcome"}
+            res["fresh"] = junit_item_state(a, b, junit_skip_reasons(fp), want_f)        # brief 325: a skip counts by its reason
             continue
         # a value record: judge the item against both files and compare what it reads
         committed_res = T.judge(it, req_by_id, {})

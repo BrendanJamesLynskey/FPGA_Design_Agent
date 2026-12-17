@@ -476,6 +476,12 @@ def _const(expr: str) -> tuple[str, int] | None:
 
 
 # ---- the rules -------------------------------------------------------------------------------------------
+def _leaf_name(ref: Any) -> str:
+    """Brief 325: the instance name of a declared instance written as a path: ``u_mux``, ``g_mux[0].u_mux`` (a generate label joined with a dot, as Vivado names it)
+    and ``u_clk/g_mux[0].u_mux`` all name the instance ``u_mux``. The rule reads one module at a time, so the leaf is what it can compare."""
+    return re.split(r"[./]", str(ref).strip())[-1]
+
+
 class Check:
     def __init__(self, design: Path, root: Path = ROOT, variant: str = "base", stage: str | None = None,
                  settings: dict[str, str] | None = None):
@@ -638,7 +644,7 @@ class Check:
             if ln in w and w[ln][0] == "STD-CLK-01" and w[ln][1]:
                 return {"instance": inst["name"], "primitive": inst["type"], "reason": w[ln][1], "enable": inst["conns"].get("CE"), "via": "waiver"}
         for g in self.arch.get("clock_gates") or []:
-            if isinstance(g, dict) and str(g.get("instance")) == inst["name"] and str(g.get("module") or module) == module \
+            if isinstance(g, dict) and _leaf_name(g.get("instance")) == inst["name"] and str(g.get("module") or module) == module \
                     and str(g.get("primitive")) == inst["type"] and g.get("reason") and g.get("enable"):
                 return g
         return None
@@ -690,7 +696,7 @@ class Check:
 
         def declaration(module: str, inst: str) -> dict | None:
             for m in decls:
-                if str(m["instance"]) == inst and str(m.get("module") or module) == module:
+                if _leaf_name(m["instance"]) == inst and str(m.get("module") or module) == module:      # brief 325: the spelling the flow writes (g_mux[0].u_mux) names the same instance
                     return m
             return None
         memo: dict[str, set[str]] = {}
