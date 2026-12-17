@@ -35,4 +35,21 @@ xvlog compiles the lines in a `translate_off` region (no skip, no warning, all t
 
 ## 4. Issue #326: the b96 record
 
-[b96_junit_comparison.txt](b96_junit_comparison.txt). The committed record already has 162 tests (re-recorded on 2026-11-26, brief 236, PR #355), the same 162 as the fresh run: nothing is missing now. Three outcomes differ between the record and the scheduled run 50014159761 (tree `7600e1a1be`): `test_pyuvm_smoke_and_a_mutant_kill` committed skip, fresh pass; `test_uvm_smoke_in_xsim` and `test_lock_prefix_96f_is_what_the_bench_and_the_reservation_accept` committed pass, fresh skip (the runner has no xsim and no board lock). The brief says to stop and report if a test result changed: nothing re-recorded, `Fixes #326` not used.
+[b96_junit_comparison.txt](b96_junit_comparison.txt). The committed record already has 162 tests (re-recorded on 2026-11-26, brief 236, PR #355), the same 162 as the fresh run: nothing is missing now. Three outcomes differ between the record and the scheduled run 50014159761 (tree `7600e1a1be`): `test_pyuvm_smoke_and_a_mutant_kill` committed skip, fresh pass; `test_uvm_smoke_in_xsim` and `test_lock_prefix_96f_is_what_the_bench_and_the_reservation_accept` committed pass, fresh skip (skip messages: "board script lives outside the repo" and "Vivado 2026.1 settings64.sh not found (XSIM_SETTINGS)"). The brief says to stop and report if a test result changed: nothing re-recorded, `Fixes #326` not used.
+
+## Records
+
+The files in this folder are the records: [vivado/](vivado/) (design, constraints written by the flow, probe script, log of the run on the fixed lines, the critical warnings of the first run), the four xvlog files, and [b96_junit_comparison.txt](b96_junit_comparison.txt). The baseline-rule tests are in `flow/tests/test_320_waiver_trust.py`, the cascade tests in `agent/tests/test_323_mux_cascade.py`.
+
+## Reproduce
+
+- Constraints: build the architecture of section 1 in a temporary design and call `flow.known_constraints.known_post_xdc` (the cascade tests do the same).
+- Synthesis: `vivado -mode batch -source vivado/cascade_probe.tcl -tclargs vivado/p323_cascade.v vivado/p323_cascade.xdc` (Vivado 2026.1, about 50 s, well under 2 GiB resident).
+- xvlog: `xvlog -sv t_off.sv` and the other three files.
+- b96: `gh run download 50014159761 -n fresh-b96-pcs-rtl -n fresh-b96-rest`, merge the two junit parts with `flow.fresh_evidence.merge_junit`, compare with `flow.fresh_evidence.junit_outcomes`.
+
+## Known gaps and limits
+
+- Cascade: two stages and three sources only, synthesis only (no routed build), BUFGCTRL stages only.
+- `translate_off`: xvlog only; Vivado synthesis and Verilator were not measured.
+- #326: the three outcome differences are not explained beyond tool availability on the runner (xsim, board lock); the skip messages in the fresh junit say "board script lives outside the repo" and "Vivado 2026.1 settings64.sh not found (XSIM_SETTINGS): the UVM bench runs in xsim, not in CI"; the pass-in-fresh of the pyuvm smoke test was not investigated (its committed skip is from the owner's local re-record).
