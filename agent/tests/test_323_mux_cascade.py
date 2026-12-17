@@ -42,7 +42,8 @@ def test_a_three_input_cascade_gets_generated_clocks_per_stage_and_one_group_on_
     stage0 = [ln for ln in lines if "{u_mux0/O}" in ln]
     stage1 = [ln for ln in lines if "{u_mux1/O}" in ln]
     assert len(stage0) == 2 and len(stage1) == 3
-    assert "-add" not in stage0[0] and "-add" in stage0[1] and "-add" not in stage1[0] and all("-add" in ln for ln in stage1[1:])
+    # Vivado 2026.1 (results/323_*/vivado/cascade_probe.log): "-master_clock" needs "-add" (Vivado 12-672), even on the first clock of an output; without it the clock is not created
+    assert "-add" not in stage0[0] and "-add" in stage0[1] and all("-add" in ln and "-master_clock" in ln for ln in stage1)
     # stage 1 takes both of stage 0's generated clocks on I0 (each as the master of one clock), and clk_c on I1
     names0 = [re.search(r"-name (\S+)", ln).group(1) for ln in stage0]
     assert all(f"-master_clock [get_clocks {n}]" in " ".join(stage1) for n in names0)
