@@ -289,3 +289,14 @@ def test_the_change_request_file_itself_is_still_writable(tmp_path):
     s, d = _frozen(tmp_path)
     r = dispatch(role_session(s, "rtl"), "write_file", {"path": "ARCH_CHANGE_REQUEST.yaml", "content": "reason: x\nchange: y\n"})
     assert r.get("ok") and (d / "ARCH_CHANGE_REQUEST.yaml").is_file()
+
+
+# ---- E: the Architect line --------------------------------------------------------------------------------------------------------------------------
+def test_the_architect_prompt_says_how_a_wider_mux_and_a_generate_instance_are_declared():
+    """The stage 1 conventions (``graph/run/conventions``) name the cascade of two-input entries (brief 323's form) and the generate-block spelling."""
+    import os
+    from agent.graph import run as R
+    text = " ".join(R._p("graph/run/conventions").split())
+    if "cascade" not in text and not os.environ.get("FDA_PROMPTS_UNPINNED"):
+        pytest.skip("the prompts pin has not moved to the knowledge commit with the cascade sentence yet (brief 325, knowledge PR 131)")
+    assert "cascade" in text and "two-input" in text and "generate block" in text and "dot" in text

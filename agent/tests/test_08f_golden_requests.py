@@ -108,6 +108,7 @@ Goldens, oldest first:
 - ``b271_request_golden.json`` (brief 271, 2026-12-03): the conventions' design-standards summary gained STD-CLK-04 (``flow/standards_check.py`` ``RULES``, FDA-HDL v1.19). Only ``conventions_text_noshell_False`` and ``conventions_text_noshell_True`` differ from the brief 265 golden. Runs before this change belong to the earlier goldens.
 - ``b316_request_golden.json`` (brief 316, 2026-12-14): the role jails (``agent/graph/roles.py``) gained ``waiver_proposals.yaml`` (the Designer's proposals, which no gate reads) and refuse every waiver file, and the stage-2 rules note says a waiver counts only when a person wrote it (``agent/graph/run.py`` ``stage2_rules_note``). Only ``roles_rules`` and ``stage2_rules_note`` differ from the b271 golden. Runs before this change belong to the earlier goldens.
 - ``b322_request_golden.json`` (prompts pin after brief 322, 2026-12-16): the pin moved to knowledge 4ae9ed6, whose Architect conventions say how to declare a clock with no port name (``clock_pin`` / ``clock_object``) and that a declared clock mux gets generated clocks, never a group on its sources. Only ``conventions`` and the two ``conventions_text_noshell_*`` hashes differ from the b316 golden. Runs before this change belong to the earlier goldens.
+- ``b325_request_golden.json`` (brief 325, 2026-12-17): the pin moved to knowledge 00f23a2 (KB #131): the Architect conventions gained two sentences (how a wider clock mux is declared, and how a generate-block instance is named); so ``conventions`` and the two ``conventions_text_noshell_*`` hashes differ from the b322 golden. ``tool_registry`` also differs: the ``build`` tool's ``until`` argument gained ``rtl`` (the RTL elaboration alone, ``agent/core/tools.py``), which the stage 2 failing line names (``agent/graph/stages.py`` ``rtl_record_line``; that line is built at run time and is in no hashed path). Nothing else differs from the b322 golden. Runs before this change belong to the earlier goldens.
 """
 
 from __future__ import annotations
@@ -119,7 +120,7 @@ from agent.tests.request_golden import collect
 
 FIXTURES = Path(__file__).parent / "fixtures"
 EVAL1 = FIXTURES / "eval1_request_golden.json"
-GOLDEN = FIXTURES / "b322_request_golden.json"          # the newest golden
+GOLDEN = FIXTURES / "b325_request_golden.json"          # the newest golden
 #: the hashes that differ from eval-1's, and the brief that changed each (an intended change is listed here, with why)
 CHANGED_SINCE_EVAL1 = {"arm_constants": "brief 80: Claude Code 2.1.321 accepted (ACCEPTED_CLI; the tool-text check passed)",
                        "roles_rules": "brief 254: the role jails allow GAP_REPORT.yaml (write: Modeller, Verifier, Designer; read: Modeller, Verifier); brief 316: the Designer may write waiver_proposals.yaml",
