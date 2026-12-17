@@ -1,0 +1,37 @@
+schema: fpga-design-agent/architecture/v1
+design: p6_clkmux
+blocks:
+  - {name: jtag_bus, function: "BSCANE2 USER4 register bus (data/jtag_bus.sv, unchanged); clocked by clk_c3"}
+  - {name: rst_gen, function: "startup counter holding rst high a few clk_c3 cycles (reset model reprogram)"}
+  - {name: clkmux_core, function: "register core: common map, SEL, STATUS, GATE_LEN, frequency gate, SWITCH_COUNT, LEDs"}
+  - {name: clk_b_gen, function: "IBUFDS_GTE4 + BUFG_GT (divide B_DIV) giving clk_b; no GT channel"}
+  - {name: clk_mux_sel, function: "BUFGCTRL selecting clk_c3 (SEL=0) or clk_b (SEL=1); ACTIVE_SEL derived from BUFGCTRL state"}
+  - {name: mux_domain, function: "64-bit binary counter, Gray twin, decode compare, +1 check, error counter; free-running on clk_mux"}
+interfaces:
+  - {name: reg_port, between: [jtag_bus, clkmux_core], protocol: simple, prefix: h, module: clkmux_core}
+clock_domains:
+  - {name: clk_c3, clock: clk_c3, freq_mhz: 25}
+  - {name: gt_refclk, clock: gt_refclk_p, freq_mhz: 156.25}
+  - {name: clk_b, clock: clk_b, clock_pin: "u_clkb/u_bufg_gt/O", freq_mhz: 156.25}
+  - {name: clk_mux, clock: clk_mux, clock_pin: "u_clkmux/u_bufgctrl/O", freq_mhz: 156.25}
+clock_muxes:
+  - {instance: u_bufgctrl, primitive: BUFGCTRL, inputs: [clk_c3, clk_b], output: clk_mux, condition: tolerant, reason: "glitch-free switch between asynchronous clocks; the muxed domain is self-checking and tolerates switching, a clock enable cannot select between two unrelated sources"}
+reset:
+  synchronisers: []
+crossings:
+  - {from: clk_c3, to: clk_mux, signal: "SEL (BUFGCTRL select, level)", primitive: xpm_cdc_single, inline_in: clk_mux_sel}
+  - {from: clk_mux, to: clk_c3, signal: "ACTIVE_SEL (level)", primitive: xpm_cdc_single, inline_in: clk_mux_sel}
+  - {from: clk_mux, to: clk_c3, signal: "error count (32-bit, monotonic counter)", primitive: xpm_cdc_gray, inline_in: mux_domain}
+  - {from: clk_mux, to: clk_c3, signal: "edge count for frequency gate (32-bit Gray counter; gate difference taken in clk_c3)", primitive: xpm_cdc_gray, inline_in: mux_domain}
+  - {from: clk_mux, to: clk_c3, signal: "MUX_COUNT snapshot value (32-bit)", primitive: xpm_cdc_handshake, inline_in: mux_domain}
+clock_relations:
+  - {between: [clk_c3, clk_b], kind: async, reason: "board oscillator vs SFP+ reference, no common source"}
+  - {between: [clk_c3, clk_mux], kind: async, reason: "clk_mux is clk_c3 or clk_b; crossings are synchronised"}
+  - {between: [clk_b, clk_mux], kind: exclusive, reason: "clk_mux is the BUFGCTRL output of clk_c3 and clk_b: two inputs of a clock mux"}
+  - {between: [clk_c3, gt_refclk], kind: async, reason: "no common source"}
+  - {between: [gt_refclk, clk_b], kind: related, reason: "clk_b is gt_refclk through the BUFG_GT divider"}
+predicted_resources:
+  lut: [250, 550]
+  ff: [650, 900]
+  bram_tile: 0
+  dsp: 0
