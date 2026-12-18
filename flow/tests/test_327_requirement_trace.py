@@ -137,3 +137,11 @@ def test_dotted_name_is_one_item_and_parts_make_it_paraphrased():
     assert items == {("STATUS.BUSY", "name")}
     a = _atom(_trace(), "STATUS.BUSY is 1")
     assert a["items"][0]["spec"] == "paraphrased"
+
+
+def test_width_given_in_bits_is_kept_when_written_as_a_bit_range():
+    """Amendment 2: '32 bits' is the same value as [31:0] or 32'd0; a different width is not."""
+    it = {"text": "32 bits", "kind": "number"}
+    assert T.item_status(it, [("a.sv", 1, "logic [31:0] data;")])[0] == "verbatim"
+    assert T.item_status(it, [("a.sv", 1, "localparam [31:0] X = 32'd5;")])[0] == "verbatim"
+    assert T.item_status(it, [("a.sv", 1, "logic [15:0] data;")])[0] == "dropped"

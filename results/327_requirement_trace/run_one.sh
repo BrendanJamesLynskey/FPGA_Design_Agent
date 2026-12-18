@@ -15,7 +15,7 @@ pct() { "$H/usage_check.sh" 2>&1 | sed -n 's/^Current week (all models): \([0-9]
 if [ "$("$EVAL/bin/claude" --version)" != "$WANT" ]; then echo "$(date '+%F %T') PREFLIGHT_FAIL cli version" | tee -a "$LOG"; touch "$STOP"; exit 4; fi
 BEFORE="$(pct)"; echo "usage_before=$BEFORE" >> "$LOG"
 if [ -z "$BEFORE" ] || [ "$BEFORE" -ge 66 ]; then echo "usage $BEFORE >= 66: no new run" | tee -a "$LOG"; touch "$STOP"; exit 5; fi
-until [ "$(cut -d' ' -f1 /proc/loadavg | cut -d. -f1)" -lt 6 ] && [ "$(free -g | awk '/Mem:/{print $7}')" -gt 12 ]; do echo "$(date '+%F %T') waiting: load/memory rule for sim-only runs" >> "$LOG"; sleep 120; done
+until [ "$(cut -d' ' -f1 /proc/loadavg | cut -d. -f1)" -lt 6 ] && [ "$(free -m | awk '/Mem:/{print $7}')" -gt 12288 ]; do echo "$(date '+%F %T') waiting: load/memory rule for sim-only runs" >> "$LOG"; sleep 120; done
 echo "load=$(cut -d' ' -f1 /proc/loadavg) free_gb=$(free -g | awk '/Mem:/{print $7}')" >> "$LOG"
 echo "## $(date '+%F %H:%M') FPGA Force brief 327: $ID oracle-customer run started (sim only, stage 2, no slot)" >> "$H/confer_2026-12-07.md"
 echo "start $(date '+%F %T')" >> "$LOG"

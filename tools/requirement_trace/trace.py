@@ -276,6 +276,12 @@ def item_status(item: dict[str, str], lines: list[Line]) -> tuple[str, Line | No
         for ln in lines:
             if want in _squash(ln[2]):
                 return "verbatim", ln
+        if m.group(2).lower().startswith("bit") and m.group(1).isdigit():      # amendment 2: a width written as a bit range or a sized literal is the same value
+            n = int(m.group(1))
+            pat = re.compile(r"\[\s*%d\s*:\s*0\s*\]|(?<![\w])%d\s*'[sS]?[dhbDHB]|\bwidth\s*=\s*%d\b|\b[A-Z_]*WIDTH\w*\s*=\s*%d\b" % (n - 1, n, n, n))
+            for ln in lines:
+                if pat.search(ln[2]):
+                    return "verbatim", ln
         return "dropped", None
     for ln in lines:
         if text in ln[2]:

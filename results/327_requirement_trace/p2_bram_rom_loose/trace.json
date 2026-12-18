@@ -37,7 +37,7 @@
      "interview": "n/a",
      "summary": "n/a",
      "spec": "verbatim",
-     "build": "dropped"
+     "build": "verbatim"
     }
    ],
    "stages": {
@@ -54,7 +54,7 @@
      "evidence": "spec.yaml:26: ROM_INIT_FILE: data/rom_init.hex"
     },
     "build": {
-     "status": "changed",
+     "status": "carried",
      "evidence": "rtl/p2_mem_march_core.sv:12: parameter string ROM_INIT_FILE = \"data/rom_init.hex\",",
      "where": [
       "rtl_or_constraints",
@@ -63,8 +63,8 @@
      "checked": true
     }
    },
-   "first_change": "build",
-   "final": "changed"
+   "first_change": null,
+   "final": "carried"
   },
   {
    "id": "R2",
@@ -94,7 +94,7 @@
      "interview": "n/a",
      "summary": "n/a",
      "spec": "verbatim",
-     "build": "dropped"
+     "build": "verbatim"
     }
    ],
    "stages": {
@@ -111,16 +111,17 @@
      "evidence": "spec.yaml:78: - 1024 x 32 RAM; word i is initialised to 0xC0DE0000 + i at configuration (initial"
     },
     "build": {
-     "status": "changed",
+     "status": "carried",
      "evidence": "tests/p2_mem_march_bench.py:37: SHARED = {\"ram\": [(0xC0DE0000 + i) & M32 for i in range(1024)]}",
      "where": [
+      "rtl_or_constraints",
       "tests"
      ],
      "checked": true
     }
    },
-   "first_change": "build",
-   "final": "changed"
+   "first_change": null,
+   "final": "carried"
   },
   {
    "id": "R3",
@@ -249,7 +250,7 @@
      "interview": "n/a",
      "summary": "n/a",
      "spec": "verbatim",
-     "build": "dropped"
+     "build": "verbatim"
     }
    ],
    "stages": {
@@ -266,7 +267,7 @@
      "evidence": "spec.yaml:74: - ROM_DATA read returns ROM[MEM_ADDR]; with AUTOINC set, the read then adds 1 to"
     },
     "build": {
-     "status": "changed",
+     "status": "carried",
      "evidence": "rtl/p2_mem_march_core.sv:3: //  - a host RAM_DATA access blocked while BUSY does NOT post-increment MEM_ADDR (matches model.py);",
      "where": [
       "rtl_or_constraints",
@@ -275,8 +276,8 @@
      "checked": true
     }
    },
-   "first_change": "build",
-   "final": "changed"
+   "first_change": null,
+   "final": "carried"
   },
   {
    "id": "R7",
@@ -1059,7 +1060,7 @@
      "interview": "n/a",
      "summary": "n/a",
      "spec": "verbatim",
-     "build": "dropped"
+     "build": "verbatim"
     }
    ],
    "stages": {
@@ -1076,14 +1077,17 @@
      "evidence": "spec.md:7: - A ROM of 1,024 words of 32 bits, filled from `data/rom_init.hex` (one hex word per line) when the FPGA is configured (read the file with `$readmemh`)."
     },
     "build": {
-     "status": "lost",
-     "evidence": "rtl/p2_mem_march_core.sv:5: //  - the RAM must hold zeros after the run, but background 1 ends all-ones and the pass must take 20480",
-     "where": [],
-     "checked": false
+     "status": "carried",
+     "evidence": "rtl/p2_mem_march_core.sv:10: parameter logic [31:0] DESIGN_ID = 32'h20920001,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
     }
    },
-   "first_change": "build",
-   "final": "lost"
+   "first_change": null,
+   "final": "carried"
   },
   {
    "id": "R22",
@@ -1366,7 +1370,7 @@
      "interview": "n/a",
      "summary": "n/a",
      "spec": "verbatim",
-     "build": "dropped"
+     "build": "verbatim"
     }
    ],
    "stages": {
@@ -1383,7 +1387,7 @@
      "evidence": "spec.yaml:71: - 0x008 SCRATCH is a 32-bit RW register, resets to 0."
     },
     "build": {
-     "status": "changed",
+     "status": "carried",
      "evidence": "rtl/p2_mem_march_core.sv:29: localparam logic [11:0] A_ID = 12'h000, A_BUILD = 12'h004, A_SCRATCH = 12'h008,",
      "where": [
       "rtl_or_constraints",
@@ -1392,8 +1396,8 @@
      "checked": true
     }
    },
-   "first_change": "build",
-   "final": "changed"
+   "first_change": null,
+   "final": "carried"
   },
   {
    "id": "R28",
