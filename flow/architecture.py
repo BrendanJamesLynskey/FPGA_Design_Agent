@@ -160,6 +160,9 @@ def check_architecture(data: Any) -> list[str]:
             errs.append(f"clock_domains {d.get('name')!r}: give clock_object or clock_pin, not both (brief 319)")
         if d.get("clock_object") is not None and (why := clock_object_problem(d["clock_object"])):
             errs.append(f"clock_domains {d.get('name')!r}: clock_object {why}")
+        if "gt_refclk" in d and not isinstance(d["gt_refclk"], bool):
+            errs.append(f"clock_domains {d.get('name')!r}: gt_refclk must be true or false (true on the domain of a top-level port that carries a transceiver "
+                        "reference clock and so enters through the family's IBUFDS_GTE* buffer; brief 330)")
         if d.get("clock_pin") is not None and not (isinstance(d["clock_pin"], str) and CLOCK_PIN_FORM.fullmatch(d["clock_pin"].strip())):
             errs.append(f"clock_domains {d.get('name')!r}: clock_pin must be <instance path>/<output pin>, for example u_mux/O or u_mmcm/CLKOUT0 (brief 319: the flow names the "
                         "clock on that pin)")

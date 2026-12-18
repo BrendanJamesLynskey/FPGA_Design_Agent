@@ -64,7 +64,7 @@ except ImportError:
     import config_apply                 # type: ignore[no-redef]
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.7"           # 1.7 (brief 329): STD-CLK-05 (a transceiver reference-clock pin enters through IBUFDS_GTE*), STD-CLK-01 accepts IBUFDS_GTE2/3/4/5; 1.6 (brief 271): STD-CLK-04 (a module output port driven by a register on a gated clock, advisory); 1.5 (brief 252): STD-CDC-03 (configuration applied at a defined point, advisory), STD-CDC-04 (closest spacing of pulses); 1.4 (brief 246): STD-COMB-01, STD-STUB-01 (advisory), STD-RST-01 skips simulation stubs; 1.3 (brief 246): STD-RST-01 honours a recorded async-reset waiver, STD-RST-02; 1.2 (brief 231): STD-INIT-02, the setting rtl.reset_model
+VERSION = "1.8"           # 1.8 (brief 330): STD-CLK-05 uses the architecture clock domain's gt_refclk field before the name-and-frequency guess; 1.7 (brief 329): STD-CLK-05 (a transceiver reference-clock pin enters through IBUFDS_GTE*), STD-CLK-01 accepts IBUFDS_GTE2/3/4/5; 1.6 (brief 271): STD-CLK-04 (a module output port driven by a register on a gated clock, advisory); 1.5 (brief 252): STD-CDC-03 (configuration applied at a defined point, advisory), STD-CDC-04 (closest spacing of pulses); 1.4 (brief 246): STD-COMB-01, STD-STUB-01 (advisory), STD-RST-01 skips simulation stubs; 1.3 (brief 246): STD-RST-01 honours a recorded async-reset waiver, STD-RST-02; 1.2 (brief 231): STD-INIT-02, the setting rtl.reset_model
 #: brief 205 (owner decision 38): initial values in RTL are a setting. ``deny`` fails an initial block or a register
 #: initial value; ``warn`` reports it without failing; ``allow`` (the default) passes power-up values and still flags an
 #: initial block that does more. ROM initialisation (``$readmemh`` / ``$readmemb``) passes in every mode.
@@ -88,10 +88,10 @@ RULES: dict[str, tuple[str, str, str]] = {
                    "static scan: edge signals of every always block against ports, assigns and instance outputs; "
                    "clock-gating primitives (BUFGCE, BUFGMUX, BUFHCE) refused; a BUFGMUX_CTRL, or a BUFGCTRL with two "
                    "clock inputs, only when declared in architecture.yaml clock_muxes (brief 208)"),
-    "STD-CLK-05": ("rtl", "a top-level port on a transceiver reference-clock pin (MGTREFCLK*) of the board enters the design through the IBUFDS_GTE* buffer of the family, "
-                          "never a plain IBUFDS or IBUF (brief 329)",
-                   "board pin data (flow/gt_parts, boards/<board>/board.yaml gt refclk) against the design's XDC pins; without an XDC, the architecture clock domain "
-                   "of the board's reference-clock frequency on a port named like a reference clock; the input buffer found by following the port through the RTL"),
+    "STD-CLK-05": ("rtl", "a top-level port on a transceiver reference-clock pin (MGTREFCLK*) of the board, or declared gt_refclk: true on its architecture clock domain, enters "
+                          "the design through the IBUFDS_GTE* buffer of the family, never a plain IBUFDS or IBUF (briefs 329, 330)",
+                   "board pin data (flow/gt_parts, boards/<board>/board.yaml gt refclk) against the design's XDC pins; the clock domain's gt_refclk field; without either, the "
+                   "architecture clock domain of the board's reference-clock frequency on a port named like a reference clock; the input buffer found by following the port through the RTL"),
     "STD-CLK-04": ("rtl", "advisory: a module output port is driven by a register on the free-running clock, not on a gated clock (a clock-buffer gate such as BUFGCE or "
                           "BUFGCTRL, a gate cell, or a clock made in logic); a gated clock lags the free-running clock behind its global buffer, so a path from a gated-clock "
                           "register into the parent's clock domain loses that insertion delay (brief 271)",
@@ -818,8 +818,9 @@ class Check:
     def rule_gt_refclk(self) -> None:
         """STD-CLK-05 (brief 329). 326's p6 r4 swapped IBUFDS_GTE4 for a plain IBUFDS to get past STD-CLK-01; the part cannot place that on the SFP reference pins. A
         standards finding must not be answerable with a change the board cannot take. Evidence that a port is on a reference-clock pin: its XDC PACKAGE_PIN is an MGTREFCLK
-        pin of the part (flow/gt_parts) or the board's declared reference-clock pins; with no XDC yet, an architecture clock domain on the port at the board's reference-clock
-        frequency (within 0.5 %) with a port or domain name containing gt, mgt or refclk. A part or board with no such pins is not checked."""
+        pin of the part (flow/gt_parts) or the board's declared reference-clock pins; else the architecture clock domain on the port says ``gt_refclk: true`` (brief 330; ``false``
+        switches the guess off for that port); else, with no XDC yet, a clock domain on the port at the board's reference-clock frequency (within 0.5 %) with a port or domain
+        name containing gt, mgt or refclk. A part or board with no such pins is not checked."""
         cfg: dict[str, Any] = {}
         try:
             cfg = yaml.safe_load((self.design / "build.yaml").read_text()) or {}
@@ -870,6 +871,8 @@ class Check:
             xdc_text = (self.design / "design.xdc").read_text(errors="replace")
         pins, _ = gt_gates.xdc_facts(xdc_text)
         domains = [d for d in self.arch.get("clock_domains") or [] if isinstance(d, dict)]
+        declared = {str(d.get("clock")): d["gt_refclk"] for d in domains if isinstance(d.get("gt_refclk"), bool)}     # brief 330
+        dom_name = {str(d.get("clock")): d.get("name") for d in domains}
         need = self._gt_buffer_for(part)
         hits: dict[tuple[str, str], tuple[Module, dict, list[str]]] = {}          # (module, instance) -> the ports that reach it, one finding per instance
         for port, info in tm.ports.items():
@@ -879,6 +882,11 @@ class Check:
             why = ""
             if pin in ref_pins:
                 why = f"is placed on {pin} ({ref_pins[pin]}), a transceiver reference-clock pin"
+            elif declared.get(port) is True:                 # brief 330: the Architect said so (before the name-and-frequency guess)
+                why = (f"is declared a transceiver reference clock (architecture.yaml clock domain {dom_name[port]} declares gt_refclk: true"
+                       f"{'' if pin is None else f'; the XDC places it on {pin}'})")
+            elif declared.get(port) is False:                # declared not a reference clock: the heuristic is not applied
+                continue
             elif pin is None and mhz:
                 for d in domains:
                     if str(d.get("clock")) == port and re.search(r"gt|refclk", f"{port} {d.get('name')}", re.I) and d.get("freq_mhz") \

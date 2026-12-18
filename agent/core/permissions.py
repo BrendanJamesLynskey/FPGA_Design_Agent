@@ -616,7 +616,7 @@ def tool_gate(session: Any, name: str, args: dict[str, Any] | None) -> None:
     for a in acts:
         d = pol.decide(a, getattr(session, "stage", None), f"tool {name}", log=False)
         if d.result == ALLOW:
-            bound = bound or bool((pol.granted.get(a) or {}).get("single_use"))
+            bound = bound or (a in HW_APPROVAL_ACTIONS and a in pol.granted)         # brief 330: any grant of a board-programming action, single-use or reusable, needs the bitstream check
             continue
         if a in HW_APPROVAL_ACTIONS and (rec := read_hw_approval(Path(rd))) is not None and rec.get("used"):     # brief 329: say that the approval was spent, not just "not granted"
             msg = hw_approval_problem(Path(rd), getattr(session, "design", None) or Path(rd)) or "the hardware approval was used; approve again"

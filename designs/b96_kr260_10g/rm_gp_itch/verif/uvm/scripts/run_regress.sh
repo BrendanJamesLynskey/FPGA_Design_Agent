@@ -22,6 +22,10 @@ SETTINGS="${XSIM_SETTINGS:-$HOME/Xilinx/2026.1/Vivado/settings64.sh}"; [ -f "$SE
 set +u; source "$SETTINGS" >/dev/null 2>&1; set -u
 DIRECTED="t_smoke t_mold t_tail t_badfcs t_bp t_book t_risk t_hdr t_seq_poison"
 RANDOMT="t_mix t_rand"
+# brief 330: each xsim run writes a resource hint and its actuals to $FDA_CALL_HINTS (flow/call_hints.py); the command runs the same without it
+FDA_ROOT="$(cd "$HERE/../../../../.." && pwd)"
+HINT="env PYTHONPATH=$FDA_ROOT python3 -m flow.call_hints run --tool xsim --key xsim:designs/b96_kr260_10g:rm_gp_itch_uvm --"
+[ -f "$FDA_ROOT/flow/call_hints.py" ] || HINT=""
 SCOPE=""; systemd-run --user --scope -p MemoryMax=3G true >/dev/null 2>&1 && SCOPE="systemd-run --user --scope -q -p MemoryMax=3G nice -n 15"
 
 wait_for_machine() {
@@ -39,7 +43,7 @@ run_one() {
   local b="$1" t="$2" s="$3" d="$4" snap="$5" extra="${6:-}" log
   mkdir -p "$d"; log="$d/run.log"
   wait_for_machine
-  ( cd "$b" && $SCOPE xsim "$snap" -runall -sv_seed "$s" -testplusarg "UVM_TESTNAME=$t" -testplusarg "SEED=$s" -testplusarg "ROUNDS=$ROUNDS" $extra -log "$log" >/dev/null 2>&1 )
+  ( cd "$b" && $SCOPE $HINT xsim "$snap" -runall -sv_seed "$s" -testplusarg "UVM_TESTNAME=$t" -testplusarg "SEED=$s" -testplusarg "ROUNDS=$ROUNDS" $extra -log "$log" >/dev/null 2>&1 )
   local res errs
   res=$(grep -aE "\[RESULT\] (PASS|FAIL)" "$log" | tail -1)
   case "$res" in *PASS*) echo -n "PASS ";; *) echo -n "FAIL ";; esac

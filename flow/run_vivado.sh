@@ -173,7 +173,7 @@ rj.write_text(json.dumps(run, indent=2) + "\n")' "$out" "$decision"
   ch_wall="$(awk -v a="$t_start" -v b="$t_end" 'BEGIN{printf "%.1f", b-a}' 2>/dev/null || true)"
   [ "$anon" -gt 0 ] 2>/dev/null && ch_peak=(--peak-mib "$((anon / 1048576))")
   (cd "$ROOT" && "$PY" -m flow.call_hints finish --state "$ch_state" --exit-code "$rc" --wall-s "${ch_wall:-0}" "${ch_peak[@]}" \
-      --time-file "$out/time.txt" --slot-prefix "${FDA_SLOT_PREFIX:-}") >/dev/null 2>&1 || true
+      --time-file "$out/time.txt" --log "$out/vivado.log" --slot-prefix "${FDA_SLOT_PREFIX:-}") >/dev/null 2>&1 || true
   # the manifest records the tool facts, the outputs and the incremental reference actually used (hashed here, before
   # the earlier build that holds it is removed), and checks that the bitstream carries the build ID
   local manifest_ok=1

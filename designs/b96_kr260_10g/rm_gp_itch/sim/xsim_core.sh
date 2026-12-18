@@ -22,5 +22,9 @@ for f in "${SRC[@]}"; do b=$(basename "$f"); sed -e 's/always_ff @(/always @(/' 
 NS=$(python3 -c "print($PH/1000.0)")
 xvlog -sv -L xpm -d RXPH=$NS "${OUT[@]}" "$XILINX_VIVADO/data/verilog/src/glbl.v" > xvlog.log 2>&1 || { echo "xvlog failed"; tail -20 xvlog.log; exit 2; }
 xelab -L xpm -L unisims_ver -debug off -generic_top "RM_OWN=$OWN" tb_itch_core work.glbl -s s > xelab.log 2>&1 || { echo "xelab failed"; tail -20 xelab.log; exit 3; }
-xsim s -R -testplusarg "script=$SCRIPT" > xsim.log 2>&1
+# brief 330: a resource hint before and the actuals after (flow/call_hints.py; the journal is $FDA_CALL_HINTS); the command runs the same without it
+FDA_ROOT="$(cd "$B96/../.." && pwd)"
+HINT="env PYTHONPATH=$FDA_ROOT python3 -m flow.call_hints run --tool xsim --key xsim:designs/b96_kr260_10g:rm_gp_itch_core --"
+[ -f "$FDA_ROOT/flow/call_hints.py" ] || HINT=""
+$HINT xsim s -R -testplusarg "script=$SCRIPT" > xsim.log 2>&1
 tail -3 xsim.log

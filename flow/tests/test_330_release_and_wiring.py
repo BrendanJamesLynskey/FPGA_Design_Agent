@@ -18,6 +18,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 # ---- 1: release on every actuals line ----------------------------------------------------------------------------------------------
 def test_release_has_exactly_tool_agent_sha_agent_dirty(monkeypatch):
+    ch._RELEASE_CACHE.clear()
     monkeypatch.setattr(ch, "_tool_version_text", lambda tool, log=None: "Icarus Verilog version 12.0 (stable) ()" if tool == "icarus" else None)
     r = ch.release_info("icarus")
     assert set(r) == {"tool", "agent_sha", "agent_dirty"}
@@ -136,7 +137,8 @@ def test_shell_callers_go_through_call_hints_and_are_valid_bash(rel):
 
 @pytest.mark.parametrize("rel", WIRED_PY)
 def test_python_callers_go_through_hinted_run(rel):
-    assert "hinted_run" in (ROOT / rel).read_text(), rel
+    t = (ROOT / rel).read_text()
+    assert "hinted_run" in t or "flow.call_hints run" in t, rel          # flow/power_saif.py runs nothing itself: its recipe's steps go through the wrapper
 
 
 def test_a_wired_shell_wrapper_still_runs_the_command_when_call_hints_is_missing():
