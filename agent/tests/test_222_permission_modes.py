@@ -355,7 +355,7 @@ def test_auto_mode_asks_only_at_the_board(world):
     assert [(p["stage"], p["hardware"]) for p in seen] == [(9, True)]                    # the existing hardware pause, and nothing else
     assert st.values["stop"] == "done" and "bringup" in runner.kinds
     pm = gr.summary(rt, st.values)["permissions"]
-    assert pm["mode"] == "auto" and pm["granted"]["program_board_sram"].startswith("owner")
+    assert pm["mode"] == "auto" and pm["consumed"]["program_board_sram"].startswith("owner")      # brief 329: the approval is single-use, so after the bring-up it is in "consumed"
     assert any(d["action"] == "run_vivado" and d["result"] == "allowed" and d["by"] == "mode auto" for d in pm["decisions"])
 
 

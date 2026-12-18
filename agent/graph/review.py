@@ -361,8 +361,13 @@ def write_page(design: Path, n: int, stage: str, info: dict[str, Any]) -> Path:
     sec.append("<h2>Budget</h2>" + _table([[k, used.get(k, "-"), (info.get("limits") or {}).get(k, "-")]
                                            for k in ("turns", "seconds", "usd")], ["", "used", "limit"]))
     sec.append("<h2>Models by role</h2>" + roles_html(info.get("role_models"), info.get("role_usage")))
+    if info.get("bitstream"):                       # brief 329 (E): a hardware approval is bound to these hashes and used once
+        sec.append("<h2>Bitstream the approval is bound to</h2>"
+                   + _table([[k, Markup(f"<code>{_e(v)}</code>")] for k, v in sorted(info["bitstream"].items())], ["file", "SHA-256"])
+                   + '<p class="mut">An approval to program covers exactly these hashes and one use. A different bitstream, or a second programming, asks again. '
+                     "Who approved is stated, not authenticated.</p>")
     a = info.get("approval")
-    sec.append("<h2>Review</h2>" + (_table([["decision", a.get("decision")], ["by", a.get("by")],
+    sec.append("<h2>Review</h2>" + (_table([["decision", a.get("decision")], ["by", f"{a.get('by')} (stated, not authenticated)"],
                                             ["note", a.get("note") or "-"]]) if a else '<p class="mut">Pending.</p>'))
     sec.append("<h2>Who did what</h2>" + who_html(info.get("owner_rows")))
     if info.get("notes"):
@@ -433,7 +438,7 @@ def write_index(design: Path, history: list[dict[str, Any]], role_models: dict |
     out = design / "build" / "review" / "review_index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(_page("Review index", f"<h1>Review: {_e(design.name)}</h1>" +
-                         _table(rows, ["#", "stage", "gates", "decision", "by", "note"])
+                         _table(rows, ["#", "stage", "gates", "decision", "by (stated, not authenticated)", "note"])
                          + "<h2>Traceability matrix</h2>" + trace_matrix_html(_json(design / "build" / "trace" / "trace.json"))
                          + ("<h2>Models by role</h2>" + roles_html(role_models) if role_models else "")))
     return out

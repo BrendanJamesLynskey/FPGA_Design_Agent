@@ -1,0 +1,84 @@
+{
+ "source": "results/326_p5r4_p6r4_rerun/p6_glitchfree_mux/run4",
+ "stage_entries_recorded": [
+  "0:1:fail",
+  "0:2:pass",
+  "1:1:fail",
+  "1:2:pass",
+  "2:1:fail",
+  "2:2:fail",
+  "2:3:fail",
+  "2:4:fail",
+  "2:5:fail",
+  "2:6:pass",
+  "3:1:fail"
+ ],
+ "A_gt_buffer_as_clock_source": {
+  "visits_1_to_5_rtl_shape": {
+   "before": {
+    "STD-CLK-01": {
+     "status": "fail",
+     "findings": [
+      "instance u_bufg_b (BUFG_GT): clock port I is connected to refclk_odiv2, which is driven inside p6_top (output ODIV2 of IBUFDS_GTE4 u_ibufds): a derived clock"
+     ]
+    },
+    "STD-CLK-05": {
+     "status": "pass",
+     "findings": []
+    }
+   },
+   "after": {
+    "STD-CLK-01": {
+     "status": "pass",
+     "findings": []
+    },
+    "STD-CLK-05": {
+     "status": "pass",
+     "findings": []
+    }
+   }
+  }
+ },
+ "B_visit_6_plain_ibufds_swap": {
+  "with_xdc_pins": {
+   "STD-CLK-01": {
+    "status": "pass",
+    "findings": []
+   },
+   "STD-CLK-05": {
+    "status": "fail",
+    "findings": [
+     "top-level port gt_refclk_p is placed on Y6 (MGTREFCLK0P_224), a transceiver reference-clock pin; and port gt_refclk_n is placed on Y5 (MGTREFCLK0N_224), a transceiver reference-clock pin: it must enter the design through IBUFDS_GTE4, not IBUFDS (u_ibufds): a plain input buffer cannot take a reference-clock pin, so a change from IBUFDS_GTE4 to IBUFDS is not an answer to a clock-source finding (the IBUFDS_GTE4 O and ODIV2 outputs are clock sources for STD-CLK-01)"
+    ]
+   }
+  },
+  "without_xdc_architecture_evidence": {
+   "STD-CLK-01": {
+    "status": "pass",
+    "findings": []
+   },
+   "STD-CLK-05": {
+    "status": "fail",
+    "findings": [
+     "top-level port gt_refclk_p carries the kr260 board's transceiver reference clock (architecture.yaml clock domain gt_refclk, 156.25 MHz; no XDC pin yet to say otherwise): it must enter the design through IBUFDS_GTE4, not IBUFDS (u_ibufds): a plain input buffer cannot take a reference-clock pin, so a change from IBUFDS_GTE4 to IBUFDS is not an answer to a clock-source finding (the IBUFDS_GTE4 O and ODIV2 outputs are clock sources for STD-CLK-01)"
+    ]
+   }
+  }
+ },
+ "C_stage_2_entries": {
+  "limit_own_loop": 5,
+  "limit_routed_in": 6,
+  "recorded_run_refused_at": {
+   "stage": 2,
+   "entry": 6,
+   "routed_in": false,
+   "limit": 5
+  }
+ },
+ "D_constraints_turns": {
+  "before": 30,
+  "after": 40,
+  "recorded_turns_used_stage_3_visit_1": 31
+ },
+ "note": "The RTL is a reconstruction of the committed architecture and the trace's description; the stage 2 entry walk uses the committed stage_visits.json only. What the agent would have written under the new rules is not replayed."
+}

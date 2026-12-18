@@ -113,11 +113,11 @@ def test_p3_node_work_stops_with_the_diagnosis_and_the_detail(tmp_path):
     rt = SimpleNamespace(cfg=SimpleNamespace(run_limits={"visits_per_stage": 4}), run_id="x")
     gr._RT["x"] = rt
     try:
-        out = gr.node_work({"run_id": "x", "stage": 2, "visits": {"2": 6}, **_state()})
+        out = gr.node_work({"run_id": "x", "stage": 2, "visits": {"2": 5}, **_state()})      # brief 329: the sixth entry is for a routed-in cause; stage 2's own loop stops after five
     finally:
         gr._RT.pop("x")
-    assert out["stop"].startswith("stage 2 visited more than 6 times; last failing gate: simulate")
-    assert out["stop_detail"]["limit"] == 6 and out["visits"]["2"] == 7
+    assert out["stop"].startswith("stage 2 visited more than 5 times; last failing gate: simulate")
+    assert out["stop_detail"]["limit"] == 5 and out["visits"]["2"] == 6
 
 
 def test_p3_the_rtl_roles_last_message_is_kept_truncated(tmp_path):

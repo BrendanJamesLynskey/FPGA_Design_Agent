@@ -64,7 +64,7 @@ except ImportError:
     import config_apply                 # type: ignore[no-redef]
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.6"           # 1.6 (brief 271): STD-CLK-04 (a module output port driven by a register on a gated clock, advisory); 1.5 (brief 252): STD-CDC-03 (configuration applied at a defined point, advisory), STD-CDC-04 (closest spacing of pulses); 1.4 (brief 246): STD-COMB-01, STD-STUB-01 (advisory), STD-RST-01 skips simulation stubs; 1.3 (brief 246): STD-RST-01 honours a recorded async-reset waiver, STD-RST-02; 1.2 (brief 231): STD-INIT-02, the setting rtl.reset_model
+VERSION = "1.7"           # 1.7 (brief 329): STD-CLK-05 (a transceiver reference-clock pin enters through IBUFDS_GTE*), STD-CLK-01 accepts IBUFDS_GTE2/3/4/5; 1.6 (brief 271): STD-CLK-04 (a module output port driven by a register on a gated clock, advisory); 1.5 (brief 252): STD-CDC-03 (configuration applied at a defined point, advisory), STD-CDC-04 (closest spacing of pulses); 1.4 (brief 246): STD-COMB-01, STD-STUB-01 (advisory), STD-RST-01 skips simulation stubs; 1.3 (brief 246): STD-RST-01 honours a recorded async-reset waiver, STD-RST-02; 1.2 (brief 231): STD-INIT-02, the setting rtl.reset_model
 #: brief 205 (owner decision 38): initial values in RTL are a setting. ``deny`` fails an initial block or a register
 #: initial value; ``warn`` reports it without failing; ``allow`` (the default) passes power-up values and still flags an
 #: initial block that does more. ROM initialisation (``$readmemh`` / ``$readmemb``) passes in every mode.
@@ -88,6 +88,10 @@ RULES: dict[str, tuple[str, str, str]] = {
                    "static scan: edge signals of every always block against ports, assigns and instance outputs; "
                    "clock-gating primitives (BUFGCE, BUFGMUX, BUFHCE) refused; a BUFGMUX_CTRL, or a BUFGCTRL with two "
                    "clock inputs, only when declared in architecture.yaml clock_muxes (brief 208)"),
+    "STD-CLK-05": ("rtl", "a top-level port on a transceiver reference-clock pin (MGTREFCLK*) of the board enters the design through the IBUFDS_GTE* buffer of the family, "
+                          "never a plain IBUFDS or IBUF (brief 329)",
+                   "board pin data (flow/gt_parts, boards/<board>/board.yaml gt refclk) against the design's XDC pins; without an XDC, the architecture clock domain "
+                   "of the board's reference-clock frequency on a port named like a reference clock; the input buffer found by following the port through the RTL"),
     "STD-CLK-04": ("rtl", "advisory: a module output port is driven by a register on the free-running clock, not on a gated clock (a clock-buffer gate such as BUFGCE or "
                           "BUFGCTRL, a gate cell, or a clock made in logic); a gated clock lags the free-running clock behind its global buffer, so a path from a gated-clock "
                           "register into the parent's clock domain loses that insertion delay (brief 271)",
@@ -147,7 +151,12 @@ RULES: dict[str, tuple[str, str, str]] = {
     "STD-REV-03": ("review", "reset values and enables follow the spec and the bank's reset-strategy skill",
                    "review only"),
 }
-CLOCK_PRIMS = re.compile(r"^(MMCM\w*|PLL\w*|BUFG(?!CE|MUX)\w*|BUFH|BUFR|BUFIO|IBUFDS?|IBUF|BUFGCTRL|BUFGMUX_CTRL|DCM\w*)$")
+#: brief 329 (A): IBUFDS_GTE2/3/4/5, the transceiver reference-clock buffers, are clock sources like IBUFDS: their O and ODIV2 outputs are clocks (ODIV2 normally goes
+#: to a BUFG_GT). 326's p6 r4 stopped at stage 2 because the rule did not know them (see results/326_p5r4_p6r4_rerun).
+GT_BUFFER = re.compile(r"^IBUFDS_GTE[2345]$")
+CLOCK_PRIMS = re.compile(r"^(MMCM\w*|PLL\w*|BUFG(?!CE|MUX)\w*|BUFH|BUFR|BUFIO|IBUFDS?|IBUF|IBUFDS_GTE[2345]|BUFGCTRL|BUFGMUX_CTRL|DCM\w*)$")
+#: brief 329 (B): the plain input buffers a transceiver reference-clock pin cannot use (IBUFDS_GTE* is the only buffer that can take it)
+PLAIN_INPUT_BUFFER = re.compile(r"^(IBUFDS(?!_GTE)\w*|IBUF(?!DS)\w*|IBUFG\w*)$")
 GATING_PRIMS = re.compile(r"^(BUFGCE\w*|BUFGMUX\w*|BUFHCE|BUFMRCE)$")
 #: brief 208: the clock-mux primitives a design may use when architecture.yaml declares the instance in ``clock_muxes``
 MUX_PRIMS = re.compile(r"^(BUFGMUX_CTRL|BUFGCTRL)$")
@@ -780,6 +789,114 @@ class Check:
                 elif not declared:
                     self.add("STD-CLK-02", tm, tm.line, f"top clock input {p}: architecture.yaml declares no clock domain")
 
+    # -- brief 329 (B): a reference-clock pin needs the GT reference-clock buffer
+    def _gt_buffer_for(self, part: str) -> str:
+        """The IBUFDS_GTE* primitive of the part's family (UG476 for 7 series, UG576 for UltraScale and UltraScale+, UG1285 for Versal); the generic name when unsure."""
+        p = part.lower().split("-")[0]
+        if p.startswith("xc7"):
+            return "IBUFDS_GTE2"
+        if p.startswith(("xczu", "xck26", "xcau", "xcvu", "xcku")):
+            return "IBUFDS_GTE4" if p.startswith(("xczu", "xck26", "xcau")) or p.endswith("p") else "IBUFDS_GTE3"
+        if p.startswith("xcv"):
+            return "IBUFDS_GTE5"
+        return "IBUFDS_GTE*"
+
+    def _port_sinks(self, mod: Module, sig: str, depth: int = 0) -> list[tuple[Module, dict]]:
+        """The leaf instances a port's net reaches: input-buffer primitives are leaves (a design's simulation stub of one is not followed), other modules of the design are entered by port name."""
+        out: list[tuple[Module, dict]] = []
+        for inst in mod.instances:
+            for p, expr in inst["conns"].items():
+                if not re.fullmatch(rf"\s*{re.escape(sig)}\s*(\[[^\]]*\])?\s*", expr or ""):
+                    continue
+                child = self.by_name.get(inst["type"])
+                if child is not None and depth < 4 and p in child.ports and not re.match(r"^IBUF", inst["type"]):
+                    out += self._port_sinks(child, p, depth + 1)
+                else:
+                    out.append((mod, inst))
+        return out
+
+    def rule_gt_refclk(self) -> None:
+        """STD-CLK-05 (brief 329). 326's p6 r4 swapped IBUFDS_GTE4 for a plain IBUFDS to get past STD-CLK-01; the part cannot place that on the SFP reference pins. A
+        standards finding must not be answerable with a change the board cannot take. Evidence that a port is on a reference-clock pin: its XDC PACKAGE_PIN is an MGTREFCLK
+        pin of the part (flow/gt_parts) or the board's declared reference-clock pins; with no XDC yet, an architecture clock domain on the port at the board's reference-clock
+        frequency (within 0.5 %) with a port or domain name containing gt, mgt or refclk. A part or board with no such pins is not checked."""
+        cfg: dict[str, Any] = {}
+        try:
+            cfg = yaml.safe_load((self.design / "build.yaml").read_text()) or {}
+        except (OSError, yaml.YAMLError):
+            pass
+        part = str(cfg.get("part") or "")
+        top = self.top()
+        tm = next((m for m in self.modules if m.name == top), None)
+        if not part or tm is None:
+            return
+        try:
+            from flow import gt_data, gt_gates
+        except ImportError:                                  # run as a script
+            import gt_data, gt_gates                         # type: ignore[no-redef]  # noqa: E401
+        board = cfg.get("board")
+        if not board:
+            try:
+                from flow import prepare as _prep
+                board = _prep.board_for(cfg)
+            except Exception:                                # noqa: BLE001 (no board is a "not checked", never a crash)
+                board = None
+        ref_pins: dict[str, str] = {}                        # package pin -> function name, from the part's pin table
+        pd = gt_data.load_part(part)
+        for pin, v in ((pd or {}).get("pins") or {}).items():
+            if re.match(r"MGTREFCLK[01][PN]", str(v.get("func", ""))):
+                ref_pins[pin] = v["func"]
+        mhz: list[float] = []
+        gts: dict[str, Any] = {}
+        if board:
+            try:
+                gts = (yaml.safe_load((ROOT / "boards" / str(board) / "board.yaml").read_text()) or {}).get("gt") or {}
+            except (OSError, yaml.YAMLError):
+                gts = {}
+        for g in gts.values():
+            rc = (g or {}).get("refclk") or {}
+            for k in ("p", "n"):
+                if rc.get(k):
+                    ref_pins.setdefault(str(rc[k]), f"{board} board reference clock")
+            if rc.get("mhz"):
+                mhz.append(float(rc["mhz"]))
+        if not ref_pins:
+            return
+        xdc_text = ""
+        for pat in cfg.get("constraints") or []:
+            for f in sorted(glob.glob(str(self.root / pat))):
+                xdc_text += Path(f).read_text(errors="replace") + "\n"
+        if not xdc_text and (self.design / "design.xdc").is_file():
+            xdc_text = (self.design / "design.xdc").read_text(errors="replace")
+        pins, _ = gt_gates.xdc_facts(xdc_text)
+        domains = [d for d in self.arch.get("clock_domains") or [] if isinstance(d, dict)]
+        need = self._gt_buffer_for(part)
+        hits: dict[tuple[str, str], tuple[Module, dict, list[str]]] = {}          # (module, instance) -> the ports that reach it, one finding per instance
+        for port, info in tm.ports.items():
+            if info.get("dir") != "input":
+                continue
+            pin = pins.get(port)
+            why = ""
+            if pin in ref_pins:
+                why = f"is placed on {pin} ({ref_pins[pin]}), a transceiver reference-clock pin"
+            elif pin is None and mhz:
+                for d in domains:
+                    if str(d.get("clock")) == port and re.search(r"gt|refclk", f"{port} {d.get('name')}", re.I) and d.get("freq_mhz") \
+                            and any(abs(float(d["freq_mhz"]) - m) <= 0.005 * m for m in mhz):
+                        why = (f"carries the {board} board's transceiver reference clock (architecture.yaml clock domain {d.get('name')}, {d['freq_mhz']} MHz; "
+                               f"no XDC pin yet to say otherwise)")
+                        break
+            if not why:
+                continue
+            for mod, inst in self._port_sinks(tm, port):
+                if PLAIN_INPUT_BUFFER.match(inst["type"]):
+                    hits.setdefault((mod.name, inst["name"]), (mod, inst, []))[2].append(f"{port} {why}")
+        for mod, inst, ports in hits.values():
+            self.add("STD-CLK-05", mod, inst["line"],
+                     f"top-level port {'; and port '.join(ports)}: it must enter the design through {need}, not {inst['type']} ({inst['name']}): a plain input buffer "
+                     f"cannot take a reference-clock pin, so a change from {need} to {inst['type']} is not an answer to a clock-source finding "
+                     f"(the {need} O and ODIV2 outputs are clock sources for STD-CLK-01)")
+
     def _driver(self, mod: Module, sig: str) -> str:
         if sig in mod.assigns:
             return f"assign {sig} = {mod.assigns[sig][0][:60]}"
@@ -1362,6 +1479,7 @@ class Check:
         self.rule_arch()
         if "rtl" in stages:
             self.rule_clocks()
+            self.rule_gt_refclk()
             self.rule_reset()
             self.rule_reset_boundary()
             self.rule_comb()
