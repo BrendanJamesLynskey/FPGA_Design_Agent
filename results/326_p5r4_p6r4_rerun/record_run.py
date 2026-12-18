@@ -17,7 +17,7 @@ def logval(key):
 S = json.loads((run / "summary.json").read_text())
 calls = [json.loads(l) for l in (run / "claude_code_calls.jsonl").read_text().splitlines() if l.strip()]
 mc = [json.loads(l) for l in (run / "model_calls.jsonl").read_text().splitlines() if l.strip()]
-rec = {"design": did, "run": int(k), "run_id": run.name, "agent_commit": "7600e1a1b", "stop": S.get("stop"), "stop_detail": S.get("stop_detail"),
+rec = {"design": did, "run": int(k), "run_id": run.name, "agent_commit": "a93e54bca", "stop": S.get("stop"), "stop_detail": S.get("stop_detail"),
        "stages_visited": S.get("stages_visited"), "visits": {str(s): S["stages_visited"].count(s) for s in sorted(set(S["stages_visited"]))},
        "truncated_calls": S.get("truncated_calls"), "turns": S.get("turns"), "wall_s_agent": S.get("wall_s"), "harness_fault": S.get("harness_fault"),
        "plan_cost_estimate_usd": round(sum(c.get("plan_cost_estimate_usd") or 0 for c in calls), 4), "cc_calls": len(calls),

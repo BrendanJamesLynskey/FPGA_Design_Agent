@@ -1,0 +1,96 @@
+schema: fpga-design-agent/architecture/v1
+design: p6_clkmux
+blocks:
+- name: p6_clkmux_top
+  function: thin top; instantiates jtag_bus, power-on reset generator, IBUFDS_GTE4 + BUFG_GT (clock B), BUFGCTRL, and the register core
+- name: jtag_bus
+  function: supplied BSCANE2 USER4 register bus (data/jtag_bus.sv, unchanged), drives the h_* register port
+- name: por_gen
+  function: power-on reset generator, active-high rst held a few clk cycles
+- name: p6_clkmux_core
+  function: register map, SEL/BUFGCTRL switch FSM, STATUS, SWITCH_COUNT, freq gate, LEDs
+- name: mux_domain
+  function: free-running counter plus Gray twin on mux_clk, decode-compare, saturating MUX_ERRS, edge counter for FREQ_COUNT
+interfaces:
+- name: host_reg_port
+  between: [jtag_bus, p6_clkmux_core]
+  protocol: simple
+  prefix: h
+  module: p6_clkmux_core
+- name: led_out
+  between: [p6_clkmux_core, p6_clkmux_top]
+  protocol: gpio
+  prefix: led
+  module: p6_clkmux_top
+clock_domains:
+- name: clk
+  clock: clk
+  freq_mhz: 25
+- name: gt_refclk
+  clock: gt_refclk_p
+  freq_mhz: 156.25
+- name: clk_b
+  clock: clk_b
+  clock_pin: u_bufg_b/O
+  freq_mhz: 78.125
+- name: mux_clk
+  clock: mux_clk
+  clock_pin: u_bufgctrl/O
+  freq_mhz: 78.125
+clock_muxes:
+- instance: u_bufgctrl
+  primitive: BUFGCTRL
+  inputs: [clk, clk_b]
+  output: mux_clk
+  condition: tolerant
+  reason: the muxed domain must run on the selected clock itself (it measures and self-checks that clock), so a clock enable or data mux would not exercise it; BUFGCTRL switches glitch-free and the domain tolerates the switch
+reset:
+  synchronisers: []
+crossings:
+- from: mux_clk
+  to: clk
+  signal: mux counter low 32 bits (SNAPSHOT value)
+  primitive: xpm_cdc_gray
+  inline_in: p6_clkmux_core
+  applied: {mode: commit, register: MUX_COUNT, staged: gray sample, qualifier: SNAPSHOT write, reason: MUX_COUNT loads only on SNAPSHOT}
+- from: mux_clk
+  to: clk
+  signal: MUX_ERRS (32 bit counter)
+  primitive: xpm_cdc_gray
+  inline_in: p6_clkmux_core
+- from: mux_clk
+  to: clk
+  signal: edge counter for FREQ_COUNT (counter difference, no pulse)
+  primitive: xpm_cdc_gray
+  inline_in: p6_clkmux_core
+- from: clk
+  to: mux_clk
+  signal: freq gate open level
+  primitive: xpm_cdc_single
+  inline_in: p6_clkmux_core
+- from: mux_clk
+  to: clk
+  signal: ACTIVE_SEL level (BUFGCTRL state)
+  primitive: xpm_cdc_single
+  inline_in: p6_clkmux_core
+clock_relations:
+- between: [clk, gt_refclk]
+  kind: async
+  reason: C3 oscillator and SFP reference have no common source
+- between: [clk, clk_b]
+  kind: async
+  reason: clk_b derives from gt_refclk, no common source with C3
+- between: [gt_refclk, clk_b]
+  kind: related
+  reason: clk_b is the BUFG_GT divided output of the same gt_refclk
+- between: [clk, mux_clk]
+  kind: async
+  reason: mux_clk may be clk_b, unrelated to clk; crossings use gray or xpm_cdc_single only
+- between: [clk_b, mux_clk]
+  kind: async
+  reason: crossings only through synchronisers
+predicted_resources:
+  lut: [250, 600]
+  ff: [550, 800]
+  bram_tile: 0
+  dsp: 0

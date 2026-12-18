@@ -1,0 +1,84 @@
+schema: fpga-design-agent/architecture/v1
+design: p5_async_fifo_soak
+blocks:
+- name: jtag_bus
+  function: supplied JTAG register bus (BSCANE2 USER4), unchanged from data/jtag_bus.sv; drives the register port in clk_w
+- name: rst_gen
+  function: power-on reset shift register, held RST_HOLD_CYCLES (8) clk_w cycles after configuration; synchronised into clk_r by xpm_cdc_async_rst
+- name: regs_core
+  function: register core (simulated toplevel); register map, CTRL, snapshot, LEDs, sticky error flag, sfp_tx_disable constant 1
+- name: prbs_w
+  function: PRBS-31 (x^31+x^28+1) writer, 32 bits per word, seed 0x7FFFFFFF, holds word while FIFO full, writer counters WORDS_W, OVERFLOWS, STALL_W, OCC_MAX
+- name: async_fifo
+  function: 512 x 32 dual-clock FIFO in one RAMB36, binary and gray pointers, gray pointers crossed by xpm_cdc_gray
+- name: prbs_r_checker
+  function: reader, optional 1-word-per-8-clk_r slow read, own PRBS-31 copy, compare, inject flip, counters WORDS_R, DATA_ERRS, UNDERFLOWS
+- name: snap_cdc
+  function: SNAPSHOT request/acknowledge handshake; 96 bits of reader counters cross by xpm_cdc_handshake into clk_w snapshot registers
+- name: refclk_buf
+  function: IBUFDS_GTE4 reference clock buffer (buffered O output) feeding a BUFG for clk_r; no GT channel
+interfaces:
+- name: reg_bus
+  between: [jtag_bus, regs_core]
+  protocol: simple
+  prefix: h
+  module: regs_core
+- name: led_pins
+  between: [regs_core, board]
+  protocol: gpio
+  prefix: led
+  module: p5_async_fifo_soak
+clock_domains:
+- name: clk_w
+  clock: clk_c3
+  freq_mhz: 25
+- name: clk_r
+  clock: gt_refclk_p
+  freq_mhz: 156.25
+reset:
+  synchronisers: [rst_gen]
+clock_relations:
+- between: [clk_w, clk_r]
+  kind: async
+  reason: clk_c3 oscillator and the SFP+ reference clock have no common source; every crossing goes through xpm_cdc_gray, xpm_cdc_handshake, xpm_cdc_single or xpm_cdc_async_rst
+crossings:
+- from: clk_w
+  to: clk_r
+  signal: wptr_gray[9:0]
+  primitive: xpm_cdc_gray
+  inline_in: async_fifo
+- from: clk_r
+  to: clk_w
+  signal: rptr_gray[9:0]
+  primitive: xpm_cdc_gray
+  inline_in: async_fifo
+- from: clk_w
+  to: clk_r
+  signal: rst (power-on reset)
+  primitive: xpm_cdc_async_rst
+  inline_in: p5_async_fifo_soak
+- from: clk_w
+  to: clk_r
+  signal: run, slow_read levels (static while changed by host)
+  primitive: xpm_cdc_array_single
+  inline_in: regs_core
+- from: clk_w
+  to: clk_r
+  signal: flush level (CLEAR with RUN 0, held by a clk_w counter until acknowledged) and inject_req level
+  primitive: xpm_cdc_array_single
+  inline_in: regs_core
+- from: clk_r
+  to: clk_w
+  signal: flush_ack and inject_ack levels
+  primitive: xpm_cdc_array_single
+  inline_in: regs_core
+- from: clk_w
+  to: clk_r
+  signal: snapshot request and reader counters (96 bits) back to clk_w; src-send/dest-ack handshake, events not pulse-crossed
+  primitive: xpm_cdc_handshake
+  inline_in: snap_cdc
+predicted_resources:
+  lut: [450, 900]
+  ff: [900, 1700]
+  bram_tile: 1
+  dsp: 0
