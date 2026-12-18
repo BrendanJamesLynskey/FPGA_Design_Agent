@@ -1,0 +1,537 @@
+name: p5_async_fifo_soak
+title: 'P5: asynchronous FIFO soak, 25 MHz writer to 156.25 MHz reader'
+board: kr260
+part: xck26-sfvc784-2LV-c
+top: p5_async_fifo_soak
+clocks:
+- name: clk25
+  freq_mhz: 25
+  pin_role: C3 25 MHz clock
+  use: writer domain, JTAG register bus domain (default)
+- name: gt_refclk
+  freq_mhz: 156.25
+  pin_role: SFP+ MGTREFCLK0 (differential, through IBUFDS_GTE4, no GT channel)
+  use: reader domain
+reset:
+  name: rst
+  polarity: active high
+  synchronous: true
+  description: power-on reset generated in the design, held for 8 clk25 cycles, released
+    synchronously in each domain (a reset synchroniser per domain)
+parameters:
+  DEPTH: 512
+  DATA_WIDTH: 32
+  PRBS_SEED: 2147483647
+  DESIGN_ID: 546635777
+  SLOW_READ_DIV_CYCLES: 8
+  RST_CYCLES: 8
+  COUNTER_WIDTH: 32
+ports:
+- name: clk25
+  direction: input
+  width: 1
+  board_pin_role: C3 25 MHz clock
+- name: gt_refclk_p
+  direction: input
+  width: 1
+  board_pin_role: SFP+ MGTREFCLK0 P
+- name: gt_refclk_n
+  direction: input
+  width: 1
+  board_pin_role: SFP+ MGTREFCLK0 N
+- name: led
+  direction: output
+  width: 2
+  board_pin_role: user LEDs led[1:0]
+- name: sfp_tx_disable
+  direction: output
+  width: 1
+  board_pin_role: SFP+ TX_DISABLE, constant 1
+- name: h_we
+  direction: internal
+  width: 1
+- name: h_re
+  direction: internal
+  width: 1
+- name: h_addr
+  direction: internal
+  width: 12
+- name: h_wdata
+  direction: internal
+  width: 32
+- name: h_rdata
+  direction: internal
+  width: 32
+behaviour:
+  writer:
+  - While RUN is 1 the writer writes one 32-bit word on every clk25 cycle in which
+    the FIFO is not full.
+  - Words are PRBS-31 (x^31 + x^28 + 1) 32 bits per word, seed 0x7FFFFFFF, restarted
+    from the seed by CLEAR.
+  - A writer cycle with RUN 1 and FIFO full increments STALL_W and writes nothing.
+  - A write attempted while full (never expected) increments OVERFLOWS and is dropped.
+  reader:
+  - While RUN is 1 the reader pops a word whenever the FIFO is not empty, on gt_refclk.
+  - With SLOW_READ 1 the reader pops at most one word every 8 gt_refclk cycles.
+  - Each popped word is compared with the reader's own PRBS-31 copy, same seed, restarted
+    by CLEAR; a mismatch increments DATA_ERRS.
+  - A read attempted while empty (never expected) increments UNDERFLOWS.
+  - INJECT (self-clearing) flips one bit of exactly one received word before the compare.
+  fifo:
+  - Asynchronous FIFO, 512 words x 32 bits, gray-coded pointers with 2-flop synchronisers.
+  - OCC_MAX records the highest fill seen, measured in the write domain.
+  control:
+  - CLEAR is honoured only while RUN is 0; it zeroes all counters, restarts both sequences
+    and empties the FIFO, and self-clears.
+  - SNAPSHOT (any write to 0x030) latches all seven counters at one instant into the
+    shadow registers read at 0x014 to 0x02C.
+  - Counters wrap at 32 bits.
+  - sfp_tx_disable is driven 1 at all times and no GT channel is used.
+  - Unmapped addresses read 0 and ignore writes. A write takes effect the clock after
+    h_we. After h_re h_rdata shows the register within 2 clocks and holds it.
+registers:
+  map:
+  - offset: 0
+    name: ID
+    access: RO
+    reset: 546635777
+    bits: 31:0 design ID
+  - offset: 4
+    name: BUILD
+    access: RO
+    reset: 0
+    bits: 31:0 USR_ACCESSE2 word
+  - offset: 8
+    name: SCRATCH
+    access: RW
+    reset: 0
+    bits: 31:0 scratch
+  - offset: 16
+    name: CTRL
+    access: RW
+    reset: 0
+    bits: 0 RUN; 1 SLOW_READ; 2 CLEAR (self-clearing, only while RUN=0); 3 INJECT
+      (self-clearing); 31:4 reserved 0
+  - offset: 20
+    name: WORDS_W
+    access: RO
+    reset: 0
+    bits: 31:0 words written (snapshot)
+  - offset: 24
+    name: WORDS_R
+    access: RO
+    reset: 0
+    bits: 31:0 words read and checked (snapshot)
+  - offset: 28
+    name: DATA_ERRS
+    access: RO
+    reset: 0
+    bits: 31:0 mismatching words (snapshot)
+  - offset: 32
+    name: OVERFLOWS
+    access: RO
+    reset: 0
+    bits: 31:0 overflows (snapshot)
+  - offset: 36
+    name: UNDERFLOWS
+    access: RO
+    reset: 0
+    bits: 31:0 underflows (snapshot)
+  - offset: 40
+    name: STALL_W
+    access: RO
+    reset: 0
+    bits: 31:0 writer clocks held off (snapshot)
+  - offset: 44
+    name: OCC_MAX
+    access: RO
+    reset: 0
+    bits: 31:0 highest fill in words (snapshot)
+  - offset: 48
+    name: SNAPSHOT
+    access: WO
+    reset: 0
+    bits: any write latches 0x014 to 0x02C; reads 0
+timing:
+  clock_cycles:
+    SLOW_READ_PERIOD: 8 gt_refclk cycles per word
+    RST_CYCLES: 8 clk25 cycles
+  rates:
+    writer_max: 25 Mwords/s
+    reader_max: 156.25 Mwords/s
+  latency:
+    register_write: takes effect 1 bus clock after h_we
+    register_read: h_rdata valid within 2 bus clocks after h_re and held
+    snapshot_crossing: reader-domain counters are valid in the shadow registers within
+      8 bus clocks of the SNAPSHOT write
+resources_expected:
+  bram36: 1
+  lut: 600
+  ff: 900
+  dsp: 0
+  gt_channels: 0
+  bufg: 2
+assumptions:
+- assumption: The register bus (jtag_bus, used unchanged) runs on clk25.
+  reason: Free-running, always present, and the writer shares it, so only the reader
+    counters need a crossing.
+- assumption: The 156.25 MHz reference clock is free-running once the board is powered.
+  reason: It comes from an on-board oscillator through the SFP+ cage reference input.
+- assumption: In simulation the register port is driven directly and jtag_bus is not
+    instantiated.
+  reason: jtag_bus contains Xilinx primitives (BSCANE2, XPM CDC).
+- assumption: Stopping RUN leaves counters at their values and CLEAR is the only restart.
+  reason: The request defines restart only through CLEAR.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: Register ID at 0x000 reads 0x20950001.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-02
+  text: Register BUILD at 0x004 reads the USR_ACCESSE2 word of the bitstream.
+  proof:
+  - hardware
+- id: REQ-03
+  text: Register SCRATCH at 0x008 resets to 0.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-30
+  text: Register SCRATCH at 0x008 reads back the last value written.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-04
+  text: Reads of unmapped addresses return 0.
+  proof:
+  - simulation
+- id: REQ-31
+  text: Writes to unmapped addresses change no register.
+  proof:
+  - simulation
+- id: REQ-05
+  text: h_rdata shows the addressed register within 2 clocks of h_re.
+  proof:
+  - simulation
+  - formal
+- id: REQ-32
+  text: h_rdata holds the addressed register value until the next h_re.
+  proof:
+  - simulation
+  - formal
+- id: REQ-06
+  text: A write takes effect 1 clock after h_we.
+  proof:
+  - simulation
+- id: REQ-07
+  text: The FIFO holds 512 words of 32 bits.
+  proof:
+  - simulation
+  - analysis
+- id: REQ-38
+  text: The FIFO write side runs on the 25 MHz clock and the read side on the 156.25
+    MHz clock.
+  proof:
+  - analysis
+- id: REQ-08
+  text: The writer produces PRBS-31 with polynomial x^31 + x^28 + 1, 32 bits per word,
+    seed 0x7FFFFFFF.
+  proof:
+  - simulation
+- id: REQ-09
+  text: With RUN 1 the writer writes one word in every clk25 cycle where the FIFO
+    is not full.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-10
+  text: With RUN 1 the reader pops a word whenever the FIFO is not empty.
+  proof:
+  - simulation
+- id: REQ-33
+  text: The reader compares each popped word with its own PRBS-31 copy restarted from
+    the seed 0x7FFFFFFF.
+  proof:
+  - simulation
+- id: REQ-11
+  text: With SLOW_READ 1 the reader pops at most one word every 8 gt_refclk cycles.
+  proof:
+  - simulation
+- id: REQ-12
+  text: With SLOW_READ 1 the FIFO reaches full.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-34
+  text: With SLOW_READ 1 STALL_W increments in every writer cycle where the FIFO is
+    full.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-13
+  text: INJECT flips one bit of exactly one received word.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-35
+  text: INJECT makes DATA_ERRS increase by exactly 1.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-14
+  text: The INJECT bit of CTRL reads 0 after the one word is flipped.
+  proof:
+  - simulation
+- id: REQ-15
+  text: CLEAR written while RUN is 0 zeroes all counters.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-36
+  text: CLEAR written while RUN is 0 restarts both sequences from the seed.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-16
+  text: The CLEAR bit of CTRL reads 0 one clock after the CLEAR write is taken.
+  proof:
+  - simulation
+- id: REQ-37
+  text: CLEAR written while RUN is 1 changes no counter.
+  proof:
+  - simulation
+- id: REQ-17
+  text: A write to SNAPSHOT latches all seven counters at one instant into registers
+    0x014 to 0x02C.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-18
+  text: Snapshot registers hold their values until the next SNAPSHOT write.
+  proof:
+  - simulation
+- id: REQ-19
+  text: All counters wrap from 0xFFFFFFFF to 0 at 32 bits.
+  proof:
+  - simulation
+  - formal
+- id: REQ-20
+  text: OVERFLOWS stays 0 in a 10 minute run.
+  proof:
+  - formal
+  - hardware
+- id: REQ-21
+  text: UNDERFLOWS stays 0 in a 10 minute run.
+  proof:
+  - formal
+  - hardware
+- id: REQ-22
+  text: DATA_ERRS stays 0 in a 10 minute run without INJECT.
+  proof:
+  - hardware
+- id: REQ-23
+  text: WORDS_W advances at 25 million words per second with SLOW_READ 0.
+  proof:
+  - hardware
+- id: REQ-24
+  text: The FIFO pointers cross clock domains in gray code through 2-flop synchronisers.
+  proof:
+  - formal
+  - analysis
+- id: REQ-25
+  text: Every clock domain crossing path carries a max delay or an asynchronous clock
+    group constraint.
+  proof:
+  - analysis
+- id: REQ-39
+  text: The build report lists every clock domain crossing constraint.
+  proof:
+  - analysis
+- id: REQ-26
+  text: Timing closes with worst setup slack at or above 0 ns on both clocks.
+  proof:
+  - analysis
+- id: REQ-27
+  text: sfp_tx_disable is 1 at all times.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-28
+  text: The design uses 0 GT transceiver channels.
+  proof:
+  - analysis
+- id: REQ-29
+  text: jtag_bus.sv is used unchanged.
+  proof:
+  - analysis
+resolved_questions:
+- question: Which clock drives the JTAG register bus and the registers?
+  answer: clk25, with a toggle-handshake crossing for the gt_refclk counters at SNAPSHOT
+  status: defaulted
+  by: oracle
+  default_reason: The request names two clocks but not which one the bus uses.
+  risk: high
+- question: What do the two LEDs show?
+  answer: led[0] = RUN, led[1] = sticky error (DATA_ERRS, OVERFLOWS or UNDERFLOWS
+    non-zero)
+  status: defaulted
+  by: oracle
+  default_reason: The request does not give an LED function.
+  risk: medium
+- question: 'Confirm the register map: offset, width, reset value and access of every
+    register.'
+  answer: The map in registers.map (all 32 bit; reserved CTRL bits read 0; SNAPSHOT
+    reads 0).
+  status: defaulted
+  by: oracle
+  default_reason: Offsets are given by the request; reserved bit and read-back behaviour
+    of WO and reserved fields are not.
+  risk: high
+- question: What happens when CLEAR is written while RUN is 1?
+  answer: 'The CLEAR write is ignored: CLEAR is accepted only while RUN is 0, so nothing
+    is cleared. The spec does not say whether the CLEAR bit stays set or is dropped,
+    so the proposed default''s "does not stay set" part is not specified.'
+  status: answered
+  by: oracle
+  default_reason: The request says CLEAR acts only while RUN is 0.
+  risk: high
+- question: Which bit does INJECT flip and when?
+  answer: INJECT flips bit 0 of the next received word, before the check, and only
+    once. It stays pending until that word is received. A second INJECT while one
+    is pending is ignored. DATA_ERRS then counts 1.
+  status: answered
+  by: oracle
+  default_reason: The request says one word, once, but not which bit or when.
+  risk: medium
+- question: Is OCC_MAX exact?
+  answer: Not exact. The specification defines OCC_MAX as the writer-side view of
+    occupancy and calls it conservative. It does not give a bound on the over-read,
+    so the proposed default of 'up to 2 words' is not in the specification and I cannot
+    confirm it.
+  status: answered
+  by: oracle
+  default_reason: An asynchronous FIFO has no exact simultaneous fill.
+  risk: medium
+- question: What does BUILD read in simulation?
+  answer: 0 through a stubbed model
+  status: defaulted
+  by: oracle
+  default_reason: The USR_ACCESSE2 primitive exists only in hardware.
+  risk: medium
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Not reprogram. The specification describes a reset that acts on the running
+    design, so the design needs a reset input (reset model: reset). The proposed default
+    conflicts with it. The specification''s top-level module and core both have reset
+    ports, and the core''s `rst` is active high.'
+  status: answered
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'How do the clocks of this design relate to each other: clk25, gt_refclk?
+    For each pair say asynchronous (no common source), related (outputs of one MMCM
+    or PLL), or exclusive (the inputs of a clock mux).'
+  answer: Every pair is asynchronous unless both clocks come from one MMCM or PLL
+    (then related) or are the inputs of a clock mux (then exclusive).
+  status: defaulted
+  by: oracle
+  default_reason: 'The flow writes set_clock_groups from the declared relation of
+    each clock pair (brief 242): asynchronous, related (outputs of one MMCM, timed
+    together) or exclusive (inputs of a clock mux). Without it Vivado times unrelated
+    clocks against each other and the methodology gate (TIMING-6/7) fails; a wrong
+    answer would hide a real crossing, so the flow writes a group only where every
+    crossing goes through a recognised synchroniser.'
+  risk: high
+- question: 'This design has signals that cross between unrelated clocks, and every
+    such crossing has a failure rate: a flip-flop that samples a changing signal can
+    go metastable and pass a wrong value on. How long must a synchroniser run, on
+    average, between failures (MTBF, in YEARS), for each chain or for the whole design?
+    Answer like ''1e9 years per chain'' or ''100 years for the whole design''.'
+  answer: 1e9 years per chain (a chain is one synchroniser on one crossing), checked
+    after routing.
+  status: defaulted
+  by: oracle
+  default_reason: The flow checks the requirement after routing. On UltraScale and
+    UltraScale+ it reads Vivado's report_synchronizer_mtbf; on 7-series Vivado reports
+    no MTBF and AMD publishes no device constants, so the check there is on the settling
+    slack of every synchroniser stage (stated in the report as such, with no MTBF
+    figure). A low value costs nothing; a high one may need more stages, which cost
+    latency (Edwards 2026 ch. 5, AMD UG949).
+  risk: high
+- question: This design has one-off events (a pulse, strobe, trigger or command) that
+    cross between unrelated clocks. A pulse crossing loses a pulse that follows another
+    too soon, so the design needs the CLOSEST SPACING of two such pulses on each crossing
+    (from the start of one pulse to the start of the next). Answer with a time or
+    a count, like '200 ns', '5 us' or '16 source clock cycles', for each crossing,
+    or 'unknown' if pulses can come back to back.
+  answer: 'unknown: pulses may come back to back, so each such event crosses by a
+    counter (the source counts events, the destination sees the difference) or an
+    asynchronous FIFO, never a pulse synchroniser.'
+  status: defaulted
+  by: oracle
+  default_reason: 'A pulse synchroniser (xpm_cdc_pulse or a toggle synchroniser) is
+    correct only when two source pulses are at least a minimum time apart, set by
+    the two clock periods (flow/pulse_spacing.py: at least the pulse width plus twice
+    the larger period, AMD UG974 v2026.1). A design that cannot state the spacing
+    cannot use one; a counter or FIFO crossing has no such limit and costs a few flip-flops
+    (Edwards 2026 ch. 5.4).'
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: limit
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+mtbf_requirement:
+  years: 1000000000.0
+  scope: per_chain
+  unit: years
+  source: default
+  answer: 1e9 years per chain (a chain is one synchroniser on one crossing), checked
+    after routing.
+pulse_spacing:
+  unknown: true
+  source: default
+  answer: 'unknown: pulses may come back to back, so each such event crosses by a
+    counter (the source counts events, the destination sees the difference) or an
+    asynchronous FIFO, never a pulse synchroniser.'
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []
