@@ -130,3 +130,10 @@ def test_judged_column_is_separate_and_never_in_counts():
 
 def test_deterministic():
     assert _trace() == _trace()
+
+
+def test_dotted_name_is_one_item_and_parts_make_it_paraphrased():
+    items = {(i["text"], i["kind"]) for i in T.named_items("STATUS.BUSY is 1 while a measurement runs.")}
+    assert items == {("STATUS.BUSY", "name")}
+    a = _atom(_trace(), "STATUS.BUSY is 1")
+    assert a["items"][0]["spec"] == "paraphrased"
