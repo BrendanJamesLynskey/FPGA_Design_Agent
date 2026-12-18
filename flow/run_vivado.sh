@@ -131,6 +131,10 @@ rj.write_text(json.dumps(run, indent=2) + "\n")' "$out" "$decision"
 
   local unit="fda-vivado-$$-$variant"
   local t_start t_end
+  # brief 328: the resource hint for this call (flow/call_hints.py, stdlib only) goes to $FDA_CALL_HINTS (default
+  # _handoff/fpga_agent/resources/call_hints.jsonl); a failure here never fails the build
+  local ch_state="$out/call_hint.json"
+  (cd "$ROOT" && "$PY" -m flow.call_hints begin --tool vivado --key "vivado:$REL:$variant:${FDA_STOP_AFTER:-bitstream}" --state "$ch_state") >/dev/null 2>&1 || true
   t_start="$(date +%s.%N)"
   # The scope runs from the build dir so Vivado's journal/log/.Xil land there
   (cd "$out" && exec systemd-run --user --scope --quiet --unit="$unit" -p MemoryMax="$MEM_MAX" \
@@ -164,6 +168,12 @@ rj.write_text(json.dumps(run, indent=2) + "\n")' "$out" "$decision"
   local rc=0
   wait "$pid" || rc=$?
   t_end="$(date +%s.%N)"
+  # brief 328: the actuals of this call: wall, the scope's anonymous peak, CPU and faults from /usr/bin/time -v, pressure before and after
+  local ch_wall ch_peak=()
+  ch_wall="$(awk -v a="$t_start" -v b="$t_end" 'BEGIN{printf "%.1f", b-a}' 2>/dev/null || true)"
+  [ "$anon" -gt 0 ] 2>/dev/null && ch_peak=(--peak-mib "$((anon / 1048576))")
+  (cd "$ROOT" && "$PY" -m flow.call_hints finish --state "$ch_state" --exit-code "$rc" --wall-s "${ch_wall:-0}" "${ch_peak[@]}" \
+      --time-file "$out/time.txt" --slot-prefix "${FDA_SLOT_PREFIX:-}") >/dev/null 2>&1 || true
   # the manifest records the tool facts, the outputs and the incremental reference actually used (hashed here, before
   # the earlier build that holds it is removed), and checks that the bitstream carries the build ID
   local manifest_ok=1

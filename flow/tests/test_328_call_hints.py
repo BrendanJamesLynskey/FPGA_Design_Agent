@@ -237,7 +237,7 @@ def test_cli_begin_finish_with_time_file(tmp_path):
 
 # ---- the sampler and the runner ---------------------------------------------------------------------------------------------
 def test_sampler_sees_cpu_and_memory_of_a_real_child():
-    p = subprocess.Popen([sys.executable, "-c", "x=bytearray(60*2**20)\nimport time\nt=time.time()\nwhile time.time()-t<1.5: pass"], start_new_session=True)
+    p = subprocess.Popen([sys.executable, "-c", "x='x'*(60*2**20)\nimport time\nt=time.time()\nwhile time.time()-t<1.5: pass"], start_new_session=True)
     s = ch.ProcSampler(p.pid, interval=0.2).start()
     p.wait()
     r = s.stop()
