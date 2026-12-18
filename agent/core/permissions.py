@@ -434,10 +434,12 @@ class Policy:
             pass
 
     def grant(self, actions: list[str] | tuple[str, ...], by: str, stage: int | str | None = None, detail: str = "", single_use: bool = False,
-              by_status: str | None = None) -> None:
-        """``single_use`` (brief 329): the grant is consumed by the first board action it allows (:func:`tool_gate`); ``by_status`` labels a ``by`` that a person typed."""
+              by_status: str | None = None, by_rule: bool = False) -> None:
+        """``single_use`` (brief 329): the grant is consumed by the first board action it allows (:func:`tool_gate`); ``by_status`` labels a ``by`` that a person typed;
+        ``by_rule`` (brief 330): the run records, for a mode that allows the action by rule (Full, or an override), that it was allowed; that grant is not bound to a bitstream."""
         for a in actions:
-            self.granted[a] = {"by": by, "when": now_text(), "stage": stage, **({"single_use": True} if single_use else {}), **({"by_status": by_status} if by_status else {})}
+            self.granted[a] = {"by": by, "when": now_text(), "stage": stage, **({"single_use": True} if single_use else {}), **({"by_rule": True} if by_rule else {}),
+                              **({"by_status": by_status} if by_status else {})}
             self.refused.pop(a, None)
             self.record(Decision(a, ALLOW, f"granted by {by}"), stage, detail, result="granted")
         self.save()
@@ -616,7 +618,7 @@ def tool_gate(session: Any, name: str, args: dict[str, Any] | None) -> None:
     for a in acts:
         d = pol.decide(a, getattr(session, "stage", None), f"tool {name}", log=False)
         if d.result == ALLOW:
-            bound = bound or (a in HW_APPROVAL_ACTIONS and a in pol.granted)         # brief 330: any grant of a board-programming action, single-use or reusable, needs the bitstream check
+            bound = bound or (a in HW_APPROVAL_ACTIONS and a in pol.granted and not pol.granted[a].get("by_rule"))     # brief 330: any grant of a board-programming action, single-use or reusable, needs the bitstream check; only a mode's own rule (by_rule) does not
             continue
         if a in HW_APPROVAL_ACTIONS and (rec := read_hw_approval(Path(rd))) is not None and rec.get("used"):     # brief 329: say that the approval was spent, not just "not granted"
             msg = hw_approval_problem(Path(rd), getattr(session, "design", None) or Path(rd)) or "the hardware approval was used; approve again"

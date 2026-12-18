@@ -511,7 +511,12 @@ def _tool_version_text(tool: str, log: Path | str | None = None) -> str | None:
 
 
 def _git_text(*args: str) -> str | None:
-    return _run_text(["git", "-C", str(ROOT), *args])
+    """The output of ``git -C <this repository> <args>`` (``""`` for a command that succeeded and printed nothing, such as ``status`` of a clean tree); None when git failed."""
+    try:
+        r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, timeout=10.0)
+        return r.stdout if r.returncode == 0 else None
+    except Exception:
+        return None
 
 
 def release_info(tool: str, log: Path | str | None = None) -> dict[str, Any]:

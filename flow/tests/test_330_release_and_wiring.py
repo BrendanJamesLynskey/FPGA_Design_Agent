@@ -185,3 +185,22 @@ def test_the_repro_runner_and_the_example_tools_pass_the_prefix_to_the_build():
     t = (ROOT / "agent" / "repro" / "tools.py").read_text()
     assert "FDA_SLOT_PREFIX" in r.split("def run_example")[1] if "def run_example" in r else "FDA_SLOT_PREFIX\": " in r
     assert '"FDA_SLOT_PREFIX": "195"' in t
+
+
+def test_a_clean_checkout_is_dirty_false_not_null(tmp_path, monkeypatch):
+    """CI found this: `git status` of a clean tree prints nothing, which must read as 'not dirty', not as 'unknown'."""
+    env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
+    sh = lambda *a: subprocess.run(["git", "-C", str(tmp_path), *a], check=True, capture_output=True, env=env)
+    sh("init", "-q")
+    (tmp_path / "f.txt").write_text("x")
+    sh("add", "f.txt")
+    sh("commit", "-q", "-m", "c")
+    monkeypatch.setattr(ch, "ROOT", tmp_path)
+    monkeypatch.setattr(ch, "_tool_version_text", lambda tool, log=None: None)
+    ch._RELEASE_CACHE.clear()
+    r = ch.release_info("icarus")
+    assert re.fullmatch(r"[0-9a-f]{40}", r["agent_sha"]) and r["agent_dirty"] is False
+    (tmp_path / "f.txt").write_text("changed")
+    ch._RELEASE_CACHE.clear()
+    assert ch.release_info("icarus")["agent_dirty"] is True
+    ch._RELEASE_CACHE.clear()

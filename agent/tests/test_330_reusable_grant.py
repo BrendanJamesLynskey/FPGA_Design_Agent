@@ -63,3 +63,17 @@ def test_a_mode_that_allows_the_action_by_rule_is_still_not_bound(tmp_path):
     run_dir, s = _session(tmp_path, d)
     P.Policy("full", {}, "test", run_dir=run_dir).save()
     P.tool_gate(s, "program", {"variant": "base"})                           # no grant, no record: Full allows by rule (329's stated behaviour)
+
+
+def test_a_by_rule_grant_recorded_for_a_mode_is_not_bound_but_a_file_grant_beside_it_is(tmp_path):
+    d = _design(tmp_path)
+    run_dir, s = _session(tmp_path, d)
+    pol = P.Policy("full", {}, "test", run_dir=run_dir)
+    pol.grant(["program_board_sram"], "mode full", 9, "allowed without a pause", by_rule=True)
+    P.tool_gate(s, "program", {"variant": "base"})                           # the mode's own rule: no approval record needed
+    (tmp_path / "b").mkdir()
+    run_dir2, s2 = _session(tmp_path / "b", d)
+    pol2 = P.Policy("full", {}, "test", run_dir=run_dir2)
+    pol2.grant(["program_board_sram"], "permissions.yaml")                   # a reusable grant, not by rule: bound even in a mode that would allow it
+    with pytest.raises(SecurityError):
+        P.tool_gate(s2, "program", {"variant": "base"})

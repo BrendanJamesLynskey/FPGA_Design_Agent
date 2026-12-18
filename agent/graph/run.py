@@ -2400,7 +2400,9 @@ def hw_authorised(rt: Runtime, state: State) -> bool:
     if pol is not None and pol.hw_by_rule():
         for a in P.HW_APPROVAL_ACTIONS:
             pol.record(pol.decide(a, 9, log=False), 9, "bring-up on the board, no approval pause")
-        pol.grant(P.HW_APPROVAL_ACTIONS, pol.decide(P.HW_APPROVAL_ACTIONS[0], 9, log=False).by, 9, "allowed without a pause")
+        new = [a for a in P.HW_APPROVAL_ACTIONS if a not in pol.granted]             # brief 330: a grant that already exists (a reusable one from the policy file) is left as it is, bound to the bitstream
+        if new:
+            pol.grant(new, pol.decide(new[0], 9, log=False).by, 9, "allowed without a pause", by_rule=True)
         return True
     return False
 
