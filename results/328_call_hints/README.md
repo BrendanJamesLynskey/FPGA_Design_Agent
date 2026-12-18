@@ -50,6 +50,17 @@ file, so each hint below was made with the run itself in the history: this shows
 | `vivado:designs/t1_dimmer_counter:base` | 2068 | 2801 | 0.74 | 164.8 | 241 | 0.68 | own_history (14) |
 | `vivado:designs/t1_dimmer_counter:ila` | 3961 | 3462 | 1.14 | 572.0 | 370 | 1.55 | own_history (23) |
 
+## Reproduce
+
+From the repository root, with the monitor file present (the table changes as the file grows):
+
+```
+python3 -m flow.call_hints backfill        # prints n_runs and the table; no other input
+python3 -m pytest -q flow/tests/test_328_call_hints.py
+```
+
+The six `run.json` rows need the main working copy's build folders, which are not committed, so they are a record, not reproducible elsewhere.
+
 ## Files
 
 - `backfill.json`: the table and the six rows above, with the date and the sample-file size.
