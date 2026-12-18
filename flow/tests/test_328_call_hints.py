@@ -297,7 +297,7 @@ def _vivado_rows():
     for run, (design, peak, wall) in enumerate([("a", 1000, 100), ("a", 1100, 120), ("a", 1200, 110), ("a", 1500, 400), ("b", 900, 50)]):
         pid = 1000 + run
         for el in (0, wall):
-            ts = f"2026-11-0{run + 1}T10:00:{el % 60:02d}"
+            ts = f"2026-11-0{run + 1}T10:{el // 60:02d}:{el % 60:02d}"
             rows.append(f"{ts},VIVADO,{pid},{peak if el else peak // 2},100,{el},/x/designs/{design}/build/base/vivado.log,,,")
     return "\n".join(rows) + "\n"
 
@@ -308,6 +308,6 @@ def test_history_from_samples_and_backfill(tmp_path):
     runs = ch.history_from_samples(f)
     assert [(r.key, r.peak_mem_mb, r.wall_s) for r in runs][:2] == [("vivado:designs/a:base", 1000.0, 100.0), ("vivado:designs/a:base", 1100.0, 120.0)]
     t = ch.backfill_table(runs)
-    assert t["all"]["n"] == 5 and t["own_history"]["n"] == 1 and t["default"]["n"] >= 2        # the 4th run of 'a' is the only one with 3 earlier
+    assert {k: t[k]["n"] for k in ("all", "own_history", "few_runs", "pooled", "default")} == {"all": 5, "own_history": 1, "few_runs": 2, "pooled": 1, "default": 1}
     assert 0.0 <= t["all"]["peak_over_share"] <= 1.0 and t["all"]["peak_median_ratio"] > 0
     assert "wall_over_share" in t["all"]
