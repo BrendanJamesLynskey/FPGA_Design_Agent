@@ -1,0 +1,178 @@
+schema: fpga-design-agent/testplan/v0
+design: p4_fir_dsp_t327_loose
+spec: runs/20261218-160458-6b01/p4_fir_dsp_t327_loose/spec.yaml
+model: runs/20261218-160458-6b01/p4_fir_dsp_t327_loose/model.py
+bench:
+  modules: [fir_bench]
+  dir: runs/20261218-160458-6b01/p4_fir_dsp_t327_loose/tests
+checkers: runs/20261218-160458-6b01/p4_fir_dsp_t327_loose/verif/checkers
+formal_dir: runs/20261218-160458-6b01/p4_fir_dsp_t327_loose/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 90
+  toggle_pct: 70
+  mutation_score_pct: 60
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+requirements:
+  - id: REQ-01
+    spec:
+      - registers.map.ID
+      - reset
+      - registers.map.BUILD
+      - registers.map.CTRL
+      - registers.map.IN_PUSH
+    tests: [fir_bench.test_smoke_reset_values]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-03
+    spec:
+      - registers.map.SCRATCH
+      - registers.unmapped
+      - "behaviour.bus[1]"
+      - timing.latency.register_write
+    tests: [fir_bench.test_scratch_and_unmapped]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-07
+    spec:
+      - "behaviour.bus[0]"
+      - timing.latency.register_read
+      - "behaviour.bus[2]"
+    tests: [fir_bench.test_read_latency_and_hold]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-09
+    spec:
+      - "behaviour.filter[0]"
+      - "behaviour.filter[1]"
+      - "behaviour.filter[2]"
+      - timing.latency.filter_pipeline
+    tests: [fir_bench.test_impulse, fir_bench.test_step, fir_bench.test_saturation_and_led]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-12
+    spec:
+      - "behaviour.filter[3]"
+      - "behaviour.fifos[3]"
+    tests: [fir_bench.test_random_chunks, fir_bench.test_history_and_clear]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-19
+    spec:
+      - "behaviour.fifos[0]"
+      - "behaviour.fifos[1]"
+      - registers.map.OUT_POP
+      - "behaviour.fifos[2]"
+      - "behaviour.fifos[4]"
+    tests: [fir_bench.test_fifo_capacity, fir_bench.test_output_room_limit]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-25
+    spec:
+      - registers.map.STATUS
+      - "behaviour.control[1]"
+      - "behaviour.control[3]"
+    tests: [fir_bench.test_busy_and_concurrent_access]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-28
+    spec:
+      - registers.map.SAT_COUNT
+      - registers.map.SAMPLES_DONE
+      - "behaviour.control[2]"
+      - "behaviour.pins[1]"
+    tests: [fir_bench.test_saturation_and_led, fir_bench.test_step]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-31
+    spec:
+      - "behaviour.control[0]"
+    tests: [fir_bench.test_history_and_clear, fir_bench.test_busy_and_concurrent_access]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-37
+    spec:
+      - "behaviour.pins[0]"
+    tests: [fir_bench.test_smoke_reset_values]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+proof:
+  - {requirement: REQ-01, method: simulation, artefact: fir_bench.test_smoke_reset_values}
+  - {requirement: REQ-01, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-02, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-03, method: simulation, artefact: fir_bench.test_scratch_and_unmapped}
+  - {requirement: REQ-03, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-04, method: simulation, artefact: fir_bench.test_smoke_reset_values}
+  - {requirement: REQ-05, method: simulation, artefact: fir_bench.test_scratch_and_unmapped}
+  - {requirement: REQ-06, method: simulation, artefact: fir_bench.test_scratch_and_unmapped}
+  - {requirement: REQ-07, method: simulation, artefact: fir_bench.test_read_latency_and_hold}
+  - {requirement: REQ-08, method: simulation, artefact: fir_bench.test_read_latency_and_hold}
+  - {requirement: REQ-09, method: simulation, artefact: fir_bench.test_saturation_and_led}
+  - {requirement: REQ-09, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-10, method: simulation, artefact: fir_bench.test_impulse}
+  - {requirement: REQ-10, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-11, method: simulation, artefact: fir_bench.test_step}
+  - {requirement: REQ-11, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-12, method: simulation, artefact: fir_bench.test_random_chunks}
+  - {requirement: REQ-12, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-13, method: simulation, artefact: fir_bench.test_history_and_clear}
+  - {requirement: REQ-14, method: simulation, artefact: fir_bench.test_random_chunks}
+  - {requirement: REQ-14, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-15, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-16, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-17, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-18, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-19, method: simulation, artefact: fir_bench.test_fifo_capacity}
+  - {requirement: REQ-20, method: simulation, artefact: fir_bench.test_fifo_capacity}
+  - {requirement: REQ-21, method: simulation, artefact: fir_bench.test_output_room_limit}
+  - {requirement: REQ-22, method: simulation, artefact: fir_bench.test_read_latency_and_hold}
+  - {requirement: REQ-23, method: simulation, artefact: fir_bench.test_output_room_limit}
+  - {requirement: REQ-24, method: simulation, artefact: fir_bench.test_fifo_capacity}
+  - {requirement: REQ-25, method: simulation, artefact: fir_bench.test_busy_and_concurrent_access}
+  - {requirement: REQ-26, method: simulation, artefact: fir_bench.test_fifo_capacity}
+  - {requirement: REQ-27, method: simulation, artefact: fir_bench.test_output_room_limit}
+  - {requirement: REQ-28, method: simulation, artefact: fir_bench.test_saturation_and_led}
+  - {requirement: REQ-29, method: simulation, artefact: fir_bench.test_step}
+  - {requirement: REQ-30, method: simulation, artefact: fir_bench.test_smoke_reset_values}
+  - {requirement: REQ-31, method: simulation, artefact: fir_bench.test_history_and_clear}
+  - {requirement: REQ-32, method: simulation, artefact: fir_bench.test_history_and_clear}
+  - {requirement: REQ-33, method: simulation, artefact: fir_bench.test_saturation_and_led}
+  - {requirement: REQ-34, method: simulation, artefact: fir_bench.test_saturation_and_led}
+  - {requirement: REQ-35, method: simulation, artefact: fir_bench.test_smoke_reset_values}
+  - {requirement: REQ-36, method: simulation, artefact: fir_bench.test_impulse}
+  - {requirement: REQ-37, method: simulation, artefact: fir_bench.test_smoke_reset_values}
+  - {requirement: REQ-37, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-38, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-39, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-40, method: analysis, artefact: "post_route:setup"}
+replan:
+  - {requirement: REQ-07, method: formal, replaced_by: simulation, artefact: fir_bench.test_read_latency_and_hold, why: "SymbiYosys is not installed here, so the read-latency property is checked by the cocotb bench."}
+  - {requirement: REQ-08, method: formal, replaced_by: simulation, artefact: fir_bench.test_read_latency_and_hold, why: "SymbiYosys is not installed here, so the hold property is checked by the cocotb bench."}
+  - {requirement: REQ-20, method: formal, replaced_by: simulation, artefact: fir_bench.test_fifo_capacity, why: "SymbiYosys is not installed here, so the full-FIFO push is checked by the cocotb bench."}
+  - {requirement: REQ-24, method: formal, replaced_by: simulation, artefact: fir_bench.test_fifo_capacity, why: "SymbiYosys is not installed here, so the empty pop is checked by the cocotb bench."}
+  - {requirement: REQ-37, method: formal, replaced_by: simulation, artefact: fir_bench.test_smoke_reset_values, why: "SymbiYosys is not installed here, so the constant pin is checked by the cocotb bench."}
