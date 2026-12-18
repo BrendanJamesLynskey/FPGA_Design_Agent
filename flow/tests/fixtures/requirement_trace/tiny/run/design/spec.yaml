@@ -1,0 +1,16 @@
+name: tiny
+registers:
+  map:
+  - {offset: 16, name: GATE_LEN, access: RW, reset: 156250000, bits: gate length in cycles}
+  - {offset: 24, name: STATUS, access: RO, reset: 0, bits: '[0] BUSY'}
+behaviour:
+  gate:
+  - A gate length below 1000 is clamped to 1000 when stored.
+  - sfp_tx_disable is 1 after reset.
+  leds:
+  - led[0] blinks about once a second.
+resolved_questions:
+- {question: What happens on a GATE_LEN write below the minimum?, answer: 'A write of GATE_LEN below 1,000 is stored as 1,000 (clamped).', status: answered, by: oracle}
+- {question: What happens on a GATE_LEN write while busy?, answer: A write of GATE_LEN while BUSY is ignored., status: answered, by: oracle}
+- {question: What does the SFP disable output do?, answer: 'sfp_tx_disable is driven 1 from reset on, always.', status: answered, by: oracle}
+- {question: How wide is the counter?, answer: 32 bits, status: defaulted, by: oracle}
