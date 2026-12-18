@@ -42,3 +42,8 @@ Totals pool atoms across runs with Wilson 95 % intervals. Atoms within one desig
 ## Usage and stopping
 
 `usage_check.sh` ("Current week (all models)" only) before each run and about every 20 minutes. Read 63 % at 14:21 on 18 Dec. **No run starts at 66 % or above; all work stops at 69 %** with `BLOCKED: usage` (commit and push first). Readings are recorded before and after each run. A run stopped early is traced up to the stage it reached. An infrastructure failure (CLI, token, tool server) is recorded and re-run once.
+
+## Amendment 1 (dated from `date` at commit time, after the first run, before any further scored run)
+
+The first run, p1_clkmeter with `--requirements standard`, stopped at stage 0 in under four minutes (record kept as run `p1_clkmeter_std`): five high-risk questions (register map, reset, clock crossings, one-off events, production build) were answered "not specified" by the oracle, which may only quote the hidden spec, and the `standard` level does not let a default stand for them (`docs/agent.md`, requirements strictness; the same effect that made 210 default hidden-spec runs to `loose`). That run is traced as far as it went (interview, summary and spec; nothing built) and counted as a result: **under `standard`, a run with an oracle customer that cannot answer a high-risk question never reaches a build**.
+To trace the build stages the other runs (and a second p1 run, `p1_clkmeter_loose`) use `--requirements loose`, the agent's own default for a run with `--hidden-spec`, everything else as registered. The totals show the `standard` stop separately from the `loose` runs, so the two are not mixed. No other registered setting changes.
