@@ -184,3 +184,25 @@ def test_e_the_by_field_is_labelled_not_authenticated_in_the_record_and_the_page
     idx = rv.write_index(d, [{"n": 9, "stage": "configuration-and-debug", "page": str(page), "passed": False,
                               "approval": {"decision": "approve", "by": "Brendan", "note": ""}}])
     assert "stated, not authenticated" in Path(idx).read_text()
+
+
+# ---- replay of 326's p6 r4 from its committed records ---------------------------------------------------------------------------------
+
+def test_replay_p6_r4_stage_visits_under_the_reserve():
+    """results/326_p5r4_p6r4_rerun/p6_glitchfree_mux/run4/stage_visits.json: stage 2 entries 1 to 6 (the sixth passed), then stage 3 visit 1. Walk the entries with the new
+    limits: the sixth entry to stage 2 came from stage 2's own failure, so it is refused at the fifth; with the cause of the first five removed (decision A) the reserve is
+    what is left for the stage 3 route-back. This is a replay of the counting only; what the agent would have written instead is not replayed."""
+    sv = json.loads((ROOT / "results" / "326_p5r4_p6r4_rerun" / "p6_glitchfree_mux" / "run4" / "stage_visits.json").read_text())["visits"]
+    seen: dict[str, int] = {}
+    refused_at = None
+    prev = None
+    for row in sv:
+        n = row["n"]
+        seen[str(n)] = seen.get(str(n), 0) + 1
+        routed_in = bool(prev and prev["n"] != n and not prev["passed"])
+        if seen[str(n)] > stages.entry_limit(n, RUN_LIMITS, routed_in):
+            refused_at = (n, row["visit"], routed_in)
+            break
+        prev = row
+    assert refused_at == (2, 6, False)
+    assert stages.entry_limit(2, RUN_LIMITS, True) == 6 and [r["n"] for r in sv].count(2) == 6
