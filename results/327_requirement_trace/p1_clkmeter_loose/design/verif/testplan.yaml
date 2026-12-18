@@ -1,0 +1,156 @@
+schema: fpga-design-agent/testplan/v0
+design: p1_clkmeter_t327_loose
+spec: runs/20261218-142925-42a0/p1_clkmeter_t327_loose/spec.yaml
+model: runs/20261218-142925-42a0/p1_clkmeter_t327_loose/model.py
+bench:
+  modules: [clkmeter_bench]
+  dir: runs/20261218-142925-42a0/p1_clkmeter_t327_loose/tests
+checkers: runs/20261218-142925-42a0/p1_clkmeter_t327_loose/verif/checkers
+formal_dir: runs/20261218-142925-42a0/p1_clkmeter_t327_loose/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 90
+  toggle_pct: 70
+  mutation_score_pct: 80
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+
+requirements:
+  - id: REQ-01
+    spec: ["registers.map.ID"]
+    tests: [clkmeter_bench.test_reset_defaults, clkmeter_bench.test_scratch_and_ro]
+  - id: REQ-02
+    spec: ["registers.map.BUILD"]
+    tests: [clkmeter_bench.test_reset_defaults, clkmeter_bench.test_scratch_and_ro]
+  - id: REQ-03
+    spec: ["registers.map.SCRATCH", "behaviour.bus[1]", "behaviour.bus[4]", "timing.latency.write"]
+    tests: [clkmeter_bench.test_scratch_and_ro, clkmeter_bench.test_bus_latency, clkmeter_bench.test_random_traffic]
+    cover_props: [C_bus_write]
+  - id: REQ-04
+    spec: ["reset"]
+    tests: [clkmeter_bench.test_reset_defaults, clkmeter_bench.test_reset_midrun]
+  - id: REQ-05
+    spec: ["registers.map.GATE_LEN"]
+    tests: [clkmeter_bench.test_reset_defaults, clkmeter_bench.test_gate_len_clamp]
+  - id: REQ-06
+    spec: ["behaviour.measurement[2]", "registers.map.GATE_ACTUAL"]
+    tests: [clkmeter_bench.test_measure, clkmeter_bench.test_gate_len_write_busy, clkmeter_bench.test_random_traffic]
+  - id: REQ-07
+    spec: ["behaviour.measurement[3]", "registers.map.COUNT"]
+    tests: [clkmeter_bench.test_measure, clkmeter_bench.test_random_traffic]
+  - id: REQ-08
+    spec: ["behaviour.measurement[1]"]
+    tests: [clkmeter_bench.test_start_while_busy, clkmeter_bench.test_random_traffic]
+  - id: REQ-09
+    spec: ["behaviour.measurement[0]", "timing.latency.start_to_busy"]
+    tests: [clkmeter_bench.test_measure, clkmeter_bench.test_start_while_busy, clkmeter_bench.test_ctrl_start_selfclear]
+  - id: REQ-10
+    spec: ["behaviour.measurement[4]", "timing.latency.gate_to_done", "registers.map.STATUS"]
+    tests: [clkmeter_bench.test_measure, clkmeter_bench.test_reset_midrun]
+  - id: REQ-11
+    spec: ["registers.map.CTRL"]
+    tests: [clkmeter_bench.test_measure, clkmeter_bench.test_reset_midrun]
+  - id: REQ-12
+    spec: ["registers.map.MEAS_DONE"]
+    tests: [clkmeter_bench.test_measure, clkmeter_bench.test_start_while_busy]
+  - id: REQ-13
+    spec: ["behaviour.measurement[7]"]
+    tests: [clkmeter_bench.test_ctrl_start_selfclear, clkmeter_bench.test_measure]
+  - id: REQ-14
+    spec: ["behaviour.leds[2]"]
+    tests: [clkmeter_bench.test_reset_defaults, clkmeter_bench.test_leds]
+    assertions: [A_led_off_after_reset]
+  - id: REQ-15
+    spec: []
+    tests: [clkmeter_bench.test_reset_defaults, clkmeter_bench.test_leds]
+    assertions: [A_led_off_after_reset]
+  - id: REQ-16
+    spec: ["behaviour.leds[0]"]
+    tests: [clkmeter_bench.test_leds]
+    cover_props: [C_led0_on]
+  - id: REQ-17
+    spec: ["behaviour.leds[1]"]
+    tests: [clkmeter_bench.test_leds]
+    cover_props: [C_led1_on]
+  - id: REQ-18
+    spec: []
+    tests: [clkmeter_bench.test_leds, clkmeter_bench.test_reset_defaults]
+  - id: REQ-19
+    spec: ["registers.unmapped", "behaviour.bus[3]"]
+    tests: [clkmeter_bench.test_unmapped, clkmeter_bench.test_random_traffic]
+    cover_props: [C_unmapped_read]
+  - id: REQ-20
+    spec: []
+    tests: [clkmeter_bench.test_unmapped, clkmeter_bench.test_random_traffic]
+    cover_props: [C_unmapped_write]
+  - id: REQ-21
+    spec: ["behaviour.bus[0]", "behaviour.bus[2]", "timing.latency.read"]
+    tests: [clkmeter_bench.test_bus_latency, clkmeter_bench.test_random_traffic]
+    cover_props: [C_bus_read]
+  - id: REQ-22
+    spec: ["behaviour.sfp[0]"]
+    tests: [clkmeter_bench.test_sfp_tx_disable]
+  - id: REQ-27
+    spec: ["behaviour.measurement[5]"]
+    tests: [clkmeter_bench.test_gate_len_clamp, clkmeter_bench.test_measure]
+  - id: REQ-28
+    spec: ["behaviour.measurement[6]"]
+    tests: [clkmeter_bench.test_gate_len_write_busy, clkmeter_bench.test_random_traffic]
+  - id: REQ-29
+    spec: []
+    tests: [clkmeter_bench.test_gate_len_clamp, clkmeter_bench.test_measure]
+
+proof:
+  - {requirement: REQ-01, method: simulation, artefact: clkmeter_bench.test_reset_defaults}
+  - {requirement: REQ-01, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-02, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-03, method: simulation, artefact: clkmeter_bench.test_scratch_and_ro}
+  - {requirement: REQ-03, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-04, method: simulation, artefact: clkmeter_bench.test_reset_defaults}
+  - {requirement: REQ-05, method: simulation, artefact: clkmeter_bench.test_reset_defaults}
+  - {requirement: REQ-06, method: simulation, artefact: clkmeter_bench.test_measure}
+  - {requirement: REQ-06, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-07, method: simulation, artefact: clkmeter_bench.test_measure}
+  - {requirement: REQ-08, method: simulation, artefact: clkmeter_bench.test_start_while_busy}
+  - {requirement: REQ-09, method: simulation, artefact: clkmeter_bench.test_measure}
+  - {requirement: REQ-10, method: simulation, artefact: clkmeter_bench.test_measure}
+  - {requirement: REQ-11, method: simulation, artefact: clkmeter_bench.test_measure}
+  - {requirement: REQ-12, method: simulation, artefact: clkmeter_bench.test_measure}
+  - {requirement: REQ-12, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-13, method: simulation, artefact: clkmeter_bench.test_ctrl_start_selfclear}
+  - {requirement: REQ-14, method: simulation, artefact: clkmeter_bench.test_reset_defaults}
+  - {requirement: REQ-14, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-15, method: simulation, artefact: clkmeter_bench.test_leds}
+  - {requirement: REQ-15, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-16, method: simulation, artefact: clkmeter_bench.test_leds}
+  - {requirement: REQ-16, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-17, method: simulation, artefact: clkmeter_bench.test_leds}
+  - {requirement: REQ-17, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-18, method: simulation, artefact: clkmeter_bench.test_leds}
+  - {requirement: REQ-19, method: simulation, artefact: clkmeter_bench.test_unmapped}
+  - {requirement: REQ-20, method: simulation, artefact: clkmeter_bench.test_unmapped}
+  - {requirement: REQ-21, method: simulation, artefact: clkmeter_bench.test_bus_latency}
+  - {requirement: REQ-22, method: simulation, artefact: clkmeter_bench.test_sfp_tx_disable}
+  - {requirement: REQ-22, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-23, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-24, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-25, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-26, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-27, method: simulation, artefact: clkmeter_bench.test_gate_len_clamp}
+  - {requirement: REQ-28, method: simulation, artefact: clkmeter_bench.test_gate_len_write_busy}
+  - {requirement: REQ-29, method: simulation, artefact: clkmeter_bench.test_gate_len_clamp}
+
+replan:
+  - {requirement: REQ-06, method: formal, replaced_by: simulation, artefact: clkmeter_bench.test_measure, why: "SymbiYosys is not installed and a 156250000-cycle gate is beyond bounded proof depth; GATE_ACTUAL == GATE_LEN is checked in simulation at gate lengths 1000 to 2501."}
+  - {requirement: REQ-08, method: formal, replaced_by: simulation, artefact: clkmeter_bench.test_start_while_busy, why: "SymbiYosys is not installed; ignored START while busy is simulated at many points of the gate."}
+  - {requirement: REQ-10, method: formal, replaced_by: simulation, artefact: clkmeter_bench.test_measure, why: "SymbiYosys is not installed; DONE set with valid COUNT and GATE_ACTUAL is checked against the model in simulation."}
+  - {requirement: REQ-11, method: formal, replaced_by: simulation, artefact: clkmeter_bench.test_measure, why: "SymbiYosys is not installed; BUSY cleared with valid COUNT and GATE_ACTUAL is checked in simulation."}
+  - {requirement: REQ-18, method: formal, replaced_by: simulation, artefact: clkmeter_bench.test_leds, why: "SymbiYosys is not installed; LED_EN 0 forcing both LEDs off is checked over a full period in simulation."}
+  - {requirement: REQ-19, method: formal, replaced_by: simulation, artefact: clkmeter_bench.test_unmapped, why: "SymbiYosys is not installed; unmapped reads are checked at 11 addresses in simulation, idle and busy."}
+  - {requirement: REQ-20, method: formal, replaced_by: simulation, artefact: clkmeter_bench.test_unmapped, why: "SymbiYosys is not installed; unmapped writes are checked to change no register in simulation."}
+  - {requirement: REQ-21, method: formal, replaced_by: simulation, artefact: clkmeter_bench.test_bus_latency, why: "SymbiYosys is not installed; the 2-clock read latency is checked cycle by cycle in simulation."}
+  - {requirement: REQ-22, method: formal, replaced_by: simulation, artefact: clkmeter_bench.test_sfp_tx_disable, why: "SymbiYosys is not installed; sfp_tx_disable is sampled every clock of every test, including reset."}

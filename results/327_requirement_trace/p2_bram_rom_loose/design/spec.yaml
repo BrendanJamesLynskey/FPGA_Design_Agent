@@ -1,0 +1,460 @@
+name: p2_mem_march
+title: 'P2: ROM, RAM and a March C- memory test over JTAG register bus'
+board: kr260
+part: xck26-sfvc784-2LV-c
+top: p2_mem_march_top
+clocks:
+- name: clk
+  port: clk
+  frequency: 25 MHz
+  pin: C3
+  note: free-running; every register and memory is in this domain
+reset:
+  name: rst
+  model: reprogram
+  polarity: active-high
+  type: synchronous
+  note: generated inside the top by a power-on counter (held for 8 clocks after configuration);
+    no reset pin is used; every reset is a reconfiguration of the FPGA
+parameters:
+  ROM_DEPTH: 1024
+  RAM_DEPTH: 1024
+  DATA_WIDTH: 32
+  ADDR_WIDTH: 10
+  RAM_INIT_BASE: 3235774464
+  DESIGN_ID: 546439169
+  ROM_INIT_FILE: data/rom_init.hex
+  MAX_PASSES: 65535
+  RST_HOLD_CYCLES: 8
+  FAULT_ADDR: 5
+ports:
+- name: clk
+  direction: input
+  width: 1
+  board_pin_role: 25 MHz clock, pin C3
+- name: led
+  direction: output
+  width: 2
+  board_pin_role: user LEDs led[1:0]
+- name: sfp_tx_disable
+  direction: output
+  width: 1
+  board_pin_role: SFP+ tx disable, constant 1 (laser off)
+- name: rst
+  direction: internal
+  width: 1
+- name: h_we
+  direction: internal
+  width: 1
+- name: h_re
+  direction: internal
+  width: 1
+- name: h_addr
+  direction: internal
+  width: 12
+- name: h_wdata
+  direction: internal
+  width: 32
+- name: h_rdata
+  direction: internal
+  width: 32
+behaviour:
+  bus:
+  - jtag_bus (data/jtag_bus.sv, unchanged) is instantiated in the top and drives the
+    register port h_we, h_re, h_addr[11:0], h_wdata, h_rdata in the clk domain.
+  - A write takes effect the clock after h_we.
+  - After h_re, h_rdata shows the addressed register within 2 clocks and holds it.
+  - Unmapped addresses read 0 and ignore writes.
+  common_registers:
+  - 0x000 ID reads 0x20920001.
+  - 0x004 BUILD reads the USR_ACCESSE2 word (fixed 0 in simulation).
+  - 0x008 SCRATCH is a 32-bit RW register, resets to 0.
+  rom:
+  - 1024 x 32 ROM initialised with $readmemh from data/rom_init.hex at configuration.
+  - ROM_DATA read returns ROM[MEM_ADDR]; with AUTOINC set, the read then adds 1 to
+    MEM_ADDR (wraps 1023 to 0).
+  - ROM_DATA write is ignored.
+  ram:
+  - 1024 x 32 RAM; word i is initialised to 0xC0DE0000 + i at configuration (initial
+    block or INIT contents).
+  - RAM_DATA read returns RAM[MEM_ADDR]; write stores h_wdata at MEM_ADDR.
+  - With AUTOINC set, each RAM_DATA access (read or write) then adds 1 to MEM_ADDR,
+    wrapping 1023 to 0.
+  - While the March test is BUSY, host writes to RAM_DATA are ignored and host reads
+    return 0; MEM_ADDR can still be written.
+  march:
+  - 'March C- sequence per background: any(w0); up(r0,w1); up(r1,w0); down(r0,w1);
+    down(r1,w0); any(r0), 10 operations per word.'
+  - Each pass runs the sequence with background all-zero words (0x00000000/0xFFFFFFFF)
+    and then again with background all-one words (0xFFFFFFFF/0x00000000).
+  - Runs MARCH_PASSES passes; the engine runs at one RAM operation per clock.
+  - A read whose value differs from the expected word increments MARCH_ERRS once and,
+    if it is the first since START, latches its address into MARCH_FIRST_ERR.
+  - START (MARCH_CTRL bit 0) is self-clearing, clears MARCH_ERRS, passes completed,
+    DONE, and sets MARCH_FIRST_ERR to 0xFFFFFFFF, then sets BUSY.
+  - INJECT_FAULT (MARCH_CTRL bit 1) makes the engine see one wrong word per pass at
+    address 5, counted once per pass; MARCH_FIRST_ERR is 5 after the first pass.
+  - After the last pass BUSY clears and DONE sets; the RAM holds all zeros.
+  leds_and_sfp:
+  - sfp_tx_disable is driven to 1 at all times; no GT transceiver is used.
+  - led[0] shows BUSY and led[1] shows DONE.
+registers:
+  map:
+  - offset: 0
+    name: ID
+    access: RO
+    reset: 546439169
+    bits: 31:0 design ID
+  - offset: 4
+    name: BUILD
+    access: RO
+    reset: 0
+    bits: 31:0 USR_ACCESSE2 word
+  - offset: 8
+    name: SCRATCH
+    access: RW
+    reset: 0
+    bits: 31:0 data
+  - offset: 16
+    name: MEM_ADDR
+    access: RW
+    reset: 0
+    bits: 9:0 word address; 31:10 read 0
+  - offset: 20
+    name: ROM_DATA
+    access: RO
+    reset: 0
+    bits: 31:0 ROM[MEM_ADDR]; AUTOINC post-increments on read
+  - offset: 24
+    name: RAM_DATA
+    access: RW
+    reset: 0
+    bits: 31:0 RAM[MEM_ADDR]; AUTOINC post-increments on each access
+  - offset: 28
+    name: MEM_CTRL
+    access: RW
+    reset: 0
+    bits: 0 AUTOINC
+  - offset: 32
+    name: MARCH_CTRL
+    access: RW
+    reset: 0
+    bits: 0 START (self-clearing, reads 0); 1 INJECT_FAULT
+  - offset: 36
+    name: MARCH_PASSES
+    access: RW
+    reset: 1
+    bits: 15:0 number of passes 1..65535
+  - offset: 40
+    name: MARCH_STATUS
+    access: RO
+    reset: 0
+    bits: 0 BUSY; 1 DONE; 31:16 passes completed
+  - offset: 44
+    name: MARCH_ERRS
+    access: RO
+    reset: 0
+    bits: 31:0 wrong words since START
+  - offset: 48
+    name: MARCH_FIRST_ERR
+    access: RO
+    reset: 4294967295
+    bits: 31:0 address of first wrong word, 0xFFFFFFFF if none
+timing:
+  clock_period: 40 ns (25 MHz)
+  march_cycles_per_pass: 2 backgrounds x 10 ops x 1024 words = 20480 clocks per pass
+    (about 0.82 ms)
+  march_200_passes: about 4.1 million clocks (about 164 ms)
+  latency:
+    register_read: h_rdata valid within 2 clocks of h_re and held
+    register_write: effect 1 clock after h_we
+    ram_rom_read: 1 or 2 clock memory read latency, covered by the 2 clock read window
+resources_expected:
+  bram36: 2 to 4 (ROM 1024x32 and RAM 1024x32, about 1 BRAM36 each)
+  lut: under 600
+  ff: under 600
+  dsp: 0
+  gt: 0
+assumptions:
+- assumption: rst is generated inside the top from a power-on counter and jtag_bus
+    gets it.
+  reason: the board has no reset pin and the request says hold rst for a few clocks
+    at start.
+- assumption: Host RAM access during a running March test is blocked (writes ignored,
+    reads return 0).
+  reason: the engine owns the single RAM port while BUSY; confirmed in the interview.
+- assumption: Writing MARCH_PASSES with 0 is treated as 1 when START is issued.
+  reason: the range is 1 to 65535 and 0 is outside it.
+- assumption: Simulation tests the register port directly and does not simulate jtag_bus.
+  reason: the request says it contains Xilinx primitives.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: Register 0x000 reads 0x20920001.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-02
+  text: Register 0x004 reads the USR_ACCESSE2 word of the bitstream.
+  proof:
+  - hardware
+- id: REQ-03
+  text: SCRATCH resets to 0.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-04
+  text: SCRATCH reads back the 32-bit value written.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-05
+  text: Unmapped addresses read 0.
+  proof:
+  - simulation
+- id: REQ-06
+  text: Writes to unmapped addresses change no register.
+  proof:
+  - simulation
+- id: REQ-07
+  text: A write takes effect 1 clock after h_we.
+  proof:
+  - simulation
+  - formal
+- id: REQ-08
+  text: h_rdata shows the addressed register within 2 clocks after h_re.
+  proof:
+  - simulation
+  - formal
+- id: REQ-09
+  text: h_rdata holds its value after it shows the addressed register until the next
+    h_re.
+  proof:
+  - simulation
+  - formal
+- id: REQ-10
+  text: All 1024 ROM words read after configuration equal the lines of data/rom_init.hex.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-11
+  text: All 1024 RAM words read before any write equal 0xC0DE0000 + i.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-12
+  text: MEM_ADDR holds 10 bits.
+  proof:
+  - simulation
+- id: REQ-13
+  text: MEM_ADDR reads 0 in bits 31:10.
+  proof:
+  - simulation
+- id: REQ-14
+  text: With AUTOINC set, a ROM_DATA read adds 1 to MEM_ADDR.
+  proof:
+  - simulation
+  - formal
+- id: REQ-15
+  text: With AUTOINC set, a ROM_DATA read at MEM_ADDR 1023 wraps MEM_ADDR to 0.
+  proof:
+  - simulation
+  - formal
+- id: REQ-16
+  text: With AUTOINC set, each RAM_DATA read or write adds 1 to MEM_ADDR.
+  proof:
+  - simulation
+  - formal
+- id: REQ-17
+  text: With AUTOINC set, a RAM_DATA access at MEM_ADDR 1023 wraps MEM_ADDR to 0.
+  proof:
+  - simulation
+  - formal
+- id: REQ-18
+  text: With AUTOINC clear, MEM_ADDR is unchanged by ROM_DATA and RAM_DATA accesses.
+  proof:
+  - simulation
+- id: REQ-19
+  text: A RAM word written through RAM_DATA reads back the same value.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-20
+  text: While BUSY is 1, a host write to RAM_DATA leaves the RAM unchanged.
+  proof:
+  - simulation
+- id: REQ-21
+  text: While BUSY is 1, a host read of RAM_DATA returns 0.
+  proof:
+  - simulation
+- id: REQ-22
+  text: The March engine executes March C- with 10 operations per word over all 1024
+    RAM words.
+  proof:
+  - simulation
+- id: REQ-23
+  text: Each pass runs March C- once with the all-zero background, then once with
+    the all-one background.
+  proof:
+  - simulation
+- id: REQ-24
+  text: The March test runs MARCH_PASSES passes.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-25
+  text: MARCH_STATUS bits 31:16 count the passes completed.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-26
+  text: START reads back as 0 after it is written.
+  proof:
+  - simulation
+- id: REQ-27
+  text: START clears MARCH_ERRS to 0.
+  proof:
+  - simulation
+- id: REQ-28
+  text: START sets MARCH_FIRST_ERR to 0xFFFFFFFF.
+  proof:
+  - simulation
+- id: REQ-29
+  text: BUSY is 1 from START until the last pass ends.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-30
+  text: DONE is 1 after the last pass ends.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-31
+  text: A run of 200 passes with INJECT_FAULT clear ends with MARCH_ERRS equal to
+    0.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-32
+  text: A run of 200 passes with INJECT_FAULT clear ends with MARCH_FIRST_ERR equal
+    to 0xFFFFFFFF.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-33
+  text: A run of 3 passes with INJECT_FAULT set ends with MARCH_ERRS equal to 3.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-34
+  text: A run with INJECT_FAULT set ends with MARCH_FIRST_ERR equal to 5.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-35
+  text: After a completed March run the RAM holds all zeros.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-36
+  text: The March engine performs 1 RAM operation per clock.
+  proof:
+  - simulation
+  - analysis
+- id: REQ-37
+  text: sfp_tx_disable is 1 at all times.
+  proof:
+  - simulation
+  - formal
+  - hardware
+- id: REQ-38
+  text: The design uses 0 GT transceiver channels.
+  proof:
+  - analysis
+- id: REQ-39
+  text: data/jtag_bus.sv is instantiated unchanged.
+  proof:
+  - analysis
+- id: REQ-40
+  text: The design meets timing at 25 MHz with worst slack at or above 0 ns.
+  proof:
+  - analysis
+- id: REQ-41
+  text: led[0] shows BUSY.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-42
+  text: led[1] shows DONE.
+  proof:
+  - simulation
+  - hardware
+resolved_questions:
+- question: [register-map question text omitted: private prompt]
+  answer: The table in the request, all 32-bit on 4-byte steps, with resets as in
+    registers.map.
+  status: defaulted
+  by: oracle
+  default_reason: the shell registers are given, and the reset values of the new registers
+    are not all stated.
+  risk: high
+- question: How does 'all-zero and all-one words as the backgrounds' combine with
+    the passes?
+  answer: One pass consists of March C- run with the all-zero background and then
+    with the all-one background.
+  status: answered
+  by: oracle
+  default_reason: the request does not say whether a pass is one or both backgrounds.
+  risk: medium
+- question: At which address and how often does INJECT_FAULT cause a wrong read, and
+    does it count once per pass?
+  answer: One wrong word per pass, at address 5. Each pass counts one error, so 3
+    passes give 3 errors. MARCH_FIRST_ERR is 5 on the first pass.
+  status: answered
+  by: oracle
+  default_reason: the request says one wrong value at one address each pass but not
+    which address.
+  risk: high
+- question: What do the LEDs show?
+  answer: led[0] is BUSY and led[1] is DONE.
+  status: defaulted
+  by: oracle
+  default_reason: the request names the LEDs but gives no function.
+  risk: medium
+- question: What is the BUILD value in simulation?
+  answer: A fixed 0 in simulation, the USR_ACCESSE2 word on hardware.
+  status: defaulted
+  by: oracle
+  default_reason: USR_ACCESSE2 is a Xilinx primitive.
+  risk: medium
+- question: What happens on host RAM_DATA access while BUSY?
+  answer: Host writes to RAM_DATA are ignored and host reads return 0. MEM_ADDR can
+    still be written.
+  status: answered
+  by: oracle
+  default_reason: the request leaves it open.
+  risk: high
+- question: Reset model
+  answer: 'Every reset is a reconfiguration of the FPGA (reset model: reprogram).'
+  status: defaulted
+  by: oracle
+  default_reason: no reset input; registers start from initial values.
+  risk: high
+- question: Which verification profile should this run use?
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: nothing in the spec asks for more or less.
+  risk: low
+- question: Is this a production build that must be hard to copy, read back or debug?
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: nothing in the spec asks for a protected build.
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

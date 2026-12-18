@@ -1,0 +1,2045 @@
+{
+ "run": "results/327_requirement_trace/p5_async_fifo_loose",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "done",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "I want a long-run test of data crossing between two clocks that are not related: the writer runs on the 25 MHz C3 clock, the reader on the 156.25 MHz GT reference clock (the SFP+ cage's MGTREFCLK0).",
+   "items": [
+    {
+     "text": "25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "156.25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: 'P5: asynchronous FIFO soak, 25 MHz writer to 156.25 MHz reader'"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "design.xdc:15: # SFP+ MGTREFCLK0 reader clock, 156.25 MHz (6.4 ns), on the differential reference input pair.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "An asynchronous FIFO of 512 words of 32 bits sits between them.",
+   "items": [
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:69: - Words are PRBS-31 (x^31 + x^28 + 1) 32 bits per word, seed 0x7FFFFFFF, restarted"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p5_async_fifo_core.sv:12: parameter int DATA_WIDTH           = 32,",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "The writer produces a pseudo-random binary sequence (PRBS-31, x^31 + x^28 + 1, 32 new bits per word, non-zero seed 0x7FFFFFFF) and writes one word on every writer clock while the FIFO is not full.",
+   "items": [
+    {
+     "text": "PRBS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7FFFFFFF",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:24: PRBS_SEED: 2147483647"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p5_async_fifo_core.sv:1: // Register core of the async FIFO soak: JTAG register port (clk25), PRBS-31 writer (clk25), 512 x 32 async FIFO,",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "The reader takes words out whenever the FIFO is not empty and checks each against its own copy of the same sequence, started from the same seed when RUN begins.",
+   "items": [
+    {
+     "text": "RUN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:67: - While RUN is 1 the writer writes one 32-bit word on every clk25 cycle in which"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/ctrl_cdc.sv:1: // Control bundle clk25 -> gt_refclk: RUN, SLOW_READ, inject toggle, CLEAR count, SNAPSHOT count (counts, not pulses).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "Counters: words written, words read and checked, data errors, overflows (a write while full, which must never happen), underflows (a read while empty, which must never happen), cycles the writer was held off because the FIFO was full, and the highest FIFO fill seen.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:9: - Counters: words written, words read and checked, data errors, overflows (a write while full, which must never happen), underflows (a read while empty, which m"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p5_async_fifo_core.sv:6: //  - A CLEAR holds the writer off until the reader reports the clear done (so the FIFO is empty on both sides).",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "A SLOW_READ control bit makes the reader take only one word in eight clocks, so the FIFO fills and the writer is held off. A control bit INJECT flips one bit of one received word before the check, once, so I can see the checker notices.",
+   "items": [
+    {
+     "text": "SLOW_READ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "INJECT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:26: SLOW_READ_DIV_CYCLES: 8"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/ctrl_cdc.sv:1: // Control bundle clk25 -> gt_refclk: RUN, SLOW_READ, inject toggle, CLEAR count, SNAPSHOT count (counts, not pulses).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "A SNAPSHOT write latches all counters at one instant, so that the values I read together belong together. The counters wrap at 32 bits.",
+   "items": [
+    {
+     "text": "SNAPSHOT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wrap",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:86: - SNAPSHOT (any write to 0x030) latches all seven counters at one instant into the"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/ctrl_cdc.sv:1: // Control bundle clk25 -> gt_refclk: RUN, SLOW_READ, inject toggle, CLEAR count, SNAPSHOT count (counts, not pulses).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "Registers (from 0x010):",
+   "items": [
+    {
+     "text": "0x010",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:13: Registers (from 0x010):"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p5_async_fifo_bench.py:22: CTRL, SNAP = 0x10, 0x30",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "0x010 CTRL RW bit 0 RUN, bit 1 SLOW_READ, bit 2 CLEAR (self-clearing; counters and the sequences restart; only while RUN is 0), bit 3 INJECT (self-clearing; one flipped word)",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RUN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SLOW_READ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLEAR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "INJECT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x010",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:110: name: CTRL"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p5_async_fifo_core.sv:7: //  - INJECT while one is pending is ignored; INJECT reads 1 in CTRL until the flipped word has been received.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R10",
+   "source": "request",
+   "question": null,
+   "text": "0x014 WORDS_W RO words written (snapshot)",
+   "items": [
+    {
+     "text": "WORDS_W",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x014",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:116: name: WORDS_W"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p5_async_fifo_bench.py:285: assert abs(vals[W_] - run_ticks) <= 6, f\"WORDS_W {vals[W_]} vs {run_ticks} run clocks\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R11",
+   "source": "request",
+   "question": null,
+   "text": "0x018 WORDS_R RO words read and checked (snapshot)",
+   "items": [
+    {
+     "text": "WORDS_R",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x018",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:121: name: WORDS_R"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/rd_side.sv:5: //   payload : {clr_done[3:0], inj_done, err, is_snap, UNDERFLOWS, DATA_ERRS, WORDS_R}",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R12",
+   "source": "request",
+   "question": null,
+   "text": "0x01C DATA_ERRS RO words that did not match (snapshot)",
+   "items": [
+    {
+     "text": "DATA_ERRS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01C",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:77: by CLEAR; a mismatch increments DATA_ERRS."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/rd_side.sv:5: //   payload : {clr_done[3:0], inj_done, err, is_snap, UNDERFLOWS, DATA_ERRS, WORDS_R}",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R13",
+   "source": "request",
+   "question": null,
+   "text": "0x020 OVERFLOWS RO (snapshot)",
+   "items": [
+    {
+     "text": "OVERFLOWS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x020",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:72: - A write attempted while full (never expected) increments OVERFLOWS and is dropped."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p5_async_fifo_bench.py:146: assert vals[OV_] == 0, f\"OVERFLOWS {vals[OV_]}\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R14",
+   "source": "request",
+   "question": null,
+   "text": "0x024 UNDERFLOWS RO (snapshot)",
+   "items": [
+    {
+     "text": "UNDERFLOWS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x024",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:78: - A read attempted while empty (never expected) increments UNDERFLOWS."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/rd_side.sv:5: //   payload : {clr_done[3:0], inj_done, err, is_snap, UNDERFLOWS, DATA_ERRS, WORDS_R}",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R15",
+   "source": "request",
+   "question": null,
+   "text": "0x028 STALL_W RO writer clocks held off by a full FIFO (snapshot)",
+   "items": [
+    {
+     "text": "STALL_W",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x028",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:71: - A writer cycle with RUN 1 and FIFO full increments STALL_W and writes nothing."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p5_async_fifo_bench.py:289: assert vals[ST_] == 0, \"STALL_W with a fast reader\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R16",
+   "source": "request",
+   "question": null,
+   "text": "0x02C OCC_MAX RO highest fill seen, in words (snapshot)",
+   "items": [
+    {
+     "text": "OCC_MAX",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02C",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:82: - OCC_MAX records the highest fill seen, measured in the write domain."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/p5_async_fifo_bench.py:290: assert 1 <= vals[OC_] <= 16, f\"OCC_MAX {vals[OC_]}\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R17",
+   "source": "request",
+   "question": null,
+   "text": "0x030 SNAPSHOT WO any write latches 0x014 to 0x02C",
+   "items": [
+    {
+     "text": "SNAPSHOT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x030",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x014",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02C",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:86: - SNAPSHOT (any write to 0x030) latches all seven counters at one instant into the"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/ctrl_cdc.sv:1: // Control bundle clk25 -> gt_refclk: RUN, SLOW_READ, inject toggle, CLEAR count, SNAPSHOT count (counts, not pulses).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R18",
+   "source": "request",
+   "question": null,
+   "text": "**How I check it:** after a short check with INJECT and SLOW_READ, the script clears, runs for 10 minutes with a snapshot every 10 seconds, and wants zero data errors, overflows and underflows, and the word counts moving at the clock rate.",
+   "items": [
+    {
+     "text": "INJECT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SLOW_READ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:79: - INJECT (self-clearing) flips one bit of exactly one received word before the compare."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p5_async_fifo_core.sv:7: //  - INJECT while one is pending is ignored; INJECT reads 1 in CTRL until the flipped word has been received.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R19",
+   "source": "request",
+   "question": null,
+   "text": "I will not call it good from a one-second test: the CDC constraints in the build matter, and I want to see them.",
+   "items": [
+    {
+     "text": "CDC",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:182: reason: jtag_bus contains Xilinx primitives (BSCANE2, XPM CDC)."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/ctrl_cdc.sv:2: module ctrl_cdc (",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R20",
+   "source": "request",
+   "question": null,
+   "text": "There is no UART on this board.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:31: There is no UART on this board. I reach the design from the PC over the JTAG cable, through the register bus module in"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p5_async_fifo_soak.sv:1: // Board top: reference clock input, power-on reset, JTAG register bus and the register core.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R21",
+   "source": "request",
+   "question": null,
+   "text": "I reach the design from the PC over the JTAG cable, through the register bus module in `data/jtag_bus.sv` (the one we already use on this board; please use it unchanged).",
+   "items": [
+    {
+     "text": "jtag_bus",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:175: - assumption: The register bus (jtag_bus, used unchanged) runs on clk25."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p5_async_fifo_soak.sv:30: jtag_bus u_jtag (",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R22",
+   "source": "request",
+   "question": null,
+   "text": "It gives the design a simple register port in the clock domain of the `clk` you give it (a free-running clock; hold `rst` for a few clocks at start): `h_we` and `h_re` pulses, `h_addr[11:0]` (byte addresses), `h_wdata[31:0]` and `h_rdata[31:0]`.",
+   "items": [
+    {
+     "text": "clk",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "rst",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_we",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_re",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_addr",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_wdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_rdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:33: register port in the clock domain of the `clk` you give it (a free-running clock; hold `rst` for a few clocks at start):"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/async_fifo.sv:8: input  logic          wr_clk,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R23",
+   "source": "request",
+   "question": null,
+   "text": "All registers are 32 bits on 4-byte steps.",
+   "items": [
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:69: - Words are PRBS-31 (x^31 + x^28 + 1) 32 bits per word, seed 0x7FFFFFFF, restarted"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p5_async_fifo_core.sv:12: parameter int DATA_WIDTH           = 32,",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R24",
+   "source": "request",
+   "question": null,
+   "text": "A write takes effect the clock after `h_we`.",
+   "items": [
+    {
+     "text": "h_we",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:50: - name: h_we"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p5_async_fifo_core.sv:21: input  logic        h_we,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R25",
+   "source": "request",
+   "question": null,
+   "text": "After `h_re`, `h_rdata` must show the addressed register within 2 clocks and hold it.",
+   "items": [
+    {
+     "text": "h_re",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_rdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "2 clocks",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:53: - name: h_re"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p5_async_fifo_core.sv:22: input  logic        h_re,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R26",
+   "source": "request",
+   "question": null,
+   "text": "Unmapped addresses read 0 and ignore writes.",
+   "items": [
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignore",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:90: - Unmapped addresses read 0 and ignore writes. A write takes effect the clock after"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p5_async_fifo_bench.py:186: unmapped = [0x00C, 0x034, 0x038, 0x03C, 0x040, 0x080, 0x100, 0x400, 0x800, 0xFFC]",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R27",
+   "source": "request",
+   "question": null,
+   "text": "0x000 ID RO the design ID given below",
+   "items": [
+    {
+     "text": "0x000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:188: text: Register ID at 0x000 reads 0x20950001."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/async_fifo.sv:11: input  logic [DW-1:0] wr_data,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R28",
+   "source": "request",
+   "question": null,
+   "text": "0x004 BUILD RO the bitstream's USR_ACCESS word (the USR_ACCESSE2 primitive); I check it against the build record before every test",
+   "items": [
+    {
+     "text": "BUILD",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "USR_ACCESS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "USR_ACCESSE2",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x004",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:100: name: BUILD"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p5_async_fifo_bench.py:157: await env.read(0x04)  # BUILD: USR_ACCESS word (0 in simulation); only checked on hardware",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R29",
+   "source": "request",
+   "question": null,
+   "text": "0x008 SCRATCH RW 32 bits, reads back what was written, resets to 0",
+   "items": [
+    {
+     "text": "SCRATCH",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "0x008",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:105: name: SCRATCH"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p5_async_fifo_core.sv:46: logic [31:0]   scratch;",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R30",
+   "source": "request",
+   "question": null,
+   "text": "The board is the Kria KR260 (K26).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:47: The board is the Kria KR260 (K26). The two user LEDs are `led[1:0]`. The 25 MHz clock is the C3 pin. If the design drives the SFP+"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "design.xdc:2: ## (kr260-pins.xdc). Pins and I/O standards are the board's; do not edit pin numbers.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R31",
+   "source": "request",
+   "question": null,
+   "text": "The two user LEDs are `led[1:0]`.",
+   "items": [
+    {
+     "text": "led",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:42: - name: led"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p5_async_fifo_core.sv:26: output logic [1:0]  led,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R32",
+   "source": "request",
+   "question": null,
+   "text": "The 25 MHz clock is the C3 pin.",
+   "items": [
+    {
+     "text": "25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: 'P5: asynchronous FIFO soak, 25 MHz writer to 156.25 MHz reader'"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "design.xdc:15: # SFP+ MGTREFCLK0 reader clock, 156.25 MHz (6.4 ns), on the differential reference input pair.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R33",
+   "source": "request",
+   "question": null,
+   "text": "If the design drives the SFP+ `sfp_tx_disable` pin, it holds it at 1 (laser off) at all times, and it uses no GT transceiver channel, at most the GT reference clock buffer.",
+   "items": [
+    {
+     "text": "sfp_tx_disable",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:46: - name: sfp_tx_disable"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p5_async_fifo_core.sv:2: // reader (gt_refclk, rd_side), the two handshake crossings, LEDs and sfp_tx_disable.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q4",
+   "text": "The CLEAR write is ignored: CLEAR is accepted only while RUN is 0, so nothing is cleared.",
+   "items": [
+    {
+     "text": "CLEAR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RUN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: The CLEAR write is ignored: CLEAR is accepted only while RUN is 0, so nothing is cleared. The spec does not say whether the CLEAR bit stays set or is droppe"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:392: - question: What happens when CLEAR is written while RUN is 1?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:70: from the seed by CLEAR."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/ctrl_cdc.sv:1: // Control bundle clk25 -> gt_refclk: RUN, SLOW_READ, inject toggle, CLEAR count, SNAPSHOT count (counts, not pulses).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q4",
+   "text": "The spec does not say whether the CLEAR bit stays set or is dropped, so the proposed default's \"does not stay set\" part is not specified.",
+   "items": [
+    {
+     "text": "CLEAR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "dropped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: The CLEAR write is ignored: CLEAR is accepted only while RUN is 0, so nothing is cleared. The spec does not say whether the CLEAR bit stays set or is droppe"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:392: - question: What happens when CLEAR is written while RUN is 1?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:70: from the seed by CLEAR."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/ctrl_cdc.sv:1: // Control bundle clk25 -> gt_refclk: RUN, SLOW_READ, inject toggle, CLEAR count, SNAPSHOT count (counts, not pulses).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q5",
+   "text": "INJECT flips bit 0 of the next received word, before the check, and only once.",
+   "items": [
+    {
+     "text": "INJECT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: INJECT flips bit 0 of the next received word, before the check, and only once. It stays pending until that word is received. A second INJECT while one is pe"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:400: - question: Which bit does INJECT flip and when?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:79: - INJECT (self-clearing) flips one bit of exactly one received word before the compare."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p5_async_fifo_core.sv:7: //  - INJECT while one is pending is ignored; INJECT reads 1 in CTRL until the flipped word has been received.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q5",
+   "text": "It stays pending until that word is received.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: INJECT flips bit 0 of the next received word, before the check, and only once. It stays pending until that word is received. A second INJECT while one is pe"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:402: once. It stays pending until that word is received. A second INJECT while one"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:79: - INJECT (self-clearing) flips one bit of exactly one received word before the compare."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p5_async_fifo_core.sv:7: //  - INJECT while one is pending is ignored; INJECT reads 1 in CTRL until the flipped word has been received.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "carried"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q5",
+   "text": "A second INJECT while one is pending is ignored.",
+   "items": [
+    {
+     "text": "INJECT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: INJECT flips bit 0 of the next received word, before the check, and only once. It stays pending until that word is received. A second INJECT while one is pe"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:400: - question: Which bit does INJECT flip and when?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:79: - INJECT (self-clearing) flips one bit of exactly one received word before the compare."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p5_async_fifo_core.sv:7: //  - INJECT while one is pending is ignored; INJECT reads 1 in CTRL until the flipped word has been received.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q5",
+   "text": "DATA_ERRS then counts 1.",
+   "items": [
+    {
+     "text": "DATA_ERRS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: INJECT flips bit 0 of the next received word, before the check, and only once. It stays pending until that word is received. A second INJECT while one is pe"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:377: answer: led[0] = RUN, led[1] = sticky error (DATA_ERRS, OVERFLOWS or UNDERFLOWS"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:77: by CLEAR; a mismatch increments DATA_ERRS."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/rd_side.sv:5: //   payload : {clr_done[3:0], inj_done, err, is_snap, UNDERFLOWS, DATA_ERRS, WORDS_R}",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q6",
+   "text": "The specification defines OCC_MAX as the writer-side view of occupancy and calls it conservative.",
+   "items": [
+    {
+     "text": "OCC_MAX",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: Not exact. The specification defines OCC_MAX as the writer-side view of occupancy and calls it conservative. It does not give a bound on the over-read, so t"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:408: - question: Is OCC_MAX exact?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:82: - OCC_MAX records the highest fill seen, measured in the write domain."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p5_async_fifo_bench.py:290: assert 1 <= vals[OC_] <= 16, f\"OCC_MAX {vals[OC_]}\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q6",
+   "text": "It does not give a bound on the over-read, so the proposed default of 'up to 2 words' is not in the specification and I cannot confirm it.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: Not exact. The specification defines OCC_MAX as the writer-side view of occupancy and calls it conservative. It does not give a bound on the over-read, so t"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:411: so the proposed default of 'up to 2 words' is not in the specification and I cannot"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:10: use: writer domain, JTAG register bus domain (default)"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p5_async_fifo_core.sv:6: //  - A CLEAR holds the writer off until the reader reports the clear done (so the FIFO is empty on both sides).",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q8",
+   "text": "The specification describes a reset that acts on the running design, so the design needs a reset input (reset model: reset).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: Not reprogram. The specification describes a reset that acts on the running design, so the design needs a reset input (reset model: reset). The proposed def"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:427: design, so the design needs a reset input (reset model: reset). The proposed default"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:19: description: power-on reset generated in the design, held for 8 clk25 cycles, released"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p5_async_fifo_soak.sv:1: // Board top: reference clock input, power-on reset, JTAG register bus and the register core.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q8",
+   "text": "The specification's top-level module and core both have reset ports, and the core's `rst` is active high.",
+   "items": [
+    {
+     "text": "rst",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: Not reprogram. The specification describes a reset that acts on the running design, so the design needs a reset input (reset model: reset). The proposed def"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:429: ports, and the core''s `rst` is active high.'"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:16: name: rst"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/async_fifo.sv:9: input  logic          wr_rst,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  }
+ ],
+ "not_elicited": [
+  {
+   "text": "Reset: RUN 0, SLOW_READ 0, all counters 0, both sequences at the seed 0x7FFFFFFF, the FIFO empty. A reset is asynchronous-assert, synchronous-release in each clock domain."
+  },
+  {
+   "text": "RUN 0 to 1 starts both the writer and the reader from the seed; RUN 1 to 0 stops the writer first, then the reader keeps reading until the FIFO is empty. The counters keep their values until CLEAR."
+  },
+  {
+   "text": "CLEAR is accepted only while RUN is 0; a CLEAR written while RUN is 1 is ignored. CLEAR also empties the FIFO and restarts both sequences from the seed."
+  },
+  {
+   "text": "The PRBS is a Fibonacci LFSR advanced 32 times per word; bits are packed with the first generated bit as bit 0 of the word."
+  },
+  {
+   "text": "A write while full (an overflow) cannot happen because the writer waits; OVERFLOWS counts a write attempt that the FIFO rejected and must stay 0. UNDERFLOWS counts a read attempt on an empty FIFO and must stay 0. They are monitors, not behaviours."
+  },
+  {
+   "text": "STALL_W counts writer clock cycles in which the writer had a word to write and the FIFO was full. OCC_MAX is the maximum of the FIFO's occupancy as seen from the writer side (conservative) over all time since CLEAR."
+  },
+  {
+   "text": "SNAPSHOT: a write latches all counters into holding registers at one reader-clock instant; the counters of the two domains are brought across with a documented handshake so that the set is consistent to within one word. WORDS_W and WORDS_R in a snapshot may differ by up to the FIFO depth."
+  },
+  {
+   "text": "All counters are 32 bits and wrap without any flag."
+  },
+  {
+   "text": "The FIFO is a Gray-coded pointer asynchronous FIFO with 2-flop synchronisers, depth 512 words; the constraints are set_max_delay -datapath_only on the pointer crossings, not a clock group between the two clocks."
+  },
+  {
+   "text": "Names and files: the top-level module is named `p5_async_fifo_top` in `rtl/p5_async_fifo_top.sv`; the register-port core (the logic behind the `h_*` port, with no vendor primitive) is a separate module named `p5_async_fifo_core` in `rtl/p5_async_fifo_core.sv`, with ports `clk`, `rst` (active high), `h_we`, `h_re`, `h_addr[11:0]`, `h_wdata[31:0]`, `h_rdata[31:0]` and the design's own signals. Files are SystemVerilog (`.sv`). The bench drives the core."
+  }
+ ]
+}

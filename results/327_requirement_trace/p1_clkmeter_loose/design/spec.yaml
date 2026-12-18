@@ -1,0 +1,430 @@
+name: freq_meter
+title: 'P1 clock frequency meter: C3 25 MHz clock measured against the 156.25 MHz
+  SFP+ GT reference clock'
+board: kr260
+part: xck26-sfvc784-2LV-c
+top: freq_meter_top
+clocks:
+- name: clk_ref
+  role: 156.25 MHz GT reference clock MGTREFCLK0 of the SFP quad, via IBUFDS_GTE4
+    (ODIV2 or O through BUFG); register bus clock and gate ruler
+  freq_mhz: 156.25
+- name: clk_c3
+  role: 25 MHz clock on pin C3, the clock under test; counted, also drives LED 0 blinker
+  freq_mhz: 25
+reset:
+  name: rst
+  polarity: active_high
+  sync_to: clk_ref
+  description: internal reset held for a few clk_ref cycles after configuration (startup
+    counter); no board pin
+parameters:
+  DESIGN_ID: 546373633
+  GATE_LEN_DEFAULT: 156250000
+  GATE_LEN_MIN: 1000
+  LED_REF_HALF_PERIOD_CYCLES: 78125000
+  LED_C3_HALF_PERIOD_CYCLES: 12500000
+  COUNT_WIDTH: 32
+  RESET_HOLD_CYCLES: 16
+ports:
+- name: clk_c3
+  direction: input
+  width: 1
+  board_pin_role: 25 MHz clock, pin C3
+- name: refclk_p
+  direction: input
+  width: 1
+  board_pin_role: MGTREFCLK0P of SFP quad, 156.25 MHz
+- name: refclk_n
+  direction: input
+  width: 1
+  board_pin_role: MGTREFCLK0N of SFP quad, 156.25 MHz
+- name: led
+  direction: output
+  width: 2
+  board_pin_role: user LEDs led[1:0]
+- name: sfp_tx_disable
+  direction: output
+  width: 1
+  board_pin_role: SFP+ tx_disable, constant 1
+- name: clk
+  direction: internal
+  width: 1
+- name: rst
+  direction: internal
+  width: 1
+- name: h_we
+  direction: internal
+  width: 1
+- name: h_re
+  direction: internal
+  width: 1
+- name: h_addr
+  direction: internal
+  width: 12
+- name: h_wdata
+  direction: internal
+  width: 32
+- name: h_rdata
+  direction: internal
+  width: 32
+behaviour:
+  bus:
+  - data/jtag_bus.sv is used unchanged and drives the register port in the clk_ref
+    domain; the simulation tests the register port directly.
+  - A write takes effect the clock after h_we.
+  - h_rdata shows the addressed register within 2 clocks after h_re and holds it.
+  - Unmapped addresses read 0 and ignore writes.
+  - Registers are 32 bits on 4-byte steps.
+  measurement:
+  - Writing CTRL.START while not busy clears DONE, clears the edge counter and starts
+    a gate.
+  - START written while BUSY is ignored.
+  - BUSY is 1 for the gate; the gate lasts exactly GATE_LEN clk_ref cycles.
+  - During the gate, rising edges of clk_c3 are counted after synchronisation into
+    clk_ref (two-flop synchroniser then edge detect); the count is latched when the
+    gate closes.
+  - At the end COUNT and GATE_ACTUAL are latched, MEAS_DONE increments by 1, BUSY
+    clears and DONE sets.
+  - A GATE_LEN write below 1000 is stored as 1000 (clamped at write time) and reads
+    back as 1000.
+  - A GATE_LEN write while BUSY is ignored.
+  - START bit is self-clearing and reads 0.
+  leds:
+  - LED 0 toggles every LED_C3_HALF_PERIOD_CYCLES clk_c3 cycles (about 1 Hz).
+  - LED 1 toggles every LED_REF_HALF_PERIOD_CYCLES clk_ref cycles (about 1 Hz).
+  - CTRL.LED_EN = 0 forces both LEDs off; LED_EN resets to 0.
+  sfp:
+  - sfp_tx_disable is driven to 1 at all times; no GT transceiver channel is used,
+    only the GT reference clock buffer.
+registers:
+  map:
+  - offset: 0
+    name: ID
+    access: RO
+    reset: 546373633
+    bits: '[31:0] design ID'
+  - offset: 4
+    name: BUILD
+    access: RO
+    reset: 0
+    bits: '[31:0] USR_ACCESSE2 word'
+  - offset: 8
+    name: SCRATCH
+    access: RW
+    reset: 0
+    bits: '[31:0] scratch'
+  - offset: 16
+    name: GATE_LEN
+    access: RW
+    reset: 156250000
+    bits: '[31:0] gate length in clk_ref cycles, minimum 1000 (clamped at write)'
+  - offset: 20
+    name: CTRL
+    access: RW
+    reset: 0
+    bits: '[0] START self-clearing, ignored while busy; [1] LED_EN; [31:2] reserved
+      0'
+  - offset: 24
+    name: STATUS
+    access: RO
+    reset: 0
+    bits: '[0] BUSY; [1] DONE, cleared by START; [31:2] 0'
+  - offset: 28
+    name: COUNT
+    access: RO
+    reset: 0
+    bits: '[31:0] clk_c3 rising edges in last completed gate'
+  - offset: 32
+    name: GATE_ACTUAL
+    access: RO
+    reset: 0
+    bits: '[31:0] clk_ref cycles in last completed gate'
+  - offset: 36
+    name: MEAS_DONE
+    access: RO
+    reset: 0
+    bits: '[31:0] completed measurements since configuration'
+timing:
+  gate: GATE_LEN clk_ref cycles (6.4 ns each); default 1 s
+  count_resolution: plus or minus 1 clk_c3 edge, about 40 ppm of a 1 s gate at 25
+    MHz
+  latency:
+    read: h_rdata valid at most 2 clk_ref cycles after h_re
+    write: register updated 1 clk_ref cycle after h_we
+    start_to_busy: BUSY set within 2 clk_ref cycles after the START write
+    gate_to_done: DONE set within 4 clk_ref cycles after gate end
+resources_expected:
+  luts: under 400
+  ffs: under 500
+  bram: 0
+  dsp: 0
+  gt_channels: 0
+  other: IBUFDS_GTE4, BUFG, USR_ACCESSE2, BSCANE2 (in jtag_bus)
+assumptions:
+- assumption: Bus and measurement logic run on clk_ref (the 156.25 MHz GT reference
+    clock), and clk_c3 is only counted.
+  reason: The request names clk_ref as the trusted ruler and the jtag_bus clock must
+    be free-running.
+- assumption: The measured clock is synchronised into clk_ref and edges are counted
+    there.
+  reason: 25 MHz is far below 156.25 MHz so no edge is lost.
+- assumption: Write to COUNT, STATUS and other RO registers is ignored.
+  reason: Read-only access.
+- assumption: Registers reset by the internal rst, held for RESET_HOLD_CYCLES clk_ref
+    cycles.
+  reason: The request says to hold rst for a few clocks at start.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: Register ID at 0x000 reads 0x20910001.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-02
+  text: Register BUILD at 0x004 reads the USR_ACCESSE2 word of the bitstream.
+  proof:
+  - hardware
+- id: REQ-03
+  text: Register SCRATCH at 0x008 reads back the written 32-bit value.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-04
+  text: Register SCRATCH resets to 0.
+  proof:
+  - simulation
+- id: REQ-05
+  text: GATE_LEN at 0x010 resets to 156250000.
+  proof:
+  - simulation
+- id: REQ-06
+  text: After a measurement GATE_ACTUAL equals the gate length set, for gate lengths
+    from 1000 up to 156250000.
+  proof:
+  - simulation
+  - formal
+  - hardware
+- id: REQ-07
+  text: COUNT equals the number of clk_c3 rising edges inside the gate, within plus
+    or minus 1 edge.
+  proof:
+  - simulation
+- id: REQ-08
+  text: A START write while BUSY is 1 is ignored.
+  proof:
+  - simulation
+  - formal
+- id: REQ-09
+  text: A START write while BUSY is 0 sets BUSY to 1 and clears DONE.
+  proof:
+  - simulation
+- id: REQ-10
+  text: DONE is set when COUNT and GATE_ACTUAL are valid.
+  proof:
+  - simulation
+  - formal
+- id: REQ-11
+  text: BUSY is cleared when COUNT and GATE_ACTUAL are valid.
+  proof:
+  - simulation
+  - formal
+- id: REQ-12
+  text: MEAS_DONE increments by 1 per completed measurement.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-13
+  text: CTRL bit 0 reads 0 after a START write.
+  proof:
+  - simulation
+- id: REQ-14
+  text: LED_EN resets to 0.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-15
+  text: Both LEDs are 0 after reset until LED_EN is written 1.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-16
+  text: With LED_EN 1, LED 0 toggles every 12500000 clk_c3 cycles.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-17
+  text: With LED_EN 1, LED 1 toggles every 78125000 clk_ref cycles.
+  proof:
+  - simulation
+  - hardware
+- id: REQ-18
+  text: With LED_EN 0 both LEDs are 0.
+  proof:
+  - simulation
+  - formal
+- id: REQ-19
+  text: Unmapped addresses read 0.
+  proof:
+  - simulation
+  - formal
+- id: REQ-20
+  text: Writes to unmapped addresses change no register.
+  proof:
+  - simulation
+  - formal
+- id: REQ-21
+  text: h_rdata shows the addressed register within 2 clocks after h_re.
+  proof:
+  - simulation
+  - formal
+- id: REQ-22
+  text: sfp_tx_disable is 1 at all times.
+  proof:
+  - formal
+  - hardware
+- id: REQ-23
+  text: The design uses 0 GT transceiver channels.
+  proof:
+  - analysis
+- id: REQ-24
+  text: data/jtag_bus.sv is used unchanged.
+  proof:
+  - analysis
+- id: REQ-25
+  text: Five 1 s measurements give 25 MHz within 100 ppm computed as COUNT x 156.25
+    MHz / GATE_ACTUAL.
+  proof:
+  - hardware
+- id: REQ-26
+  text: Timing closes at 156.25 MHz with worst negative slack of 0 ns or more.
+  proof:
+  - analysis
+- id: REQ-27
+  text: A GATE_LEN write below 1000 is stored as 1000.
+  proof:
+  - simulation
+- id: REQ-29
+  text: GATE_LEN reads back 1000 after a write below 1000.
+  proof:
+  - simulation
+- id: REQ-28
+  text: A GATE_LEN write while BUSY is 1 is ignored.
+  proof:
+  - simulation
+resolved_questions:
+- question: What are the SFP quad MGTREFCLK0 pin locations on the KR260 and is the
+    clock running at configuration time?
+  answer: Use the pins from the KR260 board file for the SFP MGTREFCLK0; assume it
+    is always running
+  status: defaulted
+  by: oracle
+  default_reason: The request gives no pin names for the reference clock.
+  risk: high
+- question: What are the register offsets, widths, reset values and access?
+  answer: 'As in the request table: 0x000 ID, 0x004 BUILD, 0x008 SCRATCH, 0x010 GATE_LEN,
+    0x014 CTRL, 0x018 STATUS, 0x01C COUNT, 0x020 GATE_ACTUAL, 0x024 MEAS_DONE, all
+    32 bits'
+  status: defaulted
+  by: oracle
+  default_reason: Confirms the map given in the request.
+  risk: high
+- question: What happens when GATE_LEN is written below 1000?
+  answer: A write of GATE_LEN below 1000 is stored as 1000 (clamped), and reading
+    GATE_LEN back returns the clamped value, 1000.
+  status: answered
+  by: oracle
+  default_reason: The request gives a minimum but not the behaviour below it.
+  risk: high
+- question: Is a GATE_LEN write while busy applied to the running gate?
+  answer: No. A GATE_LEN write while BUSY is ignored, so the running gate is not affected.
+  status: answered
+  by: oracle
+  default_reason: Keeps GATE_ACTUAL equal to the requested length.
+  risk: medium
+- question: Does MEAS_DONE reset by anything other than configuration?
+  answer: No, it only resets with rst and counts to 2^32 then wraps
+  status: defaulted
+  by: oracle
+  default_reason: The request says since configuration.
+  risk: high
+- question: Does BUILD need a particular value in simulation?
+  answer: Simulation model returns a fixed test word, hardware reads USR_ACCESSE2
+  status: defaulted
+  by: oracle
+  default_reason: The primitive is unavailable in simulation.
+  risk: medium
+- question: Is every reset a reconfiguration of the FPGA?
+  answer: 'Every reset is a reconfiguration of the FPGA (reset model: reprogram).'
+  status: defaulted
+  by: oracle
+  default_reason: With no reset input, a register starts from its initial value loaded
+    at configuration.
+  risk: high
+- question: How do clk_ref and clk_c3 relate?
+  answer: clk_ref and clk_c3 are asynchronous. The C3 clock crossing is synchronised
+    with a two-flop synchroniser into the reference clock domain.
+  status: answered
+  by: oracle
+  default_reason: The flow writes set_clock_groups from the declared relation of each
+    clock pair.
+  risk: high
+- question: Required MTBF per synchroniser?
+  answer: 1e9 years per chain, checked after routing.
+  status: defaulted
+  by: oracle
+  default_reason: The flow checks the requirement after routing.
+  risk: high
+- question: Closest spacing of pulses crossing clock domains?
+  answer: 'unknown: pulses may come back to back, so each such event crosses by a
+    counter or an asynchronous FIFO, never a pulse synchroniser.'
+  status: defaulted
+  by: oracle
+  default_reason: A pulse synchroniser is correct only with a minimum spacing.
+  risk: high
+- question: Which verification profile?
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: nothing in the spec asks for more or less.
+  risk: low
+- question: Is this a production build that must be hard to copy, read back or debug?
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: nothing in the spec asks for a protected or production build.
+  risk: high
+- question: 'How do the clocks of this design relate to each other: clk_ref, clk_c3?
+    For each pair say asynchronous (no common source), related (outputs of one MMCM
+    or PLL), or exclusive (the inputs of a clock mux).'
+  answer: clk_ref and clk_c3 are asynchronous. The specification describes the C3
+    crossing as an asynchronous crossing and does not describe them as related or
+    exclusive. It does not mention an MMCM, PLL, or clock mux, so the proposed default's
+    related and exclusive cases are not stated.
+  status: answered
+  by: oracle
+  default_reason: 'The flow writes set_clock_groups from the declared relation of
+    each clock pair (brief 242): asynchronous, related (outputs of one MMCM, timed
+    together) or exclusive (inputs of a clock mux). Without it Vivado times unrelated
+    clocks against each other and the methodology gate (TIMING-6/7) fails; a wrong
+    answer would hide a real crossing, so the flow writes a group only where every
+    crossing goes through a recognised synchroniser.'
+  risk: high
+mtbf_requirement:
+  years: 1000000000.0
+  scope: per_chain
+  unit: years
+  source: default
+  answer: 1e9 years per chain (a chain is one synchroniser on one crossing), checked
+    after routing.
+pulse_spacing:
+  unknown: true
+  source: default
+  answer: 'unknown: pulses may come back to back, so each such event crosses by a
+    counter or an asynchronous FIFO, never a pulse synchroniser.'
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []
