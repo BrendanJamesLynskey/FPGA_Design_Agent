@@ -43,13 +43,3 @@ Registers every one of my designs has:
 
 The board is the Kria KR260 (K26). The two user LEDs are `led[1:0]`. The 25 MHz clock is the C3 pin. If the design drives the SFP+
 `sfp_tx_disable` pin, it holds it at 1 (laser off) at all times, and it uses no GT transceiver channel, at most the GT reference clock buffer.
-
-
-## Data files supplied with this request
-
-These files belong to the request. They are in the design directory under data/ and are read-only (read them with read_file; list_files data shows them):
-
-- data/coeffs.hex (160 bytes)
-- data/jtag_bus.sv (3341 bytes)
-
-Simulations and the Vivado build run with these files available: `$readmemh("data/<name>")` and `$readmemh("<name>")` both open them, and the scoring run finds them the same way. A design may read them with $readmemh/$readmemb or embed their values in the RTL.
