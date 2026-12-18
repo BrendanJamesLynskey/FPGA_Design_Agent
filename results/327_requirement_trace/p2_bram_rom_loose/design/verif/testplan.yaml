@@ -1,0 +1,228 @@
+schema: fpga-design-agent/testplan/v0
+design: p2_bram_rom_t327_loose
+spec: runs/20261218-151701-b803/p2_bram_rom_t327_loose/spec.yaml
+model: model.py
+bench:
+  modules: [p2_mem_march_bench]
+  dir: runs/20261218-151701-b803/p2_bram_rom_t327_loose/tests
+checkers: runs/20261218-151701-b803/p2_bram_rom_t327_loose/verif/checkers
+formal_dir: runs/20261218-151701-b803/p2_bram_rom_t327_loose/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 90
+  toggle_pct: 70
+  mutation_score_pct: 80
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+
+requirements:
+  - id: REQ-01
+    spec: ["behaviour.common_registers[0]", "registers.map.ID"]
+    tests: [p2_mem_march_bench.test_ram_init_and_reset_values, p2_mem_march_bench.test_random_traffic]
+  - id: REQ-02
+    spec: ["behaviour.common_registers[1]", "registers.map.BUILD"]
+    tests: [p2_mem_march_bench.test_ram_init_and_reset_values]
+  - id: REQ-03
+    spec: ["behaviour.common_registers[2]", "reset"]
+    tests: [p2_mem_march_bench.test_ram_init_and_reset_values, p2_mem_march_bench.test_scratch_rw_and_reset]
+  - id: REQ-04
+    spec: ["registers.map.SCRATCH"]
+    tests: [p2_mem_march_bench.test_scratch_rw_and_reset, p2_mem_march_bench.test_random_traffic]
+  - id: REQ-05
+    spec: ["behaviour.bus[3]", "registers.unmapped"]
+    tests: [p2_mem_march_bench.test_unmapped_and_ro, p2_mem_march_bench.test_random_traffic]
+  - id: REQ-06
+    spec: ["behaviour.bus[3]"]
+    tests: [p2_mem_march_bench.test_unmapped_and_ro, p2_mem_march_bench.test_random_traffic]
+  - id: REQ-07
+    spec: ["behaviour.bus[1]", "timing.latency.register_write"]
+    tests: [p2_mem_march_bench.test_scratch_rw_and_reset, p2_mem_march_bench.test_bus_timing_hold]
+    cover_props: [C_write_strobe]
+  - id: REQ-08
+    spec: ["behaviour.bus[2]", "timing.latency.register_read"]
+    tests: [p2_mem_march_bench.test_bus_timing_hold]
+    assertions: [A_rdata_hold]
+    cover_props: [C_read_strobe]
+  - id: REQ-09
+    spec: ["behaviour.bus[2]"]
+    tests: [p2_mem_march_bench.test_bus_timing_hold]
+    assertions: [A_rdata_hold]
+    cover_props: [C_read_hold]
+  - id: REQ-10
+    spec: ["behaviour.rom[0]"]
+    tests: [p2_mem_march_bench.test_rom_contents]
+  - id: REQ-11
+    spec: ["behaviour.ram[0]"]
+    tests: [p2_mem_march_bench.test_ram_init_and_reset_values]
+  - id: REQ-12
+    spec: ["registers.map.MEM_ADDR"]
+    tests: [p2_mem_march_bench.test_mem_addr_width]
+  - id: REQ-13
+    spec: ["registers.map.MEM_ADDR"]
+    tests: [p2_mem_march_bench.test_mem_addr_width]
+  - id: REQ-14
+    spec: ["behaviour.rom[1]", "behaviour.rom[2]", "registers.map.ROM_DATA", "registers.map.MEM_CTRL"]
+    tests: [p2_mem_march_bench.test_autoinc, p2_mem_march_bench.test_rom_contents]
+  - id: REQ-15
+    spec: ["behaviour.rom[1]"]
+    tests: [p2_mem_march_bench.test_autoinc, p2_mem_march_bench.test_rom_contents]
+  - id: REQ-16
+    spec: ["behaviour.ram[1]", "behaviour.ram[2]", "registers.map.RAM_DATA"]
+    tests: [p2_mem_march_bench.test_autoinc, p2_mem_march_bench.test_random_traffic]
+  - id: REQ-17
+    spec: ["behaviour.ram[2]", "timing.latency.ram_rom_read"]
+    tests: [p2_mem_march_bench.test_autoinc]
+  - id: REQ-18
+    spec: ["behaviour.ram[2]"]
+    tests: [p2_mem_march_bench.test_mem_addr_width, p2_mem_march_bench.test_autoinc]
+  - id: REQ-19
+    spec: ["behaviour.ram[1]"]
+    tests: [p2_mem_march_bench.test_ram_rw, p2_mem_march_bench.test_random_traffic]
+  - id: REQ-20
+    spec: ["behaviour.ram[3]"]
+    tests: [p2_mem_march_bench.test_march_fault_then_clean_restart, p2_mem_march_bench.test_random_march_host_traffic]
+  - id: REQ-21
+    spec: ["behaviour.ram[3]"]
+    tests: [p2_mem_march_bench.test_march_fault_then_clean_restart, p2_mem_march_bench.test_random_march_host_traffic]
+  - id: REQ-22
+    spec: ["behaviour.march[0]"]
+    tests: [p2_mem_march_bench.test_march_one_pass_timing]
+  - id: REQ-23
+    spec: ["behaviour.march[1]"]
+    tests: [p2_mem_march_bench.test_march_one_pass_timing]
+  - id: REQ-24
+    spec: ["behaviour.march[2]", "registers.map.MARCH_PASSES"]
+    tests: [p2_mem_march_bench.test_march_fault_then_clean_restart, p2_mem_march_bench.test_march_one_pass_timing]
+  - id: REQ-25
+    spec: ["registers.map.MARCH_STATUS"]
+    tests: [p2_mem_march_bench.test_march_fault_then_clean_restart, p2_mem_march_bench.test_march_one_pass_timing]
+  - id: REQ-26
+    spec: ["behaviour.march[4]", "registers.map.MARCH_CTRL"]
+    tests: [p2_mem_march_bench.test_march_fault_then_clean_restart]
+  - id: REQ-27
+    spec: ["behaviour.march[3]", "registers.map.MARCH_ERRS"]
+    tests: [p2_mem_march_bench.test_march_fault_then_clean_restart]
+  - id: REQ-28
+    spec: ["registers.map.MARCH_FIRST_ERR"]
+    tests: [p2_mem_march_bench.test_march_fault_then_clean_restart]
+  - id: REQ-29
+    spec: ["behaviour.march[4]"]
+    tests: [p2_mem_march_bench.test_march_one_pass_timing, p2_mem_march_bench.test_march_fault_then_clean_restart]
+  - id: REQ-30
+    spec: ["behaviour.march[6]"]
+    tests: [p2_mem_march_bench.test_march_one_pass_timing, p2_mem_march_bench.test_march_fault_then_clean_restart]
+  - id: REQ-31
+    spec: ["behaviour.march[3]"]
+    tests: [p2_mem_march_bench.test_march_fault_then_clean_restart]
+  - id: REQ-32
+    spec: ["registers.map.MARCH_FIRST_ERR"]
+    tests: [p2_mem_march_bench.test_march_fault_then_clean_restart]
+  - id: REQ-33
+    spec: ["behaviour.march[5]"]
+    tests: [p2_mem_march_bench.test_march_fault_then_clean_restart, p2_mem_march_bench.test_random_march_host_traffic]
+  - id: REQ-34
+    spec: ["behaviour.march[5]"]
+    tests: [p2_mem_march_bench.test_march_fault_then_clean_restart, p2_mem_march_bench.test_random_march_host_traffic]
+  - id: REQ-35
+    spec: ["behaviour.march[6]"]
+    tests: [p2_mem_march_bench.test_march_one_pass_timing, p2_mem_march_bench.test_march_fault_then_clean_restart]
+  - id: REQ-36
+    spec: ["behaviour.march[2]"]
+    tests: [p2_mem_march_bench.test_march_one_pass_timing]
+  - id: REQ-37
+    spec: ["behaviour.leds_and_sfp[0]"]
+    tests: [p2_mem_march_bench.test_ram_init_and_reset_values]
+  - id: REQ-38
+    spec: ["behaviour.leds_and_sfp[0]"]
+    tests: [p2_mem_march_bench.test_static_structure]
+  - id: REQ-39
+    spec: ["behaviour.bus[0]"]
+    tests: [p2_mem_march_bench.test_static_structure]
+  - id: REQ-40
+    spec: ["timing.latency.register_write"]
+    tests: [p2_mem_march_bench.test_march_one_pass_timing]
+  - id: REQ-41
+    spec: ["behaviour.leds_and_sfp[1]"]
+    tests: [p2_mem_march_bench.test_march_one_pass_timing, p2_mem_march_bench.test_march_fault_then_clean_restart]
+    cover_props: [C_led_busy]
+  - id: REQ-42
+    spec: ["behaviour.leds_and_sfp[1]"]
+    tests: [p2_mem_march_bench.test_march_one_pass_timing, p2_mem_march_bench.test_march_fault_then_clean_restart]
+    cover_props: [C_led_done]
+
+proof:
+  - {requirement: REQ-01, method: simulation, artefact: p2_mem_march_bench.test_ram_init_and_reset_values}
+  - {requirement: REQ-01, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-02, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-03, method: simulation, artefact: p2_mem_march_bench.test_scratch_rw_and_reset}
+  - {requirement: REQ-03, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-04, method: simulation, artefact: p2_mem_march_bench.test_scratch_rw_and_reset}
+  - {requirement: REQ-04, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-05, method: simulation, artefact: p2_mem_march_bench.test_unmapped_and_ro}
+  - {requirement: REQ-06, method: simulation, artefact: p2_mem_march_bench.test_unmapped_and_ro}
+  - {requirement: REQ-07, method: simulation, artefact: p2_mem_march_bench.test_scratch_rw_and_reset}
+  - {requirement: REQ-08, method: simulation, artefact: p2_mem_march_bench.test_bus_timing_hold}
+  - {requirement: REQ-09, method: simulation, artefact: p2_mem_march_bench.test_bus_timing_hold}
+  - {requirement: REQ-10, method: simulation, artefact: p2_mem_march_bench.test_rom_contents}
+  - {requirement: REQ-10, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-11, method: simulation, artefact: p2_mem_march_bench.test_ram_init_and_reset_values}
+  - {requirement: REQ-11, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-12, method: simulation, artefact: p2_mem_march_bench.test_mem_addr_width}
+  - {requirement: REQ-13, method: simulation, artefact: p2_mem_march_bench.test_mem_addr_width}
+  - {requirement: REQ-14, method: simulation, artefact: p2_mem_march_bench.test_autoinc}
+  - {requirement: REQ-15, method: simulation, artefact: p2_mem_march_bench.test_autoinc}
+  - {requirement: REQ-16, method: simulation, artefact: p2_mem_march_bench.test_autoinc}
+  - {requirement: REQ-17, method: simulation, artefact: p2_mem_march_bench.test_autoinc}
+  - {requirement: REQ-18, method: simulation, artefact: p2_mem_march_bench.test_mem_addr_width}
+  - {requirement: REQ-19, method: simulation, artefact: p2_mem_march_bench.test_ram_rw}
+  - {requirement: REQ-19, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-20, method: simulation, artefact: p2_mem_march_bench.test_march_fault_then_clean_restart}
+  - {requirement: REQ-21, method: simulation, artefact: p2_mem_march_bench.test_march_fault_then_clean_restart}
+  - {requirement: REQ-22, method: simulation, artefact: p2_mem_march_bench.test_march_one_pass_timing}
+  - {requirement: REQ-23, method: simulation, artefact: p2_mem_march_bench.test_march_one_pass_timing}
+  - {requirement: REQ-24, method: simulation, artefact: p2_mem_march_bench.test_march_fault_then_clean_restart}
+  - {requirement: REQ-24, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-25, method: simulation, artefact: p2_mem_march_bench.test_march_fault_then_clean_restart}
+  - {requirement: REQ-25, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-26, method: simulation, artefact: p2_mem_march_bench.test_march_fault_then_clean_restart}
+  - {requirement: REQ-27, method: simulation, artefact: p2_mem_march_bench.test_march_fault_then_clean_restart}
+  - {requirement: REQ-28, method: simulation, artefact: p2_mem_march_bench.test_march_fault_then_clean_restart}
+  - {requirement: REQ-29, method: simulation, artefact: p2_mem_march_bench.test_march_one_pass_timing}
+  - {requirement: REQ-29, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-30, method: simulation, artefact: p2_mem_march_bench.test_march_one_pass_timing}
+  - {requirement: REQ-30, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-31, method: simulation, artefact: p2_mem_march_bench.test_march_fault_then_clean_restart}
+  - {requirement: REQ-31, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-32, method: simulation, artefact: p2_mem_march_bench.test_march_fault_then_clean_restart}
+  - {requirement: REQ-32, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-33, method: simulation, artefact: p2_mem_march_bench.test_march_fault_then_clean_restart}
+  - {requirement: REQ-33, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-34, method: simulation, artefact: p2_mem_march_bench.test_march_fault_then_clean_restart}
+  - {requirement: REQ-34, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-35, method: simulation, artefact: p2_mem_march_bench.test_march_one_pass_timing}
+  - {requirement: REQ-35, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-36, method: simulation, artefact: p2_mem_march_bench.test_march_one_pass_timing}
+  - {requirement: REQ-36, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-37, method: simulation, artefact: p2_mem_march_bench.test_ram_init_and_reset_values}
+  - {requirement: REQ-37, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-38, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-39, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-40, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-41, method: simulation, artefact: p2_mem_march_bench.test_march_one_pass_timing}
+  - {requirement: REQ-41, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-42, method: simulation, artefact: p2_mem_march_bench.test_march_one_pass_timing}
+  - {requirement: REQ-42, method: hardware, artefact: uart_tests}
+
+replan:
+  - {requirement: REQ-07, method: formal, replaced_by: simulation, artefact: p2_mem_march_bench.test_scratch_rw_and_reset, why: "SymbiYosys is not installed here so the formal job cannot run; the back-to-back write-then-read bench test checks the one-clock write latency."}
+  - {requirement: REQ-08, method: formal, replaced_by: simulation, artefact: p2_mem_march_bench.test_bus_timing_hold, why: "SymbiYosys is not installed here; the bench test checks h_rdata two clocks after h_re on every register class."}
+  - {requirement: REQ-09, method: formal, replaced_by: simulation, artefact: p2_mem_march_bench.test_bus_timing_hold, why: "SymbiYosys is not installed here; the bench test and the bound assertion A_rdata_hold check that h_rdata holds until the next h_re."}
+  - {requirement: REQ-14, method: formal, replaced_by: simulation, artefact: p2_mem_march_bench.test_autoinc, why: "SymbiYosys is not installed here; the bench test checks MEM_ADDR after each ROM read with AUTOINC set."}
+  - {requirement: REQ-15, method: formal, replaced_by: simulation, artefact: p2_mem_march_bench.test_autoinc, why: "SymbiYosys is not installed here; the bench test checks the 1023 to 0 wrap for ROM reads."}
+  - {requirement: REQ-16, method: formal, replaced_by: simulation, artefact: p2_mem_march_bench.test_autoinc, why: "SymbiYosys is not installed here; the bench test checks MEM_ADDR after each RAM read and write with AUTOINC set."}
+  - {requirement: REQ-17, method: formal, replaced_by: simulation, artefact: p2_mem_march_bench.test_autoinc, why: "SymbiYosys is not installed here; the bench test checks the 1023 to 0 wrap for RAM reads and writes."}
+  - {requirement: REQ-37, method: formal, replaced_by: simulation, artefact: p2_mem_march_bench.test_ram_init_and_reset_values, why: "SymbiYosys is not installed here; a monitor samples sfp_tx_disable every clock of every test and fails the test if it is not 1."}

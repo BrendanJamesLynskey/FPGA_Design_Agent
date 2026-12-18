@@ -191,7 +191,8 @@
    457,
    458,
    459,
-   461
+   461,
+   462
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -206,7 +207,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 136,
+   "changes_n": 137,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3105,6 +3106,13 @@
     "pages": [],
     "pr": 461,
     "title": "Each record of a heavy call (a Vivado build"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 462,
+    "title": "A first measure of how much of what a customer says survives from the interview to the built design. The customer was simulated (a model answering only from a hidden specification)"
    }
   ],
   "smaller": {
@@ -4758,12 +4766,36 @@
       }
      ],
      "text": "Each record of a heavy call (a Vivado build, a simulation, an xsim regression) now says which tool version and which version of the agent code made it, and whether the agent checkout had unsaved changes; a part that could not be read is recorded as missing, never guessed. More callers now write the expectation before and the actuals after: the transceiver, Ethernet-trading and Red Pitaya xsim scripts, the assurance study, the recipe for the switching-activity power run, and every cocotb simulation that pytest starts (only when a real journal file is named, so ordinary test runs and CI record nothing). The callers that take a heavy-job slot now pass its prefix on, so the wait for the slot is recorded. A safety gap from the last round is closed: the check that the bitstream about to be loaded is the one the owner approved now applies to every grant of a board-programming permission, not only the single-use ones, so a reusable grant cannot skip it. Last, an architecture may declare which port carries a transceiver reference clock; the standards rule on that buffer uses the declaration before it guesses from names and frequency, and the Architect is told to write it. Code only: no agent run and no board; one small Icarus bench was run to see the new record written, and no Vivado build went through the changed script."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/327_requirement_trace_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/327_requirement_trace_report.md"
+      },
+      {
+       "path": "results/327_requirement_trace/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/327_requirement_trace/README.md"
+      },
+      {
+       "path": "results/327_requirement_trace/counts.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/327_requirement_trace/counts.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-18",
+       "n": 462,
+       "title": "327: where stated requirements are carried, changed or lost between the interview and the build (simulated customer, five pilots, stage 2; trace script, counts, report)"
+      }
+     ],
+     "text": "A first measure of how much of what a customer says survives from the interview to the built design. The customer was simulated (a model answering only from a hidden specification), so this says nothing about real customers. Five pilot designs, one run each, built to the end of the design stage: about seven in ten of the statements the customer made reached the design carried, about one in seven changed and about one in seven was lost, and more than nine in ten named items (register, signal and constant names) kept their exact wording. Almost nothing changed in the interview or the specification; most first changes were in the build, where names change case or form and behaviour is restated, and some of the losses are limits of the string matching (the model-judged column was not run). The brief's own setting stopped the one run made at the very first stage, so the runs used the looser setting. Also a script that traces every statement through the stages, written with its tests first. Five runs give counts, not rates; no board, no agent change."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 136 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 137 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4778,7 +4810,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 136,
+   "changes_n": 137,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,

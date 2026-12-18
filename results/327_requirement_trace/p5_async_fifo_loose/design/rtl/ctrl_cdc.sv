@@ -1,0 +1,15 @@
+// Control bundle clk25 -> gt_refclk: RUN, SLOW_READ, inject toggle, CLEAR count, SNAPSHOT count (counts, not pulses).
+module ctrl_cdc (
+    input  logic        src_clk,
+    input  logic [10:0] src_in,
+    input  logic        src_send,
+    output logic        src_rcv,
+    input  logic        dest_clk,
+    output logic [10:0] dest_out,
+    output logic        dest_req
+);
+    xpm_cdc_handshake #(.DEST_EXT_HSK(0), .DEST_SYNC_FF(3), .INIT_SYNC_FF(0), .SIM_ASSERT_CHK(1),
+                        .SRC_SYNC_FF(2), .WIDTH(11)) u_hsk (
+        .src_clk(src_clk), .src_in(src_in), .src_send(src_send), .src_rcv(src_rcv),
+        .dest_clk(dest_clk), .dest_out(dest_out), .dest_req(dest_req), .dest_ack(1'b0));
+endmodule
