@@ -21,8 +21,4 @@ Code and prompts only: no agent run, no Vivado, no board. Report: [reports/332_c
 
 ## Reproduce
 
-```
-python3 results/332_requirements_gate/replay.py        # writes replay.json, no model call
-python3 results/332_requirements_gate/judge.py         # one Sonnet call per run through the pinned CLI (Max plan); writes judged.json
-python3 -m pytest flow/tests/test_332_customer_gate.py agent/tests/test_332_customer_gate_in_the_run.py
-```
+From the worktree root, with the repository's Python: run `python3 results/332_requirements_gate/replay.py` to rebuild `replay.json` (no model call, it reads the committed 327 run folders). `python3 results/332_requirements_gate/judge.py` makes the judged column again with one Sonnet call per run through the pinned Claude Code CLI on the Max plan and rewrites `judged.json` and `judged_calls.json`; it needs that CLI and costs about two dollars of plan-equivalent. The tests are `python3 -m pytest flow/tests/test_332_customer_gate.py agent/tests/test_332_customer_gate_in_the_run.py` with the prompts directory set as `agent/core/prompts.py` describes.
