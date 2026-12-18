@@ -26,6 +26,7 @@ import math
 import os
 import re
 import resource
+import shutil
 import subprocess
 import sys
 import threading
@@ -33,7 +34,7 @@ import time
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 SOURCES = ("own_history", "few_runs", "pooled", "default", "declared")
 DEFAULT_PEAK_MB = 4096.0          # APL's defaults (Vivado is the tool they were set for)
@@ -42,6 +43,7 @@ SIM_DEFAULT_PEAK_MB = 1024.0      # ours, not measured: a small simulation. Used
 SIM_DEFAULT_WALL_S = 120.0
 SIM_TOOLS = ("icarus", "verilator", "xsim")
 MARGIN_FEW = 1.2                  # with one or two earlier runs: this times the largest (APL's rule)
+ROOT = Path(__file__).resolve().parents[1]      # this repository (the release stamp names its HEAD)
 SANDBOX = Path.home() / "Claude_sandbox"
 RESOURCES = SANDBOX / "_handoff" / "fpga_agent" / "resources"
 SAMPLES_CSV = RESOURCES / "vivado_samples.csv"
@@ -230,7 +232,7 @@ def read_proc_stat(pid: int | str = "self", proc: Path = Path("/proc")) -> dict 
         txt = (proc / str(pid) / "stat").read_text()
         f = txt[txt.rindex(")") + 2:].split()
         tick = os.sysconf("SC_CLK_TCK")
-        return {"pgrp": int(f[2]), "majflt": int(f[9]), "cmajflt": int(f[10]), "utime_s": int(f[11]) / tick, "stime_s": int(f[12]) / tick,
+        return {"ppid": int(f[1]), "pgrp": int(f[2]), "majflt": int(f[9]), "cmajflt": int(f[10]), "utime_s": int(f[11]) / tick, "stime_s": int(f[12]) / tick,
                 "cutime_s": int(f[13]) / tick, "cstime_s": int(f[14]) / tick, "rss_mb": int(f[21]) * os.sysconf("SC_PAGE_SIZE") / 2**20}
     except (OSError, ValueError, IndexError):
         return None
@@ -337,8 +339,10 @@ class ProcSampler:
     over the group's live processes, resident memory and ``/proc/<pid>/io``. Each figure is the largest seen, a lower bound within one interval
     (a process that starts and ends between two polls, or a child still running at the last poll, is not counted)."""
 
-    def __init__(self, pid: int, interval: float = 1.0, proc: Path = Path("/proc")):
-        self.pid, self.interval, self.proc = pid, interval, proc
+    def __init__(self, pid: int, interval: float = 1.0, proc: Path = Path("/proc"), children_only: bool = False):
+        # children_only (brief 330): ``pid`` is a process that is not a group leader (a pytest run that starts a simulator); count only its direct
+        # children's memory and I/O, never its own, and leave CPU and faults to the caller (``resource.getrusage(RUSAGE_CHILDREN)``)
+        self.pid, self.interval, self.proc, self.children_only = pid, interval, proc, children_only
         self.best: dict[str, Any] = {"utime_s": None, "stime_s": None, "majflt": None, "read_bytes": None, "write_bytes": None, "peak_rss_mb": None}
         self._stop = threading.Event()
         self._t = threading.Thread(target=self._loop, daemon=True)
@@ -365,7 +369,12 @@ class ProcSampler:
             names = [str(self.pid)]
         for n in names:
             st = lead if n == str(self.pid) else read_proc_stat(n, self.proc)
-            if st is None or (n != str(self.pid) and st["pgrp"] != self.pid):
+            if st is None:
+                continue
+            if self.children_only:
+                if n == str(self.pid) or st.get("ppid") != self.pid:
+                    continue
+            elif n != str(self.pid) and st["pgrp"] != self.pid:
                 continue
             rss += st["rss_mb"]
             io = read_proc_io(n, self.proc)
@@ -442,6 +451,177 @@ def slot_wait_from_samples(csv_path: Path, prefix: str | None, call_start_epoch:
     return 0.0
 
 
+# ---- the release stamp (brief 330) -----------------------------------------------------------------------------------------------------
+_RELEASE_CACHE: dict[Any, Any] = {}
+_VERSION_RES = {"vivado": ("vivado", r"Vivado v\.?(\d{4}\.\d+(?:\.\d+)?)"), "xsim": ("xsim", r"Simulator v\.?(\d{4}\.\d+(?:\.\d+)?)"),
+                "verilator": ("verilator", r"Verilator\s+(\d+\.\d+)"), "icarus": ("iverilog", r"Icarus Verilog version\s+(\d+\.\d+)"),
+                "iverilog": ("iverilog", r"Icarus Verilog version\s+(\d+\.\d+)")}
+
+
+def parse_tool_version(tool: str, text: str | None) -> str | None:
+    """``"<name> <version>"`` from the first lines of a tool's version text or a Vivado log header, else None (never a guess)."""
+    spec = _VERSION_RES.get(tool)
+    if not spec or not text:
+        return None
+    m = re.search(spec[1], text)
+    return f"{spec[0]} {m.group(1)}" if m else None
+
+
+def _run_text(argv: list[str], timeout: float = 10.0) -> str | None:
+    try:
+        r = subprocess.run(argv, capture_output=True, text=True, timeout=timeout, cwd=ROOT)
+        return ((r.stdout or "") + (r.stderr or ""))[:2000] or None
+    except Exception:
+        return None
+
+
+def _vivado_bin_dir() -> Path | None:
+    try:
+        from flow import version_pin
+        return Path(version_pin.vivado_path()).parent
+    except Exception:
+        return None
+
+
+def _tool_version_text(tool: str, log: Path | str | None = None) -> str | None:
+    """The text that names the tool's version: a Vivado log's header (no process started), else the tool's own version command (cheap ones only: no
+    Vivado process is started; for Vivado without a log, the install path of the pinned binary, whose folder is the version)."""
+    if tool == "vivado":
+        try:
+            if log and Path(log).is_file():
+                with open(log, errors="replace") as f:
+                    head = f.read(4096)
+                if re.search(_VERSION_RES["vivado"][1], head):
+                    return head
+        except OSError:
+            pass
+        b = _vivado_bin_dir()
+        m = re.search(r"/(\d{4}\.\d)/", str(b)) if b else None
+        return f"Vivado v{m.group(1)}" if m else None
+    if tool == "xsim":
+        b = _vivado_bin_dir()
+        exe = (str(b / "xsim") if b and (b / "xsim").is_file() else None) or shutil.which("xsim")        # the pinned Vivado's first: the scripts source its settings
+        return _run_text([exe, "-version"]) if exe else None
+    if tool == "verilator":
+        return _run_text(["verilator", "--version"])
+    if tool in ("icarus", "iverilog"):
+        t = _run_text(["iverilog", "-V"])
+        return t.splitlines()[0] if t else None
+    return None
+
+
+def _git_text(*args: str) -> str | None:
+    """The output of ``git -C <this repository> <args>`` (``""`` for a command that succeeded and printed nothing, such as ``status`` of a clean tree); None when git failed."""
+    try:
+        r = subprocess.run(["git", "-C", str(ROOT), *args], capture_output=True, text=True, timeout=10.0)
+        return r.stdout if r.returncode == 0 else None
+    except Exception:
+        return None
+
+
+def release_info(tool: str, log: Path | str | None = None) -> dict[str, Any]:
+    """``{"tool": "<name> <version>", "agent_sha": <HEAD of this repository>, "agent_dirty": <tracked files modified>}``; a part that is unknown is None.
+    Cached per process (the tool by name and log, the repository once)."""
+    tk = ("tool", tool, str(log) if tool == "vivado" and log else None)
+    if tk not in _RELEASE_CACHE:
+        _RELEASE_CACHE[tk] = parse_tool_version(tool, _tool_version_text(tool, log))
+    if "agent" not in _RELEASE_CACHE:
+        sha = (_git_text("rev-parse", "HEAD") or "").strip()
+        st = _git_text("status", "--porcelain", "--untracked-files=no")
+        _RELEASE_CACHE["agent"] = (sha if re.fullmatch(r"[0-9a-f]{40}", sha) else None, None if st is None or not sha else bool(st.strip()))
+    sha, dirty = _RELEASE_CACHE["agent"]
+    return {"tool": _RELEASE_CACHE[tk], "agent_sha": sha, "agent_dirty": dirty}
+
+
+def slot_prefix(text: str | None) -> str | None:
+    """The prefix of a heavy-slot lock text (before the first colon; a text with no colon is the prefix itself)."""
+    return (text.split(":", 1)[0].strip() or None) if text else None
+
+
+# ---- wrappers for callers (brief 330) -----------------------------------------------------------------------------------------------------
+def recording_on() -> bool:
+    """True when a real journal is set (``$FDA_CALL_HINTS`` a path other than ``/dev/null``, or the default folder exists)."""
+    p = journal_path()
+    return p is not None and str(p) != os.devnull
+
+
+def _tick_since(before: Any) -> dict[str, Any]:
+    ru = resource.getrusage(resource.RUSAGE_CHILDREN)
+    return {"utime_s": ru.ru_utime - before.ru_utime, "stime_s": ru.ru_stime - before.ru_stime, "majflt": ru.ru_majflt - before.ru_majflt,
+            "read_bytes": (ru.ru_inblock - before.ru_inblock) * 512, "write_bytes": (ru.ru_oublock - before.ru_oublock) * 512}
+
+
+def _finish_measured(st: dict, tool: str, key: str, rc: int, wall: float, tick: dict, got: dict, slot_pref: str | None) -> None:
+    try:
+        if got.get("peak_rss_mb"):
+            tick = {**tick, "peak_rss_mb": got["peak_rss_mb"]}
+        sw = slot_wait_from_samples(SAMPLES_CSV, slot_pref or os.environ.get("FDA_SLOT_PREFIX"), st["t0_epoch"])
+        act = actuals_from_scope(tool, key, wall_s=wall, sampler=tick, psi_before=st.get("psi_before"), busy_at_start=st.get("busy_at_start"), slot_wait_s=sw)
+        finish_call(st, exit_code=rc, wall_s=wall, actuals=act)
+    except Exception:
+        pass
+
+
+def hinted_function(tool: str, key_fn: Callable[..., str], fn: Callable[..., Any]) -> Callable[..., Any]:
+    """``fn`` wrapped so each call writes a hint and its actuals (used for a cocotb run started from pytest; children's CPU from ``getrusage``,
+    memory from the direct children of this process, once a second). Off (``fn`` called as it is) unless :func:`recording_on`. A failure of
+    ``fn`` is recorded as a failed call and raised again; a failure of the recording never reaches the caller."""
+    def wrapper(*a: Any, **k: Any) -> Any:
+        if not recording_on():
+            return fn(*a, **k)
+        try:
+            key = key_fn(*a, **k)
+            st = begin_call(tool, key)
+            before, t0 = resource.getrusage(resource.RUSAGE_CHILDREN), time.monotonic()
+            smp = ProcSampler(os.getpid(), children_only=True).start()
+        except Exception:
+            return fn(*a, **k)
+        rc = 1
+        try:
+            out = fn(*a, **k)
+            rc = 0
+            return out
+        finally:
+            got = smp.stop()
+            _finish_measured(st, tool, key, rc, time.monotonic() - t0, _tick_since(before), got, None)
+    return wrapper
+
+
+def hinted_run(tool: str, key: str, argv: list[str], *, slot_prefix: str | None = None, **kw: Any) -> subprocess.CompletedProcess:
+    """``subprocess.run(argv, **kw)`` (``capture_output``, ``text``, ``cwd``, ``env``, ``input``, ``timeout`` and ``check`` as there) with a hint line
+    before and an actuals line after, the process group sampled once a second. Recording off: plain ``subprocess.run``."""
+    if not recording_on():
+        return subprocess.run(argv, **kw)
+    try:
+        st = begin_call(tool, key)
+    except Exception:
+        return subprocess.run(argv, **kw)
+    check, timeout, inp = kw.pop("check", False), kw.pop("timeout", None), kw.pop("input", None)
+    if kw.pop("capture_output", False):
+        kw["stdout"] = kw["stderr"] = subprocess.PIPE
+    if inp is not None:
+        kw["stdin"] = subprocess.PIPE
+    before, t0 = resource.getrusage(resource.RUSAGE_CHILDREN), time.monotonic()
+    p = subprocess.Popen(argv, process_group=0, **kw)
+    smp = ProcSampler(p.pid).start()
+    rc = 1
+    try:
+        try:
+            out, err = p.communicate(inp, timeout=timeout)
+        except subprocess.TimeoutExpired:
+            p.kill()
+            p.communicate()
+            raise
+        rc = p.returncode
+    finally:
+        got = smp.stop()
+        _finish_measured(st, tool, key, rc, time.monotonic() - t0, _tick_since(before), got, slot_prefix)
+    r = subprocess.CompletedProcess(argv, p.returncode, out, err)
+    if check:
+        r.check_returncode()
+    return r
+
+
 # ---- one call: begin, finish ------------------------------------------------------------------------------------------------------
 def begin_call(tool: str, key: str, *, path: Path | None = None, declared_peak_mb: float | None = None,
                history: list[CallActuals] | None = None, quantile: float = 0.9) -> dict:
@@ -464,15 +644,17 @@ def begin_call(tool: str, key: str, *, path: Path | None = None, declared_peak_m
 
 
 def finish_call(state: dict, *, exit_code: int, wall_s: float | None = None, peak_mem_mb: float | None = None,
-                actuals: CallActuals | None = None, path: Path | None = None) -> None:
-    """Write the ``actuals`` line for a call begun by :func:`begin_call`. Never raises."""
+                actuals: CallActuals | None = None, path: Path | None = None, log: Path | str | None = None) -> None:
+    """Write the ``actuals`` line for a call begun by :func:`begin_call`, with the line's ``release`` stamp (:func:`release_info`; ``log`` is the
+    tool's own log, whose header names a Vivado version). Never raises."""
     try:
         p = path if path is not None else (Path(state["journal"]) if state.get("journal") else journal_path())
         wall = wall_s if wall_s is not None else time.monotonic() - state["t0_mono"]
         a = actuals or actuals_from_scope(state["tool"], state["key"], wall_s=wall, peak_mem_mb=peak_mem_mb,
                                           psi_before=state.get("psi_before"), busy_at_start=state.get("busy_at_start"))
         _append(p, {"event": "actuals", "call_id": state["call_id"], "time": _now(), "tool": state["tool"], "key": state["key"],
-                    "ok": exit_code == 0, "exit_code": int(exit_code), "actuals": dataclasses.asdict(a)})
+                    "ok": exit_code == 0, "exit_code": int(exit_code), "release": release_info(state["tool"], log),
+                    "actuals": dataclasses.asdict(a)})
     except Exception:
         pass
 
@@ -587,6 +769,7 @@ def _cli(argv: list[str]) -> int:
     f.add_argument("--peak-mib", type=float)
     f.add_argument("--time-file")
     f.add_argument("--cgroup")
+    f.add_argument("--log", help="the tool's own log (a Vivado log header names the version for the release stamp)")
     f.add_argument("--slot-prefix", default="")
     r = sub.add_parser("run")
     r.add_argument("--tool", required=True)
@@ -612,7 +795,7 @@ def _cli(argv: list[str]) -> int:
             sw = slot_wait_from_samples(SAMPLES_CSV, a.slot_prefix or os.environ.get("FDA_SLOT_PREFIX"), st["t0_epoch"])
             act = actuals_from_scope(st["tool"], st["key"], wall_s=wall, peak_mem_mb=a.peak_mib, cgroup=a.cgroup, time_text=tt,
                                      psi_before=st.get("psi_before"), busy_at_start=st.get("busy_at_start"), slot_wait_s=sw)
-            finish_call(st, exit_code=a.exit_code, wall_s=wall, actuals=act)
+            finish_call(st, exit_code=a.exit_code, wall_s=wall, actuals=act, log=a.log)
         except Exception:
             pass
         return 0

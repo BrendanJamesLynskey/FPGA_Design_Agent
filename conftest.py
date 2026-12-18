@@ -62,6 +62,26 @@ def _private_heavy_lock(tmp_path_factory: pytest.TempPathFactory, monkeypatch: p
     monkeypatch.setenv("FDA_HEAVY_LOCK", str(tmp_path_factory.mktemp("heavy") / "heavy_slot.lock"))
 
 
+@pytest.fixture(autouse=True, scope="session")
+def _cocotb_call_hints() -> None:
+    """Brief 330: every cocotb run started from pytest (they all go through ``flow.cocotb_run.run``) writes a resource hint and its actuals, but only when
+    ``$FDA_CALL_HINTS`` names a real file (this conftest sets it to /dev/null unless the caller set it, so a plain pytest and CI record nothing)."""
+    from flow import call_hints
+    if not call_hints.recording_on():
+        yield
+        return
+    try:
+        from flow import cocotb_run
+    except Exception:                                   # no cocotb here: nothing to wrap
+        yield
+        return
+    mp = pytest.MonkeyPatch()
+    mp.setattr(cocotb_run, "run", call_hints.hinted_function(
+        os.environ.get("SIM", "icarus"), lambda name, *a, **k: f"{os.environ.get('SIM', 'icarus')}:cocotb/{name}:pytest", cocotb_run.run))
+    yield
+    mp.undo()
+
+
 def pytest_sessionstart(session: pytest.Session) -> None:
     _GIT_BEFORE["state"] = repo_state()          # the checkout the tests run from: branch and HEAD (tools/git_guard.py)
 

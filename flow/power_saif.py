@@ -344,12 +344,15 @@ def plan(out: Path, *, dcp: str, top: str, bench: str, dut_path: str, scenarios:
         (out / f).write_text(t)
     man = {"schema": SCHEMA, "top": top, "bench": bench, "dut_path": dut_path, "clock_mhz": clock_mhz, "bench_files": bench_files,
            "netlist": netlist_name, "scenarios": scenarios,
-           "steps": ["vivado -mode batch -nojournal -source netlist.tcl",
+           # brief 330: the xsim and Vivado steps go through flow.call_hints (a hint before, the actuals after, in call_hints.jsonl; docs/call_hints.md)
+           "steps": [f"python -m flow.call_hints run --tool vivado --key vivado:{top}:power_saif_netlist -- vivado -mode batch -nojournal -source netlist.tcl",
                      f"xvlog {netlist_name} $XILINX_VIVADO/data/verilog/src/glbl.v; xvlog -sv -d NETLIST -i . <bench files>",
                      f"xelab -debug typical -timescale 1ns/1ps -L unisims_ver {bench} glbl -s pwr",
-                     *[f"xsim pwr -tclbatch sim_{n}.tcl -testplusarg SCENARIO={n}" for n in scenarios],
+                     *[f"python -m flow.call_hints run --tool xsim --key xsim:{top}:power_saif_{n} -- xsim pwr -tclbatch sim_{n}.tcl -testplusarg SCENARIO={n}"
+                       for n in scenarios],
                      "python -m flow.power_saif normalise " + " ".join(f"{n}.saif" for n in scenarios),
-                     "vivado -mode batch -nojournal -source power.tcl", "python -m flow.power_saif collect <dir>"]}
+                     f"python -m flow.call_hints run --tool vivado --key vivado:{top}:power_saif_power -- vivado -mode batch -nojournal -source power.tcl",
+                     "python -m flow.power_saif collect <dir>"]}
     (out / "manifest.json").write_text(json.dumps(man, indent=1) + "\n")
     return files
 

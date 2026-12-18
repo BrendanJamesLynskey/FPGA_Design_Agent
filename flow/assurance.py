@@ -19,6 +19,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 DESIGN = ROOT / "designs" / "b194_assurance"
 sys.path.insert(0, str(ROOT))
+from flow import call_hints  # noqa: E402
 from flow.ipchar import tcl_list, vivado  # noqa: E402
 
 PART = "xc7a100tcsg324-1"
@@ -50,7 +51,7 @@ def cost(names: list[str], work: Path, period: float, impl: bool, mem: str = "4G
     cmd = ["systemd-run", "--user", "--scope", "--quiet", f"-p", f"MemoryMax={mem}", "nice", "-n", "15", vivado(), "-mode", "batch", "-nojournal",
            "-log", str(work / "vivado.log"), "-source", str(ROOT / "flow" / "assurance_ooc.tcl"), "-tclargs", str(work / "jobs.tcl")]
     t0 = time.time()
-    subprocess.run(cmd, cwd=work)
+    call_hints.hinted_run("vivado", "vivado:designs/b194_assurance:ooc", cmd, cwd=work)       # brief 330: hint before, actuals after
     out = {"wall_s": round(time.time() - t0, 1)}
     for n in [*names, *[e[0] for e in extra or []]]:
         d = work / n / "done.txt"
@@ -68,10 +69,10 @@ def latency(name: str) -> int:
         if v[0] == 2:
             sh = (f"source {xsim_settings()} >/dev/null 2>&1; cd {td}; xvlog -sv {' '.join(src)} -d 'DUT_PARAMS={params}' >/dev/null && "
                   "xvlog $XILINX_VIVADO/data/verilog/src/glbl.v >/dev/null && xelab -L unisims_ver tb_lat glbl -s s >/dev/null 2>&1 && xsim s -R")
-            out = subprocess.run(["bash", "-c", sh], capture_output=True, text=True).stdout
+            out = call_hints.hinted_run("xsim", "xsim:designs/b194_assurance:latency", ["bash", "-c", sh], capture_output=True, text=True).stdout
         else:
             subprocess.run(["iverilog", "-g2012", "-o", f"{td}/s.out", f"-DDUT_PARAMS={params}", *src], check=True, capture_output=True)
-            out = subprocess.run(["vvp", f"{td}/s.out"], capture_output=True, text=True).stdout
+            out = call_hints.hinted_run("icarus", "icarus:designs/b194_assurance:latency", ["vvp", f"{td}/s.out"], capture_output=True, text=True).stdout
     return int(re.search(r"LAT (-?\d+)", out).group(1))
 
 

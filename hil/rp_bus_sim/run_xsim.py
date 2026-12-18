@@ -17,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
+from flow import call_hints  # noqa: E402  (brief 330: a hint before and the actuals after each xsim call; a failure to record never fails it)
 from tools import rp_shell  # noqa: E402
 
 VENDOR_FILES = ["interface/sys_bus_if.sv", "sys_bus_interconnect.sv", "sys_bus_cdc.sv", "sys_bus_stub.sv"]
@@ -60,7 +61,7 @@ def main(argv=None) -> int:
     top = ROOT / "hil" / "rp_bus_sim" / "tb_rp_bus_path.sv"
     defs = ["-d", f"ID6={a.id6}", "-d", f"ID7={a.id7}", "-d", f"PHASE={a.phase}"]
     def run(argv, **kw):
-        return subprocess.run(argv, cwd=sim, env=env, capture_output=True, text=True, **kw)
+        return call_hints.hinted_run("xsim", f"xsim:hil/rp_bus_sim:{argv[0]}", argv, cwd=sim, env=env, capture_output=True, text=True, **kw)
     r = run(["xvlog", "-sv", *defs, "-i", str(sim), *map(str, srcs), str(top)])
     if r.returncode or "ERROR" in r.stdout:
         print(r.stdout[-3000:], r.stderr[-1000:]); return 2

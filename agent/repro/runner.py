@@ -18,6 +18,7 @@ from typing import Any
 from agent.repro import compare as C
 from agent.repro import extract as X
 from agent.repro import registry as R
+from flow import call_hints
 
 ROOT = R.ROOT
 RUNS = ROOT / "runs"
@@ -156,7 +157,7 @@ def run_example(name: str, *, max_usd: float | None = None, slot: bool = True, a
     lock, text = (take_slot(prefix or os.environ.get("FDA_SLOT_PREFIX", "example"), f"agent run {name}") if slot else (None, None))
     started = time.time()
     try:
-        env = {**os.environ, **pre["env"]}
+        env = {**os.environ, **pre["env"], **({"FDA_SLOT_PREFIX": call_hints.slot_prefix(text)} if text else {})}      # brief 330: the builds inside this run fill slot_wait_s
         rc = subprocess.run(cmd, cwd=ROOT, env=env).returncode
     finally:
         release_slot(lock, text)

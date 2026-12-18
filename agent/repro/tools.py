@@ -85,7 +85,7 @@ def vivado_check(name: str, n: int, slot: bool = True, results: Path | None = No
     (scratch / "build.yaml").write_text(yaml.safe_dump({"top": m["top"], "part": m["part"], "sources": srcs, "constraints": m.get("constraints") or [], "generics": m.get("generics") or {}}))
     lock, text = (RN.take_slot("195", f"example tools {name} ref {n}") if slot else (None, None))
     try:
-        env = {**os.environ, "FDA_STOP_AFTER": "route", "FDA_BUILD_CACHE": "0", **({"FDA_VIVADO_MAX": "2", "FDA_VIVADO_THREADS": "2"} if lock is not None else {})}   # a second Vivado only because take_heavy_slot.sh admitted this job
+        env = {**os.environ, "FDA_STOP_AFTER": "route", "FDA_BUILD_CACHE": "0", **({"FDA_SLOT_PREFIX": "195"} if lock is not None else {}), **({"FDA_VIVADO_MAX": "2", "FDA_VIVADO_THREADS": "2"} if lock is not None else {})}   # a second Vivado only because take_heavy_slot.sh admitted this job
         p = subprocess.run([str(R.ROOT / "flow" / "run_vivado.sh"), str(scratch), "base"], cwd=R.ROOT, env=env, capture_output=True, text=True, timeout=3600)
     finally:
         RN.release_slot(lock, text)

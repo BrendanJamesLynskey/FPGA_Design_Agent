@@ -190,7 +190,8 @@
    455,
    457,
    458,
-   459
+   459,
+   461
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -205,7 +206,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 135,
+   "changes_n": 136,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3097,6 +3098,13 @@
     "pages": [],
     "pr": 459,
     "title": "The clock-mux pilot that stopped at the constraints stage in the last round is explained by five gaps in the agent"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 461,
+    "title": "Each record of a heavy call (a Vivado build"
    }
   ],
   "smaller": {
@@ -4718,12 +4726,44 @@
       }
      ],
      "text": "The clock-mux pilot that stopped at the constraints stage in the last round is explained by five gaps in the agent, all closed here in code, tests first, with no agent run and no board. The standards rule on derived clocks now accepts the transceiver reference-clock buffers of all four device families as clock sources, so a design that uses the one legal buffer for the board's reference pins is no longer refused. A new rule catches the swap the agent made to get past the old one: a port that sits on a transceiver reference-clock pin must enter through that family's buffer, and a plain differential input buffer fails with a line naming the port, the pin and the buffer it needs (where the constraints do not exist yet, the evidence is the architecture's clock domain at the board's reference frequency on a port named like a reference clock). The design stage keeps its last visit for a cause that a later stage sends back, so its own repair loop uses one fewer, and a correction by the constraints stage is no longer refused for want of a visit. The constraints stage gets more turns, because both pilots that used it ran to the old cap. The approval to program the board is now tied to the checksum of the bitstream shown at the pause and can be used once: a rebuilt bitstream, a second programming or a missing record asks the owner again, and who approved is labelled stated, not authenticated in every record and page. A replay of the pilot's committed stage records shows which lines change; the design's own source files were not committed, so the replay uses a reconstruction of its top module. The design's later stages have still never run in a live agent run. No agent run, no board."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/330_hints_release_followups_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/330_hints_release_followups_report.md"
+      },
+      {
+       "path": "docs/call_hints.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/call_hints.md"
+      },
+      {
+       "path": "flow/tests/test_330_release_and_wiring.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/tests/test_330_release_and_wiring.py"
+      },
+      {
+       "path": "flow/tests/test_330_gt_refclk_declared.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/tests/test_330_gt_refclk_declared.py"
+      },
+      {
+       "path": "agent/tests/test_330_reusable_grant.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/tests/test_330_reusable_grant.py"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-18",
+       "n": 461,
+       "title": "330: release stamp on every call record, remaining hint wiring, slot prefix, bitstream check on every board grant, declared gt_refclk"
+      }
+     ],
+     "text": "Each record of a heavy call (a Vivado build, a simulation, an xsim regression) now says which tool version and which version of the agent code made it, and whether the agent checkout had unsaved changes; a part that could not be read is recorded as missing, never guessed. More callers now write the expectation before and the actuals after: the transceiver, Ethernet-trading and Red Pitaya xsim scripts, the assurance study, the recipe for the switching-activity power run, and every cocotb simulation that pytest starts (only when a real journal file is named, so ordinary test runs and CI record nothing). The callers that take a heavy-job slot now pass its prefix on, so the wait for the slot is recorded. A safety gap from the last round is closed: the check that the bitstream about to be loaded is the one the owner approved now applies to every grant of a board-programming permission, not only the single-use ones, so a reusable grant cannot skip it. Last, an architecture may declare which port carries a transceiver reference clock; the standards rule on that buffer uses the declaration before it guesses from names and frequency, and the Architect is told to write it. Code only: no agent run and no board; one small Icarus bench was run to see the new record written, and no Vivado build went through the changed script."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 135 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 136 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4738,7 +4778,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 135,
+   "changes_n": 136,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
