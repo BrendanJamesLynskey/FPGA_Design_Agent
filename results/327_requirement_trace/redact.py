@@ -24,8 +24,7 @@ for d in sorted(R.iterdir()):
     for f in (d / "design" / "spec.yaml", d / "summary.json"):
         if f.exists():
             t = f.read_text()
-            t2 = re.sub(r"Please confirm the register map \(offset, width, reset value and access\s+of every register\), including the common ID, BUILD and SCRATCH registers\.", MARK, t)
-            t2 = t2.replace("Please confirm the register map (offset, width, reset value and access of every register), including the common ID, BUILD and SCRATCH registers.", MARK)
+            t2 = re.sub(r"Please confirm the register map \(offset.{0,160}?SCRATCH registers\.", MARK, t, flags=re.S)
             if t2 != t:
                 f.write_text(t2)
     did = json.loads((d / "run_record.json").read_text())["design"]
