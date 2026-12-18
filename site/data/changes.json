@@ -189,6 +189,7 @@
    454,
    455,
    457,
+   458,
    459
   ],
   "values": {
@@ -204,7 +205,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 134,
+   "changes_n": 135,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3087,6 +3088,13 @@
     "group": "smaller",
     "item": "",
     "pages": [],
+    "pr": 458,
+    "title": "Every heavy call the flow starts now leaves two lines in one journal file outside the repository"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
     "pr": 459,
     "title": "The clock-mux pilot that stopped at the constraints stage in the last round is explained by five gaps in the agent"
    }
@@ -4658,6 +4666,30 @@
     {
      "evidence": [
       {
+       "path": "reports/328_call_hints_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/328_call_hints_report.md"
+      },
+      {
+       "path": "results/328_call_hints/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/328_call_hints/README.md"
+      },
+      {
+       "path": "results/328_call_hints/backfill.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/328_call_hints/backfill.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-18",
+       "n": 458,
+       "title": "328: a resource hint before each heavy tool call and its actuals after (Vivado builds, agent simulations, the b96 xsim regression), offline check on 1,505 recorded runs"
+      }
+     ],
+     "text": "Every heavy call the flow starts now leaves two lines in one journal file outside the repository: what it expects to need before it starts, and what it actually used when it ends. This covers each Vivado build, each Verilator or Icarus simulation the agent runs, and the xsim regression of the Ethernet PCS and MAC bench. The expectation comes from this machine's own earlier calls of the same kind (the value nine in ten earlier calls stayed under once there are three of them, and a margin over the largest with one or two), and the record splits the wall time as far as the operating system allows: processor time in user and system code, memory read back from disk, how long the memory and the processor were under pressure before and after, and how long the call waited for a heavy-job slot. A figure the system does not give is recorded as missing, never as zero. Checked offline on the recorded Vivado runs of about a week, the same rule would have been exceeded on memory by roughly one run in six (typically by a few percent) and on time by roughly one run in six (typically by about a third); the journal itself has no entries yet and no real Vivado run went through the new lines, so the first one after the merge is the first live check. Code only: no model run, no board."
+    },
+    {
+     "evidence": [
+      {
        "path": "reports/329_p6_stop_and_hw_approval_report.md",
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/329_p6_stop_and_hw_approval_report.md"
       },
@@ -4691,7 +4723,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 134 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 135 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4706,7 +4738,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 134,
+   "changes_n": 135,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,

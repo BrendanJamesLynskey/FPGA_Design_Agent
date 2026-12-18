@@ -23,7 +23,7 @@ from typing import Any, Callable, Protocol
 
 ENV_KEEP = ("PATH", "HOME", "LANG", "LC_ALL", "TMPDIR", "SIM", "VIVADO", "HW_SERVER", "MEM_MAX", "MIN_AVAIL_GB",
             "HW_MIN_AVAIL_GB", "FDA_BOARDS_FILE", "VERILATOR_ROOT", "PYTHONPATH", "XDG_RUNTIME_DIR",
-            "DBUS_SESSION_BUS_ADDRESS", "PORT_VERILATORS", "FDA_HEAVY_LOCK", "FDA_HEAVY_SLOT", "FDA_VIVADO_MAX", "USER", "LOGNAME", "LD_LIBRARY_PATH", "YOSYS_DATDIR", "FDA_OSS_CAD")
+            "DBUS_SESSION_BUS_ADDRESS", "PORT_VERILATORS", "FDA_HEAVY_LOCK", "FDA_HEAVY_SLOT", "FDA_VIVADO_MAX", "USER", "LOGNAME", "LD_LIBRARY_PATH", "YOSYS_DATDIR", "FDA_OSS_CAD", "FDA_CALL_HINTS", "FDA_SLOT_PREFIX")
 
 
 @dataclass
@@ -103,6 +103,43 @@ def resolve_tool(argv0: str, env: dict[str, str]) -> str:
     return found
 
 
+def _hint_begin(kind, argv, env):
+    """Brief 328: (tool, key, state) for a call worth a hint line, else None. Any problem here is swallowed: the call runs regardless."""
+    try:
+        from flow import call_hints
+        c = call_hints.classify_run(kind, argv, env)
+        if c is None or call_hints.journal_path() is None:
+            return None
+        return c[0], c[1], call_hints.begin_call(*c)
+    except Exception:
+        return None
+
+
+def _hint_sampler(rec, pid):
+    try:
+        if rec is None:
+            return None
+        from flow import call_hints
+        return call_hints.ProcSampler(pid).start()
+    except Exception:
+        return None
+
+
+def _hint_end(rec, smp, rc, wall, env):
+    try:
+        if rec is None:
+            return
+        from flow import call_hints
+        tool, key, state = rec
+        got = smp.stop() if smp is not None else None
+        sw = call_hints.slot_wait_from_samples(call_hints.SAMPLES_CSV, env.get("FDA_SLOT_PREFIX"), state["t0_epoch"])
+        act = call_hints.actuals_from_scope(tool, key, wall_s=wall, sampler=got, psi_before=state.get("psi_before"),
+                                            busy_at_start=state.get("busy_at_start"), slot_wait_s=sw)
+        call_hints.finish_call(state, exit_code=rc, wall_s=wall, actuals=act)
+    except Exception:
+        pass
+
+
 class LocalRunner:
     #: brief 265: the console's tee file is per thread (two lanes run tools through one runner at once; a shared attribute made one tool write into the other's file)
     _tee_local = threading.local()
@@ -119,6 +156,7 @@ class LocalRunner:
         t0 = time.monotonic()
         full_env = scrubbed_env(env)
         argv = [resolve_tool(argv[0], full_env), *argv[1:]]
+        rec = _hint_begin(kind, argv, full_env)               # brief 328: a resource hint before a simulation call, the actuals after it
         # own session/process group: on a timeout the whole group is killed. subprocess.run(timeout=) kills only the
         # direct child, so a timed-out flow/run_vivado.sh left its Vivado (in the systemd scope) running (QR1, verified)
         tee = getattr(self, "_tee_to", None)                  # brief 182: the live console follows this file while the tool runs
@@ -127,6 +165,7 @@ class LocalRunner:
                                 errors="replace", start_new_session=True, stdin=subprocess.DEVNULL)
         if tee_f is not None:
             tee_f.close()                                    # the child holds its own copy of the descriptor
+        smp = _hint_sampler(rec, proc.pid)
         try:
             out, err = proc.communicate(timeout=timeout)
             rc = proc.returncode
@@ -144,6 +183,7 @@ class LocalRunner:
             if tee:
                 out = Path(tee).read_text(errors="replace")
             rc, err = 124, f"timed out after {timeout} s"
+        _hint_end(rec, smp, rc, time.monotonic() - t0, full_env)
         return RunResult(rc, out, err, round(time.monotonic() - t0, 2))
 
 

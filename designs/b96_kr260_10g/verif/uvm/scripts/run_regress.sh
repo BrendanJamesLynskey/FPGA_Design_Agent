@@ -27,6 +27,11 @@ DIRECTED="t_smoke t_lens t_gaps t_badfcs t_xg t_line_blocks t_hdr t_slip t_ber t
 RANDOMT="t_rand t_rand_line"
 SCOPE=""; systemd-run --user --scope -p MemoryMax=3G true >/dev/null 2>&1 && SCOPE="systemd-run --user --scope -q -p MemoryMax=3G nice -n 15"
 
+# brief 328: each xsim run writes a resource hint and its actuals to $FDA_CALL_HINTS (default _handoff/fpga_agent/resources/call_hints.jsonl)
+FDA_ROOT="$(cd "$HERE/../../../.." && pwd)"
+HINT="env PYTHONPATH=$FDA_ROOT python3 -m flow.call_hints run --tool xsim --key xsim:designs/b96_kr260_10g:pcs_uvm --"
+[ -f "$FDA_ROOT/flow/call_hints.py" ] || HINT=""
+
 wait_for_machine() {
   local n=0
   while :; do
@@ -43,7 +48,7 @@ run_one() {
   local b="$1" t="$2" s="$3" d="$4" log
   mkdir -p "$d"; log="$d/run.log"
   wait_for_machine
-  ( cd "$b" && $SCOPE xsim pcs_uvm -runall -sv_seed "$s" -testplusarg "UVM_TESTNAME=$t" -testplusarg "SEED=$s" -testplusarg "COV_OUT=$d/cov.txt" \
+  ( cd "$b" && $SCOPE $HINT xsim pcs_uvm -runall -sv_seed "$s" -testplusarg "UVM_TESTNAME=$t" -testplusarg "SEED=$s" -testplusarg "COV_OUT=$d/cov.txt" \
       -log "$log" >/dev/null 2>&1 )
   local res errs
   res=$(grep -aE "\[RESULT\] (PASS|FAIL)" "$log" | tail -1)
