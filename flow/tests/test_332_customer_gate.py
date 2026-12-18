@@ -179,4 +179,16 @@ def test_an_unlinked_id_goes_back_to_the_spec_and_a_missing_test_stays_in_stage_
     assert classify(st2, b) is None
     c = ["customer requirement CUST-03 (REQ-07): simulation did not pass"]
     assert classify(st2, c) is None
-    assert "customer_reqs" in failed_gates(st2, {"customer_reqs": {"ok": False, "applies": True, "problems": a}}) or True
+    assert "customer_reqs" in failed_gates(st2, {"customer_reqs": {"ok": False, "applies": True, "problems": a}})
+
+
+def test_extend_keeps_request_ids_even_when_spec_md_changed_and_counts_answers_once(tmp_path):
+    CL.write_ledger(tmp_path, REQUEST, None)
+    (tmp_path / "spec.md").write_text("A completely different request.\n")
+    before = CL.load_ledger(tmp_path)
+    CL.extend_ledger(tmp_path, ANSWERS)
+    CL.extend_ledger(tmp_path, ANSWERS)                       # a second interview round with the same answers
+    after = CL.load_ledger(tmp_path)
+    assert after["entries"][:4] == before["entries"]
+    assert [e["id"] for e in after["entries"]] == ["CUST-01", "CUST-02", "CUST-03", "CUST-04", "CUST-05", "CUST-06"]
+    assert [e["source"] for e in after["entries"][4:]] == ["answer q1", "answer q3"]

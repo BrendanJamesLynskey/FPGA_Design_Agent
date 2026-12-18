@@ -152,6 +152,12 @@ def _episode(tmp_path, runs, tape_spec=None, live=True):
     rt = gr.new_runtime(cfg, scripted_client(seen, where) if live else None, run_id="ci", runner=runner,
                         oracle_llm=lambda s, u: next(oracle_replies), tape_spec=tape_spec)     # brief 107: a tape records or replays the model
     (rt.design / "spec.md").write_text("A PWM dimmer counter for the board.\n")   # 07a2 fix 1: no register wording
+    from flow import customer_ledger as _cl
+    _cl.write_ledger(rt.design, "A PWM dimmer counter for the board.\n", None)    # brief 332: the ledger follows the replaced request; the scripted Clarifier links nothing,
+    led = _cl.load_ledger(rt.design)                                                # so its one statement is marked context (a one-line stub, not a requirement to link)
+    for e in led["entries"]:
+        e["kind"] = "context"
+    (rt.design / _cl.LEDGER).write_text(json.dumps(led))
     # build.yaml must name this run's design directory
     from agent.core.session import ROOT
     where["design"] = str(rt.design.relative_to(ROOT))

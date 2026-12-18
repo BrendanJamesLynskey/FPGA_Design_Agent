@@ -239,7 +239,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "changed",
+    "why": "The build declares count, actual, edges and gate_len registers, but no evidence shows the gate length is checked against the actual length."
+   }
   },
   {
    "id": "R7",
@@ -277,7 +281,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "changed",
+    "why": "LED 0 toggles from clk_c3 at about 1 Hz and LED_EN resets to 0, but nothing shows LED 1 blinking from the reference clock."
+   }
   },
   {
    "id": "R8",
@@ -306,7 +314,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "carried",
+    "why": "The testbench and checker both confirm the LEDs are off after reset until LED_EN is written to 1."
+   }
   },
   {
    "id": "R9",
@@ -803,7 +815,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "lost",
+    "why": "The evidence mentions 25 MHz and the 156.25 MHz reference but nothing keeps the 100 ppm tolerance."
+   }
   },
   {
    "id": "R18",
@@ -872,7 +888,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "lost",
+    "why": "Nothing in the evidence keeps the point that the reading is for the board file and matters."
+   }
   },
   {
    "id": "R20",
@@ -901,7 +921,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "changed",
+    "why": "The spec says there is no UART and the reg bus is reached over JTAG, and the top module instantiates jtag_bus, so access is kept without a UART."
+   }
   },
   {
    "id": "R21",
@@ -1412,7 +1436,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "carried",
+    "why": "The spec names the Kria KR260 and the design uses the board's pin constraints file."
+   }
   },
   {
    "id": "R31",
@@ -1816,7 +1844,11 @@
     }
    },
    "first_change": "summary",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "The spec and RTL both describe a two-flop synchroniser with edge detect into the clk_ref domain."
+   }
   },
   {
    "id": "A7",
@@ -1862,7 +1894,11 @@
     }
    },
    "first_change": "spec",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "lost",
+    "why": "Nothing in the build evidence records that neither clock is an MMCM/PLL or clock-mux output, so the related and exclusive cases are not addressed."
+   }
   }
  ],
  "not_elicited": [

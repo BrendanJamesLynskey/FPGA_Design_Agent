@@ -72,7 +72,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "carried",
+    "why": "Evidence asserts equality with zlib.crc32 for the bytes, which matches the usual CRC-32 definition."
+   }
   },
   {
    "id": "R2",
@@ -121,7 +125,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "changed",
+    "why": "Only the CRC init value 0xFFFFFFFF is shown; nothing shows a readable finished CRC with final XOR or the byte count."
+   }
   },
   {
    "id": "R3",
@@ -594,7 +602,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "carried",
+    "why": "Spec defines BUSY_CYCLES as clk cycles the datapath processed a push since INIT, and the test checks that idle clocks are not counted."
+   }
   },
   {
    "id": "R12",
@@ -650,7 +662,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "changed",
+    "why": "Evidence shows only a single fixed-vector zlib.crc32 comparison, not 1,000 random messages of the listed lengths or BYTE_COUNT checks."
+   }
   },
   {
    "id": "R13",
@@ -690,7 +706,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "changed",
+    "why": "Evidence shows a busy-cycle test about idle clocks, not a check of BUSY_CYCLES for full-word messages."
+   }
   },
   {
    "id": "R14",
@@ -719,7 +739,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "The spec states there is no UART on this board."
+   }
   },
   {
    "id": "R15",
@@ -1229,7 +1253,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "carried",
+    "why": "The spec states the board is the Kria KR260 (K26)."
+   }
   },
   {
    "id": "R25",
@@ -1308,7 +1336,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "The spec and constraints file place the 25 MHz clock on pin C3 (clk25)."
+   }
   },
   {
    "id": "R27",
@@ -1406,7 +1438,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "changed",
+    "why": "Spec says PUSH_N consumes TAIL_LEN bytes, but the evidence does not show that a TAIL_LEN 1 to 3 push counts exactly one busy cycle."
+   }
   },
   {
    "id": "A2",
@@ -1471,7 +1507,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "changed",
+    "why": "Spec says TAIL_LEN 0 pushes nothing, but the evidence does not state that BUSY_CYCLES and BYTE_COUNT stay unchanged."
+   }
   },
   {
    "id": "A3",

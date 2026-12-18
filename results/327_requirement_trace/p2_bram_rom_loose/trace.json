@@ -150,7 +150,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "spec.md:9 repeats the one-word-at-a-time access through an address register with optional auto-increment."
+   }
   },
   {
    "id": "R4",
@@ -179,7 +183,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "spec.md:11 states it counts wrong words and remembers the address of the first one."
+   }
   },
   {
    "id": "R5",
@@ -601,7 +609,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "changed",
+    "why": "The spec keeps MARCH_PASSES, but the evidence only shows a readback of 0 and a run-one-pass test, which suggests the 1 to 65,535 range is handled differently."
+   }
   },
   {
    "id": "R12",
@@ -779,7 +791,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "carried",
+    "why": "spec.yaml:92 latches the first wrong address into MARCH_FIRST_ERR, and the bench uses offset 0x30."
+   }
   },
   {
    "id": "R15",
@@ -856,7 +872,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "spec.md:29 states the pattern write/readback, 200 passes with no fault, and 3 passes with the fault injected."
+   }
   },
   {
    "id": "R17",
@@ -887,7 +907,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "changed",
+    "why": "The RTL comment says background 1 ends all-ones, so the all-zeros ending needs a special pass length, and the evidence does not confirm zeros afterwards."
+   }
   },
   {
    "id": "R18",
@@ -916,7 +940,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "spec.md:33 says there is no UART and the design is reached over JTAG, matching the top module."
+   }
   },
   {
    "id": "R19",
@@ -1340,7 +1368,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "carried",
+    "why": "spec.yaml:70 gives BUILD at 0x004 as the USR_ACCESSE2 word, only fixed to 0 in simulation."
+   }
   },
   {
    "id": "R27",
@@ -1428,7 +1460,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "carried",
+    "why": "spec.md:49 states the board is the Kria KR260 (K26)."
+   }
   },
   {
    "id": "R29",
@@ -1507,7 +1543,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "spec.md:49 and design.xdc:4 both put the 25 MHz clock on pin C3."
+   }
   },
   {
    "id": "R31",
@@ -1577,7 +1617,11 @@
     }
    },
    "first_change": "summary",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "spec.yaml:296 says each pass runs March C- with the all-zero background then the all-one background."
+   }
   },
   {
    "id": "A2",
@@ -1674,7 +1718,11 @@
     }
    },
    "first_change": "summary",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "spec.yaml:411 says each pass counts one error, so 3 passes give 3."
+   }
   },
   {
    "id": "A4",
@@ -1712,7 +1760,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "spec.yaml:412 says MARCH_FIRST_ERR is 5 on the first pass."
+   }
   },
   {
    "id": "A5",
@@ -1750,7 +1802,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "lost",
+    "why": "The evidence does not show the spec saying that the first read of each pass is unspecified, and the correction to the proposed default is only in the interview."
+   }
   },
   {
    "id": "A6",
