@@ -116,11 +116,12 @@ def test_stage_2_has_more_visits_than_the_others_and_nothing_else_changed() -> N
 
 
 def test_the_work_node_stops_stage_2_only_after_six_visits() -> None:
+    """Six in all; brief 329: the sixth is held for a cause another stage sends back, so stage 2's own loop stops after five (``stages.entry_limit``)."""
     import inspect
 
     from agent.graph import run
     src = inspect.getsource(run.node_work)
-    assert "visit_limit(n, rt.cfg.run_limits)" in src and 'run_limits["visits_per_stage"]' not in src
+    assert "entry_limit(n, rt.cfg.run_limits, entered_by_route(state, n))" in src and 'run_limits["visits_per_stage"]' not in src
 
 
 def test_the_suite_never_uses_the_shared_heavy_lock() -> None:

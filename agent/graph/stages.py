@@ -38,7 +38,10 @@ MACHINE: tuple[Stage, ...] = (
     Stage(2, "rtl-design-creation", (*FILES, "lint", "simulate", "formal", "gates", "check", "gt_plan"),
           ("arch_approved", "lint", "model_contract", "simulate", "standards_rtl", "constants", "verif_v3", "stage_rtl", "report_gates"), (0, 1, 3),   # brief 309: 3, a report-gate finding the XDC fixes
           {"turns": 80, "seconds": 3600, "usd": 0.80}),      # 05g: 60 -> 80, the tests role keeps a reserve (run.ROLE_TURN_RESERVE)
-    Stage(3, "constraints", (*FILES, "board_constraints", "check_constraints", "build", "gates", "report", "check", "gt_plan"), ("constants", "constraints_post_synth", "report_gates"), (2,), _L),   # f2-stage3-io: + report
+    # brief 329 (D): 30 -> 40 turns. 326's p5 r4 used 30 of 30 and passed on its last turn; p6 r4 used 31 of 30 and ended with "I'll build again". Both were a constraints
+    # visit that was converging, not looping; turns, not seconds or dollars, ended them. Seconds and dollars are unchanged.
+    Stage(3, "constraints", (*FILES, "board_constraints", "check_constraints", "build", "gates", "report", "check", "gt_plan"), ("constants", "constraints_post_synth", "report_gates"), (2,),
+          {**_L, "turns": 40}),   # f2-stage3-io: + report
     Stage(4, "synthesis", (*FILES, "build", "gates", "report", "check"), ("stage_post_synth", "standards_post_synth", "report_gates"), (1, 2, 3), _L),
     Stage(5, "implementation", (*FILES, "build", "gates", "report", "check"), ("stage_post_place", "stage_post_route", "report_gates"), (6,), _L),
     Stage(6, "timing-closure", (*FILES, "build", "gates", "report", "check"), ("timing", "report_gates"), (3, 2, 5), _L),
@@ -58,11 +61,26 @@ RUN_LIMITS = {"turns": 300, "seconds": 6 * 3600, "usd": 3.00, "visits_per_stage"
 # plain, testable, and bounded by the stage's turn and USD limits anyway.
 STAGE_VISITS = {2: 6}
 
+# brief 329 (C): one of stage 2's visits is held in reserve for a cause that a LATER stage sends back to it. 326's p6 r4 spent all six on its own loop (it passed on the
+# sixth); the constraints stage then found a real problem the RTL owned, sent it back, and the router refused it ("stage 2 has no visits left (6 of 6 used)") although the
+# change the later stage made was right. Stage 2's own loop (its failure sends it to stage 2 again) may use ``visit_limit - reserve``; only an entry routed in from another
+# stage may use the last one. The router still refuses a route to a stage whose total is used (``run.route_exhausted_stop``), so the reserve is spent once.
+STAGE_RESERVED_VISITS = {2: 1}
+
 
 def visit_limit(stage: int, run_limits: dict) -> int:
     """How many times ``stage`` may be entered: the run's ``visits_per_stage``, or the stage's own number when larger."""
     base = int(run_limits["visits_per_stage"])
     return max(base, STAGE_VISITS.get(stage, 0)) if base >= RUN_LIMITS["visits_per_stage"] else base
+
+def entry_limit(stage: int, run_limits: dict, routed_in: bool) -> int:
+    """The number of entries ``stage`` allows for this entry: the whole :func:`visit_limit` for an entry routed in from another stage, and the limit less the stage's reserve
+    (``STAGE_RESERVED_VISITS``) for an entry from the stage's own loop. A run with an explicit lower cap (``visits_per_stage`` below the default) has no reserve inside it."""
+    total = visit_limit(stage, run_limits)
+    if routed_in or int(run_limits["visits_per_stage"]) < RUN_LIMITS["visits_per_stage"]:
+        return total
+    return max(1, total - STAGE_RESERVED_VISITS.get(stage, 0))
+
 
 #: Brief 234: the run turn cap scales with the design's size, measured in architecture blocks. A turn is one model call. From the 224 arm
 #: (small designs of 4 to 6 blocks): the clean pass to stage 9 took 183 turns for 5 blocks (p4 run 2, 37 per block); runs that looped

@@ -189,6 +189,8 @@
    454,
    455,
    457,
+   458,
+   459,
    460
   ],
   "values": {
@@ -204,7 +206,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 134,
+   "changes_n": 136,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3087,6 +3089,20 @@
     "group": "smaller",
     "item": "",
     "pages": [],
+    "pr": 458,
+    "title": "Every heavy call the flow starts now leaves two lines in one journal file outside the repository"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 459,
+    "title": "The clock-mux pilot that stopped at the constraints stage in the last round is explained by five gaps in the agent"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
     "pr": 460,
     "title": "A first measure of how much of what a customer says survives from the interview to the built design. The customer was simulated (a model answering only from a hidden specification)"
    }
@@ -4658,6 +4674,62 @@
     {
      "evidence": [
       {
+       "path": "reports/328_call_hints_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/328_call_hints_report.md"
+      },
+      {
+       "path": "results/328_call_hints/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/328_call_hints/README.md"
+      },
+      {
+       "path": "results/328_call_hints/backfill.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/328_call_hints/backfill.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-18",
+       "n": 458,
+       "title": "328: a resource hint before each heavy tool call and its actuals after (Vivado builds, agent simulations, the b96 xsim regression), offline check on 1,505 recorded runs"
+      }
+     ],
+     "text": "Every heavy call the flow starts now leaves two lines in one journal file outside the repository: what it expects to need before it starts, and what it actually used when it ends. This covers each Vivado build, each Verilator or Icarus simulation the agent runs, and the xsim regression of the Ethernet PCS and MAC bench. The expectation comes from this machine's own earlier calls of the same kind (the value nine in ten earlier calls stayed under once there are three of them, and a margin over the largest with one or two), and the record splits the wall time as far as the operating system allows: processor time in user and system code, memory read back from disk, how long the memory and the processor were under pressure before and after, and how long the call waited for a heavy-job slot. A figure the system does not give is recorded as missing, never as zero. Checked offline on the recorded Vivado runs of about a week, the same rule would have been exceeded on memory by roughly one run in six (typically by a few percent) and on time by roughly one run in six (typically by about a third); the journal itself has no entries yet and no real Vivado run went through the new lines, so the first one after the merge is the first live check. Code only: no model run, no board."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/329_p6_stop_and_hw_approval_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/329_p6_stop_and_hw_approval_report.md"
+      },
+      {
+       "path": "results/329_p6_stop_replay/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/329_p6_stop_replay/README.md"
+      },
+      {
+       "path": "results/329_p6_stop_replay/replay.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/329_p6_stop_replay/replay.json"
+      },
+      {
+       "path": "flow/tests/test_329_gt_refclk.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/tests/test_329_gt_refclk.py"
+      },
+      {
+       "path": "agent/tests/test_329_visits_and_hw_approval.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/tests/test_329_visits_and_hw_approval.py"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-18",
+       "n": 459,
+       "title": "329: GT reference-clock buffers as clock sources, a rule against the plain-buffer swap, a reserved stage-2 visit, 40 constraints turns, the programming approval bound to the bitstream hash and used once"
+      }
+     ],
+     "text": "The clock-mux pilot that stopped at the constraints stage in the last round is explained by five gaps in the agent, all closed here in code, tests first, with no agent run and no board. The standards rule on derived clocks now accepts the transceiver reference-clock buffers of all four device families as clock sources, so a design that uses the one legal buffer for the board's reference pins is no longer refused. A new rule catches the swap the agent made to get past the old one: a port that sits on a transceiver reference-clock pin must enter through that family's buffer, and a plain differential input buffer fails with a line naming the port, the pin and the buffer it needs (where the constraints do not exist yet, the evidence is the architecture's clock domain at the board's reference frequency on a port named like a reference clock). The design stage keeps its last visit for a cause that a later stage sends back, so its own repair loop uses one fewer, and a correction by the constraints stage is no longer refused for want of a visit. The constraints stage gets more turns, because both pilots that used it ran to the old cap. The approval to program the board is now tied to the checksum of the bitstream shown at the pause and can be used once: a rebuilt bitstream, a second programming or a missing record asks the owner again, and who approved is labelled stated, not authenticated in every record and page. A replay of the pilot's committed stage records shows which lines change; the design's own source files were not committed, so the replay uses a reconstruction of its top module. The design's later stages have still never run in a live agent run. No agent run, no board."
+    },
+    {
+     "evidence": [
+      {
        "path": "reports/327_requirement_trace_report.md",
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/327_requirement_trace_report.md"
       },
@@ -4683,7 +4755,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 134 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 136 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4698,7 +4770,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 134,
+   "changes_n": 136,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,

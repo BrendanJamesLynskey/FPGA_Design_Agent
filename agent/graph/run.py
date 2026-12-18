@@ -55,7 +55,7 @@ from agent.graph import ownership
 from agent.graph.snapshot import Snapshots
 from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, SpecError, clock_hz, load_spec, propose_proof, rate_params,
                                      validate)
-from agent.graph.stages import MACHINE, RUN_LIMITS, classify, exit_check, failed_gates, route_failure, route_lines, run_turn_cap, visit_limit, visits_after_arch_change, visits_after_route, visits_after_spec_return
+from agent.graph.stages import MACHINE, RUN_LIMITS, classify, exit_check, failed_gates, route_failure, route_lines, run_turn_cap, visit_limit, entry_limit, visits_after_arch_change, visits_after_route, visits_after_spec_return
 from flow import architecture as arch_mod
 from flow import srcorder
 
@@ -254,6 +254,7 @@ class Runtime:
     policy: Any = None                                      # brief 222: the run's permission policy (agent.core.permissions.Policy); every stage start and tool call consults it
     cut_streak: dict = field(default_factory=dict)          # brief 224: role -> consecutive replies cut off at the output limit with no file written
     streak: Any = None                                      # brief 214: agent.models.routing.FailureStreak (consecutive same failures per stage)
+    hw_revoked: str | None = None                           # brief 329 (E): why the hardware approval on record cannot be used now (used, or another bitstream); None when it can
     route_reasons: Any = None                               # brief 214: the failure texts the current stage-2 role call repairs (decides the visit kind)
     attempt: int = 0                                        # brief 214: k-way attempt number while one runs (0 = a normal visit)
     kway_rounds: dict = field(default_factory=dict)         # brief 214: stage -> k-way rounds run so far
@@ -1530,6 +1531,14 @@ def vivado_busy_fault_stop(n: int, visits: dict, g: dict) -> dict:
                             **({"available_mib": g.get("available_mib"), "need_gib": g.get("need_gib")} if mem else {}), "visits_charged": 0}}
 
 
+def entered_by_route(state: State, n: int) -> bool:
+    """Brief 329 (C): is this entry to stage ``n`` the router sending a failure of ANOTHER stage back to it? The last history row is the visit that just failed; a failure of
+    stage ``n`` itself is its own loop, and a pass is a normal advance. Only a routed-in entry may use the stage's reserved visit (``stages.STAGE_RESERVED_VISITS``)."""
+    hist = state.get("history") or []
+    last = hist[-1] if hist else None
+    return bool(last and last.get("gated", True) and not last.get("passed", True) and last.get("n") != n)
+
+
 def node_work(state: State) -> dict:
     rt, n = _rt(state), state["stage"]
     if state.get("hand_edit_only"):                    # the owner edited by hand: gate their files, do not rewrite them
@@ -1540,7 +1549,7 @@ def node_work(state: State) -> dict:
         return stop
     visits = dict(state.get("visits") or {})
     visits[str(n)] = visits.get(str(n), 0) + 1
-    limit = visit_limit(n, rt.cfg.run_limits)
+    limit = entry_limit(n, rt.cfg.run_limits, entered_by_route(state, n))      # brief 329 (C): stage 2's last visit is for a cause another stage sends back
     if visits[str(n)] > limit:
         why, detail = stop_diagnosis(n, limit, state)         # brief 82P6 (P3): say which gate, which role, which assertion
         return {"visits": visits, "stop": why, "stop_detail": detail}
@@ -2365,12 +2374,28 @@ def spec_test_gate(rt: Runtime) -> dict:
 def hw_authorised(rt: Runtime, state: State) -> bool:
     """Brief 222: may stage 9 touch the board now? Yes when a person approved at the hardware pause, or when the mode allows both programming and register
     writes (Full auto, or an override). Either way the decision and who made it go into the run's log, and the run is granted the board actions its
-    tools check at each call."""
+    tools check at each call.
+
+    Brief 329 (E): a person's approval is for one bitstream and one use. It counts only while the record of it (``hw_approval.json``) is unused and the bitstreams in
+    ``build/`` have the SHA-256 that was shown at the pause; a used approval, a rebuilt bitstream or a missing record revokes the grants, sets ``rt.hw_revoked`` (the
+    reason) and returns False, so the stage asks again. A mode that allows the actions by rule has no record and is not touched."""
     from agent.core import permissions as P
     pol = _policy(rt)
+    rt.hw_revoked = None
     if state.get("hw_approved"):
+        if pol is not None:
+            pol.sync_from_disk()                                       # a tool call may have consumed the grants in another process
+        why = P.hw_approval_problem(rt.run_dir, rt.design)
+        if why is not None:
+            rt.hw_revoked = why
+            if pol is not None:
+                pol.consume_single_use(9, "hardware approval no longer usable: " + why[:120])
+            _run_event(rt, "hw_approval_not_usable", MACHINE[9].name, why=why[:300])
+            return False
         if pol is not None and not all(a in pol.granted for a in P.HW_APPROVAL_ACTIONS):
-            pol.grant(P.HW_APPROVAL_ACTIONS, "the stage-9 hardware approval", 9, "approved at the hardware pause")
+            rec = P.read_hw_approval(rt.run_dir) or {}
+            pol.grant(P.HW_APPROVAL_ACTIONS, f"{rec.get('by', 'a person')} at the stage-9 hardware approval", 9, "approved at the hardware pause",
+                      single_use=True, by_status=P.BY_LABEL)
         return True
     if pol is not None and pol.hw_by_rule():
         for a in P.HW_APPROVAL_ACTIONS:
@@ -2751,6 +2776,8 @@ def _node_gate(state: State) -> dict:
             ev["bringup"] = br.get("bringup") or {"pass": False, "failed_step": br.get("rule") or "bringup",
                                                   "why": str(br.get("output", ""))[:300]}
             ev["signoff"] = dispatch(rt.session, "gates", {"kind": "verif"}).get("gates")      # traceability with the board result
+            if _policy(rt) is not None:
+                _policy(rt).sync_from_disk()                           # brief 329: the bring-up consumed the single-use approval; this process's copy must not write it back
     if n >= 5 and "gates_base" in ev:                       # brief 320: a later build re-synthesises when the RTL changed (a closure fix), and its synthesis report is judged too
         ev["report_gates"] = report_gates_eval(rt)
         report_gates_detail(ev, detail, rt)
@@ -2864,8 +2891,12 @@ def node_review(state: State) -> dict:
             "diff": _stage_diff(rt, n), "owner_rows": ownership.load(rt.design),
             "role_models": rt.cfg.role_models(),
             "role_usage": [u for u in role_usage(rt) if u["stage"] == st.name]}
-    hw_pause = n == 9 and not state.get("hw_approved") and state.get("fails") == [
-        "hardware: awaiting approval before programming"]
+    hw_pause = n == 9 and (not state.get("hw_approved") or bool(rt.hw_revoked)) and state.get("fails") == [
+        "hardware: awaiting approval before programming"]              # brief 329: also when an earlier approval is used up or the bitstream changed
+    from agent.core import permissions as _P329
+    hw_hashes = _P329.bitstream_hashes(rt.design) if hw_pause else None
+    if hw_hashes is not None:
+        info["bitstream"] = hw_hashes                                  # brief 329 (E): the page shows what the approval will be bound to
     decision = {"decision": "approve", "by": "auto", "note": ""}
     key = f"{n}:{len(hist)}"                       # LangGraph re-runs this node on resume: one agent snapshot per visit
     prior = rt.design / "build" / "review" / f"{n:02d}_{st.name}.html"
@@ -2885,8 +2916,9 @@ def node_review(state: State) -> dict:
     if rt.cfg.review == "on" or hw_pause or ask_review:
         reply = interrupt({"kind": "review", "stage": n, "stage_name": st.name, "page": str(page),
                            "passed": passed, "fails": state.get("fails"), "hardware": hw_pause,
+                           **({"bitstream_sha256": hw_hashes, "approval_binds": "the bitstream hashes above; used once"} if hw_pause else {}),
                            **({"permission": ["approve_architecture"] * (n == 1) + ["approve_stage"]} if ask_review else {})})
-        decision = {"decision": reply.get("decision", "approve"), "by": reply.get("by", "human"),
+        decision = {"decision": reply.get("decision", "approve"), "by": reply.get("by", "human"), "by_status": _P329.BY_LABEL,
                     "note": reply.get("note", ""), "to": reply.get("to"), "role": reply.get("role")}
         if decision["decision"] == "supply" and n == 1:             # the owner supplies the architecture
             supplied = {k: v for k, v in (reply.get("files") or {}).items() if k in ARCH_FILES}
@@ -2917,7 +2949,7 @@ def node_review(state: State) -> dict:
         trace_record(rt.design, rt.session.root)
     rv.write_index(rt.design, hist, rt.cfg.role_models())
     with (rt.design / "BUILD_NOTE.md").open("a") as f:
-        f.write(f"\n## review {n:02d} {st.name}\n\n{decision['decision']} by {decision['by']}"
+        f.write(f"\n## review {n:02d} {st.name}\n\n{decision['decision']} by {decision['by']} ({_P329.BY_LABEL})"
                 f"{': ' + decision['note'] if decision.get('note') else ''} (gates {'pass' if passed else 'fail'})\n")
     upd: dict[str, Any] = {"history": hist, "hand_edit_only": False}
     if _policy(rt) is not None and (ask_review or hw_pause):                 # brief 222: the person's answer is a permission decision, kept with the rest
@@ -2925,7 +2957,7 @@ def node_review(state: State) -> dict:
         acts = list(P.HW_APPROVAL_ACTIONS) if hw_pause else (["approve_architecture"] * (n == 1)) + ["approve_stage"]
         for a in acts:
             _policy(rt).record(P.Decision(a, P.ALLOW if decision["decision"] in ("approve", "supply") else P.ASK, f"answered by {decision['by']}"), n,
-                             f"stage {n} {st.name}: {decision['decision']}" + (f" ({decision['note'][:60]})" if decision.get("note") else ""),
+                             f"stage {n} {st.name}: {decision['decision']} by {decision['by']} ({_P329.BY_LABEL})" + (f" ({decision['note'][:60]})" if decision.get("note") else ""),
                              result="approved" if decision["decision"] in ("approve", "supply") else decision["decision"])
     if rt.cfg.review == "on" or hw_pause or ask_review:
         who = _who(decision["by"])
@@ -2971,9 +3003,9 @@ def node_review(state: State) -> dict:
                 "fails": ["reviewer asked for changes"]}
     if hw_pause:
         ok = decision["decision"] == "approve"
-        if ok and _policy(rt) is not None:
-            from agent.core import permissions as P
-            _policy(rt).grant(P.HW_APPROVAL_ACTIONS, f"{_who(decision['by'])} ({decision['by']}) at the stage-9 hardware approval", n, "programming and bring-up")
+        rt.hw_revoked = None
+        if ok:                                                 # brief 329 (E): bound to the hashes shown on the page, granted for one use
+            _P329.approve_hardware(_policy(rt), rt.run_dir, rt.design, rt.run_id, f"{_who(decision['by'])} ({decision['by']})", decision.get("note", ""), n, hashes=hw_hashes)
         return {**upd, "hw_approved": ok}
     return upd
 

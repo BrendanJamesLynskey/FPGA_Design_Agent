@@ -22,6 +22,7 @@ decision: when, which action, allowed, asked or denied, by whom or by which rule
 
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
@@ -44,6 +45,10 @@ DEFAULT_ASK_ABOVE_USD = 1.0
 HARD_CAP_USD = 35.0
 CONFIG_ENV = "FDA_PERMISSIONS_FILE"
 STATE_FILE, LOG_FILE = "permissions.json", "permissions.jsonl"
+#: brief 329 (E): the stage-9 hardware approval is a record bound to the SHA-256 of the bitstream(s) shown at the pause, and used once
+HW_APPROVAL_FILE = "hw_approval.json"
+#: the ``by`` of a reply is what the person typed (or the CLI default), not a login: every record and page that shows it says so
+BY_LABEL = "stated, not authenticated"
 
 
 # --- the gated actions --------------------------------------------------------------------------------------------------------
@@ -368,6 +373,7 @@ class Policy:
         self.run_dir = Path(run_dir) if run_dir else None
         self.granted: dict[str, dict[str, Any]] = {}
         self.refused: dict[str, dict[str, Any]] = {}
+        self.consumed: dict[str, dict[str, Any]] = {}      # brief 329: single-use grants that were used up (kept so the summary still says who allowed what)
         self.history: list[dict[str, Any]] = []        # mode changes on resume
 
     # -- construction ----------------------------------------------------------------------------------------------------------
@@ -427,12 +433,34 @@ class Policy:
         except OSError:
             pass
 
-    def grant(self, actions: list[str] | tuple[str, ...], by: str, stage: int | str | None = None, detail: str = "") -> None:
+    def grant(self, actions: list[str] | tuple[str, ...], by: str, stage: int | str | None = None, detail: str = "", single_use: bool = False,
+              by_status: str | None = None) -> None:
+        """``single_use`` (brief 329): the grant is consumed by the first board action it allows (:func:`tool_gate`); ``by_status`` labels a ``by`` that a person typed."""
         for a in actions:
-            self.granted[a] = {"by": by, "when": now_text(), "stage": stage}
+            self.granted[a] = {"by": by, "when": now_text(), "stage": stage, **({"single_use": True} if single_use else {}), **({"by_status": by_status} if by_status else {})}
             self.refused.pop(a, None)
             self.record(Decision(a, ALLOW, f"granted by {by}"), stage, detail, result="granted")
         self.save()
+
+    def consume_single_use(self, stage: int | str | None = None, detail: str = "") -> list[str]:
+        """Brief 329 (E): drop every single-use grant (the board actions of one hardware approval go together) and log it; returns the actions dropped."""
+        gone = [a for a, g in self.granted.items() if g.get("single_use")]
+        for a in gone:
+            g = self.granted.pop(a)
+            by = g.get("by")
+            self.consumed[a] = {**g, "consumed_when": now_text()}
+            self.record(Decision(a, ALLOW, f"granted by {by}"), stage, detail, result="consumed")
+        if gone:
+            self.save()
+        return gone
+
+    def sync_from_disk(self) -> None:
+        """Take the grants and refusals from ``permissions.json`` again: a tool call (another process, for the Claude Code arm) may have consumed a single-use grant."""
+        if self.run_dir is None:
+            return
+        other = Policy.load(self.run_dir)
+        if other is not None:
+            self.granted, self.refused, self.consumed = other.granted, other.refused, other.consumed
 
     def refuse(self, actions: list[str] | tuple[str, ...], by: str, stage: int | str | None = None, detail: str = "") -> None:
         for a in actions:
@@ -453,7 +481,7 @@ class Policy:
 
     # -- keeping it ------------------------------------------------------------------------------------------------------------
     def state(self) -> dict[str, Any]:
-        return {**self.spec(), "granted": self.granted, "refused": self.refused, "history": self.history}
+        return {**self.spec(), "granted": self.granted, "refused": self.refused, "consumed": self.consumed, "history": self.history}
 
     def save(self) -> None:
         if self.run_dir is None:
@@ -475,6 +503,7 @@ class Policy:
             return None
         p.granted = {k: v for k, v in (d.get("granted") or {}).items() if k in BY_NAME and isinstance(v, dict)}
         p.refused = {k: v for k, v in (d.get("refused") or {}).items() if k in BY_NAME and isinstance(v, dict)}
+        p.consumed = {k: v for k, v in (d.get("consumed") or {}).items() if k in BY_NAME and isinstance(v, dict)}
         p.history = list(d.get("history") or [])
         return p
 
@@ -484,7 +513,7 @@ class Policy:
         if (new.mode, new.overrides, new.ask_above_usd) != (self.mode, self.overrides, self.ask_above_usd):
             self.history.append({"when": now_text(), "from": self.mode, "to": new.mode, "overrides": dict(new.overrides), "by": new.source})
             self.mode, self.overrides, self.source, self.ask_above_usd = new.mode, new.overrides, new.source, new.ask_above_usd
-            self.granted, self.refused = {}, {}
+            self.granted, self.refused, self.consumed = {}, {}, {}
             self.save()
 
     def decisions(self) -> list[dict[str, Any]]:
@@ -509,7 +538,64 @@ def summarise(run_dir: Path, policy: Policy | None) -> dict[str, Any] | None:
         else:
             seen[k] = {"action": d.get("action"), "result": d.get("result"), "by": d.get("by"), "stage": d.get("stage"), "first": d.get("when"), "last": d.get("when"), "count": 1}
     return {"mode": policy.mode, "source": policy.source, "overrides": dict(policy.overrides), "ask_above_usd": policy.ask_above_usd, "mode_changes": list(policy.history),
-            "granted": {k: v.get("by") for k, v in policy.granted.items()}, "refused": {k: v.get("by") for k, v in policy.refused.items()}, "decisions": list(seen.values())[:60]}
+            "granted": {k: v.get("by") for k, v in policy.granted.items()}, "consumed": {k: v.get("by") for k, v in policy.consumed.items()}, "refused": {k: v.get("by") for k, v in policy.refused.items()}, "decisions": list(seen.values())[:60]}
+
+
+# --- brief 329 (E): the hardware approval is bound to the bitstream and used once --------------------------------------------------------------
+
+def bitstream_hashes(design: Path) -> dict[str, str]:
+    """SHA-256 of every bitstream of the design's builds (``build/base/*.bit``, ``build/ila/*.bit``), keyed ``<variant>/<file>``."""
+    out: dict[str, str] = {}
+    for v in ("base", "ila"):
+        for f in sorted((Path(design) / "build" / v).glob("*.bit")):
+            out[f"{v}/{f.name}"] = hashlib.sha256(f.read_bytes()).hexdigest()
+    return out
+
+
+def read_hw_approval(run_dir: Path) -> dict[str, Any] | None:
+    try:
+        return json.loads((Path(run_dir) / HW_APPROVAL_FILE).read_text())
+    except (OSError, ValueError):
+        return None
+
+
+def approve_hardware(policy: "Policy | None", run_dir: Path, design: Path, run_id: str, by: str, note: str = "", stage: int = 9,
+                     hashes: dict[str, str] | None = None) -> dict[str, Any]:
+    """Record the stage-9 approval to program: the bitstream hashes as they are now, the design, the run and who said so (``by`` is stated, not authenticated), unused;
+    and grant the board actions as single-use grants. A second approval replaces the record (the earlier one is kept in ``earlier``)."""
+    prev = read_hw_approval(run_dir)
+    rec = {"schema": "fda-hw-approval/1", "design": Path(design).name, "run_id": run_id, "bitstreams": dict(hashes) if hashes is not None else bitstream_hashes(design), "by": by, "by_status": BY_LABEL,
+           "note": note, "approved_at": now_text(), "used": False, "used_at": None,
+           **({"earlier": [*(prev.get("earlier") or []), {k: prev.get(k) for k in ("bitstreams", "by", "approved_at", "used", "used_at")}]} if prev else {})}
+    Path(run_dir).mkdir(parents=True, exist_ok=True)
+    (Path(run_dir) / HW_APPROVAL_FILE).write_text(json.dumps(rec, indent=1))
+    if policy is not None:
+        policy.grant(HW_APPROVAL_ACTIONS, f"{by} at the stage-9 hardware approval", stage, "programming and bring-up, bound to the bitstream hash, once",
+                     single_use=True, by_status=BY_LABEL)
+    return rec
+
+
+def hw_approval_problem(run_dir: Path, design: Path) -> str | None:
+    """None when the hardware approval on record can be used now; else the plain reason (used, no record, or the bitstream differs, naming each file and both hashes)."""
+    rec = read_hw_approval(run_dir)
+    if rec is None:
+        return "no hardware approval is on record for this run (hw_approval.json); approve again"
+    if rec.get("used"):
+        return f"the hardware approval was used at {rec.get('used_at')} for {', '.join(f'{k} {v[:12]}' for k, v in (rec.get('bitstreams') or {}).items()) or 'no bitstream'}; approve again"
+    now, was = bitstream_hashes(design), rec.get("bitstreams") or {}
+    if not was:
+        return "the hardware approval recorded no bitstream; approve again"
+    bad = [f"{k}: approved {was.get(k, 'none')[:12]}, now {now.get(k, 'missing')[:12]}" for k in sorted({*now, *was}) if now.get(k) != was.get(k)]
+    if bad:
+        return "the bitstream about to be loaded is not the one that was approved (" + "; ".join(bad) + "); approve again"
+    return None
+
+
+def mark_hw_approval_used(run_dir: Path, detail: str = "") -> None:
+    rec = read_hw_approval(run_dir)
+    if rec is not None:
+        rec["used"], rec["used_at"] = True, now_text()
+        (Path(run_dir) / HW_APPROVAL_FILE).write_text(json.dumps(rec, indent=1))
 
 
 # --- the tool gate ------------------------------------------------------------------------------------------------------------------
@@ -525,16 +611,32 @@ def tool_gate(session: Any, name: str, args: dict[str, Any] | None) -> None:
     pol = Policy.load(Path(rd))
     if pol is None:
         return
-    for a in tool_actions(name, args, getattr(session, "stage", None)):
+    acts = tool_actions(name, args, getattr(session, "stage", None))
+    bound = False
+    for a in acts:
         d = pol.decide(a, getattr(session, "stage", None), f"tool {name}", log=False)
         if d.result == ALLOW:
+            bound = bound or bool((pol.granted.get(a) or {}).get("single_use"))
             continue
+        if a in HW_APPROVAL_ACTIONS and (rec := read_hw_approval(Path(rd))) is not None and rec.get("used"):     # brief 329: say that the approval was spent, not just "not granted"
+            msg = hw_approval_problem(Path(rd), getattr(session, "design", None) or Path(rd)) or "the hardware approval was used; approve again"
+            pol.record(d, getattr(session, "stage", None), f"tool {name} refused: approval used", result="refused-at-tool")
+            raise SecurityError("hw-approval-used", f"{name} needs the permission {a} ({BY_NAME[a].label}): {msg}. Do not retry: the stage asks the owner again.")
         pol.record(d, getattr(session, "stage", None), f"tool {name} refused", result="refused-at-tool")
         if d.result == DENY:
             raise SecurityError("permission-denied", f"{name} needs the permission {a} ({BY_NAME[a].label}), which is denied ({d.by}); "
                                                      f"the run's mode is {pol.mode}. Do not retry: pick work that does not need it.")
         raise SecurityError("permission-not-granted", f"{name} needs the permission {a} ({BY_NAME[a].label}), which has not been granted in mode {pol.mode}. "
                                                       "The run asks for the permissions a stage needs when the stage starts; do not retry.")
+    if bound:                                          # brief 329 (E): the approval is for one bitstream and one use
+        design = getattr(session, "design", None)
+        problem = hw_approval_problem(Path(rd), Path(design)) if design is not None else "the design of this session is unknown, so the bitstream cannot be checked"
+        if problem:
+            pol.record(Decision(acts[0], DENY, problem[:120]), getattr(session, "stage", None), f"tool {name} refused: {problem}"[:200], result="refused-at-tool")
+            raise SecurityError("hw-approval-hash" if "not the one" in problem else "hw-approval-used",
+                                f"{name} is not allowed to program the board: {problem}. Do not retry: the stage asks the owner again.")
+        mark_hw_approval_used(Path(rd))
+        pol.consume_single_use(getattr(session, "stage", None), f"tool {name}")
 
 
 # --- configuration: the command line and the config file ------------------------------------------------------------------------------
