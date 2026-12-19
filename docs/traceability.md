@@ -33,8 +33,9 @@ python3 flow/traceability.py designs/t1_dimmer_counter --runs build/verif/verila
 
 It writes `trace.json` (schema `fpga-design-agent/trace/v1`) and a Markdown table. The agent writes both to
 `build/trace/` at stage 2 and at every later review, and the review index (`build/review/review_index.html`) shows the
-matrix with its gates. In the agent the matrix is **recorded, not a stage-exit gate**: a run can finish with failing
-traceability gates, and the index shows them (whether they should stop a run is an open decision).
+matrix with its gates. In the agent the matrix itself is **recorded, not a stage-exit gate**: a run can finish with failing
+traceability gates, and the index shows them. Since brief 332 one gate built on it does stop a run, the customer requirements gate
+(see [Customer requirements](#customer-requirements-brief-332)).
 
 | Column | Where it comes from |
 |---|---|
@@ -94,6 +95,49 @@ benchmark's frozen hidden specs. A requirement is rejected when it:
 
 It is a word-and-punctuation check: it catches the common forms, not every bad requirement. Ids are never reused:
 when T1's REQ-01, REQ-02 and REQ-08 were split, the new halves took REQ-09, REQ-10 and REQ-11.
+
+## Customer requirements (brief 332)
+
+The gates above check a design against the `spec.yaml` the agent wrote. Brief 327 measured that a run can pass every gate and still drop a
+sixth of what the customer asked for (25 of 182 statements lost, 27 changed, in five simulated-customer runs). The customer requirements gate
+checks the spec against **what the customer said**. Code: `flow/customer_ledger.py`; the gate is `customer_reqs` in stages 2 and 9
+(`agent/graph/stages.py`).
+
+**The ledger.** When a run starts, the harness writes `build/trace/customer_ledger.json` from the request (`spec.md`); at the stage-2 gate it
+appends the answers the customer gave in the interview (a question answered by the oracle or a person; a defaulted question is the agent's own
+default and is not added). Each statement gets an id `CUST-nn`, its text, its source (`request` or `answer <question id>`) and a kind:
+
+| Kind | Meaning | Counted as lost? |
+|---|---|---|
+| `requirement` | behaviour, a value or a name the design must show | yes, unless linked or declined |
+| `context` | a fact about the board or the situation ("There is no UART on this board"), or the oracle's own commentary ("the specification does not say") | no |
+| `question` | a sentence ending in `?` | no |
+
+The kind is decided by fixed rules (`classify_statement`), not by a model, so it can be wrong in both directions; a wrongly marked `context`
+statement escapes the gate, and a wrongly marked `requirement` is cleared by declining it with a reason. Statements are split by the splitter of
+brief 327 (`tools/requirement_trace/trace.py`, `split_atoms`). The request's ids never move: answers are appended after them, and a later change to
+`spec.md` does not renumber the ledger.
+
+**The link.** Each requirement in `spec.yaml` may carry `from: [CUST-nn, ...]`. Every `requirement`-kind entry must be named by one, or listed with a
+reason in `declined_customer_requirements: [{id, reason}]`. The Clarifier reads the ledger (it is in its read list) and its prompt says so.
+
+**The gate.** It fails when:
+
+1. a `requirement`-kind entry is neither named by a spec requirement nor declined (or is declined without a reason, or a `from` names an id the
+   ledger does not have). This line starts `customer requirement CUST-nn has no spec requirement`; it is routed back to the spec (stage 0);
+2. a spec requirement has no test, proof or analysis (`customer requirement REQ-nn has no test, proof or analysis for <method>`). A requirement whose
+   proof is only `hardware` is not failed: it is listed in `build/trace/customer_gate.json` (`hardware`) for the owner, as board bring-up evidence;
+3. a method of a requirement that names a customer id did not pass (`customer requirement CUST-nn (REQ-nn): <method> did not pass`). A method whose evidence a later stage makes
+   (the matrix's `defer` list: `analysis` before the flow gates exist, `hardware`) is not a failure before that stage.
+
+Lines 2 and 3 are the stage's own repair; the visit limits of the stage machine bound the loop and the gate adds no budget. The gate does not apply
+(it passes, `applies: false`) when there is no ledger, for example with a given specification and no interview (`--services` without `req`), or
+with given tests. The record of each evaluation is `build/trace/customer_gate.json`.
+
+**What it cannot do.** It links text to text and to the matrix: it does not judge whether a requirement is worded as the customer meant or whether a
+test checks the right thing (the blind-model checks and the formal proofs do that). A requirement can be linked and tested yet be a paraphrase that
+changed a value; 327's trace and its judged column look for that, offline. The ledger's answers are added at the stage-2 gate, so a requirement the
+customer stated only in an answer reaches the Clarifier on the visit after the gate first names it.
 
 ## Configuration and change record
 

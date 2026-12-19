@@ -192,7 +192,8 @@
    458,
    459,
    461,
-   462
+   462,
+   463
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -207,7 +208,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 137,
+   "changes_n": 138,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3113,6 +3114,13 @@
     "pages": [],
     "pr": 462,
     "title": "A first measure of how much of what a customer says survives from the interview to the built design. The customer was simulated (a model answering only from a hidden specification)"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 463,
+    "title": "The agent now keeps a numbered list of what the customer said and will not finish while any of it has been dropped unseen. At the start of a run the request is split into statements"
    }
   ],
   "smaller": {
@@ -4790,12 +4798,44 @@
       }
      ],
      "text": "A first measure of how much of what a customer says survives from the interview to the built design. The customer was simulated (a model answering only from a hidden specification), so this says nothing about real customers. Five pilot designs, one run each, built to the end of the design stage: about seven in ten of the statements the customer made reached the design carried, about one in seven changed and about one in seven was lost, and more than nine in ten named items (register, signal and constant names) kept their exact wording. Almost nothing changed in the interview or the specification; most first changes were in the build, where names change case or form and behaviour is restated, and some of the losses are limits of the string matching (the model-judged column was not run). The brief's own setting stopped the one run made at the very first stage, so the runs used the looser setting. Also a script that traces every statement through the stages, written with its tests first. Five runs give counts, not rates; no board, no agent change."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/332_customer_requirements_gate_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/332_customer_requirements_gate_report.md"
+      },
+      {
+       "path": "results/332_requirements_gate/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/332_requirements_gate/README.md"
+      },
+      {
+       "path": "results/332_requirements_gate/replay.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/332_requirements_gate/replay.json"
+      },
+      {
+       "path": "flow/customer_ledger.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/customer_ledger.py"
+      },
+      {
+       "path": "docs/traceability.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/traceability.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-18",
+       "n": 463,
+       "title": "332: every customer requirement reaches the spec and a test, or the run says so"
+      }
+     ],
+     "text": "The agent now keeps a numbered list of what the customer said and will not finish while any of it has been dropped unseen. At the start of a run the request is split into statements, each given an id and marked as a requirement, a piece of context (such as a fact about the board) or a question; the customer's interview answers join the list at the design stage's gate. Each requirement in the specification may name the statements it comes from, and a customer requirement that no specification requirement names has to be declined with a written reason. The design stage and the last stage now fail when a customer requirement is neither named nor declined, when a specification requirement has no test, proof or analysis (requirements proved only on the board are listed for the owner instead), or when a test that a customer requirement names did not pass; each failure line names the ids, and an unnamed statement goes back to the specification stage while the others are repaired where they are. Replayed offline on the five runs of the earlier trace, the link check alone would have stopped three of the five runs, on four statements; thirty-six more statements were lost or changed only after the specification, which the test and pass checks have to catch and which cannot be replayed from the kept records. A model-judged reading of the trace's fifty-two lost or changed statements found that about half were matching misses, eight were true losses and seventeen true changes. The prompt that asks for these links and for names kept as written is a private change, pinned. Code and prompt only: no agent run, no board, and no live run yet to show whether the agent fills the links as asked."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 137 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 138 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4810,7 +4850,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 137,
+   "changes_n": 138,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,

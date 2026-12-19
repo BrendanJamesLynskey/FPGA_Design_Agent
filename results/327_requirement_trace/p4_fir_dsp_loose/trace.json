@@ -77,7 +77,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "changed",
+    "why": "Evidence shows 16-bit samples, symmetric h[k]=h[31-k] and coeffs.hex tap 0 first, but nothing shows 16-bit Q1.15 coefficients or that multipliers are halved."
+   }
   },
   {
    "id": "R3",
@@ -483,7 +487,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "lost",
+    "why": "Only the spec restates the OUT_POP behaviour; the build evidence shows only an A_DONE address at 0x024 and nothing for the OUT_POP read, so this is not kept."
+   }
   },
   {
    "id": "R11",
@@ -548,7 +556,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "lost",
+    "why": "The evidence shows only a STATUS name in the spec and a general core comment, with no BUSY bit, FIFO count fields or bit positions."
+   }
   },
   {
    "id": "R12",
@@ -756,7 +768,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "The spec repeats that there is no UART, and the top module reaches the design only through jtag_bus and the register core."
+   }
   },
   {
    "id": "R16",
@@ -1023,7 +1039,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "lost",
+    "why": "The evidence shows only an h_re name and declaration, with nothing about h_rdata timing or holding within 2 clocks."
+   }
   },
   {
    "id": "R21",
@@ -1178,7 +1198,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "changed",
+    "why": "BUILD is at address 0x004 as asked, but the evidence does not show it reads USR_ACCESSE2 or is read-only."
+   }
   },
   {
    "id": "R24",
@@ -1235,7 +1259,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "changed",
+    "why": "A scratch register exists, but the evidence does not show the 32-bit read-back, RW access or reset to 0."
+   }
   },
   {
    "id": "R25",
@@ -1266,7 +1294,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "carried",
+    "why": "The spec names the Kria KR260 and the constraints file uses the board's own pins file, so the board is kept."
+   }
   },
   {
    "id": "R26",
@@ -1417,7 +1449,11 @@
     }
    },
    "first_change": "summary",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "changed",
+    "why": "The spec keeps the output-room limit, but the build comment only says a run of n samples answers with an ack, with nothing about leaving the rest in the input FIFO."
+   }
   },
   {
    "id": "A2",
