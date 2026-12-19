@@ -1,0 +1,2276 @@
+{
+ "run": "results/333_rate_baseline/records/p2_bram_rom_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "A ROM of 1,024 words of 32 bits, filled from `data/rom_init.hex` (one hex word per line) when the FPGA is configured (read the file with `$readmemh`).",
+   "items": [
+    {
+     "text": "rom_init",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1,024",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:65: - ROM of 1024 x 32 bits initialised with $readmemh from data/rom_init.hex at configuration."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p2_bram_rom_core.sv:8: parameter string       ROM_FILE      = \"data/rom_init.hex\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "A RAM of 1,024 words of 32 bits. Its power-up contents must be defined: word *i* holds 0xC0DE0000 + *i* straight after configuration, before anyone writes to it.",
+   "items": [
+    {
+     "text": "0xC0DE0000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1,024",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:69: - RAM of 1024 x 32 bits; word i is initialised to 0xC0DE0000 + i at configuration."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p2_bram_rom_bench.py:165: assert got == 0xC0DE0000 + i, f\"RAM[{i}] = 0x{got:x}\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "The host reads and writes both memories one word at a time through an address register, with an optional auto-increment.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:9: - The host reads and writes both memories one word at a time through an address register, with an optional auto-increment."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p2_bram_rom_core.sv:2: // Register port in clk domain: writes take effect the clock after h_we; h_rdata shows the",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "It counts the words that read back wrong, and remembers the address of the first one.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:11: for a number of passes I choose. It counts the words that read back wrong, and remembers the address of the first one. A control bit injects a fault on purpose "
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p2_bram_rom_core.sv:192: // Reading: first_err is the address of the first wrong word since START",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "Registers (from 0x010):",
+   "items": [
+    {
+     "text": "0x010",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:246: text: MEM_ADDR is a 10-bit read/write register at 0x010."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p2_bram_rom_bench.py:287: await b.cycle(we=1, addr=SCRATCH, wdata=0x01020304)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "0x010 MEM_ADDR RW word address, 10 bits",
+   "items": [
+    {
+     "text": "MEM_ADDR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x010",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "10 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:66: - ROM_DATA read returns the word at MEM_ADDR as it is before the increment; with"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p2_bram_rom_bench.py:16: MEM_ADDR, ROM_DATA, RAM_DATA, MEM_CTRL = 0x10, 0x14, 0x18, 0x1C",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "0x014 ROM_DATA RO the ROM word at MEM_ADDR; with AUTOINC, a read then adds 1 to MEM_ADDR (wraps at 1,024)",
+   "items": [
+    {
+     "text": "ROM_DATA",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MEM_ADDR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "AUTOINC",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x014",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1,024",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:66: - ROM_DATA read returns the word at MEM_ADDR as it is before the increment; with"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p2_bram_rom_core.sv:158: // AUTOINC on ROM_DATA / RAM_DATA read (RAM read while BUSY returns 0 and does not increment)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "0x018 RAM_DATA RW read or write the RAM word at MEM_ADDR; with AUTOINC, each access then adds 1 to MEM_ADDR",
+   "items": [
+    {
+     "text": "RAM_DATA",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MEM_ADDR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "AUTOINC",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x018",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:70: - RAM_DATA read or write accesses the word at MEM_ADDR; with AUTOINC set, each access"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p2_bram_rom_core.sv:158: // AUTOINC on ROM_DATA / RAM_DATA read (RAM read while BUSY returns 0 and does not increment)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "0x01C MEM_CTRL RW bit 0 AUTOINC",
+   "items": [
+    {
+     "text": "MEM_CTRL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "AUTOINC",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01C",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:129: name: MEM_CTRL"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p2_bram_rom_bench.py:16: MEM_ADDR, ROM_DATA, RAM_DATA, MEM_CTRL = 0x10, 0x14, 0x18, 0x1C",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R10",
+   "source": "request",
+   "question": null,
+   "text": "0x020 MARCH_CTRL RW bit 0 START (self-clearing; clears the counters), bit 1 INJECT_FAULT",
+   "items": [
+    {
+     "text": "MARCH_CTRL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "INJECT_FAULT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "0x020",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:134: name: MARCH_CTRL"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/p2_bram_rom_bench.py:17: MARCH_CTRL, PASSES, STATUS, ERRS, FIRST = 0x20, 0x24, 0x28, 0x2C, 0x30",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R11",
+   "source": "request",
+   "question": null,
+   "text": "0x024 MARCH_PASSES RW number of passes, 1 to 65,535",
+   "items": [
+    {
+     "text": "MARCH_PASSES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "0x024",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "65,535",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:80: - The pass count used is max(1, MARCH_PASSES); MARCH_PASSES keeps the value written,"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/p2_bram_rom_bench.py:386: async def test_march_passes_zero(dut):",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R12",
+   "source": "request",
+   "question": null,
+   "text": "0x028 MARCH_STATUS RO bit 0 BUSY, bit 1 DONE, bits 31:16 passes completed",
+   "items": [
+    {
+     "text": "MARCH_STATUS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x028",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:144: name: MARCH_STATUS"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p2_bram_rom_core.sv:89: // ---------------- RAM port: the test owns it while BUSY ----------------",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R13",
+   "source": "request",
+   "question": null,
+   "text": "0x02C MARCH_ERRS RO words that read wrong, since START",
+   "items": [
+    {
+     "text": "MARCH_ERRS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02C",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:73: - START write of 1 clears MARCH_ERRS, passes completed and DONE, sets MARCH_FIRST_ERR"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p2_bram_rom_core.sv:170: if (h_wdata[0] && !busy) begin     // START (ignored while BUSY)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R14",
+   "source": "request",
+   "question": null,
+   "text": "0x030 MARCH_FIRST_ERR RO address of the first wrong word, 0xFFFFFFFF if none",
+   "items": [
+    {
+     "text": "MARCH_FIRST_ERR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "0x030",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0xFFFFFFFF",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:73: - START write of 1 clears MARCH_ERRS, passes completed and DONE, sets MARCH_FIRST_ERR"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/p2_bram_rom_bench.py:17: MARCH_CTRL, PASSES, STATUS, ERRS, FIRST = 0x20, 0x24, 0x28, 0x2C, 0x30",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R15",
+   "source": "request",
+   "question": null,
+   "text": "**How I check it:** straight after programming, before any write, the script reads all 1,024 ROM words and all 1,024 RAM words and compares them with the file and with 0xC0DE0000 + *i*.",
+   "items": [
+    {
+     "text": "0xC0DE0000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1,024",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:69: - RAM of 1024 x 32 bits; word i is initialised to 0xC0DE0000 + i at configuration."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p2_bram_rom_bench.py:165: assert got == 0xC0DE0000 + i, f\"RAM[{i}] = 0x{got:x}\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R16",
+   "source": "request",
+   "question": null,
+   "text": "Then it writes and reads back some patterns, runs the March test for 200 passes with no fault (zero errors expected), and runs it for 3 passes with the fault injected (errors expected).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:29: Then it writes and reads back some patterns, runs the March test for 200 passes with no fault (zero errors expected), and runs it for 3 passes with the fault in"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/p2_bram_rom_bench.py:386: async def test_march_passes_zero(dut):",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R17",
+   "source": "request",
+   "question": null,
+   "text": "Afterwards the RAM must hold all zeros, which is where March C- leaves it.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:29: Then it writes and reads back some patterns, runs the March test for 200 passes with no fault (zero errors expected), and runs it for 3 passes with the fault in"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p2_bram_rom_core.sv:1: // p2_bram_rom_core: register core with ROM, RAM and a March C- memory test.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R18",
+   "source": "request",
+   "question": null,
+   "text": "There is no UART on this board.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:33: There is no UART on this board. I reach the design from the PC over the JTAG cable, through the register bus module in"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "design.xdc:1: ## design.xdc: generated by the core's board_constraints tool from the board's master XDC",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R19",
+   "source": "request",
+   "question": null,
+   "text": "I reach the design from the PC over the JTAG cable, through the register bus module in `data/jtag_bus.sv` (the one we already use on this board; please use it unchanged).",
+   "items": [
+    {
+     "text": "jtag_bus",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:11: note: free-running, all logic in this one domain (jtag_bus crosses TCK internally)"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p2_bram_rom_top.sv:19: jtag_bus u_bus (",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R20",
+   "source": "request",
+   "question": null,
+   "text": "It gives the design a simple register port in the clock domain of the `clk` you give it (a free-running clock; hold `rst` for a few clocks at start): `h_we` and `h_re` pulses, `h_addr[11:0]` (byte addresses), `h_wdata[31:0]` and `h_rdata[31:0]`.",
+   "items": [
+    {
+     "text": "clk",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "rst",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_we",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_re",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_addr",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_wdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_rdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:7: - name: clk"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p2_bram_rom_core.sv:2: // Register port in clk domain: writes take effect the clock after h_we; h_rdata shows the",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R21",
+   "source": "request",
+   "question": null,
+   "text": "All registers are 32 bits on 4-byte steps.",
+   "items": [
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:65: - ROM of 1024 x 32 bits initialised with $readmemh from data/rom_init.hex at configuration."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p2_bram_rom_core.sv:5: parameter logic [31:0] DESIGN_ID     = 32'h20920001,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R22",
+   "source": "request",
+   "question": null,
+   "text": "A write takes effect the clock after `h_we`.",
+   "items": [
+    {
+     "text": "h_we",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:45: - name: h_we"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p2_bram_rom_core.sv:2: // Register port in clk domain: writes take effect the clock after h_we; h_rdata shows the",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R23",
+   "source": "request",
+   "question": null,
+   "text": "After `h_re`, `h_rdata` must show the addressed register within 2 clocks and hold it.",
+   "items": [
+    {
+     "text": "h_re",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_rdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "2 clocks",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:48: - name: h_re"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p2_bram_rom_core.sv:3: // addressed register 2 clocks after h_re (strobe edge E0, data after E1) and holds it.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R24",
+   "source": "request",
+   "question": null,
+   "text": "Unmapped addresses read 0 and ignore writes.",
+   "items": [
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignore",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:90: - Unmapped addresses read 0 and ignore writes."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p2_bram_rom_bench.py:258: # unmapped: read 0, writes ignored",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R25",
+   "source": "request",
+   "question": null,
+   "text": "0x000 ID RO the design ID given below",
+   "items": [
+    {
+     "text": "0x000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:460: text: ID at 0x000 reads 0x20920001."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p2_bram_rom_core.sv:3: // addressed register 2 clocks after h_re (strobe edge E0, data after E1) and holds it.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R26",
+   "source": "request",
+   "question": null,
+   "text": "0x004 BUILD RO the bitstream's USR_ACCESS word (the USR_ACCESSE2 primitive); I check it against the build record before every test",
+   "items": [
+    {
+     "text": "BUILD",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "USR_ACCESS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "USR_ACCESSE2",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x004",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:91: - ID reads 0x20920001; BUILD reads the USR_ACCESSE2 word; SCRATCH reads back what"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "design.xdc:14: # with the 25 MHz board clock). The BUILD word is static after configuration,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R27",
+   "source": "request",
+   "question": null,
+   "text": "0x008 SCRATCH RW 32 bits, reads back what was written, resets to 0",
+   "items": [
+    {
+     "text": "SCRATCH",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x008",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:91: - ID reads 0x20920001; BUILD reads the USR_ACCESSE2 word; SCRATCH reads back what"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p2_bram_rom_bench.py:15: ID, BUILD, SCRATCH = 0x00, 0x04, 0x08",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R28",
+   "source": "request",
+   "question": null,
+   "text": "The board is the Kria KR260 (K26).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:49: The board is the Kria KR260 (K26). The two user LEDs are `led[1:0]`. The 25 MHz clock is the C3 pin. If the design drives the SFP+"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "design.xdc:2: ## (kr260-pins.xdc). Pins and I/O standards are the board's; do not edit pin numbers.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R29",
+   "source": "request",
+   "question": null,
+   "text": "The two user LEDs are `led[1:0]`.",
+   "items": [
+    {
+     "text": "led",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:34: - name: led"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p2_bram_rom_core.sv:17: output logic [1:0]  led,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R30",
+   "source": "request",
+   "question": null,
+   "text": "The 25 MHz clock is the C3 pin.",
+   "items": [
+    {
+     "text": "25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:33: board_pin_role: 25 MHz clock, pin C3"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "design.xdc:14: # with the 25 MHz board clock). The BUILD word is static after configuration,",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R31",
+   "source": "request",
+   "question": null,
+   "text": "If the design drives the SFP+ `sfp_tx_disable` pin, it holds it at 1 (laser off) at all times, and it uses no GT transceiver channel, at most the GT reference clock buffer.",
+   "items": [
+    {
+     "text": "sfp_tx_disable",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:38: - name: sfp_tx_disable"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p2_bram_rom_core.sv:18: output logic        sfp_tx_disable",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "The specification gives reset values for MEM_ADDR, MEM_CTRL, MARCH_CTRL, MARCH_PASSES, MARCH_STATUS, MARCH_ERRS and MARCH_FIRST_ERR, but no register offsets and no access types, so the offsets in the proposed default cannot be confirmed.",
+   "items": [
+    {
+     "text": "MEM_ADDR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MEM_CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MARCH_CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MARCH_PASSES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "MARCH_STATUS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "MARCH_ERRS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "MARCH_FIRST_ERR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: not specified. The specification gives reset values for MEM_ADDR, MEM_CTRL, MARCH_CTRL, MARCH_PASSES, MARCH_STATUS, MARCH_ERRS and MARCH_FIRST_ERR, but no r"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:574: answer: 'not specified. The specification gives reset values for MEM_ADDR, MEM_CTRL,"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:66: - ROM_DATA read returns the word at MEM_ADDR as it is before the increment; with"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/p2_bram_rom_bench.py:16: MEM_ADDR, ROM_DATA, RAM_DATA, MEM_CTRL = 0x10, 0x14, 0x18, 0x1C",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q1",
+   "text": "It also contradicts the proposed default's 32-bit width: MEM_ADDR is 10 bits, and MARCH_PASSES is 16 bits.",
+   "items": [
+    {
+     "text": "MEM_ADDR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MARCH_PASSES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "10 bits",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "16 bits",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: not specified. The specification gives reset values for MEM_ADDR, MEM_CTRL, MARCH_CTRL, MARCH_PASSES, MARCH_STATUS, MARCH_ERRS and MARCH_FIRST_ERR, but no r"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:574: answer: 'not specified. The specification gives reset values for MEM_ADDR, MEM_CTRL,"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:66: - ROM_DATA read returns the word at MEM_ADDR as it is before the increment; with"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/p2_bram_rom_bench.py:16: MEM_ADDR, ROM_DATA, RAM_DATA, MEM_CTRL = 0x10, 0x14, 0x18, 0x1C",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q3",
+   "text": "Top-level module is named `p2_bram_rom_top` in `rtl/p2_bram_rom_top.sv`.",
+   "items": [
+    {
+     "text": "p2_bram_rom_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Top-level module is named `p2_bram_rom_top` in `rtl/p2_bram_rom_top.sv`. The register-port core is a separate module `p2_bram_rom_core` in `rtl/p2_bram_rom_"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:590: answer: Top-level module is named `p2_bram_rom_top` in `rtl/p2_bram_rom_top.sv`."
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: p2_bram_rom_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p2_bram_rom_top.sv:1: // p2_bram_rom_top: JTAG register bus + power-up reset generator + register core.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q3",
+   "text": "The register-port core is a separate module `p2_bram_rom_core` in `rtl/p2_bram_rom_core.sv`.",
+   "items": [
+    {
+     "text": "p2_bram_rom_core",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Top-level module is named `p2_bram_rom_top` in `rtl/p2_bram_rom_top.sv`. The register-port core is a separate module `p2_bram_rom_core` in `rtl/p2_bram_rom_"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:591: The register-port core is a separate module `p2_bram_rom_core` in `rtl/p2_bram_rom_core.sv`."
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:63: unchanged and the register-port core p2_bram_rom_core in rtl/p2_bram_rom_core.sv."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p2_bram_rom_core.sv:1: // p2_bram_rom_core: register core with ROM, RAM and a March C- memory test.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q3",
+   "text": "Files are SystemVerilog (`.sv`).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Top-level module is named `p2_bram_rom_top` in `rtl/p2_bram_rom_top.sv`. The register-port core is a separate module `p2_bram_rom_core` in `rtl/p2_bram_rom_"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:592: Files are SystemVerilog (`.sv`). The proposed default ('top' in rtl/top.sv, mem_regs.sv,"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:62: - Top module p2_bram_rom_top in rtl/p2_bram_rom_top.sv instantiates data/jtag_bus.sv"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/test_p2_bram_rom_r1_rtl.py:11: sources = sorted((DESIGN_DIR / \"rtl\").glob(\"*.sv\"))",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q3",
+   "text": "The proposed default ('top' in rtl/top.sv, mem_regs.sv, march.sv) does not match the specification.",
+   "items": [
+    {
+     "text": "mem_regs",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Top-level module is named `p2_bram_rom_top` in `rtl/p2_bram_rom_top.sv`. The register-port core is a separate module `p2_bram_rom_core` in `rtl/p2_bram_rom_"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:592: Files are SystemVerilog (`.sv`). The proposed default ('top' in rtl/top.sv, mem_regs.sv,"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:62: - Top module p2_bram_rom_top in rtl/p2_bram_rom_top.sv instantiates data/jtag_bus.sv"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/p2_bram_rom_bench.py:88: for a in (ID, SCRATCH, MEM_ADDR, MEM_CTRL, MARCH_CTRL, PASSES, STATUS, ERRS, FIRST):",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q4",
+   "text": "No, the proposed default is wrong on the address.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: No, the proposed default is wrong on the address. The fault is injected at address 5, not 0x155. It produces one wrong word per pass, so a 3-pass run gives "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:600: answer: No, the proposed default is wrong on the address. The fault is injected"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:82: - INJECT_FAULT makes the test expect a wrong value at address 5 (FAULT_ADDR) once"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p2_bram_rom_core.sv:192: // Reading: first_err is the address of the first wrong word since START",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q4",
+   "text": "The fault is injected at address 5, not 0x155.",
+   "items": [
+    {
+     "text": "0x155",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: No, the proposed default is wrong on the address. The fault is injected at address 5, not 0x155. It produces one wrong word per pass, so a 3-pass run gives "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:601: at address 5, not 0x155. It produces one wrong word per pass, so a 3-pass run"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:82: - INJECT_FAULT makes the test expect a wrong value at address 5 (FAULT_ADDR) once"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p2_bram_rom_bench.py:415: addrs = [0x2A5, 0x011, 0x3F0, 0x155]",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "carried"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q4",
+   "text": "It produces one wrong word per pass, so a 3-pass run gives 3 errors in total.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: No, the proposed default is wrong on the address. The fault is injected at address 5, not 0x155. It produces one wrong word per pass, so a 3-pass run gives "
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:601: at address 5, not 0x155. It produces one wrong word per pass, so a 3-pass run"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:83: per pass, giving one wrong word per pass."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p2_bram_rom_core.sv:192: // Reading: first_err is the address of the first wrong word since START",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q4",
+   "text": "Only the first pass sets MARCH_FIRST_ERR, to 5.",
+   "items": [
+    {
+     "text": "MARCH_FIRST_ERR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: not specified. The specification gives reset values for MEM_ADDR, MEM_CTRL, MARCH_CTRL, MARCH_PASSES, MARCH_STATUS, MARCH_ERRS and MARCH_FIRST_ERR, but no r"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:575: MARCH_CTRL, MARCH_PASSES, MARCH_STATUS, MARCH_ERRS and MARCH_FIRST_ERR, but no"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:73: - START write of 1 clears MARCH_ERRS, passes completed and DONE, sets MARCH_FIRST_ERR"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p2_bram_rom_core.sv:39: logic [31:0] first_err   = 32'hFFFF_FFFF;",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q5",
+   "text": "Host RAM access while BUSY: RAM_DATA writes are ignored and RAM_DATA reads return 0, because the march test owns the RAM.",
+   "items": [
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RAM_DATA",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: Partly specified. Host RAM access while BUSY: RAM_DATA writes are ignored and RAM_DATA reads return 0, because the march test owns the RAM. MEM_ADDR can sti"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:608: what happens on host RAM access while BUSY?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:74: to 0xFFFFFFFF, sets BUSY, and START reads back 0."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p2_bram_rom_core.sv:89: // ---------------- RAM port: the test owns it while BUSY ----------------",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q5",
+   "text": "MEM_ADDR can still be written.",
+   "items": [
+    {
+     "text": "MEM_ADDR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: not specified. The specification gives reset values for MEM_ADDR, MEM_CTRL, MARCH_CTRL, MARCH_PASSES, MARCH_STATUS, MARCH_ERRS and MARCH_FIRST_ERR, but no r"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:574: answer: 'not specified. The specification gives reset values for MEM_ADDR, MEM_CTRL,"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:66: - ROM_DATA read returns the word at MEM_ADDR as it is before the increment; with"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p2_bram_rom_bench.py:16: MEM_ADDR, ROM_DATA, RAM_DATA, MEM_CTRL = 0x10, 0x14, 0x18, 0x1C",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q5",
+   "text": "The spec does not say what happens when the host writes MARCH_STATUS, MARCH_ERRS or MARCH_FIRST_ERR, so the proposed default's claim that those writes are ignored is not confirmed.",
+   "items": [
+    {
+     "text": "MARCH_STATUS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "MARCH_ERRS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "MARCH_FIRST_ERR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: not specified. The specification gives reset values for MEM_ADDR, MEM_CTRL, MARCH_CTRL, MARCH_PASSES, MARCH_STATUS, MARCH_ERRS and MARCH_FIRST_ERR, but no r"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:575: MARCH_CTRL, MARCH_PASSES, MARCH_STATUS, MARCH_ERRS and MARCH_FIRST_ERR, but no"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:144: name: MARCH_STATUS"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p2_bram_rom_core.sv:170: if (h_wdata[0] && !busy) begin     // START (ignored while BUSY)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A14",
+   "source": "answer",
+   "question": "q6",
+   "text": "The pass count used is max(1, value), and the MARCH_PASSES register keeps the value written (0).",
+   "items": [
+    {
+     "text": "MARCH_PASSES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: not specified. The specification gives reset values for MEM_ADDR, MEM_CTRL, MARCH_CTRL, MARCH_PASSES, MARCH_STATUS, MARCH_ERRS and MARCH_FIRST_ERR, but no r"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:575: MARCH_CTRL, MARCH_PASSES, MARCH_STATUS, MARCH_ERRS and MARCH_FIRST_ERR, but no"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:80: - The pass count used is max(1, MARCH_PASSES); MARCH_PASSES keeps the value written,"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/p2_bram_rom_bench.py:386: async def test_march_passes_zero(dut):",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A15",
+   "source": "answer",
+   "question": "q8",
+   "text": "The ROM_DATA read returns the word at MEM_ADDR as it is before the increment, because the increment happens after the data is captured.",
+   "items": [
+    {
+     "text": "ROM_DATA",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MEM_ADDR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: Yes. The ROM_DATA read returns the word at MEM_ADDR as it is before the increment, because the increment happens after the data is captured."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:631: - question: Does ROM_DATA with AUTOINC return the word at the old MEM_ADDR?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:66: - ROM_DATA read returns the word at MEM_ADDR as it is before the increment; with"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p2_bram_rom_core.sv:158: // AUTOINC on ROM_DATA / RAM_DATA read (RAM read while BUSY returns 0 and does not increment)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  }
+ ],
+ "not_elicited": [
+  {
+   "text": "MEM_ADDR is 10 bits; the upper bits of a write are ignored and read as 0. With AUTOINC, MEM_ADDR wraps from 1023 to 0."
+  },
+  {
+   "text": "ROM_DATA read returns the word at MEM_ADDR in the same two-clock read latency as any register; writes to ROM_DATA are ignored. A read of ROM_DATA with AUTOINC increments MEM_ADDR after the data is captured; a read without AUTOINC does not change MEM_ADDR."
+  },
+  {
+   "text": "A RAM_DATA write with AUTOINC stores at the old MEM_ADDR and then increments; a RAM_DATA read does the same for reads."
+  },
+  {
+   "text": "MARCH_PASSES of 0 is treated as 1; the register keeps the value written (the pass count used is max(1, value)). Values above 65,535 cannot be written (16 bits)."
+  },
+  {
+   "text": "START while BUSY is ignored. START clears MARCH_ERRS, MARCH_FIRST_ERR (to 0xFFFFFFFF), passes completed and DONE. BUSY is high for the whole test, DONE rises when the last pass has finished and BUSY falls in the same clock."
+  },
+  {
+   "text": "INJECT_FAULT makes the test see one wrong word per pass at address 5; that error counts in MARCH_ERRS and, on the first pass, sets MARCH_FIRST_ERR to 5. The fault is injected only in the checker's compare, never in the stored data, so the RAM ends all zero as March C- leaves it."
+  },
+  {
+   "text": "March C- is: up(w0); up(r0,w1); up(r1,w0); down(r0,w1); down(r1,w0); down(r0), with the all-zero background and then the all-one background as the data.  One pass is both backgrounds."
+  },
+  {
+   "text": "The memory clock is the register bus clock. Block RAM read latency is 1 clock; the bus read data is registered so that h_rdata is valid 2 clocks after h_re."
+  },
+  {
+   "text": "Names and files: the top-level module is named `p2_bram_rom_top` in `rtl/p2_bram_rom_top.sv`; the register-port core (the logic behind the `h_*` port, with no vendor primitive) is a separate module named `p2_bram_rom_core` in `rtl/p2_bram_rom_core.sv`, with ports `clk`, `rst` (active high), `h_we`, `h_re`, `h_addr[11:0]`, `h_wdata[31:0]`, `h_rdata[31:0]` and the design's own signals. Files are SystemVerilog (`.sv`). The bench drives the core."
+  }
+ ]
+}
