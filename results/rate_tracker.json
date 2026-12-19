@@ -1,0 +1,344 @@
+{
+ "schema": "fpga-design-agent/rate-tracker/v1",
+ "rounds": [
+  {
+   "round": "333-partial-2026-12-19",
+   "brief": 333,
+   "date": "2026-12-19",
+   "main_commit": "809f669f44350c572d97845804770263f2527155",
+   "prompts_pin": "8210e93",
+   "requirements": "loose",
+   "customer": "model oracle",
+   "pilots": {
+    "k": 1,
+    "n": 6,
+    "of_planned": 18,
+    "wilson95": [
+     0.03,
+     0.564
+    ],
+    "per_design": {
+     "p1_clkmeter": {
+      "made": 1,
+      "k": 0,
+      "wilson95": [
+       0.0,
+       0.793
+      ]
+     },
+     "p2_bram_rom": {
+      "made": 1,
+      "k": 1,
+      "wilson95": [
+       0.207,
+       1.0
+      ]
+     },
+     "p3_crc_engine": {
+      "made": 1,
+      "k": 0,
+      "wilson95": [
+       0.0,
+       0.793
+      ]
+     },
+     "p4_fir_dsp": {
+      "made": 1,
+      "k": 0,
+      "wilson95": [
+       0.0,
+       0.793
+      ]
+     },
+     "p5_async_fifo": {
+      "made": 1,
+      "k": 0,
+      "wilson95": [
+       0.0,
+       0.793
+      ]
+     },
+     "p6_glitchfree_mux": {
+      "made": 1,
+      "k": 0,
+      "wilson95": [
+       0.0,
+       0.793
+      ]
+     }
+    }
+   },
+   "benchmark_dev": {
+    "k_both": 0,
+    "n_made": 0,
+    "runnable": 16,
+    "of_16": 16,
+    "wilson95_of_made": [
+     0.0,
+     1.0
+    ],
+    "not_run_sw0": [],
+    "k_primary": 0,
+    "k_grader": 0
+   },
+   "per_run": [
+    {
+     "design": "p1_clkmeter",
+     "run": 1,
+     "primary": false,
+     "bench_success": null,
+     "stop": "stage 2 visited more than 5 times; last failing gate: design standards; owned by the rtl role",
+     "stage_reached": 2,
+     "statements_327": {
+      "stated": 47,
+      "carried": 36,
+      "changed": 3,
+      "lost": 8,
+      "not_elicited": 6,
+      "items_given": 83,
+      "items_verbatim": 78,
+      "items_paraphrased": 0,
+      "items_dropped": 5
+     },
+     "customer_gate": {
+      "ok": false,
+      "applies": true,
+      "problems": [
+       "customer requirement CUST-35, CUST-36 (REQ-43): analysis did not pass (fail)",
+       "customer requirement CUST-52 (REQ-41): analysis did not pass (fail)",
+       "customer requirement CUST-53 (REQ-42): analysis did not pass (fail)"
+      ],
+      "hardware": [
+       "REQ-13",
+       "REQ-14",
+       "REQ-25"
+      ],
+      "note": ""
+     },
+     "customer_reqs_failed_visits_added": 0,
+     "wns_ns": null,
+     "whs_ns": null,
+     "wall_s": 1596.3,
+     "usage_before": "75",
+     "usage_after": "77",
+     "stop_class": "other",
+     "stop_class_note": "design standards STD-CLK-01 (xpm_cdc_array_single src_clk tied to 1'b0) at the stop; customer gate also failed, on post_route:setup evidence only (REQ-41/42/43), so 338 is present too"
+    },
+    {
+     "design": "p2_bram_rom",
+     "run": 1,
+     "primary": true,
+     "bench_success": null,
+     "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+     "stage_reached": 8,
+     "statements_327": {
+      "stated": 46,
+      "carried": 25,
+      "changed": 12,
+      "lost": 9,
+      "not_elicited": 9,
+      "items_given": 95,
+      "items_verbatim": 78,
+      "items_paraphrased": 5,
+      "items_dropped": 12
+     },
+     "customer_gate": {
+      "ok": true,
+      "applies": true,
+      "problems": [],
+      "hardware": [
+       "REQ-31"
+      ],
+      "note": ""
+     },
+     "customer_reqs_failed_visits_added": 0,
+     "wns_ns": 4.373,
+     "whs_ns": 0.015,
+     "wall_s": 2542.4,
+     "usage_before": "75",
+     "usage_after": "77",
+     "stop_class": "success",
+     "stop_class_note": "stage 9 pause, every gate passing, customer gate ok"
+    },
+    {
+     "design": "p3_crc_engine",
+     "run": 1,
+     "primary": false,
+     "bench_success": null,
+     "stop": "stage 2 visited more than 5 times; last failing gate: other gates; owned by the rtl role; the same failure on 4 consecut",
+     "stage_reached": 3,
+     "statements_327": {
+      "stated": 34,
+      "carried": 24,
+      "changed": 7,
+      "lost": 3,
+      "not_elicited": 5,
+      "items_given": 69,
+      "items_verbatim": 62,
+      "items_paraphrased": 2,
+      "items_dropped": 5
+     },
+     "customer_gate": {
+      "ok": false,
+      "applies": true,
+      "problems": [
+       "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-07): analysis did not pass (fail)",
+       "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-40): analysis did not pass (fail)",
+       "customer requirement CUST-05, CUST-35, CUST-36 (REQ-25): analysis did not pass (fail)",
+       "customer requirement CUST-30 (REQ-22): analysis did not pass (fail)"
+      ],
+      "hardware": [
+       "REQ-19"
+      ],
+      "note": ""
+     },
+     "customer_reqs_failed_visits_added": 0,
+     "wns_ns": null,
+     "whs_ns": null,
+     "wall_s": 1742.6,
+     "usage_before": "77",
+     "usage_after": "78",
+     "stop_class": "gate-defer bug (338)",
+     "stop_class_note": "customer gate only: REQ-07/22/25/40 failed on post_route:setup evidence, no value at stage 2"
+    },
+    {
+     "design": "p4_fir_dsp",
+     "run": 1,
+     "primary": false,
+     "bench_success": null,
+     "stop": "stage 2 visited more than 5 times; last failing gate: other gates; owned by the rtl role; the same failure on 3 consecut",
+     "stage_reached": 2,
+     "statements_327": {
+      "stated": 39,
+      "carried": 29,
+      "changed": 7,
+      "lost": 3,
+      "not_elicited": 8,
+      "items_given": 68,
+      "items_verbatim": 65,
+      "items_paraphrased": 1,
+      "items_dropped": 2
+     },
+     "customer_gate": {
+      "ok": false,
+      "applies": true,
+      "problems": [
+       "customer requirement CUST-04, CUST-15, CUST-30 (REQ-07): analysis did not pass (fail)",
+       "customer requirement CUST-04, CUST-15 (REQ-07b): analysis did not pass (fail)",
+       "customer requirement CUST-30 (REQ-31): analysis did not pass (fail)"
+      ],
+      "hardware": [
+       "REQ-28",
+       "REQ-30"
+      ],
+      "note": ""
+     },
+     "customer_reqs_failed_visits_added": 0,
+     "wns_ns": null,
+     "whs_ns": null,
+     "wall_s": 3658.9,
+     "usage_before": "77",
+     "usage_after": "78",
+     "stop_class": "gate-defer bug (338)",
+     "stop_class_note": "customer gate only: REQ-07/07b/31 failed on post_route:setup evidence"
+    },
+    {
+     "design": "p5_async_fifo",
+     "run": 1,
+     "primary": false,
+     "bench_success": null,
+     "stop": "stage 2 visited more than 5 times; last failing gate: other gates; owned by the rtl role; the same failure on 4 consecut",
+     "stage_reached": 3,
+     "statements_327": {
+      "stated": 43,
+      "carried": 29,
+      "changed": 9,
+      "lost": 5,
+      "not_elicited": 10,
+      "items_given": 78,
+      "items_verbatim": 70,
+      "items_paraphrased": 3,
+      "items_dropped": 5
+     },
+     "customer_gate": {
+      "ok": false,
+      "applies": true,
+      "problems": [
+       "customer requirement CUST-01, CUST-34 (REQ-01): analysis did not pass (fail)",
+       "customer requirement CUST-01 (REQ-02): analysis did not pass (fail)",
+       "customer requirement CUST-01, CUST-19 (REQ-03): analysis did not pass (fail)",
+       "customer requirement CUST-19 (REQ-27): analysis did not pass (fail)",
+       "customer requirement CUST-19 (REQ-44): analysis did not pass (fail)",
+       "customer requirement CUST-44, CUST-45 (REQ-54): analysis did not pass (fail)",
+       "customer requirement CUST-44, CUST-45 (REQ-55): analysis did not pass (fail)"
+      ],
+      "hardware": [
+       "REQ-25",
+       "REQ-26",
+       "REQ-36",
+       "REQ-38"
+      ],
+      "note": ""
+     },
+     "customer_reqs_failed_visits_added": 0,
+     "wns_ns": null,
+     "whs_ns": null,
+     "wall_s": 5515.1,
+     "usage_before": "78",
+     "usage_after": "79",
+     "stop_class": "gate-defer bug (338)",
+     "stop_class_note": "customer gate only: REQ-01/02 on post_route:setup, REQ-03/27/44/54/55 on post_route:cdc"
+    },
+    {
+     "design": "p6_glitchfree_mux",
+     "run": 1,
+     "primary": false,
+     "bench_success": null,
+     "stop": "stage 2 visited more than 5 times; last failing gate: other gates; owned by the rtl role; the same failure on 2 consecut",
+     "stage_reached": 2,
+     "statements_327": {
+      "stated": 45,
+      "carried": 34,
+      "changed": 4,
+      "lost": 7,
+      "not_elicited": 8,
+      "items_given": 83,
+      "items_verbatim": 77,
+      "items_paraphrased": 1,
+      "items_dropped": 5
+     },
+     "customer_gate": {
+      "ok": false,
+      "applies": true,
+      "problems": [
+       "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+       "customer requirement CUST-02 (REQ-31): analysis did not pass (fail)"
+      ],
+      "hardware": [
+       "REQ-17",
+       "REQ-18",
+       "REQ-26"
+      ],
+      "note": ""
+     },
+     "customer_reqs_failed_visits_added": 0,
+     "wns_ns": null,
+     "whs_ns": null,
+     "wall_s": 2973.3,
+     "usage_before": "80",
+     "usage_after": "81",
+     "stop_class": "gate-defer bug (338)",
+     "stop_class_note": "customer gate: REQ-01/31 on post_route:setup (also post_synth methodology/cdc/exceptions gates not passing at the last build)"
+    }
+   ],
+   "status": "PARTIAL, paused by the planner (not a baseline): 6 of 34 runs, all pilots r1; gate-defer bug (338) dominates",
+   "gate_defer_338_runs": [
+    "p3_crc_engine",
+    "p4_fir_dsp",
+    "p5_async_fifo",
+    "p6_glitchfree_mux"
+   ],
+   "note": "Runs on code 809f669f4 (main 8c1128f6b + SW0 benchmark amendment). Classification by hand from trace__customer_gate.json and trace__trace.md. Rate with 338 runs excluded: p2 1 of 2 non-338 runs (p1, p2) -- coarse. No benchmark task run."
+  }
+ ]
+}
