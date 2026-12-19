@@ -2693,7 +2693,7 @@ def _node_gate(state: State) -> dict:
             detail.append("[given RTL] " + miss)
     elif n == 1:
         ev["arch"] = (rt.design / "ARCHITECTURE.md").is_file()
-        ev["arch_check"] = arch_mod.check_design(rt.design)
+        ev["arch_check"] = arch_mod.check_design(rt.design, rt.session.root / "boards" / rt.cfg.board if getattr(rt.cfg, "board", None) else None)     # brief 336
         if rt.cfg.design_plan and ev["arch_check"].get("ok"):      # closure-loop hook: plan the datapaths before any build
             from flow import timing_plan as _tp
             pr = _tp.plan_design(rt.design, require=True)

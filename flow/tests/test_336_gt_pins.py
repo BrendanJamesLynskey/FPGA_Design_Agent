@@ -41,10 +41,11 @@ def spec_for(tmp_path, with_gt=True):
 
 def test_import_writes_dedicated_pins_with_no_standard_and_the_quad(tmp_path):
     text = imp.build(spec_for(tmp_path), tmp_path)
-    assert "#set_property -dict { PACKAGE_PIN Y6 } [get_ports { mgt_refclk_p }]" in text
+    import re
+    assert re.search(r"#set_property -dict \{ PACKAGE_PIN Y6\s+\} \[get_ports \{ mgt_refclk_p \}\]", text)
     assert "dedicated transceiver pin" in text and "quad 224" in text and "no I/O standard" in text
     assert "IOSTANDARD" not in "".join(l for l in text.splitlines() if "mgt_refclk_p" in l and l.startswith("#set_property"))
-    assert "PACKAGE_PIN T2 } [get_ports { mgt_rx_p }]" in text
+    assert re.search(r"PACKAGE_PIN T2\s+\} \[get_ports \{ mgt_rx_p \}\]", text)
 
 
 def test_import_still_never_invents_a_standard_for_any_other_pin(tmp_path):

@@ -53,6 +53,41 @@ def parse_xdc(text: str) -> tuple[dict[str, tuple[str, str]], dict[str, list[str
     return ports, sections
 
 
+# Brief 336: a dedicated transceiver pin (MGTREFCLK, GTH RX/TX) takes PACKAGE_PIN and no IOSTANDARD (UG576). The board's pin file lists one as
+# ``#set_property -dict { PACKAGE_PIN Y6 } [get_ports { sfp_mgt_refclk_p }]; # ...; dedicated transceiver pin (quad 224), no I/O standard``.
+_GT_MASTER = re.compile(r"^#*\s*set_property\s+-dict\s*\{\s*PACKAGE_PIN\s+(\w+)\s*\}\s*\[get_ports\s*\{?\s*((?:[^\s{}\[\]]|\[\d+\])+)\s*\}?\s*\].*?"
+                        r"dedicated transceiver pin \(quad (\w+)\)")
+def parse_gt_pins(text: str) -> dict[str, dict[str, str]]:
+    """``{port: {pin, quad}}`` for the dedicated transceiver pins a board's pin file lists (brief 336), whatever the I/O standard rule."""
+    out: dict[str, dict[str, str]] = {}
+    for line in text.splitlines():
+        m = _GT_MASTER.match(line.strip())
+        if m:
+            out[m.group(2)] = {"pin": m.group(1), "quad": m.group(3)}
+    return out
+
+
+def board_gt_pins(board_dir: Path) -> dict[str, Any]:
+    """The board's transceiver pins: ``ports`` (master name -> {pin, quad}), ``refclk_p`` and ``refclk_n`` (package pins of the MGTREFCLK pairs, from the pin file and
+    from board.yaml ``gt.*.refclk``), ``all`` (every transceiver pin)."""
+    board = yaml.safe_load((board_dir / "board.yaml").read_text())
+    try:
+        ports = parse_gt_pins((board_dir / board["master_xdc"]).read_text())
+    except OSError:
+        ports = {}
+    rp = {v["pin"] for k, v in ports.items() if re.search(r"refclk\w*_p$|refclk\d*p$", k, re.I)}
+    rn = {v["pin"] for k, v in ports.items() if re.search(r"refclk\w*_n$|refclk\d*n$", k, re.I)}
+    for lane in (board.get("gt") or {}).values():
+        rc = (lane or {}).get("refclk") or {}
+        if rc.get("p"):
+            rp.add(str(rc["p"]))
+        if rc.get("n"):
+            rn.add(str(rc["n"]))
+    return {"ports": ports, "refclk_p": rp, "refclk_n": rn, "all": {v["pin"] for v in ports.values()} | rp | rn}
+
+
+
+
 def doc_id(source: str) -> str:
     return source.split()[0] if source.split() else ""
 

@@ -4,7 +4,7 @@
 ##   B58A_XDC: https://raw.githubusercontent.com/BrendanJamesLynskey/FPGA_Design_Agent/78314d91955d9c573fc4f361749c08df3ed6017f/designs/b58a_trigger/design.xdc (sha256 62c1e380c097...; this repository (MIT); its header says the pins come from the AMD kr260_carrier 1.1 and kr260_som 1.1 board files (Apache-2.0, shipped with Vivado), mapped from SOM pins to package pins); supplies the 25 MHz clock input, the two PL Ethernet ports (RGMII) and the two user LEDs; built (results/b58a), not run on the board
 ##   B96_XDC: https://raw.githubusercontent.com/BrendanJamesLynskey/FPGA_Design_Agent/78314d91955d9c573fc4f361749c08df3ed6017f/designs/b96_kr260_10g/design.xdc (sha256 4dec8c5ba8f6...; this repository (MIT); the SFP+ control and I2C pins; the board run of 2026-11-17 (results/b96/hw/stage3.json) used them and the module's EEPROM and DDM were read); supplies the SFP+ cage J24 control and I2C pins (LVCMOS33)
 ## Every port is commented out in the vendor style: the agent's board_constraints tool writes the lines a design uses.
-## Left out because no source gives its I/O standard (a standard is never invented): sfp_mgt_refclk_p on Y6 (B96_XDC); sfp_mgt_refclk_n on Y5 (B96_XDC); sfp_rx_p on T2 (B96_XDC); sfp_rx_n on T1 (B96_XDC); sfp_tx_p on R4 (B96_XDC); sfp_tx_n on R3 (B96_XDC)
+## Dedicated transceiver pins (PACKAGE_PIN only, no IOSTANDARD: UG576) are written without a standard. Quad 224: pins from B96_XDC, quad from boards/kr260/board.yaml gt.sfp (GTHE4_CHANNEL_X0Y6, MGTREFCLK0 of quad 224)
 
 
 ## PL clock (25 MHz; the frequency is unconfirmed)
@@ -21,6 +21,14 @@
 #set_property -dict { PACKAGE_PIN A10   IOSTANDARD LVCMOS33   } [get_ports { sfp_tx_fault }]; # B96_XDC: sfp_tx_fault
 #set_property -dict { PACKAGE_PIN AB11  IOSTANDARD LVCMOS33   } [get_ports { sfp_i2c_scl }]; # B96_XDC: sfp_i2c_scl
 #set_property -dict { PACKAGE_PIN AC11  IOSTANDARD LVCMOS33   } [get_ports { sfp_i2c_sda }]; # B96_XDC: sfp_i2c_sda
+
+## SFP+ cage J24 transceiver (GTH, quad 224, lane GTHE4_CHANNEL_X0Y6; dedicated pins, no I/O standard)
+#set_property -dict { PACKAGE_PIN Y6    } [get_ports { sfp_mgt_refclk_p }]; # B96_XDC: sfp_mgt_refclk_p; dedicated transceiver pin (quad 224), no I/O standard
+#set_property -dict { PACKAGE_PIN Y5    } [get_ports { sfp_mgt_refclk_n }]; # B96_XDC: sfp_mgt_refclk_n; dedicated transceiver pin (quad 224), no I/O standard
+#set_property -dict { PACKAGE_PIN T2    } [get_ports { sfp_rx_p }]; # B96_XDC: sfp_rx_p; dedicated transceiver pin (quad 224), no I/O standard
+#set_property -dict { PACKAGE_PIN T1    } [get_ports { sfp_rx_n }]; # B96_XDC: sfp_rx_n; dedicated transceiver pin (quad 224), no I/O standard
+#set_property -dict { PACKAGE_PIN R4    } [get_ports { sfp_tx_p }]; # B96_XDC: sfp_tx_p; dedicated transceiver pin (quad 224), no I/O standard
+#set_property -dict { PACKAGE_PIN R3    } [get_ports { sfp_tx_n }]; # B96_XDC: sfp_tx_n; dedicated transceiver pin (quad 224), no I/O standard
 
 ## PL Ethernet port A (PHY2, J10B, RGMII, 1.8 V; built, not run)
 #set_property -dict { PACKAGE_PIN D4    IOSTANDARD LVCMOS18   } [get_ports { a_rxc }]; # B58A_XDC: a_rxc

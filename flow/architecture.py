@@ -433,7 +433,39 @@ def approval_status(design: Path) -> tuple[bool, str]:
     return True, ""
 
 
-def check_design(design: Path) -> dict[str, Any]:
+def gt_refclk_board_problems(data: Any, board_dir: Path | None) -> list[str]:
+    """Brief 336 (stage 1, board planning): a clock domain that declares ``gt_refclk: true`` needs a transceiver reference-clock pair the board's pin data can place.
+
+    335's p6 r6 declared one on a board whose pin data had no MGTREFCLK pin, and found out at stage 3 after four constraints visits. Each such domain takes one
+    MGTREFCLK pair listed in the board's pin file (``dedicated transceiver pin``); a domain beyond the pairs listed, or on a board that lists none, is a problem that
+    names the port and the board's MGTREFCLK pins (board.yaml ``gt``, the pin file). No board directory, or no declaration, is nothing to check."""
+    if board_dir is None or not isinstance(data, dict):
+        return []
+    decl = [d for d in data.get("clock_domains") or [] if isinstance(d, dict) and d.get("gt_refclk") is True]
+    if not decl:
+        return []
+    from tools.inventory_check import board_gt_pins
+    try:
+        gt = board_gt_pins(board_dir)
+    except (OSError, KeyError, ValueError, yaml.YAMLError):
+        return []
+    listed = sorted({p for k, v in gt["ports"].items() if (p := v["pin"]) in gt["refclk_p"]})
+    board = board_dir.name
+    out: list[str] = []
+    for i, d in enumerate(decl):
+        port = str(d.get("clock"))
+        if not gt["refclk_p"]:
+            out.append(f"clock_domains {d.get('name')!r}: port {port} declares gt_refclk: true, but board {board} has no MGTREFCLK pins in its data (board.yaml gt, the board "
+                       f"pin file), so the port cannot be placed. Use a board with a transceiver reference clock, or declare no transceiver reference clock (brief 336)")
+        elif i >= len(listed):
+            pins = ", ".join(f"{p}/{n}" for p, n in zip(sorted(gt["refclk_p"]), sorted(gt["refclk_n"])))
+            why = ("the board pin data lists no MGTREFCLK resource for it" if not listed else f"the board pin data lists only {len(listed)} MGTREFCLK pair(s)")
+            out.append(f"clock_domains {d.get('name')!r}: port {port} declares gt_refclk: true, but {why} (board {board}: MGTREFCLK pins {pins or 'none'}; "
+                       f"board.yaml gt, the board pin file), so the port cannot be placed (brief 336)")
+    return out
+
+
+def check_design(design: Path, board_dir: Path | None = None) -> dict[str, Any]:
     p = design / "architecture.yaml"
     if not p.is_file():
         return {"ok": False, "errors": ["architecture.yaml does not exist"], "approved": False}
@@ -443,6 +475,7 @@ def check_design(design: Path) -> dict[str, Any]:
         return {"ok": False, "errors": [f"architecture.yaml is not valid YAML: {' '.join(str(e).split())}"],
                 "approved": False}
     errs = check_architecture(data)
+    errs += gt_refclk_board_problems(data, board_dir)            # brief 336: found at board planning, not at stage 3
     if not (design / "ARCHITECTURE.md").is_file():
         errs.append("ARCHITECTURE.md does not exist")
     ok, why = approval_status(design)

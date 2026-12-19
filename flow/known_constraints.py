@@ -492,7 +492,7 @@ def _fix_for(row: dict[str, Any], ctx: Ctx) -> str:
         for lane in ((ctx.board.get("gt") or {}).values()):
             mhz = ((lane or {}).get("refclk") or {}).get("mhz") or mhz
         per = f"{1000.0 / float(mhz):.3f}" if mhz else "<period from the board file or the spec>"
-        return f"create_clock -name {port.rsplit('_', 1)[0] if port.lower().endswith(('_p', '_n')) else port} -period {per} [get_ports {{{port}}}]   (the transceiver reference clock, P pin)"
+        return f"create_clock -name {port.rsplit('_', 1)[0] if port.lower().endswith(('_p', '_n')) else port} -period {per} [get_ports {{{port}}}]   (the transceiver reference clock: constrained on its top-level port, the P pin, which board_constraints places on the board's MGTREFCLK pin; never on the IBUFDS_GTE buffer's input pin)"
     if cls == "clock":
         return f"create_clock -name {port} -period <period> {gp}"
     if cls in ("slow", "async"):
