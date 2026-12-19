@@ -11,7 +11,7 @@ from pathlib import Path
 
 kind, did, k = sys.argv[1], sys.argv[2], sys.argv[3]
 name = f"{did}_r{k}"
-OUT = Path(os.environ.get("R333_OUT", "results/333_rate_baseline")) / "runs" / name
+OUT = Path(os.environ.get("R333_OUT", "results/333_rate_baseline")) / "records" / name
 LOGP = Path(f"runs/_logs/{name}.log")
 log = LOGP.read_text().splitlines() if LOGP.exists() else []
 def logval(key):
