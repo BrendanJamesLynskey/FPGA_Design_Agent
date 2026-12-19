@@ -75,7 +75,7 @@ def _scripted_clarifiers_link_nothing(request, monkeypatch):
     """Brief 332: the episodes here script the Clarifier with a fixed spec.yaml that carries no ``from`` links, so the customer requirements gate
     (``flow/customer_ledger.py``) would fail every one of them on the request's statements. Every statement is therefore a context statement in these
     tests; the gate itself is tested in ``flow/tests/test_332_customer_gate.py`` and ``agent/tests/test_332_customer_gate_in_the_run.py``."""
-    if "332" in request.module.__name__:
+    if "332" in request.module.__name__ or "339" in request.module.__name__:
         return
     from flow import customer_ledger as cl
     monkeypatch.setattr(cl, "classify_statement", lambda text: "context")
