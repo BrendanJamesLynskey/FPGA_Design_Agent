@@ -99,6 +99,9 @@ class Meter:
     usd_scale: float = 1.0     # brief 209b: multiplies every stage USD limit (the run cap is scaled by the caller); recorded in the run summary
     split: dict[str, int] = field(default_factory=lambda: {"input": 0, "output": 0, "cache_write": 0, "cache_read": 0})
     turns_auto: int = 0        # brief 234: the run turn cap last set from the design's size (0: the cap is as configured)
+    final_reserve: int = 0     # brief 334: turns kept for the last stage, on top of the run's turn cap (0: none); stages before ``final_stage`` cannot spend them
+    final_stage: int = 9
+    stage_n: int | None = None     # the stage the current visit belongs to (``start_stage``)
     lock: Any = field(default_factory=threading.RLock, repr=False, compare=False)           # brief 265: two lanes add to the same counters; every update holds it
     _tl: Any = field(default_factory=threading.local, repr=False, compare=False)
 
@@ -111,7 +114,17 @@ class Meter:
     def reserved(self, n: int) -> None:
         self._tl.reserved = int(n)
 
-    def start_stage(self, limits: dict[str, float]) -> None:
+    def run_turn_limit(self) -> int | None:
+        """Brief 334: the run's turn limit for the stage now running: the cap, plus the final-stage reserve only while the final stage runs (a meter whose stage was never started has the cap alone; None when the run has no turn limit)."""
+        if "turns" not in self.run_limits:
+            return None
+        lim = int(self.run_limits["turns"])
+        if self.final_reserve and self.stage_n is not None and self.stage_n >= self.final_stage:
+            lim += self.final_reserve
+        return lim
+
+    def start_stage(self, limits: dict[str, float], n: int | None = None) -> None:
+        self.stage_n = n
         self.stage_limits = {**limits, **({"usd": round(limits["usd"] * self.usd_scale, 6)} if "usd" in limits else {})}
         self.stage = {"turns": 0, "seconds": 0.0, "usd": 0.0, "tokens": 0}
         self.t_stage = time.monotonic()
@@ -124,14 +137,21 @@ class Meter:
         for scope, used, lim in (("run", self.run, self.run_limits), ("stage", self.stage, self.stage_limits)):
             for k in ("turns", "seconds", "usd"):
                 held = self.reserved if k == "turns" else 0
-                if k in lim and used[k] >= lim[k] - held:
-                    raise BudgetExceeded(f"{scope} {k} limit {lim[k] - held} reached ({used[k]})"
+                cap = self.run_turn_limit() if (scope == "run" and k == "turns") else lim.get(k)
+                if cap is not None and used[k] >= cap - held:
+                    note = ""
+                    if scope == "run" and k == "turns" and self.final_reserve:
+                        note = (f" (the run's turn budget; {self.final_reserve} more turns are kept for stage {self.final_stage}, which earlier stages cannot spend)"
+                                if cap == int(lim["turns"]) else f" (the run's turn budget of {int(lim['turns'])} and the {self.final_reserve} turns kept for stage {self.final_stage})")
+                    raise BudgetExceeded(f"{scope} {k} limit {cap - held} reached ({used[k]})" + note
                                          + (f", {held} held back for the roles that follow" if held else ""))
 
     def turns_left(self) -> int:
         """Turns the current role may still use: the smaller of the stage and run budgets, less the reserve."""
-        left = [int(lim["turns"] - used["turns"]) for used, lim in ((self.stage, self.stage_limits), (self.run, self.run_limits))
-                if "turns" in lim]
+        rl = self.run_turn_limit()
+        left = [int(lim["turns"] - used["turns"]) for used, lim in ((self.stage, self.stage_limits),) if "turns" in lim]
+        if rl is not None:
+            left.append(int(rl - self.run["turns"]))
         return max(0, min(left or [0]) - self.reserved)
 
     def add(self, r: Reply) -> None:

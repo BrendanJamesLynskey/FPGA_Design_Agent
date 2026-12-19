@@ -55,7 +55,7 @@ from agent.graph import ownership
 from agent.graph.snapshot import Snapshots
 from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, SpecError, clock_hz, load_spec, propose_proof, rate_params,
                                      validate)
-from agent.graph.stages import MACHINE, RUN_LIMITS, classify, exit_check, failed_gates, route_failure, route_lines, run_turn_cap, visit_limit, entry_limit, visits_after_arch_change, visits_after_route, visits_after_spec_return
+from agent.graph.stages import FINAL_STAGE, FINAL_STAGE_TURN_RESERVE, MACHINE, RUN_LIMITS, classify, exit_check, failed_gates, route_failure, route_lines, run_turn_cap, visit_limit, entry_limit, visits_after_arch_change, visits_after_route, visits_after_spec_return
 from flow import architecture as arch_mod
 from flow import srcorder
 
@@ -1200,6 +1200,24 @@ def permission_entry(rt: Runtime, state: State, n: int) -> dict | None:
     return None
 
 
+def turn_budget_stop(meter: Any, n: int) -> tuple[str, dict] | None:
+    """Brief 334: ``(stop line, detail)`` when the run has no turn left for stage ``n``, else None. Stages before the last one are held to the run's turn cap, the last
+    stage to the cap plus the turns kept for it (``stages.FINAL_STAGE_TURN_RESERVE``); the line says which budget ran out and how much of it each part had."""
+    lim = meter.run_turn_limit()
+    if lim is None or meter.run["turns"] < lim:
+        return None
+    used, cap, res = int(meter.run["turns"]), int(meter.run_limits["turns"]), int(meter.final_reserve)
+    if res and n >= meter.final_stage:
+        why = (f"budget: the run's turn budget is used up: {used} of {lim} turns ({cap} for stages 0 to {meter.final_stage - 1}, {res} kept for stage {meter.final_stage}); "
+               f"stage {n} was given no turn")
+    elif res:
+        why = (f"budget: the run's turn budget is used up before stage {n}: {used} of {lim} turns; stages 0 to {meter.final_stage - 1} may use {cap}, "
+               f"and the {res} kept for stage {meter.final_stage} are not spent on earlier stages")
+    else:
+        why = f"budget: the run's turn budget is used up before stage {n}: {used} of {lim} turns"
+    return why, {"kind": "turn_budget", "stage": n, "turns_used": used, "turn_cap": cap, "reserve": res, "limit_for_stage": int(lim)}
+
+
 def scale_turn_cap(rt: Runtime, n: int) -> None:
     """Brief 234: from stage 2 on, a run whose turn cap is still the default takes ``run_turn_cap(blocks of architecture.yaml)``. An
     explicit cap (any other number) stays as given; the cap is never lowered below what it was."""
@@ -1588,7 +1606,13 @@ def node_work(state: State) -> dict:
                 and rt.kway_rounds.get(n, 0) < _routing.KWAY_ROUNDS):
             return _kway_work(rt, state, n)
     scale_turn_cap(rt, n)
-    rt.meter.start_stage(st.limits)
+    rt.meter.start_stage(st.limits, n)
+    spent = turn_budget_stop(rt.meter, n)                 # brief 334: no turn is left for this stage: stop on the turn budget now, not after four visits that are given none
+    if spent is not None:
+        visits[str(n)] = visits.get(str(n), 1) - 1
+        if visits[str(n)] <= 0:
+            visits.pop(str(n), None)
+        return {"visits": visits, "stop": spent[0], "stop_detail": spent[1]}
     rt.session.stage = st.name
     rt.visit, rt.budget_notes = visits[str(n)], []
     from agent.core import vivado_busy as _vb
@@ -3624,7 +3648,7 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
             raise _perm_cap.NeverRefused("hard_cap", bad_scaled)
     from agent.core import permissions as _perm          # brief 222: the run's permission policy; a resume keeps the run's own (its grants and refusals included)
     policy = _perm.Policy.load(run_dir) or _perm.Policy.from_spec(cfg.permissions, run_dir)
-    rt = Runtime(cfg, run_id, run_dir, design, sess, client, Meter(cfg.run_limits, usd_scale=scale), Snapshots(run_dir, design),
+    rt = Runtime(cfg, run_id, run_dir, design, sess, client, Meter(cfg.run_limits, usd_scale=scale, final_reserve=FINAL_STAGE_TURN_RESERVE, final_stage=FINAL_STAGE), Snapshots(run_dir, design),
                  oracle_llm=oracle_llm, resolver=resolver, policy=policy)
     policy.save()
     _RT[run_id] = rt

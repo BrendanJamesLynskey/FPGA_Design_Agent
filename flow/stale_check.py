@@ -12,8 +12,10 @@ changed since. The comparison is by hash and mechanical; no model judges it.
   IP, build.yaml, the flow's Tcl and Python), read from ``build/<variant>/manifest.json`` (flow/manifest.py), PLUS what the
   manifest does not hash and a result still depends on: the spec files, ``project.yaml``, ``architecture.yaml``, and the board
   file and master XDC of the design's board.
-- ``sim``: the simulation and the verification evidence. Inputs: the build's sources, the design's tests and reference model
-  (``tests/``, ``model/``), and the spec files.
+- ``sim``: the simulation and the verification evidence. Inputs: the build's RTL sources, the design's tests and reference model
+  (``tests/``, ``model/``), and the spec files. Constraint files (the design's XDC and the board's master XDC) are not inputs of a
+  simulation, so an XDC edit never makes ``sim`` stale (brief 334: 331's p6 r5 stage 8 changed ``design.xdc`` only and was told to
+  re-run stage 2); a ``build:`` kind still includes them, because a build is made from them.
 
 **Where a stamp is taken.** A build's manifest is written by the flow before Vivado runs (that is the record of the inputs of
 the build); this module adds the extras at the same moment, from the core's ``build`` tool. ``simulate`` stamps ``sim``. A
@@ -106,6 +108,16 @@ def extras(design: Path, root: Path = ROOT) -> dict[str, str]:
     return out
 
 
+def _constraint_inputs(design: Path, root: Path) -> set[str]:
+    """Brief 334: the constraint files a simulation does not read: the design's own (build.yaml ``constraints``, ``*.xdc`` beside it) and the XDC files of its board."""
+    cons = {_rel(p, root) for p in _expand(list(_build_cfg(design).get("constraints") or []), root)}
+    cons |= {_rel(p, root) for p in design.glob("*.xdc")}
+    b = board_name(_build_cfg(design), root)
+    if b and (root / "boards" / str(b)).is_dir():
+        cons |= {_rel(p, root) for p in (root / "boards" / str(b)).glob("*.xdc")}
+    return cons
+
+
 def current_inputs(design: Path, kind: str, root: Path = ROOT) -> dict[str, str]:
     """The inputs of ``kind`` as they are on disk now: the source and constraint files of build.yaml, the files a build
     manifest lists, the extras, and for ``sim`` the design's tests and model."""
@@ -122,7 +134,11 @@ def current_inputs(design: Path, kind: str, root: Path = ROOT) -> dict[str, str]
             ins.update({_rel(p, root): sha(p) for p in sorted((design / sub).glob("**/*")) if p.is_file() and "__pycache__" not in p.parts and p.suffix != ".pyc"})
     else:
         raise ValueError(f"unknown evidence kind {kind!r}: build:<variant> or sim")
-    return {**ins, **extras(design, root)}
+    allin = {**ins, **extras(design, root)}
+    if kind == "sim":                                  # brief 334: a simulation does not read a constraint file
+        drop = _constraint_inputs(design, root)
+        allin = {f: h for f, h in allin.items() if f not in drop}
+    return allin
 
 
 def _load(design: Path) -> dict[str, Any]:
@@ -167,8 +183,10 @@ def check(design: Path, kind: str, root: Path = ROOT) -> dict[str, Any]:
             src.append("manifest")
     rec = _load(design).get("stamps", {}).get(kind)
     if rec:
+        drop = _constraint_inputs(design, root) if kind == "sim" else set()      # brief 334: an earlier stamp of ``sim`` may list the XDC files
         for f, h in rec["inputs"].items():
-            ref.setdefault(f, h)
+            if f not in drop:
+                ref.setdefault(f, h)
         src.append("stamp")
     if not ref:
         return {"kind": kind, "status": "no_record", "why": "no manifest and no stamp: nothing to compare with", "changed": [],

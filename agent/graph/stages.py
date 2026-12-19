@@ -52,6 +52,13 @@ MACHINE: tuple[Stage, ...] = (
 )
 assert tuple(s.name for s in MACHINE) == STAGES
 
+#: Brief 334: turns kept for the last stage, on top of the run's turn cap. 331's p6 r5 had used 343 of its 360 turns when it reached stage 9; the stage's role was
+#: allowed 2 turns, then 0 four times, and no bring-up guide was written. Stages 0 to 8 may use the cap and not a turn of the reserve; stage 9 may use what is
+#: left of the cap and the reserve. The size is from the runs that reached the stage-9 pause (307, 310, 326: 11 to 22 turns there, the largest 22 for p6 r2) plus
+#: about a third: 30. An approved architecture change request adds no turns (decision in reports/334): r5 spent two and still reached stage 9 with 17 of its cap left.
+FINAL_STAGE = 9
+FINAL_STAGE_TURN_RESERVE = 30
+
 RUN_LIMITS = {"turns": 300, "seconds": 6 * 3600, "usd": 3.00, "visits_per_stage": 4}
 
 # 07a2 fix 4: stage 2 (verification) is the one stage whose single visit can spend many minutes in the simulator, and it

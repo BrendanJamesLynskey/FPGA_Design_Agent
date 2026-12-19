@@ -618,7 +618,10 @@ def tool_gate(session: Any, name: str, args: dict[str, Any] | None) -> None:
     for a in acts:
         d = pol.decide(a, getattr(session, "stage", None), f"tool {name}", log=False)
         if d.result == ALLOW:
-            bound = bound or (a in HW_APPROVAL_ACTIONS and a in pol.granted and not pol.granted[a].get("by_rule"))     # brief 330: any grant of a board-programming action, single-use or reusable, needs the bitstream check; only a mode's own rule (by_rule) does not
+            # brief 330: any grant of a board-programming action, single-use or reusable, needs the bitstream check; only a mode's own rule (by_rule) does not.
+            # Brief 334: and "by rule" counts only when the mode or an override itself allows the action (``base``), never because the policy file's grant says so.
+            by_rule = bool(pol.granted.get(a, {}).get("by_rule")) and pol.base(a)[0] == ALLOW
+            bound = bound or (a in HW_APPROVAL_ACTIONS and a in pol.granted and not by_rule)
             continue
         if a in HW_APPROVAL_ACTIONS and (rec := read_hw_approval(Path(rd))) is not None and rec.get("used"):     # brief 329: say that the approval was spent, not just "not granted"
             msg = hw_approval_problem(Path(rd), getattr(session, "design", None) or Path(rd)) or "the hardware approval was used; approve again"

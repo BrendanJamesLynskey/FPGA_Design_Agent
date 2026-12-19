@@ -195,7 +195,8 @@
    461,
    462,
    463,
-   464
+   464,
+   465
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -210,7 +211,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 139,
+   "changes_n": 140,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3130,6 +3131,13 @@
     "pages": [],
     "pr": 464,
     "title": "The glitch-free clock mux"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 465,
+    "title": "Three things that stopped the glitch-free clock mux at its last stage are fixed in code"
    }
   ],
   "smaller": {
@@ -4863,12 +4871,36 @@
       }
      ],
      "text": "The agent now keeps a numbered list of what the customer said and will not finish while any of it has been dropped unseen. At the start of a run the request is split into statements, each given an id and marked as a requirement, a piece of context (such as a fact about the board) or a question; the customer's interview answers join the list at the design stage's gate. Each requirement in the specification may name the statements it comes from, and a customer requirement that no specification requirement names has to be declined with a written reason. The design stage and the last stage now fail when a customer requirement is neither named nor declined, when a specification requirement has no test, proof or analysis (requirements proved only on the board are listed for the owner instead), or when a test that a customer requirement names did not pass; each failure line names the ids, and an unnamed statement goes back to the specification stage while the others are repaired where they are. Replayed offline on the five runs of the earlier trace, the link check alone would have stopped three of the five runs, on four statements; thirty-six more statements were lost or changed only after the specification, which the test and pass checks have to catch and which cannot be replayed from the kept records. A model-judged reading of the trace's fifty-two lost or changed statements found that about half were matching misses, eight were true losses and seventeen true changes. The prompt that asks for these links and for names kept as written is a private change, pinned. Code and prompt only: no agent run, no board, and no live run yet to show whether the agent fills the links as asked."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/334_p6_stage9_blockers_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/334_p6_stage9_blockers_report.md"
+      },
+      {
+       "path": "agent/tests/test_334_blockers.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/tests/test_334_blockers.py"
+      },
+      {
+       "path": "flow/tests/test_334_stale_sim.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/tests/test_334_stale_sim.py"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-19",
+       "n": 465,
+       "title": "334: p6 stage-9 blockers (the XDC check no longer reads the -source option as the Tcl command, simulation evidence ignores constraint files, a turn reserve for stage 9 and a stop line that names the turn budget)"
+      }
+     ],
+     "text": "Three things that stopped the glitch-free clock mux at its last stage are fixed in code, tests first, with no agent run and no board. The agent had said the build refuses a generated-clock command and that it was a decision for the owner; reproduced offline, it was a bug in the agent's own constraint safety check, which read the option that names the source pin as the Tcl command of the same name, so the AMD clock-mux template could not be written. The option is now allowed on that command only, and every other use of source, exec or eval is still refused (the recorded constraint files of the earlier real Vivado runs of the template are test fixtures); the clock-mux findings now spell the template out. Simulation evidence no longer counts constraint files among its inputs, so an edit to the constraints makes a build stale but not a simulation, while a change to the design, the tests, the model or the specification still does. The last stage keeps a turn reserve on top of the run cap that earlier stages cannot spend (the passing runs used between eleven and twenty-two turns there; the reserve is a third more than the largest), and a run with no turn left stops at once on a line that names the turn budget, where the last round burnt four empty visits and blamed the visit limit; an architecture change request adds no turns. Two small items: a board-programming grant that a policy file marks as by rule is still bound to the approved bitstream unless the mode itself allows the action, and the tool server of the Claude Code arm now carries the heavy-slot prefix, so a build the model starts records its slot wait (explained from the code and an offline replay, not yet seen in a live run). None of this has been run live on the clock mux yet."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 139 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 140 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4883,7 +4915,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 139,
+   "changes_n": 140,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
