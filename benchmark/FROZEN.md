@@ -113,6 +113,8 @@ was outside the freeze (quality review 12, R2). Now:
 - `run_task.sources()` raises an error when an agent file has the same name as a shell file (it used to drop the agent's file and use the shell's).
   Its digest, `shared:tools/run_task.py`, is re-recorded in the manifest with the amendment.
 
+Amendment of 2026-12-19 (SW0 remapped in three development tasks, brief 333): see [AMENDMENTS.md](AMENDMENTS.md); `freeze.py refreeze` re-recorded the three units.
+
 Development-task amendments of the same date (spec clarifications, replacement and added mutants, added tests) are listed in
 [AMENDMENTS.md](AMENDMENTS.md) with old and new unit digests; `freeze.py refreeze` re-recorded those units. No held-out unit was touched.
 

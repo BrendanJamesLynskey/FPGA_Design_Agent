@@ -1,4 +1,4 @@
-"""On-board self-check of t1_elevator_fsm (run by flow/board_check.py; SW[3:0] must be down).
+"""On-board self-check of t1_elevator_fsm (run by flow/board_check.py; SW[4:1] must be down).
 
 Pass rule (written before any board run):
   - wait (up to 15 s) for STATE = 0 (IDLE) and PENDING = 0; note FLOOR f0 and MOVES m0;

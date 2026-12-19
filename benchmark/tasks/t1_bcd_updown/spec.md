@@ -2,8 +2,8 @@
 
 I want a four-digit decimal counter on the Nexys A7-100T.
 
-- BTNU counts up and BTND counts down. Each press moves the count by the step chosen on the two right-hand
-  switches: SW[1:0] = 00 gives 1, 01 gives 2, 10 gives 5 and 11 gives 10. The buttons bounce, so one press must
+- BTNU counts up and BTND counts down. Each press moves the count by the step chosen on two
+  switches (SW[1] is the low bit, SW[2] the high bit): SW[2:1] = 00 gives 1, 01 gives 2, 10 gives 5 and 11 gives 10. The buttons bounce, so one press must
   move it exactly once.
 - The count runs from 0000 to 9999 and wraps round at both ends (going up past 9999 carries on from the bottom,
   going down past 0 carries on from the top). I'd like to know how many times it has wrapped; a single byte is
