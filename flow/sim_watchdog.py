@@ -6,7 +6,11 @@
 The command runs in its own process group with its output passed through. cocotb writes ``build/**/sim.log`` (one line per
 log record, led by the simulation time). While the command runs this watchdog samples the newest such log; when the limit
 passes it kills the group and prints one line, ``FDA_HANG {json}``, naming the test that was running, the last simulation
-time, whether simulation time was still advancing, and the log's tail; it then exits 124. Standard library only: it runs
+time, whether simulation time was still advancing, and the log's tail; it then exits 124.
+
+Brief 340: ``--stall S`` also stops the command when the newest simulation time in the log has not changed for S seconds of wall time (counted from
+the first time the log shows one, so a long build is not a stall); the line's ``reason`` is ``stalled`` then and ``cap`` when the limit passed.
+``--progress FILE`` is the heartbeat: every sample that shows a new simulation time rewrites FILE with the time, the running test and the wall seconds. Standard library only: it runs
 inside the sandbox image, which mounts ``flow/`` read-only.
 """
 
@@ -60,6 +64,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--limit", type=float, required=True, help="wall-clock seconds")
     ap.add_argument("--heartbeat", type=float, default=5.0)
+    ap.add_argument("--stall", type=float, default=0.0, help="stop when the log's simulation time has not changed for this many wall seconds (0: off)")
+    ap.add_argument("--progress", default=None, help="file rewritten with the latest simulation time at every heartbeat that shows a new one")
     ap.add_argument("--root", default=os.getcwd())
     ap.add_argument("cmd", nargs=argparse.REMAINDER)
     a = ap.parse_args(argv)
@@ -68,13 +74,26 @@ def main(argv: list[str] | None = None) -> int:
         cmd = [sys.executable, *cmd[1:]]               # the host's interpreter path means nothing inside the sandbox
     proc = subprocess.Popen(cmd, start_new_session=True)
     t0, history = time.monotonic(), []
+    last_ns, last_change, reason = None, None, "cap"
     while True:
         try:
             return proc.wait(timeout=a.heartbeat)
         except subprocess.TimeoutExpired:
             pass
         now = time.monotonic() - t0
-        history.append((now, sample(a.root).get("sim_time_ns")))
+        smp = sample(a.root)
+        history.append((now, smp.get("sim_time_ns")))
+        if smp.get("sim_time_ns") is not None and smp["sim_time_ns"] != last_ns:
+            last_ns, last_change = smp["sim_time_ns"], now
+            if a.progress:
+                try:
+                    with open(a.progress, "w") as fh:
+                        json.dump({"sim_time_ns": last_ns, "test": smp.get("test"), "wall_s": round(now, 1)}, fh)
+                except OSError:
+                    pass
+        if a.stall > 0 and last_change is not None and now - last_change >= a.stall:
+            reason = "stalled"
+            break
         if now >= a.limit:
             break
     snap = sample(a.root)
@@ -86,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     except ProcessLookupError:
         pass
     proc.wait()
-    print("FDA_HANG " + json.dumps({"limit_s": a.limit, "test": snap["test"], "sim_time_ns": snap["sim_time_ns"],
+    print("FDA_HANG " + json.dumps({"limit_s": a.limit, "reason": reason, "wall_s": round(time.monotonic() - t0, 1), "test": snap["test"], "sim_time_ns": snap["sim_time_ns"],
                                     "sim_time_advancing": advancing, "tail": snap["tail"]}), flush=True)
     return 124
 

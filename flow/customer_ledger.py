@@ -256,8 +256,10 @@ def _unknown_from_for_design(design: Path) -> list[str]:
     return [p for p in link_problems(led, spec) if p.startswith("spec requirement ")]
 
 
-def gate(ledger: dict | None, spec: dict, trace: dict | None) -> dict[str, Any]:
-    """The stage-exit gate. ``trace`` is the traceability matrix (``flow.traceability.build``); without one only the link check runs."""
+def gate(ledger: dict | None, spec: dict, trace: dict | None, stage: int | None = None) -> dict[str, Any]:
+    """The stage-exit gate. ``trace`` is the traceability matrix (``flow.traceability.build``); without one only the link check runs.
+    Brief 340: ``stage`` is the stage the gate runs at. A method whose only missing evidence is a gate a later stage makes (``awaiting``) is deferred while the
+    trace's ``defer`` carries ``awaiting`` and the stage is before 9; at stage 9 nothing awaiting is deferred. A failed or missing method is never deferred."""
     if not ledger:
         return {"ok": True, "applies": False, "problems": [], "hardware": [], "note": "no customer ledger (a given specification, or no request)"}
     probs = link_problems(ledger, spec)
@@ -268,6 +270,8 @@ def gate(ledger: dict | None, spec: dict, trace: dict | None) -> dict[str, Any]:
     else:
         note = ""
         defer = set(trace.get("defer") or [])
+        if stage is not None and stage >= 9:
+            defer.discard("awaiting")
         for row in trace.get("requirements") or []:
             rid, ms = row["id"], row.get("methods") or []
             hw_only = bool(ms) and all(m["method"] == "hardware" for m in ms)
@@ -282,12 +286,17 @@ def gate(ledger: dict | None, spec: dict, trace: dict | None) -> dict[str, Any]:
                     continue
                 if m["status"] == "missing":
                     probs.append(f"customer requirement {rid} has no test, proof or analysis for {m['method']}")
-                elif linked.get(rid) and m["status"] in ("fail", "pending") and not (m["status"] == "pending" and m["method"] in defer):
+                elif linked.get(rid) and m["status"] in ("fail", "pending") and not is_deferred(m, defer):
                     probs.append(f"customer requirement {', '.join(linked[rid])} ({rid}): {m['method']} did not pass ({m['status']})")
-    return {"ok": not probs, "applies": True, "problems": probs, "hardware": hardware, "note": note}
+    return {"ok": not probs, "applies": True, "problems": probs, "hardware": hardware, "note": note, **({"stage": stage} if stage is not None else {})}
 
 
-def gate_for_design(design: Path) -> dict[str, Any]:
+def is_deferred(m: dict[str, Any], defer: Any) -> bool:
+    """Brief 340: the same rule as ``flow.traceability.is_deferred`` (kept here so the ledger needs no import of the matrix builder)."""
+    return m.get("status") == "pending" and (m.get("method") in defer or (bool(m.get("awaiting")) and "awaiting" in defer))
+
+
+def gate_for_design(design: Path, stage: int | None = None) -> dict[str, Any]:
     """``gate`` on the files of a design: the ledger, spec.yaml and ``build/trace/trace.json``. Never raises."""
     design = Path(design)
     try:
@@ -299,4 +308,4 @@ def gate_for_design(design: Path) -> dict[str, Any]:
         trace = json.loads((design / "build" / "trace" / "trace.json").read_text())
     except (OSError, ValueError):
         trace = None
-    return gate(load_ledger(design), spec, trace)
+    return gate(load_ledger(design), spec, trace, stage)
