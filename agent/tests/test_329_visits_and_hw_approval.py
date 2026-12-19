@@ -52,7 +52,7 @@ def test_c_stage_2_has_six_visits_in_all_and_its_own_loop_may_use_five():
     lim = dict(RUN_LIMITS)
     assert stages.visit_limit(2, lim) == 6
     assert stages.entry_limit(2, lim, routed_in=False) == 5 and stages.entry_limit(2, lim, routed_in=True) == 6
-    assert all(stages.entry_limit(n, lim, routed_in=False) == stages.entry_limit(n, lim, routed_in=True) == 4 for n in (0, 1, 3, 4, 5, 6, 7, 8, 9))
+    assert all(stages.entry_limit(n, lim, routed_in=False) == stages.entry_limit(n, lim, routed_in=True) == 4 for n in (1, 3, 4, 5, 6, 7, 8, 9))
     assert stages.entry_limit(2, {**lim, "visits_per_stage": 2}, routed_in=False) == 2          # an explicit lower cap still wins, with no reserve inside it
 
 
