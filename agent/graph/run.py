@@ -429,6 +429,51 @@ def _customer_ledger_refresh(rt: Runtime, summary: dict) -> None:
         log_routing_event(rt, "customer_ledger_error", error=f"{type(e).__name__}: {e}"[:300])
 
 
+def _customer_checks_apply(rt: Runtime) -> bool:
+    """Brief 332/339: the customer ledger's checks apply when the Clarifier writes the spec and the tests are the agent's own (not given)."""
+    svc = tuple(rt.cfg.services)
+    return "verif" in svc and "design" in svc
+
+
+def _clarify_customer_links(rt: Runtime, summary: dict) -> list[str]:
+    """Brief 339: the interview's answers join the customer ledger as soon as the interview ends (stage 0), so the Clarifier's next visit is shown them with their CUST
+    ids, and the stage-0 exit names what the spec still does not account for. 333's p1, p2 and p4 had the answers in the spec's ``resolved_questions`` after the first
+    visit, but in the ledger only at the stage-2 exit; the Clarifier's visits had gone on its own spec checks by then. Returns the link problems (empty with the tests
+    given, no ledger, or nothing owed). Never raises."""
+    if not _customer_checks_apply(rt):
+        return []
+    try:
+        from flow import customer_ledger as _cl
+        _customer_ledger_refresh(rt, summary)
+        return _cl.link_problems_for_design(rt.design)
+    except Exception as e:                                       # noqa: BLE001 (a record must never stop the run)
+        log_routing_event(rt, "customer_ledger_error", error=f"{type(e).__name__}: {e}"[:300])
+        return []
+
+
+OWED_NOTE_LIMIT = 9000
+
+
+def _customer_owed_note(rt: Runtime) -> str:
+    """Brief 339: what the customer said that spec.yaml does not yet account for, one line per entry with its CUST id, where it came from and its text, for the
+    Clarifier's visit (at the stage-0 exit, and when stage 2 sends the run back). Not cut at thirty entries: the whole list, up to ``OWED_NOTE_LIMIT`` characters."""
+    if not _customer_checks_apply(rt):
+        return ""
+    try:
+        from flow import customer_ledger as _cl
+        gaps = _cl.link_gaps_for_design(rt.design)
+    except Exception:                                            # noqa: BLE001
+        return ""
+    if not gaps:
+        return ""
+    lines = [f"{g['id']} ({g['source']}, {g['kind']}): {g['text'][:300]}" for g in gaps]
+    body = "\n".join(lines)
+    if len(body) > OWED_NOTE_LIMIT:
+        body = body[:OWED_NOTE_LIMIT] + "\n... (the rest are in build/trace/customer_ledger.json)"
+    return ("\nCustomer statements spec.yaml does not account for yet (each needs a requirement with from: [its id], or a declined_customer_requirements entry with a reason; "
+            "a naming or language statement is accounted for when the spec carries the name or language):\n" + body + "\n")
+
+
 def trace_record(design: Path, root: Path) -> dict:
     """Brief 53: build the traceability matrix (flow/traceability.py) from the evidence that exists now and write
     build/trace/trace.json and trace.md (the review index shows it). Recorded, not a stage-exit gate; evidence a later
@@ -1662,7 +1707,7 @@ def node_work(state: State) -> dict:
         if n == 2 and not arch_mod.approval_status(rt.design)[0]:       # no RTL before the architecture is approved
             return {"visits": visits, "note": "", "detail": "stage 2 did not start: " + arch_mod.approval_status(rt.design)[1]}
         if n == 0:
-            run_role(rt, "clarify", PROMPTS["clarify"].format(**fmt) + prompt_note("clarify")
+            run_role(rt, "clarify", PROMPTS["clarify"].format(**fmt) + prompt_note("clarify") + _customer_owed_note(rt)      # brief 339: the customer's statements still owed, with their ids
                          + ("\nGate message: " + state["detail"][:3000] if state.get("detail") else ""),
                          role_allowed("clarify", 0))
         elif n == 2:
@@ -2681,7 +2726,8 @@ def _node_gate(state: State) -> dict:
                 ev["spec_constants"] = {"findings": cf}
                 log_routing_event(rt, "clarify_constants_check", findings=[f["code"] for f in cf], failed=bool(cf))
                 errs += ["[interview] unconfirmed variable: " + u for u in summary.get("unconfirmed") or []]      # brief 194: no run leaves the interview with one
-                ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, not spec.get("open_questions"), errs
+                cust = _clarify_customer_links(rt, summary)        # brief 339: the answers join the customer ledger now, and the exit names what the spec does not account for
+                ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, not spec.get("open_questions"), errs + cust
                 if errs:
                     detail.append("[spec.yaml] " + "; ".join(errs))
     elif n == 1 and sim_only_mode:                        # brief 261: given RTL: the architecture note is written from its declarations; no design gate applies
@@ -3298,6 +3344,10 @@ def route_exhausted_stop(rt: Runtime, n: int, target: int, cause: str | None, ro
     if hist and hist[-1].get("gated", True):
         upd["history"] = [*hist[:-1], {**hist[-1], "cause": cause, "routed_to": {"stage": target, "stage_name": tname, "refused": "no visits left"},
                                        "routed_by_line": [{"line": r["line"][:300], "cause": r["cause"], "stage": r["target"]} for r in rows[:12]]}]
+    ids = [m.group(1) for r in rows if r["target"] == target for m in [re.match(r"customer (?:requirement|convention) (CUST-\d+)\b", r["line"])] if m]
+    if ids:                                                       # brief 339: the stop line names the gate and the ids the spec still does not account for
+        upd["stop"] += f"; gate customer_reqs: {len(ids)} customer statements still not in the spec after the reserved clarify visit ({', '.join(ids[:12])}{', ...' if len(ids) > 12 else ''})"
+        upd["stop_detail"]["customer_ids"] = ids
     log_routing_event(rt, "route_refused_no_visits", from_stage=n, to_stage=target, visits_used=used, limit=lim)
     return upd
 

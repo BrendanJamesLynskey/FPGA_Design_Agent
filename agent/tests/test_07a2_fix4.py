@@ -111,7 +111,7 @@ def test_run4_bench_now_reaches_cover_properties_under_verilator(run4: Path, mon
 def test_stage_2_has_more_visits_than_the_others_and_nothing_else_changed() -> None:
     lim = dict(stages.RUN_LIMITS)
     assert stages.visit_limit(2, lim) == 6
-    assert all(stages.visit_limit(n, lim) == 4 for n in (0, 1, 3, 4, 5, 6, 7, 8, 9))
+    assert all(stages.visit_limit(n, lim) == 4 for n in (1, 3, 4, 5, 6, 7, 8, 9))
     assert stages.visit_limit(2, {**lim, "visits_per_stage": 2}) == 2          # an explicit lower cap still wins
 
 

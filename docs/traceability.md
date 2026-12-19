@@ -103,20 +103,21 @@ sixth of what the customer asked for (25 of 182 statements lost, 27 changed, in 
 checks the spec against **what the customer said**. Code: `flow/customer_ledger.py`; the gate is `customer_reqs` in stages 2 and 9
 (`agent/graph/stages.py`).
 
-**The ledger.** When a run starts, the harness writes `build/trace/customer_ledger.json` from the request (`spec.md`); at the stage-2 gate it
-appends the answers the customer gave in the interview (a question answered by the oracle or a person; a defaulted question is the agent's own
+**The ledger.** When a run starts, the harness writes `build/trace/customer_ledger.json` from the request (`spec.md`); since brief 339 it appends the
+answers the customer gave in the interview as soon as the interview ends, at the stage-0 exit (earlier, it did so only at the stage-2 gate) (a question answered by the oracle or a person; a defaulted question is the agent's own
 default and is not added). Each statement gets an id `CUST-nn`, its text, its source (`request` or `answer <question id>`) and a kind:
 
 | Kind | Meaning | Counted as lost? |
 |---|---|---|
 | `requirement` | behaviour, a value or a name the design must show | yes, unless linked or declined |
+| `convention` | a naming or language statement about the top module, a core, a file or the language ("The top module is named `x` in `rtl/x.sv`", "Files are SystemVerilog") | no: checked against the spec's naming fields, never given a test (brief 339) |
 | `context` | a fact about the board or the situation ("There is no UART on this board"), or the oracle's own commentary ("the specification does not say") | no |
 | `question` | a sentence ending in `?` | no |
 
 The kind is decided by fixed rules (`classify_statement`), not by a model, so it can be wrong in both directions; a wrongly marked `context`
 statement escapes the gate, and a wrongly marked `requirement` is cleared by declining it with a reason. Statements are split by the splitter of
 brief 327 (`tools/requirement_trace/trace.py`, `split_atoms`). The request's ids never move: answers are appended after them, and a later change to
-`spec.md` does not renumber the ledger.
+`spec.md` does not renumber the ledger. Since brief 339 an answer keeps its id when the ledger is refreshed, and a later answer takes the next free id.
 
 **The link.** Each requirement in `spec.yaml` may carry `from: [CUST-nn, ...]`. Every `requirement`-kind entry must be named by one, or listed with a
 reason in `declined_customer_requirements: [{id, reason}]`. The Clarifier reads the ledger (it is in its read list) and its prompt says so.
@@ -136,8 +137,29 @@ with given tests. The record of each evaluation is `build/trace/customer_gate.js
 
 **What it cannot do.** It links text to text and to the matrix: it does not judge whether a requirement is worded as the customer meant or whether a
 test checks the right thing (the blind-model checks and the formal proofs do that). A requirement can be linked and tested yet be a paraphrase that
-changed a value; 327's trace and its judged column look for that, offline. The ledger's answers are added at the stage-2 gate, so a requirement the
-customer stated only in an answer reaches the Clarifier on the visit after the gate first names it.
+changed a value; 327's trace and its judged column look for that, offline.
+
+### When the answers reach the ledger (brief 339)
+
+The interview runs at the stage-0 gate, after the Clarifier's first visit (its questions come from that visit's `open_questions`, plus the harness's own). Brief
+333's first three pilot runs (p1 clkmeter, p2 bram_rom, p4 fir_dsp) all had the answers in `spec.yaml`'s `resolved_questions` after visit 1, but the ledger gained
+them only at the stage-2 gate; the Clarifier's visits 2 and 3 went on its own spec checks (compound requirements), and when stage 2 then named the unlinked answers
+the stage had no visit left. Now:
+
+- **At the end of the interview** (stage-0 exit) the answers join the ledger, and the exit adds the link problems to its own: a customer statement the spec does
+  not account for fails stage 0 with its id, so the Clarifier's next visit is shown it. The stage-2 refresh stays and changes nothing when nothing new arrived.
+  With the tests given (no `verif` service) the ledger and its checks do not apply, as before.
+- **The Clarifier is shown what is owed**, not a cut-off gate message: every customer statement the spec does not account for, one line each with its id, its source
+  (`request` or `answer qN`), its kind and its text, up to 9,000 characters (the message it also gets is cut at 3,000, and in 333's p2 run the customer lines sat
+  behind the simulation failure text).
+- **Conventions.** A `convention` entry is accounted for by a link or a decline like any other, or by the spec itself: every name it quotes appears in the spec,
+  the statement about the top module names the spec's `top`, and a language statement matches the spec's `language` (absent: SystemVerilog). It needs no test. A
+  behavioural answer (a fault at an address, a count, a register value) is never a convention: it needs a link. The rule is fixed patterns (`classify_statement`),
+  so it can be wrong; a wrongly marked convention that the spec does not carry is reported as `customer convention CUST-nn ... is not in the spec`, which is
+  routed to the spec like the other customer lines.
+- **A reserved visit.** Stage 0 has five visits in all and its own loop four; the fifth is only for a cause another stage sends back (the same rule as stage 2's
+  reserved visit, brief 329). If that visit also fails, the stop line names the gate and the ids: `gate customer_reqs: N customer statements still not in the
+  spec after the reserved clarify visit (CUST-nn, ...)`.
 
 ## Configuration and change record
 
