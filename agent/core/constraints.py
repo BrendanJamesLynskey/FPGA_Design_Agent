@@ -558,6 +558,8 @@ def check_xdc_safety(text: str) -> list[dict[str, Any]]:
                 out.append({"rule": "FDA-CON-6", "line": n, "text": raw.strip(),
                             "message": f"substitution [{sub} ...] is not in the XDC allow-list"})
         unbraced = re.sub(r"\{[^}]*\}", "", code)
+        if re.match(r"\s*create_generated_clock\b", code):          # brief 334: its -source option (the UG949 p.174 clock-mux template) is not the Tcl command source
+            unbraced = re.sub(r"(?<![\w-])-source\b", "", unbraced)
         used = re.findall(r"\$(\w+)", unbraced)
         if any(u not in var_names for u in used) or re.search(r"\$[{(]|\bexec\b|\bsource\b|\beval\b", unbraced):
             out.append({"rule": "FDA-CON-6", "line": n, "text": raw.strip(),

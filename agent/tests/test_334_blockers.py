@@ -180,3 +180,43 @@ def test_the_tool_server_env_carries_the_slot_prefix(monkeypatch):
     monkeypatch.delenv("FDA_SLOT_PREFIX")
     env = arm.mcp_config(rt, {"role": "rtl", "stage": "synthesis", "file_tools": [], "core_tools": []})["mcpServers"]["fda"]["env"]
     assert "FDA_SLOT_PREFIX" not in env
+
+
+# ---- the repair text names the template, and the template is writable -------------------------------------------------------------------------
+
+def test_the_mux_findings_carry_the_template_and_it_is_what_the_xdc_check_accepts():
+    from flow import clock_mux_check as CM
+    from flow.constraint_gates import parse_clock_pairs
+    fix = ROOT / "flow" / "tests" / "fixtures" / "clock_mux"
+    for arm_name, code in (("a7_u_srclog", "CLKMUX-SRC-GROUPED"), ("a7_u_none", "CLKMUX-NO-GROUPS")):
+        dump = CM.parse_dump((fix / arm_name / "clock_mux.tsv").read_text())
+        pairs = parse_clock_pairs((fix / arm_name / "clock_interaction.rpt").read_text())
+        msg = next(f["message"] for f in CM.findings(dump, pairs) if f["code"] == code)
+        assert "create_generated_clock" in msg and "-physically_exclusive" in msg and "-source [get_pins <mux>/I0]" in msg, arm_name
+    # the template, filled in for a mux, is accepted by the XDC safety check, and the recorded run of it (a7_u_genphys) is not flagged
+    filled = (CM.TEMPLATE.split(": ", 1)[1].replace("; ", "\n").replace("<mux>", "u_mux").replace("<a>", "clk_a").replace("<b>", "clk_b"))
+    assert _safety(filled) == []
+    dump = CM.parse_dump((fix / "a7_u_genphys" / "clock_mux.tsv").read_text())
+    pairs = parse_clock_pairs((fix / "a7_u_genphys" / "clock_interaction.rpt").read_text())
+    assert [f for f in CM.findings(dump, pairs) if f["blocking"]] == []
+
+
+def test_node_work_stops_on_the_turn_budget_instead_of_visiting_a_stage_with_no_turns(tmp_path, monkeypatch):
+    """The 331 stop was 'stage 9 visited more than 4 times' after four visits that were given 0 turns; now the first visit stops on the budget."""
+    import shutil
+    import uuid
+    from agent.core.session import ROOT as AROOT
+    from agent.graph import run as gr
+    runs = AROOT / "runs" / f"_pytest_{uuid.uuid4().hex[:8]}"
+    monkeypatch.setattr(gr, "RUNS", runs)
+    try:
+        cfg = gr.Config(spec_md=AROOT / "designs" / "t1_dimmer_counter" / "spec.md", name="t1_dimmer_counter")
+        rt = gr.new_runtime(cfg, lambda *a, **k: None, runner=types.SimpleNamespace(run=lambda *a, **k: None))
+        rt.meter.run["turns"] = rt.meter.run_limits["turns"]          # the cap is used; the reserve is untouched
+        out = gr.node_work({"run_id": rt.run_id, "stage": 6, "visits": {}})
+        assert out["stop"].startswith("budget: ") and "turn budget" in out["stop"] and out["stop_detail"]["kind"] == "turn_budget"
+        assert out["visits"] == {}                                     # the refused entry is not counted
+        rt.meter.start_stage({"turns": 45}, 9)
+        assert gr.turn_budget_stop(rt.meter, 9) is None                 # stage 9 still has its reserve
+    finally:
+        shutil.rmtree(runs, ignore_errors=True)

@@ -66,6 +66,12 @@ CONST_REFS = ("VCC", "GND", "-")
 #: For CLKMUX-NO-GROUPS a "Partial ..." row still leaves paths timed, so it does not count as handled there; for
 #: CLKMUX-SRC-GROUPED any of these, partial or not, hides some real paths.
 GROUPED = ("Clock Group", "Asynchronous Groups", "Exclusive", "False Path", "Ignored")
+#: The repair, written out (brief 334; UG949 p.174, measured in brief 208 on 7 series and UltraScale+: results/208/xdc/arm_gen_phys.xdc). The agent's XDC check
+#: allows it: ``create_generated_clock`` with ``-source`` is not the Tcl command ``source``. One generated clock per mux input on the mux OUTPUT pin (the
+#: second and later ones with ``-add -master_clock``), then exclusive groups over those generated clocks only, never over the source clocks.
+TEMPLATE = ("write, one command per line: create_generated_clock -name <a>_mux -divide_by 1 -source [get_pins <mux>/I0] [get_pins <mux>/O]; "
+            "create_generated_clock -name <b>_mux -divide_by 1 -add -master_clock [get_clocks <b>] -source [get_pins <mux>/I1] [get_pins <mux>/O]; "
+            "set_clock_groups -physically_exclusive -group [get_clocks <a>_mux] -group [get_clocks <b>_mux]")
 
 
 def parse_dump(text: str) -> dict[str, Any]:
@@ -185,7 +191,7 @@ def findings(dump: dict[str, Any], pairs: list[dict[str, Any]] | None = None, fa
                             if a != b and a in outc and b in outc and not _fully_grouped(c)})
             if timed:
                 add("CLKMUX-NO-GROUPS", name, f"clocks {', '.join(outc)} all reach the mux output; still timed against each "
-                    f"other: {'; '.join(timed[:6])}", True)
+                    f"other: {'; '.join(timed[:6])}; {TEMPLATE}", True)
         # CLKMUX-SRC-GROUPED: a register on one of the mux's INPUT clocks (outside the fanout) exchanges data with the mux
         # fanout, and the pair between that clock and another mode's clock on the output is grouped, false-pathed or
         # ignored: the real crossing taken when the other input is selected is then neither timed nor in report_cdc.
@@ -210,7 +216,7 @@ def findings(dump: dict[str, Any], pairs: list[dict[str, Any]] | None = None, fa
                 add("CLKMUX-SRC-GROUPED", name, f"pairs between an input clock's own registers and another mode on the mux output "
                     f"are not timed: {'; '.join(sorted(hit)[:4])}; {nA} register(s) outside the fanout feed it and {nC} are fed "
                     f"by it (e.g. {ex}); the constraint removes those real crossings from timing (and, for clock groups, from "
-                    f"report_cdc)", True)
+                    f"report_cdc); remove the groups on the source clocks and {TEMPLATE}", True)
         # CLKMUX-UNTRACED: the fanout could not be traced to registers, so the two group rules saw nothing
         if top and m["fanout"] == 0:
             add("CLKMUX-UNTRACED", name, "no register found on the mux output (it may feed an MMCM or PLL, or a black box): "
