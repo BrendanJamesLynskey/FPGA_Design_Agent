@@ -2,6 +2,7 @@
 stops advancing. Written before the code (committed failing first)."""
 import json
 import os
+import shutil
 import subprocess
 import sys
 import time
@@ -83,6 +84,7 @@ async def test_slow_clock(dut):
 """
 
 
+@pytest.mark.skipif(shutil.which("iverilog") is None, reason="needs Icarus (the CI python job has none)")
 def test_a_one_ps_clock_bench_is_stopped_at_the_cap_with_sim_time_and_wall_time(tmp_path):
     """Measured: wall time to the stop and the simulation time reached (written into results/340_gate_defer_sim_cap/sim_cap_measured.json by the replay script)."""
     (tmp_path / "cnt.sv").write_text("module cnt(input logic clk, input logic rst, output logic [7:0] q);\n"
