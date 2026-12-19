@@ -1,4 +1,4 @@
-# 341: p5 (async FIFO) run 5, attempt 1: stopped at stage 2 by the customer gate (not the pause)
+# 341 note: p5 (async FIFO) run 5, attempt 1: stopped at stage 2 by the customer gate (not the pause)
 
 Pre-registration: [PREREG.md](PREREG.md) (commit `9795bb95d`). Run script: [run_one.sh](run_one.sh). Records: `p5_async_fifo/run5/`.
 

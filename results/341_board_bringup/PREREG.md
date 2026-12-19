@@ -34,3 +34,7 @@ No rate. A pass here is one more draw beside 326 r4. Hardware bring-up itself is
 ## Amendment, 2026-12-19 19:31 (attempt 2)
 
 Attempt 1 (run 5, agent commit `8c1128f6b`) stopped at stage 2 on the gate-deferral defect of briefs 338 and 340 (customer requirements failing on `post_route:setup` evidence at stage 2); record in [README.md](README.md). That is an agent bug, so attempt 2 (run 6, `p5_async_fifo_r6`) uses the agent commit `fc2d396a9` (main with 340 merged); everything else is unchanged. If attempt 2 stops before stage 9 on an agent bug, it is recorded and there is no third attempt. The usage stop for the run is 85 % (executor stop 87 %).
+
+## Amendment 2, 2026-12-19 19:47: scope changed, no p5 attempt 2
+
+The planner changed the scope: attempt 2 is not run. Brief 333's p2_bram_rom run 1 reached the stage 9 pause with every gate passing, and its bitstream is on disk, so this brief prepares the bring-up of that design instead (no agent run, no Vivado, no slot, no board). The p5 attempt-1 record stays as [P5_ATTEMPT1_NOTE.md](P5_ATTEMPT1_NOTE.md). The two amendments above (attempt 2 on `fc2d396a9`) are superseded; the run script was stopped while waiting for a slot and never started a run 6.

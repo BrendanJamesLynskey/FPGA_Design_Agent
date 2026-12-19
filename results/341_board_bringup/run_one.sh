@@ -9,7 +9,7 @@ EVAL=/home/brendan/Claude_sandbox/_worktrees/307-evalbin
 PY=/home/brendan/Claude_sandbox/_worktrees/88-venv/bin/python
 WANT="2.1.321 (Claude Code)"
 cd "$ROOT"; mkdir -p runs/_logs
-R="results/341_p5_board"; LOG="runs/_logs/${ID}_r${K}.log"; STOP="$ROOT/runs/_logs/STOP"
+R="results/341_board_bringup"; LOG="runs/_logs/${ID}_r${K}.log"; STOP="$ROOT/runs/_logs/STOP"
 export PATH="$EVAL/bin:$PATH" FDA_KNOWLEDGE=/home/brendan/Claude_sandbox/_worktrees/kb-prompts-pin
 pct() { "$H/usage_check.sh" 2>&1 | sed -n 's/^Current week (all models): \([0-9]*\)%.*/\1/p' | head -1; }
 [ -f "$STOP" ] && { echo "STOP flag present" | tee -a "$LOG"; exit 3; }

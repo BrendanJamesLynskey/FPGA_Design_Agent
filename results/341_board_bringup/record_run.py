@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Brief 341: one finished run's record. Copies the run's records into results/341_p5_board/<id>/run<k>/ and writes run_record.json.
+"""Brief 341: one finished run's record. Copies the run's records into results/341_board_bringup/<id>/run<k>/ and writes run_record.json.
 
-    python3 results/341_p5_board/record_run.py <run dir> <design id> <k>        (run from the worktree root)
+    python3 results/341_board_bringup/record_run.py <run dir> <design id> <k>        (run from the worktree root)
 The stop cause class is NOT guessed here: it is set by hand in `stop_class` of run_record.json after the diagnosis (see the README).
 """
 from __future__ import annotations
@@ -67,7 +67,7 @@ _busy = subprocess.run(["grep","-rhoE","[0-9] Vivado job\\(s\\) running \\(PIDs 
 rec["vivado_busy_refusals"] = len([x for x in _busy if x]); rec["vivado_busy_distinct_pids"] = len({x for x in _busy if x})
 rec["text_call_logins"] = sorted({json.dumps(c.get("login"), sort_keys=True) for c in calls if "login" in c})
 rec["calls_without_login_info"] = sum(1 for c in calls if not c.get("init") and not c.get("login"))
-d = Path(f"results/341_p5_board/{did}/run{k}"); d.mkdir(parents=True, exist_ok=True)
+d = Path(f"results/341_board_bringup/{did}/run{k}"); d.mkdir(parents=True, exist_ok=True)
 if (d / "run_record.json").exists():                       # keep the hand-set fields
     old = json.loads((d / "run_record.json").read_text())
     for x in ("stop_class",):
