@@ -18,7 +18,13 @@ BEFORE="$(pct)"; echo "usage_before=$BEFORE" >> "$LOG"
 if [ -z "$BEFORE" ] || [ "$BEFORE" -ge 85 ]; then echo "usage $BEFORE >= 85: no new run" | tee -a "$LOG"; touch "$STOP"; exit 5; fi
 TEXT="341: $ID agent run 5 (Claude Code arm), $(date +%H:%M), expected end +90min, peak 6G, Vivado impl"
 HEAVY=""
-until HEAVY="$("$H/take_heavy_slot.sh" "$TEXT")"; do echo "$(date '+%F %T') waiting for a slot" >> "$LOG"; sleep 120; done
+# Brief 341: 333 and APL jobs have priority and this run never queues ahead: it calls take_heavy_slot only while no other
+# session has a live entry in slot_waiters, and drops its own entry after a refusal so it never blocks anyone.
+other_waiters() { local now w c f l; now=$(date +%s)
+  for w in "$H"/slot_waiters/*; do [ -f "$w" ] || continue; [ "$(basename "$w")" = 341 ] && continue
+    read -r c f l < "$w" || continue; [ $((now - ${l:-0})) -le 420 ] && return 0; done; return 1; }
+until ! other_waiters && HEAVY="$("$H/take_heavy_slot.sh" "$TEXT" 2>/dev/null)"; do
+  rm -- "$H/slot_waiters/341" 2>/dev/null; echo "$(date '+%F %T') waiting for a slot" >> "$LOG"; sleep 20; done
 trap 'case "$(cat "$HEAVY" 2>/dev/null)" in "341: $ID agent run $K"*) rm -f "$HEAVY"; echo "## $(date +%F\ %H:%M) FPGA Force brief 341: $ID run $K released $(basename $HEAVY)" >> /home/brendan/Claude_sandbox/_handoff/confer_2026-12-07.md;; esac' EXIT
 echo "slot $HEAVY taken $(date '+%F %T')" >> "$LOG"
 echo "## $(date '+%F %H:%M') FPGA Force brief 341: $ID run $K taken $(basename $HEAVY), declared peak 6G, Vivado impl, expected end $(date -d '+100 min' +%H:%M)" >> /home/brendan/Claude_sandbox/_handoff/confer_2026-12-07.md
