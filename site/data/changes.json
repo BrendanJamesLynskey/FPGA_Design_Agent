@@ -198,7 +198,8 @@
    464,
    465,
    466,
-   467
+   467,
+   470
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -213,7 +214,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 142,
+   "changes_n": 143,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3154,6 +3155,13 @@
     "pages": [],
     "pr": 467,
     "title": "The board data now has the transceiver pins"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 470,
+    "title": "The glitch-free clock mux was run once more"
    }
   ],
   "smaller": {
@@ -4939,6 +4947,30 @@
     {
      "evidence": [
       {
+       "path": "reports/338_p6r7_rerun_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/338_p6r7_rerun_report.md"
+      },
+      {
+       "path": "results/338_p6r7_rerun/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/338_p6r7_rerun/README.md"
+      },
+      {
+       "path": "results/338_p6r7_rerun/stage_outcomes.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/338_p6r7_rerun/stage_outcomes.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-19",
+       "n": 470,
+       "title": "338: p6 r7 (glitch-free clock mux) run again after 334 and 336 (stops at stage 2: the customer-requirements gate counts an unrun implementation gate as failed; two simulations hang 30 minutes each)"
+      }
+     ],
+     "text": "The glitch-free clock mux was run once more, written down first, after the last-stage blockers and the transceiver pins in the board data were fixed, to see whether it reaches the last stage's approval pause. It did not, and it stopped earlier than in either of the last two runs, at the design stage. The fix for the reference clock held: the port was placed on its pins from board data and the clock is on the port. Two new things stopped it: the customer-requirements check counted an implementation timing check that had not run yet (it has no value at the design stage) as a failed analysis, and two simulations hung for half an hour each because the testbench drove the transceiver clock from a process that wakes every picosecond, which used about two fifths of the run. The constraints stage, the last-stage turn reserve and the stale-evidence case were not reached, so they are still untested in a live run. One run cannot give a rate; the cause is new. No pause, nothing to approve, no board. Recommendations only (treat an unrun later-stage check as deferred, a progress signal or shorter cap on a hung simulation, and clock-driving guidance for the testbench writer); no agent change."
+    },
+    {
+     "evidence": [
+      {
        "path": "reports/336_gt_pins_board_data_report.md",
        "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/336_gt_pins_board_data_report.md"
       },
@@ -4964,7 +4996,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 142 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 143 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4979,7 +5011,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 142,
+   "changes_n": 143,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
