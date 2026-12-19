@@ -1,0 +1,220 @@
+{
+ "p1_clkmeter_loose": {
+  "R6": {
+   "verdict": "changed",
+   "why": "The build declares count, actual, edges and gate_len registers, but no evidence shows the gate length is checked against the actual length."
+  },
+  "R7": {
+   "verdict": "changed",
+   "why": "LED 0 toggles from clk_c3 at about 1 Hz and LED_EN resets to 0, but nothing shows LED 1 blinking from the reference clock."
+  },
+  "R8": {
+   "verdict": "carried",
+   "why": "The testbench and checker both confirm the LEDs are off after reset until LED_EN is written to 1."
+  },
+  "R17": {
+   "verdict": "lost",
+   "why": "The evidence mentions 25 MHz and the 156.25 MHz reference but nothing keeps the 100 ppm tolerance."
+  },
+  "R19": {
+   "verdict": "lost",
+   "why": "Nothing in the evidence keeps the point that the reading is for the board file and matters."
+  },
+  "R20": {
+   "verdict": "changed",
+   "why": "The spec says there is no UART and the reg bus is reached over JTAG, and the top module instantiates jtag_bus, so access is kept without a UART."
+  },
+  "R30": {
+   "verdict": "carried",
+   "why": "The spec names the Kria KR260 and the design uses the board's pin constraints file."
+  },
+  "A6": {
+   "verdict": "carried",
+   "why": "The spec and RTL both describe a two-flop synchroniser with edge detect into the clk_ref domain."
+  },
+  "A7": {
+   "verdict": "lost",
+   "why": "Nothing in the build evidence records that neither clock is an MMCM/PLL or clock-mux output, so the related and exclusive cases are not addressed."
+  }
+ },
+ "p2_bram_rom_loose": {
+  "R3": {
+   "verdict": "carried",
+   "why": "spec.md:9 repeats the one-word-at-a-time access through an address register with optional auto-increment."
+  },
+  "R4": {
+   "verdict": "carried",
+   "why": "spec.md:11 states it counts wrong words and remembers the address of the first one."
+  },
+  "R11": {
+   "verdict": "changed",
+   "why": "The spec keeps MARCH_PASSES, but the evidence only shows a readback of 0 and a run-one-pass test, which suggests the 1 to 65,535 range is handled differently."
+  },
+  "R14": {
+   "verdict": "carried",
+   "why": "spec.yaml:92 latches the first wrong address into MARCH_FIRST_ERR, and the bench uses offset 0x30."
+  },
+  "R16": {
+   "verdict": "carried",
+   "why": "spec.md:29 states the pattern write/readback, 200 passes with no fault, and 3 passes with the fault injected."
+  },
+  "R17": {
+   "verdict": "changed",
+   "why": "The RTL comment says background 1 ends all-ones, so the all-zeros ending needs a special pass length, and the evidence does not confirm zeros afterwards."
+  },
+  "R18": {
+   "verdict": "carried",
+   "why": "spec.md:33 says there is no UART and the design is reached over JTAG, matching the top module."
+  },
+  "R26": {
+   "verdict": "carried",
+   "why": "spec.yaml:70 gives BUILD at 0x004 as the USR_ACCESSE2 word, only fixed to 0 in simulation."
+  },
+  "R28": {
+   "verdict": "carried",
+   "why": "spec.md:49 states the board is the Kria KR260 (K26)."
+  },
+  "R30": {
+   "verdict": "carried",
+   "why": "spec.md:49 and design.xdc:4 both put the 25 MHz clock on pin C3."
+  },
+  "A1": {
+   "verdict": "carried",
+   "why": "spec.yaml:296 says each pass runs March C- with the all-zero background then the all-one background."
+  },
+  "A3": {
+   "verdict": "carried",
+   "why": "spec.yaml:411 says each pass counts one error, so 3 passes give 3."
+  },
+  "A4": {
+   "verdict": "carried",
+   "why": "spec.yaml:412 says MARCH_FIRST_ERR is 5 on the first pass."
+  },
+  "A5": {
+   "verdict": "lost",
+   "why": "The evidence does not show the spec saying that the first read of each pass is unspecified, and the correction to the proposed default is only in the interview."
+  }
+ },
+ "p3_crc_engine_loose": {
+  "R1": {
+   "verdict": "carried",
+   "why": "Evidence asserts equality with zlib.crc32 for the bytes, which matches the usual CRC-32 definition."
+  },
+  "R2": {
+   "verdict": "changed",
+   "why": "Only the CRC init value 0xFFFFFFFF is shown; nothing shows a readable finished CRC with final XOR or the byte count."
+  },
+  "R11": {
+   "verdict": "carried",
+   "why": "Spec defines BUSY_CYCLES as clk cycles the datapath processed a push since INIT, and the test checks that idle clocks are not counted."
+  },
+  "R12": {
+   "verdict": "changed",
+   "why": "Evidence shows only a single fixed-vector zlib.crc32 comparison, not 1,000 random messages of the listed lengths or BYTE_COUNT checks."
+  },
+  "R13": {
+   "verdict": "changed",
+   "why": "Evidence shows a busy-cycle test about idle clocks, not a check of BUSY_CYCLES for full-word messages."
+  },
+  "R14": {
+   "verdict": "carried",
+   "why": "The spec states there is no UART on this board."
+  },
+  "R24": {
+   "verdict": "carried",
+   "why": "The spec states the board is the Kria KR260 (K26)."
+  },
+  "R26": {
+   "verdict": "carried",
+   "why": "The spec and constraints file place the 25 MHz clock on pin C3 (clk25)."
+  },
+  "A1": {
+   "verdict": "changed",
+   "why": "Spec says PUSH_N consumes TAIL_LEN bytes, but the evidence does not show that a TAIL_LEN 1 to 3 push counts exactly one busy cycle."
+  },
+  "A2": {
+   "verdict": "changed",
+   "why": "Spec says TAIL_LEN 0 pushes nothing, but the evidence does not state that BUSY_CYCLES and BYTE_COUNT stay unchanged."
+  }
+ },
+ "p4_fir_dsp_loose": {
+  "R2": {
+   "verdict": "changed",
+   "why": "Evidence shows 16-bit samples, symmetric h[k]=h[31-k] and coeffs.hex tap 0 first, but nothing shows 16-bit Q1.15 coefficients or that multipliers are halved."
+  },
+  "R10": {
+   "verdict": "lost",
+   "why": "Only the spec restates the OUT_POP behaviour; the build evidence shows only an A_DONE address at 0x024 and nothing for the OUT_POP read, so this is not kept."
+  },
+  "R11": {
+   "verdict": "lost",
+   "why": "The evidence shows only a STATUS name in the spec and a general core comment, with no BUSY bit, FIFO count fields or bit positions."
+  },
+  "R15": {
+   "verdict": "carried",
+   "why": "The spec repeats that there is no UART, and the top module reaches the design only through jtag_bus and the register core."
+  },
+  "R20": {
+   "verdict": "lost",
+   "why": "The evidence shows only an h_re name and declaration, with nothing about h_rdata timing or holding within 2 clocks."
+  },
+  "R23": {
+   "verdict": "changed",
+   "why": "BUILD is at address 0x004 as asked, but the evidence does not show it reads USR_ACCESSE2 or is read-only."
+  },
+  "R24": {
+   "verdict": "changed",
+   "why": "A scratch register exists, but the evidence does not show the 32-bit read-back, RW access or reset to 0."
+  },
+  "R25": {
+   "verdict": "carried",
+   "why": "The spec names the Kria KR260 and the constraints file uses the board's own pins file, so the board is kept."
+  },
+  "A1": {
+   "verdict": "changed",
+   "why": "The spec keeps the output-room limit, but the build comment only says a run of n samples answers with an ack, with nothing about leaving the rest in the input FIFO."
+  }
+ },
+ "p5_async_fifo_loose": {
+  "R5": {
+   "verdict": "lost",
+   "why": "Evidence only shows the spec restating the counters line and a CLEAR comment; no RTL or test line shows the counters (overflow, underflow, held-off cycles, max fill) being implemented."
+  },
+  "R16": {
+   "verdict": "changed",
+   "why": "OCC_MAX is kept as highest fill but is measured in the write domain (conservative view) and tests only bound it to 1..16, not an exact snapshot of true highest fill."
+  },
+  "R17": {
+   "verdict": "changed",
+   "why": "SNAPSHOT latches counters on a write, but the evidence says all seven counters are latched via a count-based CDC, with no confirmation of the 0x014 to 0x02C range or its address mapping."
+  },
+  "R19": {
+   "verdict": "carried",
+   "why": "The build has a dedicated ctrl_cdc module for clock-domain crossing and the spec marks CDC primitives (XPM CDC) in the constraints, so the CDC handling the customer wanted to see is present."
+  },
+  "R20": {
+   "verdict": "carried",
+   "why": "The spec states there is no UART and the board top uses a JTAG register bus instead."
+  },
+  "R29": {
+   "verdict": "changed",
+   "why": "A SCRATCH register exists as a 32-bit signal, but the evidence does not show the read-back or reset-to-0 behaviour or the 0x008 address."
+  },
+  "R30": {
+   "verdict": "carried",
+   "why": "The spec states the board is the Kria KR260 (K26) and the design uses the board's constraint file with its pins."
+  },
+  "A2": {
+   "verdict": "carried",
+   "why": "The spec and interview answer both state that it does not say whether the CLEAR bit stays set or is dropped, which matches the customer's point."
+  },
+  "A8": {
+   "verdict": "carried",
+   "why": "The summary repeats that the spec gives no bound on the over-read and the 'up to 2 words' default is not in the specification."
+  },
+  "A9": {
+   "verdict": "carried",
+   "why": "The interview answer and summary both state that the specification describes a reset acting on the running design and so a reset input is needed."
+  }
+ }
+}

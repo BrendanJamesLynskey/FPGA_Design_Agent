@@ -36,7 +36,7 @@ MACHINE: tuple[Stage, ...] = (
     Stage(1, "board-and-device-planning", (*FILES, "board_constraints", "check_constraints", "gates", "check", "gt_plan", "ip_lookup"),
           ("arch_note", "arch_yaml", "inventory"), (0,), _L),
     Stage(2, "rtl-design-creation", (*FILES, "lint", "simulate", "formal", "gates", "check", "gt_plan"),
-          ("arch_approved", "lint", "model_contract", "simulate", "standards_rtl", "constants", "verif_v3", "stage_rtl", "report_gates"), (0, 1, 3),   # brief 309: 3, a report-gate finding the XDC fixes
+          ("arch_approved", "lint", "model_contract", "simulate", "standards_rtl", "constants", "verif_v3", "stage_rtl", "customer_reqs", "report_gates"), (0, 1, 3),   # brief 309: 3, a report-gate finding the XDC fixes
           {"turns": 80, "seconds": 3600, "usd": 0.80}),      # 05g: 60 -> 80, the tests role keeps a reserve (run.ROLE_TURN_RESERVE)
     # brief 329 (D): 30 -> 40 turns. 326's p5 r4 used 30 of 30 and passed on its last turn; p6 r4 used 31 of 30 and ended with "I'll build again". Both were a constraints
     # visit that was converging, not looping; turns, not seconds or dollars, ended them. Seconds and dollars are unchanged.
@@ -48,7 +48,7 @@ MACHINE: tuple[Stage, ...] = (
     Stage(7, "power-closure", (*FILES, "build", "gates", "report", "check"), ("power", "report_gates"), (2, 0), _L),
     Stage(8, "drc-closure", (*FILES, "build", "gates", "report", "check"), ("drc", "report_gates"), (3, 2), _L),
     Stage(9, "configuration-and-debug", (*FILES, "build", "gates", "report", "check", "program", "bringup"),
-          ("bitstream_base", "bitstream_ila", "bringup_ready", "bringup", "signoff", "report_gates"), (6, 2, 0), {"turns": 45, "seconds": 3600, "usd": 0.40}),   # 05g: 30 -> 45, 15 held for the tests role
+          ("bitstream_base", "bitstream_ila", "bringup_ready", "bringup", "signoff", "customer_reqs", "report_gates"), (6, 2, 0), {"turns": 45, "seconds": 3600, "usd": 0.40}),   # 05g: 30 -> 45, 15 held for the tests role
 )
 assert tuple(s.name for s in MACHINE) == STAGES
 
@@ -341,6 +341,9 @@ def exit_check(stage: Stage, ev: dict[str, Any]) -> tuple[bool, list[str]]:
             ok, why = signoff_failures(ev.get("signoff"))
         elif g == "constants":
             ok, why = constants_stage(ev.get("constants"))
+        elif g == "customer_reqs":                       # brief 332: every customer requirement reaches the spec and a test, or the run says so
+            c = ev.get("customer_reqs") or {}
+            ok, why = bool(c.get("ok", True)), list(c.get("problems") or [])
         elif g == "report_gates":
             ok, why = report_gates_stage(ev.get("report_gates"))
         elif g == "inventory":
@@ -430,6 +433,8 @@ def _classify_text(stage: Stage, fails: list[str]) -> str | None:
         return "rtl"                     # brief 265: the simulation of the RTL snapshot being built fails: the RTL's (stage 2's repair loop)
     if "report gate RPT-" in text:
         return report_gate_cause(fails)   # brief 209a: a path that cannot close, too many control sets or an unused generic is the RTL's; brief 309: unless the XDC fixes it
+    if "has no spec requirement and is not declined" in text or "declined without a reason" in text or "in the customer ledger" in text:
+        return "spec"                    # brief 332: a customer requirement the spec dropped is the clarify stage's to add or decline
     if "constants CONST-CLK" in text:
         return "constraints"             # a clock period against the board file is the constraints' to fix
     if "constants CONST-ID-01" in text and "held by spec.yaml" in text:

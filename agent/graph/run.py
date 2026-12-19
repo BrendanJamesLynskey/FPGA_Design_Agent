@@ -420,6 +420,15 @@ def run_writing_role(rt: "Runtime", role: str, prompt: str, allowed: tuple[str, 
 SELF_CHECK_PASSES = 2          # 07a2 fix 7: repair passes the tests role gets inside one turn before it hands over
 
 
+def _customer_ledger_refresh(rt: Runtime, summary: dict) -> None:
+    """Brief 332: the ledger again at the end of the interview, now with the customer's answers (the request's ids do not move). Never raises."""
+    try:
+        from flow import customer_ledger as _cl
+        _cl.extend_ledger(rt.design, list(summary.get("questions") or []))
+    except Exception as e:                                       # noqa: BLE001 (a record must never stop the run)
+        log_routing_event(rt, "customer_ledger_error", error=f"{type(e).__name__}: {e}"[:300])
+
+
 def trace_record(design: Path, root: Path) -> dict:
     """Brief 53: build the traceability matrix (flow/traceability.py) from the evidence that exists now and write
     build/trace/trace.json and trace.md (the review index shows it). Recorded, not a stage-exit gate; evidence a later
@@ -457,6 +466,21 @@ def trace_record(design: Path, root: Path) -> dict:
         (b / "trace" / "requirements_report_error.txt").write_text(f"{type(e).__name__}: {e}\n")
     return {"ok": t["pass"], "gates": {k: v["pass"] for k, v in t["gates"].items()}, "defer": list(defer),
             "changed": {k: t["change"][k] for k in ("text_changed", "evidence_changed", "stale")}}
+
+
+def _customer_gate(rt: Runtime) -> dict:
+    """Brief 332: ``flow.customer_ledger.gate_for_design``, recorded in ``build/trace/customer_gate.json``. A design run without the interview's ledger, or with
+    given tests, does not apply. Never raises."""
+    from flow import customer_ledger as _cl
+    g = {"ok": True, "applies": False, "problems": [], "hardware": [], "note": "not applicable"}
+    if "verif" in tuple(rt.cfg.services) and "design" in tuple(rt.cfg.services):
+        g = _cl.gate_for_design(rt.design)
+    try:
+        (rt.design / "build" / "trace").mkdir(parents=True, exist_ok=True)
+        (rt.design / "build" / "trace" / "customer_gate.json").write_text(json.dumps(g, indent=1) + "\n")
+    except OSError:
+        pass
+    return g
 
 
 def selfcheck_tests_role(rt: Runtime, repair_fn: Callable[[list[str]], Any], passes: int = SELF_CHECK_PASSES) -> list[str]:
@@ -2699,6 +2723,8 @@ def _node_gate(state: State) -> dict:
             from agent.graph import covsva
             ev["req_sva"] = covsva.sva_step(rt)
         ev["trace"] = {} if given_tests_mode else trace_record(rt.design, rt.session.root)  # brief 53: the traceability matrix, recorded
+        _customer_ledger_refresh(rt, state.get("interview") or {})      # brief 332: the answers join the request's statements (the request's ids do not move)
+        ev["customer_reqs"] = _customer_gate(rt)               # brief 332: every customer requirement reaches the spec and a test (a gate at stages 2 and 9)
         std = dispatch(rt.session, "gates", {"kind": "standards"})
         ev["standards"] = std.get("gates")
         from agent.graph.stages import standards_stage
@@ -2780,6 +2806,9 @@ def _node_gate(state: State) -> dict:
             ev["signoff"] = dispatch(rt.session, "gates", {"kind": "verif"}).get("gates")      # traceability with the board result
             if _policy(rt) is not None:
                 _policy(rt).sync_from_disk()                           # brief 329: the bring-up consumed the single-use approval; this process's copy must not write it back
+    if n == 9 and "gates_base" in ev:                        # brief 332: the matrix again with the stage's evidence (analysis; the board result when it ran), then the customer gate
+        trace_record(rt.design, rt.session.root)
+        ev["customer_reqs"] = _customer_gate(rt)
     if n >= 5 and "gates_base" in ev:                       # brief 320: a later build re-synthesises when the RTL changed (a closure fix), and its synthesis report is judged too
         ev["report_gates"] = report_gates_eval(rt)
         report_gates_detail(ev, detail, rt)
@@ -3522,6 +3551,9 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
     design.mkdir(parents=True, exist_ok=True)
     if first:
         (design / "spec.md").write_text(Path(cfg.spec_md).read_text())
+        if "req" in cfg.services:                            # brief 332: the customer's statements, numbered, before the Clarifier writes the spec (answers join them at the end of the interview)
+            from flow import customer_ledger as _cl
+            _cl.write_ledger(design, (design / "spec.md").read_text(errors="replace"), None)
         (design / "__init__.py").write_text("")
         if cfg.no_shell:
             (design / srcorder.NO_SHELL_MARKER).write_text("")

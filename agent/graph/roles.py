@@ -47,8 +47,12 @@ DOC_READ_DENY = {"clarify": (DESIGN_SPEC_DOC, VERIFICATION_PLAN_DOC), "model": (
 #: run 2) because their read lists name only their own inputs.
 CHANGE_INPUTS_DIR = "docs/change_inputs"
 
+#: brief 332: the customer ledger (``flow/customer_ledger.py``), the numbered statements of the request and the customer's answers. The Clarifier reads it to
+#: fill ``from: [CUST-nn]`` on each requirement; no role writes it (the harness does).
+CUSTOMER_LEDGER = "build/trace/customer_ledger.json"
+
 ROLES: dict[str, dict[str, tuple[str, ...]]] = {
-    "clarify": {"read": ("spec.md", "spec.yaml", "data/*"), "write": ("spec.yaml",)},
+    "clarify": {"read": ("spec.md", "spec.yaml", "data/*", CUSTOMER_LEDGER), "write": ("spec.yaml",)},
     "model": {"read": ("spec.yaml", "model.py", "data/*", GAP_REPORT), "write": ("model.py", GAP_REPORT)},      # its own output, to edit on a repair
     "tests": {"read": ("spec.yaml", "model.py", "data/*", "tests/*", "verif/*", "probes.yaml", "BRINGUP.md", "hw_checks.py", GAP_REPORT),
               "write": ("tests/*", "verif/*", "hw_checks.py", GAP_REPORT)},       # hw_checks.py: stage 9 bring-up checks, against the model

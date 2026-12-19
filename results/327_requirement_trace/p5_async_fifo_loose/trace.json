@@ -213,7 +213,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "lost",
+    "why": "Evidence only shows the spec restating the counters line and a CLEAR comment; no RTL or test line shows the counters (overflow, underflow, held-off cycles, max fill) being implemented."
+   }
   },
   {
    "id": "R6",
@@ -783,7 +787,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "changed",
+    "why": "OCC_MAX is kept as highest fill but is measured in the write domain (conservative view) and tests only bound it to 1..16, not an exact snapshot of true highest fill."
+   }
   },
   {
    "id": "R17",
@@ -848,7 +856,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "changed",
+    "why": "SNAPSHOT latches counters on a write, but the evidence says all seven counters are latched via a count-based CDC, with no confirmation of the 0x014 to 0x02C range or its address mapping."
+   }
   },
   {
    "id": "R18",
@@ -937,7 +949,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "carried",
+    "why": "The build has a dedicated ctrl_cdc module for clock-domain crossing and the spec marks CDC primitives (XPM CDC) in the constraints, so the CDC handling the customer wanted to see is present."
+   }
   },
   {
    "id": "R20",
@@ -966,7 +982,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "The spec states there is no UART and the board top uses a JTAG register bus instead."
+   }
   },
   {
    "id": "R21",
@@ -1446,7 +1466,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "changed",
+    "why": "A SCRATCH register exists as a 32-bit signal, but the evidence does not show the read-back or reset-to-0 behaviour or the 0x008 address."
+   }
   },
   {
    "id": "R30",
@@ -1477,7 +1501,11 @@
     }
    },
    "first_change": "build",
-   "final": "changed"
+   "final": "changed",
+   "judged": {
+    "verdict": "carried",
+    "why": "The spec states the board is the Kria KR260 (K26) and the design uses the board's constraint file with its pins."
+   }
   },
   {
    "id": "R31",
@@ -1705,7 +1733,11 @@
     }
    },
    "first_change": "build",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "The spec and interview answer both state that it does not say whether the CLEAR bit stays set or is dropped, which matches the customer's point."
+   }
   },
   {
    "id": "A3",
@@ -1937,7 +1969,11 @@
     }
    },
    "first_change": "summary",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "The summary repeats that the spec gives no bound on the over-read and the 'up to 2 words' default is not in the specification."
+   }
   },
   {
    "id": "A9",
@@ -1966,7 +2002,11 @@
     }
    },
    "first_change": "summary",
-   "final": "lost"
+   "final": "lost",
+   "judged": {
+    "verdict": "carried",
+    "why": "The interview answer and summary both state that the specification describes a reset acting on the running design and so a reset input is needed."
+   }
   },
   {
    "id": "A10",
