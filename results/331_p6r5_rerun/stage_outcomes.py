@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Brief 326: per-stage outcome file for p5 (async FIFO) and p6 (glitch-free clock mux), from the committed records of briefs 310, 324 and 326.
+"""Brief 331: per-stage outcome file for p5 (async FIFO) and p6 (glitch-free clock mux), from the committed records of briefs 310, 324, 326 and 331.
 
-    python3 results/326_p5r4_p6r4_rerun/stage_outcomes.py        (run from the worktree root; writes stage_outcomes.json beside this file)
+    python3 results/331_p6r5_rerun/stage_outcomes.py        (run from the worktree root; writes stage_outcomes.json beside this file)
 Plain counts only; the fields are documented in the README of this directory.
 """
 import json
@@ -10,7 +10,7 @@ from pathlib import Path
 STAGES = ["clarify", "board-and-device-planning", "rtl-design-creation", "constraints", "synthesis", "implementation", "timing-closure",
           "power-closure", "drc-closure", "configuration-and-debug"]
 ROOT = Path("results")
-SOURCES = [("310", "310_failed_pilots_rerun"), ("324", "324_p5r3_p6r3_rerun"), ("326", "326_p5r4_p6r4_rerun")]
+SOURCES = [("310", "310_failed_pilots_rerun"), ("324", "324_p5r3_p6r3_rerun"), ("326", "326_p5r4_p6r4_rerun"), ("331", "331_p6r5_rerun")]
 DESIGNS = ["p5_async_fifo", "p6_glitchfree_mux"]
 
 
@@ -33,7 +33,7 @@ def one(brief, folder, design, rdir):
     for n, name in enumerate(STAGES):
         v = visits.get(n, 0)
         if n == 9:
-            v = 1 if paused9 else 0
+            v = 1 if paused9 else v
         row = {"name": name, "visits": v}
         if v == 0:
             row["passed"] = "not reached"
@@ -88,7 +88,7 @@ def main():
                                        "runs_paused_at_programming_approval": sum(1 for r in reached if r["stages"][str(n)]["passed"] == "paused at the programming approval")}
             totals[d][brief] = t
     out = {"note": "see README.md in this directory for the fields; counts only", "stage_names": STAGES, "runs": runs, "totals": totals}
-    Path("results/326_p5r4_p6r4_rerun/stage_outcomes.json").write_text(json.dumps(out, indent=1) + "\n")
+    Path("results/331_p6r5_rerun/stage_outcomes.json").write_text(json.dumps(out, indent=1) + "\n")
     for r in runs:
         print(r["design"], r["run"], r["highest_stage_reached"], r["outcome"][:60])
 

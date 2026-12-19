@@ -49,7 +49,7 @@ Usage (the lane stops at 72 %, executors at 71 %): 67 % at about 18 Dec evening.
 
 ## Leak gate
 
-`agent/tests/test_99_prompts.py` runs with `FDA_PROMPTS_DIR` at the pinned prompts before the first push of any run record. The harness adds a "Data files supplied" section to the specification, and the register-map question texts are prompt text: both are redacted before committing.
+`agent/tests/test_99_prompts.py` runs with `FDA_PROMPTS_DIR` at the pinned prompts before the first push of any run record. The harness adds a data-file section to the specification, and the register-map question texts are prompt text: both are kept out of the committed records.
 
 ## What is not claimed
 
