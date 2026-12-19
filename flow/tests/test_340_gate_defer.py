@@ -113,3 +113,17 @@ def test_the_338_trace_at_stage_2(tmp_path):
         {"id": "REQ-03", "methods": [{"method": "hardware", "status": "pending"},
                                      {"method": "analysis", "status": "pending", "awaiting": True}]}]}
     assert CL.gate(led, spec, t, stage=2)["ok"]
+
+
+def test_the_tests_role_may_cite_post_route_setup_at_stage_2(tmp_path):
+    """Choice (brief 340): the Tests role is not told to leave post_route:* out of the testplan. The citation is honest evidence of a timing requirement; the tests
+    role's own self-check accepts it with no gates file (a requirement with no analysis citation would fail 'missing'), and the stage rule defers it until stage 9."""
+    d = tmp_path / "mini"
+    shutil.copytree(MINI, d)
+    assert tr.static_problems(d) == []
+    plan = (d / "verif" / "testplan.yaml").read_text()
+    assert "post_route:setup" in plan
+    (d / "verif" / "testplan.yaml").write_text(plan.replace(", artefact: \"post_route:setup\"", ""))
+    make_run(d)
+    t = tr.build(d, d / "build" / "sim", formal=d / "build" / "formal", gates=d / "build" / "gates.json", defer=("awaiting",))
+    assert not t["gates"]["requirements_verified"]["pass"]                      # dropping the citation is not a way to pass: the method is then missing, a failure

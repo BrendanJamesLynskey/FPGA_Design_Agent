@@ -380,7 +380,7 @@ def trace_table(reqs: list[dict], entries: list[dict], res: dict[int, dict[str, 
                              "result": "fail", "detail": "no artefact declared in the testplan proof list"})
             for e in es:
                 a = str(e["artefact"])
-                result, detail = "pending", ""
+                result, detail, awaiting = "pending", "", False
                 rp = e.get("replan")
                 me = rp["to"] if rp else m          # a re-planned formal method is judged by the replacement's evidence
                 if me == "simulation":
@@ -409,13 +409,20 @@ def trace_table(reqs: list[dict], entries: list[dict], res: dict[int, dict[str, 
                         detail = "no flow gates result"
                     else:
                         stage, _, g = a.rpartition(":")
-                        val = ((gates_json.get("stages") or {}).get(stage, {}).get("gates") or {}).get(g) if stage else flat_gates.get(g)
+                        sect = (gates_json.get("stages") or {}).get(stage, {}) if stage else {}
+                        val = (sect.get("gates") or {}).get(g) if stage else flat_gates.get(g)
                         result = "pass" if val is True else "fail"
                         detail = f"gate {a} = {val}"
+                        # brief 340: a gate of a stage that has not run yet (value absent) is evidence a later stage makes: pending and awaiting, not failed.
+                        # A gate that ran and is false, or a stage that ran without the named gate, still fails.
+                        not_run = (sect.get("ran") is False) if stage else any((v or {}).get("ran") is False for v in (gates_json.get("stages") or {}).values())
+                        if val is None and not_run:
+                            result, awaiting = "pending", True
+                            detail = f"gate {a} has not run yet ({stage + ' stage' if stage else 'a later stage'} not run: no value)"
                 if rp:
                     detail = f"re-planned from formal to {me} ({rp['why']}): {detail}"
                 rows.append({"requirement": r.get("id"), "text": r.get("text", ""), "method": m, "artefact": a,
-                             "result": result, "detail": detail})
+                             "result": result, "detail": detail, **({"awaiting": True} if awaiting else {})})
     return rows
 
 

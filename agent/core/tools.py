@@ -606,12 +606,16 @@ def simulate(s: Session, sim: str = "auto", coverage: bool = False) -> dict:
             return {"ok": False, "kind": "unbounded_wait", "output": refusal_text(found, s.design), "unbounded_waits": found,
                     "returncode": 2}
     argv = [PY, "-m", "pytest", "-q", "-x", "-p", "no:cacheprovider", *[_rel(s, t) for t in tests]]
-    limit = sim_timeout(s.design, sim)
+    # brief 340: every simulate call runs under the named wall-clock cap, below the tool server's 1800 s idle limit (338: two calls sat idle for 1800 s, about
+    # two fifths of the run), with the heartbeat file and the stall stop; the harness arm H2 may only make the limit shorter.
+    limit = sim_wall_cap(coverage)
     if h2:
         from agent.core.cocotb_lint import h2_wall_limit
         base = _baseline(s.design, sim)
-        limit, _why = h2_wall_limit(s.design / "tests", base, coverage)
-        argv = [PY, str(s.root / "flow" / "sim_watchdog.py"), "--limit", str(limit), "--root", str(s.root), "--", *argv]
+        limit = min(limit, h2_wall_limit(s.design / "tests", base, coverage)[0])
+    argv = [PY, str(s.root / "flow" / "sim_watchdog.py"), "--limit", str(limit), "--stall", str(SIM_STALL_S), "--root", str(s.root),
+            "--progress", str(s.design / "build" / "verif" / "sim_progress.json"), "--", *argv]
+    (s.design / "build" / "verif").mkdir(parents=True, exist_ok=True)
     # the V2/V3 gate reads <design>/build/verif/sim/seed<N>/results.xml; flow.cocotb_run.run writes it there when this
     # variable is set (05h: a bench that passed `simulate` left the gate with no seeded results). Cleared per call so
     # an old result is never read as the new one.
@@ -623,10 +627,10 @@ def simulate(s: Session, sim: str = "auto", coverage: bool = False) -> dict:
         rec_env = record_env(s.design)
     r = s.runner.run("simulate", argv, s.root, {"SIM": sim, "FDA_SIM_RESULTS_DIR": _rel(s, results),
                                                 **({"FDA_COVERAGE": "1"} if coverage else {}), **rec_env},
-                     timeout=limit + 90 if h2 else limit)
+                     timeout=limit + 90)
     out = _text_out(r)
     res: dict[str, Any] = {"ok": r.returncode == 0}
-    hang = _parse_hang(out) if h2 else None
+    hang = _parse_hang(out)
     if hang:                                # brief 42 H2: a structured result instead of a silent timeout
         res.update({"kind": "sim_hang", "hang": hang})
         out = hang_text(hang) + "\n" + out[-3000:]
@@ -650,6 +654,22 @@ def simulate(s: Session, sim: str = "auto", coverage: bool = False) -> dict:
     if r.returncode == 0 and not coverage:
         record_sim_baseline(s.design, sim, r.seconds)
     return res
+
+
+#: Brief 340: the wall-clock cap of one ``simulate`` call, and the stall stop (the log's simulation time unchanged this long). Measured: of 49 simulate calls in the
+#: call-hints journal (2026-12-18 to 12-19, runs 328 to 338), 42 took 7 to 97 s (median 39 s) and the 7 others sat for the 1800 s tool limit. 600 s is six times the slowest
+#: healthy call and a third of the tool limit; ``FDA_SIM_WALL_CAP_S`` overrides it (never above 1500: the call must end before the tool server's 1800 s idle abort).
+SIM_WALL_CAP_S = 600
+SIM_STALL_S = 300
+
+
+def sim_wall_cap(coverage: bool = False) -> int:
+    """The wall-clock limit of one ``simulate`` call: the named cap (doubled with coverage, which runs a longer build), never above 1500 s."""
+    try:
+        cap = int(os.environ.get("FDA_SIM_WALL_CAP_S") or SIM_WALL_CAP_S)
+    except ValueError:
+        cap = SIM_WALL_CAP_S
+    return min(1500, max(60, cap) * (2 if coverage else 1))
 
 
 #: 07a2 fix 5 E. The simulate timeout scales with the measured run time of this design on this simulator instead of a
@@ -679,14 +699,17 @@ def hang_text(h: dict) -> str:
     t = (h.get("test") or {}).get("name")
     st = h.get("sim_time_ns")
     if st is None:
-        head = (f"[simulation hung] no simulation time was logged within {h['limit_s']:.0f} s of wall time "
+        head = (f"[simulation stopped] no simulation time was logged within {h['limit_s']:.0f} s of wall time "
                 f"(the build or the first test never started)")
     else:
-        why = ("simulation time was still advancing (a loop waiting for an event that never comes)" if h.get("sim_time_advancing")
+        why = ("simulation time was still advancing, but far too slowly for the wall time" if h.get("sim_time_advancing") and h.get("reason") != "stalled"
+               else "simulation time had stopped advancing" if h.get("reason") == "stalled"
                else "simulation time was stuck (a loop with no delay, or the simulator itself)")
-        head = (f"[simulation hung] test {t or 'unknown'} did not finish within {h['limit_s']:.0f} s of wall time; "
-                f"hung at simulation time {st:.0f} ns in test {t or 'unknown'}; {why}")
-    return head + ".\n[log tail]\n" + (h.get("tail") or "") + "\n[end log tail]"
+        head = (f"[simulation stopped] test {t or 'unknown'} did not finish: the last simulation time in the log was {st:.0f} ns, "
+                f"after {h.get('wall_s', h['limit_s']):.0f} s of wall time (cap {h['limit_s']:.0f} s); {why}")
+    hint = ("\nHint: the bench may drive a clock from a coroutine that wakes every 1 ps (one simulator event per picosecond, so a 6.4 ns period costs 6,400 events); "
+            "drive it with cocotb.clock.Clock at the real period (for example 6.4 ns for 156.25 MHz), or check for a wait on a signal that never changes.")
+    return head + hint + ".\n[log tail]\n" + (h.get("tail") or "") + "\n[end log tail]"
 
 
 def sim_timeout(design: Path, sim: str) -> int:

@@ -432,6 +432,12 @@ def formal_result(job: str, fr: dict[str, str], tasks_of: list[str] | None = Non
 
 
 # ---- the matrix ---------------------------------------------------------------------------------------------------
+def is_deferred(mm: dict[str, Any], defer: Any) -> bool:
+    """Brief 340: a method that may still be pending at this stage: its method is listed in ``defer``, or its only missing evidence is a gate a later stage makes
+    (``awaiting``) and ``defer`` carries the token ``awaiting`` (written before stage 9, never at stage 9). A failed or missing method is never deferred."""
+    return mm.get("status") == "pending" and (mm.get("method") in defer or (bool(mm.get("awaiting")) and "awaiting" in defer))
+
+
 def build(design: Path, runs: Path | None, also: list[Path] | None = None, coverage: Path | None = None,
           formal: Path | None = None, gates: Path | None = None, hw: Path | None = None, baseline: Path | None = None,
           defer: tuple[str, ...] = (), build_dir: Path | None = None) -> dict[str, Any]:
@@ -524,7 +530,7 @@ def build(design: Path, runs: Path | None, also: list[Path] | None = None, cover
                 for row in vg.trace_table([{"id": rid, "proof": [m]}], es, res, fr, gates_json, hw_json):
                     if row["artefact"] != "-":
                         ver.append({"artefact": row["artefact"], "via": "testplan proof", "result": row["result"],
-                                    "detail": row["detail"]})
+                                    "detail": row["detail"], **({"awaiting": True} if row.get("awaiting") else {})})
             if not ver:
                 status = "missing"
             elif any(v["result"] == "fail" for v in ver):   # one failing cited verification fails the method
@@ -533,7 +539,8 @@ def build(design: Path, runs: Path | None, also: list[Path] | None = None, cover
                 status = "pass"
             else:
                 status = "pending"
-            methods.append({"method": m, "status": status, "verifications": ver})
+            methods.append({"method": m, "status": status, "verifications": ver,
+                            **({"awaiting": True} if status == "pending" and any(v.get("awaiting") for v in ver) else {})})   # brief 340: evidence a later stage makes
         support = [{"kind": a["kind"], "name": a["name"], "result": a["result"], "detail": a["detail"]}
                    for a in cites if a["kind"] in ("assertion", "cover")]
         modules = set(elems.get(rid, set()))
@@ -555,12 +562,12 @@ def build(design: Path, runs: Path | None, also: list[Path] | None = None, cover
     # ---- gates
     defer = tuple(defer)
     not_verified = [f"{row['id']}:{mm['method']}={mm['status']}" for row in rows for mm in row["methods"]
-                    if mm["status"] != "pass" and not (mm["status"] == "pending" and mm["method"] in defer)]
+                    if mm["status"] != "pass" and not is_deferred(mm, defer)]
     no_method = [row["id"] for row in rows if not row["methods"]]
     reasons = [f"{row['id']}:{mm['method']}: " + ("; ".join(f"{v['artefact']} {v['detail']}" for v in mm["verifications"])
                                                   or "nothing cites it")
                for row in rows for mm in row["methods"]
-               if mm["status"] != "pass" and not (mm["status"] == "pending" and mm["method"] in defer)]
+               if mm["status"] != "pass" and not is_deferred(mm, defer)]
     g1 = vg.chk(not_verified + [f"{i}:no proof method" for i in no_method], [], not not_verified and not no_method and bool(rows),
                 ("requirements without a passing verification of their stated method: " + vg._more(not_verified + no_method, 12)
                  + (" (" + " | ".join(reasons[:6]) + ")" if reasons else "") + ". For each, add or fix a test or property that cites it (simulation: a test tagged with the id that passes "

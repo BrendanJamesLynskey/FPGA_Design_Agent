@@ -35,7 +35,8 @@ def test_stage_2_defers_the_awaiting_gate_and_stage_9_does_not(tmp_path):
 def test_the_saved_gate_names_its_stage_and_follows_the_saved_trace(tmp_path):
     d = _d(tmp_path)
     CL.write_ledger(d, "- The design closes timing at 100 MHz.\n", None)
-    (d / "spec.yaml").write_text("requirements:\n- {id: REQ-03, text: closes timing, proof: [analysis], from: [CUST-01]}\n")
+    sp = (d / "spec.yaml").read_text()
+    (d / "spec.yaml").write_text(sp.replace("proof: [analysis]}", "proof: [analysis], from: [CUST-01]}"))
     rt = SimpleNamespace(design=d, cfg=SimpleNamespace(services=("req", "design", "verif")))
     gr.trace_record(d, d, stage=2)
     g = gr._customer_gate(rt, stage=2)
