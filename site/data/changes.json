@@ -199,6 +199,7 @@
    465,
    466,
    467,
+   469,
    470
   ],
   "values": {
@@ -214,7 +215,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 143,
+   "changes_n": 144,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3160,6 +3161,13 @@
     "group": "smaller",
     "item": "",
     "pages": [],
+    "pr": 469,
+    "title": "The first three pilot runs of the customer-requirements round all stopped at the design stage on the same gate"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
     "pr": 470,
     "title": "The glitch-free clock mux was run once more"
    }
@@ -4991,12 +4999,44 @@
       }
      ],
      "text": "The board data now has the transceiver pins, which is what stopped the glitch-free clock mux at the constraints stage in the last run. The KR260 pin file lists the SFP+ cage's reference clock pair, receive pair and transmit pair with a package pin and no I/O standard (these dedicated pins take none), through a new class in the pin importer; every other pin whose standard no source gives is still left out, so a standard is never invented. The constraints check now accepts a clock on a top-level port that the design placed on the board's reference-clock P pin, and still refuses one on an unplaced, unknown or other-pin port or on the N pin; its message says a transceiver reference clock is constrained on its port and never on the buffer's input pin, and an I/O standard on a transceiver pin is a finding. At board planning, a clock domain that declares a transceiver reference clock the board data cannot place is now refused with the port and the board's reference-clock pins named, instead of being found at the constraints stage. Tests were written first. This was offline work: no agent run, no Vivado and no board; whether the Constraints role now places and clocks the port is for a re-run to show. The select register driving the clock mux directly (a clock-domain-crossing finding) is noted as an RTL and architecture matter and was not changed."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/339_gate_answer_timing_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/339_gate_answer_timing_report.md"
+      },
+      {
+       "path": "results/339_gate_answer_timing/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/339_gate_answer_timing/README.md"
+      },
+      {
+       "path": "results/339_gate_answer_timing/replay.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/339_gate_answer_timing/replay.json"
+      },
+      {
+       "path": "flow/customer_ledger.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/customer_ledger.py"
+      },
+      {
+       "path": "docs/traceability.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/traceability.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-19",
+       "n": 469,
+       "title": "339: interview answers reach the customer ledger at the stage-0 exit; convention kind; reserved clarify visit"
+      }
+     ],
+     "text": "The first three pilot runs of the customer-requirements round all stopped at the design stage on the same gate, and the cause was the order of events, not the design. The customer's interview answers were in the specification after the first clarifying visit, but they joined the numbered list of what the customer said only at the design stage's gate, after the clarifying stage had spent its four visits on its own checks (requirements that join two statements) and the router refused to send the run back. Now the answers join the list when the interview ends, the clarifying stage's exit names every customer statement the specification does not account for, and the clarifying stage is shown that whole list with the ids, not a gate message cut at three thousand characters. A new kind of statement, a convention, covers naming and language answers (the top module's name, a file name, that the files are SystemVerilog): it is checked against the specification's own top and language and is never given a test, while a behavioural answer, such as a fault at an address or a count, always needs a link. The clarifying stage has one reserved visit, for a cause the design stage sends back, and if that visit also fails the stop line names the gate and the ids. Replayed offline on the three paused runs: of the second run's thirty-two gate problems three were conventions its specification already carried, nine were behavioural answers that still need a link, and twenty were test problems this change does not touch; the replay of the earlier five runs did not change. Whether the clarifying stage now links the answers on its own is not measured and needs a live run. No agent run, no board."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 143 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 144 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -5011,7 +5051,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 143,
+   "changes_n": 144,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,

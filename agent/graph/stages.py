@@ -66,13 +66,15 @@ RUN_LIMITS = {"turns": 300, "seconds": 6 * 3600, "usd": 3.00, "visits_per_stage"
 # used up four visits while every repair was converging. Chosen over "count tool-error visits separately": a visit that
 # ends in a tool error is not reliably told from one that ends in the agent's own failure, and a per-stage number is
 # plain, testable, and bounded by the stage's turn and USD limits anyway.
-STAGE_VISITS = {2: 6}
+STAGE_VISITS = {0: 5, 2: 6}
 
 # brief 329 (C): one of stage 2's visits is held in reserve for a cause that a LATER stage sends back to it. 326's p6 r4 spent all six on its own loop (it passed on the
 # sixth); the constraints stage then found a real problem the RTL owned, sent it back, and the router refused it ("stage 2 has no visits left (6 of 6 used)") although the
 # change the later stage made was right. Stage 2's own loop (its failure sends it to stage 2 again) may use ``visit_limit - reserve``; only an entry routed in from another
 # stage may use the last one. The router still refuses a route to a stage whose total is used (``run.route_exhausted_stop``), so the reserve is spent once.
-STAGE_RESERVED_VISITS = {2: 1}
+# Brief 339: stage 0 (clarify) has the same reserve (5 in all, its own loop 4). 333's p1, p2 and p4 spent the four on the Clarifier's own spec checks (compound
+# requirements), then stage 2's customer gate named interview answers that were not linked, and the router refused the route ("4 of 4 used").
+STAGE_RESERVED_VISITS = {0: 1, 2: 1}
 
 
 def visit_limit(stage: int, run_limits: dict) -> int:
@@ -440,7 +442,7 @@ def _classify_text(stage: Stage, fails: list[str]) -> str | None:
         return "rtl"                     # brief 265: the simulation of the RTL snapshot being built fails: the RTL's (stage 2's repair loop)
     if "report gate RPT-" in text:
         return report_gate_cause(fails)   # brief 209a: a path that cannot close, too many control sets or an unused generic is the RTL's; brief 309: unless the XDC fixes it
-    if "has no spec requirement and is not declined" in text or "declined without a reason" in text or "in the customer ledger" in text:
+    if "has no spec requirement and is not declined" in text or "declined without a reason" in text or "in the customer ledger" in text or ("customer convention" in text and "is not in the spec" in text):
         return "spec"                    # brief 332: a customer requirement the spec dropped is the clarify stage's to add or decline
     if "constants CONST-CLK" in text:
         return "constraints"             # a clock period against the board file is the constraints' to fix
