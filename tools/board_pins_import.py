@@ -23,6 +23,12 @@ Spec fields::
                  std_from_pin: true (a pin named by two sources takes the standard from the one that has it),
                  only: [<std>] (leave out pins whose standard is another), only_reason: <text>}
     section_by: [[<regex on the new name>, <section heading>]]    # optional ordering and headings
+    gt_pins: {match: [<regex on the new name>], quad: <GT quad number>, source: <where the quad comes from>}   # brief 336, see below
+
+Dedicated transceiver pins (brief 336). An MGTREFCLK, MGTH/MGTY RX or TX pin takes no I/O standard (UG576; Vivado refuses one), so a source that gives such a pin
+no standard is not a gap. A pin the source lists without a standard whose new name matches ``gt_pins.match`` is written with ``PACKAGE_PIN`` only, in the form the
+vendors' own masters use (``set_property -dict { PACKAGE_PIN <pin> } [get_ports { <port> }]``), marked ``dedicated transceiver pin (quad N), no I/O standard``. Every
+other pin without a standard is still left out: a standard is never invented.
 """
 
 from __future__ import annotations
@@ -40,7 +46,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 
-_DICT = re.compile(r"^#*\s*set_property\s+-dict\s*\{\s*PACKAGE_PIN\s+(\w+)\s+IOSTANDARD\s+(\w+)[^}]*\}\s*"
+_DICT = re.compile(r"^#*\s*set_property\s+-dict\s*\{\s*PACKAGE_PIN\s+(\w+)(?:\s+IOSTANDARD\s+(\w+))?[^}]*\}\s*"
                    r"\[get_ports\s*\{?\s*((?:[^\s{}\[\]]|\[\d+\])+)\s*\}?\s*\]")
 _PIN = re.compile(r"^#*\s*set_property\s+PACKAGE_PIN\s+(\w+)\s+\[get_ports\s*\{?\s*((?:[^\s{}\[\]]|\[\d+\])+)\s*\}?\s*\]")
 _STD = re.compile(r"^#*\s*set_property\s+IOSTANDARD\s+(\w+)\s+\[get_ports\s*\{?\s*((?:[^\s{}\[\]]|\[\d+\])+)\s*\}?\s*\]")
@@ -56,7 +62,9 @@ def parse_xdc(text: str) -> list[tuple[str, str, str | None]]:
     for line in text.splitlines():
         m = _DICT.match(line.strip())
         if m:
-            pins[m.group(3)], stds[m.group(3)] = m.group(1), m.group(2)
+            pins[m.group(3)] = m.group(1)
+            if m.group(2):                                  # a dedicated transceiver pin has no IOSTANDARD (brief 336)
+                stds[m.group(3)] = m.group(2)
             order.append(m.group(3))
             continue
         m = _PIN.match(line.strip())
@@ -114,7 +122,9 @@ def build(spec: dict[str, Any], source_dir: Path | None = None) -> str:
     banks = json.loads((ROOT / rules["bank_file"]).read_text()) if rules.get("bank_file") else {}
     by_name = [(re.compile(a), b) for a, b in rules.get("by_name", [])]
     sections = [(re.compile(a), b) for a, b in spec.get("section_by", [])]
-    out: dict[str, tuple[str, str, str, str]] = {}
+    gtspec = spec.get("gt_pins") or {}
+    gt_match = [re.compile(x) for x in gtspec.get("match", [])]
+    out: dict[str, tuple[str, str | None, str, str]] = {}
     skipped: list[str] = []
     for name, pin, std, sid in entries:
         if inc and not any(r.search(name) for r in inc):
@@ -128,6 +138,11 @@ def build(spec: dict[str, Any], source_dir: Path | None = None) -> str:
         iost = iost or rules.get("default")
         if iost is not None and only and iost not in only:     # a standard the spec does not trust for this board: leave the pin out
             skipped.append(f"{new} on {pin} ({sid}; the source says {iost}, which this board's spec does not accept: {rules.get('only_reason', 'see the spec')})")
+            continue
+        if iost is None and std is None and any(r.search(new) for r in gt_match):      # brief 336: a dedicated transceiver pin takes no standard
+            if new in out and out[new][0] != pin:
+                raise SystemExit(f"{new}: two pins ({out[new][0]}, {pin})")
+            out[new] = (pin, None, sid, name)
             continue
         if iost is None:                                       # never invent a standard: list the pin, leave it out
             skipped.append(f"{new} on {pin} ({sid})")
@@ -143,6 +158,8 @@ def build(spec: dict[str, Any], source_dir: Path | None = None) -> str:
     head += ["## Every port is commented out in the vendor style: the agent's board_constraints tool writes the lines a design uses."]
     if skipped:
         head += ["## Left out because no source gives its I/O standard (a standard is never invented): " + "; ".join(skipped)]
+    if gt_match:
+        head += [f"## Dedicated transceiver pins (PACKAGE_PIN only, no IOSTANDARD: UG576) are written without a standard. Quad {gtspec.get('quad', '?')}: {gtspec.get('source', 'source not stated')}"]
     head += [""]
     body: list[str] = []
     last = None
@@ -160,6 +177,10 @@ def build(spec: dict[str, Any], source_dir: Path | None = None) -> str:
             if h != last:
                 body += ["", f"## {h}"]
                 last = h
+        if iost is None:
+            body.append(f"#set_property -dict {{ PACKAGE_PIN {pin:<5} }} [get_ports {{ {port} }}]; # {sid}: {orig}; dedicated transceiver pin "
+                        f"(quad {gtspec.get('quad', '?')}), no I/O standard")
+            continue
         body.append(f"#set_property -dict {{ PACKAGE_PIN {pin:<5} IOSTANDARD {iost:<10} }} [get_ports {{ {port} }}]; # {sid}: {orig}")
     return "\n".join(head + body) + "\n"
 

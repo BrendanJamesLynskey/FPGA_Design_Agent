@@ -6,9 +6,14 @@ sources:
   - {id: B96_XDC, url: https://raw.githubusercontent.com/BrendanJamesLynskey/FPGA_Design_Agent/78314d91955d9c573fc4f361749c08df3ed6017f/designs/b96_kr260_10g/design.xdc, sha256: 4dec8c5ba8f6dccc6273f45d40a7d95a6668f5fe09350c0a0d80cc6c07ea1118, format: xdc, licence: "this repository (MIT); the SFP+ control and I2C pins; the board run of 2026-11-17 (results/b96/hw/stage3.json) used them and the module's EEPROM and DDM were read", use: "the SFP+ cage J24 control and I2C pins (LVCMOS33)"}
 iostandard:
   std_from_pin: true
+gt_pins:                          # brief 336: dedicated GTH pins take no I/O standard (UG576); the quad is the board.yaml lane's (Vivado 2026.1 package database, results/56a_serdes/gt_sites.txt)
+  match: ['^sfp_(mgt_refclk|rx|tx)_[pn]$']
+  quad: 224
+  source: "pins from B96_XDC, quad from boards/kr260/board.yaml gt.sfp (GTHE4_CHANNEL_X0Y6, MGTREFCLK0 of quad 224)"
 section_by:
   - ['^clk', 'PL clock (25 MHz; the frequency is unconfirmed)']
   - ['^led', 'User LEDs']
-  - ['^sfp', 'SFP+ cage J24 control and I2C (3.3 V; measured on the board 2026-11-17)']
+  - ['^sfp_(?!(mgt_refclk|rx|tx)_[pn]$)', 'SFP+ cage J24 control and I2C (3.3 V; measured on the board 2026-11-17)']
+  - ['^sfp_', 'SFP+ cage J24 transceiver (GTH, quad 224, lane GTHE4_CHANNEL_X0Y6; dedicated pins, no I/O standard)']
   - ['^a_', 'PL Ethernet port A (PHY2, J10B, RGMII, 1.8 V; built, not run)']
   - ['^b_', 'PL Ethernet port B (PHY3, J10A, RGMII, 1.8 V; built, not run)']

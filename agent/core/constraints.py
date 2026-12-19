@@ -79,7 +79,7 @@ from typing import Any
 
 import yaml
 
-from tools.inventory_check import parse_xdc
+from tools.inventory_check import board_gt_pins, parse_gt_pins, parse_xdc  # noqa: F401  (brief 336)
 
 _CLOCK = re.compile(r"create_clock\b.*?get_ports\s*\{?\s*([^\s}\]]+)", re.I)
 _DEDICATED = re.compile(r"CLOCK_DEDICATED_ROUTE\s+(FALSE|0)", re.I)
@@ -99,6 +99,19 @@ _SAMPLED_REASON = re.compile(r"\bevery \d+ (clock|cycle)s?\b|\b(stable|settled?|
 _FALSE_PATH_OK_REASON = re.compile(r"sync|gray|handshake|fifo|xpm|crossing|asynchronous|\basync\b|\bstatic\b|button|switch|reset|debounc|"
                                    r"external|\bpin\b|\bport\b|\bled\b", re.I)
 _CREATE_CLOCK = re.compile(r"\bcreate_clock\b", re.I)
+
+# Brief 336: dedicated transceiver pins (MGTREFCLK, GTH RX/TX): parse_gt_pins and board_gt_pins live in tools/inventory_check.py (shared with flow/architecture.py).
+_PLACED = re.compile(r"set_property\s+(?:-dict\s*\{\s*)?PACKAGE_PIN\s+(\w+)([^}\]]*)\}?\s*\[get_ports\s*\{?\s*((?:[^\s{}\[\]]|\[\d+\])+)\s*\}?\s*\]", re.I)
+
+
+def placed_pins(xdc_text: str) -> dict[str, tuple[str, str, int]]:
+    """``{port: (pin, the rest of the property list, line)}`` for every PACKAGE_PIN line of a design's XDC, with or without an IOSTANDARD."""
+    out: dict[str, tuple[str, str, int]] = {}
+    for n, line in enumerate(xdc_text.splitlines(), 1):
+        m = _PLACED.search(line.split("#", 1)[0])
+        if m:
+            out[m.group(3)] = (m.group(1), m.group(2), n)
+    return out
 
 
 def _clock_periods(lines: list[str]) -> dict[str, float]:
@@ -220,6 +233,8 @@ def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None, spec_clock
     pin_std = {pin: std for pin, std in master.values()}
     clock_pin = board["clock"]["pin"]
     my_clock_ports = {p for p, (pin, _s) in mine.items() if pin == clock_pin}   # the design's name for the clock pin
+    gtb = board_gt_pins(board_dir)                                              # brief 336
+    placed = placed_pins(xdc_text)
     out: list[dict[str, Any]] = []
     lines = xdc_text.splitlines()
 
@@ -231,8 +246,14 @@ def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None, spec_clock
         if not code.strip():
             continue
         m = _CLOCK.search(code)
-        if m and m.group(1) != clock_port and m.group(1) not in my_clock_ports:
-            add("FDA-CON-1", n, f"create_clock on port {m.group(1)}, which is not the board's clock input {clock_port}")
+        if m and m.group(1) != clock_port and m.group(1) not in my_clock_ports and (placed.get(m.group(1)) or ("",))[0] not in gtb["refclk_p"]:
+            why = ""
+            if gtb["refclk_p"]:                                 # brief 336: a transceiver reference clock is constrained on its port
+                why = (f". A transceiver reference clock is constrained on its top-level port, placed on the board's MGTREFCLK P pin "
+                       f"({', '.join(sorted(gtb['refclk_p']))}; board resource {next((k for k in gtb['ports'] if gtb['ports'][k]['pin'] in gtb['refclk_p']), 'sfp_mgt_refclk_p')} "
+                       f"in board_constraints): create_clock -period <period> [get_ports <that port>]. Never constrain the IBUFDS_GTE buffer's input pin "
+                       f"(Vivado reports an invalid primary clock there)")
+            add("FDA-CON-1", n, f"create_clock on port {m.group(1)}, which is not the board's clock input {clock_port}" + why)
         if _DEDICATED.search(code):
             add("FDA-CON-2", n, "CLOCK_DEDICATED_ROUTE FALSE disables the dedicated clock-route check")
         if _WAIVER.search(code) and not _comments_above(lines, n):
@@ -243,6 +264,11 @@ def check_xdc(xdc_text: str, board_dir: Path, spec_ports: Any = None, spec_clock
         if _DATAPATH_ONLY.search(code) and not any(_SYNC_WORDS.search(c) for c in _comments_above(lines, n)):
             add("FDA-CON-5", n, "set_max_delay -datapath_only without a comment above it that names the synchroniser or "
                                 "crossing it bounds")
+    for port, (pin, rest, n) in placed.items():            # brief 336: a dedicated transceiver pin takes no I/O standard, and a board port name keeps its pin
+        if pin in gtb["all"] and re.search(r"\bIOSTANDARD\b", rest, re.I):
+            add("FDA-CON-3", n, f"{port} is on {pin}, a dedicated transceiver pin (MGTREFCLK or GTH RX/TX): it takes PACKAGE_PIN and no IOSTANDARD (UG576)")
+        if port in gtb["ports"] and pin != gtb["ports"][port]["pin"]:
+            add("FDA-CON-3", n, f"{port} on {pin}, the board's pin file has {gtb['ports'][port]['pin']} (dedicated transceiver pin, quad {gtb['ports'][port]['quad']})")
     out += _multicycle_pairs(lines)
     out += _sta_book_findings(lines)
     out += io_delay_findings(xdc_text, board)
@@ -584,7 +610,7 @@ def resource_catalogue(board_dir: Path) -> dict[str, dict[int, str]]:
     board = yaml.safe_load((board_dir / "board.yaml").read_text())
     master, _ = parse_xdc((board_dir / board["master_xdc"]).read_text())
     cat: dict[str, dict[int, str]] = {}
-    for port in master:
+    for port in [*master, *board_gt_pins(board_dir)["ports"]]:             # brief 336: the dedicated transceiver pins are resources too
         m = re.match(r"^([A-Za-z0-9_]+)(?:\[(\d+)\])?$", port)
         cat.setdefault(m.group(1).lower(), {})[int(m.group(2) or 0)] = port
     for name, target in (board.get("resources") or {}).items():
@@ -608,6 +634,7 @@ def generate_xdc(board_dir: Path, mapping: list[dict[str, str]]) -> dict[str, An
     put one resource element on bit ``i`` of a bus. Returns ``{ok, xdc, ports: {port: width}, errors}``."""
     board = yaml.safe_load((board_dir / "board.yaml").read_text())
     master, _ = parse_xdc((board_dir / board["master_xdc"]).read_text())
+    gt = board_gt_pins(board_dir)["ports"]
     cat = resource_catalogue(board_dir)
     errors: list[str] = []
     bits: dict[tuple[str, int | None], str] = {}              # (design port, bit or None) -> master port
@@ -639,7 +666,7 @@ def generate_xdc(board_dir: Path, mapping: list[dict[str, str]]) -> dict[str, An
         if len(want) > 1 and pbit is not None:
             errors.append(f"port {port!r}: a {len(want)}-element resource {res} maps to a whole bus, give the bus name")
             continue
-        for k, i in enumerate(want):
+        for k, i in enumerate(want):                                  # (a resource's elements are master ports or dedicated transceiver pins)
             key = (pname, pbit if len(want) == 1 and pbit is not None else (k if len(want) > 1 or (b is not None) else None))
             if key in bits:
                 errors.append(f"port {pname}{'' if key[1] is None else f'[{key[1]}]'} is mapped twice")
@@ -668,8 +695,11 @@ def generate_xdc(board_dir: Path, mapping: list[dict[str, str]]) -> dict[str, An
     clock_port = board["clock"]["port"]
     period = 1000.0 / float(board["clock"]["freq_mhz"])
     for (pname, bit), mp in sorted(bits.items(), key=lambda kv: (kv[0][0], -1 if kv[0][1] is None else kv[0][1])):
-        pin, std = master[mp]
         ref = pname if bit is None else f"{pname}[{bit}]"
+        if mp in gt:                                          # brief 336: PACKAGE_PIN only; the clock's frequency is the design's to state
+            lines.append(f"set_property -dict {{ PACKAGE_PIN {gt[mp]['pin']:<4} }} [get_ports {{ {ref} }}];  # {mp} (dedicated transceiver pin, quad {gt[mp]['quad']}, no I/O standard)")
+            continue
+        pin, std = master[mp]
         lines.append(f"set_property -dict {{ PACKAGE_PIN {pin:<4} IOSTANDARD {std} }} [get_ports {{ {ref} }}];"
                      f"  # {mp}")
         if mp == clock_port:
