@@ -1,0 +1,237 @@
+{
+ "kind": "pilot",
+ "design": "p4_fir_dsp",
+ "run": 1,
+ "run_id": "20261219-114952-caef",
+ "agent_commit": "d4c0326ba19422bd079a3e98c86c7d8fa5ea93b6",
+ "stop": "stage 2 rtl-design-creation failed; the cause belongs to stage 0 clarify, which has no visits left (4 of 4 used); owner's failing line: customer requirement CUST-44 has no spec requirement and is not declined: \"Input samples are 16-bit two's complement, so 0x8000 is -32768.\" (add a requirement with from: [CUST-44], or list it in decli; 1 more of its lines; 51 other lines are with stage 2",
+ "stop_detail": {
+  "kind": "route_exhausted",
+  "cause": "spec",
+  "from_stage": 2,
+  "from_stage_name": "rtl-design-creation",
+  "owner_stage": 0,
+  "owner_stage_name": "clarify",
+  "visits_used": 4,
+  "limit": 4,
+  "gates": [
+   "simulate",
+   "verif_v3",
+   "customer_reqs"
+  ],
+  "failing_line": "customer requirement CUST-44 has no spec requirement and is not declined: \"Input samples are 16-bit two's complement, so 0x8000 is -32768.\" (add a requirement with from: [CUST-44], or list it in decli",
+  "owner_lines": [
+   "customer requirement CUST-44 has no spec requirement and is not declined: \"Input samples are 16-bit two's complement, so 0x8000 is -32768.\" (add a requirement with from: [CUST-44], or list it in decli",
+   "customer requirement CUST-46 has no spec requirement and is not declined: \"The proposed impulse result 0x8000FFE1 is also not supported by the spec.\" (add a requirement with from: [CUST-46], or list i"
+  ],
+  "other_lines": [
+   "simulate not passing",
+   "V1 proof_methods_discharged: [13] REQ-51:simulation, REQ-43:analysis, REQ-52:analysis, REQ-44:analysis, REQ-53:analysis, REQ-45:analysis, REQ-46:simulation, REQ-54:simulation, REQ-47:simulation, REQ-4",
+   "V1 spec_items_traced: 35/39 (need all)",
+   "V1 untraced_items: [4] behaviour.filter[6], behaviour.filter[7], behaviour.filter[8], behaviour.control[8] (need [])",
+   "customer requirement CUST-01, CUST-02 (REQ-01): simulation did not pass (fail)",
+   "customer requirement CUST-02 (REQ-02): simulation did not pass (fail)"
+  ]
+ },
+ "stages_visited": [
+  0,
+  0,
+  1,
+  1,
+  2,
+  0,
+  0,
+  1,
+  2
+ ],
+ "visits": {
+  "0": 4,
+  "1": 3,
+  "2": 2
+ },
+ "truncated_calls": 0,
+ "turns": 96,
+ "wall_s_agent": 1399.2,
+ "harness_fault": null,
+ "plan_cost_estimate_usd": 5.0878,
+ "cc_calls": 15,
+ "tokens": 5218136,
+ "gates_last": {
+  "clarify": true,
+  "board-and-device-planning": true,
+  "rtl-design-creation": false
+ },
+ "reached_stage9_pause": false,
+ "all_stage_gates_pass": false,
+ "api_key_source": [
+  "none"
+ ],
+ "cli_versions": [
+  "2.1.321 (Claude Code)",
+  "None"
+ ],
+ "model_call_endpoints": [
+  "claude_code"
+ ],
+ "usage_before_pct": "74",
+ "usage_after_pct": "75",
+ "slot_line": "slot /home/brendan/Claude_sandbox/_handoff/heavy_slot2.lock taken 2026-12-19 11:49:42",
+ "start_line": "start 2026-12-19 11:49:52",
+ "exit_line": "exit 0 2026-12-19 12:15:46",
+ "vivado_scope_peak_gib": 1.14,
+ "bitstream_built": false,
+ "final_gates_json": {
+  "pass": true,
+  "first_failed_stage": null,
+  "failed_gates": []
+ },
+ "stage_visit_results": [
+  {
+   "stage": "clarify",
+   "n": 0,
+   "visit": 1,
+   "passed": false
+  },
+  {
+   "stage": "clarify",
+   "n": 0,
+   "visit": 2,
+   "passed": true
+  },
+  {
+   "stage": "board-and-device-planning",
+   "n": 1,
+   "visit": 1,
+   "passed": false
+  },
+  {
+   "stage": "board-and-device-planning",
+   "n": 1,
+   "visit": 2,
+   "passed": true
+  },
+  {
+   "stage": "rtl-design-creation",
+   "n": 2,
+   "visit": 1,
+   "passed": false
+  },
+  {
+   "stage": "clarify",
+   "n": 0,
+   "visit": 3,
+   "passed": false
+  },
+  {
+   "stage": "clarify",
+   "n": 0,
+   "visit": 4,
+   "passed": true
+  },
+  {
+   "stage": "board-and-device-planning",
+   "n": 1,
+   "visit": 1,
+   "passed": true
+  },
+  {
+   "stage": "rtl-design-creation",
+   "n": 2,
+   "visit": 2,
+   "passed": false
+  }
+ ],
+ "first_failed_visit": {
+  "stage": "clarify",
+  "n": 0,
+  "visit": 1,
+  "passed": false
+ },
+ "report_gate_blocks": [],
+ "failed_gates_last": [
+  "rtl-design-creation"
+ ],
+ "stage_reached": 2,
+ "customer_gate": {
+  "ok": false,
+  "applies": true,
+  "problems": [
+   "customer requirement CUST-44 has no spec requirement and is not declined: \"Input samples are 16-bit two's complement, so 0x8000 is -32768.\" (add a requirement with from: [CUST-44], or list it in declined_customer_requirements with a reason)",
+   "customer requirement CUST-46 has no spec requirement and is not declined: \"The proposed impulse result 0x8000FFE1 is also not supported by the spec.\" (add a requirement with from: [CUST-46], or list it in declined_customer_requirements with a reason)",
+   "customer requirement CUST-01, CUST-02 (REQ-01): simulation did not pass (fail)",
+   "customer requirement CUST-02 (REQ-02): simulation did not pass (fail)",
+   "customer requirement REQ-51 has no test, proof or analysis for simulation",
+   "customer requirement CUST-01, CUST-02 (REQ-03): analysis did not pass (fail)",
+   "customer requirement CUST-03, CUST-14 (REQ-04): simulation did not pass (fail)",
+   "customer requirement CUST-03 (REQ-05): simulation did not pass (fail)",
+   "customer requirement CUST-04 (REQ-06): simulation did not pass (fail)",
+   "customer requirement CUST-04, CUST-01 (REQ-07): analysis did not pass (fail)",
+   "customer requirement CUST-04, CUST-30 (REQ-08): analysis did not pass (fail)",
+   "customer requirement CUST-05 (REQ-09): simulation did not pass (fail)",
+   "customer requirement CUST-05 (REQ-10): simulation did not pass (fail)",
+   "customer requirement CUST-05 (REQ-11): simulation did not pass (fail)",
+   "customer requirement CUST-05, CUST-14 (REQ-12): simulation did not pass (fail)",
+   "customer requirement CUST-06, CUST-12 (REQ-13): simulation did not pass (fail)",
+   "customer requirement CUST-08 (REQ-15): simulation did not pass (fail)",
+   "customer requirement CUST-08 (REQ-16): simulation did not pass (fail)",
+   "customer requirement CUST-09 (REQ-17): simulation did not pass (fail)",
+   "customer requirement CUST-10 (REQ-18): simulation did not pass (fail)",
+   "customer requirement CUST-10 (REQ-19): simulation did not pass (fail)",
+   "customer requirement CUST-11 (REQ-20): simulation did not pass (fail)",
+   "customer requirement CUST-13, CUST-38 (REQ-21): simulation did not pass (fail)",
+   "customer requirement CUST-14 (REQ-22): simulation did not pass (fail)",
+   "customer requirement CUST-17 (REQ-23): analysis did not pass (fail)",
+   "customer requirement CUST-22 (REQ-28): simulation did not pass (fail)",
+   "customer requirement CUST-22 (REQ-29): simulation did not pass (fail)",
+   "customer requirement CUST-27 (REQ-32): simulation did not pass (fail)",
+   "customer requirement CUST-29 (REQ-33): analysis did not pass (fail)",
+   "customer requirement CUST-30 (REQ-34): analysis did not pass (fail)",
+   "customer requirement CUST-31 (REQ-35): simulation did not pass (fail)",
+   "customer requirement CUST-31 (REQ-35): analysis did not pass (fail)",
+   "customer requirement CUST-31 (REQ-36): analysis did not pass (fail)",
+   "customer requirement CUST-01, CUST-15 (REQ-37): analysis did not pass (fail)",
+   "customer requirement CUST-05 (REQ-38): simulation did not pass (fail)",
+   "customer requirement CUST-08 (REQ-39): simulation did not pass (fail)",
+   "customer requirement CUST-09 (REQ-40): simulation did not pass (fail)",
+   "customer requirement REQ-43 has no test, proof or analysis for analysis",
+   "customer requirement REQ-52 has no test, proof or analysis for analysis",
+   "customer requirement REQ-44 has no test, proof or analysis for analysis",
+   "customer requirement REQ-53 has no test, proof or analysis for analysis",
+   "customer requirement REQ-45 has no test, proof or analysis for analysis",
+   "customer requirement REQ-46 has no test, proof or analysis for simulation",
+   "customer requirement REQ-54 has no test, proof or analysis for simulation",
+   "customer requirement REQ-47 has no test, proof or analysis for simulation",
+   "customer requirement REQ-48 has no test, proof or analysis for simulation",
+   "customer requirement REQ-48 has no test, proof or analysis for analysis",
+   "customer requirement REQ-49 has no test, proof or analysis for simulation",
+   "customer requirement REQ-50 has no test, proof or analysis for simulation"
+  ],
+  "hardware": [
+   "REQ-31"
+  ],
+  "note": ""
+ },
+ "customer_ledger": {
+  "entries": 46,
+  "by_kind": {
+   "context": 9,
+   "requirement": 37
+  }
+ },
+ "customer_reqs_events": [],
+ "customer_reqs_failed_visits_added": 0,
+ "customer_statements_327": {
+  "stated": 41,
+  "carried": 29,
+  "changed": 6,
+  "lost": 6,
+  "not_elicited": 8,
+  "items_given": 75,
+  "items_verbatim": 70,
+  "items_paraphrased": 1,
+  "items_dropped": 4
+ },
+ "primary_success": false,
+ "timing_met": false,
+ "stop_class": null
+}
