@@ -1,0 +1,281 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want a 32-tap symmetric FIR low-pass filter in fixed point that I can feed from the PC, built on the DSP slices and fast.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-02",
+   "text": "Input samples are 16-bit signed. The 32 coefficients are 16-bit signed (Q1.15) and fixed: they are in `data/coeffs.hex`, one per line, tap 0 first (they are symmetric: use that to halve the multipliers).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "Output = (sum over k of h[k] x x[n-k] + 0x4000) arithmetic-shifted right by 15, then saturated to the 16-bit signed range. The sum is exact (no intermediate rounding). Samples before the first one are 0.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "The datapath takes one sample per clock and must close timing at 250 MHz or faster (make a clock for it from the 25 MHz board clock; the register bus can stay on its own clock).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "An input FIFO of 1,024 samples that I fill, an output FIFO of 1,024 samples that I drain. A RUN command processes everything that is in the input FIFO, in order, and puts the results in the output FIFO. The filter's history stays between runs until I clear it, so I can send a long signal in chunks and get the same result as sending it in one go.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "A count of the outputs that saturated.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "Registers (from 0x010):",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "0x010 CTRL RW bit 0 CLEAR (self-clearing: empties both FIFOs, zeroes the filter history and the counters), bit 1 RUN (self-clearing: process the input FIFO)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "0x014 IN_PUSH WO push the low 16 bits as a sample (ignored when the input FIFO is full)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "0x018 OUT_POP RO bit 31 = 1 and bits 15:0 = the oldest output, which is removed by the read; bit 31 = 0 and 0 otherwise when the FIFO is empty",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "0x01C STATUS RO bit 0 BUSY, bits 15:4 input FIFO count (0 to 1,024), bits 31:20 output FIFO count",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "0x020 SAT_COUNT RO outputs that saturated since CLEAR",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "0x024 SAMPLES_DONE RO samples processed since CLEAR",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "**How I check it:** the script compares every output bit for bit with a Python model of the formula above, for an impulse, a step, and 10,000 random samples sent in chunks of 1,000 with no CLEAR between them.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "I also want the build report to show the DSP slices used and the clock the datapath met.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-16",
+   "text": "There is no UART on this board.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-17",
+   "text": "I reach the design from the PC over the JTAG cable, through the register bus module in `data/jtag_bus.sv` (the one we already use on this board; please use it unchanged).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "It gives the design a simple register port in the clock domain of the `clk` you give it (a free-running clock; hold `rst` for a few clocks at start): `h_we` and `h_re` pulses, `h_addr[11:0]` (byte addresses), `h_wdata[31:0]` and `h_rdata[31:0]`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "All registers are 32 bits on 4-byte steps.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "A write takes effect the clock after `h_we`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "After `h_re`, `h_rdata` must show the addressed register within 2 clocks and hold it.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "Unmapped addresses read 0 and ignore writes.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "The module contains Xilinx primitives, so the simulation need not include it: test the register port directly.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-24",
+   "text": "Registers every one of my designs has:",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-25",
+   "text": "0x000 ID RO the design ID given below",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "0x004 BUILD RO the bitstream's USR_ACCESS word (the USR_ACCESSE2 primitive); I check it against the build record before every test",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "0x008 SCRATCH RW 32 bits, reads back what was written, resets to 0",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-28",
+   "text": "The board is the Kria KR260 (K26).",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-29",
+   "text": "The two user LEDs are `led[1:0]`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-30",
+   "text": "The 25 MHz clock is the C3 pin.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-31",
+   "text": "If the design drives the SFP+ `sfp_tx_disable` pin, it holds it at 1 (laser off) at all times, and it uses no GT transceiver channel, at most the GT reference clock buffer.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-32",
+   "text": "The top-level module is `p4_fir_dsp_top`, in `rtl/p4_fir_dsp_top.sv`.",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-33",
+   "text": "The register-port core is `p4_fir_dsp_core`, in `rtl/p4_fir_dsp_core.sv`.",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-34",
+   "text": "Files are SystemVerilog (`.sv`).",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-35",
+   "text": "The proposed default (`fir32_top`, `rtl/fir32_top.sv`, `rtl/fir_core.sv`, `rtl/regs.sv`, `data/jtag_bus.sv`) is not supported by the specification.",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-36",
+   "text": "Confirmed.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-37",
+   "text": "The run processes only as many samples as the output FIFO has room for, and the rest stay in the input FIFO.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-38",
+   "text": "SAMPLES_DONE counts only the samples processed, and nothing is dropped or overwritten.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-39",
+   "text": "The specification does not support the premise of no reset input.",
+   "source": "answer q9",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-40",
+   "text": "It gives the register-port core an active-high reset port `rst`, so reset is a reset input, not reprogramming.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-41",
+   "text": "It does not say whether `rst` can assert while the design is running; the reset line only lists the state it returns to (both FIFOs empty, history zero, SAT_COUNT 0, SAMPLES_DONE 0, STATUS 0, CTRL 0).",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-42",
+   "text": "The reprogram model in the proposed default is not in the specification.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-43",
+   "text": "Partly settled.",
+   "source": "answer q1",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-44",
+   "text": "Input samples are 16-bit two's complement, so 0x8000 is -32768.",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-45",
+   "text": "The spec does not say whether coefficients are signed, so that part is not specified.",
+   "source": "answer q1",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-46",
+   "text": "The proposed impulse result 0x8000FFE1 is also not supported by the spec.",
+   "source": "answer q1",
+   "kind": "requirement"
+  }
+ ]
+}
