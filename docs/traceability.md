@@ -131,6 +131,13 @@ reason in `declined_customer_requirements: [{id, reason}]`. The Clarifier reads 
 3. a method of a requirement that names a customer id did not pass (`customer requirement CUST-nn (REQ-nn): <method> did not pass`). A method whose evidence a later stage makes
    (the matrix's `defer` list: `analysis` before the flow gates exist, `hardware`) is not a failure before that stage.
 
+Since brief 340 a method whose only missing evidence is a gate a later stage makes is also not a failure before stage 9. A testplan `analysis` entry names a flow gate
+(`post_route:setup`); while the gate's stage has not run (`ran: false` in `build/base/gates.json`, value absent) the verification is `pending` with `awaiting: true`, the
+method carries `awaiting`, and `trace_record(design, root, stage)` adds the token `awaiting` to the matrix's `defer` list when the stage is before 9. A gate that ran and is
+false, a stage that ran without the named gate, and a method with no artefact at all still fail, and at stage 9 (or with no stage given) nothing awaiting is deferred.
+The Tests role may cite `post_route:*` gates at stage 2. `customer_gate.json` carries the `stage` it was evaluated at and is rewritten when the review step re-records the
+trace, so the saved gate, the trace and the requirements report show one moment.
+
 Lines 2 and 3 are the stage's own repair; the visit limits of the stage machine bound the loop and the gate adds no budget. The gate does not apply
 (it passes, `applies: false`) when there is no ledger, for example with a given specification and no interview (`--services` without `req`), or
 with given tests. The record of each evaluation is `build/trace/customer_gate.json`.

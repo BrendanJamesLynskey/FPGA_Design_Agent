@@ -200,7 +200,8 @@
    466,
    467,
    469,
-   470
+   470,
+   471
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -215,7 +216,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 144,
+   "changes_n": 145,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3170,6 +3171,13 @@
     "pages": [],
     "pr": 470,
     "title": "The glitch-free clock mux was run once more"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 471,
+    "title": "The glitch-free clock mux run that stopped at the design stage was stopped by two things that had nothing to do with the design. First"
    }
   ],
   "smaller": {
@@ -5031,12 +5039,48 @@
       }
      ],
      "text": "The first three pilot runs of the customer-requirements round all stopped at the design stage on the same gate, and the cause was the order of events, not the design. The customer's interview answers were in the specification after the first clarifying visit, but they joined the numbered list of what the customer said only at the design stage's gate, after the clarifying stage had spent its four visits on its own checks (requirements that join two statements) and the router refused to send the run back. Now the answers join the list when the interview ends, the clarifying stage's exit names every customer statement the specification does not account for, and the clarifying stage is shown that whole list with the ids, not a gate message cut at three thousand characters. A new kind of statement, a convention, covers naming and language answers (the top module's name, a file name, that the files are SystemVerilog): it is checked against the specification's own top and language and is never given a test, while a behavioural answer, such as a fault at an address or a count, always needs a link. The clarifying stage has one reserved visit, for a cause the design stage sends back, and if that visit also fails the stop line names the gate and the ids. Replayed offline on the three paused runs: of the second run's thirty-two gate problems three were conventions its specification already carried, nine were behavioural answers that still need a link, and twenty were test problems this change does not touch; the replay of the earlier five runs did not change. Whether the clarifying stage now links the answers on its own is not measured and needs a live run. No agent run, no board."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/340_gate_defer_sim_cap_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/340_gate_defer_sim_cap_report.md"
+      },
+      {
+       "path": "results/340_gate_defer_sim_cap/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/340_gate_defer_sim_cap/README.md"
+      },
+      {
+       "path": "results/340_gate_defer_sim_cap/replay.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/340_gate_defer_sim_cap/replay.json"
+      },
+      {
+       "path": "results/340_gate_defer_sim_cap/sim_cap_measured.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/340_gate_defer_sim_cap/sim_cap_measured.json"
+      },
+      {
+       "path": "flow/customer_ledger.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/customer_ledger.py"
+      },
+      {
+       "path": "docs/traceability.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/traceability.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-19",
+       "n": 471,
+       "title": "340: the customer gate defers evidence a later stage makes before stage 9; simulate calls stop at a named wall-clock cap"
+      }
+     ],
+     "text": "The glitch-free clock mux run that stopped at the design stage was stopped by two things that had nothing to do with the design. First, the customer-requirements gate counted a timing requirement as failed because the evidence it cites, the timing result after place and route, cannot exist before that stage has run. Now a requirement whose only missing evidence is a result a later stage makes is waiting, not failed, until the last stage, where nothing waits; a result that was made and is false still fails, and so does a requirement with no evidence at all. Replayed offline on the stopped run, the gate went from three problems to none at the design stage and stays at three at the last stage. The three earlier pilot runs keep a failed gate with two, seven and nine problems fewer, and the five-run replay of the customer list does not change. Second, two simulation calls sat idle for the tool's thirty-minute limit, about two fifths of that run. Every simulation call now stops at a ten-minute cap, or earlier when the simulation time in its log stops moving, and tells the agent which test it was in, the last simulation time and that the testbench may be driving a clock from a coroutine that wakes every picosecond. On a small testbench the clock at the real period finished twenty microseconds of simulation in under three seconds, while the picosecond version was still running at a sixty-second cap. Whether the clock mux now gets past the design stage is not measured and needs a live run. No agent run, no board."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 144 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 145 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -5051,7 +5095,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 144,
+   "changes_n": 145,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,

@@ -474,10 +474,11 @@ def _customer_owed_note(rt: Runtime) -> str:
             "a naming or language statement is accounted for when the spec carries the name or language):\n" + body + "\n")
 
 
-def trace_record(design: Path, root: Path) -> dict:
+def trace_record(design: Path, root: Path, stage: int | None = None) -> dict:
     """Brief 53: build the traceability matrix (flow/traceability.py) from the evidence that exists now and write
     build/trace/trace.json and trace.md (the review index shows it). Recorded, not a stage-exit gate; evidence a later
-    stage makes (analysis, hardware, coverage) is deferred while its file is absent. Never raises."""
+    stage makes (analysis, hardware, coverage) is deferred while its file is absent. Brief 340: with ``stage`` before 9 the evidence of a gate a later stage
+    makes (a ``post_route:`` gate at stage 2: value absent, stage not run) is deferred too; at stage 9, and with no stage, nothing new is deferred. Never raises."""
     from flow import traceability as tr
     b = design / "build"
     gates, hw = b / "base" / "gates.json", b / "bringup" / f"{design.name}_bringup.json"
@@ -485,6 +486,8 @@ def trace_record(design: Path, root: Path) -> dict:
     defer = tuple(m for m, f in (("analysis", gates), ("hardware", hw)) if not f.is_file())
     if not list(runs.glob("seed*/coverage*")):
         defer += ("coverage",)
+    if stage is not None and stage < 9:
+        defer += ("awaiting",)                                   # brief 340: evidence a later stage makes
     # the baseline is fixed: the last record with no stale requirement (the first record, the first time). It moves on only
     # when nothing is stale, so a requirement whose text changed stays stale on every later record (gate and review alike)
     # until its evidence changes or a person re-confirms it; comparing with the previous record would clear it by itself
@@ -513,13 +516,13 @@ def trace_record(design: Path, root: Path) -> dict:
             "changed": {k: t["change"][k] for k in ("text_changed", "evidence_changed", "stale")}}
 
 
-def _customer_gate(rt: Runtime) -> dict:
+def _customer_gate(rt: Runtime, stage: int | None = None) -> dict:
     """Brief 332: ``flow.customer_ledger.gate_for_design``, recorded in ``build/trace/customer_gate.json``. A design run without the interview's ledger, or with
     given tests, does not apply. Never raises."""
     from flow import customer_ledger as _cl
     g = {"ok": True, "applies": False, "problems": [], "hardware": [], "note": "not applicable"}
     if "verif" in tuple(rt.cfg.services) and "design" in tuple(rt.cfg.services):
-        g = _cl.gate_for_design(rt.design)
+        g = _cl.gate_for_design(rt.design, stage)
     try:
         (rt.design / "build" / "trace").mkdir(parents=True, exist_ok=True)
         (rt.design / "build" / "trace" / "customer_gate.json").write_text(json.dumps(g, indent=1) + "\n")
@@ -2792,9 +2795,9 @@ def _node_gate(state: State) -> dict:
                 and (ev["verif"].get("reached") or "") >= "V2"):        # brief 218 (off by default): a property from each requirement
             from agent.graph import covsva
             ev["req_sva"] = covsva.sva_step(rt)
-        ev["trace"] = {} if given_tests_mode else trace_record(rt.design, rt.session.root)  # brief 53: the traceability matrix, recorded
+        ev["trace"] = {} if given_tests_mode else trace_record(rt.design, rt.session.root, n)  # brief 53: the traceability matrix, recorded
         _customer_ledger_refresh(rt, state.get("interview") or {})      # brief 332: the answers join the request's statements (the request's ids do not move)
-        ev["customer_reqs"] = _customer_gate(rt)               # brief 332: every customer requirement reaches the spec and a test (a gate at stages 2 and 9)
+        ev["customer_reqs"] = _customer_gate(rt, n)           # brief 332: every customer requirement reaches the spec and a test (a gate at stages 2 and 9)
         std = dispatch(rt.session, "gates", {"kind": "standards"})
         ev["standards"] = std.get("gates")
         from agent.graph.stages import standards_stage
@@ -2877,8 +2880,8 @@ def _node_gate(state: State) -> dict:
             if _policy(rt) is not None:
                 _policy(rt).sync_from_disk()                           # brief 329: the bring-up consumed the single-use approval; this process's copy must not write it back
     if n == 9 and "gates_base" in ev:                        # brief 332: the matrix again with the stage's evidence (analysis; the board result when it ran), then the customer gate
-        trace_record(rt.design, rt.session.root)
-        ev["customer_reqs"] = _customer_gate(rt)
+        trace_record(rt.design, rt.session.root, n)
+        ev["customer_reqs"] = _customer_gate(rt, n)
     if n >= 5 and "gates_base" in ev:                       # brief 320: a later build re-synthesises when the RTL changed (a closure fix), and its synthesis report is judged too
         ev["report_gates"] = report_gates_eval(rt)
         report_gates_detail(ev, detail, rt)
@@ -3047,7 +3050,9 @@ def node_review(state: State) -> dict:
                  **({"fails": [str(f)[:300] for f in (state.get("fails") or [])[:6]], "fail_gates": [str(g) for g in (state.get("fail_gates") or [])]}
                     if not passed and not ungated else {})})   # brief 234; brief 317: the names of the failed gates, for gates_last
     if n >= 2:                                    # brief 53: refresh the matrix with this stage's evidence for the index
-        trace_record(rt.design, rt.session.root)
+        trace_record(rt.design, rt.session.root, n)
+        if (rt.design / "build" / "trace" / "customer_gate.json").is_file():       # brief 340: the saved customer gate follows the saved trace (338: 12:35 gate, 12:38 report)
+            _customer_gate(rt, n)
     rv.write_index(rt.design, hist, rt.cfg.role_models())
     with (rt.design / "BUILD_NOTE.md").open("a") as f:
         f.write(f"\n## review {n:02d} {st.name}\n\n{decision['decision']} by {decision['by']} ({_P329.BY_LABEL})"

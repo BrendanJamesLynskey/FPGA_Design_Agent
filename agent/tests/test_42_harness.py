@@ -199,7 +199,7 @@ def _bench(session: Session, body: str) -> None:
     (t / "bench.py").write_text(HEAD + body)
 
 
-def test_simulate_unchanged_without_h2(session: Session) -> None:
+def test_simulate_without_h2_runs_under_the_340_cap(session: Session) -> None:
     _bench(session, "\n@cocotb.test()\nasync def t(dut):\n    while dut.d.value == 0:\n        await RisingEdge(dut.clk)\n")
     seen = {}
 
@@ -211,7 +211,7 @@ def test_simulate_unchanged_without_h2(session: Session) -> None:
 
     session.runner = R()
     assert dispatch(session, "simulate", {"sim": "icarus"})["ok"]
-    assert "sim_watchdog" not in " ".join(seen["argv"]) and seen["timeout"] == 1800
+    assert "sim_watchdog" in " ".join(seen["argv"]) and seen["timeout"] < 1800      # brief 340: the cap applies without H2 too
 
 
 def test_h2_refuses_unbounded_wait_without_running(session: Session) -> None:
@@ -245,7 +245,7 @@ def test_h2_wraps_the_run_and_returns_a_structured_hang(session: Session) -> Non
     r = dispatch(session, "simulate", {"sim": "icarus"})
     assert "sim_watchdog.py" in seen["argv"][1] and "--limit" in seen["argv"] and seen["timeout"] == 690
     assert not r["ok"] and r["kind"] == "sim_hang" and r["hang"]["sim_time_ns"] == 12345.0
-    assert "hung at simulation time 12345 ns in test bench.t" in r["output"] and "still advancing" in r["output"]
+    assert "last simulation time in the log was 12345 ns" in r["output"] and "test bench.t" in r["output"] and "far too slowly" in r["output"]
 
 
 # ---- H2: the watchdog itself -------------------------------------------------------------------------------------
