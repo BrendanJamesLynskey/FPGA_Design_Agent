@@ -16,7 +16,7 @@ pct() { "$H/usage_check.sh" 2>&1 | sed -n 's/^Current week (all models): \([0-9]
 if [ "$("$EVAL/bin/claude" --version)" != "$WANT" ]; then echo "$(date '+%F %T') PREFLIGHT_FAIL cli version" | tee -a "$LOG"; touch "$STOP"; exit 4; fi
 BEFORE="$(pct)"; echo "usage_before=$BEFORE" >> "$LOG"
 if [ -z "$BEFORE" ] || [ "$BEFORE" -ge 85 ]; then echo "usage $BEFORE >= 85: no new run" | tee -a "$LOG"; touch "$STOP"; exit 5; fi
-TEXT="341: $ID agent run 5 (Claude Code arm), $(date +%H:%M), expected end +90min, peak 6G, Vivado impl"
+TEXT="341: $ID agent run $K (Claude Code arm), $(date +%H:%M), expected end +90min, peak 6G, Vivado impl"
 HEAVY=""
 # Brief 341: 333 and APL jobs have priority and this run never queues ahead: it calls take_heavy_slot only while no other
 # session has a live entry in slot_waiters, and drops its own entry after a refusal so it never blocks anyone.
