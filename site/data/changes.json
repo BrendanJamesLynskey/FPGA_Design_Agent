@@ -196,7 +196,8 @@
    462,
    463,
    464,
-   465
+   465,
+   466
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -211,7 +212,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 140,
+   "changes_n": 141,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3138,6 +3139,13 @@
     "pages": [],
     "pr": 465,
     "title": "Three things that stopped the glitch-free clock mux at its last stage are fixed in code"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 466,
+    "title": "The glitch-free clock mux was run once more after its three last-stage blockers were cleared"
    }
   ],
   "smaller": {
@@ -4895,12 +4903,36 @@
       }
      ],
      "text": "Three things that stopped the glitch-free clock mux at its last stage are fixed in code, tests first, with no agent run and no board. The agent had said the build refuses a generated-clock command and that it was a decision for the owner; reproduced offline, it was a bug in the agent's own constraint safety check, which read the option that names the source pin as the Tcl command of the same name, so the AMD clock-mux template could not be written. The option is now allowed on that command only, and every other use of source, exec or eval is still refused (the recorded constraint files of the earlier real Vivado runs of the template are test fixtures); the clock-mux findings now spell the template out. Simulation evidence no longer counts constraint files among its inputs, so an edit to the constraints makes a build stale but not a simulation, while a change to the design, the tests, the model or the specification still does. The last stage keeps a turn reserve on top of the run cap that earlier stages cannot spend (the passing runs used between eleven and twenty-two turns there; the reserve is a third more than the largest), and a run with no turn left stops at once on a line that names the turn budget, where the last round burnt four empty visits and blamed the visit limit; an architecture change request adds no turns. Two small items: a board-programming grant that a policy file marks as by rule is still bound to the approved bitstream unless the mode itself allows the action, and the tool server of the Claude Code arm now carries the heavy-slot prefix, so a build the model starts records its slot wait (explained from the code and an offline replay, not yet seen in a live run). None of this has been run live on the clock mux yet."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/335_p6r6_rerun_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/335_p6r6_rerun_report.md"
+      },
+      {
+       "path": "results/335_p6r6_rerun/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/335_p6r6_rerun/README.md"
+      },
+      {
+       "path": "results/335_p6r6_rerun/stage_outcomes.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/335_p6r6_rerun/stage_outcomes.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-19",
+       "n": 466,
+       "title": "335: p6 r6 (glitch-free clock mux) run again after 334 (stops at stage 3: the board data has no MGTREFCLK entry for the declared transceiver reference clock; stage 9 reserve untested)"
+      }
+     ],
+     "text": "The glitch-free clock mux was run once more after its three last-stage blockers were cleared, written down first, to see whether it now reaches the last stage's approval pause. It did not, and it stopped earlier than before, at the constraints stage. The Architect declared the transceiver reference clock on a port, the board data has no entry for that port (no pin, no location for the buffer), the constraints check refuses a clock on the port, and Vivado flags a clock placed on the buffer's input pin instead, so the post-synthesis methodology and design-rule checks stayed failing through every visit that had turns. The new generated-clock template for the clock mux did work: the Constraints role wrote it and the check accepted it. The last stage's turn reserve and the stale-evidence case were not reached, so they are still untested in a live run. One run cannot give a rate; the cause is new, not one of the earlier ones. No pause, nothing to approve, no board. Recommendations only (board data for the reference clock, the check's treatment of a declared transceiver clock, and an earlier check at board planning); no agent change."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 140 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 141 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4915,7 +4947,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 140,
+   "changes_n": 141,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
