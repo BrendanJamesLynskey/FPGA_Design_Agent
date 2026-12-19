@@ -24,7 +24,7 @@ jobs:
   python:
     name: Python (models, gates parser, host driver)
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30          # brief 340: 13 min on a normal runner, 22 min on a slow one (every step, pip install included, 1.65x slower on 19 Dec); 20 left under 1.5x of headroom
     env:
       PR_BASE_SHA: ${{ github.event.pull_request.base.sha }}
       FDA_ACCESS_KEY: ${{ secrets.FDA_ACCESS_KEY }}     # brief 94: empty on fork pull requests
