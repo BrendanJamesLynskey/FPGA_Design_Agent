@@ -23,7 +23,8 @@
    "2026-12-15",
    "2026-12-16",
    "2026-12-17",
-   "2026-12-18"
+   "2026-12-18",
+   "2026-12-19"
   ],
   "prs": [
    232,
@@ -192,7 +193,8 @@
    458,
    459,
    461,
-   462
+   462,
+   464
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -207,7 +209,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 137,
+   "changes_n": 138,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3113,6 +3115,13 @@
     "pages": [],
     "pr": 462,
     "title": "A first measure of how much of what a customer says survives from the interview to the built design. The customer was simulated (a model answering only from a hidden specification)"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 464,
+    "title": "The glitch-free clock mux"
    }
   ],
   "smaller": {
@@ -4790,12 +4799,36 @@
       }
      ],
      "text": "A first measure of how much of what a customer says survives from the interview to the built design. The customer was simulated (a model answering only from a hidden specification), so this says nothing about real customers. Five pilot designs, one run each, built to the end of the design stage: about seven in ten of the statements the customer made reached the design carried, about one in seven changed and about one in seven was lost, and more than nine in ten named items (register, signal and constant names) kept their exact wording. Almost nothing changed in the interview or the specification; most first changes were in the build, where names change case or form and behaviour is restated, and some of the losses are limits of the string matching (the model-judged column was not run). The brief's own setting stopped the one run made at the very first stage, so the runs used the looser setting. Also a script that traces every statement through the stages, written with its tests first. Five runs give counts, not rates; no board, no agent change."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/331_p6r5_rerun_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/331_p6r5_rerun_report.md"
+      },
+      {
+       "path": "results/331_p6r5_rerun/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/331_p6r5_rerun/README.md"
+      },
+      {
+       "path": "results/331_p6r5_rerun/stage_outcomes.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/331_p6r5_rerun/stage_outcomes.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-19",
+       "n": 464,
+       "title": "331: p6 r5 (glitch-free clock mux) run again after 329 and 330 (first p6 run through stages 4 to 8 with a built bitstream; stops at stage 9 when the run's turn budget is used up before BRINGUP.md is written)"
+      }
+     ],
+     "text": "The glitch-free clock mux, which had stopped in the previous round because the standards rule on derived clocks refused the transceiver reference-clock buffer, was run once more after the buffer fixes, written down first. It is the first run of this design to get through constraints, synthesis, implementation, timing, power and design-rule closure: a bitstream was built with positive timing slack in both directions. The earlier stop did not recur: the Architect declared the reference clock as a transceiver clock, the buffer stayed the transceiver one, and both clock rules pass. The run then stopped at the last stage, not on a gate but because its budget of model turns (set by the number of design blocks) was used up before the bring-up document was written: nearly all of the turns went on the stages before it, most of them on the design stage and on constraints after two architecture change requests, and the last stage got two turns and then none. At the stage before, the agent also reported two blocking checks it could not clear (the clock-mux source group, which needs a generated-clock command the build refuses, and simulation evidence made stale by a constraints-only change), so more turns alone would probably not have given a clean pause. One run cannot give a rate. No pause, so nothing to approve; no board. Recommendations only (a turn reserve for the last stage, how a created mux clock is declared, the stale-evidence rule); no agent change."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 137 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 138 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -4810,7 +4843,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 137,
+   "changes_n": 138,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
