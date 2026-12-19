@@ -1,0 +1,805 @@
+{
+  "design": "p6_glitchfree_mux_r7",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "test_p6_clkmux_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "38/38",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 90,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 75,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat) [testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "missing",
+          "threshold": "no unsafe crossing",
+          "pass": false,
+          "why": "no structural CDC result: build the design through the post-synthesis stage (flow/build.tcl writes cdc_paths_synth.rpt) and pass its gates.json as --gates"
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-01:hardware=pending",
+            "REQ-01:analysis=fail",
+            "REQ-02:analysis=fail",
+            "REQ-03:hardware=pending",
+            "REQ-03:analysis=fail",
+            "REQ-06:hardware=pending",
+            "REQ-07:hardware=pending",
+            "REQ-09:hardware=pending",
+            "REQ-12:hardware=pending",
+            "REQ-17:hardware=pending",
+            "REQ-19:hardware=pending",
+            "REQ-20:hardware=pending",
+            "REQ-21:analysis=fail",
+            "REQ-26:hardware=pending",
+            "REQ-27:hardware=pending",
+            "REQ-29:analysis=fail",
+            "REQ-30:analysis=fail",
+            "REQ-31:analysis=fail",
+            "REQ-32:hardware=pending",
+            "REQ-32:analysis=fail",
+            "REQ-33:hardware=pending",
+            "REQ-38:analysis=fail"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "Clock A is the 25 MHz C3 clock.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "Clock A is the 25 MHz C3 clock.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "fail",
+      "detail": "gate post_route:setup = None"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "B_DIV is an integer from 1 to 8.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_reset_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "B_DIV is an integer from 1 to 8.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "fail",
+      "detail": "gate post_synth:post_synth_resources_in_range = None"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "A BUFGCTRL-style glitch-free multiplexer drives the muxed domain from the clock chosen by SEL.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "A BUFGCTRL-style glitch-free multiplexer drives the muxed domain from the clock chosen by SEL.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "fail",
+      "detail": "gate post_route:setup = None"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "The muxed domain holds a binary counter with a Gray-coded twin compared on every clk_mux edge.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_snapshot",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "The muxed domain holds a binary counter with a Gray-coded twin compared on every clk_mux edge.",
+      "method": "formal",
+      "artefact": "test_p6_clkmux_bench.test_snapshot",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the counter check is covered by simulation with MUX_ERRS staying 0.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "MUX_ERRS increments by 1 on each disagreement or on each count that is not the previous count plus 1.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_random_switches",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "MUX_ERRS increments by 1 on each disagreement or on each count that is not the previous count plus 1.",
+      "method": "formal",
+      "artefact": "test_p6_clkmux_bench.test_random_switches",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so MUX_ERRS staying 0 over random switches is checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "MUX_ERRS is 0 after 1000 random switches.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "MUX_ERRS is 0 after 1000 random switches.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_random_switch_count_exact",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "A START write counts clk_mux rising edges over GATE_LEN clk cycles.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_freq_gate",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "A START write counts clk_mux rising edges over GATE_LEN clk cycles.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "GATE_LEN resets to 25000000.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_reset_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "SWITCH_COUNT increments by 1 per completed change of active clock.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_random_switch_count_exact",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "SWITCH_COUNT increments by 1 per completed change of active clock.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "The register map is the table of offsets 0x000 to 0x038 in registers.map, each register 32 bits on 4-byte steps.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_ro_and_unmapped",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "SEL bit 0 selects clock A when 0 and clock B when 1, reset value 0.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_switch_basic",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "STATUS bit 0 is SWITCHING.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_switch_latency_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "STATUS bit 0 is SWITCHING.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "B_DIV reads the divide applied to clock B.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_reset_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "GATE_LEN is read-write with 32 bits.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_scratch_and_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "FREQ_CTRL bit 0 START clears itself after the gate opens.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_freq_gate",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "FREQ_STATUS bit 0 is BUSY during the gate.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_freq_gate",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "FREQ_COUNT holds the edges counted in the last gate.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_freq_gate",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "FREQ_COUNT holds the edges counted in the last gate.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "A write to SNAPSHOT latches the low 32 bits of the muxed counter into MUX_COUNT.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_snapshot",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "After 1000 random-order switches SWITCH_COUNT equals the number of real changes.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "Frequency is measured after every 100th switch.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "data/jtag_bus.sv is instantiated unchanged.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "fail",
+      "detail": "gate post_synth:post_synth_resources_in_range = None"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "The design uses the h_we, h_re, h_addr[11:0], h_wdata[31:0] and h_rdata[31:0] port in the clk domain.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_scratch_and_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "A write takes effect 1 clock after h_we.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_scratch_and_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "A write takes effect 1 clock after h_we.",
+      "method": "formal",
+      "artefact": "test_p6_clkmux_bench.test_scratch_and_rw",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so write timing is checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "h_rdata shows the addressed register within 2 clocks of h_re.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_scratch_and_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "h_rdata shows the addressed register within 2 clocks of h_re.",
+      "method": "formal",
+      "artefact": "test_p6_clkmux_bench.test_scratch_and_rw",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so read latency is checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "Unmapped addresses read 0.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_ro_and_unmapped",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "Unmapped addresses read 0.",
+      "method": "formal",
+      "artefact": "test_p6_clkmux_bench.test_ro_and_unmapped",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so unmapped reads are checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "ID at 0x000 reads 0x20960001.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_reset_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "ID at 0x000 reads 0x20960001.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "BUILD at 0x004 reads the USR_ACCESSE2 word.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "SCRATCH at 0x008 reads back the 32-bit value written.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_scratch_and_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "led[1:0] are the two user LEDs of the top module.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "fail",
+      "detail": "gate post_synth:post_synth_resources_in_range = None"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "sfp_tx_disable, if driven, is 1 at all times.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_sfp_disable_const",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "sfp_tx_disable, if driven, is 1 at all times.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "fail",
+      "detail": "gate post_synth:post_synth_resources_in_range = None"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "No GT transceiver channel is used.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "fail",
+      "detail": "gate post_synth:post_synth_resources_in_range = None"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "Clock B is the 156.25 MHz GT reference clock (MGTREFCLK0) divided by B_DIV.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "Clock B is the 156.25 MHz GT reference clock (MGTREFCLK0) divided by B_DIV.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "fail",
+      "detail": "gate post_route:setup = None"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "STATUS bit 1 is ACTIVE_SEL, the clock actually driving the muxed domain.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_switch_basic",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "STATUS bit 1 is ACTIVE_SEL, the clock actually driving the muxed domain.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "FREQ_STATUS bit 1 is DONE after the gate ends.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_freq_gate",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "h_rdata holds the addressed register value after it appears.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_scratch_and_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "h_rdata holds the addressed register value after it appears.",
+      "method": "formal",
+      "artefact": "test_p6_clkmux_bench.test_scratch_and_rw",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so read hold is checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "Writes to unmapped addresses are ignored.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_ro_and_unmapped",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "Writes to unmapped addresses are ignored.",
+      "method": "formal",
+      "artefact": "test_p6_clkmux_bench.test_ro_and_unmapped",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so ignored unmapped writes are checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "SCRATCH resets to 0.",
+      "method": "simulation",
+      "artefact": "test_p6_clkmux_bench.test_reset_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "At most the GT reference clock buffer is used from the GT block.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "fail",
+      "detail": "gate post_synth:post_synth_resources_in_range = None"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "R-REGS",
+        "spec": [
+          "registers.map.ID",
+          "registers.map.BUILD",
+          "registers.map.SCRATCH",
+          "registers.map.B_DIV",
+          "registers.map.GATE_LEN",
+          "registers.map.FREQ_CTRL",
+          "registers.map.FREQ_STATUS",
+          "registers.map.FREQ_COUNT",
+          "registers.map.MUX_ERRS",
+          "registers.map.MUX_COUNT",
+          "registers.map.SWITCH_COUNT",
+          "registers.map.SNAPSHOT",
+          "reset"
+        ],
+        "tests": [
+          "test_p6_clkmux_bench.test_reset_values",
+          "test_p6_clkmux_bench.test_scratch_and_rw"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "R-BUS",
+        "spec": [
+          "behaviour.register_bus[0]",
+          "behaviour.register_bus[1]",
+          "behaviour.register_bus[2]",
+          "behaviour.register_bus[3]",
+          "behaviour.register_bus[4]",
+          "registers.unmapped",
+          "timing.latency.write",
+          "timing.latency.read"
+        ],
+        "tests": [
+          "test_p6_clkmux_bench.test_scratch_and_rw",
+          "test_p6_clkmux_bench.test_ro_and_unmapped"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "R-MUX",
+        "spec": [
+          "behaviour.clock_mux[0]",
+          "behaviour.clock_mux[1]",
+          "behaviour.clock_mux[2]",
+          "behaviour.clock_mux[3]",
+          "behaviour.clock_mux[4]",
+          "registers.map.SEL",
+          "registers.map.STATUS",
+          "timing.latency.switch"
+        ],
+        "tests": [
+          "test_p6_clkmux_bench.test_switch_basic",
+          "test_p6_clkmux_bench.test_switch_latency_vs_model",
+          "test_p6_clkmux_bench.test_random_switch_count_exact"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "R-MUXDOM",
+        "spec": [
+          "behaviour.muxed_domain[0]",
+          "behaviour.muxed_domain[1]",
+          "behaviour.muxed_domain[2]",
+          "behaviour.muxed_domain[3]"
+        ],
+        "tests": [
+          "test_p6_clkmux_bench.test_snapshot",
+          "test_p6_clkmux_bench.test_random_switches"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "R-FREQ",
+        "spec": [
+          "behaviour.frequency_measurement[0]",
+          "behaviour.frequency_measurement[1]",
+          "behaviour.frequency_measurement[2]"
+        ],
+        "tests": [
+          "test_p6_clkmux_bench.test_freq_gate"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "R-TOP",
+        "spec": [
+          "behaviour.top_level[0]",
+          "behaviour.top_level[1]"
+        ],
+        "tests": [
+          "test_p6_clkmux_bench.test_sfp_disable_const",
+          "test_p6_clkmux_bench.test_switch_basic"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

@@ -223,6 +223,8 @@ class RecordedRunner:
             raise AssertionError(f"replay: unexpected extra run {kind} {argv}")
         r = self.records[self.i]
         self.i += 1
+        if len(argv) > 2 and str(argv[1]).endswith("sim_watchdog.py") and "--" in argv:     # brief 340: the wall-clock cap wraps every simulate call; recordings predate it
+            argv = argv[argv.index("--") + 1:]
         shown = [os.path.basename(argv[0]) if i == 0 else a for i, a in enumerate(argv)]
         assert r["kind"] == kind, f"replay: run {self.i} was {r['kind']} when recorded, now {kind}"
         assert [_norm(a) for a in r["argv"]] == [_norm(a) for a in shown], \
