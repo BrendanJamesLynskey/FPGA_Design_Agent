@@ -47,7 +47,7 @@ A stop is classified by hand after reading the run (first failing gate, what the
 
 ## Usage
 
-Lane stop 88 %, executors stop at 87 % (`_handoff/usage_stops.md`, Rigpa12, 19 Dec 10:10; the week resets Mon 21 Dec 01:00). **No run starts at 84 % or above (87 minus 3); all work stops at 87 %** with `BLOCKED: usage` after pushing. The weekly reading ("Current week (all models)" of `usage_check.sh`) is taken before each launch and after each run and recorded; 75 % at the start of this attempt. Expect the set to stop partway: the rest resumes after the reset at this same commit, in this same order, as part of the same set.
+Lane stop 88 %, executors stop at 87 % (`_handoff/usage_stops.md`, the coordinating session, 19 Dec 10:10; the week resets Mon 21 Dec 01:00). **No run starts at 84 % or above (87 minus 3); all work stops at 87 %** with `BLOCKED: usage` after pushing. The weekly reading ("Current week (all models)" of `usage_check.sh`) is taken before each launch and after each run and recorded; 75 % at the start of this attempt. Expect the set to stop partway: the rest resumes after the reset at this same commit, in this same order, as part of the same set.
 
 ## Reporting
 
