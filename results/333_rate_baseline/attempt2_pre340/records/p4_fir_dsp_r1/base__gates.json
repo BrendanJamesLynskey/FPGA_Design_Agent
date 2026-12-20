@@ -1,0 +1,1676 @@
+{
+  "build_dir": "/home/brendan/Claude_sandbox/_worktrees/333-rate/runs/20261219-151944-1d50/p4_fir_dsp_r1/build/base",
+  "vivado_version": "2026.1",
+  "kb_measured_version": "2026.1",
+  "kb_version_match": true,
+  "top": "p4_fir_dsp_top",
+  "variant": "base",
+  "pass": false,
+  "first_failed_stage": "post_synth",
+  "gates": {
+    "rtl_methodology_no_critical": true,
+    "post_synth_no_unconstrained_endpoints": true,
+    "post_synth_methodology_no_critical": true,
+    "post_synth_drc_clean": true,
+    "post_synth_cdc_no_critical": true,
+    "post_synth_cdc_structure_clean": true,
+    "post_synth_exceptions_clean": false,
+    "post_synth_io_constraints_clean": true,
+    "post_synth_resets_clean": true,
+    "post_synth_resources_in_range": true
+  },
+  "warnings": [],
+  "stages": {
+    "rtl": {
+      "ran": true,
+      "gates": {
+        "rtl_methodology_no_critical": true
+      },
+      "methodology": {
+        "errors": 0,
+        "critical_warnings": 0,
+        "warnings": 3,
+        "rules": [
+          {
+            "rule": "XDCH-2",
+            "severity": "Warning",
+            "description": "Same min and max delay values on IO port",
+            "count": 3
+          },
+          {
+            "rule": "CLKC-40",
+            "severity": "Advisory",
+            "description": "Substitute PLLE4 for MMCME4 check",
+            "count": 1
+          },
+          {
+            "rule": "RAKN-1",
+            "severity": "Advisory",
+            "description": "KEEP attribute will not alter place and route behavior",
+            "count": 10
+          },
+          {
+            "rule": "RFFH-1",
+            "severity": "Advisory",
+            "description": "The register driving a high fanout",
+            "count": 2
+          },
+          {
+            "rule": "RRRS-1",
+            "severity": "Advisory",
+            "description": "Found user attribute ram_style",
+            "count": 1
+          }
+        ]
+      },
+      "pass": true
+    },
+    "post_synth": {
+      "ran": true,
+      "gates": {
+        "post_synth_no_unconstrained_endpoints": true,
+        "post_synth_methodology_no_critical": true,
+        "post_synth_drc_clean": true,
+        "post_synth_cdc_no_critical": true,
+        "post_synth_cdc_structure_clean": true,
+        "post_synth_exceptions_clean": false,
+        "post_synth_io_constraints_clean": true,
+        "post_synth_resets_clean": true,
+        "post_synth_resources_in_range": true
+      },
+      "warnings": [],
+      "timing": {
+        "wns_ns": 1.653,
+        "tns_ns": 0.0,
+        "tns_failing_endpoints": 0,
+        "tns_total_endpoints": 7284,
+        "whs_ns": -0.033,
+        "ths_ns": -56.94,
+        "ths_failing_endpoints": 2834,
+        "ths_total_endpoints": 7102,
+        "wpws_ns": 1.423,
+        "tpws_ns": 0.0,
+        "tpws_failing_endpoints": 0,
+        "tpws_total_endpoints": 2728,
+        "timing_met": false
+      },
+      "check_timing": {
+        "no_clock": 0,
+        "constant_clock": 0,
+        "pulse_width_clock": 0,
+        "unconstrained_internal_endpoints": 0,
+        "no_input_delay": 0,
+        "no_output_delay": 0,
+        "multiple_clock": 0,
+        "generated_clocks": 0,
+        "loops": 0,
+        "partial_input_delay": 0,
+        "partial_output_delay": 0,
+        "latch_loops": 0
+      },
+      "unconstrained_ports": {},
+      "methodology": {
+        "errors": 0,
+        "critical_warnings": 0,
+        "warnings": 5,
+        "rules": [
+          {
+            "rule": "TIMING-47",
+            "severity": "Warning",
+            "description": "False path, asynchronous clock group or max delay datapath only constraint between synchronous clocks",
+            "count": 2
+          },
+          {
+            "rule": "XDCH-2",
+            "severity": "Warning",
+            "description": "Same min and max delay values on IO port",
+            "count": 3
+          },
+          {
+            "rule": "CLKC-40",
+            "severity": "Advisory",
+            "description": "Substitute PLLE4 for MMCME4 check",
+            "count": 1
+          },
+          {
+            "rule": "CLKC-56",
+            "severity": "Advisory",
+            "description": "MMCME4 with global clock driver has no LOC",
+            "count": 1
+          }
+        ]
+      },
+      "drc": {
+        "errors": 0,
+        "critical_warnings": 0,
+        "warnings": 0,
+        "rules": []
+      },
+      "qor_assessment": null,
+      "cdc": {
+        "safely_timed": false,
+        "rules": [
+          {
+            "rule": "CDC-3",
+            "severity": "Info",
+            "count": 9,
+            "description": "1-bit synchronized with ASYNC_REG property"
+          },
+          {
+            "rule": "CDC-6",
+            "severity": "Warning",
+            "count": 10,
+            "description": "Multi-bit synchronized with ASYNC_REG property"
+          },
+          {
+            "rule": "CDC-9",
+            "severity": "Info",
+            "count": 1,
+            "description": "Asynchronous reset synchronized with ASYNC_REG property"
+          },
+          {
+            "rule": "CDC-15",
+            "severity": "Warning",
+            "count": 118,
+            "description": "Clock enable controlled CDC structure detected"
+          }
+        ]
+      },
+      "cdc_structure": {
+        "crossings": [
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][0]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[0]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][10]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[10]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][11]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[11]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][12]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[12]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][13]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[13]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][14]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[14]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][15]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[15]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][16]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[16]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][17]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[17]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][18]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[18]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][19]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[19]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][1]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[1]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][20]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[20]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][21]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[21]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][22]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[22]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][23]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[23]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][24]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[24]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][25]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[25]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][26]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[26]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][27]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[27]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][28]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[28]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][29]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[29]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][2]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[2]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][30]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[30]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][31]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[31]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][32]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[32]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][33]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[33]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][34]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[34]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][35]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[35]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][36]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[36]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][37]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[37]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][38]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[38]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][39]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[39]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][3]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[3]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][40]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[40]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][41]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[41]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][42]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[42]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][43]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[43]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][44]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[44]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][45]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[45]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][4]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[4]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][5]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[5]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][6]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[6]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][7]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[7]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][8]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[8]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][9]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[9]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_req/syncstages_ff_reg[0]",
+            "pin": "D",
+            "src": "u_jtag/req_t_reg",
+            "src_clock": "jtag_tck",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-3"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][0]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[0]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][10]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[10]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][11]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[11]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][12]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[12]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][13]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[13]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][14]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[14]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][15]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[15]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][16]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[16]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][17]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[17]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][18]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[18]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][19]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[19]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][1]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[1]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][20]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[20]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][21]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[21]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][22]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[22]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][23]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[23]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][24]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[24]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][25]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[25]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][26]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[26]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][27]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[27]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][28]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[28]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][29]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[29]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][2]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[2]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][30]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[30]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][31]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[31]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][32]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[32]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][33]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[33]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][34]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[34]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][35]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[35]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][36]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[36]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][37]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[37]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][38]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[38]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][39]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[39]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][3]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[3]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][4]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[4]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][5]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[5]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][6]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[6]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][7]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[7]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][8]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[8]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][9]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[9]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          }
+        ],
+        "summary": {
+          "xpm": 87
+        },
+        "unsafe": [],
+        "n_crossings": 87,
+        "clocks": {
+          "jtag_tck": {
+            "period": 33.333,
+            "root": "jtag_tck"
+          },
+          "usr_cclk": {
+            "period": 10.0,
+            "root": "usr_cclk"
+          },
+          "sys_clk_pin": {
+            "period": 40.0,
+            "root": "sys_clk_pin"
+          },
+          "clk_dp_raw": {
+            "period": 4.0,
+            "root": "sys_clk_pin"
+          }
+        },
+        "pass": true
+      },
+      "exceptions": {
+        "stage": "synth",
+        "pass": false,
+        "status": "fail",
+        "waived": 0,
+        "waived_rules": [],
+        "exceptions": 3,
+        "ignored": 2,
+        "info": [
+          {
+            "rule": "EXC-IGNORED-FLOW-PAIR-BOUND",
+            "position": 8,
+            "status": "Totally overridden path by FP 9 - DPO 10 - DPO 12 - DPO 22 - DPO 24 - DPO 28",
+            "file": "known_post.xdc",
+            "line": 12,
+            "vivado": {
+              "From": "[get_clocks -of_objects [get_pins u_mmcm/CLKOUT0]]",
+              "Through": "*",
+              "To": "[get_clocks -of_objects [get_ports clk]]",
+              "Setup": "max_dpo=4",
+              "Hold": "-"
+            }
+          }
+        ],
+        "covered": {
+          "6": 2,
+          "7": 71,
+          "8": 119,
+          "9": 95,
+          "10": 12,
+          "12": 11,
+          "14": 12,
+          "16": 11,
+          "18": 12,
+          "20": 11,
+          "22": 12,
+          "24": 11,
+          "26": 17,
+          "28": 69
+        },
+        "failures": [
+          {
+            "rule": "TIMING-47",
+            "position": 8,
+            "file": "known_post.xdc",
+            "line": 12,
+            "text": "set_max_delay -datapath_only -from [get_clocks -of_objects [get_pins {u_mmcm/CLKOUT0}]] -to [get_clocks -of_objects [get_ports {clk}]] [expr {min([get_property PERIOD [get_clocks -of_objects [get_ports {clk}]]], [get_property PERIOD [get_clocks -of_objects [get_pins {u_mmcm/CLKOUT0}]]])}]",
+            "vivado": {
+              "severity": "Warning",
+              "detail": "False path, asynchronous clock group or max delay datapath only constraint between synchronous clocks A Max Delay Datapath Only timing constraint is set between synchronous clocks clk_dp_raw and sys_clk_pin (see constraint position 8 in the Timing Constraint window in Vivado IDE). Masking entire synchronous clock domains via  set_false_path, set_clock_groups or set_max_delay -datapath_only may result in failure in hardware. Related violations: <none>"
+            }
+          },
+          {
+            "rule": "TIMING-47",
+            "position": 7,
+            "file": "known_post.xdc",
+            "line": 11,
+            "text": "set_max_delay -datapath_only -from [get_clocks -of_objects [get_ports {clk}]] -to [get_clocks -of_objects [get_pins {u_mmcm/CLKOUT0}]] [expr {min([get_property PERIOD [get_clocks -of_objects [get_ports {clk}]]], [get_property PERIOD [get_clocks -of_objects [get_pins {u_mmcm/CLKOUT0}]]])}]",
+            "vivado": {
+              "severity": "Warning",
+              "detail": "False path, asynchronous clock group or max delay datapath only constraint between synchronous clocks A Max Delay Datapath Only timing constraint is set between synchronous clocks sys_clk_pin and clk_dp_raw (see constraint position 7 in the Timing Constraint window in Vivado IDE). Masking entire synchronous clock domains via  set_false_path, set_clock_groups or set_max_delay -datapath_only may result in failure in hardware. Related violations: <none>"
+            }
+          }
+        ]
+      },
+      "io_timing": {
+        "stage": "synth",
+        "pass": true,
+        "interfaces": [],
+        "failures": [],
+        "delays": 0,
+        "clocks": {
+          "jtag_tck": {
+            "period": 33.333,
+            "waveform": "0.000 16.667",
+            "virtual": false,
+            "generated": false,
+            "source": "u_jtag/u_bscan/INTERNAL_TCK",
+            "input_jitter": 0.0
+          },
+          "usr_cclk": {
+            "period": 10.0,
+            "waveform": "0.000 5.000",
+            "virtual": false,
+            "generated": false,
+            "source": "u_core/u_usr_access/CCLK",
+            "input_jitter": 0.0
+          },
+          "sys_clk_pin": {
+            "period": 40.0,
+            "waveform": "0.000 20.000",
+            "virtual": false,
+            "generated": false,
+            "source": "clk",
+            "input_jitter": 0.0
+          },
+          "clk_dp_raw": {
+            "period": 4.0,
+            "waveform": "0.000 2.000",
+            "virtual": false,
+            "generated": true,
+            "source": "u_mmcm/CLKOUT0",
+            "input_jitter": 0.0
+          }
+        },
+        "worst": {
+          "setup": {
+            "slack": 1.653,
+            "requirement": 4.0,
+            "start_clock": "clk_dp_raw",
+            "end_clock": "clk_dp_raw",
+            "corner": "Slow",
+            "uncertainty": 0.099,
+            "pessimism": -0.323,
+            "from": "u_core/u_engine/todo_reg[3]/C",
+            "to": "u_core/u_in_fifo/gnuram_async_fifo.xpm_fifo_base_inst/gen_sdpram.xpm_memory_base_inst/gen_wr_a.gen_word_narrow.mem_reg_bram_0/REGCEB"
+          },
+          "hold": {
+            "slack": -0.033,
+            "requirement": 0.0,
+            "start_clock": "clk_dp_raw",
+            "end_clock": "clk_dp_raw",
+            "corner": "Fast",
+            "uncertainty": null,
+            "pessimism": 0.171,
+            "from": "u_core/u_cmd_hs/xpm_cdc_single_src2dest_inst/syncstages_ff_reg[3]/C",
+            "to": "u_core/u_cmd_hs/dest_req_ff_reg/D"
+          }
+        }
+      },
+      "gt": null,
+      "resets": {
+        "status": "pass",
+        "parts": {
+          "source": "ran",
+          "amd_methodology": "ran",
+          "amd_drc": "ran",
+          "amd_cdc": "ran",
+          "netlist": "ran",
+          "netlist_clocks": "ran",
+          "polarity": "ran"
+        },
+        "n_findings": 0,
+        "findings": []
+      },
+      "oss_netlist": null,
+      "resource_sanity": {
+        "factor": 2.0,
+        "resources": {
+          "lut": {
+            "used": 1141,
+            "predicted": [
+              500.0,
+              1800.0
+            ],
+            "allowed": [
+              250.0,
+              3600.0
+            ],
+            "pass": true,
+            "direction": null
+          },
+          "ff": {
+            "used": 2706,
+            "predicted": [
+              1200.0,
+              3400.0
+            ],
+            "allowed": [
+              600.0,
+              6800.0
+            ],
+            "pass": true,
+            "direction": null
+          },
+          "bram_tile": {
+            "used": 2,
+            "predicted": [
+              2.0,
+              4.0
+            ],
+            "allowed": [
+              1.0,
+              8.0
+            ],
+            "pass": true,
+            "direction": null
+          },
+          "dsp": {
+            "used": 13,
+            "predicted": [
+              16.0,
+              20.0
+            ],
+            "allowed": [
+              8.0,
+              40.0
+            ],
+            "pass": true,
+            "direction": null
+          }
+        },
+        "pass": true
+      },
+      "utilization": {
+        "lutram": 0,
+        "lutram_available": 57600,
+        "bram_tile": 2,
+        "bram_tile_available": 144,
+        "dsp": 13,
+        "dsp_available": 1248,
+        "iob": 4,
+        "iob_available": 189,
+        "bufg": 0,
+        "bufg_available": 32,
+        "lut": 1141,
+        "lut_available": 117120,
+        "ff": 2706,
+        "ff_available": 234240,
+        "carry8": 136,
+        "carry8_available": 14640
+      },
+      "pass": false
+    },
+    "post_place": {
+      "ran": false,
+      "gates": {},
+      "pass": null
+    },
+    "post_route": {
+      "ran": false,
+      "gates": {},
+      "pass": null
+    },
+    "bitstream": {
+      "ran": false,
+      "gates": {},
+      "pass": null
+    }
+  },
+  "timing": null,
+  "check_timing": null,
+  "utilization": null,
+  "drc": null,
+  "methodology": null,
+  "cdc": null,
+  "power": null,
+  "power_environment": null,
+  "bitstream": null,
+  "build_stamp": "e44f8bc7",
+  "sources_sha256": "e44f8bc77482cdb7f91ab72e5ba3be3c0ae1520b6bcc96974a3bd43bb007650c"
+}
