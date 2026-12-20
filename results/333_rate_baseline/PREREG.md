@@ -75,3 +75,6 @@ A rate for real customers; a rate under `standard` or `strict`; anything about t
 - **Private manifest:** the benchmark grader (`benchmark/tools/run_task.py`) does not read the private `MANIFEST_full.json`, so scoring does not need the owner's re-freeze of it for the three SW0 tasks; that re-freeze is still the owner's open step and is noted in the report.
 - **Stop class and customer gate:** every run records the customer-gate outcome and a stop class (old/new, grouped), including the 338 gate-defer label from the section above (340 is in this code, so a recurrence is a finding).
 - **Owner bring-up:** the attempt-2 run directory of p2 r1 (`_worktrees/333-rate/runs/20261219-142756-ef3a/`) is reserved for the owner and is not touched; this attempt uses its own `runs/` in `_worktrees/333-rate3`.
+
+## Amendment 2026-12-20 11:29: usage limits (coordinator, before any record)
+The owner wants 5 % left for himself: lane stop 94 %, executors stop at 93 %. **No run starts at 92 % or above; all work stops at 93 %.** This replaces the 94 / 95 figures above; nothing else changes. Runs already started continue to their end.
