@@ -78,3 +78,6 @@ A rate for real customers; a rate under `standard` or `strict`; anything about t
 
 ## Amendment 2026-12-20 11:29: usage limits (coordinator, before any record)
 The owner wants 5 % left for himself: lane stop 94 %, executors stop at 93 %. **No run starts at 92 % or above; all work stops at 93 %.** This replaces the 94 / 95 figures above; nothing else changes. Runs already started continue to their end.
+
+## Amendment 2026-12-20 21:17: usage limits (coordinator, owner request, resume)
+Lane stop 99 %, executors stop at 98 % until the Mon 21 Dec 01:00 reset. **No run starts at 96 % or above; all work stops at 98 %.** Replaces the 92/93 amendment. The recorder now writes the pre-registered code commit (`ad5cce61e07a6713299175afc17395889b601f41`) in every record (the first record shows UNSET by a recorder default; the commit is the one in this file). Runs resume from p2 r1; nothing else changes.
