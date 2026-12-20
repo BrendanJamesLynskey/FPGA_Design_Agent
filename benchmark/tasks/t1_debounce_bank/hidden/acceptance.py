@@ -14,9 +14,15 @@ NAMES = {LEVEL: "LEVEL", EDGES: "EDGES", RISE_EN: "RISE_EN", FALL_EN: "FALL_EN",
          6: "COUNT2", 7: "COUNT3"}
 
 
+def drive(dut, v: int) -> None:
+    """Amended 2026-12-19: bank input 0 is BTNC (SW0 is not used), inputs 1 to 15 are SW[15:1]."""
+    dut.SW.value = v & 0xFFFE
+    dut.BTNC.value = v & 1
+
+
 class Env:
     def __init__(self, dut) -> None:
-        self.b = Board(dut, {"SW": 0})
+        self.b = Board(dut, {"SW": 0, "BTNC": 0})
         self.dut, self.m = dut, Model()
         self.n = self.b.param("DEBOUNCE_CYCLES")
         self.sw = 0
@@ -26,7 +32,7 @@ class Env:
 
     async def set_sw(self, v: int, settle: bool = True) -> None:
         self.sw = v & 0xFFFF
-        self.dut.SW.value = self.sw
+        drive(self.dut, self.sw)
         if settle:
             await self.b.cycles(self.n + 8)
             self.m.settle(self.sw)
@@ -65,9 +71,9 @@ async def test_glitch_on_slow_tick(dut):
     base = e.sw
     for width, step in ((3, 3), (e.n - 1, 1), (e.n // 2, 5)):
         for _ in range(e.n // step + 2):
-            dut.SW.value = base ^ 0xFFFF
+            drive(dut, base ^ 0xFFFF)
             await e.b.cycles(width)
-            dut.SW.value = base
+            drive(dut, base)
             await e.b.cycles(e.n + step)
     await e.b.cycles(e.n + 8)
     await e.check_regs()                         # no level change, no count, no edge beyond the first settle
@@ -105,14 +111,14 @@ async def test_independent_timing(dut):
 
     cocotb.start_soon(watch())
     t0 = int(get_sim_time("ns")) // 10
-    dut.SW.value = 1 << 3                       # switch 3 up at t0
+    drive(dut, 1 << 3)                       # switch 3 up at t0
     await e.b.cycles(e.n // 2)
-    dut.SW.value = 1 << 3 | 1 << 9              # switch 9 up half a debounce later
+    drive(dut, 1 << 3 | 1 << 9)              # switch 9 up half a debounce later
     for _ in range(3):                          # switch 12 chatters meanwhile
         await e.b.cycles(e.n // 6)
-        dut.SW.value = int(dut.SW.value) | 1 << 12
+        cur = (1 << 3 | 1 << 9) | 1 << 12; drive(dut, cur)
         await e.b.cycles(2)
-        dut.SW.value = int(dut.SW.value) & ~(1 << 12)
+        drive(dut, 1 << 3 | 1 << 9)
     await e.b.cycles(2 * e.n)
     assert set(seen) == {3, 9}, f"LEDs that changed: {sorted(seen)}"
     assert seen[9] - seen[3] == e.n // 2, f"switch 9 settled {seen[9] - seen[3]} clocks after 3, want {e.n // 2}"
@@ -165,9 +171,9 @@ async def test_bounce_then_steady(dut):
     e = Env(dut)
     await e.start()
     for w in (2, 7, 4, 11, 3):
-        dut.SW.value = 0x0101
+        drive(dut, 0x0101)
         await e.b.cycles(w)
-        dut.SW.value = 0
+        drive(dut, 0)
         await e.b.cycles(w)
     await e.set_sw(0x0101)                      # one rise each, however much chatter before
     await e.check_regs()
@@ -197,9 +203,9 @@ async def test_random_activity(dut):
         r = rng.random()
         if r < 0.15:
             mask = rng.getrandbits(16)
-            dut.SW.value = e.sw ^ mask          # a glitch: shorter than the debounce time
+            drive(dut, e.sw ^ mask)          # a glitch: shorter than the debounce time
             await e.b.cycles(rng.randrange(1, e.n))
-            dut.SW.value = e.sw
+            drive(dut, e.sw)
             await e.b.cycles(e.n + 4)
         elif r < 0.25:
             await e.wr(rng.choice((EDGES, 4, 5, 6, 7)), rng.getrandbits(32))
