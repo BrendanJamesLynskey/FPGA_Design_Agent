@@ -57,7 +57,7 @@ plants:
   - id: P09
     design: p5
     kind: RTL behaviour changed, its test should fail
-    change: "rtl: the ID register constant 0x20950001 becomes 0x20950101 (REQ-32, CUST-29)"
+    change: "rtl/p5_async_fifo_top.sv and rtl/p5_async_fifo_core.sv: the DESIGN_ID default 546635777 (0x20950001) becomes 546636033 (0x20950101) (REQ-32, CUST-29). Wording amended before P09 ran: the first draft said 'the constant 0x20950001', which is written in decimal in the RTL"
     expected: caught
     why: "test_reset_and_id and test_bus_scratch_latency read ID and compare with the spec value: a failing test on a linked requirement"
   - id: P10

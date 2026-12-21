@@ -24,10 +24,10 @@ def prepare(run: Path, dest: Path) -> None:
         shutil.copy(run / "build" / "trace" / "baseline.json", dest / "build" / "trace" / "baseline.json")
     (dest / "build" / "base").mkdir(parents=True)
     shutil.copy(run / "build" / "base" / "gates.json", dest / "build" / "base" / "gates.json")
-    # the run's yaml files name its own files by a path relative to the agent's checkout (runs/<run>/<design>/...): point them at the copy
+    # the run's yaml files name its own files by a path relative to the agent's checkout (runs/<run>/<design>/...): point them at the copy, which lives at <scratch>/runs/<name> (the agent runs with its checkout as the working directory)
     for f in (dest / "verif" / "testplan.yaml", dest / "build.yaml"):
         if f.is_file():
-            f.write_text(re.sub(r"runs/[0-9]{8}-[0-9]{6}-[0-9a-f]+/" + re.escape(run.name), str(dest), f.read_text()))
+            f.write_text(re.sub(r"runs/[0-9]{8}-[0-9]{6}-[0-9a-f]+/" + re.escape(run.name), f"runs/{dest.name}", f.read_text()))
 
 
 def simulate(design: Path) -> int:
@@ -43,6 +43,8 @@ def simulate(design: Path) -> int:
 
 def evaluate(design: Path, sim: bool = True) -> dict:
     sys.path.insert(0, str(ROOT))
+    design = design.resolve()
+    os.chdir(design.parent.parent)                   # <scratch>, so that runs/<name>/... resolves as in the agent's checkout
     rc = simulate(design) if sim else None
     from agent.graph.run import trace_record
     from flow import customer_ledger as cl
