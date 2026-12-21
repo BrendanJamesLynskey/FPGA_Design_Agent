@@ -5,11 +5,11 @@ Line numbers are those of the README at `ddf9c4738`. "details" is the new `docs/
 
 | Lines | Section or paragraph | What it says | Same detail elsewhere | Decision |
 |---|---|---|---|---|
-| 1-5 | Title, tagline, name note, site link | name, one-line claim, site link | site home | keep on the front page |
-| 7-15 | What it does | the flow in one paragraph | site "How it works" | keep (front page) |
-| 17-28 | What has been measured | 13 of 21 development runs, 6 escapes, one board run | site Results; `results/course/*/run_*.json` | keep; a sentence added that the rate after later fixes is being measured (brief 333) |
-| 30-34 | What is not yet shown | no held-out score, eval-1 stopped | `docs/eval/eval1_preregistration.md` | keep |
-| 36-37 | Who designed what | the owner's credit | none | keep as written |
+| 1-8 | Title, tagline, name note, site link | name, one-line claim, site link | site home | keep on the front page |
+| 10-17 | What it does | the flow in one paragraph | site "How it works" | keep (front page) |
+| 19-27 | What has been measured | 13 of 21 development runs, 6 escapes, one board run | site Results; `results/course/*/run_*.json` | keep; a sentence added that the rate after later fixes is being measured (brief 333) |
+| 29-32 | What is not yet shown | no held-out score, eval-1 stopped | `docs/eval/eval1_preregistration.md` | keep |
+| 34-37 | Who designed what | the owner's credit | none | keep as written |
 | 39-41 | The flow was proven by hand first | F0A/F0B, T1 | "What F0A proves" section | details |
 | 43-45 | How it was built (site page, lessons) | pointer | site "How it was built"; `docs/agent_lessons.md` | Read more table |
 | 47 | Why page | pointer | site "Why" | Read more table |
@@ -22,7 +22,7 @@ Line numbers are those of the README at `ddf9c4738`. "details" is the new `docs/
 | 70 | Design review mode | `python -m agent review` | `docs/review.md` | details |
 | 71-80 | Managed projects, stages 1-3, 102F | ownership marks, frozen blocks | `docs/managed_projects.md` | details |
 | 81 | Portfolio pack | pointer | `site/portfolio/README.md` | details |
-| 83-104 | Start here: which command for which job | 17-row command table | each row links its doc | drawer in the README ("Try it"); the three newcomer commands visible |
+| 83-105 | Start here: which command for which job | 17-row command table | each row links its doc | drawer in the README ("Try it"); the three newcomer commands visible |
 | 106-144 | The flow (ASCII diagram, nine steps) | stage list | `docs/methodology.md`, site "How it works" | README keeps a short step list; the diagram verbatim in details |
 | 146-161 | What F0A proves | table of pieces and checks | `results/f0a_2026_1` | details |
 | 163-185 | Bring-up on hardware | `flow/bringup.py`, 8 UART tests, photo | `results/f0b_2026_1`, `results/f0b/manual_checks.md` | details; README links "What has been measured" to it |
