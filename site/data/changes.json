@@ -24,7 +24,8 @@
    "2026-12-16",
    "2026-12-17",
    "2026-12-18",
-   "2026-12-19"
+   "2026-12-19",
+   "2026-12-21"
   ],
   "prs": [
    232,
@@ -202,7 +203,8 @@
    469,
    470,
    471,
-   473
+   473,
+   475
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -217,7 +219,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 146,
+   "changes_n": 147,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3186,6 +3188,13 @@
     "pages": [],
     "pr": 473,
     "title": "The first hardware bring-up of a design the agent built has been prepared for the owner to run"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 475,
+    "title": "A mistake in a gate"
    }
   ],
   "smaller": {
@@ -5111,12 +5120,40 @@
       }
      ],
      "text": "The first hardware bring-up of a design the agent built has been prepared for the owner to run, and it has not been run: the board result is not yet run. A pre-registered rebuild of the asynchronous FIFO design, run by the Claude Sonnet model through the Claude Code arm on the code before the last two fixes, stopped at the design stage for the same reason as the clock mux run: the customer-requirements gate counted timing requirements as failed on evidence that only exists after place and route. That is a known fault, so there was no second attempt on that code; the scope moved to a design from the success-rate run that had already reached the approval to program the board with every gate passing, a ROM, a RAM and an on-chip memory test. Its bitstream, power check and timing are recorded, and the plan lists what will be loaded (volatile configuration memory only), what each register check measures, what a failure looks like and how the single-use approval is tied to the bitstream. The checks were written by the agent and sample the memories, where the request asked for a full sweep and a long memory-test run, so a pass on the board is evidence for what is checked and not for the whole request. No agent change, no Vivado, nothing loaded on the board."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/342_gate_replay_corpus_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/342_gate_replay_corpus_report.md"
+      },
+      {
+       "path": "docs/gate_replay.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/gate_replay.md"
+      },
+      {
+       "path": "results/gate_replay/corpus.yaml",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/gate_replay/corpus.yaml"
+      },
+      {
+       "path": "results/gate_replay/replay_head.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/gate_replay/replay_head.json"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-21",
+       "n": 475,
+       "title": "342: a standing gate-replay corpus (flow.gate_replay)"
+      }
+     ],
+     "text": "A mistake in a gate, the code that decides whether a stage has passed, used to be found only by a live run, after a day and a model bill: one such mistake stopped the glitch-free clock mux run and four of the six pilot runs of the second customer-requirements round. Now a gate change is replayed first over the saved evidence of every kept scored run, with no model call, no simulation and no Vivado, in a few seconds. The replay prints each run's verdict, first failing gate and customer-gate result against what the run recorded and against the replay before the change, and a brief that changes a gate writes down in advance which verdicts it expects to move; any other change stops it. Checked against the real mistake: with the gate code from before its fix, the replay flags the glitch-free clock mux's design-stage gate on the three requirements that stopped it, and the four pilot runs, and with the gate code now it reproduces every recorded verdict except those explained by the two gate fixes made after the runs. No agent behaviour changes, and no live run was made. The kept run folders are not published, so the replay is a local step before a change is merged, and its own tests run in CI on a small synthetic run; gates whose evidence is a live tool cannot be replayed."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 146 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 147 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -5131,7 +5168,7 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 146,
+   "changes_n": 147,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
