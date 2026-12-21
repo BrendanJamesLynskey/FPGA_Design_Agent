@@ -29,7 +29,7 @@ S = json.loads((run / "summary.json").read_text())
 calls = [json.loads(l) for l in (run / "claude_code_calls.jsonl").read_text().splitlines() if l.strip()] if (run / "claude_code_calls.jsonl").exists() else []
 mc = [json.loads(l) for l in (run / "model_calls.jsonl").read_text().splitlines() if l.strip()] if (run / "model_calls.jsonl").exists() else []
 b = design / "build"
-agent_commit = os.environ.get("R333_COMMIT", "ad5cce61e07a6713299175afc17395889b601f41")  # the pre-registered commit (set by run_one.sh)
+agent_commit = os.environ.get("R333_COMMIT", "0577d90a6a8620b4f0fa2452227c638555b6acff")  # the pre-registered commit (set by run_one.sh)
 stop = str(S.get("stop") or "")
 rec = {"kind": kind, "design": did, "run": int(k), "run_id": run.name, "agent_commit": agent_commit, "stop": S.get("stop"), "stop_detail": S.get("stop_detail"),
        "stages_visited": S.get("stages_visited"), "visits": {str(s): S["stages_visited"].count(s) for s in sorted(set(S.get("stages_visited") or []))},
