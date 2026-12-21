@@ -9,7 +9,7 @@ H=/home/brendan/Claude_sandbox/_handoff
 EVAL=/home/brendan/Claude_sandbox/_worktrees/307-evalbin
 PY=/home/brendan/Claude_sandbox/_worktrees/88-venv/bin/python
 WANT="2.1.321 (Claude Code)"
-START_LIMIT=96          # no new run at this weekly usage or above (lane stop 99, executors 98; coordinator 2026-12-20 21:16)
+START_LIMIT=28          # no new run at this weekly usage or above (stop 30; planner interim 2026-12-21 01:31, new week; see PREREG amendment)
 cd "$ROOT"; mkdir -p runs/_logs
 LOG="runs/_logs/${ID}_r${K}.log"; STOP="$ROOT/runs/_logs/STOP"
 export PATH="$EVAL/bin:$PATH" FDA_KNOWLEDGE=/home/brendan/Claude_sandbox/_worktrees/kb-prompts-pin FDA_PROMPTS_DIR=/home/brendan/Claude_sandbox/_worktrees/kb-prompts-pin/prompts FDA_SLOT_PREFIX=333

@@ -81,3 +81,11 @@ The owner wants 5 % left for himself: lane stop 94 %, executors stop at 93 %. **
 
 ## Amendment 2026-12-20 21:17: usage limits (coordinator, owner request, resume)
 Lane stop 99 %, executors stop at 98 % until the Mon 21 Dec 01:00 reset. **No run starts at 96 % or above; all work stops at 98 %.** Replaces the 92/93 amendment. The recorder now writes the pre-registered code commit (`ad5cce61e07a6713299175afc17395889b601f41`) in every record (the first record shows UNSET by a recorder default; the commit is the one in this file). Runs resume from p2 r1; nothing else changes.
+
+## Amendment 2026-12-21 01:35: usage limits for the new week (planner interim, before the first new run)
+The week reset at Mon 21 Dec 01:00 (reading 0 %). Interim stop until the coordinating session sets new-week stops: **no new run starts at 28 % weekly usage or above; all work stops at 30 %** (`BLOCKED: usage`, after pushing). `START_LIMIT` in `run_one.sh` is 28. If `_handoff/usage_stops.md` gains a new-week executor stop dated 21 Dec, that stop applies (start limit = stop minus 2) and is recorded here as a further amendment. Replaces the 96/98 amendment; nothing else changes. Runs resume from p5 r1 at the same code commit.
+
+## Amendment 2026-12-21 01:35: pins named (333_comparison_rules.md section 4; changes no run setting)
+- Model and reasoning effort per role: the Claude Code arm runs every agent role (rtl, tests, clarify, doc, and the others the run records in `role_usage.jsonl`) on `claude-sonnet-5-5` at reasoning effort `medium` (`--cc-model claude-sonnet-5-5`, `--cc-effort` default `medium`; the recorded calls of p1 r1 show model `claude-sonnet-5-5`, effort `medium` on all 23 calls).
+- Oracle (customer simulator, `--oracle claude_code`): model `claude-haiku-5-5` (the `--oracle-cc-model` default); the harness passes no effort for it, so the Claude Code CLI default applies (none is recorded in `oracle_calls.jsonl`).
+- `agent_commit`: UNSET in the record of p1 r1 only (recorder default, fixed after p1); every later record carries `ad5cce61e07a6713299175afc17395889b601f41`.
