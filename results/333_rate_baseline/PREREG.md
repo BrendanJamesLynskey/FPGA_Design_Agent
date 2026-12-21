@@ -89,3 +89,6 @@ The week reset at Mon 21 Dec 01:00 (reading 0 %). Interim stop until the coordin
 - Model and reasoning effort per role: the Claude Code arm runs every agent role (rtl, tests, clarify, doc, and the others the run records in `role_usage.jsonl`) on `claude-sonnet-5-5` at reasoning effort `medium` (`--cc-model claude-sonnet-5-5`, `--cc-effort` default `medium`; the recorded calls of p1 r1 show model `claude-sonnet-5-5`, effort `medium` on all 23 calls).
 - Oracle (customer simulator, `--oracle claude_code`): model `claude-haiku-5-5` (the `--oracle-cc-model` default); the harness passes no effort for it, so the Claude Code CLI default applies (none is recorded in `oracle_calls.jsonl`).
 - `agent_commit`: UNSET in the record of p1 r1 only (recorder default, fixed after p1); every later record carries `ad5cce61e07a6713299175afc17395889b601f41`.
+
+## Amendment 2026-12-21 08:58: new-week usage stop set (`_handoff/usage_stops.md`, 21 Dec 08:56)
+The FPGA Force executor stop for the week is 59 %. **No run starts at 57 % weekly usage or above; all work stops at 59 %** (`BLOCKED: usage`, after pushing). `START_LIMIT` in `run_one.sh` is 57. Replaces the interim 28/30 amendment; nothing else changes. Runs resume and continue at the same code commit.
