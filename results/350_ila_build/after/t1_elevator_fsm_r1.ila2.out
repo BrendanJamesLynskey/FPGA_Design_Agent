@@ -1,0 +1,34 @@
+run_vivado: build cache: resume_synth
+run_vivado: preflight ok (16585 MiB available, no other Vivado)
+run_vivado: runs/20261221-153924-85f9/t1_elevator_fsm_r1 ila: exit 1, 130.7 s, Vivado peak RSS 2454 MiB, scope peak 2029 MiB (anon 1953 MiB, swap 0 MiB; cap 6G hit 0 times, OOM kills 0)
+"foreach sl [lrange $port 1 end] {
+            lassign $sl name pattern width offset
+            set nets [probe_nets $pattern $width]
+            # ev..."
+    ("foreach" body line 2)
+    invoked from within
+"foreach port $ila_ports {
+        foreach sl [lrange $port 1 end] {
+            lassign $sl name pattern width offset
+            set nets [probe_nets..."
+    (procedure "insert_ila_ip" line 23)
+    invoked from within
+"insert_ila_ip   $probes_tcl $out "
+    ("ip" arm line 1)
+    invoked from within
+"switch -- $mode {
+        core    { insert_ila_core $probes_tcl $out }
+        ip      { insert_ila_ip   $probes_tcl $out }
+        default { error "d..."
+    (procedure "insert_ila" line 3)
+    invoked from within
+"insert_ila $probes_tcl $out"
+    invoked from within
+"if {$ila} {
+    source $flow_dir/debug.tcl
+    insert_ila $probes_tcl $out
+    stage ila_inserted
+}"
+    (file "/home/brendan/Claude_sandbox/_worktrees/350-ila/flow/build.tcl" line 272)
+INFO: [Common 17-206] Exiting Vivado at Mon Dec 21 20:46:29 2026...
+run_vivado: Vivado failed for runs/20261221-153924-85f9/t1_elevator_fsm_r1 (ila), exit 1; see /home/brendan/Claude_sandbox/_worktrees/350-ila/runs/20261221-153924-85f9/t1_elevator_fsm_r1/build/ila/vivado.log
