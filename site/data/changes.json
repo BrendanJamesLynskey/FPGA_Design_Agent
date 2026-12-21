@@ -204,7 +204,11 @@
    470,
    471,
    473,
-   475
+   475,
+   476,
+   477,
+   479,
+   480
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -219,7 +223,15 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 147,
+   "cg_bar": 9,
+   "cg_caught": 6,
+   "cg_flagged": 40,
+   "cg_judged_lost": 0,
+   "cg_plants": 10,
+   "cg_runs": 6,
+   "cgf_caught": 8,
+   "cgf_was": 6,
+   "changes_n": 149,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3195,6 +3207,20 @@
     "pages": [],
     "pr": 475,
     "title": "A mistake in a gate"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 476,
+    "title": "How much does the customer gate"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 480,
+    "title": "The customer gate now catches part of what it used to miss. A requirement whose text or proof list changed after it was agreed"
    }
   ],
   "smaller": {
@@ -5148,12 +5174,60 @@
       }
      ],
      "text": "A mistake in a gate, the code that decides whether a stage has passed, used to be found only by a live run, after a day and a model bill: one such mistake stopped the glitch-free clock mux run and four of the six pilot runs of the second customer-requirements round. Now a gate change is replayed first over the saved evidence of every kept scored run, with no model call, no simulation and no Vivado, in a few seconds. The replay prints each run's verdict, first failing gate and customer-gate result against what the run recorded and against the replay before the change, and a brief that changes a gate writes down in advance which verdicts it expects to move; any other change stops it. Checked against the real mistake: with the gate code from before its fix, the replay flags the glitch-free clock mux's design-stage gate on the three requirements that stopped it, and the four pilot runs, and with the gate code now it reproduces every recorded verdict except those explained by the two gate fixes made after the runs. No agent behaviour changes, and no live run was made. The kept run folders are not published, so the replay is a local step before a change is merged, and its own tests run in CI on a small synthetic run; gates whose evidence is a live tool cannot be replayed."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/343_customer_gate_letthrough_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/343_customer_gate_letthrough_report.md"
+      },
+      {
+       "path": "results/343_customer_gate_letthrough/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/343_customer_gate_letthrough/README.md"
+      },
+      {
+       "path": "flow/tests/test_343_customer_gate_plants.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/tests/test_343_customer_gate_plants.py"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-21",
+       "n": 476,
+       "title": "343: what the customer gate lets through (FF-c): 0 of 40 judged lost, 6 of 10 plants caught"
+      }
+     ],
+     "text": "How much does the customer gate, the check that every statement the customer made is carried into tested requirements, let through? On 6 runs it had passed, a separate small model judged the 40 statements a word matcher had flagged as lost and found 0 actually lost. Mistakes were then planted on purpose in copies of passing designs, with the expected result written down first: the gate caught 6 of 10, short of the 9 set beforehand. The ones it missed are of one kind: the gate checks that a requirement is linked and that its tests ran and passed, but not that the requirement still says what the customer said, or that the test can fail. The plants are kept as tests, the missed ones marked as known failures. No agent behaviour changed."
+    },
+    {
+     "evidence": [
+      {
+       "path": "reports/344_customer_gate_fix_report.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/reports/344_customer_gate_fix_report.md"
+      },
+      {
+       "path": "results/344_gate_fix/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/344_gate_fix/README.md"
+      },
+      {
+       "path": "flow/customer_ledger.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/customer_ledger.py"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-21",
+       "n": 480,
+       "title": "344: customer gate fails stale requirements and a missing trace at stage 9"
+      }
+     ],
+     "text": "The customer gate now catches part of what it used to miss. A requirement whose text or proof list changed after it was agreed, while its tests and proofs did not, is now a problem, and a run that reaches the last stage with no traceability record now fails instead of passing with a note. Planted mistakes caught went from 6 to 8 of 10. Before the change, the expected effect on every kept run was written down and the gate replayed over them: one stage visit gained a problem, as predicted, and no run's verdict moved. The rest still missed (a tag on a test that does not check the requirement, and a test that cannot fail) need a check that a test can fail, which is a separate step."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 147 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 149 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -5168,7 +5242,15 @@
    "cc7_runs": 9,
    "ce_settle": 5.15,
    "ce_settle_xpm3": 4.51,
-   "changes_n": 147,
+   "cg_bar": 9,
+   "cg_caught": 6,
+   "cg_flagged": 40,
+   "cg_judged_lost": 0,
+   "cg_plants": 10,
+   "cg_runs": 6,
+   "cgf_caught": 8,
+   "cgf_was": 6,
+   "changes_n": 149,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
