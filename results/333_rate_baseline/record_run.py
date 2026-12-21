@@ -98,6 +98,7 @@ if md.exists():
 for f in list(OUT.glob("*.json")) + list(OUT.glob("*.jsonl")) + [D / "spec.yaml"]:
     if f.exists() and f.name != "run_record.json":
         tx = f.read_text(); t2 = re.sub(r"Please confirm the register map \(offset.{0,160}?SCRATCH registers\.", MARK, tx, flags=re.S)
+        t2 = re.sub(r"The model\s+and\s+the\s+RTL\s+need\s+an\s+integer\s+number\s+of\s+clock\s+cycles", "[integer-clock-cycles question wording omitted: private prompt]", t2)  # found in p3 r2 by leak_scan (21 Dec)
         if t2 != tx: f.write_text(t2)
 # 327 trace of the customer's statements (the request and each oracle answer): carried, changed, lost
 for f in ("summary.json", "role_usage.jsonl"):
