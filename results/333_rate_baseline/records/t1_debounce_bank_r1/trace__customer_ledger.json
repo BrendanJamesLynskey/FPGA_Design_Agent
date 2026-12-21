@@ -1,0 +1,143 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want sixteen inputs of the Nexys A7-100T cleaned up, each on its own: the fifteen slide switches SW[15:1] and the centre button BTNC.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-02",
+   "text": "Treat BTNC as input 0 and SW[k] as input k, so the inputs are numbered 0 to 15.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "Every input is synchronised and debounced separately: an input's clean level only changes once the input",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "has stayed at the new level for the whole debounce time; anything shorter is noise and is ignored completely, however it lines up with anything else.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "LED[15:0] show the sixteen clean levels.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-06",
+   "text": "For each input, count how many times its clean level has changed (a small counter per switch is enough).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "Keep a register of sticky edge flags, one per input, that I clear by writing ones to it. I want to choose, per",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "input, whether rising edges, falling edges or both set the flag.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "CPU_RESETN resets everything.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "Over the test shell (USB-UART, 115200 baud) I can read the clean levels, the counts and the edge flags, clear",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "them, and set the edge selection.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "The design ID is \"DBNK\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "Test hooks: top module `t1_debounce_bank_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (the debounce time in clocks) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "LEVEL: offset 0x00, RO, reset 0: [15:0] clean levels EDGES: offset 0x01, RW, reset 0: [15:0] sticky edge flags, write 1 to clear RISE_EN: offset 0x02, RW, reset 65535: [15:0] rising edges set EDGES[k] FALL_EN: offset 0x03, RW, reset 0: [15:0] falling edges set EDGES[k] COUNT0: offset 0x04, RW, reset 0: [7:0] COUNT[0], [15:8] COUNT[1], [23:16] COUNT[2], [31:24] COUNT[3]; any write clears these four COUNT1: offset 0x05, RW, reset 0: COUNT[4..7] packed the same way; any write clears them COUNT2: offset 0x06, RW, reset 0: COUNT[8..11]; any write clears them COUNT3: offset 0x07, RW, reset 0: COUNT[12..15]; any write clears them shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x08-0x7F read 0; writes to them and to RO registers are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "Clean levels reset to 0 (via the asynchronous active-low CPU_RESETN, which clears levels to 0, EDGES = 0, every count to 0, RISE_EN = 0xFFFF, FALL_EN = 0x0000).",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "A switch already up at reset gives a rising edge DEBOUNCE_CYCLES clocks after reset.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "The proposed default's claim that levels 'follow inputs after DEBOUNCE_CYCLES' is consistent with the spec's debounce rule, which the spec states as: a switch already up at reset gives a rising edge DEBOUNCE_CYCLES clocks after reset.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "The top module is t1_debounce_bank_top.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "The ports are CLK100MHZ (in, 1), CPU_RESETN (in, 1), SW (in, 16), BTNC (in, 1), LED (out, 16), UART_TXD_IN (in, 1) and UART_RXD_OUT (out, 1).",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "The spec does not name a file or path for the RTL, so rtl/t1_debounce_bank_top.v is not confirmed.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-21",
+   "text": "DEBOUNCE_CYCLES default is 2000000 (20 ms), not 1000000 (10 ms).",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "The counter width is 8 bits, wrapping at 256, applying to COUNT[k].",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "The proposed default of 1000000 (10 ms) is incorrect.",
+   "source": "answer q4",
+   "kind": "requirement"
+  }
+ ]
+}
