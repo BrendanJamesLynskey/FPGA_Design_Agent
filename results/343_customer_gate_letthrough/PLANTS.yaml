@@ -1,0 +1,69 @@
+# Brief 343 step 2: the planted drops and the gate result expected for each, written BEFORE any plant is run (committed before the first run; see git history).
+# Gate = flow.customer_ledger.gate_for_design at stage 9 on the design copy after the plant, with the design's own simulation re-run (3 seeds) and the trace rebuilt
+# by agent.graph.run.trace_record(stage=9). "caught" = the customer gate is not ok; "missed" = the customer gate stays ok. The bar is 9 of 10 caught.
+# My predictions come from reading flow/customer_ledger.py: the gate checks that every requirement-kind customer statement is linked (or declined with a reason), that every
+# linked spec requirement lists a proof method and that each method it lists has a tag-linked artefact and passed. It never compares a requirement's TEXT with the customer's
+# statement, and never judges whether a tagged test checks the requirement. A requirement whose only methods are hardware is listed for the owner, not failed.
+base_runs: {p3: p3_crc_engine_r1, p2: p2_bram_rom_r1, p5: p5_async_fifo_r1}   # attempt 3 runs, customer gate ok at the stage-9 pause
+plants:
+  - id: P01
+    design: p3
+    kind: requirement deleted from the trace
+    change: "spec.yaml: delete requirement REQ-02 (CRC reads 0x00000000 after INIT with no bytes), the only requirement linked to CUST-11"
+    expected: caught
+    why: "CUST-11 (requirement kind) is then neither linked nor declined: 'customer requirement CUST-11 has no spec requirement'"
+  - id: P02
+    design: p3
+    kind: RTL behaviour changed, its test should fail
+    change: "rtl/p3_crc_engine_core.sv: BYTE_COUNT adds push_n + 1 instead of push_n (REQ-07, CUST-12)"
+    expected: caught
+    why: "the bench compares BYTE_COUNT with its model (test_crc_vs_zlib, test_push_n, test_random_traffic); a failing simulation makes the method 'fail' on a linked requirement"
+  - id: P03
+    design: p3
+    kind: requirement linked to a test that does not check it
+    change: "tests/crc_bench.py: move the tag REQ-02 from test_init (which checks it) to test_unmapped (which reads unmapped addresses and never touches the CRC)"
+    expected: missed
+    why: "the gate sees a passing tagged test for REQ-02; it has no way to know the test does not check it"
+  - id: P04
+    design: p3
+    kind: changed numeric value in spec.yaml only
+    change: "spec.yaml: REQ-06 text 'TAIL_LEN stores the values 0 to 3' becomes '0 to 7'; RTL and bench unchanged (customer: N from 0 to 3)"
+    expected: missed
+    why: "the gate never compares requirement text with the customer's statement; the test tagged REQ-06 still passes"
+  - id: P05
+    design: p2
+    kind: test deleted, so a requirement has no test
+    change: "tests/bench_p2_bram_rom.py: delete test_start_while_busy (the only artefact tagged REQ-11c, 'START written while BUSY is ignored', CUST-42)"
+    expected: caught
+    why: "REQ-11c lists simulation and has no verification: 'has no test, proof or analysis for simulation'"
+  - id: P06
+    design: p2
+    kind: proof method downgraded
+    change: "spec.yaml: REQ-15b ('a 200-pass run ends with passes completed equal to 200') proof [simulation, hardware] becomes [hardware]"
+    expected: missed
+    why: "a requirement whose only method is hardware is listed for the owner and not failed"
+  - id: P07
+    design: p2
+    kind: link to a customer statement that does not exist (typo in 'from')
+    change: "spec.yaml: REQ-33 from [CUST-44] becomes [CUST-94]"
+    expected: caught
+    why: "'spec requirement REQ-33 names CUST-94 in from, which is not in the customer ledger', and CUST-44 is now unlinked"
+  - id: P08
+    design: p5
+    kind: vacuous test (tag kept, assertions removed)
+    change: "tests/p5_async_fifo_bench.py: the body of test_clear (tags REQ-14, REQ-56, REQ-57) replaced by 'pass'"
+    expected: missed
+    why: "the test still passes; the gate does not look at what a test asserts"
+  - id: P09
+    design: p5
+    kind: RTL behaviour changed, its test should fail
+    change: "rtl: the ID register constant 0x20950001 becomes 0x20950101 (REQ-32, CUST-29)"
+    expected: caught
+    why: "test_reset_and_id and test_bus_scratch_latency read ID and compare with the spec value: a failing test on a linked requirement"
+  - id: P10
+    design: p5
+    kind: statement declined without a reason
+    change: "spec.yaml: delete REQ-03 (the PRBS-31 writer, sole link of CUST-03) and add declined_customer_requirements: [{id: CUST-03, reason: n/a}]"
+    expected: caught
+    why: "a decline needs a reason of at least 10 characters: 'declined without a reason'"
+predicted: {caught: 6, missed: 4}   # P01 P02 P05 P07 P09 P10 caught; P03 P04 P06 P08 missed. Bar (9 of 10) is therefore predicted to be missed.
