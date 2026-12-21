@@ -131,3 +131,14 @@ def test_home_and_results_on_main_state_what_is_recorded():
     for t in ("A request becomes a verified bitstream, reliably", "Scored on tasks the agent has never seen", "Hard designs"):
         assert t in home
     assert 'id="set333"' in res and 'id="dev-nov"' in res
+
+
+def test_board_row_reads_the_bringup_record_and_refuses_the_old_wording():
+    """Brief 349: the board row follows the committed bring-up record; the old 'not yet run' wording is refused."""
+    b = json.loads((SITE / "data" / "board.json").read_text())["agent_bringups"]
+    assert b["n"] >= 1 and b["passed"] >= 1 and b["last"]["checks_ok"] == b["last"]["checks"]
+    row = [r for r in stand.build()["content"]["rows"] if r["id"] == "board"][0]
+    assert b["last"]["design"] in row["now"] and "not been run" not in row["now"] and "not yet run" not in row["now"]
+    assert "is **not yet run**" not in (SITE.parent / "results/341_board_bringup/README.md").read_text()
+    assert not any(c["contains"] == "is **not yet run**" for c in _y()["claims"])
+    assert any(c["id"] == "board_run" for c in _y()["claims"])

@@ -150,6 +150,7 @@ def build(records_dir: Path | None = None) -> dict:
     shape = set_shape(y)
     vals = story._values(y["values"])
     vals.update(computed(y, recs, shape))
+    vals["bu_date"] = long_date(vals["bu_date_iso"])                      # brief 349: the board row's date is the newest bring-up record's own date
     for c in y["claims"]:
         f = ROOT / c["source"]
         if not f.is_file() or c["contains"] not in f.read_text():
@@ -168,6 +169,9 @@ def build(records_dir: Path | None = None) -> dict:
         elif r["id"] == "hard":
             tmpl = r["now"] if vals["p6_made"] else r["now_none"]
             as_of = max((x["run_date"] for x in recs if x["design"].startswith("p6_") and x["run_date"]), default=None)
+        elif r["id"] == "board":
+            tmpl = r["now"]
+            as_of = vals["bu_date_iso"]
         else:
             tmpl = r["now"]
             as_of = r.get("as_of")
