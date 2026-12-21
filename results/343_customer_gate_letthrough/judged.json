@@ -1,0 +1,139 @@
+{
+ "rows": [
+  {
+   "run": "333 attempt 3 p1 r1",
+   "stated": 51,
+   "matcher_lost": 12,
+   "judged_lost_majority": 0,
+   "judged_changed_majority": 0,
+   "judged_lost_any_sample": 0,
+   "judged_changed_any_sample": 0,
+   "customer_gate": "ok"
+  },
+  {
+   "run": "333 attempt 3 p2 r1",
+   "stated": 40,
+   "matcher_lost": 7,
+   "judged_lost_majority": 0,
+   "judged_changed_majority": 0,
+   "judged_lost_any_sample": 0,
+   "judged_changed_any_sample": 1,
+   "customer_gate": "ok"
+  },
+  {
+   "run": "333 attempt 3 p3 r1",
+   "stated": 38,
+   "matcher_lost": 5,
+   "judged_lost_majority": 0,
+   "judged_changed_majority": 0,
+   "judged_lost_any_sample": 0,
+   "judged_changed_any_sample": 0,
+   "customer_gate": "ok"
+  },
+  {
+   "run": "333 attempt 3 p4 r1",
+   "stated": 35,
+   "matcher_lost": 4,
+   "judged_lost_majority": 0,
+   "judged_changed_majority": 0,
+   "judged_lost_any_sample": 0,
+   "judged_changed_any_sample": 0,
+   "customer_gate": "ok"
+  },
+  {
+   "run": "333 attempt 3 p5 r1",
+   "stated": 45,
+   "matcher_lost": 3,
+   "judged_lost_majority": 0,
+   "judged_changed_majority": 0,
+   "judged_lost_any_sample": 0,
+   "judged_changed_any_sample": 0,
+   "customer_gate": "ok"
+  },
+  {
+   "run": "333 attempt 2 p2 r1",
+   "stated": 46,
+   "matcher_lost": 9,
+   "judged_lost_majority": 0,
+   "judged_changed_majority": 0,
+   "judged_lost_any_sample": 0,
+   "judged_changed_any_sample": 2,
+   "customer_gate": "ok"
+  }
+ ],
+ "totals": {
+  "stated": 255,
+  "matcher_lost": 40,
+  "judged_lost_majority": 0,
+  "judged_changed_majority": 0,
+  "judged_lost_any_sample": 0,
+  "judged_changed_any_sample": 3
+ },
+ "share": {
+  "runs_gate_ok": 6,
+  "runs_with_a_judged_lost_majority": 0,
+  "runs_with_a_judged_lost_any_sample": 0
+ },
+ "disagreements": [
+  {
+   "run": "333 attempt 3 p2 r1",
+   "id": "R16",
+   "statement": "Then it writes and reads back some patterns, runs the March test for 200 passes with no fault (zero errors expected), and runs it for 3 passes with the fault injected (errors expected).",
+   "verdicts": [
+    "carried",
+    "carried",
+    "changed"
+   ],
+   "file": [
+    "tests/bench_p2_bram_rom.py:262",
+    "tests/bench_p2_bram_rom.py:284",
+    "tests/bench_p2_bram_rom.py:259"
+   ],
+   "why": [
+    "The bench runs a 200-pass clean march and a 3-pass injected-fault march, asserting zero and three errors respectively, though the clean run is scaled to 4 passes in the test.",
+    "The bench runs a 3-pass injected-fault march expecting errors and a clean march, matching the spec's requirement.",
+    "The bench scales the clean run from the specified 200 passes to 4 passes; the 3-pass fault run is present."
+   ]
+  },
+  {
+   "run": "333 attempt 2 p2 r1",
+   "id": "R3",
+   "statement": "The host reads and writes both memories one word at a time through an address register, with an optional auto-increment.",
+   "verdicts": [
+    "changed",
+    "carried",
+    "carried"
+   ],
+   "file": [
+    "rtl/p2_bram_rom_core.sv:159",
+    "rtl/p2_bram_rom_core.sv:161",
+    "rtl/p2_bram_rom_core.sv:94"
+   ],
+   "why": [
+    "Host reads and writes RAM through MEM_ADDR with optional AUTOINC, but ROM is read-only, so the host cannot write ROM.",
+    "Spec line 9 is the requirement and the core implements a register-port host access with MEM_ADDR and auto-increment on RAM_DATA.",
+    "Host reads and writes RAM/ROM via MEM_ADDR register with AUTOINC, one word per access, per the register map."
+   ]
+  },
+  {
+   "run": "333 attempt 2 p2 r1",
+   "id": "R16",
+   "statement": "Then it writes and reads back some patterns, runs the March test for 200 passes with no fault (zero errors expected), and runs it for 3 passes with the fault injected (errors expected).",
+   "verdicts": [
+    "changed",
+    "carried",
+    "carried"
+   ],
+   "file": [
+    "tests/p2_bram_rom_bench.py:374",
+    "tests/p2_bram_rom_bench.py:371",
+    "tests/p2_bram_rom_bench.py:371"
+   ],
+   "why": [
+    "The spec asks for a 200-pass clean run, but the bench substitutes a 4-pass run for it and only the 3-pass fault run matches.",
+    "The bench runs 200-pass-equivalent clean and 3-pass fault March runs, with the spec's pass counts and expected errors, though the clean run is shortened to 4 passes in the bench.",
+    "Bench runs 200-pass clean (stood in by 4 passes) and 3-pass fault runs with zero and error expectations, plus a 0-passes case."
+   ]
+  }
+ ]
+}
