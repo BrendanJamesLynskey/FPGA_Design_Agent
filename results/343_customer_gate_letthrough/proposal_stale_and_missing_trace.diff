@@ -1,8 +1,17 @@
 diff --git a/flow/customer_ledger.py b/flow/customer_ledger.py
-index 989a5da6b..3f9f67aef 100644
+index 989a5da6b..8c23f0688 100644
 --- a/flow/customer_ledger.py
 +++ b/flow/customer_ledger.py
-@@ -288,6 +288,9 @@ def gate(ledger: dict | None, spec: dict, trace: dict | None, stage: int | None
+@@ -267,6 +267,8 @@ def gate(ledger: dict | None, spec: dict, trace: dict | None, stage: int | None
+     linked = {r["id"]: _froms(r) for r in _reqs(spec)}
+     if trace is None:
+         note = "no traceability record: the test and pass checks did not run"
++        if stage is not None and stage >= 9:                               # brief 343 proposal 2: at stage 9 a missing record is a failure, not a pass
++            probs.append("no traceability record at stage 9: the test and pass checks did not run")
+     else:
+         note = ""
+         defer = set(trace.get("defer") or [])
+@@ -288,6 +290,9 @@ def gate(ledger: dict | None, spec: dict, trace: dict | None, stage: int | None
                      probs.append(f"customer requirement {rid} has no test, proof or analysis for {m['method']}")
                  elif linked.get(rid) and m["status"] in ("fail", "pending") and not is_deferred(m, defer):
                      probs.append(f"customer requirement {', '.join(linked[rid])} ({rid}): {m['method']} did not pass ({m['status']})")
