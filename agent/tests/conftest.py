@@ -79,3 +79,8 @@ def _scripted_clarifiers_link_nothing(request, monkeypatch):
         return
     from flow import customer_ledger as cl
     monkeypatch.setattr(cl, "classify_statement", lambda text: "context")
+    # Brief 344: at stage 9 a missing traceability record now fails the customer gate. The scripted episodes write no ``verif/testplan.yaml``, so ``trace_record``
+    # cannot build a matrix in them (PlanError); they keep the earlier behaviour (a note, not a failure) by running the gate without a stage when there is no trace.
+    # The stage-9 failure is tested in ``flow/tests/test_343_customer_gate_plants.py``.
+    _gate = cl.gate
+    monkeypatch.setattr(cl, "gate", lambda ledger, spec, trace, stage=None: _gate(ledger, spec, trace, stage if trace is not None else None))

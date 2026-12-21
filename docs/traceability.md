@@ -138,6 +138,13 @@ false, a stage that ran without the named gate, and a method with no artefact at
 The Tests role may cite `post_route:*` gates at stage 2. `customer_gate.json` carries the `stage` it was evaluated at and is rewritten when the review step re-records the
 trace, so the saved gate, the trace and the requirements report show one moment.
 
+Since brief 344 two more things fail the gate (found by brief 343's planted drops): 4. a requirement that names a customer id and that the matrix lists as stale
+(`change.stale`: its text or its proof list changed since the baseline while its evidence did not) fails with `customer requirement CUST-nn (REQ-nn): the requirement changed
+since the baseline but its tests and proofs did not; re-run the evidence for REQ-nn, or restore the text the customer agreed`; 5. at stage 9, with a ledger and no
+traceability record (the recorder failed), the gate fails with `no traceability record at stage 9, so the test and pass checks did not run`; before stage 9 a missing record
+is still only a note. Still not caught: a tag on a test that does not check the requirement, and a test whose assertions were removed (planted drops P03 and P08, the two
+`xfail` tests in `flow/tests/test_343_customer_gate_plants.py`); that needs a per-requirement check that a test can fail.
+
 Lines 2 and 3 are the stage's own repair; the visit limits of the stage machine bound the loop and the gate adds no budget. The gate does not apply
 (it passes, `applies: false`) when there is no ledger, for example with a given specification and no interview (`--services` without `req`), or
 with given tests. The record of each evaluation is `build/trace/customer_gate.json`.
