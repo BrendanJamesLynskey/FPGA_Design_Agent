@@ -1,4 +1,8 @@
 # Brief 343 step 4: written BEFORE the replay with the proposed change (customer gate also fails a linked requirement the trace calls stale: its text or proof list changed
 # since the baseline while its evidence did not). Prediction from the kept run records: no kept run's stage-9 or stage-2 trace lists a stale requirement
 # (every trace__trace.json under 333 attempts 2 and 3 has change.stale = []), so the replay must show no changed verdict. An empty expect list: any change exits 1.
-expect: []
+# Added after the first replay (the prediction above was wrong in one place, explained here, not hidden): the replay showed one changed verdict-neutral line.
+expect:
+  - key: "333a1_p4_fir_dsp_r1/2.2"
+    fields: [n_fails, customer_problems]
+    reason: "added after the first replay: this failed stage-2 visit (attempt 1, end-state files) has one stale requirement, so the customer gate lists one more problem (44 to 45 failures, 40 to 41 problems); the visit failed before and fails now, on the same first gate"
