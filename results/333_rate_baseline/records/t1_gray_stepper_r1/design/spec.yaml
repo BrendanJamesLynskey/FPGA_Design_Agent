@@ -1,0 +1,612 @@
+name: gray_stepper
+title: Gray-code stepper on the LEDs
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t1_gray_stepper_top
+clocks:
+- name: CLK100MHZ
+  port: CLK100MHZ
+  freq_mhz: 100
+  period_ns: 10
+reset:
+  port: CPU_RESETN
+  polarity: active_low
+  type: asynchronous assertion, release synchronised to CLK100MHZ
+  scope: resets every register in the design (BIN, AUTO, RATE, STEPS, tick counter,
+    rate counter, debounce, shell)
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 100000
+  BUILD_STAMP: 0
+  DEBOUNCE_CYCLES: 1000000
+  TICK_CYCLES: 100000
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: clock_100mhz
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: cpu_reset_button_active_low
+- name: BTNU
+  direction: input
+  width: 1
+  board_pin_role: button_up
+- name: SW
+  direction: input
+  width: 16
+  board_pin_role: slide_switches (only SW[15] used)
+- name: LED
+  direction: output
+  width: 16
+  board_pin_role: leds (LED[9:0] Gray code, LED[15] auto mode, others 0)
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: usb_uart_host_to_fpga_rx
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: usb_uart_fpga_to_host_tx
+behaviour:
+  counter:
+  - A 10-bit binary count BIN is kept; LED[9:0] shows gray = BIN ^ (BIN >> 1).
+  - A step up adds 1 to BIN modulo 1024; a step down subtracts 1 modulo 1024.
+  - Exactly one bit of LED[9:0] changes on every step, including wrap 1023->0 and
+    0->1023.
+  button:
+  - BTNU is synchronised and debounced; the level must be stable DEBOUNCE_CYCLES clocks
+    before it is accepted.
+  - One accepted press (rising edge of the debounced level) gives exactly one step.
+  - 'Direction is taken from SW[15] (synchronised): 1 steps down, 0 steps up.'
+  automatic:
+  - When AUTO is 1 and RATE is nonzero, one step is taken every RATE*TICK_CYCLES clocks.
+  - RATE = 0 means no automatic steps.
+  - Automatic steps use the live synchronised SW[15] at the moment of the step (no
+    latch when AUTO is enabled).
+  - A button step does not reset or shift the automatic period.
+  - If a button step and an automatic step fall on the same clock, BIN moves one step
+    only and STEPS adds 1.
+  leds:
+  - LED[15] is lit while AUTO is 1; LED[14:10] are off.
+  shell:
+  - Host reads GRAY, reads and writes BIN, sets AUTO in CTRL, sets RATE, reads STEPS.
+  - Design ID is "GRAY".
+  - A shell write to BIN sets the count without changing STEPS.
+  - STEPS counts every step taken (button and automatic), 16 bits, wraps at 2^16.
+  - Offsets 0x05-0x7F read 0; writes to them and to RO registers or bits are ignored.
+registers:
+  map:
+  - offset: 0
+    name: GRAY
+    access: RO
+    reset: 0
+    bits: '[9:0] Gray code of BIN; [31:10] 0'
+  - offset: 1
+    name: BIN
+    access: RW
+    reset: 0
+    bits: '[9:0] binary count; a write sets it to wdata[9:0]; [31:10] read 0'
+  - offset: 2
+    name: CTRL
+    access: RW
+    reset: 0
+    bits: '[0] AUTO; [8] DIR (read-only, SW[15] synchronised); other bits read 0'
+  - offset: 3
+    name: RATE
+    access: RW
+    reset: 250
+    bits: '[15:0] ticks per automatic step, 0 = stopped; [31:16] read 0'
+  - offset: 4
+    name: STEPS
+    access: RO
+    reset: 0
+    bits: '[15:0] steps taken (press or automatic), wrapping; [31:16] 0'
+timing:
+  latency:
+    button_to_led: DEBOUNCE_CYCLES clocks of stable level plus 3 clocks of synchroniser
+      and step
+    auto_period: RATE*TICK_CYCLES clocks between automatic steps
+    shell_write_to_led: at most 2 clocks after the write is accepted
+  uart: 115200 baud, 8N1, CLKS_PER_BIT clocks per bit
+resources_expected:
+  luts: 400
+  ffs: 400
+  bram: 0
+  dsp: 0
+assumptions:
+- text: Clock is 100 MHz on CLK100MHZ
+  reason: Nexys A7-100T on-board oscillator
+- text: Releasing BTNU gives no step
+  reason: request says each press steps once
+- text: Register offsets follow the customer's answer (word offsets 0x00-0x04)
+  reason: customer answered the register map question
+open_questions: []
+requirements:
+- id: REQ-01
+  text: LED[9:0] shows BIN ^ (BIN >> 1) as a 10-bit Gray code.
+  from:
+  - CUST-01
+  - CUST-17
+  proof:
+  - simulation
+  - hardware
+- id: REQ-02
+  text: One accepted BTNU press steps BIN by exactly 1.
+  from:
+  - CUST-02
+  proof:
+  - simulation
+  - hardware
+- id: REQ-03
+  text: With SW[15]=1 a step subtracts 1 from BIN modulo 1024.
+  from:
+  - CUST-02
+  - CUST-03
+  proof:
+  - simulation
+- id: REQ-04
+  text: With SW[15]=0 a step adds 1 to BIN modulo 1024.
+  from:
+  - CUST-02
+  - CUST-03
+  proof:
+  - simulation
+- id: REQ-05
+  text: A BTNU level stable for fewer than DEBOUNCE_CYCLES clocks gives no step.
+  from:
+  - CUST-04
+  proof:
+  - simulation
+  - formal
+- id: REQ-06
+  text: A BTNU press with bounce gives exactly one step.
+  from:
+  - CUST-04
+  proof:
+  - simulation
+  - hardware
+- id: REQ-07
+  text: With AUTO=1 and RATE=N>0 a step occurs every N*TICK_CYCLES clocks.
+  from:
+  - CUST-05
+  - CUST-06
+  proof:
+  - simulation
+- id: REQ-08
+  text: With RATE=0 no automatic step occurs.
+  from:
+  - CUST-05
+  - CUST-06
+  proof:
+  - simulation
+  - formal
+- id: REQ-09
+  text: A BTNU step in auto mode leaves the interval between automatic steps at N*TICK_CYCLES
+    clocks.
+  from:
+  - CUST-07
+  proof:
+  - simulation
+- id: REQ-10
+  text: Each BTNU press in auto mode adds one step besides the automatic steps.
+  from:
+  - CUST-07
+  proof:
+  - simulation
+- id: REQ-11
+  text: Every step changes exactly one bit of LED[9:0].
+  from:
+  - CUST-08
+  - CUST-10
+  proof:
+  - formal
+  - simulation
+- id: REQ-12
+  text: The one-bit-change property holds at wrap 1023 to 0 and 0 to 1023.
+  from:
+  - CUST-08
+  proof:
+  - formal
+  - simulation
+- id: REQ-13
+  text: The one-bit-change property is checked on all 1024 steps in each direction.
+  from:
+  - CUST-10
+  - CUST-08
+  proof:
+  - simulation
+  - formal
+- id: REQ-14
+  text: LED[15] is 1 while AUTO is 1 and 0 otherwise.
+  from:
+  - CUST-11
+  proof:
+  - simulation
+  - hardware
+- id: REQ-15
+  text: LED[14:10] are 0 at all times.
+  from:
+  - CUST-11
+  proof:
+  - simulation
+  - formal
+- id: REQ-16
+  text: CPU_RESETN low clears BIN to 0.
+  from:
+  - CUST-12
+  - CUST-19
+  proof:
+  - simulation
+  - hardware
+- id: REQ-17
+  text: CPU_RESETN low clears AUTO to 0.
+  from:
+  - CUST-12
+  - CUST-19
+  proof:
+  - simulation
+  - hardware
+- id: REQ-18
+  text: CPU_RESETN low sets RATE to 250.
+  from:
+  - CUST-12
+  - CUST-19
+  - CUST-20
+  proof:
+  - simulation
+  - hardware
+- id: REQ-19
+  text: CPU_RESETN low clears STEPS to 0.
+  from:
+  - CUST-12
+  - CUST-19
+  proof:
+  - simulation
+  - hardware
+- id: REQ-20
+  text: CPU_RESETN low clears the tick counter to 0.
+  from:
+  - CUST-19
+  proof:
+  - simulation
+  - formal
+- id: REQ-21
+  text: CPU_RESETN is active low with asynchronous assertion.
+  from:
+  - CUST-18
+  - CUST-20
+  proof:
+  - simulation
+  - analysis
+- id: REQ-22
+  text: The shell reads GRAY at offset 0x00 as the Gray code of BIN with bits [31:10]
+    0.
+  from:
+  - CUST-13
+  - CUST-17
+  proof:
+  - simulation
+  - hardware
+- id: REQ-23
+  text: The shell reads BIN at offset 0x01 with reset value 0 and bits [31:10] 0.
+  from:
+  - CUST-13
+  - CUST-17
+  proof:
+  - simulation
+  - hardware
+- id: REQ-24
+  text: A shell write to BIN at offset 0x01 sets BIN to wdata[9:0].
+  from:
+  - CUST-13
+  - CUST-17
+  proof:
+  - simulation
+  - hardware
+- id: REQ-25
+  text: A shell write to CTRL at offset 0x02 sets AUTO from wdata[0].
+  from:
+  - CUST-14
+  - CUST-17
+  proof:
+  - simulation
+  - hardware
+- id: REQ-26
+  text: CTRL bit 8 (DIR) reads the synchronised SW[15].
+  from:
+  - CUST-17
+  - CUST-23
+  - CUST-24
+  proof:
+  - simulation
+  - hardware
+- id: REQ-27
+  text: CTRL bits other than 0 and 8 read 0.
+  from:
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-28
+  text: The shell writes RATE at offset 0x03 as 16 bits in ms per step with reset
+    value 250.
+  from:
+  - CUST-14
+  - CUST-05
+  - CUST-17
+  proof:
+  - simulation
+  - hardware
+- id: REQ-29
+  text: The shell reads STEPS at offset 0x04 as a 16-bit wrapping count with bits
+    [31:16] 0.
+  from:
+  - CUST-14
+  - CUST-17
+  proof:
+  - simulation
+  - hardware
+- id: REQ-30
+  text: Shell offsets 0x05 to 0x7F read 0.
+  from:
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-31
+  text: Shell writes to offsets 0x05 to 0x7F are ignored.
+  from:
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-32
+  text: Shell writes to GRAY are ignored.
+  from:
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-33
+  text: The shell ID reads the ASCII design ID GRAY.
+  from:
+  - CUST-15
+  - CUST-17
+  proof:
+  - simulation
+  - hardware
+- id: REQ-34
+  text: The shell UART runs at 115200 baud with CLKS_PER_BIT=868 on a 100 MHz clock.
+  from:
+  - CUST-13
+  proof:
+  - simulation
+  - hardware
+- id: REQ-35
+  text: The shell follows shell/PROTOCOL.md version 1.0.
+  from:
+  - CUST-17
+  proof:
+  - simulation
+  - hardware
+- id: REQ-36
+  text: Each automatic step uses the live synchronised SW[15] read at that step.
+  from:
+  - CUST-23
+  - CUST-24
+  proof:
+  - simulation
+- id: REQ-37
+  text: When a press and an automatic step fall on the same clock, BIN moves one step.
+  from:
+  - CUST-25
+  - CUST-26
+  proof:
+  - simulation
+  - formal
+- id: REQ-38
+  text: When a press and an automatic step fall on the same clock, STEPS adds 1.
+  from:
+  - CUST-25
+  - CUST-26
+  proof:
+  - simulation
+  - formal
+- id: REQ-39
+  text: A shell write to BIN leaves STEPS unchanged.
+  from:
+  - CUST-28
+  - CUST-29
+  proof:
+  - simulation
+  - formal
+- id: REQ-40
+  text: DEBOUNCE_CYCLES is 1000000 (10 ms at 100 MHz).
+  from:
+  - CUST-30
+  proof:
+  - simulation
+  - analysis
+- id: REQ-41
+  text: TICK_CYCLES is 100000 (1 ms at 100 MHz).
+  from:
+  - CUST-30
+  proof:
+  - simulation
+  - analysis
+- id: REQ-42
+  text: TIMEOUT_CYCLES is 100000 and not 100000000.
+  from:
+  - CUST-30
+  - CUST-31
+  proof:
+  - simulation
+  - analysis
+- id: REQ-43
+  text: The top module is named t1_gray_stepper_top.
+  from:
+  - CUST-16
+  - CUST-21
+  proof:
+  - analysis
+- id: REQ-44
+  text: Top-level parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, DEBOUNCE_CYCLES,
+    TICK_CYCLES exist.
+  from:
+  - CUST-16
+  proof:
+  - analysis
+- id: REQ-45
+  text: Top-level port names match the Nexys A7-100T master XDC.
+  from:
+  - CUST-16
+  proof:
+  - analysis
+- id: REQ-46
+  text: The design meets timing at 100 MHz with non-negative worst slack.
+  from:
+  - CUST-16
+  proof:
+  - analysis
+- id: REQ-47
+  text: Shell writes to CTRL bit 8 (DIR) are ignored.
+  from:
+  - CUST-17
+  - CUST-23
+  - CUST-24
+  proof:
+  - simulation
+- id: REQ-48
+  text: Shell writes to STEPS are ignored.
+  from:
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-49
+  text: CPU_RESETN low clears the rate counter to 0.
+  from:
+  - CUST-19
+  proof:
+  - simulation
+  - formal
+- id: REQ-50
+  text: CPU_RESETN release is synchronised to CLK100MHZ.
+  from:
+  - CUST-18
+  - CUST-20
+  proof:
+  - simulation
+  - analysis
+declined_customer_requirements: []
+resolved_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register) of the test shell?
+  answer: 'GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0
+
+    BIN: offset 0x01, RW, reset 0: [9:0] binary count; a write sets it to wdata[9:0];
+    [31:10] read 0
+
+    CTRL: offset 0x02, RW, reset 0: [0] AUTO; [8] DIR (read-only, SW[15] synchronised);
+    other bits read 0
+
+    RATE: offset 0x03, RW, reset 250: [15:0] ticks per automatic step, 0 = stopped;
+    [31:16] read 0
+
+    STEPS: offset 0x04, RO, reset 0: [15:0] steps taken (press or automatic), wrapping;
+    [31:16] 0
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x05-0x7F read 0; writes to them and to RO registers or bits
+    are ignored'
+  status: answered
+  by: oracle
+  default_reason: the request names shell functions but gives no offsets
+  risk: high
+- question: Which reset behaviour is wanted for CPU_RESETN?
+  answer: 'Asynchronous, active low (CPU_RESETN is an asynchronous button, synchronised,
+    asserting at once and releasing on the clock). Effect: BIN = 0, AUTO = 0, RATE
+    = 250, STEPS = 0, and the tick and rate counters return to 0. The proposed default
+    is wrong on synchronous vs asynchronous, on COUNT (the spec names BIN), and on
+    RATE (spec says 250, not 0).'
+  status: answered
+  by: oracle
+  default_reason: request only says it resets everything
+  risk: high
+- question: Is the top module name t1_gray_stepper_top and are there required file
+    names?
+  answer: Yes, the top module is t1_gray_stepper_top. Required file names are not
+    specified, so the proposed rtl/ path and file naming are not confirmed by the
+    specification.
+  status: answered
+  by: oracle
+  default_reason: top is given, file names are not
+  risk: low
+- question: Does the automatic step use the direction of SW[15] live or at the time
+    auto mode was enabled?
+  answer: 'Live: the direction is SW[15] as synchronised, read at each step. The specification
+    defines DIR as the synchronised SW[15] and does not describe any latch taken when
+    AUTO is enabled.'
+  status: answered
+  by: oracle
+  default_reason: request is silent
+  risk: high
+- question: What happens when a button press and an automatic step coincide in one
+    clock?
+  answer: If a press and an automatic step fall on the same clock, the counter moves
+    one step only (STEPS += 1). The proposed default of two steps is not correct.
+  status: answered
+  by: oracle
+  default_reason: the request says each is a step of its own
+  risk: high
+- question: Does a shell write of COUNT count as a step in STEPS?
+  answer: No. A shell write to BIN is not a step, so it does not add to STEPS. The
+    spec names the register BIN, not COUNT, so this answer covers writes to BIN.
+  status: answered
+  by: oracle
+  default_reason: a set is not a step
+  risk: medium
+- question: What are the values of DEBOUNCE_CYCLES, TICK_CYCLES and TIMEOUT_CYCLES?
+  answer: DEBOUNCE_CYCLES = 1000000 (10 ms), TICK_CYCLES = 100000 (1 ms), TIMEOUT_CYCLES
+    = 100000. The proposed TIMEOUT_CYCLES value of 100000000 does not match the spec.
+  status: answered
+  by: oracle
+  default_reason: 10 ms debounce, 1 ms tick and 1 s timeout at 100 MHz
+  risk: medium
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

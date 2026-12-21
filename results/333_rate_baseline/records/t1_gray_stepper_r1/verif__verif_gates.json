@@ -1,0 +1,1421 @@
+{
+  "design": "t1_gray_stepper_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "gray_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "27/27",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [
+            "A_led_mid_zero",
+            "A_rst_led_zero"
+          ],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [
+            "C_auto_led",
+            "C_btn_high",
+            "C_gray_nonzero"
+          ],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 95,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-01:hardware=pending",
+            "REQ-02:hardware=pending",
+            "REQ-06:hardware=pending",
+            "REQ-14:hardware=pending",
+            "REQ-16:hardware=pending",
+            "REQ-17:hardware=pending",
+            "REQ-18:hardware=pending",
+            "REQ-19:hardware=pending",
+            "REQ-22:hardware=pending",
+            "REQ-23:hardware=pending",
+            "REQ-24:hardware=pending",
+            "REQ-25:hardware=pending",
+            "REQ-26:hardware=pending",
+            "REQ-28:hardware=pending",
+            "REQ-29:hardware=pending",
+            "REQ-33:hardware=pending",
+            "REQ-34:hardware=pending",
+            "REQ-35:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "LED[9:0] shows BIN ^ (BIN >> 1) as a 10-bit Gray code.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_button_steps",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "LED[9:0] shows BIN ^ (BIN >> 1) as a 10-bit Gray code.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "One accepted BTNU press steps BIN by exactly 1.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_button_steps",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "One accepted BTNU press steps BIN by exactly 1.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "With SW[15]=1 a step subtracts 1 from BIN modulo 1024.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_dir_and_sw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "With SW[15]=0 a step adds 1 to BIN modulo 1024.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_dir_and_sw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "A BTNU level stable for fewer than DEBOUNCE_CYCLES clocks gives no step.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_debounce_short",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "A BTNU level stable for fewer than DEBOUNCE_CYCLES clocks gives no step.",
+      "method": "formal",
+      "artefact": "gray_bench.test_debounce_short",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here so the debounce property is checked by directed pulses of every short length in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "A BTNU press with bounce gives exactly one step.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_bounce",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "A BTNU press with bounce gives exactly one step.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "With AUTO=1 and RATE=N>0 a step occurs every N*TICK_CYCLES clocks.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_auto_period",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "With RATE=0 no automatic step occurs.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_rate_zero",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "With RATE=0 no automatic step occurs.",
+      "method": "formal",
+      "artefact": "gray_bench.test_rate_zero",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here so no-step-at-RATE-0 is checked by a long run in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "A BTNU step in auto mode leaves the interval between automatic steps at N*TICK_CYCLES clocks.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_auto_button_interplay",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "Each BTNU press in auto mode adds one step besides the automatic steps.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_auto_button_interplay",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "Every step changes exactly one bit of LED[9:0].",
+      "method": "formal",
+      "artefact": "gray_bench.test_steps_wrap_sweep",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here so the one-bit-change property is monitored on every LED change of a 66000-step sweep.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "Every step changes exactly one bit of LED[9:0].",
+      "method": "simulation",
+      "artefact": "gray_bench.test_steps_wrap_sweep",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The one-bit-change property holds at wrap 1023 to 0 and 0 to 1023.",
+      "method": "formal",
+      "artefact": "gray_bench.test_steps_wrap_sweep",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here so both wrap steps are exercised and monitored in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The one-bit-change property holds at wrap 1023 to 0 and 0 to 1023.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_steps_wrap_sweep",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "The one-bit-change property is checked on all 1024 steps in each direction.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_steps_wrap_sweep",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "The one-bit-change property is checked on all 1024 steps in each direction.",
+      "method": "formal",
+      "artefact": "gray_bench.test_steps_wrap_sweep",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here so all 1024 steps in each direction are checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "LED[15] is 1 while AUTO is 1 and 0 otherwise.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_auto_period",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "LED[15] is 1 while AUTO is 1 and 0 otherwise.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "LED[14:10] are 0 at all times.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_steps_wrap_sweep",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "LED[14:10] are 0 at all times.",
+      "method": "formal",
+      "artefact": "gray_bench.test_steps_wrap_sweep",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here so LED[14:10]==0 is checked on every cycle of every test and by the bound checker.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "CPU_RESETN low clears BIN to 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "CPU_RESETN low clears BIN to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "CPU_RESETN low clears AUTO to 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "CPU_RESETN low clears AUTO to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "CPU_RESETN low sets RATE to 250.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_and_defaults",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "CPU_RESETN low sets RATE to 250.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "CPU_RESETN low clears STEPS to 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "CPU_RESETN low clears STEPS to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "CPU_RESETN low clears the tick counter to 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "CPU_RESETN low clears the tick counter to 0.",
+      "method": "formal",
+      "artefact": "gray_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here so the counter clear is checked by a restarted automatic period after reset.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "CPU_RESETN is active low with asynchronous assertion.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "CPU_RESETN is active low with asynchronous assertion.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "The shell reads GRAY at offset 0x00 as the Gray code of BIN with bits [31:10] 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "The shell reads GRAY at offset 0x00 as the Gray code of BIN with bits [31:10] 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "The shell reads BIN at offset 0x01 with reset value 0 and bits [31:10] 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "The shell reads BIN at offset 0x01 with reset value 0 and bits [31:10] 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "A shell write to BIN at offset 0x01 sets BIN to wdata[9:0].",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "A shell write to BIN at offset 0x01 sets BIN to wdata[9:0].",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "A shell write to CTRL at offset 0x02 sets AUTO from wdata[0].",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "A shell write to CTRL at offset 0x02 sets AUTO from wdata[0].",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "CTRL bit 8 (DIR) reads the synchronised SW[15].",
+      "method": "simulation",
+      "artefact": "gray_bench.test_dir_and_sw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "CTRL bit 8 (DIR) reads the synchronised SW[15].",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "CTRL bits other than 0 and 8 read 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "The shell writes RATE at offset 0x03 as 16 bits in ms per step with reset value 250.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "The shell writes RATE at offset 0x03 as 16 bits in ms per step with reset value 250.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "The shell reads STEPS at offset 0x04 as a 16-bit wrapping count with bits [31:16] 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_steps_wrap_sweep",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "The shell reads STEPS at offset 0x04 as a 16-bit wrapping count with bits [31:16] 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "Shell offsets 0x05 to 0x7F read 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "Shell writes to offsets 0x05 to 0x7F are ignored.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "Shell writes to GRAY are ignored.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "The shell ID reads the ASCII design ID GRAY.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_protocol",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "The shell ID reads the ASCII design ID GRAY.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "The shell UART runs at 115200 baud with CLKS_PER_BIT=868 on a 100 MHz clock.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_protocol",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "The shell UART runs at 115200 baud with CLKS_PER_BIT=868 on a 100 MHz clock.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "The shell follows shell/PROTOCOL.md version 1.0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_protocol",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "The shell follows shell/PROTOCOL.md version 1.0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "Each automatic step uses the live synchronised SW[15] read at that step.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_auto_period",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "When a press and an automatic step fall on the same clock, BIN moves one step.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_auto_button_interplay",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "When a press and an automatic step fall on the same clock, BIN moves one step.",
+      "method": "formal",
+      "artefact": "gray_bench.test_auto_button_interplay",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here so the same-clock press and automatic step is swept over every phase in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "When a press and an automatic step fall on the same clock, STEPS adds 1.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_auto_button_interplay",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "When a press and an automatic step fall on the same clock, STEPS adds 1.",
+      "method": "formal",
+      "artefact": "gray_bench.test_auto_button_interplay",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here so STEPS on a same-clock collision is checked by phase sweep in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-39",
+      "text": "A shell write to BIN leaves STEPS unchanged.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-39",
+      "text": "A shell write to BIN leaves STEPS unchanged.",
+      "method": "formal",
+      "artefact": "gray_bench.test_shell_registers",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here so STEPS after a BIN write is checked by register reads in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-40",
+      "text": "DEBOUNCE_CYCLES is 1000000 (10 ms at 100 MHz).",
+      "method": "simulation",
+      "artefact": "gray_bench.test_debounce_short",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-40",
+      "text": "DEBOUNCE_CYCLES is 1000000 (10 ms at 100 MHz).",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-41",
+      "text": "TICK_CYCLES is 100000 (1 ms at 100 MHz).",
+      "method": "simulation",
+      "artefact": "gray_bench.test_auto_period",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-41",
+      "text": "TICK_CYCLES is 100000 (1 ms at 100 MHz).",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-42",
+      "text": "TIMEOUT_CYCLES is 100000 and not 100000000.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_protocol",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-42",
+      "text": "TIMEOUT_CYCLES is 100000 and not 100000000.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-43",
+      "text": "The top module is named t1_gray_stepper_top.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-44",
+      "text": "Top-level parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, DEBOUNCE_CYCLES, TICK_CYCLES exist.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-45",
+      "text": "Top-level port names match the Nexys A7-100T master XDC.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-46",
+      "text": "The design meets timing at 100 MHz with non-negative worst slack.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-47",
+      "text": "Shell writes to CTRL bit 8 (DIR) are ignored.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-48",
+      "text": "Shell writes to STEPS are ignored.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_shell_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-49",
+      "text": "CPU_RESETN low clears the rate counter to 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-49",
+      "text": "CPU_RESETN low clears the rate counter to 0.",
+      "method": "formal",
+      "artefact": "gray_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here so the rate counter clear is checked by a restarted automatic period after reset.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-50",
+      "text": "CPU_RESETN release is synchronised to CLK100MHZ.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-50",
+      "text": "CPU_RESETN release is synchronised to CLK100MHZ.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.counter[0]"
+        ],
+        "tests": [
+          "gray_bench.test_button_steps",
+          "gray_bench.test_shell_registers",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.button[1]"
+        ],
+        "tests": [
+          "gray_bench.test_button_steps",
+          "gray_bench.test_bounce",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.counter[1]"
+        ],
+        "tests": [
+          "gray_bench.test_button_steps",
+          "gray_bench.test_dir_and_sw",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.button[2]"
+        ],
+        "tests": [
+          "gray_bench.test_button_steps",
+          "gray_bench.test_dir_and_sw",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.button[0]"
+        ],
+        "tests": [
+          "gray_bench.test_debounce_short",
+          "gray_bench.test_bounce",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "timing.latency.button_to_led"
+        ],
+        "tests": [
+          "gray_bench.test_bounce",
+          "gray_bench.test_button_steps",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.automatic[0]",
+          "timing.latency.auto_period"
+        ],
+        "tests": [
+          "gray_bench.test_auto_period",
+          "gray_bench.test_auto_button_interplay",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.automatic[1]"
+        ],
+        "tests": [
+          "gray_bench.test_rate_zero",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.automatic[3]"
+        ],
+        "tests": [
+          "gray_bench.test_auto_button_interplay",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_auto_button_interplay",
+          "gray_bench.test_auto_period",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.counter[2]"
+        ],
+        "tests": [
+          "gray_bench.test_button_steps",
+          "gray_bench.test_steps_wrap_sweep"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_button_steps",
+          "gray_bench.test_steps_wrap_sweep"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_steps_wrap_sweep"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "behaviour.leds[0]"
+        ],
+        "tests": [
+          "gray_bench.test_auto_period",
+          "gray_bench.test_rate_zero"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_steps_wrap_sweep"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_reset_and_defaults",
+          "gray_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_reset_and_defaults",
+          "gray_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_reset_and_defaults",
+          "gray_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_reset_and_defaults",
+          "gray_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "gray_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "registers.map.GRAY"
+        ],
+        "tests": [
+          "gray_bench.test_reset_and_defaults",
+          "gray_bench.test_shell_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "registers.map.BIN"
+        ],
+        "tests": [
+          "gray_bench.test_reset_and_defaults",
+          "gray_bench.test_shell_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "behaviour.shell[0]",
+          "timing.latency.shell_write_to_led"
+        ],
+        "tests": [
+          "gray_bench.test_shell_registers",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_shell_registers",
+          "gray_bench.test_auto_period",
+          "gray_bench.test_rate_zero"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "registers.map.CTRL"
+        ],
+        "tests": [
+          "gray_bench.test_shell_registers",
+          "gray_bench.test_dir_and_sw",
+          "gray_bench.test_button_steps"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_shell_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "registers.map.RATE"
+        ],
+        "tests": [
+          "gray_bench.test_shell_registers",
+          "gray_bench.test_auto_period",
+          "gray_bench.test_rate_zero"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [
+          "registers.map.STEPS",
+          "behaviour.shell[3]"
+        ],
+        "tests": [
+          "gray_bench.test_shell_registers",
+          "gray_bench.test_steps_wrap_sweep",
+          "gray_bench.test_reset_and_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "behaviour.shell[4]"
+        ],
+        "tests": [
+          "gray_bench.test_shell_registers",
+          "gray_bench.test_shell_protocol",
+          "gray_bench.test_reset_and_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "gray_bench.test_shell_registers",
+          "gray_bench.test_shell_protocol"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_shell_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-33",
+        "spec": [
+          "behaviour.shell[1]"
+        ],
+        "tests": [
+          "gray_bench.test_reset_and_defaults",
+          "gray_bench.test_shell_protocol"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-34",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_shell_protocol"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-35",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_shell_protocol",
+          "gray_bench.test_reset_and_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-36",
+        "spec": [
+          "behaviour.automatic[2]"
+        ],
+        "tests": [
+          "gray_bench.test_auto_period",
+          "gray_bench.test_dir_and_sw",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-37",
+        "spec": [
+          "behaviour.automatic[4]"
+        ],
+        "tests": [
+          "gray_bench.test_auto_button_interplay",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-38",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_auto_button_interplay",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-39",
+        "spec": [
+          "behaviour.shell[2]"
+        ],
+        "tests": [
+          "gray_bench.test_shell_registers",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-40",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_debounce_short"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-41",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_auto_period"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-42",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_shell_protocol"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-43",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_reset_and_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-44",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_reset_and_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-45",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_reset_and_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-46",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_reset_and_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-47",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_shell_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-48",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_shell_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-49",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-50",
+        "spec": [],
+        "tests": [
+          "gray_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}
