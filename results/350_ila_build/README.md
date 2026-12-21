@@ -10,6 +10,8 @@ The debug build with the ILA (the `ila` variant) stopped with `ERROR: [Ipptcl 7-
 
 ## Records
 
+Result: 3 of 4 designs finish the ILA build as written once both fixes are in; the fourth finishes only with its `state` probe dropped (see above). The regression design finishes too.
+
 Vivado 2026.1, one thread, `MemoryMax=6G`, run by `flow/run_vivado.sh <design> ila` on copies of the 333 run folders (base build rebuilt first, so the ILA build resumes from it, as it did in 333). Before: the 333 attempt-3 logs ([before/](before/)). After: [after/](after/) (`*.out` run logs, `*.gates.json`, `*.run.json`).
 
 | Design | Before (333 run) | After cause 1 only | After both fixes: exit, wall time | ILA build gates | Vivado peak (process RSS, scope anonymous) |
