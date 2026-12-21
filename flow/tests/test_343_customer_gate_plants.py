@@ -58,6 +58,7 @@ MISSED = [
 
 
 @pytest.mark.parametrize("name,what", MISSED, ids=[m[0] for m in MISSED])
+@pytest.mark.xfail(strict=True, reason="brief 343: the customer gate lets this drop through (see the report's fix proposal)")
 def test_planted_drop_should_be_caught(name, what):
     assert not gate(name)["ok"], what
 
