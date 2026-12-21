@@ -9,6 +9,9 @@ Usage: judge.py <run label> <record dir> <out json>
 import json, subprocess, sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from agent.models import claude_cli  # noqa: E402  (model calls go through agent/models, test_108)
+
 CLI = "/home/brendan/Claude_sandbox/_worktrees/307-evalbin/bin/claude"
 SYSTEM = """You compare a statement a customer made with the design that was built. For each statement, say whether the design keeps what the customer asked for.
 Answer with one JSON object per statement: {"id": "<id>", "verdict": "carried" | "changed" | "lost", "why": "<one short sentence>", "file": "<file:line of the best evidence, or empty>"}.
@@ -32,8 +35,10 @@ def main() -> int:
     files = [d / "spec.yaml"] + sorted(p for p in (d / "rtl").glob("*") if "stubs" not in p.name) + sorted((d / "tests").glob("*"))
     body = {"statements": lost, "traceability": mat}
     msg = json.dumps(body, indent=1) + "\n\nFILES (line-numbered):\n" + "\n".join(f"\n=== {p.relative_to(d)} ===\n{numbered(p)}" for p in files if p.is_file())
-    r = subprocess.run([CLI, "-p", "--model", "claude-haiku-5-5", "--effort", "low", "--tools", "", "--setting-sources", "", "--disable-slash-commands", "--strict-mcp-config",
-                        "--output-format", "json", "--system-prompt", SYSTEM], input=msg, capture_output=True, text=True, cwd="/tmp")
+    # The recorded judging (judged.json) ran an equivalent direct argv (git history of this file); re-runs build it with the resolver's
+    # helper, which adds --permission-mode dontAsk, --no-session-persistence and --max-turns 1 (all no-ops for a tool-less single call).
+    argv = claude_cli.build_argv(system=SYSTEM, model="claude-haiku-5-5", effort="low", exe=CLI)
+    r = subprocess.run(argv, input=msg, capture_output=True, text=True, cwd="/tmp")
     j = json.loads(r.stdout)
     txt = j["result"].strip()
     if txt.startswith("```"):
