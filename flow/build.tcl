@@ -261,6 +261,8 @@ if {$resume_from eq ""} {
     file delete $out/clock_networks_synth.not_run.txt
     stage synth_reports
 } elseif {$resume_from eq "synth"} {
+    # brief 350: the ILA IP is made before the checkpoint is opened (create_ip needs a project; a checkpoint design has none)
+    if {$ila} { source $flow_dir/debug.tcl; make_ila_ip $probes_tcl $out }
     open_checkpoint $resume_dir/post_synth.dcp
     puts "FLOW-RESUMED from $resume_dir/post_synth.dcp ([copy_reports $resume_dir $out $synth_files] files copied)"
     stage resumed_synth
