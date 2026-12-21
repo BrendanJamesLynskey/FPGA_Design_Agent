@@ -93,6 +93,8 @@ def with_scope(s: dict, design: Path) -> dict:
 
 
 NEEDS_PERMISSION = "needs_permission"
+REPLY_NOT_APPLIED = "reply_not_applied"                      # brief 348: a --reply that no waiting question took, or that the question answered by asking again
+EXIT_REPLY_NOT_APPLIED = 6
 EXIT_HARNESS_FAULT = 5                                       # brief 280: the tool server did not start (a fault of the harness, not of the design)
 EXIT_NEEDS_PERMISSION, EXIT_PERMISSION_DENIED = 3, 4        # brief 222: distinct from success (0) and a usage error (2)
 
@@ -101,6 +103,8 @@ def drive_exit(res: dict) -> int:
     """The exit code of a driven run: 3 when it stopped to ask for a permission nobody was there to give, 4 when a permission was refused, else 0."""
     if res.get("status") == NEEDS_PERMISSION:
         return EXIT_NEEDS_PERMISSION
+    if res.get("status") == REPLY_NOT_APPLIED:
+        return EXIT_REPLY_NOT_APPLIED
     if str(res.get("stop") or "").startswith("permission denied"):
         return EXIT_PERMISSION_DENIED
     return exit_status(res)         # brief 210: 3 as well when the run stopped on unresolved requirements (both mean "a person has to answer"; the JSON on stdout says which)
@@ -170,6 +174,16 @@ def _drive(graph, rt, cfg_lg, first_input, replies: list) -> dict:
 
     from agent.graph.run import summary
     inp = first_input
+    answered: dict | None = None                   # brief 348: the last question a reply was given to, and the reply
+    if isinstance(first_input, Command) and first_input.resume is not None:
+        waiting = [i.value for t in graph.get_state(cfg_lg).tasks for i in (t.interrupts or [])]
+        if not waiting:                            # nothing is waiting for this reply: never re-run a stage because of it
+            msg = ("resume: --reply was given but no question is waiting in this run (its checkpoint has no pending interrupt); nothing was run. "
+                   "Resume without --reply to continue it.")
+            print(msg, file=sys.stderr)
+            print(json.dumps({"status": REPLY_NOT_APPLIED, "run_id": rt.run_id, "why": msg}, indent=1))
+            return {"status": REPLY_NOT_APPLIED}
+        answered = {"question": waiting[0], "reply": first_input.resume}
     while True:
         graph.invoke(inp, cfg_lg)
         cfg_lg = thread_config(cfg_lg)             # brief 253: read the state the run ended in, not the checkpoint it was forked from
@@ -179,6 +193,13 @@ def _drive(graph, rt, cfg_lg, first_input, replies: list) -> dict:
             (rt.run_dir / "pending.json").unlink(missing_ok=True)
             break
         if not replies:
+            again = answered is not None and pending[0].get("kind") == answered["question"].get("kind") and pending[0].get("stage") == answered["question"].get("stage")
+            if again and (answered["reply"] or {}).get("decision") == "approve" and pending[0].get("hardware"):
+                last = ((snap.values.get("history") or [{}])[-1].get("approval") or {})     # brief 348: the approval was read but did not approve: say what it became
+                msg = (f"resume: the reply (approve) was received but did not approve the hardware pause: the review recorded "
+                       f"'{last.get('decision')}'{(' (' + str(last.get('note'))[:160] + ')') if last.get('note') else ''} and asked again. No board action was offered.")
+                print(msg, file=sys.stderr)
+                answered = {"unapplied": msg}
             (rt.run_dir / "pending.json").write_text(json.dumps({"paused": pending[0], "run_id": rt.run_id}, indent=1))     # brief 182: the navigator shows a pending question
             if pending[0].get("kind") == "review" and pending[0].get("hardware"):      # brief 219 fix 7: a pause for the programming approval leaves the run record
                 from agent.graph.run import write_paused_record
@@ -188,8 +209,11 @@ def _drive(graph, rt, cfg_lg, first_input, replies: list) -> dict:
                 out = {"status": NEEDS_PERMISSION, **out, "needs": pending[0].get("needs"), "how": pending[0].get("resume"),
                        "or": "python -m agent resume " + rt.run_id + " --allow <action> (or --permissions auto|full)"}
             print(json.dumps(out, indent=1))
+            if answered and answered.get("unapplied"):
+                return {"paused": pending[0], "status": REPLY_NOT_APPLIED, "why": answered["unapplied"]}
             return {"paused": pending[0], **({"status": NEEDS_PERMISSION} if pending[0].get("kind") == "permission" else {})}
         reply = replies.pop(0)
+        answered = {"question": pending[0], "reply": reply}
         (rt.run_dir / "pending.json").unlink(missing_ok=True)
         print(json.dumps({"interrupt": pending[0].get("kind"), "stage": pending[0].get("stage"), "reply": reply}))
         inp = Command(resume=reply)

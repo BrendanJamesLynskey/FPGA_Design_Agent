@@ -650,6 +650,21 @@ In round 1 each finding is an **advisory question** (not blocking, at most three
 offered text and records who accepted it, a no keeps the requirement as written, and a requirement is never changed without an answer. The generated `docs/REQUIREMENTS.md` shows the pattern, the acceptance criterion and the verification method side by side.
 Not claimed: conformance with the INCOSE guide, a measure of whether a requirement is right (only how it is written), or a rewrite of any existing frozen specification. Measured: [results/269_requirements_style](../results/269_requirements_style/README.md). Rules 1.1 (brief 277: negatives that say "no", "nothing" and "not", a closed list of size words, no pronoun from an all-caps name, "rather than" and the preposition "about" not vague, list values not quantities) are measured on a fresh blind sample in [results/277_req_style_recall](../results/277_req_style_recall/README.md): negatives recall 1.00, vague-word recall 0.20 (target 0.70 not met). Rules 1.2 (brief 281: the words both readers marked, "so slow" and "light load" patterns, no "could" inside a description, no pronoun from "this requirement" or "make it possible", no unit finding on a brief, decision or version number) are scored on a second fresh sample in [results/281_req_style_rework](../results/281_req_style_rework/README.md): vague recall 1.00 but precision 0.57 (target 0.70 not met), pronoun precision 0.71 (target 0.85 not met). Rules 1.3 (brief 288: no vague-word flag inside a fixed term such as "fast path" or "a good FCS", none for "would" in a relative clause, no unit flag on a parameter value such as "W_OUT 2") removed wrong flags with no true positive lost on all four label sets, including held-out labels scored once: [results/288_req_style_false_flags](../results/288_req_style_false_flags/README.md).
 
+## Resuming a hardware pause (brief 348)
+
+At stage 9 the run pauses before the first board action (`pending.json`: `kind: review`, `hardware: true`, the bitstream hashes the approval will be bound to). Answer it with
+`python -m agent resume <run-id> --reply '{"decision": "approve", "by": "<who>", "note": "<why>"}'`. The review node reads the reply, writes `hw_approval.json` (bound to the hashes,
+used once) and the bring-up tool is then offered the board.
+
+* **What the review reads as the owner's hand edit.** Any change to the design directory between the stage's snapshot and the reply, except the files the harness itself wrote in the
+  meantime. The paused-run record (brief 219) runs the DOC step at the pause, which writes `README.md`, `AGENT.md`, `handover.yaml` and `docs/`; their hashes are kept in
+  `<run>/paused_record_files.json`, and a file still at that hash is not a hand edit. Before brief 348 they were read as hand edits (333-rate, 21 December): the approval became
+  "asked for changes", the stage ran again and paused again, and no board action was offered. Your own edit of any file, including one the record wrote, still turns an approval into
+  "asked for changes" (the edited files must pass the gates first).
+* **A reply that did not take.** `resume --reply` with no question waiting runs nothing, prints why on stderr and exits 6. An approval of a hardware pause that comes back as the same
+  hardware pause (the review recorded something other than approve) prints what it recorded, says no board action was offered, and exits 6. The JSON on stdout has
+  `"status": "reply_not_applied"`. Exit 6 means "your reply changed nothing: read the message".
+
 ## Review and rewind (`agent/graph/review.py`, `snapshot.py`)
 
 Each stage end writes a self-contained page (light and dark, no external assets): gates, inputs and outputs, the
