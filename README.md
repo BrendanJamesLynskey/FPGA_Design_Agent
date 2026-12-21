@@ -2,10 +2,14 @@
 
 **A force multiplier: a whole team's work, from your spec to a checked bitstream.**
 
-FPGA Force was developed as the FPGA Design Agent; the repository and the Python package keep that name.
+An agentic FPGA design environment: from a plain-English request to a bitstream proven on the board. It was developed as the
+FPGA Design Agent; the repository and the Python package keep that name. Site: **[fpgaforce.vercel.app](https://fpgaforce.vercel.app)** (built from [site/](site)).
 
-**An agentic FPGA design environment: from a plain-English request to a bitstream proven on the board.**
-Site: **[fpgaforce.vercel.app](https://fpgaforce.vercel.app)** (built from [site/](site)).
+Describe a block in plain English. FPGA Force interviews you about what you left out, writes the spec, a model, the tests and
+the SystemVerilog, and drives the simulators and Vivado to a bitstream for an AMD FPGA board, checking every stage with gates run by code.
+
+<details>
+<summary>More on what it does and how runs are checked</summary>
 
 **What it does.** Describe a block in plain English. Language-model agents interview you about what you left out, write
 the spec, a model of it, the tests and the SystemVerilog, then drive the simulators and Vivado 2026.1 through synthesis
@@ -15,6 +19,8 @@ the agent's own tests. On benchmark tasks a run is scored only by hidden tests w
 the spec and checked by mutation testing, never by the agent's own tests. A controller in code picks the next stage. The
 run always stops for a person before anything touches the board; review of each stage's result is opt-in (`--review on`,
 off in every recorded run), and otherwise the spec counts as signed off once no question is left open.
+
+</details>
 
 ## How a run goes
 
