@@ -1,0 +1,20 @@
+# Brief 342: an example --expect file. A brief that changes a gate writes one BEFORE any live run. Each entry names a verdict it predicts will change against baseline.json:
+# key is run/stage.visit (fnmatch allowed), fields (optional) the compared fields that may change (verdict, first_failing_gate, n_fails, route, customer_ok,
+# customer_problems), reason says why. Any change not covered exits 1; a prediction that matches no change exits 3.
+#
+# This is the file brief 340 would have written. Checked with
+#   python -m flow.gate_replay --code-root <checkout of main before brief 340> --expect results/gate_replay/expect_example.yaml
+# (the pre-340 gate code against the baseline, which holds the post-340 replay) it exits 0: these are exactly the verdicts brief 340 changes over the corpus.
+expect:
+  - key: "338_p6_glitchfree_mux_r7/2.6"
+    fields: [first_failing_gate, n_fails, customer_ok, customer_problems]
+    reason: "REQ-01, REQ-03 and REQ-32 cite post_route:setup, a gate stage 9 makes: deferred before stage 9"
+  - key: "333a2_p[3456]_*/2.6"
+    fields: [verdict, first_failing_gate, n_fails, route, customer_ok, customer_problems]
+    reason: "the same defer bug failed the stage-2 customer gate of these four attempt-2 runs; they pass it"
+  - key: "333a2_p1_clkmeter_r1/2.6"
+    fields: [n_fails, customer_ok, customer_problems]
+    reason: "the same customer-gate problems go; the stage still fails on STD-CLK-01"
+  - key: "333a1_*/2.[23]"
+    fields: [n_fails, customer_problems]
+    reason: "the attempt-1 runs' customer gate lists fewer problems (they still fail the stage on other lines)"
