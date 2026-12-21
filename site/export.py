@@ -518,6 +518,8 @@ def main():
     emit(out)
     import changes
     emit({"changes": changes.build()})                                  # brief 237: what changed since 23 November, from site/changes/changes.yaml
+    import stand
+    emit({"stand": stand.build()})                                      # brief 347: "where we stand" and the fixed-set section, from site/stand/stand.yaml and the run records
     import why                                                          # brief 193: "Why FPGA Force", site/why/why.yaml; reads the data files
     emit({"why": why.build()})                                          # written just above, so it comes last (one export run is enough)
     extra = sorted(set(p.stem for p in (OUT / "tasks").glob("*.json")) - set(pages))
