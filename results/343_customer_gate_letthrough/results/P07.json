@@ -1,0 +1,35 @@
+{
+ "id": "P07",
+ "design": "p2",
+ "kind": "link to a customer statement that does not exist (typo in 'from')",
+ "expected": "caught",
+ "actual": "caught",
+ "sim_rc": 0,
+ "gate_ok": false,
+ "problems": [
+  "spec requirement REQ-33 names CUST-94 in 'from', which is not in the customer ledger",
+  "customer requirement CUST-44 has no spec requirement and is not declined: \"The fault is at address 5, not 0x155.\" (add a requirement with from: [CUST-44], or list it in declined_customer_requirements with a reason)"
+ ],
+ "hardware": [
+  "REQ-25"
+ ],
+ "trace": {
+  "ok": true,
+  "gates": {
+   "requirements_verified": true,
+   "artefacts_cite_requirements": true,
+   "coverage_holes_justified": true,
+   "waivers_complete": true,
+   "changed_requirements_reverified": true
+  },
+  "defer": [
+   "hardware",
+   "coverage"
+  ],
+  "changed": {
+   "text_changed": [],
+   "evidence_changed": [],
+   "stale": []
+  }
+ }
+}
