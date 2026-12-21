@@ -1,0 +1,14 @@
+diff --git a/flow/customer_ledger.py b/flow/customer_ledger.py
+index 989a5da6b..3f9f67aef 100644
+--- a/flow/customer_ledger.py
++++ b/flow/customer_ledger.py
+@@ -288,6 +288,9 @@ def gate(ledger: dict | None, spec: dict, trace: dict | None, stage: int | None
+                     probs.append(f"customer requirement {rid} has no test, proof or analysis for {m['method']}")
+                 elif linked.get(rid) and m["status"] in ("fail", "pending") and not is_deferred(m, defer):
+                     probs.append(f"customer requirement {', '.join(linked[rid])} ({rid}): {m['method']} did not pass ({m['status']})")
++        for rid in (trace.get("change") or {}).get("stale") or []:           # brief 343 proposal: text or proof list changed since the baseline, evidence did not
++            if linked.get(rid):
++                probs.append(f"customer requirement {', '.join(linked[rid])} ({rid}): the requirement changed since the baseline and its evidence did not (stale)")
+     return {"ok": not probs, "applies": True, "problems": probs, "hardware": hardware, "note": note, **({"stage": stage} if stage is not None else {})}
+ 
+ 
