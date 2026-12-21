@@ -5,7 +5,6 @@ explains a recorded difference, flags a planted gate change that is not in ``--e
 Part 2 (local, skipped without the kept run folders): the real corpus at HEAD, and the catch of brief 340's defer bug by the pre-340 gate code.
 """
 import json
-import shutil
 import sqlite3
 import subprocess
 from pathlib import Path
@@ -166,10 +165,20 @@ def test_the_pre_340_gate_code_is_caught_on_338s_stage_2(tmp_path):
     old.mkdir()
     subprocess.run(f"git archive {PRE_340} flow agent knowledge | tar -x -C {old}", shell=True, check=True, cwd=REPO)
     out = tmp_path / "o.json"
-    rc = subprocess.call([str(Path(shutil.which("python3") or "python3")), "-m", "flow.gate_replay", "--quiet", "--runs", "338_p6_r7", "--json", str(out),
-                          "--code-root", str(old)], cwd=REPO) if False else GR.main(["--quiet", "--runs", "338_p6_r7", "--json", str(out), "--code-root", str(old)])
+    rc = GR.main(["--quiet", "--runs", "338_p6_glitchfree_mux_r7", "--json", str(out), "--code-root", str(old)])
     assert rc == 1                                                         # the old code's stage-2 customer gate differs from the baseline
     res = json.loads(out.read_text())
     lines = " ".join(l for c in res["vs_baseline"] for l in c.get("customer_lines", []))
     for rid in ("REQ-01", "REQ-03", "REQ-32"):
         assert rid in lines
+    assert any(c["key"] == "338_p6_glitchfree_mux_r7/2.6" and "customer_ok" in c["fields"] for c in res["vs_baseline"])
+
+
+def test_the_example_expect_file_is_exactly_what_brief_340_changes(tmp_path):
+    _real_corpus()
+    if subprocess.run(["git", "cat-file", "-e", PRE_340 + "^{commit}"], cwd=REPO).returncode:
+        pytest.skip("the pre-340 commit is not in this clone")
+    old = tmp_path / "pre340"
+    old.mkdir()
+    subprocess.run(f"git archive {PRE_340} flow agent knowledge | tar -x -C {old}", shell=True, check=True, cwd=REPO)
+    assert GR.main(["--quiet", "--code-root", str(old), "--expect", str(REPO / "results" / "gate_replay" / "expect_example.yaml")]) == 0
