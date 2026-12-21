@@ -1,0 +1,97 @@
+schema: fpga-design-agent/testplan/v0
+design: t1_elevator_fsm
+spec: spec.yaml
+model: model.py
+bench:
+  modules: [bench_elevator]
+  dir: tests
+checkers: verif/checkers
+formal_dir: verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 95
+  toggle_pct: 80
+  mutation_score_pct: 80
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+requirements:
+  - id: R-CALLS
+    spec: ["behaviour.calls[0]", "behaviour.calls[2]", "timing.latency.call_to_led", "behaviour.outputs[1]"]
+    tests: [bench_elevator.test_switch_calls, bench_elevator.test_held_switch, bench_elevator.test_random_traffic]
+  - id: R-SHELLCALL
+    spec: ["behaviour.calls[1]", "behaviour.shell[1]"]
+    tests: [bench_elevator.test_shell_call_write, bench_elevator.test_shell_registers]
+  - id: R-DOORCALL
+    spec: ["behaviour.calls[3]", "behaviour.calls[4]"]
+    tests: [bench_elevator.test_door_window_calls, bench_elevator.test_idle_same_floor_call, bench_elevator.test_random_traffic]
+  - id: R-MOTION
+    spec: ["behaviour.motion[0]", "behaviour.motion[1]", "behaviour.motion[2]", "timing.latency.floor_travel", "timing.latency.door_open"]
+    tests: [bench_elevator.test_timing, bench_elevator.test_reset_smoke, bench_elevator.test_switch_calls]
+  - id: R-DIRECTION
+    spec: ["behaviour.motion[3]"]
+    tests: [bench_elevator.test_direction, bench_elevator.test_random_traffic]
+  - id: R-LEDS
+    spec: ["behaviour.outputs[0]", "behaviour.outputs[2]", "behaviour.outputs[3]", "behaviour.outputs[4]"]
+    tests: [bench_elevator.test_timing, bench_elevator.test_switch_calls, bench_elevator.test_random_traffic]
+  - id: R-RESET
+    spec: ["reset", "behaviour.reset[0]"]
+    tests: [bench_elevator.test_reset_midrun, bench_elevator.test_reset_smoke]
+  - id: R-SHELLID
+    spec: ["behaviour.shell[0]"]
+    tests: [bench_elevator.test_reset_smoke, bench_elevator.test_shell_registers]
+  - id: R-REGMAP
+    spec: ["registers.map.FLOOR", "registers.map.DIR", "registers.map.PENDING", "registers.map.STATE", "registers.map.MOVES", "registers.unmapped"]
+    tests: [bench_elevator.test_shell_registers, bench_elevator.test_shell_call_write, bench_elevator.test_reset_smoke]
+proof:
+  - {requirement: REQ-01, method: simulation, artefact: bench_elevator.test_switch_calls}
+  - {requirement: REQ-02, method: simulation, artefact: bench_elevator.test_held_switch}
+  - {requirement: REQ-03, method: simulation, artefact: bench_elevator.test_timing}
+  - {requirement: REQ-04, method: simulation, artefact: bench_elevator.test_timing}
+  - {requirement: REQ-05, method: simulation, artefact: bench_elevator.test_direction}
+  - {requirement: REQ-06, method: simulation, artefact: bench_elevator.test_direction}
+  - {requirement: REQ-07, method: simulation, artefact: bench_elevator.test_reset_smoke}
+  - {requirement: REQ-07, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-08, method: simulation, artefact: bench_elevator.test_switch_calls}
+  - {requirement: REQ-08, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-09, method: simulation, artefact: bench_elevator.test_timing}
+  - {requirement: REQ-09, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-10, method: simulation, artefact: bench_elevator.test_switch_calls}
+  - {requirement: REQ-10, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-11, method: simulation, artefact: bench_elevator.test_timing}
+  - {requirement: REQ-11, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-12, method: simulation, artefact: bench_elevator.test_reset_midrun}
+  - {requirement: REQ-13, method: simulation, artefact: bench_elevator.test_shell_registers}
+  - {requirement: REQ-13, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-14, method: simulation, artefact: bench_elevator.test_shell_call_write}
+  - {requirement: REQ-14, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-15, method: simulation, artefact: bench_elevator.test_reset_smoke}
+  - {requirement: REQ-15, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-16, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-17, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-18, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-19, method: simulation, artefact: bench_elevator.test_shell_registers}
+  - {requirement: REQ-19, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-20, method: simulation, artefact: bench_elevator.test_shell_registers}
+  - {requirement: REQ-27, method: simulation, artefact: bench_elevator.test_shell_registers}
+  - {requirement: REQ-28, method: simulation, artefact: bench_elevator.test_shell_registers}
+  - {requirement: REQ-21, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-21, method: simulation, artefact: bench_elevator.test_timing}
+  - {requirement: REQ-22, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-22, method: simulation, artefact: bench_elevator.test_timing}
+  - {requirement: REQ-23, method: simulation, artefact: bench_elevator.test_door_window_calls}
+  - {requirement: REQ-24, method: simulation, artefact: bench_elevator.test_door_window_calls}
+  - {requirement: REQ-25, method: simulation, artefact: bench_elevator.test_idle_same_floor_call}
+  - {requirement: REQ-26, method: simulation, artefact: bench_elevator.test_random_traffic}
+  - {requirement: REQ-26, method: hardware, artefact: uart_tests}
+replan:
+  - {requirement: REQ-01, method: formal, replaced_by: simulation, artefact: bench_elevator.test_switch_calls, why: SymbiYosys is not installed so the bounded proof is replaced by lock-step simulation against the model.}
+  - {requirement: REQ-05, method: formal, replaced_by: simulation, artefact: bench_elevator.test_direction, why: SymbiYosys is not installed so the bounded proof is replaced by directed and random simulation against the model.}
+  - {requirement: REQ-06, method: formal, replaced_by: simulation, artefact: bench_elevator.test_direction, why: SymbiYosys is not installed so the bounded proof is replaced by directed and random simulation against the model.}
+  - {requirement: REQ-08, method: formal, replaced_by: simulation, artefact: bench_elevator.test_random_traffic, why: SymbiYosys is not installed; the one-hot floor LED is checked every clock in every test.}
+  - {requirement: REQ-12, method: formal, replaced_by: simulation, artefact: bench_elevator.test_reset_midrun, why: SymbiYosys is not installed so reset clearing is checked by reset-during-motion simulation.}
+  - {requirement: REQ-23, method: formal, replaced_by: simulation, artefact: bench_elevator.test_door_window_calls, why: SymbiYosys is not installed so the same-floor ignore rule is checked at every clock offset of the door window.}
+  - {requirement: REQ-24, method: formal, replaced_by: simulation, artefact: bench_elevator.test_door_window_calls, why: SymbiYosys is not installed so the door timer rule is checked at every clock offset of the door window.}
