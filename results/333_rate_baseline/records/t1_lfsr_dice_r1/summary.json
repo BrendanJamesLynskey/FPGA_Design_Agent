@@ -962,9 +962,9 @@
    },
    {
     "id": "q3",
-    "text": "What is the register map: the offset, width, reset value and access (RW, RO, WO) of every register the host reads or writes, and the address layout of the host interface?",
+    "text": "[register-map question text omitted: private prompt]",
     "default": "STATE: offset 0x00, RO, reset 44257; SEED: offset 0x01, RW, reset 44257; TAPS: offset 0x02, RW, reset 46080; ROLL: offset 0x03, RO, reset 0; HISTORY: offset 0x04, RO, reset 0; STEP: offset 0x05, RW, reset 0; ROLLS: offset 0x06, RO, reset 0",
-    "reason": "the request names a host-visible interface but gives no register offsets; the harness asks so the map is never invented",
+    "reason": "[register-map reason omitted: private prompt]",
     "answer": "STATE: offset 0x00, RO, reset 44257: [15:0] the LFSR state; [31:16] 0\nSEED: offset 0x01, RW, reset 44257: [15:0] a write loads S = wdata[15:0] (0 loads 0x0001) and ends any burst; reads the last value written\nTAPS: offset 0x02, RW, reset 46080: [15:0] feedback taps; [31:16] read 0\nROLL: offset 0x03, RO, reset 0: [2:0] last roll 1..6, 0 before the first; [31:3] 0\nHISTORY: offset 0x04, RO, reset 0: [3:0] newest roll, [7:4], [11:8], [15:12] oldest; 0 nibbles before four rolls; [31:16] 0\nSTEP: offset 0x05, RW, reset 0: [15:0] a write starts a burst of wdata[15:0] steps; reads the steps left (0 when idle)\nROLLS: offset 0x06, RO, reset 0: [15:0] rolls since reset, wrapping; [31:16] 0\nshell: shell/PROTOCOL.md (version 1.0)\nunmapped: offsets 0x07-0x7F read 0; writes to them and to RO registers are ignored",
     "status": "answered",
     "by": "oracle",
