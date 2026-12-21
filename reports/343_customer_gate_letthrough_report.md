@@ -45,7 +45,7 @@ Goal link: "Verified against the customer's requirements" row (from "gate in pla
 
    | Miss | Cause | Smallest change | Effect |
    |---|---|---|---|
-   | P04, P06 (a requirement's text or proof list differs from the one the baseline had, evidence unchanged) | `gate()` never reads the trace's `change.stale` | at stage 9, fail a customer-linked requirement the trace lists as stale ([diff](../results/343_customer_gate_letthrough/proposal_stale_and_missing_trace.diff), 3 lines) | catches P04 and P06 on their fixtures (8 of 10 with it); the three unplanted designs still pass |
+   | P04, P06 (a requirement's text or proof list differs from the one the baseline had, evidence unchanged) | `gate()` never reads the trace's `change.stale` | at the stage-exit gates (2 and 9), fail a customer-linked requirement the trace lists as stale ([diff](../results/343_customer_gate_letthrough/proposal_stale_and_missing_trace.diff), 3 lines) | catches P04 and P06 on their fixtures (8 of 10 with it); the three unplanted designs still pass |
    | P03, P08 (tag on a test that does not check it; vacuous test) | a tag is a claim written by the same model that wrote the test; the gate cannot judge relevance | **not a customer-gate change.** Needs per-requirement evidence that a test can fail: the repo's mutation scoring (`flow/mutation_score.py`) applied to customer-linked simulation requirements, or the independent spec-only bench. Not tried here; a separate brief | none measured |
    | (found while running, not planted) | when `trace_record` fails, `gate()` returns ok with only a note ("no traceability record"): my first p2 and p5 baselines passed with `PlanError` in the trace | at stage 9 with a ledger and no trace, add a problem (3 lines, same diff) | none on the kept runs |
 
@@ -83,7 +83,7 @@ Goal link: "Verified against the customer's requirements" row (from "gate in pla
 1. Decide a fix brief for the stale check and the missing-trace failure (small, replayed, expect files exist). Re-record `results/gate_replay/baseline.json` in that PR (one failed visit gains a problem).
 2. A per-requirement "can this test fail" check (mutation scoring on linked simulation requirements) is the real answer to P03 and P08; scope it as its own brief and measure it on these fixtures first.
 3. The 200-pass March run is verified at 4 passes in both p2 benches while spec requirements say 200 (see judged note): the board bring-up (brief 341's p2 r1) is where the 200-pass run happens; check that its checks do run 200.
-4. Judge matcher-changed statements on gate-ok runs (27 to 31 per set) if the planner wants the full let-through; about 0.1 USD.
+4. Judge matcher-changed statements on gate-ok runs (32 in the five attempt-3 runs) if the planner wants the full let-through; about 0.1 USD.
 
 ## What the process taught us
 

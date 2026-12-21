@@ -27,6 +27,6 @@
 
 ## Known limits
 
-- The judge is a small model at low effort and is noisy on borderline cases (the same 4-pass-for-200 statement is changed in 1 of 3 samples in each of the two p2 runs; one sample also called attempt 2's R3 changed); the table gives both the majority and the any-sample count. The judge only saw statements the matcher counts lost (40 of 255); matcher-changed (27 to 31 per set) was not judged, so a changed statement the matcher called carried is not covered.
+- The judge is a small model at low effort and is noisy on borderline cases (the same 4-pass-for-200 statement is changed in 1 of 3 samples in each of the two p2 runs; one sample also called attempt 2's R3 changed); the table gives both the majority and the any-sample count. The judge only saw statements the matcher counts lost (40 of 255); matcher-changed (32 in the five attempt-3 runs) was not judged, so a changed statement the matcher called carried is not covered.
 - Coverage evidence is deferred in the replay of the plants, as in the original runs (`defer: hardware, coverage`; no Verilator coverage here), so a coverage-based check would not see P08 in this setup. Formal results are not present (SymbiYosys not installed); the requirements that name `formal` are re-planned to simulation in the testplan, as in the runs.
 - Ten plants on three designs is a probe, not a rate.
