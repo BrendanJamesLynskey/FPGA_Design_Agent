@@ -75,7 +75,11 @@ proc insert_ila_core {probes_tcl out} {
 # IP's checkpoint (create_cell -black_box, read_checkpoint -cell), with every probe pin wired to the same register-output nets
 # as insert_ila_core would have used, packed into at most 5 probe ports (the Basic tier's limit, flow/prepare.py pack_probes). Only the debug build gets it. The debug hub is added by opt_design. probe_map.txt, the
 # probe order and the .ltx keep their meaning, so flow/ila_capture.tcl, flow/ila.py and the exception gate are unchanged.
-proc insert_ila_ip {probes_tcl out} {
+# brief 350: the IP is made (create_ip, generate_target, synth_ip) apart from the netlist edit, because create_ip needs a project and
+# a design opened with open_checkpoint (build.tcl resume_from synth) has none: Ipptcl 7-1624 "IP commands are only valid for RTL
+# projects". build.tcl calls make_ila_ip before open_checkpoint on a resumed build; a build that ran synth_design itself finds the
+# in-memory project synth_design made, and insert_ila_ip makes the IP there.
+proc make_ila_ip {probes_tcl out} {
     source $probes_tcl
     set n [llength $ila_ports]
     if {$n > 5} { error "debug.tcl: $n ILA ports; the Basic licence tier allows 5 (Chipscope 16-620)" }
@@ -83,6 +87,11 @@ proc insert_ila_ip {probes_tcl out} {
     file delete -force $ipdir      ;# a clean IP directory per build (filemgmt 20-1440: the dcp was already in the project)
     file mkdir $ipdir
     set ipname fda_ila
+    set own_project 0
+    if {![llength [get_projects -quiet]]} {
+        create_project -in_memory -part $::part fda_ila_ip_prj
+        set own_project 1
+    }
     create_ip -name ila -vendor xilinx.com -library ip -module_name $ipname -dir $ipdir
     set ip [get_ips $ipname]
     set cfg [list CONFIG.C_NUM_OF_PROBES $n CONFIG.C_DATA_DEPTH $ila_depth CONFIG.C_INPUT_PIPE_STAGES $ila_pipe \
@@ -93,7 +102,17 @@ proc insert_ila_ip {probes_tcl out} {
     set_property -dict $cfg $ip
     generate_target all $ip
     synth_ip $ip
-    set dcp [lindex [glob $ipdir/$ipname/$ipname.dcp] 0]
+    set ::ila_ip_dcp [lindex [glob $ipdir/$ipname/$ipname.dcp] 0]
+    if {$own_project} { close_project }
+    puts "debug.tcl: ILA IP $ipname made: $::ila_ip_dcp"
+}
+
+proc insert_ila_ip {probes_tcl out} {
+    source $probes_tcl
+    set n [llength $ila_ports]
+    set ipname fda_ila
+    if {![info exists ::ila_ip_dcp]} { make_ila_ip $probes_tcl $out }
+    set dcp $::ila_ip_dcp
 
     create_cell -reference $ipname -black_box $ila_name
     create_pin -direction IN $ila_name/clk
