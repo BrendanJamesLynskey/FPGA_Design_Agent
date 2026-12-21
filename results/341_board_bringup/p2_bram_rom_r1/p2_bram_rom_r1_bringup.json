@@ -1,0 +1,324 @@
+{
+  "design": "runs/20261219-142756-ef3a/p2_bram_rom_r1",
+  "started": "2026-12-21T15:35:58",
+  "git_commit": "44e0ea4d9c6e8015cd9811df63efaa2c69c99e39",
+  "git_dirty": false,
+  "steps": {
+    "discover": {
+      "pass": true,
+      "transport": "jtag_bus",
+      "note": "the bus is opened by serial in bus_checks",
+      "seconds": 0.0
+    },
+    "program_base": {
+      "variant": "base",
+      "build_stamp": "4df55e39",
+      "build_id": "970a5669",
+      "manifest_stamp": "4df55e39",
+      "cable_serial": "...IMKA",
+      "power_ok": {
+        "pass": true,
+        "source": "wall",
+        "source_from": "/home/brendan/.config/fpga_design_agent/boards.yaml boards.kr260.power_source",
+        "limit_w": 2.0,
+        "junction_limit_c": 85.0,
+        "total_w": 0.357,
+        "junction_c": 42.6,
+        "dynamic_w": 0.002,
+        "static_w": 0.355,
+        "confidence": "Medium",
+        "environment": {
+          "ambient_c": 40.0,
+          "airflow_lfm": 0.0,
+          "heatsink": "none",
+          "theta_ja_c_per_w": 7.4,
+          "board": "medium (10\"x10\")",
+          "board_layers": "8to11 (8 to 11 Layers)"
+        },
+        "supplies_a": {
+          "vccint": 0.135,
+          "vccint_io": 0.039,
+          "vccbram": 0.002,
+          "vccaux": 0.073,
+          "vccaux_io": 0.032,
+          "vcco33": 0.007,
+          "vccadc": 0.008
+        },
+        "rails": {
+          "vccint": {
+            "a": 0.135,
+            "limit_a": 2.4
+          },
+          "rail_1v8": {
+            "a": 0.113,
+            "limit_a": 0.38
+          },
+          "vcco33": {
+            "a": 0.007,
+            "limit_a": 1.9
+          }
+        },
+        "why": ""
+      },
+      "pass": true,
+      "device": "xck26_0",
+      "part": "xck26",
+      "done_pin": "1",
+      "program_ms": 62764,
+      "ila_cores": 0,
+      "vivado_version": "2026.1",
+      "seconds": 90.0,
+      "conditions": {
+        "read": true,
+        "now": {
+          "TEMPERATURE": 24.7,
+          "VCCINT": 0.715,
+          "VCCAUX": 1.793,
+          "VCCBRAM": 0.847
+        },
+        "max": {
+          "TEMPERATURE": 31.5,
+          "VCCINT": 0.717,
+          "VCCAUX": 1.7974,
+          "VCCBRAM": 0.8496
+        },
+        "min": {
+          "TEMPERATURE": 27.93,
+          "VCCINT": 0.7126,
+          "VCCAUX": 1.7908,
+          "VCCBRAM": 0.8452
+        },
+        "flags": "0200",
+        "inside_roc": true,
+        "outside": [],
+        "limits": {
+          "VCCINT": [
+            0.698,
+            0.742
+          ],
+          "VCCAUX": [
+            1.746,
+            1.854
+          ],
+          "VCCBRAM": [
+            0.825,
+            0.876
+          ],
+          "TEMPERATURE": [
+            null,
+            85.0
+          ]
+        },
+        "limits_source": "AMD DS925 v1.30 table 2 (Zynq UltraScale+, speed grade 2lv)",
+        "note": "XADC through JTAG at programming time; min/max are latched since this configuration; the XADC samples at about 1 MSPS across channels, so nanosecond supply droop is not visible to it"
+      },
+      "build_id_jtag": {
+        "checked": true,
+        "where": "jtag",
+        "expected": "970a5669",
+        "read": "970a5669",
+        "match": true
+      }
+    },
+    "bus_checks": {
+      "pass": true,
+      "checks": [
+        {
+          "name": "id_register",
+          "ok": true,
+          "detail": "read 0x20920001, expected 0x20920001"
+        },
+        {
+          "name": "build_stamp",
+          "ok": true,
+          "detail": "read 0x970a5669, expected 0x970a5669"
+        },
+        {
+          "name": "scratch_register",
+          "ok": true,
+          "detail": "read back four patterns"
+        },
+        {
+          "name": "reset_MEM_ADDR",
+          "ok": true,
+          "detail": "got 0x00000000 expected 0x00000000"
+        },
+        {
+          "name": "reset_MEM_CTRL",
+          "ok": true,
+          "detail": "got 0x00000000 expected 0x00000000"
+        },
+        {
+          "name": "reset_MARCH_CTRL",
+          "ok": true,
+          "detail": "got 0x00000000 expected 0x00000000"
+        },
+        {
+          "name": "reset_MARCH_PASSES",
+          "ok": true,
+          "detail": "got 0x00000001 expected 0x00000001"
+        },
+        {
+          "name": "reset_MARCH_STATUS",
+          "ok": true,
+          "detail": "got 0x00000000 expected 0x00000000"
+        },
+        {
+          "name": "reset_MARCH_ERRS",
+          "ok": true,
+          "detail": "got 0x00000000 expected 0x00000000"
+        },
+        {
+          "name": "reset_MARCH_FIRST_ERR",
+          "ok": true,
+          "detail": "got 0xffffffff expected 0xffffffff"
+        },
+        {
+          "name": "ram_init_0",
+          "ok": true,
+          "detail": "got 0xc0de0000 expected 0xc0de0000"
+        },
+        {
+          "name": "ram_init_1",
+          "ok": true,
+          "detail": "got 0xc0de0001 expected 0xc0de0001"
+        },
+        {
+          "name": "ram_init_5",
+          "ok": true,
+          "detail": "got 0xc0de0005 expected 0xc0de0005"
+        },
+        {
+          "name": "ram_init_511",
+          "ok": true,
+          "detail": "got 0xc0de01ff expected 0xc0de01ff"
+        },
+        {
+          "name": "ram_init_1023",
+          "ok": true,
+          "detail": "got 0xc0de03ff expected 0xc0de03ff"
+        },
+        {
+          "name": "rom_0",
+          "ok": true,
+          "detail": "got 0x0fc607be expected 0x0fc607be"
+        },
+        {
+          "name": "rom_1",
+          "ok": true,
+          "detail": "got 0xaf72e82f expected 0xaf72e82f"
+        },
+        {
+          "name": "rom_2",
+          "ok": true,
+          "detail": "got 0x69e857e7 expected 0x69e857e7"
+        },
+        {
+          "name": "rom_1023",
+          "ok": true,
+          "detail": "got 0x90a769d5 expected 0x90a769d5"
+        },
+        {
+          "name": "memaddr_unchanged_no_autoinc",
+          "ok": true,
+          "detail": "got 0x000003ff expected 0x000003ff"
+        },
+        {
+          "name": "rom_autoinc_seq",
+          "ok": true,
+          "detail": "['0x5b291881', '0x90a769d5', '0xfc607be']"
+        },
+        {
+          "name": "rom_autoinc_addr_wrap",
+          "ok": true,
+          "detail": "got 0x00000001 expected 0x00000001"
+        },
+        {
+          "name": "ram_autoinc_addr",
+          "ok": true,
+          "detail": "got 0x00000068 expected 0x00000068"
+        },
+        {
+          "name": "ram_write_readback",
+          "ok": true,
+          "detail": "['0xa5a50000', '0xa5a50001', '0xa5a50002', '0xa5a50003']"
+        },
+        {
+          "name": "passes_readback",
+          "ok": true,
+          "detail": "got 0x00000003 expected 0x00000003"
+        },
+        {
+          "name": "start_reads_back_0",
+          "ok": true,
+          "detail": "got 0x00000000 expected 0x00000000"
+        },
+        {
+          "name": "fault_run_status",
+          "ok": true,
+          "detail": "got 0x00030002 expected 0x00030002"
+        },
+        {
+          "name": "fault_run_errs",
+          "ok": true,
+          "detail": "got 0x00000003 expected 0x00000003"
+        },
+        {
+          "name": "fault_run_first_err",
+          "ok": true,
+          "detail": "got 0x00000005 expected 0x00000005"
+        },
+        {
+          "name": "ram_zero_after_march",
+          "ok": true,
+          "detail": "words 0,5,512,1023"
+        },
+        {
+          "name": "passes_zero_kept",
+          "ok": true,
+          "detail": "got 0x00000000 expected 0x00000000"
+        },
+        {
+          "name": "clean_run_status",
+          "ok": true,
+          "detail": "got 0x00010002 expected 0x00010002"
+        },
+        {
+          "name": "clean_run_errs",
+          "ok": true,
+          "detail": "got 0x00000000 expected 0x00000000"
+        },
+        {
+          "name": "clean_run_first_err",
+          "ok": true,
+          "detail": "got 0xffffffff expected 0xffffffff"
+        }
+      ],
+      "expected_build": 2534037097,
+      "seconds": 16.7
+    },
+    "lab_instruments": {
+      "pass": true,
+      "note": "the design has no instrument steps (no lab_steps.yaml)",
+      "seconds": 0.0
+    },
+    "still_alive": {
+      "pass": true,
+      "design_id": "0x20920001",
+      "build": "0x970a5669",
+      "scratch_kept": true,
+      "seconds": 17.0
+    }
+  },
+  "pass": true,
+  "cable_serial": "...IMKA",
+  "build_stamp": "4df55e39",
+  "usr_access": "970a5669",
+  "seconds": 123.8,
+  "tools": {
+    "vivado": null,
+    "python": "3.12.3",
+    "pyserial": "3.5",
+    "pytest": "9.2.0"
+  }
+}

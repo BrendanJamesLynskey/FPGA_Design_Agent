@@ -1,7 +1,6 @@
 {
  "check": {
   "dates": [
-   "2026-11-02",
    "2026-12-21"
   ],
   "runs": [],
@@ -19,6 +18,16 @@
    "r_total": 34
   },
   "values": {
+   "bu_asked": 200,
+   "bu_checks": 34,
+   "bu_checks_ok": 34,
+   "bu_clean_passes": 1,
+   "bu_date": "21 December 2026",
+   "bu_date_iso": "2026-12-21",
+   "bu_n": 1,
+   "bu_name": "p2_bram_rom_r1",
+   "bu_passed": 1,
+   "bu_seconds": 124,
    "cg_caught": 6,
    "cg_flagged": 40,
    "cg_judged_lost": 0,
@@ -100,21 +109,25 @@
     "requirement": "Scored on tasks the agent has never seen"
    },
    {
-    "as_of": "2 November 2026",
-    "counts": "The recent runs stop at the stage-9 pause, where a person approves programming the board, so a recent run does not reach hardware by itself. The figure is from the board record of the one design that was programmed (the SRAM only, with the owner's approval).",
+    "as_of": "21 December 2026",
+    "counts": "The recent runs stop at the stage-9 pause, where a person approves programming the board, so a recent run does not reach hardware by itself. This one was brought up by running the agent's own bring-up command directly at the owner's request, not through the agent's own resume: the resume used up the owner's approval without recording it and re-ran stage 9, a defect recorded for repair. It is one design and one run, so it shows that the path works once and says nothing about a rate. Figures are read from the bring-up record, which holds the cable's last four serial characters only. The earlier design's figure is from its own board record (the SRAM only, with the owner's approval).",
     "evidence": [
-     {
-      "path": "results/f2/agent_luna_05c2_run7_bringup.json",
-      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/f2/agent_luna_05c2_run7_bringup.json"
-     },
      {
       "path": "results/341_board_bringup/README.md",
       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/341_board_bringup/README.md"
+     },
+     {
+      "path": "results/341_board_bringup/p2_bram_rom_r1/p2_bram_rom_r1_bringup.json",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/341_board_bringup/p2_bram_rom_r1/p2_bram_rom_r1_bringup.json"
+     },
+     {
+      "path": "results/f2/agent_luna_05c2_run7_bringup.json",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/f2/agent_luna_05c2_run7_bringup.json"
      }
     ],
     "id": "board",
     "link": null,
-    "now": "One agent-built design has been programmed so far. It passed 3 of 3 serial-link tests and failed its logic-analyser captures. A bring-up of a December agent-built design is prepared and has not been run, so none is recorded for the recent runs.",
+    "now": "Of the December agent-built designs brought up on the board so far (1), 1 passed: p2_bram_rom_r1, on 21 December 2026. Its bitstream was loaded into the board's volatile memory only, and it passed 34 of 34 register-bus checks in 124 seconds, with die temperature and supply voltages inside the device's limits. The checks are the agent's own, and the clean memory-test run did 1 pass where the customer asked for 200. An earlier design (November) passed 3 of 3 serial-link tests and failed its logic-analyser captures.",
     "requirement": "Agent-built bitstreams brought up on a real board"
    },
    {

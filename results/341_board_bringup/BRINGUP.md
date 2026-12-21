@@ -1,6 +1,6 @@
-# Bring-up of an agent-built design on the KR260: p2_bram_rom run 1 (prepared, not yet run)
+# Bring-up of an agent-built design on the KR260: p2_bram_rom run 1 (plan; run on 21 December 2026)
 
-**Status: prepared only. Nothing has been loaded onto the board and the board result is "not yet run".** This file says what the bring-up will load, what each pass check measures, what a failure looks like and how the approval and resume work. It is the plan the owner's board visit follows.
+**Status: this is the plan written before the run. The run was made on 21 December 2026 and passed; the result is in [README.md](README.md).** The text below is unchanged from before the run, so its "not verified" and "will" wording is the pre-run state. This file says what the bring-up will load, what each pass check measures, what a failure looks like and how the approval and resume work. It is the plan the owner's board visit follows.
 
 ## What the design is
 

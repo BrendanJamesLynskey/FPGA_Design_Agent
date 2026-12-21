@@ -21,8 +21,18 @@ values:
   cgf_caught: {source: results/344_gate_fix/README.md, expr: 're:Planted drops: (\d+) of \d+ caught \(was'}
   uart_passed: {source: site/data/board.json, expr: 'get:agent_board.uart_passed'}
   uart_tests: {source: site/data/board.json, expr: 'get:agent_board.uart_tests'}
+  bu_n: {source: site/data/board.json, expr: 'get:agent_bringups.n'}
+  bu_passed: {source: site/data/board.json, expr: 'get:agent_bringups.passed'}
+  bu_date_iso: {source: site/data/board.json, expr: 'get:agent_bringups.last_date'}
+  bu_name: {source: site/data/board.json, expr: 'get:agent_bringups.last.design'}
+  bu_checks: {source: site/data/board.json, expr: 'get:agent_bringups.last.checks'}
+  bu_checks_ok: {source: site/data/board.json, expr: 'get:agent_bringups.last.checks_ok'}
+  bu_clean_passes: {source: site/data/board.json, expr: 'get:agent_bringups.last.clean_march_passes'}
+  bu_asked: {source: results/341_board_bringup/README.md, expr: 're:not the (\d+) that REQ-15'}
+  bu_seconds: {source: site/data/board.json, expr: 'get:agent_bringups.last.seconds'}
 claims:           # text that must still be in the named file for a row's "not yet" wording to stand
-  - {id: board_not_run, source: results/341_board_bringup/README.md, contains: "is **not yet run**"}
+  - {id: board_run, source: results/341_board_bringup/README.md, contains: "was brought up on the board on 21 December 2026"}
+  - {id: board_hand_run, source: results/341_board_bringup/README.md, contains: "not through the agent's own resume"}
   - {id: board_agent_date, source: results/f2/agent_luna_05c2_run7_bringup.json, contains: "owner-approved 2026-11-02"}
   - {id: p6_earlier, source: results/338_p6r7_rerun/README.md, contains: "did not reach the stage 9 pause"}
   - {id: held_frozen, source: benchmark/FROZEN.md, contains: "scoring of the held-out set waits for the owner's sign-off"}
@@ -50,10 +60,9 @@ rows:
     link: {href: "results.html", label: "Results"}
   - id: board
     requirement: "Agent-built bitstreams brought up on a real board"
-    now: "One agent-built design has been programmed so far. It passed {uart_passed} of {uart_tests} serial-link tests and failed its logic-analyser captures. A bring-up of a December agent-built design is prepared and has not been run, so none is recorded for the recent runs."
-    counts: "The recent runs stop at the stage-9 pause, where a person approves programming the board, so a recent run does not reach hardware by itself. The figure is from the board record of the one design that was programmed (the SRAM only, with the owner's approval)."
-    evidence: [results/f2/agent_luna_05c2_run7_bringup.json, results/341_board_bringup/README.md]
-    as_of: "2026-11-02"
+    now: "Of the December agent-built designs brought up on the board so far ({bu_n}), {bu_passed} passed: {bu_name}, on {bu_date}. Its bitstream was loaded into the board's volatile memory only, and it passed {bu_checks_ok} of {bu_checks} register-bus checks in {bu_seconds} seconds, with die temperature and supply voltages inside the device's limits. The checks are the agent's own, and the clean memory-test run did {bu_clean_passes} pass where the customer asked for {bu_asked}. An earlier design (November) passed {uart_passed} of {uart_tests} serial-link tests and failed its logic-analyser captures."
+    counts: "The recent runs stop at the stage-9 pause, where a person approves programming the board, so a recent run does not reach hardware by itself. This one was brought up by running the agent's own bring-up command directly at the owner's request, not through the agent's own resume: the resume used up the owner's approval without recording it and re-ran stage 9, a defect recorded for repair. It is one design and one run, so it shows that the path works once and says nothing about a rate. Figures are read from the bring-up record, which holds the cable's last four serial characters only. The earlier design's figure is from its own board record (the SRAM only, with the owner's approval)."
+    evidence: [results/341_board_bringup/README.md, results/341_board_bringup/p2_bram_rom_r1/p2_bram_rom_r1_bringup.json, results/f2/agent_luna_05c2_run7_bringup.json]
   - id: hard
     requirement: "Hard designs"
     now_none: "The hard design in the set, a glitch-free clock multiplexer (p6), is not recorded in the fixed set yet. The earlier single reruns of it did not reach the stage-9 pause."
