@@ -4,7 +4,7 @@
 set -uo pipefail
 KIND="${1:?kind}"; ID="${2:?id}"; K="${3:?k}"
 ROOT=/home/brendan/Claude_sandbox/_worktrees/333-rate3
-export R333_COMMIT=ad5cce61e07a6713299175afc17395889b601f41   # attempt 3: main 42e2c33fb + merge of the SW0 benchmark amendment 809f669f4
+export R333_COMMIT=0577d90a6a8620b4f0fa2452227c638555b6acff   # re-pin 21 Dec (PREREG amendment): ad5cce61e + brief 350 ILA fixes (branch pin-333b); earlier records carry ad5cce61e
 H=/home/brendan/Claude_sandbox/_handoff
 EVAL=/home/brendan/Claude_sandbox/_worktrees/307-evalbin
 PY=/home/brendan/Claude_sandbox/_worktrees/88-venv/bin/python
