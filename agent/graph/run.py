@@ -3034,7 +3034,7 @@ def node_review(state: State) -> dict:
                     break
                 (rt.design / k).write_text(v)
         # owner hand edits: any change since the agent's snapshot (the agent does nothing while paused)
-        edits = ownership.hand_edits(rt.design, snap["manifest"])
+        edits = ownership.hand_edits(rt.design, snap["manifest"], harness=ownership.load_harness_writes(rt.run_dir))      # brief 348
         if edits:
             rt.snaps.take(n, st.name, note="owner hand edit: " + ", ".join(edits)[:120], author="owner")
             ownership.record(rt.design, "owner", st.name, "supplied architecture" if supplied else "hand edit",
@@ -3302,12 +3302,14 @@ def write_paused_record(rt: Runtime, state: dict, pending: dict) -> dict:
     with docs on, the DOC step (doc.json, ``signed_off`` false). Resuming the run writes the final record over them."""
     paused = {"kind": "hardware approval", "stage": pending.get("stage"), "stage_name": pending.get("stage_name"),
               "fails": pending.get("fails"), "resume": f"python -m agent resume {rt.run_id} --reply '{{\"decision\": \"approve\"}}'"}
+    before = ownership.manifest(rt.design)
     if rt.cfg.docs == "on":
         _doc_step(rt, state, PAUSE_STOP, paused)
     else:
         s = summary(rt, state)
         s.update(paused=paused, stop=PAUSE_STOP, clean_stop=False)
         (rt.run_dir / "summary.json").write_text(json.dumps(s, indent=1))
+    ownership.save_harness_writes(rt.run_dir, before, ownership.manifest(rt.design))        # brief 348: the record's own files are not the owner's hand edits
     return paused
 
 
