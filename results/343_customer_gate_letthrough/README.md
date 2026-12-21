@@ -25,7 +25,18 @@
 2. **Plants:** on copies of three passing designs (p3 crc, p2 bram, p5 async fifo; the 333 folders were only read), apply the plant, re-run the design's own simulation, rebuild the trace with `agent.graph.run.trace_record(stage=9)` and run `customer_ledger.gate_for_design(stage=9)`. The unplanted copies reproduce `ok` first.
 3. **Replay of the proposal:** `python -m flow.gate_replay --expect expect_stale_gate.yaml` in a scratch worktree with the one-check change.
 
-## Known limits
+## Reproduce
+
+- Plants (no simulator needed, the fixtures are the post-plant ledger, spec and trace): `python3 -m pytest -q flow/tests/test_343_customer_gate_plants.py`
+  (10 passed, 4 xfailed at merge).
+- Re-plant from the kept designs: `python3 results/343_customer_gate_letthrough/plants.py`, then `make_fixtures.py` (needs the 333 run folders, which are
+  not published, and iverilog).
+- Judged table: `python3 results/343_customer_gate_letthrough/judge.py <run label> <record dir> <out json>` per run (Claude Code CLI, Haiku 5.5, effort low,
+  through `agent/models/claude_cli.py`), then `judged_table.py`.
+- Proposal replay: apply `proposal_stale_and_missing_trace.diff` on a scratch branch and run `python -m flow.gate_replay --expect
+  results/343_customer_gate_letthrough/expect_stale_gate.yaml` (local only: the corpus run folders are not published).
+
+## Known gaps and limits
 
 - The judge is a small model at low effort and is noisy on borderline cases (the same 4-pass-for-200 statement is changed in 1 of 3 samples in each of the two p2 runs; one sample also called attempt 2's R3 changed); the table gives both the majority and the any-sample count. The judge only saw statements the matcher counts lost (40 of 255); matcher-changed (32 in the five attempt-3 runs) was not judged, so a changed statement the matcher called carried is not covered.
 - Coverage evidence is deferred in the replay of the plants, as in the original runs (`defer: hardware, coverage`; no Verilator coverage here), so a coverage-based check would not see P08 in this setup. Formal results are not present (SymbiYosys not installed); the requirements that name `formal` are re-planned to simulation in the testplan, as in the runs.
