@@ -1798,6 +1798,8 @@ def _quartus_hw(s: Session, action: str) -> tuple[Path, str, dict[str, Any]]:
         raise SecurityError("hardware-build", "no finished base build with passing gates and one .sof; build first")
     rd = getattr(s, "permissions_run_dir", None)
     pol = P.Policy.load(Path(rd)) if rd else None
+    if pol is None:                                     # without it the single-use check in tool_gate did not run, so a spent approval would count again
+        raise SecurityError("hw-approval", "no approval can be checked: this session has no readable permissions record; nothing is loaded without one")
     by_rule = pol is not None and all(pol.base(a)[0] == P.ALLOW for a in P.HW_APPROVAL_ACTIONS)
     sha = (g.get("bitstream") or {}).get("sha256") if by_rule else ((P.read_hw_approval(Path(rd)) or {}).get("bitstreams") or {}).get(f"base/{sofs[0].name}") if rd else None
     if not sha:
@@ -1823,11 +1825,17 @@ def bringup(s: Session) -> dict:
     return {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "bringup": res, **pre}
 
 
+PROGRAMMER_WORDS = re.compile(r"quartus_(pgm|cpf|jli|stp)|jtagconfig|jtagd\b|openocd|openFPGALoader|\.(pof|jic|rpd|jam|jbc)\b", re.I)
+
+
 def _quartus_bringup(s: Session) -> dict:
     """The bring-up of a board Quartus builds (flow/quartus/bringup.py): no ILA, so no hw_checks.py; the approved hash goes with the call."""
     if not list((s.design / "tests").glob("test_*_hw.py")):
         raise SecurityError("hardware-bringup", "the design has no tests/test_*_hw.py for bring-up")
-    _refuse_on_scan(s, python=False, hdl=True)
+    _refuse_on_scan(s, python=True, hdl=True)
+    for f in sorted(p for p in s.design.rglob("*.py") if "build" not in p.relative_to(s.design).parts):     # these files run on the PC the cable is attached to
+        if m := PROGRAMMER_WORDS.search(f.read_text(errors="replace")):
+            raise SecurityError("source-scan", f"refused: {_rel(s, f)} names {m.group(0)!r}; a design's Python never drives a programmer or names a flash image")
     _, sha, pre = _quartus_hw(s, "bringup")
     out = s.design / "build" / "bringup"
     f = out / f"{s.design.name}_bringup.json"

@@ -23,6 +23,8 @@ checksum stored in each was the JTAG usercode its assembler report names, and th
 
 ## Reproduce
 
+The tests need no board, no Quartus and no key; the replay reads the kept run folders on the owner's PC and changes nothing.
+
 ```
 .venv/bin/python -m pytest -q flow/tests/test_353_program_sof.py flow/tests/test_353_de10_bringup.py agent/tests/test_353_stage9.py
 .venv/bin/python -m flow.gate_replay --expect results/353_de10_bringup/expect.yaml

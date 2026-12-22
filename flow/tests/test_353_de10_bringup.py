@@ -163,7 +163,7 @@ def test_changed_sources_a_failed_gate_and_a_missing_stamp(bench):
     pr = t.d / "build" / "base" / "prepare.json"
     keep = pr.read_text()
     pr.write_text(json.dumps({**json.loads(keep), "generics": {}}))
-    failed(t.run(), "build_ok", "BUILD_STAMP")
+    failed(t.run(), "build_ok", "BUILD_STAMP", design_fault=True)
     pr.write_text(keep)
     (t.d / "design.sdc").write_text("# edited\n")
     failed(t.run(), "build_ok", "sources")
@@ -173,7 +173,7 @@ def test_changed_sources_a_failed_gate_and_a_missing_stamp(bench):
 def test_the_spec_and_the_rtl_must_agree_on_the_design_id(bench):
     t = bench()
     (t.d / "spec.yaml").write_text("design_id: 0x11111111\n")
-    failed(t.run(), "build_ok", "0x11111111")
+    failed(t.run(), "build_ok", "0x11111111", design_fault=True)
 
 
 def test_a_failing_design_test_is_the_designs(bench):
@@ -182,10 +182,24 @@ def test_a_failing_design_test_is_the_designs(bench):
     failed(t.run(), "uart_tests", loaded=True, design_fault=True)
 
 
+def test_a_board_that_goes_silent_during_the_tests_is_not_called_a_design_fault(bench):
+    t = bench()
+    (t.d / "tests" / "test_d_hw.py").write_text(HW_TEST.format(want="(p.WINDOW_BASE and sh.write(p.WINDOW_BASE + 0x7F, 0xDEAD))"))
+    real = t.board.model.feed
+
+    def feed(d):
+        if b"\xad\xde" in d:
+            t.board.mode = "silent"
+            return b""
+        return real(d)
+    t.board.model.feed = feed
+    failed(t.run(), "uart_tests", "no longer answers", loaded=True, design_fault=False)
+
+
 def test_no_hardware_tests_is_a_failure_unless_the_caller_says_identity_only(bench):
     t = bench()
     (t.d / "tests" / "test_d_hw.py").unlink()
-    failed(t.run(), "build_ok", "test_*_hw.py")
+    failed(t.run(), "build_ok", "test_*_hw.py", design_fault=True)
     r = t.run("--identity-only")
     assert r["pass"] and r["identity_only"] is True and "uart_tests" not in r["steps"]
 

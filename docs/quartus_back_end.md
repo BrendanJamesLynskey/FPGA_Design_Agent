@@ -28,8 +28,8 @@ NUM_PARALLEL_PROCESSORS), `MEM_MAX` (default `3G`), `MIN_AVAIL_GB` (default 4; b
 
 `FDA_STOP_AFTER` (brief 352): `rtl` elaborates only, `synth` stops after synthesis and the structure checks, anything else runs to the `.sof`.
 
-Only the `base` variant exists. `ila`, `both`, `program` and `program-ila` are refused with a message: there is no Signal Tap variant
-and no `quartus_pgm` path yet.
+Only the `base` variant exists. `ila`, `both`, `program` and `program-ila` are refused with a message: there is no Signal Tap variant,
+and this script only builds (loading is `flow/bringup.py`'s, below).
 
 ## How a design is dispatched
 
@@ -134,7 +134,7 @@ The tests are seeded faults in synthetic form: a missing synchroniser, a raw res
 
 The run summary (`not_judged`, `debug_build: "not available"`) and the stage 9 page list by name every check a Vivado run is judged on and this one is not:
 the gates marked "not judged" above, the standards rules that read a Vivado report (STD-CLK-03, STD-CDC-02, STD-METH-01), the synthesis report rules
-(RPT-LL-02, RPT-CS-02, RPT-LOG-03), resource use against the architecture's prediction, the debug build and board bring-up. A stage passes on the
+(RPT-LL-02, RPT-CS-02, RPT-LOG-03), resource use against the architecture's prediction, the debug build, power and operating conditions on the board, and board bring-up while it has not passed. A stage passes on the
 gates that exist; it is not evidence about the ones that do not.
 
 ## Proof designs and seeded faults (`flow/quartus/proof/`)
@@ -191,8 +191,11 @@ In an agent run stage 9 gives the command the hash of the owner's approval. `flo
 | `uart_tests` | the design's `tests/test_*_hw.py`. `--identity-only` leaves this out, for a design that has none, and the record says so |
 | `still_alive` | after two seconds: the same identity, the scratch value kept, no UART errors counted |
 
-Only a failure of the design's own tests (`design_fault`) sends an agent run back to its RTL. Every load and refusal is a line in `hw_audit.jsonl` in the log directory. `flow/quartus/program_sof.py` is
+An agent run goes back to its design only when the record says `design_fault`: its tests fail while the board still answers as this design, or its build lacks a build stamp or a readable design ID. Anything
+else stops the run with its reason, because no change of RTL is known to cure it; a design that hangs its own shell looks the same as a loose wire and stops too. Every load and refusal is a line in `hw_audit.jsonl` in the log directory. `flow/quartus/program_sof.py` is
 the one place that starts the programmer; it accepts no `.pof`, `.jic` or `.rpd`, under any name, and has no flash, erase, key or fuse option.
+
+If the bring-up process is killed, `_handoff/board.lock` stays, with its process number in the text: check that the process is gone, then remove that lock.
 
 ### Local set-up
 

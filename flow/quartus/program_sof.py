@@ -243,7 +243,10 @@ def load_sof(sof: Path, approved_sha256: str, board: str, cable: str, log_dir: P
     except ProgramError as e:
         audit("load_failed" if started else "refused", refused=not started, why=str(e))
         raise
-    audit("loaded", idcode=idcode, checksum=info["checksum"])
+    try:
+        audit("loaded", idcode=idcode, checksum=info["checksum"])
+    except OSError as e:
+        raise ProgramError(f"the image was loaded, but the audit line could not be written: {e.strerror}", True) from None
     return {"pass": True, "target": "sram", "board": board, "file": Path(sof).name, "cable": cable, "idcode": idcode, "approval": approval, **info}
 
 

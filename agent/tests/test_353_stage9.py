@@ -170,6 +170,52 @@ def test_the_file_swapped_after_the_approval_is_not_loaded(bench, rt, monkeypatc
     assert "not the approved" in v["stop"] and not t.loaded.exists()
 
 
+@pytest.mark.parametrize("br, bench_side, says", [
+    ({"pass": False, "steps": {}, "failed_step": "discover", "image_loaded": False}, True, "nothing was sent"),
+    ({"pass": False, "steps": {}, "failed_step": "program_base", "image_loaded": None}, True, "not known"),
+    ({"pass": False, "failed_step": "bringup", "why": "timeout"}, True, "not known"),              # killed: no record, so nothing is claimed
+    ({"pass": False, "failed_step": "hardware-board", "image_loaded": False}, True, "nothing was sent"),
+    ({"pass": False, "steps": {}, "failed_step": "uart_tests", "design_fault": True}, False, ""),
+    ({"pass": False, "failed_step": "hardware-bringup"}, False, ""),                               # missing test files: their writer repairs them
+    ({"pass": False, "failed_step": "source-scan"}, False, ""),
+])
+def test_what_counts_as_the_benchs_problem(br, bench_side, says):
+    assert gr.bench_problem(br) is bench_side and says in gr.bench_stop(br)
+
+
+def test_a_spent_approval_without_a_readable_policy_is_refused(bench, rt):  # noqa: F811
+    from agent.core import tools as T
+    from agent.core.security import SecurityError
+    t = bench()
+    rt.session.runner.run("build", ["x", str(rt.design), "base"], ROOT)
+    (rt.design / "build" / "base" / "gates.json").write_text(json.dumps({"pass": True}))
+    P.approve_hardware(None, rt.run_dir, rt.design, rt.run_id, "owner")
+    P.mark_hw_approval_used(rt.run_dir)
+    (rt.run_dir / "permissions.json").unlink(missing_ok=True)
+    rt.session.stage, rt.session.permissions_run_dir = "configuration-and-debug", str(rt.run_dir)
+    with pytest.raises(SecurityError, match="permissions record"):
+        T.bringup(rt.session)
+    assert not t.calls()
+
+
+@pytest.mark.parametrize("line", ["import subprocess", "CMD = 'quartus_pgm -o p;x'", "F = 'top.pof'"])
+def test_a_hardware_test_that_could_reach_the_programmer_is_refused(bench, rt, line):  # noqa: F811
+    from agent.core import tools as T
+    from agent.core.security import SecurityError
+    t = bench()
+    p = rt.design / "tests" / "test_a_hw.py"
+    p.write_text(line + "\n" + p.read_text())
+    rt.session.stage = "configuration-and-debug"
+    with pytest.raises(SecurityError, match="refused"):
+        T.bringup(rt.session)
+    assert not t.calls()
+
+
+def test_the_runner_passes_the_board_settings_on():
+    from agent.core.runner import ENV_KEEP
+    assert {"FDA_BOARDS_FILE", "FDA_QUARTUS_ROOT", "BOARD_LOCK", "HIL_LOCK_HELD"} <= set(ENV_KEEP) and "FDA_QUARTUS_PGM_BIN" not in ENV_KEEP
+
+
 @pytest.mark.parametrize("tool", ["program", "bringup"])
 def test_the_board_tools_need_an_approval_on_record(bench, rt, tool):  # noqa: F811
     from agent.core import tools as T

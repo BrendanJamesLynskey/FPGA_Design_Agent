@@ -2570,9 +2570,20 @@ def spec_test_gate(rt: Runtime) -> dict:
     return spectest.gate(rt.design, rt.cfg.board, rt.session.runner, role, tri, max_loops=rt.cfg.spectest_max_loops)
 
 
+#: Refusals of the bring-up tool that no repair visit can cure: the bench, or the permission. Every other refusal is about the design's files and is repaired as before.
+BENCH_RULES = frozenset({"hardware-board", "hw-approval", "hw-approval-used", "hw-approval-hash", "permission-denied", "permission-not-granted", "hardware-budget"})
+
+
+def bench_problem(br: dict) -> bool:
+    """Brief 353: did this bring-up fail for a reason outside the design? A record says so itself (``design_fault``); a refusal has a rule; a run that left no record is one."""
+    if br.get("pass") is True or br.get("design_fault"):
+        return False
+    return "steps" in br or br.get("failed_step") in BENCH_RULES or br.get("failed_step") == "bringup"
+
+
 def bench_stop(br: dict) -> str:
     """Brief 353: the stop of a stage-9 visit whose bring-up failed for a reason outside the design (the record's ``design_fault`` is not true)."""
-    sent = {True: "the image was loaded", None: "whether the image was loaded is not known"}.get(br.get("image_loaded", False), "nothing was sent to the board")
+    sent = {True: "the image was loaded", False: "nothing was sent to the board"}.get(br.get("image_loaded"), "whether the image was loaded is not known")
     return f"board bring-up did not complete at {br.get('failed_step')}: {str(br.get('why') or 'no reason recorded')[:400]} ({sent}; the build itself is unchanged; approve again when the bench is ready)"
 
 
@@ -2990,7 +3001,9 @@ def _node_gate(state: State) -> dict:
             br = dispatch(rt.session, "bringup", {}) or {}
             ev["bringup"] = br.get("bringup") or {"pass": False, "failed_step": br.get("rule") or "bringup",
                                                   "why": str(br.get("output", ""))[:300]}
-            if transport_of(rt) == "uart_no_ila" and (ev["gates_base"] or {}).get("pass") is True and ev["bringup"].get("pass") is not True and not ev["bringup"].get("design_fault"):
+            if br.get("rule") and transport_of(rt) == "uart_no_ila":
+                ev["bringup"].setdefault("image_loaded", False)         # refused before the bring-up started
+            if transport_of(rt) == "uart_no_ila" and (ev["gates_base"] or {}).get("pass") is True and bench_problem(ev["bringup"]):
                 out["stop"] = bench_stop(ev["bringup"])                 # brief 353: no board, no adapter, a held lock, a load that was not confirmed: no change of RTL cures it
             ev["signoff"] = dispatch(rt.session, "gates", {"kind": "verif"}).get("gates")      # traceability with the board result
             if _policy(rt) is not None:

@@ -10,14 +10,13 @@
   still_alive   after a pause: the same identity, the scratch value kept, no UART errors counted
 
 The record has the fields of every bring-up, plus ``image_loaded`` (false: nothing was sent to the device; null: the programmer ran and its result is not known) and
-``design_fault`` (true only when the design's own tests failed: anything else is the bench's, and no change of RTL would cure it).
+``design_fault`` (true when the design's own files are the cause: its tests fail while the board still answers, or its build lacks what a bring-up needs; false for anything else, which a change of RTL is not known to cure).
 
 What proves which image answered: BUILD_STAMP is a hash of the sources and constraints, so it names the design, not the exact file: two builds of the same sources give the same stamp.
 BUILD_ID (register 0x05) is AMD's USR_ACCESS word and reads 0 here. The exact file is tied down by the SHA-256 check and the programmer's own checksum line, at the moment of loading."""
 from __future__ import annotations
 
 import json
-import re
 import sys
 import time
 from pathlib import Path
@@ -64,12 +63,14 @@ class QuartusRun(B.Run):
             raise B.StepFailed("the sources or constraints changed since the build: build again and have the new file approved")
         stamp = str(prep.get("build_stamp") or "")
         if str((prep.get("generics") or {}).get("BUILD_STAMP")) != str(int(stamp or "0", 16)):
+            self.res["design_fault"] = True
             raise B.StepFailed("the build carries no BUILD_STAMP (the top has no such parameter), so the board could not say what it was built from")
         self.expected = {"design_id": self.design_id(files), "build_stamp": int(stamp, 16)}
         self.res["build_stamp"] = stamp
         self.sof = b / str((gates.get("bitstream") or {}).get("file") or f"{prep['top']}.sof")
         _, info = ps.check_file(self.sof, self.approved, str(self.board_name))
         if not self.identity_only and not list((self.design / "tests").glob("test_*_hw.py")):
+            self.res["design_fault"] = True
             raise B.StepFailed("the design has no tests/test_*_hw.py, so its function could not be checked")
         return {"pass": True, "gates": True, **info}
 
@@ -79,6 +80,7 @@ class QuartusRun(B.Run):
         texts = {str(f): dc._strip_comments(f.read_text(errors="replace"), "vhdl" if f.suffix.lower() in (".vhd", ".vhdl") else "sv") for f in files if f.suffix.lower() in dc.HDL_SUFFIX}
         vals = {r["value"] for r in dc.design_id_bindings(texts) if r["value"] is not None}
         if len(vals) != 1:
+            self.res["design_fault"] = True
             raise B.StepFailed(f"the DESIGN_ID could not be read from the RTL ({len(vals)} literal values on the shell instance)")
         got = vals.pop()
         f = self.design / "spec.yaml"
@@ -86,6 +88,7 @@ class QuartusRun(B.Run):
             import yaml
             want = (yaml.safe_load(f.read_text()) or {}).get("design_id")
             if want is not None and int(str(want), 0) != got:
+                self.res["design_fault"] = True
                 raise B.StepFailed(f"spec.yaml gives design_id 0x{int(str(want), 0):08X}, the RTL 0x{got:08X}")
         return got
 
@@ -126,8 +129,21 @@ class QuartusRun(B.Run):
         return out
 
     def quartus_tests(self) -> dict[str, Any]:
-        r = self.uart_tests()
-        self.res["design_fault"] = not r["pass"] and not re.search(r"no valid response|SerialException|could not open port", str(r.get("why")))
+        """The design's tests. When they fail, the shell is asked for its identity again: if it still answers as this design, the link and the board are well and the
+        failure is the design's (or its tests'); if not, the wiring, the power or a hung shell is the cause, and which of them is not known here."""
+        try:
+            r = self.uart_tests()
+        except Exception as e:                       # noqa: BLE001 (a test that never ends, a port that went away)
+            r = {"pass": False, "why": self.scrub(f"{type(e).__name__}: {e}")[:600]}
+        if not r["pass"]:
+            try:
+                with FpgaShell.open(self.board["uart"]) as sh:
+                    got = sh.identify()
+                self.res["design_fault"] = all(got[k] == v for k, v in self.expected.items())
+            except Exception:                        # noqa: BLE001
+                self.res["design_fault"] = False
+            if not self.res["design_fault"]:
+                r["why"] = f"{r.get('why')}; and afterwards the board no longer answers as this design (wiring, power, or a design that hangs its shell)"
         return r
 
     def quartus_alive(self) -> dict[str, Any]:
