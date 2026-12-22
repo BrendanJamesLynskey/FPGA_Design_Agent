@@ -30,12 +30,15 @@ from typing import Any, Protocol
 ROOT = Path(__file__).resolve().parents[1]
 REG_ID, REG_BUILD, REG_SCRATCH = 0x000, 0x004, 0x008
 M32 = 0xFFFFFFFF
-TRANSPORTS = ("uart", "jtag_bus")
+TRANSPORTS = ("uart", "jtag_bus", "uart_no_ila")
 SENTINEL = 0x5EED_F0B0
 
 
 def transport(board: dict[str, Any]) -> str:
-    """``jtag_bus`` for a board file with no ``uart:`` block whose ``host_access`` names the JTAG register bus, else ``uart``."""
+    """``jtag_bus`` for a board file with no ``uart:`` block whose ``host_access`` names the JTAG register bus, else ``uart``;
+    ``uart_no_ila`` for a board Quartus builds: the test shell's UART on two pins, and no debug build (brief 352)."""
+    if board.get("flow") == "quartus":
+        return "uart_no_ila"
     ha = str(board.get("host_access") or "").lower()
     if not board.get("uart") and "jtag" in ha and ("bscane" in ha or "register bus" in ha or "no pl uart" in ha):
         return "jtag_bus"

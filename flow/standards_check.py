@@ -9,6 +9,7 @@ Every rule has an id, a stage (``rtl`` runs on the sources, ``post_synth`` on th
     fail         checked, findings listed (file, line, message)
     warn         checked, findings listed as warnings; they do not fail the check (only STD-INIT-01 with
                  ``rtl.initial_values: warn``)
+    not_judged   a rule that reads a report this board's vendor flow does not write (brief 352: Quartus); neither a pass nor a failure
     not_run      a checkable rule whose tool is missing here (Verilator, Yosys) or whose report is absent;
                  counts as a failure (an unchecked rule is not a pass)
     review_only  cannot be checked by a program; listed so the human reviewer sees it
@@ -499,6 +500,7 @@ class Check:
         self.warnings: dict[str, list[Finding]] = {r: [] for r in RULES}
         self.notes: dict[str, str] = {}
         self.not_run: dict[str, str] = {}
+        self.not_judged: dict[str, str] = {}
         self.arch = arch_mod.load(self.design) if (self.design / "architecture.yaml").is_file() else {}
         self.rtl_files = sorted(glob.glob(str(self.design / "rtl" / "*.sv")) + glob.glob(str(self.design / "rtl" / "*.v")))
         self.vhdl_error: str | None = None
@@ -1453,6 +1455,10 @@ class Check:
             for r in ("STD-CLK-03", "STD-CDC-02", "STD-METH-01"):
                 self.not_run[r] = f"no post-synthesis reports in build/{self.variant}"
             return
+        if g.get("vendor") == "quartus":          # brief 352: these rules read Vivado reports; said by name, never counted as a pass
+            for r in ("STD-CLK-03", "STD-CDC-02", "STD-METH-01"):
+                self.not_judged[r] = "reads a Vivado report; this board is built by Quartus, which has no counterpart with this meaning"
+            return
         gg = ps.get("gates") or {}
         if "post_synth_cdc_no_critical" not in gg:
             self.not_run["STD-CDC-02"] = "cdc_synth.rpt was not written (a build before brief 05d)"
@@ -1509,6 +1515,8 @@ class Check:
                 status = "review_only"
             elif stage not in stages:
                 status = "not_run" if False else "skipped"
+            elif rid in self.not_judged:
+                status = "not_judged"
             elif rid in self.not_run and not self.findings[rid]:
                 status = "not_run"
             else:
@@ -1516,7 +1524,8 @@ class Check:
             rules.append({"id": rid, "stage": stage, "title": title, "how": how, "status": status,
                           "findings": [f.as_dict() for f in self.findings[rid]],
                           **({"warnings": [f.as_dict() for f in self.warnings[rid]]} if self.warnings[rid] else {}),
-                          **({"why_not_run": self.not_run[rid]} if status == "not_run" else {})})
+                          **({"why_not_run": self.not_run[rid]} if status == "not_run" else {}),
+                          **({"why_not_run": self.not_judged[rid]} if status == "not_judged" else {})})
         checked = [r for r in rules if r["status"] in ("pass", "warn", "fail", "not_run")]
         by_stage = {s: all(r["status"] in ("pass", "warn") for r in checked if r["stage"] == s) for s in ("rtl", "post_synth")
                     if s in stages}
@@ -1559,7 +1568,7 @@ def main(argv: list[str] | None = None) -> int:
             "id": "STD-ARCH-00", "stage": "rtl", "title": RULES["STD-ARCH-00"][1], "how": "", "status": "fail",
             "findings": [{"file": "", "line": 0, "message": f"the checker could not read the design: {type(e).__name__}: {e}"}]}]}
     for r in res["rules"]:
-        tag = {"pass": "ok  ", "warn": "warn", "fail": "FAIL", "not_run": "NOT RUN", "review_only": "review", "skipped": "-"}[r["status"]]
+        tag = {"pass": "ok  ", "warn": "warn", "fail": "FAIL", "not_run": "NOT RUN", "not_judged": "not judged", "review_only": "review", "skipped": "-"}[r["status"]]
         print(f"{tag:7} {r['id']}: {r['title']}")
         for f in r["findings"]:
             print(f"          {f['file']}:{f['line']}: {f['message']}")

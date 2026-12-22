@@ -929,7 +929,7 @@ def build(s: Session, until: str = "bitstream", variant: str = "base") -> dict:
     rj = bdir / "run.json"
     if rj.is_file():
         run = json.loads(rj.read_text())
-        info = {k: run.get(k) for k in ("exit_code", "wall_s", "vivado_version", "build_stamp", "stages_s",
+        info = {k: run.get(k) for k in ("exit_code", "wall_s", "quartus_version" if quartus else "vivado_version", "build_stamp", "stages_s",
                                          "scope_anon_peak_mib", "scope_oom_kills")}
     if r.returncode == 0 and pre is not None and until != "rtl":       # brief 325: an elaboration alone is no evidence that the design synthesises
         try:
@@ -998,7 +998,8 @@ def gates(s: Session, kind: str = "stages", variant: str = "base") -> dict:
         return _stale_note(s, {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "gates": data}, "sim")
     bdir = s.design / "build" / variant
     (bdir / "gates.json").unlink(missing_ok=True)
-    r = s.runner.run("gates", [PY, str(s.root / "flow" / "gates.py"), str(bdir), "--json", str(bdir / "gates.json")],
+    script = s.root / "flow" / ("quartus/gates.py" if quartus_board(s) else "gates.py")       # brief 352
+    r = s.runner.run("gates", [PY, str(script), str(bdir), "--json", str(bdir / "gates.json")],
                      s.root, timeout=300)
     data = _read_json(bdir / "gates.json")
     res = {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "variant": variant,
@@ -1649,6 +1650,8 @@ def program(s: Session, variant: str = "base", target: str = "sram") -> dict:
     if target != "sram" or FLASH_WORDS.search(target):
         raise SecurityError("hardware-flash", "refused: only the volatile SRAM is programmed; flash and configuration "
                                               "memory need the owner's explicit yes and are not available to the agent")
+    if quartus_board(s):
+        return _no_quartus_board(s, "program")
     pre = _hw_common(s, "program", [variant])
     out = s.design / "build" / "hw_program.json"
     r = s.runner.run("program", [PY, str(s.root / "flow" / "program.py"), str(s.design), variant, "--json", str(out)],
@@ -1657,10 +1660,18 @@ def program(s: Session, variant: str = "base", target: str = "sram") -> dict:
     return {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "program": data, **pre}
 
 
+def _no_quartus_board(s: Session, what: str) -> dict:
+    """Brief 352: no board action exists for a Quartus build yet. Said as not available, so no record reads it as a bring-up that failed or passed."""
+    return {"ok": False, "returncode": 2, "not_available": True,
+            "output": f"{what}: not available on this board: the flow does not program a board built by Quartus yet; nothing was sent to any board"}
+
+
 @tool("bringup", "Run the design's bring-up on the board: program base, UART tests against the reference model, program "
                  "ila, ILA captures, check the design is still alive (flow/bringup.py). Same preconditions as program.",
       {}, hardware=True)
 def bringup(s: Session) -> dict:
+    if quartus_board(s):
+        return _no_quartus_board(s, "bringup")
     if not (s.design / "hw_checks.py").is_file() or not list((s.design / "tests").glob("test_*_hw.py")):
         raise SecurityError("hardware-bringup", "the design has no hw_checks.py and tests/test_*_hw.py for bring-up")
     _refuse_on_scan(s, python=False, hdl=True)

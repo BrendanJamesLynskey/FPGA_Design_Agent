@@ -625,6 +625,11 @@ def transport_of(rt_or_cfg: Any) -> str:
     return host_transport.board_transport(cfg.board, ROOT)
 
 
+def no_ila_build(rt_or_cfg: Any) -> bool:
+    """The board has no debug build: the JTAG register bus boards, and a board Quartus builds (brief 352)."""
+    return transport_of(rt_or_cfg) != "uart"
+
+
 def no_shell_conventions(t: str) -> str:
     """CONVENTIONS for a design without the test shell: no shell source in build.yaml, no fpga_shell bullet, no shell in the test sources."""
     t = t.replace(_p("graph/run/no_shell_conventions_1"), "sources: [{design_rel}/rtl/*.sv]")
@@ -1745,7 +1750,7 @@ def node_work(state: State) -> dict:
                          role_allowed("rtl", n))
             if n == 9:                                  # then the bring-up tests, which need the probe names (planner item, 05d)
                 from flow import hw_dry_check
-                dry = hw_dry_check.check_design(rt.design, "jtag_bus" if jtag else "uart")
+                dry = hw_dry_check.check_design(rt.design, transport_of(rt))
                 own = [q for q in dry["problems"] if not q.startswith(("BRINGUP.md", "probes.yaml"))]
                 if jtag and not own:                              # brief 209a: every check against the mock bus, in the sandbox
                     mk = hw_mock_gate(rt)
@@ -2106,8 +2111,11 @@ def ensure_rtl_record(rt: Runtime, ev: dict, no_build: bool) -> None:
     ev.pop("rtl_record", None)
     if no_build:
         return
-    if ((ev.get("gates_base") or {}).get("stages") or {}).get("rtl", {}).get("ran"):
+    gb = ev.get("gates_base") or {}
+    if (gb.get("stages") or {}).get("rtl", {}).get("ran"):
         return
+    if gb.get("vendor") == "quartus" and (gb.get("stages") or {}).get("post_synth", {}).get("ran"):
+        return                                           # brief 352: Quartus's synthesis includes the elaboration and is that record
     if not (ev.get("lint") or {}).get("ok"):
         ev["rtl_record"] = {"started": False, "why": "lint does not pass, so the RTL cannot be elaborated yet; fix lint first"}
         return
@@ -2861,16 +2869,19 @@ def _node_gate(state: State) -> dict:
     elif n == 9:
         from flow import hw_dry_check
         jtag9 = transport_of(rt) == "jtag_bus"
-        ev["bringup_ready"] = hw_dry_check.check_design(rt.design, "jtag_bus" if jtag9 else "uart")     # before the approval pause, not after it
+        ev["bringup_ready"] = hw_dry_check.check_design(rt.design, transport_of(rt))     # before the approval pause, not after it
         if jtag9 and ev["bringup_ready"]["ok"]:                        # brief 209a: and every check against the mock bus
             mk = hw_mock_gate(rt)
             ev["hw_mock"] = mk
             if not mk["ok"]:
                 ev["bringup_ready"] = {"ok": False, "problems": ["the checks fail against the mock bus: " + mk["error"]]}
         ev["gates_base"] = _build(rt, "bitstream")["gates"]
-        if not jtag9:                                                  # a JTAG-bus design has no ILA build
+        if not no_ila_build(rt):                                       # a JTAG-bus design has no ILA build, nor has a Quartus board (brief 352)
             ev["gates_ila"] = _build(rt, "bitstream", "ila")["gates"]
         hw_ok = hw_authorised(rt, state)                               # brief 222: the approval a person gave, or a mode that allows it
+        if hw_ok and transport_of(rt) == "uart_no_ila":                # brief 352: approved, but no board action exists on this vendor yet: stop and say so, no repair visit
+            hw_ok = False
+            out["stop"] = "hardware approved, but programming this board is not available in the flow yet; nothing was sent to the board"
         if hw_ok:
             rt.session.stage = st.name
             br = dispatch(rt.session, "bringup", {}) or {}
@@ -2892,12 +2903,12 @@ def _node_gate(state: State) -> dict:
     if n == 9 and not hw_ok:
         from dataclasses import replace as _replace
         checked = _replace(st, gates=tuple(g for g in st.gates if g not in ("bringup", "signoff")
-                                           and not (g == "bitstream_ila" and transport_of(rt) == "jtag_bus")))
+                                           and not (g == "bitstream_ila" and no_ila_build(rt))))
         ok, fails = exit_check(checked, ev)
         if ok:                                   # everything but the board passes: ask before programming
             ok, fails = False, ["hardware: awaiting approval before programming"]
     else:
-        checked = dataclasses.replace(st, gates=tuple(g for g in st.gates if g != "bitstream_ila")) if (n == 9 and transport_of(rt) == "jtag_bus") else st
+        checked = dataclasses.replace(st, gates=tuple(g for g in st.gates if g != "bitstream_ila")) if (n == 9 and no_ila_build(rt)) else st
         if n == 2 and no_build:      # brief 261: only the gates of the services that are on; given artefacts are simulated, never built here
             drop = ({"stage_rtl", "report_gates"} if no_build else set()) | ({"standards_rtl", "constants"} if sim_only_mode else set()) | ({"model_contract", "verif_v3"} if given_tests_mode else set())
             checked = dataclasses.replace(st, gates=tuple(g for g in st.gates if g not in drop))
@@ -2999,6 +3010,9 @@ def node_review(state: State) -> dict:
         "hardware: awaiting approval before programming"]              # brief 329: also when an earlier approval is used up or the bitstream changed
     from agent.core import permissions as _P329
     hw_hashes = _P329.bitstream_hashes(rt.design) if hw_pause else None
+    if n == 9:
+        from agent.graph.stages import not_judged_lines
+        info["not_judged"] = not_judged_lines(ev)                      # brief 352: empty for a Vivado run
     if hw_hashes is not None:
         info["bitstream"] = hw_hashes                                  # brief 329 (E): the page shows what the approval will be bound to
     decision = {"decision": "approve", "by": "auto", "note": ""}
@@ -3920,6 +3934,17 @@ def _built_check_summary(rt: Runtime) -> dict:
             "verified_sources_sha256": rec.get("sha256")}
 
 
+def vendor_summary(state: dict) -> dict:
+    """Brief 352: for a run on a board Quartus builds: the vendor, the debug build as not available, and every check the run was not judged on, by name. Nothing for a Vivado run."""
+    from agent.graph.stages import not_judged_lines
+    ev = state.get("evidence") or {}
+    g = ev.get("gates_base") or {}
+    if g.get("vendor") != "quartus":
+        return {}
+    return {"vendor": "quartus", "debug_build": "not available", "not_judged": not_judged_lines(ev), "sof": g.get("bitstream"),
+            "pass_covers": "fewer checks than a Vivado pass: see not_judged"}
+
+
 def summary(rt: Runtime, state: dict) -> dict:
     hist = state.get("history") or []
     roles = rt.cfg.role_models()
@@ -3971,6 +3996,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "permissions": __import__("agent.core.permissions", fromlist=["x"]).summarise(rt.run_dir, _policy(rt)),      # brief 222: the mode and every gated decision
             **({"plan_estimate": json.loads((rt.run_dir / "plan_estimate.json").read_text())} if (rt.run_dir / "plan_estimate.json").is_file() else {}),
             "bringup": ((state.get("evidence") or {}).get("bringup") or {}).get("pass"),
+            **vendor_summary(state),
             **({"spec_test": __import__("agent.graph.spectest", fromlist=["x"]).record(rt.design)} if rt.cfg.spec_tests else {})}
 
 

@@ -193,6 +193,11 @@ def _stage_pass(gates: dict | None, flow_stage: str, only: set[str] | None = Non
     """``label`` names the build when it is not the base one (68F: "bitstream: did not run" alone did not say which
     build; the base build's own record had passed). The wording keeps "did not run": ``classify`` reads it."""
     st = ((gates or {}).get("stages") or {}).get(flow_stage) or {}
+    if (gates or {}).get("vendor") == "quartus":
+        q = _quartus_view(gates, flow_stage, st, only)
+        if isinstance(q, tuple):
+            return q
+        only = q
     if not st.get("ran"):
         who = f"{flow_stage} ({label})" if label else flow_stage
         err = (gates or {}).get("error")
@@ -205,6 +210,8 @@ def _stage_pass(gates: dict | None, flow_stage: str, only: set[str] | None = Non
         return False, [f"{flow_stage}:{n} missing" for n in sorted(only - set(g))]
     bad = [f"{flow_stage}:{n}" for n, ok in g.items()
            if (only is None or n in only) and not (skip and n in skip) and not ok]
+    if (gates or {}).get("vendor") == "quartus":
+        bad = [b + _quartus_why(gates, st, b.split(":", 1)[1]) for b in bad]
     if st.get("unconstrained_ports"):          # 05g follow-up: the repair visit sees WHICH ports, not only the gate's name
         from flow.gates import unconstrained_text
         bad = [b + (f" ({unconstrained_text(st['unconstrained_ports'])})" if "unconstrained" in b else "") for b in bad]
@@ -223,6 +230,55 @@ def _stage_pass(gates: dict | None, flow_stage: str, only: set[str] | None = Non
             kind = {"post_route:setup": "setup", "post_route:hold": "hold"}.get(b)
             bad += [f"cross-probe: {p['text']}" for p in xp.get("paths", []) if kind and p["kind"] == kind][:2]
     return not bad, bad
+
+
+# --- brief 352: a gates record of the Quartus back end (``vendor: quartus``) -------------------------------------------------------------------
+# A check that vendor cannot make is in the record's ``not_judged`` with the reason. It is neither a pass nor a failure: the stage is judged on the gates that exist,
+# and ``not_judged_lines`` puts every such check in the run summary and on the stage 9 page. A Vivado record has no ``vendor`` key and takes none of these paths.
+
+def _quartus_view(gates: dict, flow_stage: str, st: dict, only: set[str] | None) -> "tuple[bool, list[str]] | set[str] | None":
+    """The gates of ``only`` this record can judge, or the stage's whole result when the vendor has no such stage: the RTL stage is judged by the synthesis
+    that includes the elaboration, a separate placement stage by the routed result (stage 5 judges both)."""
+    stages = gates.get("stages") or {}
+    if not st.get("ran"):
+        ps = stages.get("post_synth") or {}
+        if flow_stage == "rtl" and ps.get("ran"):
+            ok = bool((ps.get("gates") or {}).get("post_synth_analysis_ok"))
+            return ok, [] if ok else ["rtl: synthesis failed" + _quartus_why(gates, ps, "post_synth_analysis_ok")]
+        if flow_stage in (gates.get("no_counterpart_stages") or {}) and (stages.get("post_route") or {}).get("ran"):
+            return True, []
+    dark = set(gates.get("not_judged") or {})
+    return only if only is None else {n for n in only if n not in dark or n in (st.get("gates") or {})}
+
+
+def _quartus_why(gates: dict, st: dict, gate: str) -> str:
+    """What the record says about a failed gate, for the repair visit."""
+    found = ((st.get("structure") or {}).get("findings") or {}).get(gate)
+    if found:
+        return " (" + "; ".join(str(x)[:300] for x in found[:4]) + ")"
+    pins = st.get("pins") or {}
+    text = {"post_synth_analysis_ok": [f"{e.get('id')}: {e.get('text')}" for e in gates.get("errors") or []],
+            "no_critical_warnings": [f"{c.get('id')}: {c.get('text')}" for c in st.get("critical_warnings") or []],
+            "pins_assigned": ["not in the board's pin list: " + ", ".join(pins["unassigned_ports"][:8])] if pins.get("unassigned_ports") else list(pins.get("unplaced") or [])[:8],
+            "post_route_clocks_defined": [m.get("text") for m in (st.get("clocks") or {}).get("messages") or []]}.get(gate)
+    if text is None and "unconstrained" in gate:
+        text = [f"{k} {v[0]}" for k, v in (st.get("unconstrained_paths") or {}).items() if any(v)]
+    return " (" + "; ".join(str(x)[:240] for x in text[:4]) + ")" if text else ""
+
+
+def not_judged_lines(ev: dict[str, Any]) -> list[dict[str, str]]:
+    """``[{check, why}]``: every check a Vivado run is judged on that this run was not, by name; empty for a Vivado run."""
+    g = ev.get("gates_base") or {}
+    if g.get("vendor") != "quartus":
+        return []
+    rows = [{"check": k, "why": str(v)} for k, v in (g.get("not_judged") or {}).items()]
+    rows += [{"check": r["id"], "why": str(r.get("why_not_run") or "")} for r in (ev.get("standards") or {}).get("rules") or [] if r.get("status") == "not_judged"]
+    return rows + [
+        {"check": "debug build (ILA)", "why": "not available: the Quartus back end has no debug build (no Signal Tap variant), so nothing inside the FPGA can be captured"},
+        {"check": "resource use against the architecture's prediction", "why": "the predictions are in Vivado's units (LUTs, block RAM tiles); not compared with logic elements and M9K blocks"},
+        {"check": "synthesis report rules (RPT-LL-02, RPT-CS-02, RPT-LOG-03)", "why": "they read Vivado's timing, control-set and synthesis reports"},
+        {"check": "board bring-up", "why": "not available: programming this board is not in the flow yet"},
+    ]
 
 
 def rtl_record_line(rec: dict) -> str:
@@ -386,6 +442,14 @@ def exit_check(stage: Stage, ev: dict[str, Any]) -> tuple[bool, list[str]]:
             ok1, w1 = _stage_pass(ev.get("gates_base"), "post_synth", only={"post_synth_drc_clean"})
             ok2, w2 = _stage_pass(ev.get("gates_base"), "post_route", only=_DRC_RULES)
             ok, why = ok1 and ok2, w1 + w2
+            gb = ev.get("gates_base") or {}
+            if gb.get("vendor") == "quartus":            # brief 352: the clock, reset and structure rules that vendor has are judged here too
+                from flow.quartus.structure import GATES as _QS
+                have = set(((gb.get("stages") or {}).get("post_synth") or {}).get("gates") or {})
+                ok3, w3 = _stage_pass(gb, "post_synth", only=set(_QS) & have)
+                ok, why = ok and ok3, why + w3
+                if not ((gb.get("stages") or {}).get("post_route") or {}).get("ran"):
+                    ok, why = False, why + ["post_route: did not run"]
         elif g == "bitstream_ila":
             ok, why = _stage_pass(ev.get("gates_ila"), "bitstream", label="debug build with the ILA")
         elif g == "bringup_ready":
@@ -471,7 +535,11 @@ def _classify_text(stage: Stage, fails: list[str]) -> str | None:
     if stage.n == 5:
         return "timing"
     if stage.n == 6:
+        if any(k in text for k in ("post_route_clocks_defined", "pins_assigned", "io_rules_clean")):
+            return "constraints"             # brief 352: gates only the Quartus back end writes
         return "constraints" if "unconstrained" in text or "cdc" in text or "bus_skew" in text else "rtl"   # brief 308: a skew or MTBF finding is the constraints' (set_bus_skew, max_delay, async groups)
+    if stage.n == 8 and "post_synth:post_synth_" in text and any(k in text for k in ("_synchronised", "structure_rules_clean")):
+        return "rtl"                         # brief 352: a missing synchroniser, a gated clock or a latch is the RTL's
     if stage.n == 7:
         return "rtl"
     if stage.n == 9:

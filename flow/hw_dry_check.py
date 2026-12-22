@@ -79,9 +79,12 @@ def check_jtag_design(design: Path) -> dict[str, Any]:
 def check_design(design: Path, transport: str = "uart") -> dict[str, Any]:
     if transport == "jtag_bus":
         return check_jtag_design(design)
+    ila = transport != "uart_no_ila"          # brief 352: a board with no debug build needs neither hw_checks.py (the ILA captures) nor probes.yaml
     probs: list[str] = []
     hc = design / "hw_checks.py"
-    if not hc.is_file():
+    if not ila:
+        pass
+    elif not hc.is_file():
         probs.append("hw_checks.py does not exist (flow/bringup.py imports it for the ILA captures)")
     elif (tree := _parse(hc, probs)) is not None:
         names = {t.id for n in tree.body if isinstance(n, (ast.Assign, ast.AnnAssign))
@@ -141,7 +144,9 @@ def check_design(design: Path, transport: str = "uart") -> dict[str, Any]:
         if missing:
             probs.append("BRINGUP.md has no section for: " + ", ".join(missing))
     pr = design / "probes.yaml"
-    if not pr.is_file():
+    if not ila:
+        pass
+    elif not pr.is_file():
         probs.append("probes.yaml does not exist")
     else:
         try:
