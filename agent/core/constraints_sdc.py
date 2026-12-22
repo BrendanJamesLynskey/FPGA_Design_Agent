@@ -230,12 +230,16 @@ def check_sdc_safety(text: str) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     known: set[str] = set()
     for n, raw in enumerate(text.splitlines(), 1):
-        code = "" if raw.lstrip().startswith("#") else raw.split("#", 1)[0]
+        # Tcl reads # as a comment only where a command starts: at the line's start or after a semicolon. Anywhere else the rest of the line still runs.
+        code = "" if raw.lstrip().startswith("#") else re.split(r";\s*#", raw, maxsplit=1)[0]
         if not code.strip():
             continue
 
         def add(msg: str, rule: str = "FDA-CON-6") -> None:
             out.append({"rule": rule, "line": n, "text": raw.strip(), "message": msg})
+
+        if "#" in code or ('"' in code and "#" in raw):
+            add("a # inside a command is not a comment in Tcl: put the comment on its own line above the command, or after a semicolon")
 
         m = re.match(r"\s*set\s+(\w+)\s+\[\s*(get_\w+|all_\w+)\b", code)
         if m:
@@ -260,6 +264,17 @@ def check_sdc_safety(text: str) -> list[dict[str, Any]]:
         if re.search(r"\{[^}]*\[\s*(exec|source|eval|open|file)\b", code):
             add("a command substitution inside braces is not allowed")
     return out
+
+
+BLOCKING = ("FDA-SDC-1", "FDA-SDC-2", "FDA-SDC-3", "FDA-CON-1", "FDA-CON-6", "FDA-CON-7")
+
+
+def build_blockers(design: Path, constraint_files: list[Path], board_dir: Path) -> list[dict[str, Any]]:
+    """What makes a build, or an earlier build's reports, worthless as evidence: an XDC, a command outside the allow-list, or a board clock that is missing,
+    has the wrong period or has no uncertainty (setup and hold would then be judged against the wrong clock)."""
+    out = xdc_findings(design, constraint_files)
+    text = "\n".join(f.read_text(errors="replace") for f in constraint_files if f.suffix == ".sdc")
+    return out + [x for x in check_sdc_safety(text) + check_sdc(text, board_dir) if x["rule"] in BLOCKING]
 
 
 # ---- the design as a whole --------------------------------------------------------------------------------------------------

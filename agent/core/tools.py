@@ -14,6 +14,7 @@ rely on the model's good behaviour):
 
 from __future__ import annotations
 
+import dataclasses
 import inspect
 
 import functools
@@ -895,6 +896,10 @@ def build(s: Session, until: str = "bitstream", variant: str = "base") -> dict:
         if xdc:
             return {"ok": False, "returncode": 2, "until": until, "variant": variant, "not_run": "FDA-SDC-1",
                     "output": "build not run: " + "\n".join(f"{x['rule']} {x['message']}" for x in xdc)}
+        wrong = [] if until == "rtl" else [x for x in sdc.build_blockers(s.design, con_files(s, cfg), s.root / "boards" / str(s.board)) if x["rule"] != "FDA-CON-6"]
+        if wrong:
+            return {"ok": False, "returncode": 2, "until": until, "variant": variant, "not_run": wrong[0]["rule"],
+                    "output": "build not run: " + "\n".join(f"{x['rule']} {x['message']}" for x in wrong)}
     safety = sdc.check_sdc_safety if quartus else con.check_xdc_safety
     bad = [f for f in con_files(s, cfg) if any(x["rule"] == "FDA-CON-6" for x in safety(f.read_text()))]
     if bad:
@@ -1002,11 +1007,51 @@ def gates(s: Session, kind: str = "stages", variant: str = "base") -> dict:
     r = s.runner.run("gates", [PY, str(script), str(bdir), "--json", str(bdir / "gates.json")],
                      s.root, timeout=300)
     data = _read_json(bdir / "gates.json")
+    why = _quartus_current(s, data) if data and quartus_board(s) else []
+    if data and quartus_board(s):
+        data = with_current_gate(data, why)
+        (bdir / "gates.json").write_text(json.dumps(data, indent=1) + "\n")
+        if why:
+            r = dataclasses.replace(r, returncode=1, stdout="FAIL " + CURRENT_GATE + ": " + "; ".join(why) + "\n" + str(r.stdout or ""))
     res = {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "variant": variant,
            "gates": data, "first_failed_stage": (data or {}).get("first_failed_stage"),
            "stages_ran": {k: v.get("ran") for k, v in ((data or {}).get("stages") or {}).items()}}
     res["output"] = str(res["output"]) + _unconstrained_advice(s, data) + _known_xdc_note(s, variant, res["output"])        # brief 230: each unconstrained endpoint with its class and the line to add
     return _stale_note(s, res, f"build:{variant}")
+
+
+CURRENT_GATE = "build_matches_design"
+
+
+def _quartus_current(s: Session, data: dict) -> list[str]:
+    """Brief 352: why this build is no evidence about the design as it stands: its constraints are refused, or its sources or constraints changed since (a
+    refused build leaves the earlier one in place, and its reports and .sof must not pass for the new design)."""
+    from agent.core import constraints_sdc as sdc
+    from flow.quartus import project as qp
+    try:
+        cfg = load_build_cfg(s)
+        cons = con_files(s, cfg)
+        why = [f"{x['rule']} {x['message']}" for x in sdc.build_blockers(s.design, cons, s.root / "boards" / str(s.board))]
+        now = qp.sources_sha256([Path(h) for pats in (cfg.get("sources") or [], cfg.get("constraints") or []) for pat in pats for h in sorted(glob.glob(str(s.root / pat)))])   # as project.py lists them
+    except Exception as e:                             # noqa: BLE001 (a check that cannot run is no pass)
+        return [f"the design could not be compared with the build: {type(e).__name__}: {e}"]
+    if data.get("sources_sha256") != now:
+        why.append("these reports are from other sources or constraints than the design has now; the last build was refused or did not run: read its message, then build again")
+    return why
+
+
+def with_current_gate(data: dict, why: list[str]) -> dict:
+    """``data`` with :data:`CURRENT_GATE` in every stage after the elaboration that ran."""
+    for name, st in (data.get("stages") or {}).items():
+        if name == "rtl" or not st.get("ran"):
+            continue
+        st["gates"][CURRENT_GATE] = data["gates"][CURRENT_GATE] = not why
+        st["pass"] = all(st["gates"].values())
+        if why:
+            st["not_current"] = why
+            data["first_failed_stage"] = data.get("first_failed_stage") or name
+    data["pass"] = bool(data.get("gates")) and all(data["gates"].values())
+    return data
 
 
 def _unconstrained_advice(s: Session, data: Any) -> str:

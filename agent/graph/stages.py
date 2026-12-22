@@ -236,6 +236,11 @@ def _stage_pass(gates: dict | None, flow_stage: str, only: set[str] | None = Non
 # A check that vendor cannot make is in the record's ``not_judged`` with the reason. It is neither a pass nor a failure: the stage is judged on the gates that exist,
 # and ``not_judged_lines`` puts every such check in the run summary and on the stage 9 page. A Vivado record has no ``vendor`` key and takes none of these paths.
 
+_CURRENT = "build_matches_design"         # agent/core/tools.py CURRENT_GATE: every stage that reads a Quartus build needs it
+#: Quartus critical warnings whose fix is a constraint or a port name: no location for a pin, no SDC read, a clock with no constraint
+_CONSTRAINT_WARNINGS = {"169085", "332012", "332060"}
+
+
 def _quartus_view(gates: dict, flow_stage: str, st: dict, only: set[str] | None) -> "tuple[bool, list[str]] | set[str] | None":
     """The gates of ``only`` this record can judge, or the stage's whole result when the vendor has no such stage: the RTL stage is judged by the synthesis
     that includes the elaboration, a separate placement stage by the routed result (stage 5 judges both)."""
@@ -248,12 +253,15 @@ def _quartus_view(gates: dict, flow_stage: str, st: dict, only: set[str] | None)
         if flow_stage in (gates.get("no_counterpart_stages") or {}) and (stages.get("post_route") or {}).get("ran"):
             return True, []
     dark = set(gates.get("not_judged") or {})
-    return only if only is None else {n for n in only if n not in dark or n in (st.get("gates") or {})}
+    have = st.get("gates") or {}
+    return only if only is None else {n for n in only if n not in dark or n in have} | ({_CURRENT} & set(have))
 
 
 def _quartus_why(gates: dict, st: dict, gate: str) -> str:
     """What the record says about a failed gate, for the repair visit."""
     found = ((st.get("structure") or {}).get("findings") or {}).get(gate)
+    if gate == _CURRENT:
+        found = st.get("not_current")
     if found:
         return " (" + "; ".join(str(x)[:300] for x in found[:4]) + ")"
     pins = st.get("pins") or {}
@@ -502,6 +510,9 @@ def _classify_text(stage: Stage, fails: list[str]) -> str | None:
     text = " ".join(fails)
     if "portable PORT-" in text:
         return "rtl"                     # brief 268: the portable target's rules are the RTL's
+    if ":" + _CURRENT in text:
+        # brief 352: an XDC, a wrong board clock, or a build refused since: stage 3's; a stage with no way back to it goes through the one that has
+        return "timing" if stage.n in (5, 9) else "rtl" if stage.n == 7 else "constraints"
     if "snapshot verification:" in text:
         return "rtl"                     # brief 265: the simulation of the RTL snapshot being built fails: the RTL's (stage 2's repair loop)
     if "report gate RPT-" in text:
@@ -537,6 +548,8 @@ def _classify_text(stage: Stage, fails: list[str]) -> str | None:
     if stage.n == 6:
         if any(k in text for k in ("post_route_clocks_defined", "pins_assigned", "io_rules_clean")):
             return "constraints"             # brief 352: gates only the Quartus back end writes
+        if "no_critical_warnings (" in text and {m for m in re.findall(r"[(;] ?(\d{4,6}): ", text)} and set(re.findall(r"[(;] ?(\d{4,6}): ", text)) <= _CONSTRAINT_WARNINGS:
+            return "constraints"             # the same fault told again as a critical warning
         return "constraints" if "unconstrained" in text or "cdc" in text or "bus_skew" in text else "rtl"   # brief 308: a skew or MTBF finding is the constraints' (set_bus_skew, max_delay, async groups)
     if stage.n == 8 and "post_synth:post_synth_" in text and any(k in text for k in ("_synchronised", "structure_rules_clean")):
         return "rtl"                         # brief 352: a missing synchroniser, a gated clock or a latch is the RTL's

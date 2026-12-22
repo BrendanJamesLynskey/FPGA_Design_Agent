@@ -11,8 +11,8 @@ Two sources, both made by ``run_quartus.sh`` after synthesis:
    report a switch or a button that reaches the logic with no synchroniser. Each asynchronous input must meet chains of at least two registers whose
    first stage feeds only the second.
 
-Rule R102 (an external reset with no synchroniser) also fires on a correctly synchronised reset when synthesis folds the reset into the data logic of the
-registers behind it. It therefore counts only when source 2 does not show the pin ending in synchroniser chains.
+Rule R102 (an external reset with no synchroniser) is about the same question as source 2, which reads the design's own netlist. It therefore counts only when
+source 2 does not show the pin ending in synchroniser chains.
 
 Which rules fail a gate and which are only recorded is in ``JUDGED`` and ``ADVISORY``; the seeded faults behind the choice are described (without
 measured values) in docs/quartus_back_end.md.
@@ -72,8 +72,12 @@ def parse_net(text: str) -> tuple[dict[str, list[str]], dict[str, list[str]], di
 def async_ports(sdc: str, inputs: list[str], slow_ports: list[str]) -> list[str]:
     """The input port bits that have no timing relation to a clock: the board's slow ports, and those the SDC takes out of timing (``set_false_path -from``)."""
     cut: list[str] = []
+    held: dict[str, str] = {}                                  # set NAME [get_ports ...]: the allow-list lets an SDC name a collection
     for raw in sdc.splitlines():
-        code = raw.split("#", 1)[0]
+        code = re.sub(r"\$(\w+)", lambda m: held.get(m.group(1), m.group(0)), raw.split("#", 1)[0])
+        m = re.match(r"\s*set\s+(\w+)\s+(\[.*\])\s*;?\s*$", code)
+        if m:
+            held[m.group(1)] = m.group(2)
         if re.search(r"\bset_false_path\b.*-from\b", code):
             for m in re.finditer(r"get_ports\s+(\{[^}]*\}|\S+)", code.split("-from", 1)[1].split("-to", 1)[0]):
                 cut += m.group(1).strip("{}").rstrip("]" if m.group(1)[0] != "{" and m.group(1).count("[") < m.group(1).count("]") else "").split()
@@ -123,8 +127,13 @@ def judge(da_log: str | None, net_text: str | None, asyncs: list[str], outputs: 
     advisories: list[dict[str, Any]] = []
     dark: dict[str, str] = {}
     pins, clears, regs = parse_net(net_text) if net_text is not None else ({}, {}, {})
+    failed = [x.split("\t") for x in (net_text or "").splitlines() if x.startswith("ERR\t")]
     if net_text is None:
         dark[INPUTS] = "the input fan-out query did not run on this build"
+    elif net_text.rstrip().rsplit("\n", 1)[-1] != "END":
+        dark[INPUTS] = "the input fan-out query stopped part-way on this build"
+    elif failed:
+        dark[INPUTS] = "the input fan-out query failed for " + "; ".join(" ".join(x[1:3])[:200] for x in failed[:4])
     else:
         for p in asyncs:
             why = input_problem(pins.get(p, []), clears.get(p, []), regs, outputs or [])

@@ -27,7 +27,7 @@ def da(*rules: tuple[str, str, str]) -> str:
 
 
 def net(pins: dict[str, list[str]], regs: dict[str, list[str]], clears: dict[str, list[str]] | None = None) -> str:
-    return "".join("\t".join([k, n, *v]) + "\n" for k, d in (("PIN", {**{p: [] for p in clears or {}}, **pins}), ("CLR", clears or {}), ("REG", regs)) for n, v in d.items())
+    return "".join("\t".join([k, n, *v]) + "\n" for k, d in (("PIN", {**{p: [] for p in clears or {}}, **pins}), ("CLR", clears or {}), ("REG", regs)) for n, v in d.items()) + "END\n"
 
 
 # ---- Design Assistant -----------------------------------------------------------------------------------------------------
@@ -56,12 +56,12 @@ def test_an_advisory_rule_is_recorded_and_fails_nothing(rule):
     assert all(g["gates"].values()) and g["advisories"][0]["rule"] == rule
 
 
-# ---- R102, which also fires on a synchronised reset that synthesis folded into data logic ------------------------------------------
+# ---- R102 against what the netlist shows ------------------------------------------
 
 CHAIN = {"ra[0]": ["ra[1]"], "ra[1]": ["c[0]", "c[1]"]}
 
 
-def test_r102_is_a_false_alarm_when_the_netlist_shows_a_synchroniser():
+def test_r102_is_recorded_only_when_the_netlist_shows_a_synchroniser():
     g = S.judge(da(("Medium", "R102", "KEY[0]")), net({}, CHAIN, {"KEY[0]": ["ra[1]", "ra[0]"]}), ["KEY[0]"])
     assert g["gates"][S.RESET] and g["advisories"][0]["rule"] == "R102"
 
@@ -175,3 +175,21 @@ def test_an_elaboration_is_the_rtl_stage(tmp_path):
     (d / S.ELAB_RPT).write_text("Error (10170): Verilog HDL syntax error at a.sv(21) near text: \"for\"\n; Analysis & Elaboration Status ; Failed - Tue Dec 22 11:00:00 2026 ;\n")
     r = QG.evaluate(d)
     assert not r["pass"] and r["first_failed_stage"] == "rtl" and r["errors"][0]["id"] == "10170"
+
+
+# ---- the review's findings: evidence that is not whole is no pass ---------------------------------------------------------------------
+
+@pytest.mark.parametrize("text", ["", "OUT\tLEDR[0]\n", "PIN\tSW[0]\n", "PIN\tSW[0]\nERR\tSW[0]\tno such port\nEND\n"])
+def test_an_incomplete_fan_out_file_is_not_judged(text):
+    g = S.judge(None, text, ["SW[0]"])
+    assert S.INPUTS not in g["gates"] and g["not_judged"][S.INPUTS]
+
+
+def test_the_query_script_writes_the_end_mark_last():
+    tcl = (Path(S.__file__).parent / "async_inputs.tcl").read_text()
+    assert tcl.index('puts $fh "END"') > tcl.rindex("REG $r") and tcl.index("ERR\\t$n") > 0
+
+
+def test_a_false_path_through_a_variable_still_marks_the_input_asynchronous():
+    sdc = "set x [get_ports {GPIO[0]}]\nset_false_path -from $x\n"
+    assert S.async_ports(sdc, ["GPIO[0]", "GPIO[1]"], []) == ["GPIO[0]"]

@@ -17,6 +17,7 @@ pytest.importorskip("langgraph")
 from agent.graph.stages import MACHINE, classify, exit_check, not_judged_lines, route_failure
 from flow.quartus import gates as QG
 from flow.quartus import structure as S
+from flow.quartus.project import sources_sha256
 
 ROOT = Path(__file__).resolve().parents[2]
 PASS = ROOT / "flow" / "tests" / "fixtures" / "quartus_351" / "pass"
@@ -27,7 +28,7 @@ def good(tmp_path_factory):
     d = tmp_path_factory.mktemp("b") / "base"
     shutil.copytree(PASS, d)
     shutil.copy(PASS / "top.sta.rpt", d / S.POST_MAP_STA)
-    (d / S.NET_FILE).write_text("")
+    (d / S.NET_FILE).write_text("END\n")
     (d / S.DA_LOG).write_text("Info (308006): Design Assistant information: finished post-synthesis analysis of current design\n")
     g = QG.evaluate(d)
     assert g["pass"], g["gates"]
@@ -67,6 +68,24 @@ def test_a_clean_quartus_build_passes_each_build_stage(good, n):
 def test_each_failed_gate_goes_to_its_owner(good, n, stage, gate, target):
     ok, fails = run(n, broken(good, stage, gate))
     assert not ok and any(gate in f for f in fails)
+    assert route_failure(MACHINE[n], classify(MACHINE[n], fails)) == target
+
+
+def test_a_missing_pin_goes_to_the_constraints_stage_with_its_critical_warning_too(good):
+    g = broken(broken(good, "post_route", "pins_assigned"), "post_route", "no_critical_warnings")
+    g["stages"]["post_route"]["critical_warnings"] = [{"id": "169085", "text": "No exact pin location assignment(s) for 1 pins of 4 total pins"}]
+    fails = run(6, g)[1]
+    assert len(fails) == 2 and route_failure(MACHINE[6], classify(MACHINE[6], fails)) == 3
+    g["stages"]["post_route"]["critical_warnings"].append({"id": "10240", "text": "inferring latch"})
+    assert route_failure(MACHINE[6], classify(MACHINE[6], run(6, g)[1])) == 2
+
+
+@pytest.mark.parametrize("n, target", [(3, 3), (4, 3), (5, 6), (6, 3), (7, 2), (8, 3), (9, 6)])
+def test_every_stage_refuses_a_build_that_is_not_of_this_design(good, n, target):
+    from agent.core.tools import CURRENT_GATE, with_current_gate
+    g = with_current_gate(copy.deepcopy(good), ["FDA-SDC-1 design.xdc"])
+    ok, fails = run(n, g)
+    assert not ok and any(CURRENT_GATE in f and "design.xdc" in f for f in fails)
     assert route_failure(MACHINE[n], classify(MACHINE[n], fails)) == target
 
 
@@ -194,7 +213,9 @@ def rt(monkeypatch, good):
                 (b / "top.sof").write_bytes(b"sram image")
             if "--json" in argv and kind == "gates":
                 assert "quartus/gates.py" in str(argv[1])
-                Path(argv[argv.index("--json") + 1]).write_text(json.dumps(good))
+                d = Path(argv[2]).parents[1]
+                stamp = sources_sha256([*sorted((d / "rtl").glob("*.sv")), d / "design.sdc"])         # a build of the design as it stands
+                Path(argv[argv.index("--json") + 1]).write_text(json.dumps({**good, "sources_sha256": stamp}))
             return RunResult(0, f"{kind}: ok", "", 0.01)
 
     Flow.kinds = []

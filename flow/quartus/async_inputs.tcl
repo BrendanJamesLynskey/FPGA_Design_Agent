@@ -1,6 +1,7 @@
 # async_inputs.tcl: after synthesis, the timing report on the mapped netlist and the registers each input pin reaches (brief 352).
 #   quartus_sta -t async_inputs.tcl <top> <report file> <fan-out file>
-# Fan-out file, tab separated: PIN <port> <register reached through logic>... / CLR <port> <register it clears asynchronously>... / REG <register> <fan-out>... (only registers a pin reaches) / OUT <port>
+# Fan-out file, tab separated: PIN <port> <register reached through logic>... / CLR <port> <register it clears asynchronously>... / REG <register> <fan-out>... (only registers a pin reaches) / OUT <port> /
+# ERR <port> <message> (its query failed) / END (the last line: a file without it is incomplete)
 lassign $argv top rpt out
 project_open $top
 create_timing_netlist -post_map -model slow
@@ -15,7 +16,7 @@ foreach_in_collection p [all_outputs] { puts $fh "OUT\t[get_port_info -name $p]"
 set regs {}
 foreach n $ins {
   set r {}
-  catch { set r [names [get_fanouts [get_ports $n]]] }
+  if {[catch { set r [names [get_fanouts [get_ports $n]]] } msg]} { puts $fh "ERR\t$n\t[string map {\n { } \t { }} $msg]" }
   set data {}
   set clr {}
   foreach x $r {
@@ -28,6 +29,7 @@ foreach n $ins {
   puts $fh [join [concat [list CLR $n] $clr] "\t"]
 }
 foreach r [lsort -unique $regs] { puts $fh [join [concat [list REG $r] [names [get_fanouts [get_registers $r]]]] "\t"] }
+puts $fh "END"
 close $fh
 delete_timing_netlist
 project_close

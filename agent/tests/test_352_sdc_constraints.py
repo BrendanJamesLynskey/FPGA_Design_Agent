@@ -210,3 +210,56 @@ def test_the_review_page_shows_the_sdc_and_the_pins(design, monkeypatch):
     (design / "design.sdc").write_text(cs.generate_sdc(BOARD, MAP)["sdc"])
     h = constraints_html(design, BOARD)
     assert "derive_clock_uncertainty" in h and "P11" in h and "LEDR[9]" in h and "master XDC" not in h
+
+
+# ---- the review's findings --------------------------------------------------------------------------------------------------------------
+
+def test_a_hash_inside_a_command_hides_nothing():
+    assert any(x["rule"] == "FDA-CON-6" for x in cs.check_sdc_safety('set_false_path -to [get_ports {a}] -comment "#"; exec id'))
+    assert any(x["rule"] == "FDA-CON-6" for x in cs.check_sdc_safety("set_false_path -to [get_ports {a}] # why; exec id"))
+    assert cs.check_sdc_safety("# why\nset_false_path -to [get_ports {LEDR[*]}] ;# slow\n") == []
+
+
+@pytest.fixture
+def built(design, monkeypatch):
+    """The design with constraints and a passing synthetic build of exactly these files; the gate script is replaced by its result."""
+    (design / "design.sdc").write_text(cs.generate_sdc(BOARD, MAP)["sdc"])
+    s = session(design)
+    b = design / "build" / "base"
+    b.mkdir(parents=True)
+    stamp = qp.sources_sha256([design / "rtl" / "t352_top.sv", design / "design.sdc"])
+
+    def run(kind, argv, *a, **k):
+        assert kind == "gates", f"{kind} must not run"
+        stages = {n: {"ran": n != "rtl", "gates": {} if n == "rtl" else {f"{n}_ok": True}, "pass": True} for n in ("rtl", "post_synth", "post_route", "bitstream")}
+        (b / "gates.json").write_text(__import__("json").dumps({"vendor": "quartus", "pass": True, "first_failed_stage": None, "sources_sha256": stamp, "stages": stages,
+                                                                "gates": {k: True for x in stages.values() for k in x["gates"]}}))
+        return __import__("agent.core.runner", fromlist=["RunResult"]).RunResult(0, "PASS", "", 0.0)
+    monkeypatch.setattr(s, "runner", type("R", (), {"run": staticmethod(run)})())
+    return s
+
+
+def test_a_build_of_the_design_as_it_stands_passes(built):
+    g = T.gates(built)
+    assert g["ok"] and g["gates"]["pass"] and g["gates"]["gates"][T.CURRENT_GATE] is True and T.CURRENT_GATE not in g["gates"]["stages"]["rtl"]["gates"]
+
+
+@pytest.mark.parametrize("fault", ["xdc", "period", "no_uncertainty", "exec", "rtl_changed"])
+def test_an_earlier_builds_reports_do_not_pass_for_a_design_that_would_be_refused(built, fault):
+    d, sdc = built.design, built.design / "design.sdc"
+    if fault == "xdc":
+        (d / "design.xdc").write_text("create_clock -period 20 [get_ports clk]\n")
+    elif fault == "period":
+        sdc.write_text(sdc.read_text().replace("20.000", "1000.000"))
+    elif fault == "no_uncertainty":
+        sdc.write_text(sdc.read_text().replace("derive_clock_uncertainty", ""))
+    elif fault == "exec":
+        sdc.write_text(sdc.read_text() + "exec id\n")
+    else:
+        (d / "rtl" / "t352_top.sv").write_text(TOP.format(extra="") + "// changed\n")
+    g = T.gates(built)
+    assert not g["ok"] and not g["gates"]["pass"] and g["gates"]["first_failed_stage"] == "post_synth"
+    assert all(g["gates"]["stages"][n]["gates"][T.CURRENT_GATE] is False for n in ("post_synth", "post_route", "bitstream"))
+    if fault in ("xdc", "period", "no_uncertainty"):
+        b = T.build(built)                                     # the runner fixture asserts that no build starts
+        assert not b["ok"] and b["not_run"].startswith("FDA-SDC-")

@@ -114,8 +114,9 @@ nothing about this device's netlist, placement or metastability figures. The rul
 
 * Design Assistant does not report an input pin that is used without a synchroniser, because no second clock is involved. The input-pin gate
   covers that on the real netlist (`flow/quartus/async_inputs.tcl`), for the ports the SDC marks as asynchronous.
-* Rule R102 also fires when synthesis folds a synchronised reset into data logic. When the netlist shows that every asynchronous input has a
-  synchroniser, R102 is recorded and not a failure.
+* Rule R102 (an external reset with no synchroniser) asks what the input-pin gate answers on the real netlist. When that shows a synchroniser on
+  every asynchronous input, R102 is recorded and not a failure.
+* The input-pin gate follows an input to registers. An input that goes straight to a memory block's port is not reported.
 
 The tests are seeded faults in synthetic form: a missing synchroniser, a raw reset pin, a gated clock (`flow/tests/test_352_quartus_structure.py`).
 
@@ -125,7 +126,7 @@ The tests are seeded faults in synthetic form: a missing synchroniser, a raw res
 |---|---|
 | Constraints (3) | `board_constraints` writes `design.sdc`: the board clock, `derive_clock_uncertainty`, and false paths on the asynchronous inputs and slow outputs the board file names. An `.xdc` listed or lying in the design is an error (rule FDA-SDC-1). Code: `agent/core/constraints_sdc.py` |
 | Roles' instructions | the constraints, clock-crossing and stage 9 instructions, the tool descriptions and the knowledge skills are chosen by the board's vendor. A test assembles every role's request for this board and fails on AMD-only advice (`agent/tests/test_352_vendor_advice.py`) |
-| Stages 4 to 8 | judged on the gates above. A failed gate goes to its owner: pins, clocks and unconstrained paths to the constraints stage; synthesis errors, crossings, resets, structure and timing to the RTL. There is no separate placement stage: it is judged by the routed result |
+| Stages 4 to 8 | judged on the gates above. Every stage also needs `build_matches_design`: it fails when the design has an `.xdc`, an SDC command outside the allow-list or a wrong or missing board clock, or when the sources or constraints changed after the reports were made. A failed gate goes to its owner: pins, clocks and unconstrained paths to the constraints stage; synthesis errors, crossings, resets, structure and timing to the RTL. There is no separate placement stage: it is judged by the routed result |
 | Stage 9 | one build. It stops for the owner's approval, bound to the SHA-256 of the `.sof`. An approved run stops and says that programming is not available; nothing is sent to a board |
 | `check` tool | the checks that read the sources only; it never starts Vivado here |
 
