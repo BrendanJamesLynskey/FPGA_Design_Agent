@@ -47,7 +47,7 @@ the public repo lists them by id and hash only, and publishes their `spec.md` on
 
 | Tool | What |
 |---|---|
-| `tools/run_task.py <task> [--rtl DIR] [--sim icarus\|verilator]` | the acceptance bench against an RTL directory (the reference by default); per-test pass/fail from cocotb's results.xml. Scoring uses exactly this |
+| `tools/run_task.py <task> [--rtl DIR] [--sim icarus\|verilator]` | the acceptance bench against an RTL directory (the reference by default); per-test pass/fail from cocotb's results.xml. Scoring uses exactly this. A module the grader also supplies is taken from the grader and named (`replaced_modules`); `grade` is `passed`, `failed` or `not graded` (exit 0, 1, 2): see "Failed or not graded" |
 | `tools/check_task.py <task>` | reference passes; every mutant killed; the trap variant fails its trap test. Writes `results/reference/<id>__<sim>.json` |
 | `tools/board_xdc.py expand\|xdc` | pins from the master XDC into a spec's ports; the reference XDC from a spec |
 | `tools/ref_build.py <task>` | stages the reference into `build/bench/<id>/` and runs `flow/run_vivado.sh` (memory-guarded) and the gates |
@@ -59,6 +59,19 @@ the public repo lists them by id and hash only, and publishes their `spec.md` on
 | `tools/similarity.py` | pool/benchmark spec similarity; RTL similarity to a local clone of the textbook repos (contamination probe) |
 | `tools/pin_scan.py` | grader-validity scan (08a2): which hidden benches read a pulled-up or tri-state pin and would fail a legal `1'bz` driver; prints only ids and yes/no flags (`--private` adds the held-out tasks) |
 
+## Failed or not graded
+
+| What happened | `built` | `grade` | Says why |
+|---|---|---|---|
+| Every test passed | true | `passed` | |
+| A test failed | true | `failed` | `tests` |
+| The design's own RTL does not compile, or it lacks the top module or a port the task names | false | `failed` | `design_fault` |
+| The design compiles with the test shell but not with the grader's files, or it uses a vendor primitive nobody gave a model of | false | `not graded` | `reason` |
+| It built, but the simulation ended with no test result | true | `not graded` | `reason` |
+
+A result that is `not graded` has `pass: false`; count it apart from failures and look at it. A score file written before 2026-12-22 has no `grade`;
+`run_task.grade_of(result)` reads it as `not graded` when no test ran. Stand-ins for primitives the grader does **not** supply (for example `xpm_cdc_*`) are still the design's own.
+
 ## Tests
 
 | Test file | What |
@@ -68,7 +81,8 @@ the public repo lists them by id and hash only, and publishes their `spec.md` on
 | `tests/test_task_quality.py` | every v1, course and v2 task: mutant and trap edits well formed, no new mutant killed only by a build failure; v2 tasks well formed, still equal to their manifests and the ledger, ledger only grows against the base commit |
 | `tests/test_task_leak.py` | a held-out snippet copied with comments added and identifiers renamed is caught; unrelated tasks pass |
 | `tests/test_tool_guards.py` | `bank_grep`, `similarity` and `split` fail loudly on missing input |
-| `tests/test_shell_freeze.py` | the shell fingerprint (v1, course, v2 ledger) matches `shell/`, a changed file is noticed, a frozen copy is accepted; v2 `amend` entries are chained; `run_task` refuses a file named like a shell file |
+| `tests/test_shell_freeze.py` | the shell fingerprint (v1, course, v2 ledger) matches `shell/`, a changed file is noticed, a frozen copy is accepted; v2 `amend` entries are chained; `run_task` uses the shell's version of a module both define, and names it |
+| `tests/test_356c_grader_clash.py`, `tests/test_356c_grader_clash_rtl.py` | a design's stand-in for a module the grader supplies is replaced, two cheating ones gain nothing, and `not graded` is told apart from `failed` |
 
 ## Leak guard (brief 83)
 
