@@ -102,7 +102,7 @@ def test_a_clean_build_passes_in_the_vivado_schema(tmp_path):
         assert k in r, k
     assert set(r["stages"]) == {"rtl", "post_synth", "post_place", "post_route", "bitstream"}
     for name in ("setup", "hold", "pulse_width", "no_unconstrained_endpoints", "post_route_clocks_defined", "pins_assigned",
-                 "utilisation_within_device", "no_critical_warnings", "post_synth_analysis_ok", "bitstream_present"):
+                 "utilisation_within_device", "no_critical_warnings", "post_synth_analysis_ok", "bitstream_present", "io_rules_clean"):
         assert r["gates"][name] is True, name
     assert r["bitstream"]["file"] == "top.sof" and len(r["bitstream"]["sha256"]) == 64
     assert r["timing"]["wns_ns"] == 11.0 and r["utilization"]["le"] == 1100
@@ -171,6 +171,22 @@ def test_utilisation_over_the_device_fails(tmp_path):
     d = _copy(tmp_path)
     _edit(d / "top.fit.summary", "Total pins : 25 / 360 ( 7 % )", "Total pins : 361 / 360 ( 100 % )")
     assert QG.evaluate(d)["gates"]["utilisation_within_device"] is False
+
+
+def test_io_rules_summary_and_assignment_warnings():
+    text = (PASS / "top.fit.rpt").read_text()
+    assert QR.parse_io_rules(text) == {"Total I/O Rules": 30, "Number of I/O Rules Passed": 10, "Number of I/O Rules Failed": 0,
+                                       "Number of I/O Rules Unchecked": 0, "Number of I/O Rules Inapplicable": 20}
+    assert QR.io_assignment_warnings(text) == [{"pin": "LEDR[0]", "reason": "Missing drive strength"}]
+
+
+def test_a_failed_io_rule_fails_io_rules_clean_and_assignment_warnings_are_recorded(tmp_path):
+    d = _copy(tmp_path)
+    r = QG.evaluate(d)
+    assert r["gates"]["io_rules_clean"] is True
+    assert any(w["name"] == "io_assignment_incomplete" and "LEDR[0]" in w["note"] for w in r["warnings"])   # recorded, not a gate
+    _edit(d / "top.fit.rpt", "; Number of I/O Rules Failed       ; 0     ;", "; Number of I/O Rules Failed       ; 1     ;")
+    assert QG.evaluate(d)["gates"]["io_rules_clean"] is False
 
 
 def test_failed_synthesis_fails_its_stage_and_later_stages_did_not_run(tmp_path):
