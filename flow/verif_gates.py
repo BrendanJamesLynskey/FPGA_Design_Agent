@@ -315,6 +315,8 @@ def _yaml_file(path: Path, what: str) -> Any:
 def analysis_gates(board: str | None) -> list[str] | None:
     """Brief 352: every ``stage:gate`` an ``analysis`` proof can name on a board Quartus builds (the back end's own mapping; ``rtl`` is left out, a full build
     has no such stage). None on every other board: there the reference is judged when the gate has run, as before."""
+    if str(ROOT) not in sys.path:                  # the gates tool runs this file as a script: only flow/ is on the path then
+        sys.path.append(str(ROOT))
     from flow.vendor import vendor_for_board
     if vendor_for_board(board) != "quartus":
         return None

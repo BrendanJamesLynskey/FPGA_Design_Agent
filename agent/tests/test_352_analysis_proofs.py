@@ -5,7 +5,10 @@
 2. The lint tool refused a reset key and a data key on one bus (flow/lint_vector.py)."""
 from __future__ import annotations
 
+import os
 import shutil
+import subprocess
+import sys
 import uuid
 from pathlib import Path
 
@@ -71,6 +74,14 @@ def test_the_names_come_from_the_back_ends_own_mapping():
     have = {f"{m['stage']}:{m['quartus']}" for m in MAPPING if m["quartus"]}
     assert set(G.analysis_gates("de10_lite")) == {x for x in have if not x.startswith("rtl:")} and all(x.split(":")[0] in STAGES for x in have)
     assert G.analysis_gates("nexys_a7_100t") is None and G.analysis_gates(None) is None
+
+
+@pytest.mark.parametrize("board, n", [("de10_lite", 17), ("nexys_a7_100t", None)])
+def test_the_names_are_found_when_the_gate_runs_as_a_script(board, n):
+    """The gates tool starts ``flow/verif_gates.py`` as a script, with only ``flow/`` on the path."""
+    code = f"import verif_gates as G; g = G.analysis_gates({board!r}); print(None if g is None else len(g))"
+    r = subprocess.run([sys.executable, "-c", code], cwd=ROOT / "flow", capture_output=True, text=True, env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"})
+    assert r.stdout.strip() == str(n), r.stderr[-400:]
 
 
 def test_the_verifiers_prompt_names_no_gate_the_vendor_lacks():
