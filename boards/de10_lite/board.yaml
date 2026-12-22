@@ -1,0 +1,104 @@
+# Terasic DE10-Lite: board file (fpga-design-agent/board/v2), brief 351. Facts name their sources (ids under `sources`); an unconfirmed
+# fact says so and why. Written by hand from the cited documents; see boards/SCHEMA.md. The first board built by the Quartus back end
+# (flow/quartus/, docs/quartus_back_end.md): `flow: quartus` sends a design for this board to flow/quartus/run_quartus.sh.
+schema: fpga-design-agent/board/v2
+name: de10_lite
+display_name: Terasic DE10-Lite
+vendor: Terasic
+flow: quartus
+family: MAX 10
+part: 10M50DAF484C7G
+board_revision: rev B or later (the manual's section 3.3 describes rev B; the owner's board revision was not read)
+master_xdc: null
+master_xdc_source:
+  kind: none
+  reason: a Quartus board has no XDC; its pin list is pins.yaml (read by flow/quartus/project.py), and the agent's constraints stage cannot
+    target it until it writes SDC and Quartus pin assignments (brief 352)
+master_pins: pins.yaml
+sources:
+  UM:
+    title: Terasic DE10-Lite User Manual
+    version: v1.7 (revision history 2022.10; page footers dated October 17, 2022); PDF SHA-256 ab2c47e5a7e4ac26874013bfe05df31e2d498bc9a7f9f6b33bd931c64db848ac
+    url: https://www.terasic.com.tw/attachment/archive/1021/DE10-Lite_User_Manual.pdf
+  QPIN:
+    title: Quartus Prime Lite 25.1std fitter pin report (<top>.pin) for 10M50DAF484C7G, from the brief 351 all-pins build
+    version: Quartus Prime 25.1std build 1129
+    url: flow/quartus/proof/de10_all_pins (the build that writes the report; the report itself is not committed)
+clock:
+  port: MAX10_CLK1_50
+  pin: P11
+  freq_mhz: 50
+  source:
+  - UM
+  note: a second 50 MHz input MAX10_CLK2_50 (N14) and a 10 MHz ADC_CLK_10 (N5) are in pins.yaml (manual Table 3-2, page 24)
+uart:
+  pl_uart: none
+  source:
+  - UM
+  note: the board has no USB-UART bridge (the USB port is the on-board USB-Blaster); the manual marks Arduino IO0 and IO1 as the Arduino's
+    RXD and TXD (Table 3-8), which the brief 351 proof designs use for the test shell's UART through a separate adapter
+facts:
+- item: part
+  value: MAX 10 10M50DAF484C7G (50K logic elements, 1,638 Kbit M9K memory, 5,888 Kbit user flash, 144 18x18 multipliers, 4 PLLs, two ADCs)
+  source:
+  - UM
+- item: clock
+  value: two 50 MHz inputs (MAX10_CLK1_50 on P11, MAX10_CLK2_50 on N14) and a 10 MHz ADC clock (ADC_CLK_10 on N5), 3.3-V LVTTL, from an on-board clock generator the manual says not to reprogram
+  source:
+  - UM
+- item: clock banks
+  value: the manual's Table 3-2 says all three clock pins are on bank 3B; the Quartus pin report for the device puts N5 in bank 2, P11 in bank 3 and N14 in bank 6 (pins.yaml follows the report). The manual's bank text looks copied across the three rows
+  source:
+  - UM
+  - QPIN
+- item: user I/O
+  value: 10 slide switches (up = high), 10 red LEDs (high = on), 2 push-buttons KEY0 and KEY1 (active low, debounced by a Schmitt-trigger buffer), six common-anode seven-segment digits driven directly (segment on when its pin is low, bit 7 the decimal point)
+  source:
+  - UM
+- item: connectors
+  value: 2x20 GPIO header JP1 (36 user pins), Arduino Uno R3 header (16 digital pins, ARDUINO_RESET_N, six analogue inputs to the ADC), VGA (4-bit resistor DAC), 3-axis accelerometer
+  source:
+  - UM
+- item: memory
+  value: 64 MB SDRAM, x16 data bus
+  source:
+  - UM
+- item: configuration
+  value: on-board USB-Blaster (USB type B); a .sof loads the FPGA's SRAM over JTAG; a .pof writes the internal configuration flash (CFM), which loads at power-up
+  source:
+  - UM
+- item: power
+  value: 5 V DC input from USB or an external power connector
+  source:
+  - UM
+- item: banks
+  value: each pin's bank in pins.yaml is from the Quartus pin report of the brief 351 all-pins build (every pin's location in that report matches the manual, all 126 user-assigned); keys, switches and LEDs are on bank 7, the seven-segment digits on banks 6 and 7, the GPIO header on banks 3 and 4, the Arduino header on banks 3, 4 and 7
+  source:
+  - QPIN
+- item: VGA, SDRAM, accelerometer and ADC pins
+  status: unconfirmed
+  reason: not listed in pins.yaml yet (the manual gives them in Tables 3-11 to 3-13); brief 351 covers clocks, keys, switches, LEDs, seven-segment, GPIO and Arduino pins only
+iostandards:
+  default: 3.3-V LVTTL
+  other: {"3.3 V SCHMITT TRIGGER": [KEY, ARDUINO_RESET_N]}
+  source:
+  - UM
+slow_ports:
+- LEDR\[\d+\]
+- SW\[\d+\]
+- KEY\[\d+\]
+- HEX\d\[\d+\]
+- ARDUINO_RESET_N
+thermal:
+  airflow_lfm: 0
+  heatsink: none
+  board: small
+  board_layers: 4to7
+  ambient_c: 40
+  status: assumption
+  reason: not read by the Quartus back end (no power analysis in brief 351); kept for the schema; still air and no heat sink as for the other bare boards
+hardware_use:
+  owned: true
+  rule: 'the house rules'' DE10-Lite rule: load only the volatile .sof over the on-board USB-Blaster; never write the configuration flash (.pof)
+    without the owner''s explicit yes. No supply advice and no hardware use until brief 353 (bring-up) has checked the manual and written the
+    board''s supply rule. Never transfer this rule to another board.'

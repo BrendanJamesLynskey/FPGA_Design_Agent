@@ -1,0 +1,561 @@
+# Terasic DE10-Lite: the FPGA pin list (brief 351). Every pin, its I/O standard and its group come from the Terasic DE10-Lite User Manual
+# (source UM in board.yaml: v1.7, 2022-10, SHA-256 ab2c47e5...), table and printed page named per group. Port names follow the manual's signal
+# names, with buses written NAME[i] (the manual's HEX00..HEX57 are HEX0[0]..HEX5[7]: digit, then segment; Arduino_IO0 is ARDUINO_IO[0]).
+# The bank of each pin is from Quartus Prime Lite 25.1std's pin report for 10M50DAF484C7G (source QPIN), added by brief 351.
+# Read by flow/quartus/project.py. Not an XDC: the agent's constraints stage cannot target this board yet (brief 352).
+schema: fpga-design-agent/board-pins/v1
+board: de10_lite
+groups:
+- name: clocks
+  source:
+    doc: UM
+    table: Table 3-2
+    pages: '24'
+  pins:
+    ADC_CLK_10:
+      pin: N5
+      iostandard: 3.3-V LVTTL
+      bank: '2'
+    MAX10_CLK1_50:
+      pin: P11
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    MAX10_CLK2_50:
+      pin: N14
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+  note: 'the manual (Table 3-2) says all three are on bank 3B; the Quartus pin report puts N5 in bank 2, P11 in bank 3 and N14 in bank 6, and the bank fields here follow the report. 50 MHz from the on-board clock generator'
+- name: keys
+  source:
+    doc: UM
+    table: Table 3-3
+    pages: '25'
+  pins:
+    KEY[0]:
+      pin: B8
+      iostandard: 3.3 V SCHMITT TRIGGER
+      bank: '7'
+    KEY[1]:
+      pin: A7
+      iostandard: 3.3 V SCHMITT TRIGGER
+      bank: '7'
+  note: 'active low: pulled up to 3.3 V, the button shorts to ground, debounced by a 74AUC17 Schmitt buffer (Figure 3-13, 3-14)'
+- name: switches
+  source:
+    doc: UM
+    table: Table 3-4
+    pages: '26'
+  pins:
+    SW[0]:
+      pin: C10
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    SW[1]:
+      pin: C11
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    SW[2]:
+      pin: D12
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    SW[3]:
+      pin: C12
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    SW[4]:
+      pin: A12
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    SW[5]:
+      pin: B12
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    SW[6]:
+      pin: A13
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    SW[7]:
+      pin: A14
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    SW[8]:
+      pin: B14
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    SW[9]:
+      pin: F15
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+  note: up = high, down (towards the board edge) = low
+- name: leds
+  source:
+    doc: UM
+    table: Table 3-5
+    pages: '27'
+  pins:
+    LEDR[0]:
+      pin: A8
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    LEDR[1]:
+      pin: A9
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    LEDR[2]:
+      pin: A10
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    LEDR[3]:
+      pin: B10
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    LEDR[4]:
+      pin: D13
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    LEDR[5]:
+      pin: C13
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    LEDR[6]:
+      pin: E14
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    LEDR[7]:
+      pin: D14
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    LEDR[8]:
+      pin: A11
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    LEDR[9]:
+      pin: B11
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+  note: 'active high: driving the pin high turns the LED on'
+- name: seven_segment
+  source:
+    doc: UM
+    table: Table 3-6
+    pages: 28-29
+  pins:
+    HEX0[0]:
+      pin: C14
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX0[1]:
+      pin: E15
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX0[2]:
+      pin: C15
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX0[3]:
+      pin: C16
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX0[4]:
+      pin: E16
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX0[5]:
+      pin: D17
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX0[6]:
+      pin: C17
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX0[7]:
+      pin: D15
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX1[0]:
+      pin: C18
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX1[1]:
+      pin: D18
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX1[2]:
+      pin: E18
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX1[3]:
+      pin: B16
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX1[4]:
+      pin: A17
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX1[5]:
+      pin: A18
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX1[6]:
+      pin: B17
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX1[7]:
+      pin: A16
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX2[0]:
+      pin: B20
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX2[1]:
+      pin: A20
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX2[2]:
+      pin: B19
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX2[3]:
+      pin: A21
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX2[4]:
+      pin: B21
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX2[5]:
+      pin: C22
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX2[6]:
+      pin: B22
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX2[7]:
+      pin: A19
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX3[0]:
+      pin: F21
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX3[1]:
+      pin: E22
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX3[2]:
+      pin: E21
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX3[3]:
+      pin: C19
+      iostandard: 3.3-V LVTTL
+      bank: '7'
+    HEX3[4]:
+      pin: C20
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX3[5]:
+      pin: D19
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX3[6]:
+      pin: E17
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX3[7]:
+      pin: D22
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX4[0]:
+      pin: F18
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX4[1]:
+      pin: E20
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX4[2]:
+      pin: E19
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX4[3]:
+      pin: J18
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX4[4]:
+      pin: H19
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX4[5]:
+      pin: F19
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX4[6]:
+      pin: F20
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX4[7]:
+      pin: F17
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX5[0]:
+      pin: J20
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX5[1]:
+      pin: K20
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX5[2]:
+      pin: L18
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX5[3]:
+      pin: N18
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX5[4]:
+      pin: M20
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX5[5]:
+      pin: N19
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX5[6]:
+      pin: N20
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+    HEX5[7]:
+      pin: L19
+      iostandard: 3.3-V LVTTL
+      bank: '6'
+  note: six common-anode digits, each driven directly (no scanning); a segment is on when its pin is low; bit 7 is the decimal point
+- name: gpio_header
+  source:
+    doc: UM
+    table: Table 3-7
+    pages: 30-31
+  pins:
+    GPIO[0]:
+      pin: V10
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[1]:
+      pin: W10
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[2]:
+      pin: V9
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[3]:
+      pin: W9
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[4]:
+      pin: V8
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[5]:
+      pin: W8
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[6]:
+      pin: V7
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[7]:
+      pin: W7
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[8]:
+      pin: W6
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[9]:
+      pin: V5
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[10]:
+      pin: W5
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[11]:
+      pin: AA15
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    GPIO[12]:
+      pin: AA14
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    GPIO[13]:
+      pin: W13
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    GPIO[14]:
+      pin: W12
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    GPIO[15]:
+      pin: AB13
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    GPIO[16]:
+      pin: AB12
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    GPIO[17]:
+      pin: Y11
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    GPIO[18]:
+      pin: AB11
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    GPIO[19]:
+      pin: W11
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    GPIO[20]:
+      pin: AB10
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    GPIO[21]:
+      pin: AA10
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[22]:
+      pin: AA9
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[23]:
+      pin: Y8
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[24]:
+      pin: AA8
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[25]:
+      pin: Y7
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[26]:
+      pin: AA7
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[27]:
+      pin: Y6
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[28]:
+      pin: AA6
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[29]:
+      pin: Y5
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[30]:
+      pin: AA5
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[31]:
+      pin: Y4
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[32]:
+      pin: AB3
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[33]:
+      pin: Y3
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[34]:
+      pin: AB2
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    GPIO[35]:
+      pin: AA2
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+  note: '2x20 header JP1: 36 user pins, plus 5 V, 3.3 V and two grounds'
+- name: arduino_header
+  source:
+    doc: UM
+    table: Table 3-8
+    pages: '33'
+  pins:
+    ARDUINO_IO[0]:
+      pin: AB5
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    ARDUINO_IO[1]:
+      pin: AB6
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    ARDUINO_IO[2]:
+      pin: AB7
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    ARDUINO_IO[3]:
+      pin: AB8
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    ARDUINO_IO[4]:
+      pin: AB9
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    ARDUINO_IO[5]:
+      pin: Y10
+      iostandard: 3.3-V LVTTL
+      bank: '3'
+    ARDUINO_IO[6]:
+      pin: AA11
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    ARDUINO_IO[7]:
+      pin: AA12
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    ARDUINO_IO[8]:
+      pin: AB17
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    ARDUINO_IO[9]:
+      pin: AA17
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    ARDUINO_IO[10]:
+      pin: AB19
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    ARDUINO_IO[11]:
+      pin: AA19
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    ARDUINO_IO[12]:
+      pin: Y19
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    ARDUINO_IO[13]:
+      pin: AB20
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    ARDUINO_IO[14]:
+      pin: AB21
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    ARDUINO_IO[15]:
+      pin: AA20
+      iostandard: 3.3-V LVTTL
+      bank: '4'
+    ARDUINO_RESET_N:
+      pin: F16
+      iostandard: 3.3 V SCHMITT TRIGGER
+      bank: '7'
+  note: Arduino Uno R3 digital pins; IO0 is the Arduino's RXD and IO1 its TXD; ARDUINO_RESET_N is active low
