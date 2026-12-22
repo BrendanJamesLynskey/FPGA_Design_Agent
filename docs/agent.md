@@ -665,6 +665,12 @@ used once) and the bring-up tool is then offered the board.
   hardware pause (the review recorded something other than approve) prints what it recorded, says no board action was offered, and exits 6. The JSON on stdout has
   `"status": "reply_not_applied"`. Exit 6 means "your reply changed nothing: read the message".
 
+* **What the paused record says about stage 9 (brief 355).** At the pause `summary.json`'s `gates_last` counts the visit that built the bitstream: `true` for stage 9 when the approval is the only thing it waits
+  for. The approval stays visible as pending: `paused.approval` is `"pending"`, `stop` says the run is paused, `clean_stop` is false, and there is no `approvals` entry for it. The handover keeps the stage as
+  `not-run` with a gap saying that nothing has run on a board, so a paused design is never "signed-off". The saved run state is not changed, and the reply adds the visit's one history entry as before.
+  Before this, `gates_last` at a pause still held the visit before: `false` when an earlier stage-9 visit had failed and been repaired, and no entry when there had been none. The December success-rate runs were
+  scored with that behaviour and are not rescored. A reader that took a missing stage-9 entry to mean "paused" should read `paused` instead.
+
 ## Review and rewind (`agent/graph/review.py`, `snapshot.py`)
 
 Each stage end writes a self-contained page (light and dark, no external assets): gates, inputs and outputs, the
