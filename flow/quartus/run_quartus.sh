@@ -30,7 +30,7 @@ THREADS="${FDA_QUARTUS_THREADS:-1}"
 case "$THREADS" in [1-4]) ;; *) echo "run_quartus: FDA_QUARTUS_THREADS must be 1-4, not $THREADS" >&2; exit 1 ;; esac
 
 die() { echo "run_quartus: $*" >&2; exit 1; }
-# the stage to stop after, as flow/run_vivado.sh reads it. The fitter places and routes in one step and the assembler takes seconds, so place and route run
+# the stage to stop after, as flow/run_vivado.sh reads it. The fitter places and routes in one step and the assembler follows at once, so place and route run
 # to the end; there is no result to stop at in between.
 case "${FDA_STOP_AFTER:-bitstream}" in
   rtl|synth) STOP="$FDA_STOP_AFTER" ;;
