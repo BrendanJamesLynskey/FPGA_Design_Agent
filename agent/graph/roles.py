@@ -128,6 +128,8 @@ class RoleJail(PathJail):
             return real
         if not write and inside in DOC_READ_ALLOW.get(self.role, ()):
             return real
+        if write and self.role == "rtl" and inside == "design.sdc":
+            return real                                        # brief 352: design.xdc's counterpart on a Quartus board; kept out of ROLES for the same reason as the next line
         if write and self.role == "rtl" and inside == CHANGE_REQUEST:
             return real                                        # brief 309: kept out of ROLES (its hash is in the request golden), as the generated documents are
         if not self._ok(inside, self.rules["write" if write else "read"]):

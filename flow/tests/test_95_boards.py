@@ -91,7 +91,9 @@ def test_master_xdc_pins_clocks_and_resources(board):
     src = b["master_xdc_source"]
     assert src["kind"] in ("vendor_copy", "derived", "none")
     if src["kind"] == "none":
-        assert b["master_xdc"] is None and src["reason"] and not CAT[board]["targetable"], f"{board}: no master XDC but targetable"
+        assert b["master_xdc"] is None and src["reason"]
+        # brief 352: a board Quartus builds is targetable without an XDC (its pin list is pins.yaml and the agent writes an SDC); a Vivado board is not
+        assert not CAT[board]["targetable"] or (b.get("flow") == "quartus" and (BOARDS / board / b["master_pins"]).is_file()), f"{board}: no master XDC but targetable"
         return
     ports = master(board)
     assert ports, f"{board}: the master XDC parses to no ports"

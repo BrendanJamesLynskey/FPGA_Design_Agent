@@ -18,7 +18,8 @@ STAGES = ("clarify", "board-and-device-planning", "rtl-design-creation", "constr
 
 #: target part -> the knowledge-bank family the agent's default family is set to (brief 31). The bank itself picks every
 #: family unit from the part (select_skills.families_for_part); this only keeps ``Session.family`` consistent with it.
-PART_FAMILY = ((r"^xc7[as]", "artix7"), (r"^xc7z", "zynq7000"), (r"^(xck2[46]|xczu)", "zynq_ultrascale_plus"))
+PART_FAMILY = ((r"^xc7[as]", "artix7"), (r"^xc7z", "zynq7000"), (r"^(xck2[46]|xczu)", "zynq_ultrascale_plus"),
+               (r"^10m\d", "max10"))                       # brief 352
 
 
 def family_for_part(part: str | None) -> str | None:
@@ -38,6 +39,18 @@ def part_of(design: Path) -> str | None:
         return (yaml.safe_load(f.read_text()) or {}).get("part")
     except Exception:                                  # a broken build.yaml is reported by the flow, not here
         return None
+
+
+def quartus_part(board: str | None, root: Path = ROOT) -> str | None:
+    """Brief 352: the part of a board Quartus builds, from its board file, so the first stages (before build.yaml exists) already read that family's
+    knowledge and not the default family's. None for every other board: their sessions are as before."""
+    import yaml
+    f = Path(root) / "boards" / str(board) / "board.yaml"
+    try:
+        b = yaml.safe_load(f.read_text()) or {}
+    except (OSError, yaml.YAMLError):
+        return None
+    return str(b.get("part")) if b.get("flow") == "quartus" and b.get("part") else None
 
 
 @dataclass
@@ -72,7 +85,7 @@ class Session:
         self.root = Path(self.root).resolve()
         from agent.access import require_or_exit      # brief 94: a session is the agent's tool surface
         require_or_exit("Session")
-        self.part = self.part or part_of(self.design)
+        self.part = self.part or part_of(self.design) or quartus_part(self.board, self.root)
         self.family = family_for_part(self.part) or self.family
         self.jail = self.jail or PathJail(self.design, shell_root=self.root / "shell")
         self.audit = self.audit or AuditLog(self.design / "build" / "audit.jsonl")

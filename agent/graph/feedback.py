@@ -21,7 +21,7 @@ from flow import divergence
 LEDGER_SHOW = 5                  # earlier visits shown to a repair visit
 ENTRY_CHARS = 330
 FINGERPRINT_DIRS = ("rtl", "tests", "verif")
-FINGERPRINT_FILES = ("model.py", "spec.yaml", "architecture.yaml", "ARCHITECTURE.md", "design.xdc", "build.yaml")
+FINGERPRINT_FILES = ("model.py", "spec.yaml", "architecture.yaml", "ARCHITECTURE.md", "design.xdc", "design.sdc", "build.yaml")
 
 
 def session_run(session: Any, timeout_cap: int = 900) -> divergence.Run:

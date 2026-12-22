@@ -12,8 +12,8 @@ board_revision: rev B or later (the manual's section 3.3 describes rev B; the ow
 master_xdc: null
 master_xdc_source:
   kind: none
-  reason: a Quartus board has no XDC; its pin list is pins.yaml (read by flow/quartus/project.py), and the agent's constraints stage cannot
-    target it until it writes SDC and Quartus pin assignments (brief 352)
+  reason: a Quartus board has no XDC; its pin list is pins.yaml (flow/quartus/project.py assigns the pins by port name) and the agent's
+    constraints stage writes design.sdc for it (agent/core/constraints_sdc.py)
 master_pins: pins.yaml
 sources:
   UM:
@@ -83,11 +83,16 @@ iostandards:
   other: {"3.3 V SCHMITT TRIGGER": [KEY, ARDUINO_RESET_N]}
   source:
   - UM
+resources:
+  clk50: MAX10_CLK1_50
+  uart_rx: ARDUINO_IO[0]
+  uart_tx: ARDUINO_IO[1]
 slow_ports:
 - LEDR\[\d+\]
 - SW\[\d+\]
 - KEY\[\d+\]
 - HEX\d\[\d+\]
+- ARDUINO_IO\[[01]\]
 - ARDUINO_RESET_N
 thermal:
   airflow_lfm: 0

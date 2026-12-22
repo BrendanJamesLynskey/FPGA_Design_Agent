@@ -546,11 +546,12 @@ def summarise(run_dir: Path, policy: Policy | None) -> dict[str, Any] | None:
 # --- brief 329 (E): the hardware approval is bound to the bitstream and used once --------------------------------------------------------------
 
 def bitstream_hashes(design: Path) -> dict[str, str]:
-    """SHA-256 of every bitstream of the design's builds (``build/base/*.bit``, ``build/ila/*.bit``), keyed ``<variant>/<file>``."""
+    """SHA-256 of every bitstream of the design's builds (``build/base/*.bit``, ``build/ila/*.bit``, and ``*.sof`` of a Quartus build), keyed ``<variant>/<file>``."""
     out: dict[str, str] = {}
     for v in ("base", "ila"):
-        for f in sorted((Path(design) / "build" / v).glob("*.bit")):
-            out[f"{v}/{f.name}"] = hashlib.sha256(f.read_bytes()).hexdigest()
+        for g in ("*.bit", "*.sof"):                         # brief 352: a Quartus build's SRAM image is its .sof
+            for f in sorted((Path(design) / "build" / v).glob(g)):
+                out[f"{v}/{f.name}"] = hashlib.sha256(f.read_bytes()).hexdigest()
     return out
 
 

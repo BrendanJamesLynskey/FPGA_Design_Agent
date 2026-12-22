@@ -5,11 +5,17 @@
 
 Exit status 0 = every gate passed. The stages are flow/gates.py's (rtl, post_synth, post_place, post_route, bitstream) so a reader of
 gates.json, and the agent's stage gates, see the same shape from either vendor. ``vendor`` is ``quartus``. The Quartus compile flow
-has no separate placement stage and no RTL methodology run, so ``rtl`` and ``post_place`` are ``ran: false``.
+has no separate placement stage, so ``post_place`` is ``ran: false`` (``no_counterpart_stages`` says why); ``rtl`` ran only when a build stopped after
+analysis and elaboration (``FDA_STOP_AFTER=rtl``).
 
 Gates (``MAPPING`` below is the table in docs/quartus_back_end.md; a test keeps it complete):
 
+    rtl         rtl_elaboration_ok          Analysis & Elaboration Status is Successful (a build that stopped there)
     post_synth  post_synth_analysis_ok      Analysis & Synthesis Status is Successful (<top>.map.rpt)
+                post_synth_no_unconstrained_endpoints       the Unconstrained Paths Summary on the synthesised netlist is all 0
+                post_synth_cdc_synchronised, post_synth_reset_synchronised, post_synth_structure_rules_clean
+                                            Design Assistant's rules on a stand-in family (flow/quartus/structure.py, brief 352)
+                post_synth_async_inputs_synchronised        every asynchronous input ends in a synchroniser chain
     post_route  setup                       worst setup and recovery slack >= 0 and TNS 0 over every corner (<top>.sta.summary)
                 hold                        worst hold and removal slack >= 0 and TNS 0 over every corner
                 pulse_width                 worst minimum-pulse-width slack >= 0
@@ -41,9 +47,11 @@ from typing import Any
 
 try:
     from flow.quartus import reports as R
+    from flow.quartus import structure as S
 except ImportError:                      # run as a script
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
     from flow.quartus import reports as R
+    from flow.quartus import structure as S
 
 STAGES = ("rtl", "post_synth", "post_place", "post_route", "bitstream")
 
@@ -54,16 +62,26 @@ MAPPING: list[dict[str, Any]] = [
      "quartus_source": "none: Quartus Prime Standard/Lite has no methodology check on the elaborated RTL"},
     {"vivado": None, "quartus": "post_synth_analysis_ok", "same_meaning": "n/a", "stage": "post_synth",
      "quartus_source": "<top>.map.rpt Analysis & Synthesis Status (Vivado: synthesis failing stops the flow, no gate)"},
-    {"vivado": "post_synth_no_unconstrained_endpoints", "quartus": None, "same_meaning": "n/a", "stage": "post_synth",
-     "quartus_source": "none at this stage: the compile flow runs the timing analyser once, after the fitter (no_unconstrained_endpoints)"},
+    {"vivado": "post_synth_no_unconstrained_endpoints", "quartus": "post_synth_no_unconstrained_endpoints", "same_meaning": "partly", "stage": "post_synth",
+     "quartus_source": "report_ucp on the synthesised netlist (post_map.sta.rpt), every count 0; not judged on a build without that report"},
+    {"vivado": None, "quartus": "rtl_elaboration_ok", "same_meaning": "n/a", "stage": "rtl",
+     "quartus_source": "Analysis & Elaboration Status, on a build that stops there"},
+    {"vivado": None, "quartus": S.CDC, "same_meaning": "n/a", "stage": "post_synth",
+     "quartus_source": "Design Assistant rules D101 and D103 on the sources mapped to a stand-in family (it does not support MAX 10)"},
+    {"vivado": None, "quartus": S.RESET, "same_meaning": "n/a", "stage": "post_synth",
+     "quartus_source": "Design Assistant rules R101 to R105 on the stand-in; R102 counts only when the design's own netlist shows no synchroniser"},
+    {"vivado": None, "quartus": S.STRUCTURE, "same_meaning": "n/a", "stage": "post_synth",
+     "quartus_source": "Design Assistant rules C101, C102 (gated and inverted clocks), A101, A103, A104, A107, A108 (loops, delay chains, ripple clocks, latches) on the stand-in"},
+    {"vivado": None, "quartus": S.INPUTS, "same_meaning": "n/a", "stage": "post_synth",
+     "quartus_source": "the registers each asynchronous input reaches on the synthesised netlist (get_fanouts in quartus_sta)"},
     {"vivado": "post_synth_methodology_no_critical", "quartus": None, "same_meaning": "n/a", "stage": "post_synth",
      "quartus_source": "none: no report_methodology counterpart"},
     {"vivado": "post_synth_drc_clean", "quartus": None, "same_meaning": "n/a", "stage": "post_synth",
-     "quartus_source": "none run: Design Assistant (quartus_drc) is not part of this flow yet"},
+     "quartus_source": "none with this meaning: Vivado's DRC covers device rules; clock, loop and latch structure alone is judged by " + S.STRUCTURE},
     {"vivado": "post_synth_cdc_no_critical", "quartus": None, "same_meaning": "n/a", "stage": "post_synth",
-     "quartus_source": "none: Quartus Standard/Lite has no report_cdc counterpart (the timing analyser's metastability report is not run)"},
+     "quartus_source": "none with this meaning: missing synchronisers alone are judged by " + S.CDC + "; multi-bit, reconvergent and enable crossings are not"},
     {"vivado": "post_synth_cdc_structure_clean", "quartus": None, "same_meaning": "n/a", "stage": "post_synth",
-     "quartus_source": "none: flow/cdc_structure.py reads Vivado's cdc_paths report"},
+     "quartus_source": "none: flow/cdc_structure.py reads Vivado's cdc_paths report; see " + S.CDC + " for the part that is judged"},
     {"vivado": "post_synth_exceptions_clean", "quartus": None, "same_meaning": "n/a", "stage": "post_synth",
      "quartus_source": "none: flow/exceptions_check.py reads Vivado reports"},
     {"vivado": "post_synth_io_constraints_clean", "quartus": None, "same_meaning": "n/a", "stage": "post_synth",
@@ -89,13 +107,13 @@ MAPPING: list[dict[str, Any]] = [
     {"vivado": None, "quartus": "utilisation_within_device", "same_meaning": "n/a", "stage": "post_route",
      "quartus_source": "<top>.fit.summary Fitter Status and every 'used / available' row"},
     {"vivado": "drc_clean", "quartus": None, "same_meaning": "n/a", "stage": "post_route",
-     "quartus_source": "none run: Design Assistant (quartus_drc) is not in this flow; critical warnings are judged by no_critical_warnings and pins by pins_assigned"},
+     "quartus_source": "none with this meaning: critical warnings are judged by no_critical_warnings, pins by pins_assigned, clock and latch structure by " + S.STRUCTURE},
     {"vivado": None, "quartus": "no_critical_warnings", "same_meaning": "n/a", "stage": "post_route",
      "quartus_source": "Critical Warning lines of <top>.map.rpt, .fit.rpt, .sta.rpt, .asm.rpt (Vivado judges critical warnings per report: drc, methodology)"},
     {"vivado": "methodology_no_critical", "quartus": None, "same_meaning": "n/a", "stage": "post_route",
      "quartus_source": "none: no report_methodology counterpart"},
     {"vivado": "cdc_no_critical", "quartus": None, "same_meaning": "n/a", "stage": "post_route",
-     "quartus_source": "none: no report_cdc counterpart in Quartus Standard/Lite"},
+     "quartus_source": "none with this meaning: missing synchronisers alone are judged, after synthesis, by " + S.CDC},
     {"vivado": "post_route_qor_assessment", "quartus": None, "same_meaning": "n/a", "stage": "post_route",
      "quartus_source": "none: no report_qor_assessment counterpart"},
     {"vivado": "power_junction_ok", "quartus": None, "same_meaning": "n/a", "stage": "post_route",
@@ -132,6 +150,16 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
         stages[s] = {"ran": False, "gates": {}, "not_judged": {m["vivado"]: m["quartus_source"] for m in MAPPING
                                                               if m["stage"] == s and m["vivado"] and not m["quartus"]}}
     crit: list[dict[str, str]] = []
+    stop = (run or {}).get("stop_after") or "bitstream"
+
+    def dark(stage: str, gate: str, why: str) -> None:
+        not_judged[gate] = stages[stage]["not_judged"][gate] = why
+
+    # --- rtl: analysis and elaboration, only on a build that stopped there ---
+    elab = _read(d, S.ELAB_RPT)
+    if elab is not None or stop == "rtl":
+        st = R.status_of(elab or "", "Analysis & Elaboration Status") or ""
+        stages["rtl"].update(ran=True, status=st, gates={"rtl_elaboration_ok": st.startswith("Successful")})
 
     # --- post_synth: Analysis & Synthesis ---
     map_rpt = _read(d, f"{top}.map.rpt")
@@ -140,7 +168,19 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
         stages["post_synth"].update(ran=True, status=st)
         stages["post_synth"]["gates"]["post_synth_analysis_ok"] = st.startswith("Successful")
         crit += [{**m, "report": "map"} for m in R.messages(map_rpt, "Critical Warning")]
-    elif strict:
+        pm = _read(d, S.POST_MAP_STA)
+        ucp = R.parse_unconstrained(pm) if pm is not None else {}
+        if ucp:
+            stages["post_synth"]["gates"]["post_synth_no_unconstrained_endpoints"] = all(s == 0 and h == 0 for s, h in ucp.values())
+            stages["post_synth"]["unconstrained_paths"] = {k: list(v) for k, v in ucp.items()}
+        else:
+            dark("post_synth", "post_synth_no_unconstrained_endpoints", "the timing analyser was not run on the synthesised netlist of this build; no_unconstrained_endpoints judges it after the fitter")
+        sx = S.from_build(d, prep)
+        stages["post_synth"]["gates"].update(sx["gates"])
+        stages["post_synth"]["structure"] = {"findings": sx["findings"], "advisories": sx["advisories"]}
+        for g_, why in sx["not_judged"].items():
+            dark("post_synth", g_, why)
+    elif strict and stop != "rtl":
         stages["post_synth"].update(ran=True, missing_report=f"{top}.map.rpt")
         stages["post_synth"]["gates"]["post_synth_analysis_ok"] = False
 
@@ -202,7 +242,7 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
         stages["post_route"].update(ran=True, gates=g, timing=timing, utilization=util, fit_status=fit["status"], clocks=clocks_info,
                                     pins=pins_info, critical_warnings=crit, resources=fit["resources"],
                                     **({"missing_reports": missing} if missing else {}))
-    elif strict and map_rpt is not None and (R.status_of(map_rpt, "Analysis & Synthesis Status") or "").startswith("Successful"):
+    elif strict and stop == "bitstream" and map_rpt is not None and (R.status_of(map_rpt, "Analysis & Synthesis Status") or "").startswith("Successful"):
         # synthesis passed in a runner build but the fitter wrote no summary: the fitter failed
         stages["post_route"].update(ran=True, gates={"utilisation_within_device": False}, missing_report=f"{top}.fit.summary")
 
@@ -220,7 +260,7 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
         stages["bitstream"].update(ran=True, gates=bg)
     # every Error line of the reports, so a stopped flow names its cause (the compile flow stops at the first failing tool: a failed
     # assembler leaves no timing reports, whose gates then fail as missing)
-    errors = [{**m, "report": rep} for rep, txt in (("map", map_rpt), ("fit", _read(d, f"{top}.fit.rpt")), ("asm", asm),
+    errors = [{**m, "report": rep} for rep, txt in (("elaboration", elab), ("map", map_rpt), ("fit", _read(d, f"{top}.fit.rpt")), ("asm", asm),
                                                     ("sta", _read(d, f"{top}.sta.rpt"))) if txt for m in R.messages(txt, "Error")]
 
     gates: dict[str, bool] = {}
@@ -251,6 +291,7 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
         "first_failed_stage": first_failed,
         "gates": gates,
         "not_judged": not_judged,
+        "no_counterpart_stages": {"post_place": "the Quartus fitter places and routes in one step; its result is judged after routing"},
         "errors": errors,
         "warnings": warnings,
         "stages": stages,
@@ -284,7 +325,7 @@ def main(argv: list[str] | None = None) -> int:
     for name in STAGES:
         st = r["stages"][name]
         if not st["ran"]:
-            print(f"  {name}: not run" + (" (no Quartus counterpart)" if name in ("rtl", "post_place") else ""))
+            print(f"  {name}: not run" + (" (no Quartus counterpart)" if name in r["no_counterpart_stages"] else ""))
         else:
             print(f"  {name}: {'pass' if st['pass'] else 'FAIL'}")
             for g, ok in st["gates"].items():
@@ -294,6 +335,9 @@ def main(argv: list[str] | None = None) -> int:
     for w in r["warnings"]:
         what = f"critical warning ({w['report']})" if w.get("report") else f"warning {w['name']}"
         print(f"  {what}: {w['note'][:160]} (recorded)" if not w.get("report") else f"  {what}: {w['note'][:160]}")
+    for g, fs in ((r["stages"]["post_synth"].get("structure") or {}).get("findings") or {}).items():
+        for f in fs[:6]:
+            print(f"  {g}: {f[:400]}")
     for e in r["errors"][:10]:
         print(f"  error ({e['report']}) {e['id']}: {e['text'][:160]}")
     if r["first_failed_stage"]:

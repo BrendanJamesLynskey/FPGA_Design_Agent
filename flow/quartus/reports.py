@@ -1,4 +1,4 @@
-"""Parsers for the reports ``quartus_sh --flow compile`` writes (brief 351). Raw tool messages and numbers only, no judgement: the gates
+"""Parsers for the reports the Quartus tools write (briefs 351, 352: ``flow/quartus/steps.sh`` runs them one by one). Raw tool messages and numbers only, no judgement: the gates
 are in flow/quartus/gates.py.
 
 * ``<top>.sta.summary``: one block per corner, check and clock (``Type : Slow 1200mV 85C Model Setup 'clk50'``, ``Slack``, ``TNS``);

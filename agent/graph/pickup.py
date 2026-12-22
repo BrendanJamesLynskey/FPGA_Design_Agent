@@ -98,7 +98,7 @@ OWNERS_OF_KIND = {"spec": ("model", "tests", "rtl"), "arch": ("rtl",), "rtl": ("
 FILE_STAGE: tuple[tuple[str, int], ...] = (
     ("spec.md", 0), ("spec.yaml", 0), ("architecture.yaml", 1), ("ARCHITECTURE.md", 1),
     ("rtl/*", 2), ("model.py", 2), ("tests/*", 2), ("verif/*", 2), ("lint/*", 2),
-    ("*.xdc", 3), ("build.yaml", 3), ("probes.yaml", 9), ("hw_checks.py", 9), ("BRINGUP.md", 9))
+    ("*.xdc", 3), ("*.sdc", 3), ("build.yaml", 3), ("probes.yaml", 9), ("hw_checks.py", 9), ("BRINGUP.md", 9))
 ACTIVITY_STAGE = {"review": 0, "model": 2, "simulation": 2, "formal": 2, "faults": 2, "lint": 2, "cdc": 4,
                   "build": 3, "board": 9}
 CATEGORY_STAGE = {"verification": 2, "latency": 2, "throughput": 2, "resources": 3, "timing": 3, "power": 3, "board": 9}

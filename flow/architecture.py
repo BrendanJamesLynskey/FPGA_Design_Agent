@@ -42,6 +42,12 @@ CDC_PRIMITIVES = ("sync_2ff", "sync2", "pulse_cdc", "reset_sync", "gray_pointer"
                   "xpm_cdc_async_rst", "xpm_fifo_async",
                   "ts_cross",            # brief 252: a time value from the time-of-day domain into a fast domain (ip_lib/ts_cross): the destination's own free-running counter, corrected by a handshake
                   "ce_sync")             # brief 251: our clock-enabled level synchroniser (ip_lib/ce_sync); proposed only when XPM stages cannot meet the MTBF requirement in the latency budget
+def cdc_primitives(vendor: str = "vivado") -> tuple[str, ...]:
+    """The crossing primitives a design may name: all of them for a Vivado board; without the XPM macros and the two library blocks built on AMD
+    attributes for a board Quartus builds (brief 352)."""
+    return CDC_PRIMITIVES if vendor != "quartus" else tuple(p for p in CDC_PRIMITIVES if not p.startswith("xpm_") and p not in ("ts_cross", "ce_sync"))
+
+
 #: ``rtl.initial_values`` (brief 205, owner decision 38); flow/standards_check.py STD-INIT-01 reads it
 INITIAL_VALUES_MODES = ("allow", "warn", "deny")
 #: ``rtl.reset_model`` (brief 231, owner 2026-11-26); flow/standards_check.py STD-INIT-02 reads it
