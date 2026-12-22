@@ -25,6 +25,8 @@
 #      routing hashes of flow/result_hash.py);
 #   6. runs the gates (flow/gates.py) into gates.json.
 # Variants run one after the other, never together. Logs: designs/<name>/build/<variant>/.
+# Brief 351: a design whose board file says `flow: quartus` (flow/vendor.py) is handed to flow/quartus/run_quartus.sh
+# before any of the above; Vivado is not looked for.
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -44,6 +46,12 @@ die() { echo "run_vivado: $*" >&2; exit 1; }
 DESIGN="$(cd "$1" && pwd)" || die "no design directory $1"
 REL="${DESIGN#"$ROOT"/}"
 [ -f "$DESIGN/build.yaml" ] || die "$REL has no build.yaml"
+# brief 351: the board file names the vendor's flow (flow/vendor.py); a Quartus board's design goes to the Quartus back end, before any
+# Vivado check. Every board without `flow:` is a Vivado board, so this path is unchanged for them.
+FLOW_VENDOR="$("$PY" "$ROOT/flow/vendor.py" "$DESIGN")" || die "cannot tell which vendor's flow builds $REL (flow/vendor.py failed)"
+if [ "$FLOW_VENDOR" = "quartus" ]; then
+  exec "$ROOT/flow/quartus/run_quartus.sh" "$@"
+fi
 case "${2:-base}" in
   program)     exec "$PY" "$ROOT/flow/program.py" "$DESIGN" base "${@:3}" ;;
   program-ila) exec "$PY" "$ROOT/flow/program.py" "$DESIGN" ila "${@:3}" ;;

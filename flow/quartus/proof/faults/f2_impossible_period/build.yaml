@@ -1,0 +1,11 @@
+# brief 351 seeded fault 2 (an impossible clock period): de10_t1_gray_stepper with a 1 ns clock; expected to fail the setup gate
+top: de10_t1_gray_stepper_top
+board: de10_lite
+part: 10M50DAF484C7G
+sources:
+  - shell/rtl/*.sv
+  - benchmark/tasks/t1_gray_stepper/ref/rtl/*.sv
+  - flow/quartus/proof/de10_t1_gray_stepper/*.sv
+constraints:
+  - flow/quartus/proof/faults/f2_impossible_period/f2_impossible_period.sdc
+generics: {}
