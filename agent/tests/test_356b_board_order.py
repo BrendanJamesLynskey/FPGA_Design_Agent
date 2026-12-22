@@ -122,8 +122,7 @@ def test_a_whole_stage_two_visit_gives_it_to_all_three_writers(runtime, monkeypa
     seen: dict[str, str] = {}
     monkeypatch.setattr(gr, "run_subagent", lambda r, role, prompt, allowed=(), repair=False: seen.__setitem__(role, prompt) or {})
     monkeypatch.setattr(gr, "_rt", lambda state: rt)
-    for f in ("spec.yaml", "model.py"):
-        shutil.copy(T1 / f, rt.design / f)
+    shutil.copy(T1 / "spec.yaml", rt.design / "spec.yaml")
     for stage in (0, 2):
         gr.node_work({"stage": stage, "visits": {}, "design": str(rt.design)})
     assert set(seen) >= {"clarify", "model", "tests", "rtl"}
