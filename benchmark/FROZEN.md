@@ -110,7 +110,8 @@ was outside the freeze (quality review 12, R2). Now:
   `--grader-shell` and `FDA_GRADER_SHELL` take a repository root that holds `shell/` (or a `shell/` directory itself).
 - A deliberate shell change is a new record: re-run `shell_freeze.py make` for v1 and course (a dated amendment in [AMENDMENTS.md](AMENDMENTS.md)) and
   `split.py shell-freeze --reason ...` for v2 (a new ledger entry; the old one stays in the chain).
-- `run_task.sources()` raises an error when an agent file has the same name as a shell file (it used to drop the agent's file and use the shell's).
+- `run_task` compiles the shell's version of any module that both the shell and the design define, and names it in the result (brief 356, 2026-12-22; from
+  2026-11-10 until then a design file named like a shell file was an error, and before that it was dropped silently).
   Its digest, `shared:tools/run_task.py`, is re-recorded in the manifest with the amendment.
 
 Development-task amendments of the same date (spec clarifications, replacement and added mutants, added tests) are listed in

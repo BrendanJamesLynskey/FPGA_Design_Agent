@@ -191,6 +191,13 @@ the `report_gates` gate. The failure goes to the Designer with the finding's tex
 constraints, implementation and timing-closure stages spend their visits. A build that wrote no synthesis timing report is not judged, and a waived finding does not block.
 Tests: `agent/tests/test_209a_report_gates.py`, on the recorded c15 report of brief 204a.
 
+## Which end of a row is on the left (brief 356)
+
+A board's digits, LEDs and switches are numbered, and nothing in a pin list says which number is on the left. `boards/<board>/board.yaml` states it under `left_to_right`, with the
+manual's page or figure, and `left_to_right_note` (`agent/core/boards.py`) turns it into a short text that `run_role` adds to the request of every role: the Clarifier, the Modeller,
+the Verifier and the Designer, at every stage and in repairs. Words such as left, right or first character then mean those positions, unless the request says otherwise. For a row whose
+order no manual gives, the text says so and that it is a question for the customer. Records: [results/356_three_causes/b](../results/356_three_causes/b/README.md).
+
 ## Boards with no UART: the JTAG register bus (brief 209a)
 
 `flow/host_transport.py` chooses how the host reaches the design from the board file: `uart` (a `uart:` block in board.yaml; the test shell is built in) or

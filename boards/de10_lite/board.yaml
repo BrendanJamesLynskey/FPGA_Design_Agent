@@ -144,3 +144,15 @@ hardware_use:
   rule: 'the house rules'' DE10-Lite rule: load only the volatile .sof over the on-board USB-Blaster; never write the configuration flash (.pof)
     without the owner''s explicit yes (this flow has no way to write it). Power and connections: the `supply` block, from the manual. Each load
     needs the owner''s approval of that file. Never transfer this rule to another board.'
+# brief 356: which end of an indexed row is on the left, seen from the front with the board's name the right way up. Given to every role that writes the
+# specification, the model, the tests or the RTL (agent/core/boards.py left_to_right_note). `from` is the page or figure it was read from.
+left_to_right:
+  rows:
+  - {what: six seven-segment digits, left: 'HEX5', right: 'HEX0',
+     from: "Terasic DE10-Lite User Manual v1.7, page 11, Figure 2-4 (the control panel draws HEX5 on the left to HEX0 on the right, above a picture of the board)"}
+  - {what: ten LEDs, left: 'LEDR[9]', right: 'LEDR[0]',
+     from: "Terasic DE10-Lite User Manual v1.7, page 4, Figure 1-2, board photograph: labels LEDR9 to LEDR0"}
+  - {what: ten slide switches, left: 'SW[9]', right: 'SW[0]',
+     from: "Terasic DE10-Lite User Manual v1.7, page 4, Figure 1-2, board photograph: labels SW9 to SW0"}
+  not_stated:
+  - {row: KEY, reason: "the two buttons are one above the other (page 4, Figure 1-2), so neither is on the left"}

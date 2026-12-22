@@ -1,4 +1,4 @@
-"""The shell fingerprint, the v2 ledger's shell_freeze and amend entries, and the run_task name-collision guard (brief 15).
+"""The shell fingerprint, the v2 ledger's shell_freeze and amend entries, and the run_task name-collision rule (briefs 15 and 356).
 
 No simulator needed.
 """
@@ -168,17 +168,23 @@ def test_the_amend_entry_never_names_a_held_out_task(tmp_path: Path) -> None:
     assert held not in S.current_manifests(S.read_ledger(led)).values()
 
 
-def test_run_task_refuses_a_file_that_shares_a_name_with_a_shell_file(tmp_path: Path) -> None:
+def test_a_design_module_with_a_shell_name_is_replaced_and_named(tmp_path: Path) -> None:
+    """Brief 15 refused a file named like a shell file, because the design's file had been dropped silently. Since brief 356 the clash is settled per
+    module, whatever the file is called: the shell's is compiled and the result says so."""
     task = BENCH / "tasks" / "t1_bcd_updown"
     rtl = tmp_path / "rtl"
     shutil.copytree(task / "ref" / "rtl", rtl)
-    assert run_task.sources(task, rtl)                                   # the reference is fine
+    assert run_task.use_grader_modules(run_task.sources(task, rtl), rtl, tmp_path / "w")[1] == []       # the reference is fine
     (rtl / "sync2.sv").write_text("module sync2; endmodule\n")
-    with pytest.raises(ValueError, match="sync2.sv"):
-        run_task.sources(task, rtl)
     if shutil.which("iverilog"):                                          # the Python CI job has no simulator
-        r = run_task.run(task, rtl, tag="collision", build_root=tmp_path / "b")
-        assert r["pass"] is False and "sync2.sv" in r["error"] and not r["built"]
+        r = run_task.run(task, rtl, tag="collision", testcase=["test_identity_and_reset"], build_root=tmp_path / "b")
+        assert r["built"] and r["replaced_modules"] == [{"module": "sync2", "design_file": "sync2.sv", "grader_file": "sync2.sv"}]
+
+
+def test_no_public_reference_has_a_module_the_grader_supplies(tmp_path: Path) -> None:
+    from benchmark.course.tools import no_shell
+    for d in [*(BENCH / "tasks").glob("*/ref/rtl"), *(BENCH / "v2" / "tasks").glob("*/ref/rtl"), *(BENCH / "course" / "tasks").glob("*/ref/rtl")]:
+        assert run_task.use_grader_modules(no_shell.sources(d.parents[1], d), d, tmp_path / "w")[1] == [], d
 
 
 def test_no_reference_design_collides_with_the_shell() -> None:
