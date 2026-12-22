@@ -122,15 +122,37 @@ proc xpm_async_grouped {startcells endcells} {
     return 1
 }
 
+# Brief 355: the same rule for a first stage fed only by input ports the flow itself has already false-pathed (known_post.xdc, slow and asynchronous ports). Every path to
+# such a pin starts at one of those ports, so set_false_path -from the ports covers it, and when that is true of every first stage in the design the rule below covers no
+# path of its own: Vivado lists it as "Totally overridden path by FP" and flow/exceptions_check.py fails the row (EXC-IGNORED; measured on a switch debouncer). The list
+# comes from flow/prepare.py (flow_false_from in inputs.tcl), which leaves it out when the design's own XDC has a false path that could reach the same pins: the rule is
+# then written as before and the exception gate judges the overlap. A pin with any other start point, or with none, keeps its rule.
+proc xpm_flow_false_ports {} {
+    if {![info exists ::flow_false_from] || [llength $::flow_false_from] == 0} { return {} }
+    return [get_property NAME [get_ports -quiet $::flow_false_from]]
+}
+proc xpm_only_false_ports {pin ports} {
+    if {[llength $ports] == 0} { return 0 }
+    set starts [all_fanin -quiet -startpoints_only -flat $pin]
+    if {[llength $starts] == 0} { return 0 }
+    foreach s $starts {
+        if {[get_property CLASS $s] ne "port" || [lsearch -exact $ports [get_property NAME $s]] < 0} { return 0 }
+    }
+    return 1
+}
+
 proc apply_xpm_cdc_constraints {} {
     set nskip 0
+    set nport 0
     set amd [xpm_amd_applied]
     # xpm_cdc_single, xpm_cdc_sync_rst: false path to the first synchroniser stage
     set xs [xpm_cells_like *syncstages_ff_reg?0?*]
     set nxs 0
     if {[llength $xs] && ![dict get $amd single]} {
         set keep {}
+        set fports [xpm_flow_false_ports]
         foreach c $xs {
+            if {[xpm_only_false_ports [xpm_pins_of $c] $fports]} { incr nport; continue }
             if {[xpm_async_grouped [get_cells -quiet -of_objects [all_fanin -quiet -startpoints_only -flat [xpm_pins_of $c]]] [get_cells -quiet -of_objects [xpm_pins_of $c]]]} { incr nskip } else { lappend keep $c }
         }
         if {[llength $keep]} { set_false_path -to [xpm_pins_of $keep] }
@@ -215,6 +237,6 @@ proc apply_xpm_cdc_constraints {} {
         set_max_delay -datapath_only -from [xpm_ram_start_pins $clkpins] -to $endpins $per
         incr nxf
     }
-    puts "xpm_cdc: false path to $nxs first stages, $nxg Gray instances, $nxh handshake data buses, $nxf FIFO memories, $nxb block-RAM FIFO memories (no exception: no write-clock to output path), $nxg2 FIFO memories skipped (the write and read clocks are already asynchronous through set_clock_groups: an exception would be overridden), $nskip synchroniser, Gray and handshake exceptions skipped (same reason, brief 313)"
+    puts "xpm_cdc: false path to $nxs first stages, $nxg Gray instances, $nxh handshake data buses, $nxf FIFO memories, $nxb block-RAM FIFO memories (no exception: no write-clock to output path), $nxg2 FIFO memories skipped (the write and read clocks are already asynchronous through set_clock_groups: an exception would be overridden), $nskip synchroniser, Gray and handshake exceptions skipped (same reason, brief 313), $nport first stages skipped (fed only by ports known_post.xdc already false-paths, brief 355)"
     puts "xpm_cdc: AMD's own scoped XPM exceptions already present (flow rule skipped for these kinds): $amd"
 }

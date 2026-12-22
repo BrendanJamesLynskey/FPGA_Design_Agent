@@ -109,6 +109,8 @@ def sim_keys(sim: dict[str, Any]) -> list[dict[str, str]]:
     ff = sim.get("first_failure") or {}
     if fc.get("kind") == "sim_stop":
         return [_key("simulate", "SIM-STOP", fc.get("class") or "stop", fc.get("message") or "")]
+    if sim.get("kind") == "time_limit":                    # brief 355: the cross-check ran out of time; nothing disagreed
+        return [_key("simulate", "SIM-TIME-LIMIT", "cap", str(sim.get("text") or ""))]
     from agent.graph.repair import classify_sim
     _role, kind = classify_sim(ff, str(sim.get("text") or "")) if (ff or sim.get("text")) else ("rtl", "mismatch")
     msgs = [*ff.get("cause", []), *ff.get("message", [])]

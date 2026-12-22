@@ -427,6 +427,9 @@ def exit_check(stage: Stage, ev: dict[str, Any]) -> tuple[bool, list[str]]:
             ok, why = bool(c.get("ok")), ["model contract: " + str(c.get("error") or "not checked")[-600:]]
         elif g in ("lint", "simulate"):
             ok, why = bool((ev.get(g) or {}).get("ok")), [f"{g} not passing"]
+            if g == "simulate" and (ev.get(g) or {}).get("kind") == "time_limit":     # brief 355: say what it was; nothing disagreed
+                from agent.core.cross_check import line
+                why = ["simulate: " + line(ev[g].get("cross_check"))]
         elif g == "verif_v3":
             v = ev.get("verif") or {}
             need = ev.get("verif_level") or "V3"

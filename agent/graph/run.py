@@ -60,6 +60,7 @@ from flow import architecture as arch_mod
 from flow import srcorder
 
 RUNS = ROOT / "runs"
+HW_AWAITING = "hardware: awaiting approval before programming"       # the only failing line of a stage-9 visit whose own gates passed and which waits for the owner
 FLOW_TOOLS = ("read_file", "list_files", "lint", "simulate", "formal", "mutate", "build", "gates", "report", "check_constraints", "search_docs",
               "load_skill", "board_constraints", "spec_items", "skill_index", "skill_excerpt", "report_digest",
               "check", "gt_plan", "ip_lookup", "bus")           # brief 265: bus (offered only with --concurrency on, stage 2); brief 71; brief 150: the IP-library query (stage 1): the check suite; the 56A link planner
@@ -1532,6 +1533,7 @@ def bus_reverify_finish(rt: Runtime, job: "ReverifyJob | None", ok: bool, fails:
         return ok, fails
     job.th.join()
     res = job.res or {"ok": False, "text": "no result"}
+    note_cross_check(rt, {"simulate": res}, detail)
     bus_gate_results(rt, job.snap, {"simulate": res}, bool(res.get("ok")))
     _run_event(rt, "reverify", getattr(rt.session, "stage", None), snapshot=job.snap, ok=bool(res.get("ok")), seconds=round(time.time() - job.t0, 1))
     if res.get("ok"):
@@ -1573,6 +1575,7 @@ def reverify_built(rt: Runtime, state: State, n: int) -> dict | None:
         ev2["lint"] = {"ok": lr.get("ok"), "text": str(lr.get("output", ""))[-1500:]}
         ev2["contract"] = _contract(rt, detail) if "verif" in rt.cfg.services else {"ok": True}
         ev2["simulate"] = simulate_gate(rt.session, d) if ev2["contract"]["ok"] else {"ok": False}
+        note_cross_check(rt, ev2, detail)
         ev2["verif"] = d("verif_gates", dispatch(rt.session, "gates", {"kind": "verif"})).get("gates") or {}
         ev2["verif_level"] = rt.cfg.verif_level
         if rt.cfg.verif_level == "V3" and ev2["lint"]["ok"] and ev2["simulate"]["ok"] and (ev2["verif"].get("reached") or "") >= "V2":
@@ -2262,14 +2265,71 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
     """07a2 fix 5 E: the stage-2 simulation gate. The bench runs on Verilator first (``simulate(sim="auto")``: a few times
     faster, and a failure comes back in a minute instead of ten); only when that passes does Icarus run the same bench as
     the final cross-check, and the gate passes only if both do. A design that does not build in Verilator runs on Icarus
-    alone (the tool falls back). ``d`` records a failed result into the visit's detail."""
+    alone (the tool falls back). ``d`` records a failed result into the visit's detail.
+
+    Brief 355: the cross-check has the same wall-clock cap as any ``simulate`` call and Icarus can be several times slower, so a cut cross-check is judged by what it
+    finished (``agent/core/cross_check.py``): partial when at least one seed passed and nothing failed (the gate passes and says which seeds ran), a time limit for the
+    tests role when no seed finished, and a failure when a seed or a test failed or the simulation had stopped advancing."""
+    from agent.core import cross_check as xc
+    from agent.core.tools import sim_journal
     sr = d("simulate", dispatch(session, "simulate", {"sim": "auto"}))
     used = sr.get("sim") or "icarus"
-    if sr.get("ok") and used != "icarus":
-        sr = d("simulate [icarus cross-check]", dispatch(session, "simulate", {"sim": "icarus"}))
-        used = "verilator+icarus" if sr.get("ok") else "icarus (cross-check)"
-    return {"ok": sr.get("ok"), "first_failure": sr.get("first_failure"), "sim": used,
-            "text": str(sr.get("log_tail") or sr.get("output", ""))[-3000:]}
+    if not (sr.get("ok") and used != "icarus"):
+        return {"ok": sr.get("ok"), "first_failure": sr.get("first_failure"), "sim": used,
+                "text": str(sr.get("log_tail") or sr.get("output", ""))[-3000:]}
+    verif = session.design / "build" / "verif"
+    first, sim_dir, kept = xc.read_journal(sim_journal(session.design)), verif / "sim", verif / "sim_first"
+    shutil.rmtree(kept, ignore_errors=True)
+    if sim_dir.is_dir():                                   # the cross-check clears it; a cut one leaves only the seeds it finished
+        shutil.copytree(sim_dir, kept)
+    sr = dispatch(session, "simulate", {"sim": "icarus"})
+    ff, text, cut = sr.get("first_failure"), str(sr.get("log_tail") or sr.get("output", ""))[-3000:], sr.get("hang")
+    out: dict[str, Any] = {}
+    if sr.get("ok"):
+        seeds = sorted({xc._seed(r["unit"]) for r in first if r["event"] == "end"})
+        cc = {"status": "full", "sim": "icarus", "seeds_done": seeds, "seeds_not_done": [], "in_progress": None}
+    elif cut:
+        cc = xc.judge(first, xc.read_journal(sim_journal(session.design)), cut)
+    else:
+        cc = {"status": "failed", "sim": "icarus", "why": "the bench failed"}
+    if cc["status"] in ("partial", "time_limit"):
+        if kept.is_dir():                                  # the verification gate reads every seed's results: the first simulator's, which are complete
+            shutil.rmtree(sim_dir, ignore_errors=True)
+            shutil.copytree(kept, sim_dir)
+        text = xc.line(cc)
+        sr = {**sr, "ok": cc["status"] == "partial", "output": text}
+        if cc["status"] == "time_limit":
+            out["kind"] = "time_limit"
+    elif cut and cut.get("failed"):                        # a test had failed before the cap came: that failure is the result, not the cap
+        ff = {"test": cut["failed"][0], "message": [x for x in str(cut.get("failed_text") or "").splitlines() if x.strip()][-6:], "where": None, "log_errors": [], "cause": [],
+              "frames": []}
+        text = f"[simulate] {cc['why']}\n{cut.get('failed_text')}\n" + text[-1500:]
+    shutil.rmtree(kept, ignore_errors=True)
+    d("simulate [icarus cross-check]", {**sr, "first_failure": ff})
+    try:
+        verif.mkdir(parents=True, exist_ok=True)
+        (verif / "cross_check.json").write_text(json.dumps(cc, indent=1) + "\n")
+    except OSError:
+        pass
+    used = {"full": "verilator+icarus", "partial": "verilator+icarus (partial)"}.get(cc["status"], "icarus (cross-check)")
+    return {"ok": sr.get("ok"), "first_failure": ff, "sim": used, "text": text, "cross_check": cc, **out}
+
+
+def note_cross_check(rt: Runtime, ev: dict, detail: list) -> None:
+    """Brief 355: the cross-check's outcome as one ``sim_cross_check`` event of trace.jsonl, and a line of the gate output when it was partial."""
+    from agent.core import cross_check as xc
+    cc = (ev.get("simulate") or {}).get("cross_check")
+    if not cc:
+        return
+    _run_event(rt, "sim_cross_check", getattr(rt.session, "stage", None), **cc)
+    if cc.get("status") == "partial":
+        detail.append("[simulate] " + xc.line(cc))
+
+
+def gate_rows(st, ev: dict) -> list[list]:
+    """The passed gates of a stage for the review page, with what a reader must know about one that passed on less than its full run (brief 355)."""
+    from agent.core import cross_check as xc
+    return [[g, True, xc.line((ev.get("simulate") or {}).get("cross_check")) if g == "simulate" else ""] for g in st.gates]
 
 
 def constants_gate(rt: Runtime) -> dict:
@@ -2628,7 +2688,11 @@ def services_failure(rt: Runtime, state: State, ev: dict, owners: dict, out: dic
         findings.append(S.gate_finding(rt.design, ROOT, n, "the given RTL does not pass the lint gate", str(lint.get("text") or ""), verdict="rtl_bug", kind="lint"))
     sim = ev.get("simulate") or {}
     tf_routed: dict[str, list[str]] = {}
-    if lint.get("ok") and not sim.get("ok"):
+    if lint.get("ok") and sim.get("kind") == "time_limit":                      # brief 355: the given bench is too long for the cross-check; nothing failed, nothing to triage
+        n += 1
+        findings.append(S.gate_finding(rt.design, ROOT, n, "the given tests do not finish one seed on the second simulator in the time limit", str(sim.get("text") or ""),
+                                       verdict="test_fault", kind="time_limit"))
+    elif lint.get("ok") and not sim.get("ok"):
         failing = S.merge_failures(S.failing_tests(rt.design), icarus_failures(rt))     # a bound checker ends a Verilator run at its first violation: one Icarus run lists the rest
         ff = sim.get("first_failure")
         role_of = None
@@ -2803,6 +2867,7 @@ def _node_gate(state: State) -> dict:
         if ev["contract"]["ok"]:                       # fail fast: no simulate on a model the tests cannot load
             bus_snap = bus_gate_sim_start(rt) if bus_snap else bus_snap
             ev["simulate"] = simulate_gate(rt.session, d)
+            note_cross_check(rt, ev, detail)
             synth_job = bus_gate_overlap(rt, bus_snap, ev, no_build)         # brief 265: synthesis starts now and runs beside the rest of the verification gate
             if "R1" in rt.cfg.arms and not ev["simulate"].get("ok") and ev["simulate"].get("first_failure"):
                 from agent.graph.repair import classify_sim
@@ -2934,7 +2999,7 @@ def _node_gate(state: State) -> dict:
                                            and not (g == "bitstream_ila" and no_ila_build(rt))))
         ok, fails = exit_check(checked, ev)
         if ok:                                   # everything but the board passes: ask before programming
-            ok, fails = False, ["hardware: awaiting approval before programming"]
+            ok, fails = False, [HW_AWAITING]
     else:
         checked = dataclasses.replace(st, gates=tuple(g for g in st.gates if g != "bitstream_ila")) if (n == 9 and no_ila_build(rt)) else st
         if n == 2 and no_build:      # brief 261: only the gates of the services that are on; given artefacts are simulated, never built here
@@ -3022,7 +3087,7 @@ def node_review(state: State) -> dict:
     ungated = bool(state.get("stop"))
     passed = not state.get("fails") and not ungated
     gates = ([["not gated", False, f"{state['stop']}; this entry ran no gate"]] if ungated else
-             [[f, False, ""] for f in state.get("fails") or []] or [[g, True, ""] for g in st.gates])
+             [[f, False, ""] for f in state.get("fails") or []] or gate_rows(st, state.get("evidence") or {}))
     ev = state.get("evidence") or {}
     info = {"gates": gates, "visits": (state.get("visits") or {}).get(str(n), 1), "used": rt.meter.stage,
             "limits": st.limits, "inputs": list(ROLES["rtl"]["read"]) if n else ["spec.md"],
@@ -3034,8 +3099,7 @@ def node_review(state: State) -> dict:
             "diff": _stage_diff(rt, n), "owner_rows": ownership.load(rt.design),
             "role_models": rt.cfg.role_models(),
             "role_usage": [u for u in role_usage(rt) if u["stage"] == st.name]}
-    hw_pause = n == 9 and (not state.get("hw_approved") or bool(rt.hw_revoked)) and state.get("fails") == [
-        "hardware: awaiting approval before programming"]              # brief 329: also when an earlier approval is used up or the bitstream changed
+    hw_pause = n == 9 and (not state.get("hw_approved") or bool(rt.hw_revoked)) and state.get("fails") == [HW_AWAITING]              # brief 329: also when an earlier approval is used up or the bitstream changed
     from agent.core import permissions as _P329
     hw_hashes = _P329.bitstream_hashes(rt.design) if hw_pause else None
     if n == 9:
@@ -3184,6 +3248,21 @@ def route(state: State) -> str:
     return "work"
 
 
+def pending_visit(state: dict, pending: dict) -> dict | None:
+    """Brief 355: the stage-9 visit that is waiting for the owner's programming approval, as an entry for ``gates_last``; None for any other pause. The review node
+    interrupts before it appends its history entry, so at the pause the history still ends at the visit before: a run whose first stage-9 visit failed, was repaired and
+    then built its bitstream was recorded as failed at stage 9. The visit's own gates passed when the approval is the only line it failed on. The entry is given to the
+    paused record alone, never to the checkpoint: the node writes the real entry when the answer comes, once."""
+    if not pending.get("hardware") or state.get("stage") != 9 or state.get("fails") != [HW_AWAITING] or state.get("stop"):
+        return None
+    return {"n": 9, "stage": MACHINE[9].name, "passed": True, "approval": {"decision": "pending"}}
+
+
+def _gated(state: dict) -> list[dict]:
+    """The visits whose gates ran, oldest first, with the one that waits for an approval last (``pending_visit``, in a paused record's state only)."""
+    return [h for h in [*(state.get("history") or []), *([state["pending_visit"]] if state.get("pending_visit") else [])] if h.get("gated", True)]
+
+
 def _gate_kind(name: str) -> str:
     """A failed gate's kind: its name without the rule suffix (``standards_rtl:STD-RST-01`` is the ``standards_rtl`` gate)."""
     return str(name).split(":")[0]
@@ -3194,7 +3273,7 @@ def gates_superseded(state: dict) -> dict:
     brief 309 stage 2 may fail on a constraint-type RPT-LL-02 (``report_gates``) and go on to stage 3, whose own gates include the report gate and pass; stage 2
     then never passes, and ``gates_last`` read it as a failed gate (310's pre-registered measure: 2 of 9 against 4 of 9). ``{stage name: [the gates]}``. An entry
     with no recorded gate names (a record made before this) is never superseded, and neither is a stage with a gate no later passing stage checks."""
-    hist = [h for h in state.get("history") or [] if h.get("gated", True)]
+    hist = _gated(state)
     last: dict[str, int] = {}
     for i, h in enumerate(hist):
         last[h["stage"]] = i
@@ -3212,7 +3291,7 @@ def gates_superseded(state: dict) -> dict:
 
 def gates_last(state: dict) -> dict:
     sup = gates_superseded(state)
-    return {h["stage"]: (True if h["stage"] in sup else h["passed"]) for h in state.get("history") or [] if h.get("gated", True)}
+    return {h["stage"]: (True if h["stage"] in sup else h["passed"]) for h in _gated(state)}
 
 
 def node_document(state: State) -> dict:
@@ -3341,8 +3420,12 @@ PAUSE_STOP = "paused: awaiting the owner's approval to program the board (stage 
 def write_paused_record(rt: Runtime, state: dict, pending: dict) -> dict:
     """Brief 219 fix 7 (209 pilot: a run paused at the programming approval left no summary.json and no DOC step). At that pause the run
     record gets the same files as a finished run, marked ``paused``: summary.json (``paused``, ``clean_stop`` false, ``stop`` the pause) and,
-    with docs on, the DOC step (doc.json, ``signed_off`` false). Resuming the run writes the final record over them."""
-    paused = {"kind": "hardware approval", "stage": pending.get("stage"), "stage_name": pending.get("stage_name"),
+    with docs on, the DOC step (doc.json, ``signed_off`` false). Resuming the run writes the final record over them. Brief 355: ``gates_last`` counts the visit that is
+    waiting (``pending_visit``); ``paused.approval`` says the approval is pending, and no ``approvals`` entry is made for it."""
+    visit = pending_visit(state, pending)
+    if visit:
+        state = {**state, "pending_visit": visit}
+    paused = {"kind": "hardware approval", "approval": "pending", "stage": pending.get("stage"), "stage_name": pending.get("stage_name"),
               "fails": pending.get("fails"), "resume": f"python -m agent resume {rt.run_id} --reply '{{\"decision\": \"approve\"}}'"}
     before = ownership.manifest(rt.design)
     if rt.cfg.docs == "on":

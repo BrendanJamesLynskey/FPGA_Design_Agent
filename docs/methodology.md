@@ -95,6 +95,8 @@ without the added reports was not made on 2026.1, so no separate cost is claimed
    -datapath_only` plus `set_bus_skew` for Gray buses, `max_delay -datapath_only` on handshake data). The rules come
    from the CDC soak rig, where they were proven. Re-run through the flow on the same probe (2026-11-10): both
    `report_cdc` rows now carry their exception and the clk_a -> clk_b setup WNS is +8.891 ns (was -1.364 ns).
+   A first stage fed only by ports that `known_post.xdc` already false-paths gets no second one (brief 355,
+   [constraints_complete.md](constraints_complete.md)).
    `xpm_cdc_pulse` and `xpm_cdc_async_rst` get no exception yet. `report_cdc` alone is not the CDC gate: it does not flag
    every mutant type the soak rig injects (see [hil/cdc_soak](../hil/cdc_soak/README.md)).
 
