@@ -1137,7 +1137,7 @@ def tests_checklist(rt: Runtime, stage: int, repair: bool) -> str:
     from agent.core.runner import tool_available
     name = rt.cfg.name
     formal = tool_available("sby")
-    quartus = board_vendor(rt.cfg.board) == "quartus"          # brief 352: no debug build there, so no capture checks and no probe names; the test reads the result
+    quartus = board_vendor(getattr(rt.cfg, "board", None)) == "quartus"          # brief 352: no debug build there, so no capture checks and no probe names; the test reads the result
     lines = ["", "", _p("graph/run/tests_checklist_1")]
     if stage == 2:
         lines += [
