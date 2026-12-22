@@ -1,8 +1,9 @@
 # The Quartus back end (MAX 10 on the DE10-Lite)
 
 Brief 351 added a second vendor's flow behind the same build entry point and the same `gates.json` schema as the Vivado flow. It builds
-designs for the Terasic DE10-Lite (MAX 10 `10M50DAF484C7G`) with Quartus Prime Lite 25.1std. It does not change the agent: the agent
-cannot target the board yet (brief 352), and nothing is programmed onto a board (brief 353).
+designs for the Terasic DE10-Lite (MAX 10 `10M50DAF484C7G`) with Quartus Prime Lite 25.1std. Brief 352 made the
+agent's stages follow the board's vendor, so the agent can target this board; nothing is programmed onto a board (brief 353). How well the agent
+does on it is not published (next paragraph), and a pass on this board covers fewer checks than a Vivado pass: see "What a run is not judged on".
 
 **Published figures.** The Quartus Prime licence (section 2.2.8) does not allow anyone to publish or disclose the results of
 benchmarking or testing the software without Intel's prior written permission. So this repository holds the code, the board file, the
@@ -25,6 +26,8 @@ Settings (environment): `FDA_QUARTUS_ROOT` (default `~/altera_lite/25.1std/quart
 NUM_PARALLEL_PROCESSORS), `MEM_MAX` (default `3G`), `MIN_AVAIL_GB` (default 4; below it the runner exits 69 without running, like
 `run_vivado.sh`), `FDA_QUARTUS_DRYRUN=1`.
 
+`FDA_STOP_AFTER` (brief 352): `rtl` elaborates only, `synth` stops after synthesis and the structure checks, anything else runs to the `.sof`.
+
 Only the `base` variant exists. `ila`, `both`, `program` and `program-ila` are refused with a message: there is no Signal Tap variant
 and no `quartus_pgm` path yet.
 
@@ -44,8 +47,8 @@ From `build.yaml` (the keys the Vivado flow reads: `top`, `part`, `board`, `sour
 |---|---|---|
 | Device and family | from the board file | a `part` in build.yaml that is not the board's part is refused |
 | Sources | `.sv` SYSTEMVERILOG_FILE, `.v` VERILOG_FILE, `.vhd`/`.vhdl` VHDL_FILE; `.svh`/`.vh` are left to `include | another extension is refused |
-| Constraints | every `.sdc` as SDC_FILE | an `.xdc` is refused (Quartus would ignore it and leave the design unconstrained). The agent writes XDC today; SDC is brief 352's |
-| Pins | one `set_location_assignment` and one `IO_STANDARD` per bit of every top-level port whose name is in the board's pin list | a port the board does not have gets **no** location: it is listed as `unassigned_ports` in `prepare.json`, the fitter places it where it likes, and the `pins_assigned` gate fails |
+| Constraints | every `.sdc` as SDC_FILE | an `.xdc` is refused (Quartus would ignore it and leave the design unconstrained). The agent writes design.sdc on this board (below) |
+| Pins | one `set_location_assignment` and one `IO_STANDARD` per bit of every top-level port whose name is in the board's pin list | a port the board does not have gets **no** location: it is listed as `unassigned_ports` in `prepare.json` (a bit of a header may be declared as a scalar port, `ARDUINO_IO0` for `ARDUINO_IO[0]`), the fitter places it where it likes, and the `pins_assigned` gate fails |
 | Port names | the top's ports must use the pin list's names (`MAX10_CLK1_50`, `KEY[1:0]`, `SW[9:0]`, `LEDR[9:0]`, `HEX0[7:0]`..`HEX5[7:0]`, `GPIO[35:0]`, `ARDUINO_IO[15:0]`, `ARDUINO_RESET_N`) | the port parser reads ANSI headers with integer ranges only; anything else stops with a message rather than leaving a port out |
 | Generics | build.yaml `generics` as `set_parameter`; `BUILD_STAMP` (when the top has it) as a **decimal** integer | Quartus 25.1std reads `32'h...` given to `set_parameter` as a string (a 96-bit value truncated to 32), so the hex form would not reach the register |
 | Build stamp | the first 8 hex digits of the SHA-256 over every source and constraint (path and content), the same formula as `flow/prepare.py` | |
@@ -58,7 +61,7 @@ From `build.yaml` (the keys the Vivado flow reads: `top`, `part`, `board`, `sour
 `build/base/run.json`: exit code, wall time, `quartus_sh`'s peak RSS (`/usr/bin/time -v`; the flow's tools run as children, so this
 is the largest single tool, not their sum), the scope's peak charged and anonymous memory, swap and cap hits (cgroup, polled every 2 s,
 as `run_vivado.sh` does), the Quartus version, the git commit, the build stamp, and the `.sof` file with its size and SHA-256. The SHA-256
-is what a later stage-9 hardware approval will bind to (brief 353). The assembler also writes a `.pof` (the configuration flash image);
+is what the stage-9 hardware approval is bound to (brief 352). The assembler also writes a `.pof` (the configuration flash image);
 it is a by-product and must never be programmed without the owner's explicit yes (house rules).
 
 There is no build cache on this path: every run rebuilds from scratch (`build/base` is removed first).
@@ -75,7 +78,12 @@ missing fails the gate that reads it.
 |---|---|---|---|
 | `rtl_methodology_no_critical` | not judged | n/a | Quartus Standard/Lite has no methodology check on the elaborated RTL |
 | (synthesis failure stops the flow) | `post_synth_analysis_ok` | n/a | `<top>.map.rpt` Analysis & Synthesis Status is Successful |
-| `post_synth_no_unconstrained_endpoints`, `post_synth_methodology_no_critical`, `post_synth_drc_clean`, `post_synth_cdc_no_critical`, `post_synth_cdc_structure_clean`, `post_synth_exceptions_clean`, `post_synth_io_constraints_clean` | not judged | n/a | the compile flow analyses timing once, after the fitter; there is no methodology, CDC or DRC run, and our exception and I/O checks read Vivado reports |
+| `post_synth_no_unconstrained_endpoints` | same name | partly | the Timing Analyzer's unconstrained-path report on the netlist after synthesis (`post_map.sta.rpt`), every count 0 |
+| `post_synth_cdc_no_critical`, `post_synth_cdc_structure_clean` | `post_synth_cdc_synchronised` | partly | Design Assistant's clock-crossing rules D101 and D103, on a stand-in family (below). It is a rule check on structure, not Vivado's CDC report, so the Vivado gates stay in `not_judged` by name |
+| (part of the `resets` checks) | `post_synth_reset_synchronised` | partly | Design Assistant's reset rules R101 to R105, on the stand-in |
+| (latch, gated-clock and loop rules of `drc_clean`) | `post_synth_structure_rules_clean` | partly | Design Assistant's rules C101, C102, A101, A103, A104, A107 and A108, on the stand-in |
+| (none: stricter than the Vivado flow) | `post_synth_async_inputs_synchronised` | n/a | the design's own netlist: an input pin with a false path must reach a register that feeds only one more register (or the asynchronous clears of a reset synchroniser) |
+| `post_synth_methodology_no_critical`, `post_synth_drc_clean`, `post_synth_exceptions_clean`, `post_synth_io_constraints_clean` | not judged | n/a | there is no methodology report; our exception and I/O checks read Vivado reports |
 | `post_place_hold` | not judged | n/a | the fitter places and routes in one step; hold is judged after it |
 | `setup` | `setup` | yes | `<top>.sta.summary` Setup and Recovery rows, every corner (slow 85 C, slow 0 C, fast 0 C): worst slack >= 0 and TNS 0 |
 | `hold` | `hold` | yes | Hold and Removal rows, every corner |
@@ -85,7 +93,7 @@ missing fails the gate that reads it.
 | (UCIO-1 and NSTD-1 are part of `drc_clean`) | `pins_assigned` | n/a | `<top>.fit.rpt` messages 169085 and 169086 (a pin placed without a location), and the generator's `unassigned_ports` |
 | (I/O standard and bank rules are part of `drc_clean`) | `io_rules_clean` | n/a | `<top>.fit.rpt` I/O Rules Summary: no failed rule. The I/O Assignment Warnings table (for example outputs with no drive strength assigned: the board file sets none yet) is recorded as the warning `io_assignment_incomplete`, not a gate |
 | (the build fails when it does not fit) | `utilisation_within_device` | n/a | `<top>.fit.summary` Fitter Status Successful and every `used / available` row within the device |
-| `drc_clean` | not judged | n/a | Design Assistant (`quartus_drc`) is not run; critical warnings and pins have their own gates |
+| `drc_clean` | not judged | n/a | Design Assistant's structure rules are a gate of their own after synthesis (above); critical warnings and pins have their own gates |
 | (critical warnings are judged per report) | `no_critical_warnings` | n/a | no Critical Warning line in the map, fit, sta or asm report |
 | `methodology_no_critical` | not judged | n/a | no report_methodology counterpart |
 | `cdc_no_critical` | not judged | n/a | no report_cdc counterpart in Quartus Standard/Lite |
@@ -96,6 +104,37 @@ missing fails the gate that reads it.
 | `bitstream_present` | `bitstream_present` | yes | `<top>.sof` present and non-empty; SHA-256 recorded |
 
 The table is `MAPPING` in `flow/quartus/gates.py`; a test fails if a Vivado post-route gate is missing from it.
+
+### Clock crossings, resets and structure: what is checked and on what (brief 352)
+
+Design Assistant (`quartus_drc`) does not support MAX 10. The flow maps the same sources and the same `design.sdc` to a stand-in family and
+runs Design Assistant there (`build/base/design_assistant/`, `flow/quartus/structure.py`). So its findings are about the RTL's structure; they say
+nothing about this device's netlist, placement or metastability figures. The rules that count as failures and those that are only recorded are
+`JUDGED` and `ADVISORY` in that file. Two limits a user could be caught by:
+
+* Design Assistant does not report an input pin that is used without a synchroniser, because no second clock is involved. The input-pin gate
+  covers that on the real netlist (`flow/quartus/async_inputs.tcl`), for the ports the SDC marks as asynchronous.
+* Rule R102 also fires when synthesis folds a synchronised reset into data logic. When the netlist shows that every asynchronous input has a
+  synchroniser, R102 is recorded and not a failure.
+
+The tests are seeded faults in synthetic form: a missing synchroniser, a raw reset pin, a gated clock (`flow/tests/test_352_quartus_structure.py`).
+
+## How the agent works on this board (brief 352)
+
+| Stage | On this board |
+|---|---|
+| Constraints (3) | `board_constraints` writes `design.sdc`: the board clock, `derive_clock_uncertainty`, and false paths on the asynchronous inputs and slow outputs the board file names. An `.xdc` listed or lying in the design is an error (rule FDA-SDC-1). Code: `agent/core/constraints_sdc.py` |
+| Roles' instructions | the constraints, clock-crossing and stage 9 instructions, the tool descriptions and the knowledge skills are chosen by the board's vendor. A test assembles every role's request for this board and fails on AMD-only advice (`agent/tests/test_352_vendor_advice.py`) |
+| Stages 4 to 8 | judged on the gates above. A failed gate goes to its owner: pins, clocks and unconstrained paths to the constraints stage; synthesis errors, crossings, resets, structure and timing to the RTL. There is no separate placement stage: it is judged by the routed result |
+| Stage 9 | one build. It stops for the owner's approval, bound to the SHA-256 of the `.sof`. An approved run stops and says that programming is not available; nothing is sent to a board |
+| `check` tool | the checks that read the sources only; it never starts Vivado here |
+
+### What a run is not judged on
+
+The run summary (`not_judged`, `debug_build: "not available"`) and the stage 9 page list by name every check a Vivado run is judged on and this one is not:
+the gates marked "not judged" above, the standards rules that read a Vivado report (STD-CLK-03, STD-CDC-02, STD-METH-01), the synthesis report rules
+(RPT-LL-02, RPT-CS-02, RPT-LOG-03), resource use against the architecture's prediction, the debug build and board bring-up. A stage passes on the
+gates that exist; it is not evidence about the ones that do not.
 
 ## Proof designs and seeded faults (`flow/quartus/proof/`)
 
@@ -127,12 +166,11 @@ Seeded faults (each must fail the named gate): `faults/f1_unconstrained_clock` (
 
 ## What is not covered
 
-- The agent: its constraints stage writes XDC, not SDC and Quartus pin assignments; the board is `targetable: false` (brief 352).
 - Programming (`quartus_pgm`, the `.sof` over the on-board USB-Blaster) and anything on the board (brief 353).
 - Debug: no Signal Tap variant.
-- CDC: Quartus has no report_cdc counterpart here; the RTL's `ASYNC_REG` attribute is not recognised by Quartus (warning 10335), so
+- CDC: Quartus has no report_cdc counterpart here, only the structure rules above; the RTL's `ASYNC_REG` attribute is not recognised by Quartus (warning 10335), so
   synchroniser chains are not marked for the timing analyser's metastability analysis. A Quartus-side synchroniser marking is open.
-- Design Assistant, the power analyser, the methodology and QoR checks (see the gate table).
+- The power analyser, the methodology and QoR checks (see the gate table).
 - Cyclone IV/V families, VHDL tops, non-ANSI or parameterised port lists, IP generation, a build cache.
 - The board's VGA, SDRAM, accelerometer and ADC pins (not in `pins.yaml` yet).
 - The board catalogue's `built` label reads Vivado smoke records only, so the DE10-Lite stays `documented`.
