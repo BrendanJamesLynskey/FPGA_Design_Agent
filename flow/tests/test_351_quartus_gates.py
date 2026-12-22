@@ -102,7 +102,8 @@ def test_a_clean_build_passes_in_the_vivado_schema(tmp_path):
         assert k in r, k
     assert set(r["stages"]) == {"rtl", "post_synth", "post_place", "post_route", "bitstream"}
     for name in ("setup", "hold", "pulse_width", "no_unconstrained_endpoints", "post_route_clocks_defined", "pins_assigned",
-                 "utilisation_within_device", "no_critical_warnings", "post_synth_analysis_ok", "bitstream_present", "io_rules_clean"):
+                 "utilisation_within_device", "no_critical_warnings", "post_synth_analysis_ok", "bitstream_present", "io_rules_clean",
+                 "assembler_ok"):
         assert r["gates"][name] is True, name
     assert r["bitstream"]["file"] == "top.sof" and len(r["bitstream"]["sha256"]) == 64
     assert r["timing"]["wns_ns"] == 11.0 and r["utilization"]["le"] == 1100
@@ -213,6 +214,21 @@ def test_a_missing_report_of_a_finished_build_fails_its_gate(tmp_path):
     (d / "top.sta.summary").unlink()                  # the fitter ran (fit.summary exists) but no timing summary: a gate that vanished
     r = QG.evaluate(d)
     assert r["pass"] is False and r["gates"]["setup"] is False
+
+
+def test_an_assembler_error_is_named_and_fails_the_bitstream_stage(tmp_path):
+    """The flow stops after a failed assembler, before the timing analyser: the gates name the error, not only the missing reports."""
+    d = _copy(tmp_path)
+    for f in ("top.sta.summary", "top.sta.rpt", "top.sof"):
+        (d / f).unlink()
+    _edit(d / "top.asm.rpt", "; Assembler Status      ; Successful - Mon Jan  1 00:00:00 2001 ;",
+          "; Assembler Status      ; Failed - Mon Jan  1 00:00:00 2001     ;")
+    _edit(d / "top.asm.rpt", "Info: Quartus Prime Assembler was successful. 0 errors, 0 warnings",
+          "Error (14703): Invalid internal configuration mode for design with memory initialization\nError: Quartus Prime Assembler was unsuccessful. 1 error, 0 warnings")
+    r = QG.evaluate(d)
+    assert r["gates"]["assembler_ok"] is False and r["gates"]["bitstream_present"] is False
+    assert any(e["id"] == "14703" for e in r["errors"])
+    assert r["pass"] is False
 
 
 def test_missing_sof_fails_bitstream_present(tmp_path):

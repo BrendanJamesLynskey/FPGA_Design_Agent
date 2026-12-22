@@ -128,6 +128,9 @@ def test_generate_writes_device_top_sources_sdc_and_one_pin_per_port_bit(tmp_pat
     assert f"set_global_assignment -name VERILOG_FILE {d / 'rtl' / 'helper.v'}" in qsf
     assert f"set_global_assignment -name SDC_FILE {d / 'top.sdc'}" in qsf
     assert "set_location_assignment PIN_P11 -to MAX10_CLK1_50" in qsf
+    # MAX 10: a design with initialised memory (a ROM) is refused by the assembler (error 14703) in the default internal configuration
+    # mode; brief 351 found it on t1_pattern_sequencer, so the generator chooses the mode that allows memory initialisation
+    assert 'set_global_assignment -name INTERNAL_FLASH_UPDATE_MODE "SINGLE IMAGE WITH ERAM"' in qsf
     assert 'set_instance_assignment -name IO_STANDARD "3.3 V SCHMITT TRIGGER" -to KEY[0]' in qsf
     assert "set_location_assignment PIN_L19 -to HEX5[7]" not in qsf          # HEX5 is not a port of this top
     assert "set_location_assignment PIN_C14 -to HEX0[0]" in qsf
