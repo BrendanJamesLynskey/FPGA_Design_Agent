@@ -27,8 +27,7 @@ RTL = """module t352_top #(parameter logic [31:0] BUILD_STAMP = 0) (input logic 
   logic q = 1'b0;
   always_ff @(posedge MAX10_CLK1_50) q <= ~q;
   assign LEDR = {9'h0, q};
-  // the shell: fpga_shell #(.DESIGN_ID(32'h4445_3130))
-  localparam logic [31:0] DESIGN_ID = 32'h4445_3130;
+  fpga_shell #(.DESIGN_ID(32'h4445_3130), .BUILD_STAMP(BUILD_STAMP)) u_shell ();
 endmodule
 """
 HW_TEST = """import pytest
@@ -92,26 +91,41 @@ def bench(rt, tmp_path, monkeypatch):  # noqa: F811
         b.close()
 
 
-def approve(rt, monkeypatch):  # noqa: F811
-    """Run to the pause, approve as the owner, return the state after the next stage-9 visit."""
+def approve(rt, monkeypatch, stop_after=False):  # noqa: F811
+    """Run to the pause, approve as the owner, return the state after the next stage-9 visit (``stop_after``: end the test graph after that visit)."""
+    if stop_after:
+        real, n = gr.node_gate, []
+
+        def once(s):
+            n.append(1)
+            return {"stop": "done"} if len(n) == 3 else real(s)
+        monkeypatch.setattr(gr, "node_gate", once)
     g, cfg, _, pending = _pause_graph(rt, monkeypatch, False)
     assert len(pending) == 1 and pending[0]["hardware"]
     rt.session.permissions_run_dir = str(rt.run_dir)
     g.invoke(Command(resume={"decision": "approve", "by": "owner"}), cfg)
+    if stop_after:                                  # stage 9 passed: the ordinary end-of-stage question of the ask mode is next
+        ask = [i.value for t in g.get_state(cfg).tasks for i in (t.interrupts or [])]
+        assert ask and not ask[0]["hardware"], ask
+        g.invoke(Command(resume={"decision": "approve", "by": "owner"}), cfg)
     return g.get_state(cfg).values
 
 
 def test_after_the_approval_the_board_is_programmed_checked_and_recorded(bench, rt, monkeypatch):  # noqa: F811
+    """The synthetic design has no requirements table, so the sign-off gate's answer is given here; every other gate of the stage is judged as in a run."""
     t = bench()
-    v = approve(rt, monkeypatch)
+    real = gr.dispatch
+    monkeypatch.setattr(gr, "dispatch", lambda s, n, a=None: {"gates": {"stages": {"SIGNOFF": {"pass": True}}}} if (n, (a or {}).get("kind")) == ("gates", "verif") else real(s, n, a))
+    v = approve(rt, monkeypatch, stop_after=True)
     br = v["evidence"]["bringup"]
     assert br["pass"] and br["steps"]["program_base"]["sha256"] == __import__("hashlib").sha256(f.sof_bytes()).hexdigest()
     call = next(k for k in t.flow.kinds if k[0] == "bringup")
     assert call[call.index("--board") + 1] == "de10_lite" and call[call.index("--approved-sha256") + 1] == br["steps"]["program_base"]["sha256"]
-    assert not any("signoff" not in x for x in v["fails"]), v["fails"]                     # what is left, if anything, is the traceability of this synthetic design
+    assert v["fails"] == [] and v["history"][1]["passed"] is True, v["fails"]
+    s = gr.summary(rt, {**v, "history": v["history"][:2]})
+    assert s["gates_last"][MACHINE[9].name] is True and s["bringup"] is True and s["clean_stop"] is True
     assert P.read_hw_approval(rt.run_dir)["used"] is True
     assert "board bring-up" not in {r["check"] for r in not_judged_lines({**v["evidence"]})}
-    assert "not available in the flow" not in str(v.get("stop"))
 
 
 @pytest.mark.parametrize("scn, words", [
@@ -126,17 +140,27 @@ def test_a_bench_problem_stops_the_run_with_its_plain_reason_and_no_repair_visit
     v = approve(rt, monkeypatch)
     assert v.get("stop") and all(w in v["stop"] for w in words), v.get("stop")
     s = gr.summary(rt, v)
-    assert s["gates_last"][MACHINE[9].name] is False and s["clean_stop"] is False and s["bringup"]["pass"] is False
+    assert s["gates_last"][MACHINE[9].name] is False and s["clean_stop"] is False and s["bringup"] is False
 
 
 def test_a_failing_design_test_is_a_failure_of_the_stage_not_a_stop(bench, rt, monkeypatch):  # noqa: F811
     (rt.design / "tests" / "test_a_hw.py").write_text(HW_TEST.format(more="+ 1"))
     bench()
     monkeypatch.setattr(gr, "hw_authorised", lambda *a, **k: True)
-    P.approve_hardware(None, rt.run_dir, rt.design, rt.run_id, "owner", hashes={"base/top.sof": __import__("hashlib").sha256(f.sof_bytes()).hexdigest()})
+    rt.policy = P.Policy("ask", {"run_vivado": P.ALLOW}, "test", run_dir=rt.run_dir)
+    P.approve_hardware(rt.policy, rt.run_dir, rt.design, rt.run_id, "owner", hashes={"base/top.sof": __import__("hashlib").sha256(f.sof_bytes()).hexdigest()})
     rt.session.permissions_run_dir = str(rt.run_dir)
     out = gr.node_gate({"run_id": rt.run_id, "stage": 9, "visits": {"9": 1}, "evidence": {}, "history": []})
     assert not out.get("stop") and any("uart_tests" in x for x in out["fails"]), (out.get("stop"), out["fails"])
+
+
+def test_a_build_that_fails_its_gates_is_repaired_not_stopped_as_a_bench_problem(bench, rt, monkeypatch):  # noqa: F811
+    t = bench()
+    monkeypatch.setattr(gr, "hw_authorised", lambda *a, **k: True)
+    real = gr._build
+    monkeypatch.setattr(gr, "_build", lambda *a, **k: {**(b := real(*a, **k)), "gates": {**b["gates"], "pass": False}})
+    out = gr.node_gate({"run_id": rt.run_id, "stage": 9, "visits": {"9": 1}, "evidence": {}, "history": []})
+    assert not out.get("stop") and not t.calls()
 
 
 def test_the_file_swapped_after_the_approval_is_not_loaded(bench, rt, monkeypatch):  # noqa: F811
@@ -152,6 +176,7 @@ def test_the_board_tools_need_an_approval_on_record(bench, rt, tool):  # noqa: F
     from agent.core.security import SecurityError
     t = bench()
     rt.session.runner.run("build", ["x", str(rt.design), "base"], ROOT)
+    (rt.design / "build" / "base" / "gates.json").write_text(json.dumps({"pass": True}))
     rt.session.stage = "configuration-and-debug"
     rt.session.permissions_run_dir = None
     with pytest.raises(SecurityError, match="approval"):

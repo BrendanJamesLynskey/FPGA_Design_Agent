@@ -4,7 +4,7 @@
 #   flow/run_vivado.sh designs/<name>          (a design whose board file says `flow: quartus` is handed here)
 #   flow/quartus/run_quartus.sh designs/<name> [base]
 #
-# Only the base variant exists: no ILA / Signal Tap variant and no board programming yet (brief 353), so `ila`, `both`,
+# Only the base variant exists: no ILA / Signal Tap variant and this script programs nothing (flow/quartus/program_sof.py does), so `ila`, `both`,
 # `program` and `program-ila` are refused with a message rather than run as something else.
 #
 # It:
@@ -45,7 +45,7 @@ REL="${DESIGN#"$ROOT"/}"
 case "${2:-base}" in
   base) ;;
   ila|both) die "the Quartus back end has no debug (ila) variant yet (Signal Tap is out of scope until a later brief); build 'base'" ;;
-  program|program-ila) die "Quartus board programming (quartus_pgm, .sof over the USB-Blaster) is brief 353's; nothing was programmed" ;;
+  program|program-ila) die "the Quartus runner only builds; an approved .sof is loaded by flow/bringup.py (or flow/quartus/program_sof.py); nothing was programmed" ;;
   *) die "variant must be base (the Quartus back end has no other)" ;;
 esac
 

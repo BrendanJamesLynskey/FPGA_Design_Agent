@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """One-command bring-up on the attached board: discover, program, test over UART, capture with the ILA.
 
+A board Quartus builds (``uart_no_ila``, the DE10-Lite) has its own steps, in flow/quartus/bringup.py; nothing of Vivado's is started.
 The transport comes from the board file's ``host_access`` (flow/host_transport.py): ``uart`` (below) or, for a board with no PL
 UART (the KR260), ``jtag_bus`` (brief 209a): power_ok, discover, program_base, ``bus_checks`` (the design's ``hw_checks.py`` ``run(bus)``
 over the JTAG register bus, with the ID, USR_ACCESS build stamp and scratch checks of the common map) and still_alive; no ILA step
@@ -28,6 +29,7 @@ characters, and no /dev path is written to results/. Exit 0 only if every step p
 from __future__ import annotations
 
 import argparse
+import contextlib
 import importlib
 import json
 import platform
@@ -97,7 +99,7 @@ class Run:
         self.log_dir.mkdir(parents=True, exist_ok=True)
         commit, dirty = hw.git_commit()
         self.res: dict[str, Any] = {
-            "design": str(design.relative_to(hw.ROOT)), "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
+            "design": str(design.relative_to(hw.ROOT) if design.is_relative_to(hw.ROOT) else design.name), "started": time.strftime("%Y-%m-%dT%H:%M:%S"),
             "git_commit": commit, "git_dirty": dirty, "steps": {}, "pass": False}
         self.secrets: list[str] = []
 
@@ -172,7 +174,7 @@ class Run:
         ok = r.returncode == 0 and counts["tests"] and not counts["failures"] and not counts["errors"] \
             and not counts["skipped"]
         out = {"pass": bool(ok), **counts, "cases": {n: float(t) for n, t in names},
-               "files": [str(t.relative_to(hw.ROOT)) for t in tests]}
+               "files": [str(t.relative_to(hw.ROOT) if t.is_relative_to(hw.ROOT) else t.name) for t in tests]}
         if not ok:
             both = (r.stdout + "\n" + r.stderr).splitlines()
             why = "\n".join(l for l in both if "Error" in l or "assert" in l)[-1500:]
@@ -268,6 +270,9 @@ class Run:
         return {"pass": ok, "build_stamp": f"{ident['build_stamp']:08x}", "scratch_kept": scratch == SENTINEL,
                 "status": status}
 
+    def quartus_steps(self) -> None:
+        raise StepFailed("a board Quartus builds is brought up by flow/quartus/bringup.py")       # overridden there (brief 353)
+
     def has_lab_steps(self) -> bool:
         return (self.design / "lab_steps.yaml").is_file()      # a design with no instrument steps has the same step list as before brief 221
 
@@ -336,10 +341,12 @@ class Run:
     def run(self) -> int:
         t0 = time.monotonic()
         # one hw_server for the whole run (started here unless one is running; stopped at the end)
-        server = hw.HwServer(self.log_dir)
+        server = contextlib.nullcontext() if self.transport == "uart_no_ila" else hw.HwServer(self.log_dir)      # brief 353: nothing of Vivado's runs for a Quartus board
         try:
             server.__enter__()
-            if self.transport == "jtag_bus":
+            if self.transport == "uart_no_ila":
+                self.quartus_steps()
+            elif self.transport == "jtag_bus":
                 self.step("discover", self.jtag_discover)
                 self.step("program_base", self.jtag_program)
                 self.step("bus_checks", self.bus_checks)
@@ -401,8 +408,19 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--keep-captures", action="store_true",
                     help="copy this run's CSV/VCD captures and test log to results/f0b/captures/")
     ap.add_argument("--cable-serial", help="JTAG-bus boards only: the cable's serial (the cable is never chosen as 'the first target')")
+    ap.add_argument("--approved-sha256", help="boards Quartus builds only, and required there: the approved SHA-256 of the .sof (brief 353)")
+    ap.add_argument("--identity-only", action="store_true", help="boards Quartus builds only: load, check the identity and that it stays alive; the design has no tests/test_*_hw.py")
     a = ap.parse_args(argv)
     design = (hw.ROOT / a.design).resolve() if not a.design.is_absolute() else a.design
+    if host_transport.board_transport(a.board) == "uart_no_ila":
+        if not a.approved_sha256:
+            ap.error(f"{a.board} needs --approved-sha256: nothing is loaded without the approved hash of the .sof")
+        if a.cable_serial or a.keep_captures:
+            ap.error(f"--cable-serial and --keep-captures do not apply to {a.board}: its cable is in the local boards file and it has no captures")
+        from flow.quartus.bringup import QuartusRun
+        return QuartusRun(design, a.board, a.results_dir, a.approved_sha256, a.identity_only).run()
+    if a.approved_sha256 or a.identity_only:
+        ap.error("--approved-sha256 and --identity-only are for boards Quartus builds")
     return Run(design, a.board, a.keep_captures, a.results_dir, a.cable_serial).run()
 
 

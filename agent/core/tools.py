@@ -1185,6 +1185,10 @@ QUARTUS_DESCRIPTIONS = {
     "board_constraints": "Write design.sdc from the board's resource names. 'map' is a list of {resource, port}: resource is a board resource, port is YOUR "
                          "design's port name, which must be the board's own name (the pin follows the name). It writes the board clock, the clock uncertainty and "
                          "the timing of slow and asynchronous ports. With no 'map', returns the board's resource list.",
+    "program": "Load the approved .sof into the attached board's SRAM (never flash) over its USB-Blaster. Needs stage configuration-and-debug, a passing build and the "
+               "owner's approval of that file.",
+    "bringup": "Run the design's bring-up on the board: load the approved .sof into SRAM, check the design ID, build stamp and scratch register over the UART, run "
+               "tests/test_*_hw.py against the reference model, and check the design is still alive. Same preconditions as program.",
 }
 
 
@@ -1756,7 +1760,13 @@ def program(s: Session, variant: str = "base", target: str = "sram") -> dict:
         raise SecurityError("hardware-flash", "refused: only the volatile SRAM is programmed; flash and configuration "
                                               "memory need the owner's explicit yes and are not available to the agent")
     if quartus_board(s):
-        return _no_quartus_board(s, "program")
+        if variant != "base":
+            raise SecurityError("hardware-build", "this board has no debug (ila) build: program base")
+        sof, sha, pre = _quartus_hw(s, "program")
+        out = s.design / "build" / "hw_program.json"
+        out.unlink(missing_ok=True)                     # an earlier load's record is never read as this one's
+        r = s.runner.run("program", [PY, str(s.root / "flow" / "quartus" / "program_sof.py"), str(sof), "--board", str(s.board), "--approved-sha256", sha, "--json", str(out)], s.root, timeout=900)
+        return {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "program": _read_json(out), **pre}
     pre = _hw_common(s, "program", [variant])
     out = s.design / "build" / "hw_program.json"
     r = s.runner.run("program", [PY, str(s.root / "flow" / "program.py"), str(s.design), variant, "--json", str(out)],
@@ -1765,10 +1775,35 @@ def program(s: Session, variant: str = "base", target: str = "sram") -> dict:
     return {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "program": data, **pre}
 
 
-def _no_quartus_board(s: Session, what: str) -> dict:
-    """Brief 352: no board action exists for a Quartus build yet. Said as not available, so no record reads it as a bring-up that failed or passed."""
-    return {"ok": False, "returncode": 2, "not_available": True,
-            "output": f"{what}: not available on this board: the flow does not program a board built by Quartus yet; nothing was sent to any board"}
+def _quartus_hw(s: Session, action: str) -> tuple[Path, str, dict[str, Any]]:
+    """Brief 353: the preconditions of a board action on a board Quartus builds: ``(the .sof, its approved SHA-256, what to report)``. The stage, a local board entry with
+    a named cable and serial port, a passing build, an approved hash, and the hardware budget, as :func:`_hw_common` asks for a Vivado board. There is no power estimate to
+    check on this back end, and the answer says so. The approved hash is the one in the run's hardware approval; when the run's own mode allows programming
+    without asking, it is the hash the build's gates recorded. A session with neither is refused."""
+    from agent.core import permissions as P
+    from flow.quartus import program_sof as ps
+    if s.stage != "configuration-and-debug":
+        raise SecurityError("hardware-stage", f"{action} needs the stage configuration-and-debug (now {s.stage})")
+    try:
+        entry = ps.local_entry(str(s.board))
+        ps.check_cable_name(entry.get("cable"))
+        if not entry.get("uart"):
+            raise ps.ProgramError(f"the local entry of {s.board} names no serial port (`uart`)")
+    except ps.ProgramError as e:
+        raise SecurityError("hardware-board", f"{e}; not touching hardware") from None
+    b = s.design / "build" / "base"
+    g = _read_json(b / "gates.json") or {}
+    sofs = sorted(b.glob("*.sof"))
+    if len(sofs) != 1 or g.get("pass") is not True:
+        raise SecurityError("hardware-build", "no finished base build with passing gates and one .sof; build first")
+    rd = getattr(s, "permissions_run_dir", None)
+    pol = P.Policy.load(Path(rd)) if rd else None
+    by_rule = pol is not None and all(pol.base(a)[0] == P.ALLOW for a in P.HW_APPROVAL_ACTIONS)
+    sha = (g.get("bitstream") or {}).get("sha256") if by_rule else ((P.read_hw_approval(Path(rd)) or {}).get("bitstreams") or {}).get(f"base/{sofs[0].name}") if rd else None
+    if not sha:
+        raise SecurityError("hw-approval", f"no approval on record names the SHA-256 of {sofs[0].name}; nothing is loaded without it")
+    s.hw.charge(action)
+    return sofs[0], str(sha), {"power_ok": {"base": {"pass": None, "source": "not judged: the Quartus back end makes no power estimate"}}}
 
 
 @tool("bringup", "Run the design's bring-up on the board: program base, UART tests against the reference model, program "
@@ -1776,7 +1811,7 @@ def _no_quartus_board(s: Session, what: str) -> dict:
       {}, hardware=True)
 def bringup(s: Session) -> dict:
     if quartus_board(s):
-        return _no_quartus_board(s, "bringup")
+        return _quartus_bringup(s)
     if not (s.design / "hw_checks.py").is_file() or not list((s.design / "tests").glob("test_*_hw.py")):
         raise SecurityError("hardware-bringup", "the design has no hw_checks.py and tests/test_*_hw.py for bring-up")
     _refuse_on_scan(s, python=False, hdl=True)
@@ -1786,6 +1821,19 @@ def bringup(s: Session) -> dict:
                                  "--results-dir", str(out)], s.root, timeout=1800)
     res = _read_json(out / f"{s.design.name}_bringup.json")
     return {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "bringup": res, **pre}
+
+
+def _quartus_bringup(s: Session) -> dict:
+    """The bring-up of a board Quartus builds (flow/quartus/bringup.py): no ILA, so no hw_checks.py; the approved hash goes with the call."""
+    if not list((s.design / "tests").glob("test_*_hw.py")):
+        raise SecurityError("hardware-bringup", "the design has no tests/test_*_hw.py for bring-up")
+    _refuse_on_scan(s, python=False, hdl=True)
+    _, sha, pre = _quartus_hw(s, "bringup")
+    out = s.design / "build" / "bringup"
+    f = out / f"{s.design.name}_bringup.json"
+    f.unlink(missing_ok=True)                           # an earlier bring-up's record is never read as this one's (runs/ keeps it)
+    r = s.runner.run("bringup", [PY, str(s.root / "flow" / "bringup.py"), str(s.design), "--board", str(s.board), "--approved-sha256", sha, "--results-dir", str(out)], s.root, timeout=1800)
+    return {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "bringup": _read_json(f), **pre}
 
 
 @tool("bus", "The checkpoint bus of a run with concurrent roles (brief 265): the other roles' milestones, and short notes between roles. "
