@@ -1,0 +1,2000 @@
+{
+ "schema": "fpga-design-agent/trace/v1",
+ "design": "t2_qspi_sfdp_r1",
+ "generated": "2026-12-22T12:38:20Z",
+ "note": "DO-254-style evidence: a record of what was verified and how; not a claim of compliance with any standard.",
+ "defer": [
+  "hardware",
+  "coverage"
+ ],
+ "inputs": {
+  "source": "manifest",
+  "path": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/build/base/manifest.json",
+  "inputs": {
+   "shell/rtl/fpga_shell.sv": "d41c96ec3750ca81768d297197058bd75e7dfeb4586d0a2316d6a650f368173d",
+   "shell/rtl/reset_sync.sv": "1beca829ea724f3a4eb1e7cf3688d8e0f26706c8f89810730672306ba66e0815",
+   "shell/rtl/shell_core.sv": "11ccc8679db31bdf10965dd87e50152536fd8c5945707aebcdf16946e8d58abf",
+   "shell/rtl/sync2.sv": "9103308bbb71cd224d958c434bddd7b3bd2647d49cc8e718df0c6acba49509ba",
+   "shell/rtl/uart_rx.sv": "df36889737e1714453c29b4efb1134e3bed54be50be3f31b18d51e929711df49",
+   "shell/rtl/uart_tx.sv": "ccc19a6bd09120d11b9258452eb93a9a0f8fd5852fd4badacce549ef6e38b358",
+   "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/rtl/spi_ctrl.sv": "76ba40106eba3b558fa17de5ecb1ec63b3e4b713d56d5525153b1ff204bd2633",
+   "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/rtl/t2_qspi_sfdp_top.sv": "5672a7efed411092b8856f63424cf4df207ab1510b7b691ddfdb8f5764e66020",
+   "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/rtl/xilinx_sim_stubs.sv": "5ee9247090da2a4f06d2aa0f949fee06ffa0b332bd8853252e838621bf9b04c6",
+   "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/design.xdc": "8ee98c7668689013e17e18e67a48458678917d672c76bc5676d53e4414fc55db",
+   "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/build.yaml": "ee55d9ee508be58d05096c4c838362e0a10a3839d4ce41151708966faf70734a",
+   "flow/build.tcl": "2806d1a8276c8e305f4213835c9e821ca630cb3bb6c18bd6e50ccf307329ee4a",
+   "flow/xpm_cdc.tcl": "a7c61631883111892c60656a13ba499a81a0de91a8cf878e85fd50f40afdd5f4",
+   "flow/checks/vivado_checks.tcl": "b597cd87e26296336dcbf2dc686956e6d05048a5771d438576550b3524e80604",
+   "flow/cdc_paths.tcl": "ed96818775ea69428ad033f30b1758098efe3c4a03b3ef230d45a437124b5bc9",
+   "flow/mcp_paths.tcl": "5e9fc71305b667e408afe8f1748522e2c3a0e022daebdb9e53a5c636372be8c1",
+   "flow/io_paths.tcl": "d071501fd49e4de7118afe2f59c466bc6621932e93dd408e212b40900ad4df0e",
+   "flow/iob_paths.tcl": "50e9b6f0b82d8e6c3623dd91700cafea70dee098d33dd100dbe31f67840ad998",
+   "flow/result_hash.tcl": "b4b3f0a27564484176019800445c33c33e9ede1f1f0004d2b0c8e96a7b2b1fbe",
+   "flow/placement_id.tcl": "ed4163217bdbfc4ba34e5f2d8d316baec63479f5873f2e3209804f7b71d8d462",
+   "flow/security.tcl": "37ac3e09ae1e88d380962e8d7dc8cc70eac7f46311ca8fb7f3895383535e0fb4",
+   "flow/dsp_cells.tcl": "f2677fbe691cdbdd7c0a38ffbe4f29d9c33e995ec208a5f05eba8f54309dad38",
+   "flow/power_levers.tcl": "12022f8c38e554b1dabe992a53f95908b85a1c02b0a13dd38cab08afa018f40b",
+   "flow/debug.tcl": "fe62bda49bd96a531701ef93b46e2a3e177eac968f8d3a596a99b40e5b741ba6",
+   "flow/xprobe.tcl": "171186ca700efc0e20f819186003cdbc30d9b2fc6be28490849de4e281192713",
+   "flow/prepare.py": "cf0b60f6e5a302b762e18468b50524915ed066cae8a6e99d33fac076c5234f85",
+   "flow/srcorder.py": "b8cf2ec8f650e2e1bc9b5f02eba7c6160ee340f4f1f3af60d24dd3aaf4a6fa8b",
+   "flow/vhdl.py": "5ada4776bd3034d498ab18423d66c75ca91f1f24c99e24253571c857702b1f9a",
+   "flow/ltx_fix.py": "a85ffcbaae897bd3a8364cc7d10c416a5200a8c78a4a37f5bb7f41f0f2b330b9"
+  },
+  "tools": {
+   "vivado": "2026.1",
+   "python": "3.12.3",
+   "pyyaml": "6.0.1",
+   "vivado_ran": "2026.1",
+   "vivado_sw_build": "6511674",
+   "vivado_licence_tier": "BASIC"
+  },
+  "kb_pin": "eaf6794",
+  "flow": {
+   "commit": "7d143ef6094d",
+   "commit_full": "7d143ef6094d6f12a963e3eaaab4631268e8b1a5",
+   "dirty": true,
+   "dirty_files": [],
+   "inputs_untracked": [
+    "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/rtl/spi_ctrl.sv",
+    "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/rtl/t2_qspi_sfdp_top.sv",
+    "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/rtl/xilinx_sim_stubs.sv",
+    "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/design.xdc",
+    "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/build.yaml"
+   ]
+  },
+  "missing_keys": [],
+  "extra": {
+   "schema": "fda-build-manifest/1",
+   "design": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1",
+   "variant": "base",
+   "top": "t2_qspi_sfdp_top",
+   "part": "xc7a100tcsg324-1",
+   "build_id": "ea9aa3ef",
+   "build_id_sha256": "ea9aa3eff67be6074efb768b00b2ba0ece6a042e9adc0bbd3cefe8146a1f09f2",
+   "build_id_covers": [
+    "schema",
+    "design",
+    "variant",
+    "top",
+    "part",
+    "inputs",
+    "inputs_tcl",
+    "settings",
+    "tools.vivado"
+   ],
+   "input_roles": {
+    "shell/rtl/fpga_shell.sv": "rtl",
+    "shell/rtl/reset_sync.sv": "rtl",
+    "shell/rtl/shell_core.sv": "rtl",
+    "shell/rtl/sync2.sv": "rtl",
+    "shell/rtl/uart_rx.sv": "rtl",
+    "shell/rtl/uart_tx.sv": "rtl",
+    "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/rtl/spi_ctrl.sv": "rtl",
+    "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/rtl/t2_qspi_sfdp_top.sv": "rtl",
+    "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/rtl/xilinx_sim_stubs.sv": "rtl",
+    "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/design.xdc": "xdc",
+    "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/build.yaml": "build_yaml",
+    "flow/build.tcl": "tcl",
+    "flow/xpm_cdc.tcl": "tcl",
+    "flow/checks/vivado_checks.tcl": "tcl",
+    "flow/cdc_paths.tcl": "tcl",
+    "flow/mcp_paths.tcl": "tcl",
+    "flow/io_paths.tcl": "tcl",
+    "flow/iob_paths.tcl": "tcl",
+    "flow/result_hash.tcl": "tcl",
+    "flow/placement_id.tcl": "tcl",
+    "flow/security.tcl": "tcl",
+    "flow/dsp_cells.tcl": "tcl",
+    "flow/power_levers.tcl": "tcl",
+    "flow/debug.tcl": "tcl",
+    "flow/xprobe.tcl": "tcl",
+    "flow/prepare.py": "flow_py",
+    "flow/srcorder.py": "flow_py",
+    "flow/vhdl.py": "flow_py",
+    "flow/ltx_fix.py": "flow_py"
+   },
+   "inputs_tcl": [
+    "set top {t2_qspi_sfdp_top}",
+    "set part {xc7a100tcsg324-1}",
+    "set sources [list {$ROOT/shell/rtl/fpga_shell.sv} {$ROOT/shell/rtl/reset_sync.sv} {$ROOT/shell/rtl/shell_core.sv} {$ROOT/shell/rtl/sync2.sv} {$ROOT/shell/rtl/uart_rx.sv} {$ROOT/shell/rtl/uart_tx.sv} {$ROOT/runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/rtl/spi_ctrl.sv} {$ROOT/runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/rtl/t2_qspi_sfdp_top.sv} {$ROOT/runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/rtl/xilinx_sim_stubs.sv}]",
+    "set constraints [list {$ROOT/runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/design.xdc} {$OUT/known_post.xdc}]",
+    "set ip_tcls [list ]",
+    "set netlists {}",
+    "set generics [list {BUILD_STAMP=32'hbebb6f18}]",
+    "set ila 0",
+    "set power_env {-airflow 0 -heatsink none -board small -board_layers 4to7 -ambient_temp 40.0}",
+    "set timing_margin_ns 0"
+   ],
+   "settings": {
+    "threads": 2,
+    "directives": {
+     "synth_design": "Default",
+     "opt_design": "Default",
+     "place_design": "Default",
+     "phys_opt_design": "Default",
+     "route_design": "Default"
+    },
+    "seeds": {},
+    "switches": {
+     "FDA_INCREMENTAL": "0",
+     "FDA_ILA_INSERT": "ip"
+    },
+    "incremental_ref_sha256": null,
+    "build_stamp": "bebb6f18"
+   },
+   "settings_recorded": {
+    "commands": {
+     "synth_design": [
+      "synth_design -rtl -rtl_skip_ip -top $top -part $part {*}$gen_args",
+      "synth_design -top $top -part $part {*}$gen_args"
+     ],
+     "opt_design": [
+      "opt_design"
+     ],
+     "place_design": [
+      "place_design -directive $place_directive",
+      "place_design"
+     ],
+     "phys_opt_design": [
+      "phys_opt_design"
+     ],
+     "route_design": [
+      "route_design"
+     ],
+     "write_bitstream": [
+      "write_bitstream -force -verbose $out/$top.bit      ;",
+      "write_bitstream -force $out/$top.bit"
+     ]
+    },
+    "report_switches": {
+     "FDA_XPROBE": "",
+     "FDA_POWER_LEVERS": "",
+     "FDA_RESULT_HASH": "",
+     "FDA_BUILD_CACHE": ""
+    },
+    "stop_after": "bitstream",
+    "incremental_ref": null,
+    "seeds_note": "flow/build.tcl sets no seed option on any command; the result is fixed by the inputs, the settings and the tool"
+   },
+   "build_dir": "/home/brendan/Claude_sandbox/_worktrees/333-rate3/runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/build/base",
+   "created": "2026-12-22T12:18:50+00:00",
+   "tools_consistent": true,
+   "outputs": {
+    "bit": {
+     "file": "t2_qspi_sfdp_top.bit",
+     "sha256": "58f4703c1addb0a34cdff50eebe438c0b183314061b1bf12d5a9669f3f8e3a5b",
+     "usr_access": "EA9AA3EF"
+    }
+   },
+   "cache": {
+    "flow_key": "c6e04119dd6ca2974136c61f46aeab3f48cf379e0f1f7215da8dd9dee849c3a1",
+    "synth_key": "eba6cc92531e1dd33f6629d63aba55d84fece6ef114e29a2bd7b596806abefb5",
+    "action": "resume_route"
+   },
+   "incremental": {
+    "hashed": null,
+    "used": null,
+    "consistent": true,
+    "status": "not incremental"
+   },
+   "finalised": "2026-12-22T12:20:24+00:00"
+  }
+ },
+ "evidence_sources": {
+  "runs": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/build/verif/sim",
+  "also": [],
+  "coverage": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/build/verif/sim",
+  "formal": "build/verif/formal",
+  "gates": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/build/base/gates.json",
+  "hw": null,
+  "baseline": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/build/trace/baseline.json"
+ },
+ "requirements": [
+  {
+   "id": "REQ-01",
+   "text": "After a start command the design reads the 3-byte JEDEC ID into the ID register.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_repeat_start",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_start_ignored_while_busy",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "0a8c53e4783ae6202e5e7fc5291f3de2baad581511f2fe3c4a3d2a6506814269",
+   "evidence_hash": "618e0668575413172929547e48abcc388cd3bbbcce1ef0b57b97a77a476acfd9",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-02",
+   "text": "After the JEDEC read the design reads 16 SFDP bytes from address 0x000000 into SFDP0..SFDP3.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_sig_ok_variants",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_repeat_start",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c091e1bf918ee7a2cf4dcf0d3ddafce73d40ce7c59751d306b1bd7fe299700eb",
+   "evidence_hash": "e5d9b598276aab0f7706bf14656c1e094c68ac2b4f3d7c3d4b76c9a585a8253b",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-03",
+   "text": "The SFDP read sends command 0x5A, 24 address bits, then exactly 8 dummy clocks before the first data bit.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_spi_signalling_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "95795ee185bb15612ff61114876cf0814203358564e05e4ce88ce292cab83e77",
+   "evidence_hash": "233f704da07862568d49f53cd4626a90eff06db127dfd65f1a7bec457e4a4d68",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-04",
+   "text": "The SPI bus is single-bit mode 0 with data on QSPI_DQ0 and QSPI_DQ1.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_spi_signalling_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "a70e7592aa83244d552a5388ae20cb17303f62586d3ec22bc5558d04daa5459d",
+   "evidence_hash": "46066989ca6104198094a6c16b1e3fd8044c9fe1170c1f254c51b5eb4c118ff8",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-05",
+   "text": "SCK reaches the flash only through a STARTUPE2 primitive.",
+   "proof": [
+    "analysis",
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    },
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_spi_signalling_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "adea45708e0783ddc34454785fe8f8dbbb6dc792df597564ee46efb3676bed0a",
+   "evidence_hash": "bb978197ad7a8997c124e18dc969a2c342c7612eef33f55ef583ae647f3e7d2f",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-06",
+   "text": "QSPI_DQ2 is driven to 0 at all times.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [
+    "t2_qspi_sfdp_top"
+   ],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_smoke_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed, so DQ2 stuck low is checked every clock by the bench monitor and the bound checker A_dq2_low.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "kind": "assertion",
+     "name": "A_dq2_low",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    }
+   ],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "af138742df076bce50bd4ec033dbe476a7fbec7cc533775d32334b9a496e4d51",
+   "evidence_hash": "4d7ad1f22da8d6d36b4e644e1e276c99f1967f4ed7604d578949bc599e054cd7",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-07",
+   "text": "QSPI_DQ3 is driven to 1 at all times.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [
+    "t2_qspi_sfdp_top"
+   ],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_smoke_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed, so DQ3 stuck high is checked every clock by the bench monitor and the bound checker A_dq3_high.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "kind": "assertion",
+     "name": "A_dq3_high",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    }
+   ],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "4f62f57f684df19ff76deca3ef731889b9eedafede14eae15ba7f2a3be41241c",
+   "evidence_hash": "4290be14ee66c0babb6bf5e800a747f53ce7f34d1c67bcd992559137afe7f453",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-08",
+   "text": "STATUS bit 0 is BUSY, bit 1 is DONE, bit 2 is SIG_OK, bits 31..3 read 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_smoke_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_sig_ok_variants",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_repeat_start",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_register_access",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "e8cd6b9abdfb8bbfeae3dec9f90bd6ea1e109d46fe7f19634be4225d56eee449",
+   "evidence_hash": "92b7eac284cc700db8dbec8b8c6e927b0d46dce4064e1d2139f51e0cc8a58522",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-09",
+   "text": "SIG_OK is 1 only when SFDP0 equals 0x50444653.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_sig_ok_variants",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_sig_ok_variants",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed, so SIG_OK is checked against the model for good, one-bit-wrong, shifted and constant signatures.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c69168e9d739ebaa3dade483ae9b0e4bd6ea61adbe61d3616eff6f7a78c47aa0",
+   "evidence_hash": "fd95946bebf09c76b9a3f87eca28f279665c91b363faaad0c15c94cce9ad2013",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-10",
+   "text": "The only bytes sent on QSPI_DQ0 in a command phase are 0x9F then 0x5A.",
+   "proof": [
+    "formal",
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed, so every command byte on DQ0 of every run is compared with 0x9F then 0x5A, including random runs.)"
+      }
+     ]
+    },
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_spi_signalling_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "7535c3f96e58e3f6f37f7050a7312f3103faecda86469d7408bfebc8891b1850",
+   "evidence_hash": "726229661e06dba2698b13317c0fd1c246dbaf7ad903ff122f11271a78957b19",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-11",
+   "text": "SCK half period equals the HALF parameter in CLK100MHZ cycles.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_spi_signalling_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "bb8a603d5122d7bb1d357c68e30133439049a51994c202674b91db1938efa83e",
+   "evidence_hash": "b9fce7562b55fd748ebdcd89e6cb4c87ceac115616067cc836affd8bf39e413b",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-12",
+   "text": "The default HALF is 10, giving a 5 MHz SCK.",
+   "proof": [
+    "simulation",
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_spi_signalling_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_route:setup = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "235a90bb3861b52726f3da6e05d40cc84d9f3983664b79f0d262da50694087d4",
+   "evidence_hash": "0f061301a21a2edc51c15e0b4f61ff7d2516c68cf5cdbf1cfa94e09e16fe57dd",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-13",
+   "text": "The design ID is 0x53464450 (ASCII SFDP), held as the parameter DESIGN_ID, with no register for it.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "1efd01c1a4fea7f5d6df4daf2861ecf917d3d99f29e0063dea6b9a6a31d1d1a8",
+   "evidence_hash": "8f40e332d75652b1d02d89cc68d23b5f584cd2ad2f63be95247209049031b4f5",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-14",
+   "text": "The top module is named t2_qspi_sfdp_top.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "a28e96c1343f4b730c11bcc8340cf5e7675471d28bc55176fbbf3c9751fb8b1d",
+   "evidence_hash": "8f40e332d75652b1d02d89cc68d23b5f584cd2ad2f63be95247209049031b4f5",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-15",
+   "text": "The top ports are named QSPI_CSN, QSPI_DQ0..QSPI_DQ3, the USB-UART pins, CLK100MHZ, CPU_RESETN as in the master XDC.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c40446118d0b7f3fa45372b72372a8d0f79425c2cedbe8f4c49d2eb8acb63951",
+   "evidence_hash": "8f40e332d75652b1d02d89cc68d23b5f584cd2ad2f63be95247209049031b4f5",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-16",
+   "text": "The top has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, HALF.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b01c8c81d10501ef4b5222ca52c13720261966a3df0aa4ece54bf5efc62d83c6",
+   "evidence_hash": "8f40e332d75652b1d02d89cc68d23b5f584cd2ad2f63be95247209049031b4f5",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-17",
+   "text": "The ID register is readable over the test shell at offset 0x02.",
+   "proof": [
+    "hardware",
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    },
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_register_access",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "4286d47a211b9c4b243e0330bd9acb7db15830e2a934259319df8c824f8bfc36",
+   "evidence_hash": "c8a3a3b8b737ccf00f8e8ef620728c5da2cb67d7c0709af73d77b2407cb18dd7",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-19",
+   "text": "The SFDP0..SFDP3 registers are readable over the test shell at offsets 0x03..0x06.",
+   "proof": [
+    "hardware",
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    },
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_register_access",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "49918a7fefe42d46fa5547661379679adf809e96b7415d6a253a390b89c6f153",
+   "evidence_hash": "c8a3a3b8b737ccf00f8e8ef620728c5da2cb67d7c0709af73d77b2407cb18dd7",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-18",
+   "text": "The timing report shows no failing setup or hold path at 100 MHz.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_route:setup = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "854b86613405264676dd6c3e597c37aef9a6270ec1c00bd5bde46dca2d2be557",
+   "evidence_hash": "8fe890478961de52af85b4c09b82143120302c332cb8f7f39b76f9c98a04eb62",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-20",
+   "text": "CTRL at offset 0x00 is write-only, bit 0 is the start bit, reads return 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_smoke_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_start_ignored_while_busy",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_register_access",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "3589f3fd4fbd9c9db785474187a13919467a345f9ab4c52615e6c06d9bced9a8",
+   "evidence_hash": "7ae7b35d8262f336be0fcc68fb778797abd8374d74b0db05fb5fd985eb3910a5",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-21",
+   "text": "Offsets 0x07..0x7F read 0, writes to them are ignored.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_register_access",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "acc9b65ffe49e4b5644dc607181a612134e1d94cd7644673447c1c5c1a08900b",
+   "evidence_hash": "4c6756e5bcebf37e73a7ecc550d5d3c06c744a32ee8936a2a35e9c9e8c7514da",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-22",
+   "text": "Writes to read-only registers are ignored.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_register_access",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c0b24009a49e4f6a91fc69f0592a81ef5d15473a8ed080d2f4b26e4133d52c7c",
+   "evidence_hash": "4c6756e5bcebf37e73a7ecc550d5d3c06c744a32ee8936a2a35e9c9e8c7514da",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-23",
+   "text": "CPU_RESETN is active low, asserts asynchronously, releases synchronised to CLK100MHZ.",
+   "proof": [
+    "simulation",
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_route:setup = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "0126c8a2534be2c8ae4bcf4cc9608bb002c75d103859dc6d8be1f11caf842193",
+   "evidence_hash": "58def74af6205967f36f267cc6a78ce92d41e4d7566ceba9f1cc98c62d2438c0",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-24",
+   "text": "Reset sets every register to its reset value.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_smoke_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "f539232133e93e5bda15b4764f3fcad2b3a55419ff5cb5fa73af1ba847e84381",
+   "evidence_hash": "9aa1b22ff2ba97379a00f4b76d02219f60712949d8ab34781261d7a1a21e31e7",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-25",
+   "text": "Reset drives QSPI_CSN high, SCK low.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [
+    "t2_qspi_sfdp_top"
+   ],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_smoke_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed, so CSN high and SCK low in reset are checked by async reset in mid-transaction and the checker A_rst_csn_high.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "kind": "assertion",
+     "name": "A_rst_csn_high",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    },
+    {
+     "kind": "cover",
+     "name": "C_csn_low",
+     "result": "pending",
+     "detail": "no coverage data"
+    },
+    {
+     "kind": "cover",
+     "name": "C_csn_high",
+     "result": "pending",
+     "detail": "no coverage data"
+    }
+   ],
+   "coverage": {
+    "cover_properties": 2,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "e95cb411e4d0eca18019ba33a6e63496fe996ac5066ae32e7025559510efbe68",
+   "evidence_hash": "a259c066ea6905e3a6252db62899d70dd2ff7d00f45e849766e7fdfee540b33c",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-26",
+   "text": "After reset release the design sends STARTUP_SCK_CYCLES start-up SCK cycles with QSPI_CSN high.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "f6486b677c2f55cbb067e365c89af683ffa49280a23f368998d765ca801b4efe",
+   "evidence_hash": "732a5717b2759ddc6210bd406389c80cf5be5cb360ee6840535511b8a73f4f40",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-32",
+   "text": "After reset QSPI_CSN stays high for at least 3 full SCK cycles before the first transaction begins.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed, so start-up SCK cycles before the first CSN fall are counted by the bench flash model after every reset.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "f9d1f648c53ef99790cbb101607252db192f4f62eaca347ffafd4a833d4dde0e",
+   "evidence_hash": "34c81b4700c05cc1b2c87b5f6f87f0cf92d051f70b79e9b1b096337112062403",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-27",
+   "text": "A write to CTRL with bit 0 set while BUSY is 0 starts a run.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_repeat_start",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_start_ignored_while_busy",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "05e86448b6c9722e0e47a9d9a9e6d7760dc6face8f1f30d46570d522e73c54f5",
+   "evidence_hash": "724537e6f2a13a061f4fa63b5abdb8363c6870d90d524b1c942cb9de4b16bfec",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-28",
+   "text": "A write to CTRL while BUSY is 1 is ignored.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_start_ignored_while_busy",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_start_ignored_while_busy",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed, so starts written while BUSY are driven and the transaction count is checked.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "78b04e7ca36335378eea00b49704457cf415e13669e1b781287401e92f1501ec",
+   "evidence_hash": "58fcd0f603ef85b157389f8708c4bbc6192da1abece33cb4624ffb37ecf7d006",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-29",
+   "text": "The design has no register named CONTROL, no offset 0x18.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "585456261772918203cf3ed882f2a3e27f4af2a3611f541d5939a9381a458477",
+   "evidence_hash": "de4e39db946e601c5721c08fa0273fa98e14a71902de9073303812a5cf1bfb25",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-30",
+   "text": "A start while BUSY is 0 after done clears DONE, SIG_OK.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_repeat_start",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "0f2432fe5b4333bdd528fb54a24309b3541d5471202ce57862777288eb3393f9",
+   "evidence_hash": "4169cbad42fc0dad074447c175ad6a027301450724100abedcea0720d025145f",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-31",
+   "text": "A repeated start performs the RDID read then the RSFDP read again.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "qspi_sfdp_bench.test_repeat_start",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "qspi_sfdp_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "45e1a04751198a188a5a6e5d334e87213c2ef543a1f3ad85fd88036401fd8f04",
+   "evidence_hash": "d38b4d9d0feb002ff085d9ace1b2e9ea0b61479cdb2bf8a74603d7a1d1129345",
+   "status": "pending"
+  }
+ ],
+ "artefacts": [
+  {
+   "kind": "test",
+   "name": "qspi_sfdp_bench.test_smoke_reset_values",
+   "file": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/tests/qspi_sfdp_bench.py",
+   "line": 466,
+   "cites": [
+    "REQ-06",
+    "REQ-07",
+    "REQ-08",
+    "REQ-20",
+    "REQ-24",
+    "REQ-25",
+    "REQ-18"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "0c4b3354290669b4994ab6e4d3124362e80826d5bcd6508d72af1c7e4528176c"
+  },
+  {
+   "kind": "test",
+   "name": "qspi_sfdp_bench.test_interface_names",
+   "file": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/tests/qspi_sfdp_bench.py",
+   "line": 479,
+   "cites": [
+    "REQ-13",
+    "REQ-14",
+    "REQ-15",
+    "REQ-16",
+    "REQ-29"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "12a148955eed2b64deebea65b478e1b2b17d9994cf59b7ec5b8632dccf0f542b"
+  },
+  {
+   "kind": "test",
+   "name": "qspi_sfdp_bench.test_full_run_sfdp",
+   "file": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/tests/qspi_sfdp_bench.py",
+   "line": 502,
+   "cites": [
+    "REQ-01",
+    "REQ-02",
+    "REQ-03",
+    "REQ-04",
+    "REQ-08",
+    "REQ-09",
+    "REQ-10",
+    "REQ-17",
+    "REQ-19",
+    "REQ-27",
+    "REQ-26",
+    "REQ-32"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "4b5f49154dbf878badd1196a835b91d8104bb23f8484f5f47d52a62ebb9b83f9"
+  },
+  {
+   "kind": "test",
+   "name": "qspi_sfdp_bench.test_spi_signalling_timing",
+   "file": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/tests/qspi_sfdp_bench.py",
+   "line": 516,
+   "cites": [
+    "REQ-04",
+    "REQ-05",
+    "REQ-11",
+    "REQ-12",
+    "REQ-03",
+    "REQ-10"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "c0eabcf6eaad6b17f78d9ee480a3b52e7f5e21ed53f852171eabc8f4b7edcad3"
+  },
+  {
+   "kind": "test",
+   "name": "qspi_sfdp_bench.test_sig_ok_variants",
+   "file": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/tests/qspi_sfdp_bench.py",
+   "line": 532,
+   "cites": [
+    "REQ-09",
+    "REQ-02",
+    "REQ-08"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "a48dae588ee098329bd6e57bae3349d03480df7c132e3dba70204ac69d7e5d41"
+  },
+  {
+   "kind": "test",
+   "name": "qspi_sfdp_bench.test_repeat_start",
+   "file": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/tests/qspi_sfdp_bench.py",
+   "line": 554,
+   "cites": [
+    "REQ-30",
+    "REQ-31",
+    "REQ-01",
+    "REQ-02",
+    "REQ-27",
+    "REQ-08"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "b06e6d257834917d5240f3770b4048f64f9dbb2c820cd457ba5f4a72a8273586"
+  },
+  {
+   "kind": "test",
+   "name": "qspi_sfdp_bench.test_start_ignored_while_busy",
+   "file": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/tests/qspi_sfdp_bench.py",
+   "line": 570,
+   "cites": [
+    "REQ-28",
+    "REQ-27",
+    "REQ-20",
+    "REQ-01"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "eb287ebd5e6e6d9b0f4226e33366b9cbc3daa5107afd96740e13c23639142ffe"
+  },
+  {
+   "kind": "test",
+   "name": "qspi_sfdp_bench.test_register_access",
+   "file": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/tests/qspi_sfdp_bench.py",
+   "line": 595,
+   "cites": [
+    "REQ-20",
+    "REQ-21",
+    "REQ-22",
+    "REQ-08",
+    "REQ-29",
+    "REQ-17",
+    "REQ-19"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "7275df199dbc73d18f65154b65fe3d3a21da80893c6c1787054aa9a9cf58c550"
+  },
+  {
+   "kind": "test",
+   "name": "qspi_sfdp_bench.test_reset_behaviour",
+   "file": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/tests/qspi_sfdp_bench.py",
+   "line": 629,
+   "cites": [
+    "REQ-23",
+    "REQ-24",
+    "REQ-25",
+    "REQ-26",
+    "REQ-32",
+    "REQ-01",
+    "REQ-02",
+    "REQ-27"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "a5a81789df393fe521d1e3ed4b43c2104b52f243d193c03f7e9b87e52d62640f"
+  },
+  {
+   "kind": "test",
+   "name": "qspi_sfdp_bench.test_random_traffic",
+   "file": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/tests/qspi_sfdp_bench.py",
+   "line": 679,
+   "cites": [
+    "REQ-01",
+    "REQ-02",
+    "REQ-03",
+    "REQ-08",
+    "REQ-09",
+    "REQ-10",
+    "REQ-17",
+    "REQ-19",
+    "REQ-20",
+    "REQ-21",
+    "REQ-22",
+    "REQ-27",
+    "REQ-28",
+    "REQ-30",
+    "REQ-31"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "6e044c55ddf0d37f00cd381370042af0b84309e364dfe3b85d4e4482efa433aa"
+  },
+  {
+   "kind": "assertion",
+   "name": "A_dq2_low",
+   "file": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/verif/checkers/t2_qspi_sfdp_checker.sv",
+   "line": 20,
+   "cites": [
+    "REQ-06"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "bound in 3 seed(s), no failure",
+   "source_sha256": "3c2863d27df805ac2fea7893b5e472dbcad67ab6dccb5ee37cfe4cd4be61bbc7"
+  },
+  {
+   "kind": "assertion",
+   "name": "A_dq3_high",
+   "file": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/verif/checkers/t2_qspi_sfdp_checker.sv",
+   "line": 22,
+   "cites": [
+    "REQ-07"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "bound in 3 seed(s), no failure",
+   "source_sha256": "6cb98652c183138dc5693a18c44646450ab11390c25e00cdc848e129b262d5a5"
+  },
+  {
+   "kind": "assertion",
+   "name": "A_rst_csn_high",
+   "file": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/verif/checkers/t2_qspi_sfdp_checker.sv",
+   "line": 24,
+   "cites": [
+    "REQ-25"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "bound in 3 seed(s), no failure",
+   "source_sha256": "e9f87813823fd68eace7c95d698c4b8cf61a290606005f49763461127fe6d3c2"
+  },
+  {
+   "kind": "cover",
+   "name": "C_csn_low",
+   "file": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/verif/checkers/t2_qspi_sfdp_checker.sv",
+   "line": 26,
+   "cites": [
+    "REQ-25"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pending",
+   "detail": "no coverage data",
+   "source_sha256": "e35d64c7ef6a7249bf03d0695395a75c8a33e722ed3fcff03c737a8cc673fb7a"
+  },
+  {
+   "kind": "cover",
+   "name": "C_csn_high",
+   "file": "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/verif/checkers/t2_qspi_sfdp_checker.sv",
+   "line": 28,
+   "cites": [
+    "REQ-25"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pending",
+   "detail": "no coverage data",
+   "source_sha256": "4fc1f5aa4783a93278da7006141d7a5afd8ee29fa08bdbf382016ca0b2e59b88"
+  }
+ ],
+ "artefact_summary": {
+  "total": 15,
+  "citing": 15,
+  "robustness": 0,
+  "structural": 0,
+  "untagged": 0
+ },
+ "coverage": {
+  "measured": false,
+  "summary": {},
+  "holes": []
+ },
+ "waivers": [],
+ "change": {
+  "baseline": {
+   "generated": "2026-12-22T12:20:48Z",
+   "flow": {
+    "commit": "7d143ef6094d",
+    "commit_full": "7d143ef6094d6f12a963e3eaaab4631268e8b1a5",
+    "dirty": true,
+    "dirty_files": [],
+    "inputs_untracked": [
+     "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/rtl/spi_ctrl.sv",
+     "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/rtl/t2_qspi_sfdp_top.sv",
+     "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/rtl/xilinx_sim_stubs.sv",
+     "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/design.xdc",
+     "runs/20261222-111520-7ebc/t2_qspi_sfdp_r1/build.yaml"
+    ]
+   }
+  },
+  "added": [],
+  "removed": [],
+  "text_changed": [],
+  "evidence_changed": [],
+  "stale": []
+ },
+ "gates": {
+  "requirements_verified": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "artefacts_cite_requirements": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "coverage_holes_justified": {
+   "value": "not measured",
+   "threshold": "every hole closed or justified",
+   "pass": true
+  },
+  "waivers_complete": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "changed_requirements_reverified": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  }
+ },
+ "pass": true
+}
