@@ -54,11 +54,11 @@ def check(task: Path, sim: str, only: set[str], out: Path) -> dict:
             d = work / m["name"]
             apply(ref, d, [m])
             r = run_task.run(task, d, sim, tag=f"mut_{m['name']}")
-            killed = not r["pass"]
+            killed = run_task.grade_of(r) == "failed"          # a bench that never ran shows nothing about the mutant (brief 356)
             failed = [t for t, ok in r["tests"].items() if not ok]
             res["mutants"].append({"name": m["name"], "why": m["why"], "killed": killed, "built": r["built"],
-                                   "failed_tests": failed})
-            print(f"  mutant {m['name']}: {'killed' if killed else 'SURVIVED'} {failed if r['built'] else '(no build)'}")
+                                   "failed_tests": failed, **({} if r["built"] else {"grade": run_task.grade_of(r)})})
+            print(f"  mutant {m['name']}: {'killed' if killed else 'NOT GRADED' if run_task.grade_of(r) == 'not graded' else 'SURVIVED'} {failed if r['built'] else '(no build)'}")
         res["mutants_killed"] = sum(m["killed"] for m in res["mutants"])
         res["mutants_total"] = len(res["mutants"])
     if "trap" in only and spec.get("trap"):
