@@ -37,7 +37,7 @@ also reported as advice.
 | Bus scanner, limit removed | 5 of 6: the same test still fails |
 | Bus scanner, clock low time corrected, limit kept | 6 of 6 |
 
-**The shell's timeout is not why the scanner failed.** It failed because it holds its clock low for half the time asked for. The bench holds
+**The shell's timeout is not why the scanner failed.** It failed because it holds its clock low for half the time the hidden specification requires, which the request did not state. The bench holds
 the clock for 400 clocks, which only just reaches the limit; with our own variant of the bench that holds it for 800, the design needs both corrections. The limit is still a
 behaviour nobody asked for, and the check reports it.
 
