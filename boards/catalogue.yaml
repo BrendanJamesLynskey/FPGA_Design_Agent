@@ -2,7 +2,7 @@
 # computed from evidence; `trust` here is the declared label and may never be above what the evidence supports.
 #   display, aliases : how a request names the board (whole words, lower case); an alias shared by two boards makes the request ambiguous
 #   targetable       : the agent can write the board's constraints (a master XDC with a clock the design can use)
-#   licence_tier     : free | paid, measured by results/95_boards/licence_probe.json against the installed Vivado 2026.1 (Basic tier)
+#   licence_tier     : free | paid, measured by results/95_boards/licence_probe.json against the installed Vivado 2026.1 (Basic tier); for a Quartus board (flow: quartus in its board.yaml) the free Quartus Prime Lite edition
 #   other_models_after : words that, right after an alias, name another model the catalogue lacks (brief 225: "gen 2" after "stemlab 125-14")
 #   default_for_part : the board a build.yaml with only `part:` means (flow/prepare.py board_for); needed where two boards share a part
 #   legacy           : board.yaml predates schema v2 (no per-fact sources); its sources are in its README and inventory
@@ -15,7 +15,7 @@ selection: |
   families are kept where the part differs (Arty A7-35T and A7-100T, Zybo Z7-10 and Z7-20, Cora Z7-07S and Z7-10) because a part is what a build needs.
   The AUP-ZU3 is in because the owner named it a priority board (an author's third edition of an FPGA book will use it, as reported by the owner).
 not_included:
-  - {board: "Terasic DE10-Nano and DE10-Lite", reason: "the agent has no Quartus back end yet (brief 38 plans one), so a board file would have no flow behind it; listed as a known gap"}
+  - {board: "Terasic DE10-Nano", reason: "a Cyclone V SoC board; the Quartus back end (brief 351) builds MAX 10 only so far, and nobody has a DE10-Nano; listed as a known gap"}
   - {board: "Digilent Arty S7-25, Cmod S7-25, Arty Z7-10 and Z7-20, Eclypse Z7, USB104 A7, Genesys ZU, Sword", reason: "not in the brief's candidate list; each has a Digilent master XDC at the same commit and can be added by the steps in boards/SCHEMA.md"}
   - {board: "Digilent Nexys A7-50T and Nexys 4 DDR", reason: "the Nexys A7-100T is already the agent's main board; the 50T uses a different part and has no hardware behind it"}
   - {board: "Other AMD evaluation boards (ZC702, ZC706, KC705, ZCU102, VCK190 and others)", reason: "not in the brief's candidate list and the owner has none; the AMD board store has files for them, and a licence probe (results/95_boards/licence_probe.json) would say which of their parts the installed licence can implement"}
@@ -185,3 +185,10 @@ boards:
     licence_tier: free
     trust: built
     scope: "the owner's board (original STEMlab 125-14 v1.1): board file from the vendor's BSD-licensed constraints and board file pinned to a commit and the vendor's hardware pages; a generated smoke design built through post-route and the bitstream on Vivado 2026.1 (results/95_boards/redpitaya_stemlab_125_14/smoke.json); nothing was run on the board. It is also an instrument in the lab file (brief 221)."
+  de10_lite:
+    display: Terasic DE10-Lite
+    aliases: [de10 lite, de10-lite, de10lite, de 10 lite]
+    targetable: false
+    licence_tier: free
+    trust: documented
+    scope: "the owner's board (not used yet: brief 353 brings it up). Built by the Quartus back end (brief 351, Quartus Prime Lite 25.1std, no licence file needed for MAX 10); its proof designs are in flow/quartus/proof/ (their build records are kept outside this repository: the Quartus licence restricts publishing test results). The trust label stays documented because the label's 'built' rule reads Vivado smoke records only; the agent cannot target the board until brief 352"
