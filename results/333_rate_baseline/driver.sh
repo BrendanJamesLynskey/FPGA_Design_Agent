@@ -15,6 +15,7 @@ while read -r KIND ID K; do
   "$PY" "$R/record_run.py" "$KIND" "$ID" "$K" >> runs/_logs/driver.log 2>&1
   echo "$(date '+%F %T') lane $LANE: $KIND $ID r$K recorded" >> runs/_logs/driver.log
   # leak gate (planner 2026-12-21): a non-zero count stops every lane before anything is pushed; redact first, then re-scan
+  git add -N "$R/records/${ID}_r${K}" 2>/dev/null   # leak_scan reads tracked files only: make the new record visible to it (22 Dec)
   LEAK="$("$PY" tools/prompts/leak_scan.py --prompts-dir /home/brendan/Claude_sandbox/_worktrees/kb-prompts-pin/prompts 2>&1 | tail -1)"
   echo "$(date '+%F %T') lane $LANE: leak_scan: $LEAK" >> runs/_logs/driver.log
   case "$LEAK" in "0 file(s)"*) ;; *) touch runs/_logs/STOP; echo "$(date '+%F %T') lane $LANE: LEAK HIT, STOP set" >> runs/_logs/driver.log; exit 0;; esac
