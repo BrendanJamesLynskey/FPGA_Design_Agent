@@ -216,4 +216,8 @@ def test_the_board_file_holds_the_supply_rule_and_the_jtag_id():
     s = b["supply"]
     assert all(s[k] for k in ("use", "voltage", "never", "connect", "disconnect", "header_io", "not_stated"))
     assert "UM" in s["source"] and "page" in json.dumps(s) and "5 V" in s["header_io"]
+    c, d, e = s["connect"], s["disconnect"], s["emergency_stop"]           # the adapter's TX idles high: it has power only while the board has
+    assert "both USB cables out" in c and c.index("the board's USB") < c.index("the adapter's USB")
+    assert d.index("the adapter's USB") < d.index("the board's USB") and e.index("the board's USB") < e.index("the adapter's USB")
+    assert "1 kOhm" in s["series_resistors"] and "IO1" in s["order_note"]
     assert "until brief 353" not in b["hardware_use"]["rule"]

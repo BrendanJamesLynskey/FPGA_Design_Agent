@@ -213,16 +213,19 @@ USB-Blaster is USB ID 09fb:6001.
 
 ### The UART adapter
 
-The board has no USB-UART. The test shell's UART is on the Arduino header at 115200 baud, 3.3 V. Three wires, and never the adapter's supply pin:
+The board has no USB-UART. The test shell's UART is on the Arduino header at 115200 baud, 3.3 V. Three wires, with a 1 kOhm resistor in series in each of the two signal wires, and never the adapter's supply pin:
 
-| Signal | DE10-Lite | Raspberry Pi Debug Probe, "U" cable | Raspberry Pi Pico with the `debugprobe_on_pico` firmware |
-|---|---|---|---|
-| host to FPGA | Arduino IO0 (pin AB5, marked RXD) | orange (TX, output from the probe) | GP4 (UART1 TX) |
-| FPGA to host | Arduino IO1 (pin AB6, marked TXD) | yellow (RX, input to the probe) | GP5 (UART1 RX) |
-| ground | Arduino GND | black | GND |
+| Signal | DE10-Lite | In series | Raspberry Pi Debug Probe, "U" cable | Raspberry Pi Pico with the `debugprobe_on_pico` firmware |
+|---|---|---|---|---|
+| host to FPGA | Arduino IO0 (pin AB5, marked RXD) | 1 kOhm | orange (TX, output from the probe) | GP4 (UART1 TX) |
+| FPGA to host | Arduino IO1 (pin AB6, marked TXD) | 1 kOhm | yellow (RX, input to the probe) | GP5 (UART1 RX) |
+| ground | Arduino GND | nothing | black | GND |
 
 Sources: DE10-Lite manual v1.7 pages 32 and 33 (Figure 3-19, Table 3-8); Raspberry Pi's Debug Probe documentation and product brief (nominal I/O 3.3 V); *Getting started with Raspberry Pi Pico*, Appendix A
 (PDF pages 18 and 19); Pico datasheet (I/O fixed at 3.3 V, PDF page 4).
+
+Order: wire with both USB cables out, ground first; then the board's USB (Power Good on); then the adapter's USB. To disconnect: the adapter's USB, the board's USB, the wires, ground last. The adapter's TX idles high, so this order
+reduces driving a part that has no supply, and the resistors limit what remains to about 3.3 mA. Both are our own precautions, not the manual's; the cases that remain are in the board file's `order_note`.
 
 **Never 5 V logic.** The Arduino pins go straight to the FPGA. The MAX 10 datasheet's highest recommended input is 3.6 V (Table 8) and its absolute maximum is 4.12 V (Table 4), so a 5 V adapter exceeds the absolute maximum and can damage the
 pin for good. Check that an adapter with a voltage jumper is on 3.3 V before it is connected. The supply rule, with page numbers, is the `supply` block of `boards/de10_lite/board.yaml`.

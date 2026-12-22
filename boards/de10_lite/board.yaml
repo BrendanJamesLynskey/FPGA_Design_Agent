@@ -125,13 +125,20 @@ supply:
   - do not use the 2-pin 5 V header while the board is on USB, or at all in this flow; the manual gives no voltage range, polarity drawing or protection for it
   - do not connect the adapter's supply pin; the headers' 5 V and 3.3 V pins are outputs of the board (UM page 30 gives 5 W in total for the GPIO header's)
   - do not put 5 V logic on any FPGA pin (header_io)
-  connect: with the board's USB cable out, wire ground first, then the two signals; then plug in the adapter's USB, then the board's USB
-  disconnect: unplug the board's USB cable (this also clears the loaded design), then the adapter's USB, then the wires, ground last
+  series_resistors: 1 kOhm in each of the two signal wires (IO0 and IO1), none in the ground wire; our own precaution, not the manual's
+  connect: with both USB cables out, wire ground first, then the two signals; then plug in the board's USB (Power Good on), then the adapter's USB
+  disconnect: unplug the adapter's USB, then the board's USB (this also clears the loaded design), then the wires, ground last
+  emergency_stop: unplug the board's USB at once, then the adapter's USB
   header_io: 'the Arduino header pins go straight to the FPGA (UM page 32) and are 3.3-V LVTTL (UM page 33, Table 3-8). The FPGA''s highest recommended input is
     3.6 V (M10DS page 8, Table 8) and its absolute maximum is 4.12 V (M10DS page 5, Table 4), so 5 V logic exceeds the absolute maximum and can damage the pin permanently'
   indicators: LEDs D4 Power Good, D2 configuration done, D1 USB-Blaster active; D3 (5V) is not fitted (UM page 23, Table 3-1)
   not_stated: the manual states no input voltage range, no header polarity in words, no reverse or over-voltage protection, and nothing on powering from both inputs at once
-  order_note: the connect and disconnect order is our own precaution (the FPGA is not driven through its pins while it has no supply); the manual gives none
+  order_note: >-
+    the order and the resistors are our own precautions; the manual gives none. The order reduces driving a part that has no supply: the adapter's TX idles high at 3.3 V, so the adapter
+    has power only while the board has it. It does not remove every case: a loaded design's UART output (IO1) idles high too, so the FPGA can drive the RX of an adapter without power, and an
+    emergency stop leaves IO0 driven until the adapter is out. The resistors limit what remains to about 3.3 mA at 3.3 V, whichever side has no power. That is still above the hot-socketing
+    figure of the MAX 10 datasheet, 300 uA DC per pin (M10DS page 15, Table 18), so neither precaution is claimed to meet it. At 115200 baud the added delay is negligible (about 0.1 us with
+    100 pF, against a bit time of 8.7 us)
 hardware_use:
   owned: true
   rule: 'the house rules'' DE10-Lite rule: load only the volatile .sof over the on-board USB-Blaster; never write the configuration flash (.pof)
