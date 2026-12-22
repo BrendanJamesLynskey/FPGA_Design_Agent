@@ -1,0 +1,1246 @@
+{
+ "run": "results/333_rate_baseline/records/t2_sevenseg_marquee_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "The message is up to 16 characters, and each character is a raw segment pattern I write myself: one byte per",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:6: - The message is up to 16 characters, and each character is a raw segment pattern I write myself: one byte per"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t2_sevenseg_marquee_top.sv:1: // Board top: scrolling message on the eight 7-segment digits, set up through the UART test shell.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "The message buffer sits at window offsets 0x10 to 0x1F of the test shell.",
+   "items": [
+    {
+     "text": "0x10",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x1F",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:80: - Buffer of 16 bytes MSG0 to MSG15 at test-shell window offsets 0x10 to 0x1F, one"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/marquee_bench.py:35: MAPPED = [0, 1, 2, 3] + list(range(0x10, 0x20))",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "A length register (1 to 16) says how much of the buffer is the message. The digits show an 8-character window",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:9: - A length register (1 to 16) says how much of the buffer is the message. The digits show an 8-character window"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/marquee_core.sv:1: // marquee_core: register window (CTRL LENGTH POS DIM MSG0..15), scroll counter and 7-segment scan.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "onto the message, which wraps round continuously (a message shorter than 8 just repeats).",
+   "items": [
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:10: onto the message, which wraps round continuously (a message shorter than 8 just repeats)."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t2_sevenseg_marquee_top.sv:1: // Board top: scrolling message on the eight 7-segment digits, set up through the UART test shell.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "When scrolling is on, the window moves by one character every so often (a parameter, in clocks); a direction",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:11: - When scrolling is on, the window moves by one character every so often (a parameter, in clocks); a direction"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/test_t2_sevenseg_marquee_r1_hw.py:95: \"\"\"Scrolling at 0.25 s per step: POS moves in the chosen direction; then stop.\"\"\"",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "A brightness setting from 0 to 7 that dims the whole display by shortening how long each digit is lit.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:13: - A brightness setting from 0 to 7 that dims the whole display by shortening how long each digit is lit."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/marquee_bench.py:5: * The display phase is not assumed: the bench finds the start of digit slot 0 on AN (AN == 0xFE after anything",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "Design ID \"MARQ\".",
+   "items": [
+    {
+     "text": "MARQ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:103: - Design ID reads as the 32-bit word 0x4D415251 (ASCII \"MARQ\", M most significant)."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/marquee_core.sv:1: // marquee_core: register window (CTRL LENGTH POS DIM MSG0..15), scroll counter and 7-segment scan.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t2_sevenseg_marquee_top`, ports named as in the board's master XDC (`CA`..`CG`, `DP`, `AN`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `SCROLL_CYCLES` (clocks between scroll steps) and `REFRESH_BITS` (each digit's time slot is 2^REFRESH_BITS clocks) as top-level parameters.",
+   "items": [
+    {
+     "text": "t2_sevenseg_marquee_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CA",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CG",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "AN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLK100MHZ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SCROLL_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "REFRESH_BITS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t2_sevenseg_marquee_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_sevenseg_marquee_top.sv:2: module t2_sevenseg_marquee_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "CTRL: offset 0x00, RW, reset 0: [0] SCROLL, [1] DIR (0 = POS increases); [31:2] read 0 LENGTH: offset 0x01, RW, reset 8: [4:0] 1..16; [31:5] read 0 POS: offset 0x02, RW, reset 0: [3:0] index of the message byte on the leftmost digit; [31:4] read 0 DIM: offset 0x03, RW, reset 7: [2:0] brightness 0..7; [31:3] read 0 MSG0: offset 0x10, RW, reset 0: [7:0] raw segment byte of message character 0; MSG1-MSG15 at 0x11-0x1F the same; [31:8] read 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x04-0x0F and 0x20-0x7F read 0; writes to them are ignored",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SCROLL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DIR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "POS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LENGTH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DIM",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x10",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x11",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x1F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x0F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x20",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] SCROLL, [1] DIR (0 = POS increases); [31:2] read 0\nLENGTH: offset 0x01, RW, reset 8: [4:0] 1..16; [31:5] read 0\nPOS: off"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:397: answer: 'CTRL: offset 0x00, RW, reset 0: [0] SCROLL, [1] DIR (0 = POS increases);"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:92: - When CTRL.SCROLL is 1, POS steps by one character every SCROLL_CYCLES clocks."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/marquee_core.sv:1: // marquee_core: register window (CTRL LENGTH POS DIM MSG0..15), scroll counter and 7-segment scan.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q2",
+   "text": "Yes, the proposed default is correct.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Yes, the proposed default is correct. Reset values are CTRL 0 (SCROLL 0, DIR 0), LENGTH 8, POS 0, DIM 7, and the message buffer MSG0-MSG15 is all 0 (blank)."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:419: answer: Yes, the proposed default is correct. Reset values are CTRL 0 (SCROLL 0,"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": ""
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q2",
+   "text": "Reset values are CTRL 0 (SCROLL 0, DIR 0), LENGTH 8, POS 0, DIM 7, and the message buffer MSG0-MSG15 is all 0 (blank).",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SCROLL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DIR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LENGTH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "POS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DIM",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] SCROLL, [1] DIR (0 = POS increases); [31:2] read 0\nLENGTH: offset 0x01, RW, reset 8: [4:0] 1..16; [31:5] read 0\nPOS: off"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:397: answer: 'CTRL: offset 0x00, RW, reset 0: [0] SCROLL, [1] DIR (0 = POS increases);"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:92: - When CTRL.SCROLL is 1, POS steps by one character every SCROLL_CYCLES clocks."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/marquee_core.sv:1: // marquee_core: register window (CTRL LENGTH POS DIM MSG0..15), scroll counter and 7-segment scan.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q2",
+   "text": "Reset clears the message buffer.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Yes, the proposed default is correct. Reset values are CTRL 0 (SCROLL 0, DIR 0), LENGTH 8, POS 0, DIM 7, and the message buffer MSG0-MSG15 is all 0 (blank)."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:421: Reset clears the message buffer."
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:17: design; resets the running design (registers to reset values, message buffer to"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/marquee_bench.py:529: # the running design was reset: registers and message buffer at reset values",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q4",
+   "text": "The register is named DIM, not BRIGHTNESS.",
+   "items": [
+    {
+     "text": "DIM",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BRIGHTNESS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "paraphrased",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] SCROLL, [1] DIR (0 = POS increases); [31:2] read 0\nLENGTH: offset 0x01, RW, reset 8: [4:0] 1..16; [31:5] read 0\nPOS: off"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:405: DIM: offset 0x03, RW, reset 7: [2:0] brightness 0..7; [31:3] read 0"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:99: - AN[k] is low for the first (DIM + 1) * 2^(REFRESH_BITS - 3) clocks of digit k"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/marquee_core.sv:1: // marquee_core: register window (CTRL LENGTH POS DIM MSG0..15), scroll counter and 7-segment scan.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q4",
+   "text": "Digit k's AN[k] is lit (active low) for the first (DIM + 1) * 2^(REFRESH_BITS - 3) clocks of its slot, which is (DIM + 1)/8 of the slot.",
+   "items": [
+    {
+     "text": "DIM",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "REFRESH_BITS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] SCROLL, [1] DIR (0 = POS increases); [31:2] read 0\nLENGTH: offset 0x01, RW, reset 8: [4:0] 1..16; [31:5] read 0\nPOS: off"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:405: DIM: offset 0x03, RW, reset 7: [2:0] brightness 0..7; [31:3] read 0"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:99: - AN[k] is low for the first (DIM + 1) * 2^(REFRESH_BITS - 3) clocks of digit k"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/marquee_core.sv:1: // marquee_core: register window (CTRL LENGTH POS DIM MSG0..15), scroll counter and 7-segment scan.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q4",
+   "text": "DIM = 0 therefore lights the digit for 1/8 of its slot, so it is dimmest but not off.",
+   "items": [
+    {
+     "text": "DIM",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] SCROLL, [1] DIR (0 = POS increases); [31:2] read 0\nLENGTH: offset 0x01, RW, reset 8: [4:0] 1..16; [31:5] read 0\nPOS: off"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:405: DIM: offset 0x03, RW, reset 7: [2:0] brightness 0..7; [31:3] read 0"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:99: - AN[k] is low for the first (DIM + 1) * 2^(REFRESH_BITS - 3) clocks of digit k"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/marquee_core.sv:1: // marquee_core: register window (CTRL LENGTH POS DIM MSG0..15), scroll counter and 7-segment scan.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q4",
+   "text": "DIM = 7 lights the whole slot.",
+   "items": [
+    {
+     "text": "DIM",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] SCROLL, [1] DIR (0 = POS increases); [31:2] read 0\nLENGTH: offset 0x01, RW, reset 8: [4:0] 1..16; [31:5] read 0\nPOS: off"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:405: DIM: offset 0x03, RW, reset 7: [2:0] brightness 0..7; [31:3] read 0"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:99: - AN[k] is low for the first (DIM + 1) * 2^(REFRESH_BITS - 3) clocks of digit k"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/marquee_core.sv:1: // marquee_core: register window (CTRL LENGTH POS DIM MSG0..15), scroll counter and 7-segment scan.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q4",
+   "text": "The spec does not give a separate blanking mode at DIM 0.",
+   "items": [
+    {
+     "text": "DIM",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] SCROLL, [1] DIR (0 = POS increases); [31:2] read 0\nLENGTH: offset 0x01, RW, reset 8: [4:0] 1..16; [31:5] read 0\nPOS: off"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:405: DIM: offset 0x03, RW, reset 7: [2:0] brightness 0..7; [31:3] read 0"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:99: - AN[k] is low for the first (DIM + 1) * 2^(REFRESH_BITS - 3) clocks of digit k"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/marquee_core.sv:1: // marquee_core: register window (CTRL LENGTH POS DIM MSG0..15), scroll counter and 7-segment scan.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q7",
+   "text": "The spec gives board values, not defaults: CLKS_PER_BIT = 868, TIMEOUT_CYCLES = 100000, SCROLL_CYCLES = 25000000, REFRESH_BITS = 17.",
+   "items": [
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SCROLL_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "REFRESH_BITS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: Not fully specified. The spec gives board values, not defaults: CLKS_PER_BIT = 868, TIMEOUT_CYCLES = 100000, SCROLL_CYCLES = 25000000, REFRESH_BITS = 17. BU"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:456: - question: Default values of CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, SCROLL_CYCLES"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:20: CLKS_PER_BIT: 868"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_sevenseg_marquee_top.sv:3: parameter int          CLKS_PER_BIT   = 868,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q7",
+   "text": "BUILD_STAMP is not in the spec.",
+   "items": [
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: Not fully specified. The spec gives board values, not defaults: CLKS_PER_BIT = 868, TIMEOUT_CYCLES = 100000, SCROLL_CYCLES = 25000000, REFRESH_BITS = 17. BU"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:456: - question: Default values of CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, SCROLL_CYCLES"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:22: BUILD_STAMP: 0"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_sevenseg_marquee_top.sv:5: parameter logic [31:0] BUILD_STAMP    = 32'h0,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q7",
+   "text": "The proposed REFRESH_BITS = 16 contradicts the spec's value of 17.",
+   "items": [
+    {
+     "text": "REFRESH_BITS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: The register is named DIM, not BRIGHTNESS. Digit k's AN[k] is lit (active low) for the first (DIM + 1) * 2^(REFRESH_BITS - 3) clocks of its slot, which is ("
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:435: low) for the first (DIM + 1) * 2^(REFRESH_BITS - 3) clocks of its slot, which"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:24: REFRESH_BITS: 17"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/marquee_core.sv:7: parameter int REFRESH_BITS  = 17",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q8",
+   "text": "Neither the proposed default nor its premise holds.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: Neither the proposed default nor its premise holds. The specification has a reset input: CPU_RESETN, an active-low asynchronous button (pin C12) that resets"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:469: answer: 'Neither the proposed default nor its premise holds. The specification has"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": ""
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A14",
+   "source": "answer",
+   "question": "q8",
+   "text": "The specification has a reset input: CPU_RESETN, an active-low asynchronous button (pin C12) that resets the running design.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: Neither the proposed default nor its premise holds. The specification has a reset input: CPU_RESETN, an active-low asynchronous button (pin C12) that resets"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:470: a reset input: CPU_RESETN, an active-low asynchronous button (pin C12) that resets"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_sevenseg_marquee_top.sv:10: input  logic       CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A15",
+   "source": "answer",
+   "question": "q8",
+   "text": "It is not a reprogram-only design with no reset input.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: Neither the proposed default nor its premise holds. The specification has a reset input: CPU_RESETN, an active-low asynchronous button (pin C12) that resets"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:471: the running design. It is not a reprogram-only design with no reset input. Reset"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:17: design; resets the running design (registers to reset values, message buffer to"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/marquee_bench.py:11: * The scroll counter counts only while CTRL.SCROLL is 1 (counter 0 on enabling). test_scroll_counter_reset also",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A16",
+   "source": "answer",
+   "question": "q8",
+   "text": "Reset model is reset (with a reset port), not reprogram.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: Neither the proposed default nor its premise holds. The specification has a reset input: CPU_RESETN, an active-low asynchronous button (pin C12) that resets"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:472: model is reset (with a reset port), not reprogram. Registers go to reset values"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:11: reset:"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/marquee_core.sv:42: // POS reduced modulo the clamped length, registered (datapath, no reset needed)",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A17",
+   "source": "answer",
+   "question": "q8",
+   "text": "Registers go to reset values (message all 0 = blank, scroll counter 0, display scan restarts at digit 0).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: Neither the proposed default nor its premise holds. The specification has a reset input: CPU_RESETN, an active-low asynchronous button (pin C12) that resets"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:473: (message all 0 = blank, scroll counter 0, display scan restarts at digit 0).'"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:106: clears the scroll counter and restarts the display scan at digit 0."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/marquee_bench.py:529: # the running design was reset: registers and message buffer at reset values",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  }
+ ],
+ "not_elicited": []
+}
