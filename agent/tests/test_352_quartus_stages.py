@@ -259,3 +259,66 @@ def test_an_approved_run_stops_and_says_programming_is_not_available(rt, monkeyp
 def test_the_vivado_summary_has_no_new_key(rt):
     from agent.graph import run as gr
     assert gr.vendor_summary({"evidence": {"gates_base": {"stages": {}, "gates": {}}}}) == {}
+
+
+# ---- the paused record (brief 355 C) on this back end ----------------------------------------------------------------------------------
+
+def _pause_graph(rt, monkeypatch, first_fails):
+    """The real stage-9 gate node and the real review node on a real checkpointer; the first visit can be made to fail as a repaired visit would have."""
+    from langgraph.checkpoint.memory import MemorySaver
+    from langgraph.graph import END, START, StateGraph
+
+    from agent.core import permissions as P
+    from agent.graph import run as gr
+    rt.cfg.review = "off"
+    rt.policy = P.Policy("ask", {}, "test", run_dir=rt.run_dir)
+    n = {"visits": 0}
+
+    def gate(state):
+        n["visits"] += 1
+        s = {**state, "visits": {"9": n["visits"]}}
+        if first_fails and n["visits"] == 1:
+            return {"visits": s["visits"], "fails": ["bitstream:assembler_ok"], "fail_gates": ["bitstream_base"]}
+        return {"visits": s["visits"], **gr.node_gate(s)}
+
+    g = StateGraph(gr.State)
+    g.add_node("gate", gate)
+    g.add_node("review", gr.node_review)
+    g.add_edge(START, "gate")
+    g.add_edge("gate", "review")
+    g.add_conditional_edges("review", lambda s: END if s.get("stop") else "gate", {"gate": "gate", END: END})
+    g, cfg = g.compile(checkpointer=MemorySaver()), {"configurable": {"thread_id": rt.run_id}}
+    g.invoke({"run_id": rt.run_id, "stage": 9, "history": [], "evidence": {}}, cfg)
+    snap = g.get_state(cfg)
+    return g, cfg, snap, [i.value for t in snap.tasks for i in (t.interrupts or [])]
+
+
+@pytest.mark.parametrize("docs", ["off", "on"])
+@pytest.mark.parametrize("first_fails", [False, True])
+def test_a_run_paused_for_approval_records_stage_9_as_passed_pending_and_not_signed_off(rt, monkeypatch, first_fails, docs):
+    from agent.core import permissions as P
+    from agent.graph import run as gr
+    _, _, snap, pending = _pause_graph(rt, monkeypatch, first_fails)
+    assert len(pending) == 1 and pending[0]["hardware"] and snap.values["fails"] == [gr.HW_AWAITING]
+    assert [h["passed"] for h in snap.values["history"]] == ([False] if first_fails else [])
+    rt.cfg.docs = docs
+    gr.write_paused_record(rt, snap.values, pending[0])
+    s = json.loads((rt.run_dir / "summary.json").read_text())
+    assert s["gates_last"][MACHINE[9].name] is True
+    assert s["paused"]["approval"] == "pending" and s["stop"] == gr.PAUSE_STOP and s["clean_stop"] is False
+    assert s["vendor"] == "quartus" and s["debug_build"] == "not available" and s["not_judged"]
+    assert not (rt.run_dir / P.HW_APPROVAL_FILE).exists() and not [k for k in rt.session.runner.kinds if k[0] in ("bringup", "program")]
+    if docs == "on":
+        assert json.loads((rt.run_dir / "doc.json").read_text())["signed_off"] is False
+
+
+def test_after_the_approval_the_run_stops_with_nothing_programmed_and_not_signed_off(rt, monkeypatch):
+    from langgraph.types import Command
+
+    from agent.graph import run as gr
+    g, cfg, _, _ = _pause_graph(rt, monkeypatch, True)
+    g.invoke(Command(resume={"decision": "approve", "by": "owner"}), cfg)
+    v = g.get_state(cfg).values
+    assert "programming this board is not available" in v["stop"] and not [k for k in rt.session.runner.kinds if k[0] in ("bringup", "program")]
+    s = gr.summary(rt, v)
+    assert s["gates_last"][MACHINE[9].name] is False and s["clean_stop"] is False      # no board result exists, so stage 9 is not complete; the pause's own record said what the build passed
