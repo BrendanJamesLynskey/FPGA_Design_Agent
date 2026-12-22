@@ -158,8 +158,11 @@ def messages(text: str, severity: str) -> list[dict[str, str]]:
 
 
 def unplaced_pins(text: str) -> list[str]:
-    """Pins the fitter reports as placed without a location assignment (message 169086)."""
-    return re.findall(r"Pin (\S+) not assigned to an exact location on the device", text)
+    """Pins the fitter placed without a location assignment: the I/O Assignment Warnings table's "Missing location assignment" rows
+    (how Quartus 25.1std names them) and message 169086 ("Pin <name> not assigned to an exact location"), in order, once each."""
+    names = [w["pin"] for w in io_assignment_warnings(text) if w["reason"] == "Missing location assignment"]
+    names += re.findall(r"Pin (\S+) not assigned to an exact location on the device", text)
+    return list(dict.fromkeys(names))
 
 
 def status_of(text: str, label: str) -> str | None:
