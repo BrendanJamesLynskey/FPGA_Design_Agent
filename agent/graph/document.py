@@ -596,6 +596,11 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
     for s in carried or ():                     # resume: stages before the entry that passed in the handover, inputs unchanged
         if res.get(s) == "not-run":
             res[s] = "pass"
+    # brief 355: a run paused for the programming approval has passed stage 9's own gates (gates_last says so) but not finished the stage: the board step waits for the owner.
+    # The handover keeps the stage as not run, so a paused design is never "signed-off", and its gap says what is missing.
+    waits = str(stop or "").startswith("paused: awaiting the owner's approval to program the board") and res.get(STAGE_NAMES[-1]) == "pass"
+    if waits:
+        res[STAGE_NAMES[-1]] = "not-run"
     summ = run_dir / "summary.json"
     S = _json(summ) or {}
     ungated_note, gate_notes = "", {}
@@ -728,6 +733,8 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
             rec = reconcile(design, s, why)
             gap(s, f"stage {s} did not pass its gates in this run" + (f"; at its last visit: {why}" if why else
                 "; the run summary and the review pages under build/review/ give the failures") + (f". {rec}" if rec else ""))
+        elif waits and s == STAGE_NAMES[-1]:
+            gap(s, f"stage {s} is not finished: its bitstream was built and its own gates passed, and the owner's approval to program the board is pending, so nothing has run on a board")
         elif r == "not-run":
             why = ("the run resumed after this stage; its inputs had not changed since the handover"
                    if resumed_from and STAGE_NAMES.index(s) < _first_visited(gates_last) else

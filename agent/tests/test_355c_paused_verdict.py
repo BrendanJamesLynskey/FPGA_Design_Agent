@@ -1,7 +1,7 @@
 """Brief 355 C: a run paused for the stage-9 programming approval records what the visit that built the bitstream found, not the visit before it.
 
-The review node interrupts before it appends its history entry, so in five of the December runs ``gates_last`` in the paused record still held an earlier, repaired
-stage-9 failure. Run here through a real LangGraph interrupt and resume of the review node, with no board, build or model."""
+The review node interrupts before it appends its history entry, so in one of the December runs ``gates_last`` in the paused record still held an earlier, repaired
+stage-9 failure, and in 18 it had no stage-9 entry at all. Run here through a real LangGraph interrupt and resume of the review node, with no board, build or model."""
 
 from __future__ import annotations
 

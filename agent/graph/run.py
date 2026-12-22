@@ -60,6 +60,7 @@ from flow import architecture as arch_mod
 from flow import srcorder
 
 RUNS = ROOT / "runs"
+HW_AWAITING = "hardware: awaiting approval before programming"       # the only failing line of a stage-9 visit whose own gates passed and which waits for the owner
 FLOW_TOOLS = ("read_file", "list_files", "lint", "simulate", "formal", "mutate", "build", "gates", "report", "check_constraints", "search_docs",
               "load_skill", "board_constraints", "spec_items", "skill_index", "skill_excerpt", "report_digest",
               "check", "gt_plan", "ip_lookup", "bus")           # brief 265: bus (offered only with --concurrency on, stage 2); brief 71; brief 150: the IP-library query (stage 1): the check suite; the 56A link planner
@@ -2895,7 +2896,7 @@ def _node_gate(state: State) -> dict:
                                            and not (g == "bitstream_ila" and transport_of(rt) == "jtag_bus")))
         ok, fails = exit_check(checked, ev)
         if ok:                                   # everything but the board passes: ask before programming
-            ok, fails = False, ["hardware: awaiting approval before programming"]
+            ok, fails = False, [HW_AWAITING]
     else:
         checked = dataclasses.replace(st, gates=tuple(g for g in st.gates if g != "bitstream_ila")) if (n == 9 and transport_of(rt) == "jtag_bus") else st
         if n == 2 and no_build:      # brief 261: only the gates of the services that are on; given artefacts are simulated, never built here
@@ -2995,8 +2996,7 @@ def node_review(state: State) -> dict:
             "diff": _stage_diff(rt, n), "owner_rows": ownership.load(rt.design),
             "role_models": rt.cfg.role_models(),
             "role_usage": [u for u in role_usage(rt) if u["stage"] == st.name]}
-    hw_pause = n == 9 and (not state.get("hw_approved") or bool(rt.hw_revoked)) and state.get("fails") == [
-        "hardware: awaiting approval before programming"]              # brief 329: also when an earlier approval is used up or the bitstream changed
+    hw_pause = n == 9 and (not state.get("hw_approved") or bool(rt.hw_revoked)) and state.get("fails") == [HW_AWAITING]              # brief 329: also when an earlier approval is used up or the bitstream changed
     from agent.core import permissions as _P329
     hw_hashes = _P329.bitstream_hashes(rt.design) if hw_pause else None
     if hw_hashes is not None:
@@ -3142,6 +3142,21 @@ def route(state: State) -> str:
     return "work"
 
 
+def pending_visit(state: dict, pending: dict) -> dict | None:
+    """Brief 355: the stage-9 visit that is waiting for the owner's programming approval, as an entry for ``gates_last``; None for any other pause. The review node
+    interrupts before it appends its history entry, so at the pause the history still ends at the visit before: a run whose first stage-9 visit failed, was repaired and
+    then built its bitstream was recorded as failed at stage 9. The visit's own gates passed when the approval is the only line it failed on. The entry is given to the
+    paused record alone, never to the checkpoint: the node writes the real entry when the answer comes, once."""
+    if not pending.get("hardware") or state.get("stage") != 9 or state.get("fails") != [HW_AWAITING] or state.get("stop"):
+        return None
+    return {"n": 9, "stage": MACHINE[9].name, "passed": True, "approval": {"decision": "pending"}}
+
+
+def _gated(state: dict) -> list[dict]:
+    """The visits whose gates ran, oldest first, with the one that waits for an approval last (``pending_visit``, in a paused record's state only)."""
+    return [h for h in [*(state.get("history") or []), *([state["pending_visit"]] if state.get("pending_visit") else [])] if h.get("gated", True)]
+
+
 def _gate_kind(name: str) -> str:
     """A failed gate's kind: its name without the rule suffix (``standards_rtl:STD-RST-01`` is the ``standards_rtl`` gate)."""
     return str(name).split(":")[0]
@@ -3152,7 +3167,7 @@ def gates_superseded(state: dict) -> dict:
     brief 309 stage 2 may fail on a constraint-type RPT-LL-02 (``report_gates``) and go on to stage 3, whose own gates include the report gate and pass; stage 2
     then never passes, and ``gates_last`` read it as a failed gate (310's pre-registered measure: 2 of 9 against 4 of 9). ``{stage name: [the gates]}``. An entry
     with no recorded gate names (a record made before this) is never superseded, and neither is a stage with a gate no later passing stage checks."""
-    hist = [h for h in state.get("history") or [] if h.get("gated", True)]
+    hist = _gated(state)
     last: dict[str, int] = {}
     for i, h in enumerate(hist):
         last[h["stage"]] = i
@@ -3170,7 +3185,7 @@ def gates_superseded(state: dict) -> dict:
 
 def gates_last(state: dict) -> dict:
     sup = gates_superseded(state)
-    return {h["stage"]: (True if h["stage"] in sup else h["passed"]) for h in state.get("history") or [] if h.get("gated", True)}
+    return {h["stage"]: (True if h["stage"] in sup else h["passed"]) for h in _gated(state)}
 
 
 def node_document(state: State) -> dict:
@@ -3299,8 +3314,12 @@ PAUSE_STOP = "paused: awaiting the owner's approval to program the board (stage 
 def write_paused_record(rt: Runtime, state: dict, pending: dict) -> dict:
     """Brief 219 fix 7 (209 pilot: a run paused at the programming approval left no summary.json and no DOC step). At that pause the run
     record gets the same files as a finished run, marked ``paused``: summary.json (``paused``, ``clean_stop`` false, ``stop`` the pause) and,
-    with docs on, the DOC step (doc.json, ``signed_off`` false). Resuming the run writes the final record over them."""
-    paused = {"kind": "hardware approval", "stage": pending.get("stage"), "stage_name": pending.get("stage_name"),
+    with docs on, the DOC step (doc.json, ``signed_off`` false). Resuming the run writes the final record over them. Brief 355: ``gates_last`` counts the visit that is
+    waiting (``pending_visit``); ``paused.approval`` says the approval is pending, and no ``approvals`` entry is made for it."""
+    visit = pending_visit(state, pending)
+    if visit:
+        state = {**state, "pending_visit": visit}
+    paused = {"kind": "hardware approval", "approval": "pending", "stage": pending.get("stage"), "stage_name": pending.get("stage_name"),
               "fails": pending.get("fails"), "resume": f"python -m agent resume {rt.run_id} --reply '{{\"decision\": \"approve\"}}'"}
     before = ownership.manifest(rt.design)
     if rt.cfg.docs == "on":
