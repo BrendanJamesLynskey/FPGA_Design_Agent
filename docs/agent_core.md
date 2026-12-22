@@ -32,6 +32,24 @@ are `additionalProperties: false`; they are snapshot-tested in `agent/tests/fixt
 Stage-limited builds: `flow/prepare.py` reads `FDA_STOP_AFTER` (`synth`, `place`, `route`, `bitstream`) into
 `inputs.tcl`, and `flow/build.tcl` exits cleanly after that stage's reports. The gates mark later stages `ran: false`.
 
+### A cut cross-check (brief 355)
+
+The stage-2 simulation gate runs the bench on Verilator and, once that passes, on Icarus. Each run has the wall-clock limit of `simulate` (600 s, `FDA_SIM_WALL_CAP_S`) and the
+stall stop (300 s without simulation time moving). Icarus can be several times slower, so the limit can cut a run in which nothing has failed. `flow/cocotb_run.py` writes a row to
+`build/verif/sim_journal.jsonl` at the start and end of every seed's run, and `agent/core/cross_check.py` judges a cut Icarus run against the list of runs Verilator finished:
+
+| What the cut Icarus run shows | Gate | Recorded as |
+|---|---|---|
+| at least one seed finished and passed, nothing failed, simulation time was advancing | passes | `partial`: the seeds that passed and the seeds not checked |
+| no seed finished, nothing failed | fails | `time_limit`, sent to the tests role (the bench is too long), never to the RTL role |
+| a seed failed, or a test had already failed inside the seed that was cut | fails | `failed`, with that test as the first failure |
+| the stall stop fired, or simulation time had been still for more than 30 s and more than twice the run's longest earlier silence | fails | `failed`, "simulation time was not advancing" |
+
+The first simulator's own limit is unchanged: a bench Verilator cannot finish still fails. The record is `build/verif/cross_check.json`, one `sim_cross_check` event in the run's
+`trace.jsonl`, `sim: "verilator+icarus (partial)"` in the gate's result, and a line in the gate output and on the review page. A partial result is never written as a full pass.
+**What a partial pass can hide:** a fault that only Icarus shows (an X that a two-state simulator cannot represent, an event-order race in the bench) and that appears only in a seed that did not run
+there. Verilator has still passed that seed. The limit is wall time, so a slower or busier machine checks fewer seeds.
+
 ## Security rules and where they are tested
 
 | Rule | Enforced by | Tests |

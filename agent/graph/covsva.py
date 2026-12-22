@@ -113,6 +113,7 @@ def coverage_gate(rt: Any, ev: dict[str, Any], d: Any, detail: list[str]) -> dic
                           spent=lambda: float(rt.meter.run.get("tokens", 0)))
     if state["wrote"] and not state["halt"]:               # the tests changed: the Icarus cross-check of stage 2 must pass them too
         ev["simulate"] = R.simulate_gate(rt.session, d)
+        R.note_cross_check(rt, ev, detail)
     ev["verif"] = _verif(rt)
     ev["coverage_loop"] = summary
     R.log_routing_event(rt, "coverage_loop", **{k: v for k, v in summary.items() if k != "schema"})

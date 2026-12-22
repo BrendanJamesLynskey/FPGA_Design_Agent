@@ -666,6 +666,45 @@ def _known_slow_xdc(ctx: Ctx, xdc: list[tuple[str, str]]) -> str:
     return "\n".join(lines) + "\n" if wrote_any else ""
 
 
+def _fp_cannot_reach(stmt: str, ports: list[str]) -> bool:
+    """True when one of the design's own ``set_false_path`` lines cannot cover a path from ``ports`` (input ports) to a register, as far as its text shows: it ends at
+    ports, or it starts at named other ports or at cells or pins. Anything else (a variable, a clock, ``-through``, only a ``-to`` pin) is not shown, so False."""
+    if "$" in stmt or re.search(r"-(?:rise_|fall_)?through\b|-(?:rise|fall)_(?:from|to)\b", stmt):
+        return False
+    args = {om.group(1): _arg_after(stmt, om.end())[0] for om in re.finditer(r"-(from|to)\b", stmt)}
+    if re.fullmatch(r"\[\s*get_ports\b.*\]", args.get("to", ""), re.S):
+        return True
+    frm = args.get("from", "")
+    if re.fullmatch(r"\[\s*get_(?:cells|pins)\b.*\]", frm, re.S):
+        return True
+    m = re.fullmatch(r"\[\s*get_ports\s+(?:-quiet\s+)?(\{[^{}]*\}|[^\s\[\]{}\"-][^\s{}\"]*)\s*\]", frm, re.S)
+    if not m:
+        return False
+    named = m.group(1).strip("{}").split()
+    return bool(named) and not any(_match(n, _base(p)) for n in named for p in ports)
+
+
+def _base(ref: str) -> str:
+    return re.sub(r"\[[^\]]*\]$", "", ref)
+
+
+def flow_false_from(post: str, xdc: list[tuple[str, str]]) -> list[str]:
+    """Brief 355: the input ports ``known_post.xdc`` (``post``, its text) false-paths, for ``flow/xpm_cdc.tcl``: a synchroniser first stage fed only by them needs no
+    second false path, and one written anyway is reported as ignored. Empty when the design's own XDC has a false path that could reach the same registers, or cannot be
+    read as text (``_fp_cannot_reach``): the rule is then written as before, so an overlap with the design's line still fails the exception gate."""
+    ports = [p for m in re.finditer(r"(?m)^set_false_path -from \[get_ports \{([^}]*)\}\]\s*$", post) for p in m.group(1).split()]
+    if not ports:
+        return []
+    for _, text in xdc:
+        code = re.sub(r"(?m)(^|\s)#.*$", "", text)
+        cmds = [c for c in xdc_commands(text) if c["cmd"] == "set_false_path"]
+        if len(re.findall(r"\bset_false_path\b", code)) != len(cmds) or re.search(r"(?m)^\s*(?:source|read_xdc)\b", code):
+            return []                                     # inside a loop or a sourced file: not readable as one command per line
+        if not all(_fp_cannot_reach(c["text"], ports) for c in cmds):
+            return []
+    return ports
+
+
 # ---- clock groups from the declared clock relations (brief 242) ----------------------------------------------------------------------------
 #: ``kind`` of a clock relation -> the set_clock_groups option; ``related`` (the same MMCM's outputs) is never written
 #: crossing primitives whose macro (or hand-built structure) bounds the data path with ``set_max_delay -datapath_only``: a clock group would override
