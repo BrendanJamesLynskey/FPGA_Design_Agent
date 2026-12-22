@@ -30,7 +30,7 @@ clock:
   freq_mhz: 50
   source:
   - UM
-  note: a second 50 MHz input MAX10_CLK2_50 (N14) and a 10 MHz ADC_CLK_10 (N5) are in pins.yaml; all three on bank 3B (manual Table 3-2, page 24)
+  note: a second 50 MHz input MAX10_CLK2_50 (N14) and a 10 MHz ADC_CLK_10 (N5) are in pins.yaml (manual Table 3-2, page 24)
 uart:
   pl_uart: none
   source:
@@ -43,9 +43,14 @@ facts:
   source:
   - UM
 - item: clock
-  value: two 50 MHz inputs (MAX10_CLK1_50 on P11, MAX10_CLK2_50 on N14) and a 10 MHz ADC clock (ADC_CLK_10 on N5), all bank 3B, 3.3-V LVTTL, from an on-board clock generator the manual says not to reprogram
+  value: two 50 MHz inputs (MAX10_CLK1_50 on P11, MAX10_CLK2_50 on N14) and a 10 MHz ADC clock (ADC_CLK_10 on N5), 3.3-V LVTTL, from an on-board clock generator the manual says not to reprogram
   source:
   - UM
+- item: clock banks
+  value: the manual's Table 3-2 says all three clock pins are on bank 3B; the Quartus pin report for the device puts N5 in bank 2, P11 in bank 3 and N14 in bank 6 (pins.yaml follows the report). The manual's bank text looks copied across the three rows
+  source:
+  - UM
+  - QPIN
 - item: user I/O
   value: 10 slide switches (up = high), 10 red LEDs (high = on), 2 push-buttons KEY0 and KEY1 (active low, debounced by a Schmitt-trigger buffer), six common-anode seven-segment digits driven directly (segment on when its pin is low, bit 7 the decimal point)
   source:
@@ -67,7 +72,7 @@ facts:
   source:
   - UM
 - item: banks
-  value: each pin's bank in pins.yaml is from the Quartus pin report of the brief 351 all-pins build
+  value: each pin's bank in pins.yaml is from the Quartus pin report of the brief 351 all-pins build (every pin's location in that report matches the manual, all 126 user-assigned); keys, switches and LEDs are on bank 7, the seven-segment digits on banks 6 and 7, the GPIO header on banks 3 and 4, the Arduino header on banks 3, 4 and 7
   source:
   - QPIN
 - item: VGA, SDRAM, accelerometer and ADC pins
