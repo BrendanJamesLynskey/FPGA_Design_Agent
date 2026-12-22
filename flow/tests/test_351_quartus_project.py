@@ -134,7 +134,8 @@ def test_generate_writes_device_top_sources_sdc_and_one_pin_per_port_bit(tmp_pat
     assert qsf.count("set_location_assignment") == 1 + 2 + 10 + 10 + 16 + 1
     # generics from build.yaml and the build stamp the Vivado flow also sets (the top has BUILD_STAMP)
     assert "set_parameter -name N 8" in qsf
-    assert f"set_parameter -name BUILD_STAMP 32'h{rec['build_stamp']}" in qsf
+    # a decimal integer (Quartus reads 32'h... in set_parameter as a string; brief 351's first real build showed it truncated)
+    assert f"set_parameter -name BUILD_STAMP {int(rec['build_stamp'], 16)}" in qsf
     # the port the board lacks is listed, not invented, so the pins gate can name it
     assert rec["unassigned_ports"] == ["NOT_ON_THE_BOARD"]
     assert rec["vendor"] == "quartus" and rec["board"] == "de10_lite" and rec["top"] == "de10_top"
