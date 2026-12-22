@@ -101,6 +101,8 @@ def internal_pass(rec: dict):
 def hidden_result(rec: dict) -> tuple:
     """(hidden_pass, passed, total) from the score block; counts come from the per-test map when missing."""
     s = rec.get("score") or {}
+    if s.get("grade") == "not graded":          # the bench never ran (brief 356); a record without the key is read as it always was
+        return UNKNOWN, UNKNOWN, UNKNOWN
     passed, total = s.get("tests_passed"), s.get("tests_total")
     tests = s.get("tests")
     if (passed is None or total is None) and isinstance(tests, dict) and tests:

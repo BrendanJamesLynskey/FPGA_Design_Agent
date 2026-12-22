@@ -216,6 +216,7 @@
    487,
    488,
    489,
+   492,
    493
   ],
   "values": {
@@ -243,7 +244,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 156,
+   "changes_n": 157,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -285,6 +286,10 @@
    "dw_fir": 0.017,
    "dw_udp": 0.002,
    "fc_sd": 3.12,
+   "gc_all": 5,
+   "gc_clash": 1,
+   "gc_designs": 20,
+   "gc_ok": 5,
    "hm_adc_hot": 442.857,
    "hm_adc_mid": 450.0,
    "hm_amb": 377.778,
@@ -3296,6 +3301,13 @@
     "group": "smaller",
     "item": "",
     "pages": [],
+    "pr": 492,
+    "title": "The benchmark's grader no longer fails a design because both supply a module of the same name. A flash reader from the December success-rate runs carried its own simulation stand-in for a Xilinx part"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
     "pr": 493,
     "title": "The agent is now told which end of a board's digits"
    }
@@ -3303,6 +3315,26 @@
   "smaller": {
    "intro": "Smaller changes that alter what the agent does or what it has shown. Each links to its pull request and, where there is one, its record.",
    "items": [
+    {
+     "evidence": [
+      {
+       "path": "results/356_three_causes/c/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/356_three_causes/c/README.md"
+      },
+      {
+       "path": "benchmark/AMENDMENTS.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/AMENDMENTS.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-22",
+       "n": 492,
+       "title": "356c: the grader uses its own module in a clash, and says when nothing was graded"
+      }
+     ],
+     "text": "The benchmark's grader no longer fails a design because both supply a module of the same name. A flash reader from the December success-rate runs carried its own simulation stand-in for a Xilinx part, as the flow asks; the test bench supplies one too, the simulator refused both, no test ran, and the design was recorded as failed. The grader's version is now used and the result names the module, so a stand-in written to cheat gains nothing: two were tried in broken designs and both designs still fail. On a copy of the flash reader 5 of 5 hidden tests pass. A result now also says when nothing was graded, apart from failed; a design whose own code does not compile still counts as failed. Of 20 kept benchmark designs, 1 had such a clash. The December scores were made with the old behaviour and are not rescored."
+    },
     {
      "evidence": [
       {
@@ -5440,7 +5472,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 156 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 157 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -5467,7 +5499,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 156,
+   "changes_n": 157,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -5509,6 +5541,10 @@
    "dw_fir": 0.017,
    "dw_udp": 0.002,
    "fc_sd": 3.12,
+   "gc_all": 5,
+   "gc_clash": 1,
+   "gc_designs": 20,
+   "gc_ok": 5,
    "hm_adc_hot": 442.857,
    "hm_adc_mid": 450.0,
    "hm_amb": 377.778,

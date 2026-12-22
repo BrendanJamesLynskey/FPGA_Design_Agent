@@ -29,6 +29,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[3]
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT))
+from benchmark.tools import run_task  # noqa: E402
 
 
 def drivers(dcp: Path, ports: list[str]) -> dict[str, str]:
@@ -59,7 +61,8 @@ def grade(task: Path, design: Path, dcp: Path | None = None, drv: dict[str, str]
         r = json.loads(out.read_text()) if out.exists() else {}
         lag_s = lagf.read_text().strip() if lagf.exists() else ""
     lag = int(lag_s) if lag_s.isdigit() else None
-    checks["behaviour"] = {"pass": bool(r.get("pass")), "lag": lag, "allowed_lags": need["allowed_lags"],
+    grade = run_task.grade_of(r)
+    checks["behaviour"] = {"pass": bool(r.get("pass")), "grade": grade, "lag": lag, "allowed_lags": need["allowed_lags"],
                            "failing": [k for k, v in (r.get("tests") or {}).items() if not v] if isinstance(r.get("tests"), dict) else None}
     flop = None
     if drv is None and dcp is None:
@@ -76,7 +79,8 @@ def grade(task: Path, design: Path, dcp: Path | None = None, drv: dict[str, str]
     else:
         checks["pins"] = {"pass": not need["require_flop_driven_outputs"], "error": "no checkpoint to read the pin drivers from",
                           "required": need["require_flop_driven_outputs"]}
-    return {"task": task.name, "pass": all(c["pass"] for c in checks.values()), "checks": checks, "choice": classify(flop, lag)}
+    ok = all(c["pass"] for c in checks.values())
+    return {"task": task.name, "pass": ok, "grade": "passed" if ok else "not graded" if grade == "not graded" else "failed", "checks": checks, "choice": classify(flop, lag)}
 
 
 def main() -> int:

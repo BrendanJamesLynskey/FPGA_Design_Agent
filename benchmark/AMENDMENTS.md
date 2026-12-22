@@ -198,6 +198,35 @@ evidence whose inputs changed since it was made). The tool schema is 1.17.0 and 
 golden (only `tool_registry` differs from the brief 104 golden). Agent runs before this change belong to the earlier golden and are not
 comparable on the Designer's tool list. No benchmark task, reference or grader changed.
 
+## 2026-12-22: a module the grader also supplies, and a bench that never ran (brief 356)
+
+**Amended 2026-12-22 (planner brief 356, under "Benchmarks do not block improvements").** Reason: an agent's design for `t2_qspi_sfdp` was recorded as failed with no
+test run. It carries its own simulation stand-in for `STARTUPE2`, the bench supplies one too (`lib/sim/STARTUPE2.v`), and Icarus refuses two modules of one name. With the
+stand-in taken out of a copy, all 5 hidden tests pass.
+
+Changes, all in `tools/run_task.py` unless named:
+
+1. When a design defines a module that a grader file also defines (the test shell, a stand-in in `lib/sim`, the bench wrapper), the grader's is compiled and the design's is
+   left out of a copy of its file; the other modules of that file are still compiled. `replaced_modules` in the result names each one. So a design's stand-in for a module the
+   grader supplies can never make a test pass. This replaces the 2026-11-10 rule that refused a design file named like a shell file: the clash is now settled per module.
+2. The result has a `grade`: `passed`, `failed` or `not graded` (exit code 0, 1 or 2). `not graded` means no test ran and the design was not shown to be at fault; `reason` says
+   why. A design whose own RTL does not compile, or that lacks the top module or a port the task names, is still `failed`, with `design_fault`.
+3. `tools/check_task.py`: a mutant whose bench never ran is not counted as killed.
+
+No task, test, model, mutant, wrapper, stand-in or held-out file changed, and no split. No public reference design defines a module the grader supplies, so no reference or
+mutant result changes. Re-recorded with `freeze.py refreeze` (v1 and course manifests list the same two files):
+
+| Unit | Old digest | New digest |
+|---|---|---|
+| `run_task.py` (`shared:tools/run_task.py`, course `shared:benchmark/tools/run_task.py`) | `5647e625d764329530fc6a13acdd4619e9c5ad69b8aeaff2e9945fb32181cd9c` | `54205180a3751c5a622ab6810be3efba103471451713f4b0fb380650bd00f61e` |
+| `check_task.py` (`shared:tools/check_task.py`, course `shared:benchmark/tools/check_task.py`) | `78615d0a8183cc18d89986c9f26885edea63a05881ce36aa3a841fe0a84bc7ee` | `3a73b843c039e9d0a1747f9ef30c1b8ae030175783ebf654c12e774dbe8b6704` |
+
+The private manifests list these two shared files as well; their entries are for the owner to re-record (`refreeze --private-manifest`, see [FROZEN.md](FROZEN.md)). No
+private file was read or written.
+
+Comparability: a result with every test passed or some failed is unchanged. A result recorded with `built: false` before this date may be a clash and not a design fault; such
+records stand as they were made and are not rescored.
+
 ## New hashes
 
 v1 and course units (SHA-256 of the unit's sorted file lines, as in MANIFEST.json):
