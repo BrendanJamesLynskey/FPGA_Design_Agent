@@ -167,6 +167,15 @@ def test_an_unassigned_pin_fails_pins_assigned(tmp_path):
     assert QG.evaluate(d2)["gates"]["pins_assigned"] is False
 
 
+def test_an_unplaced_pin_is_read_from_the_io_assignment_warnings_table(tmp_path):
+    """Quartus 25.1std names the pin in the I/O Assignment Warnings table ("Missing location assignment"), not in a 169086 message."""
+    d = _copy(tmp_path)
+    _edit(d / "top.fit.rpt", "; LEDR[0]       ; Missing drive strength ;",
+          "; LEDR[0]       ; Missing drive strength ;\n; DEBUG_OUT     ; Missing location assignment ;")
+    r = QG.evaluate(d)
+    assert r["stages"]["post_route"]["pins"]["unplaced"] == ["DEBUG_OUT"] and r["gates"]["pins_assigned"] is False
+
+
 def test_utilisation_over_the_device_fails(tmp_path):
     d = _copy(tmp_path)
     _edit(d / "top.fit.summary", "Total pins : 25 / 360 ( 7 % )", "Total pins : 361 / 360 ( 100 % )")
@@ -239,7 +248,8 @@ PROOF = ROOT / "flow" / "quartus" / "proof"
 
 
 @pytest.mark.skipif(not QSH.is_file(), reason="Quartus Prime Lite is not installed on this machine")
-@pytest.mark.parametrize("design,expect", [("de10_t1_dimmer_counter", None), ("de10_t1_gray_stepper", None), ("de10_t1_lfsr_dice", None),
+@pytest.mark.parametrize("design,expect", [("de10_t1_dimmer_counter", None), ("de10_t1_gray_stepper", None), ("de10_t1_pattern_sequencer", None),
+                                           ("de10_t1_debounce_bank", None),
                                            ("de10_t1_elevator_fsm", None), ("faults/f1_unconstrained_clock", "post_route_clocks_defined"),
                                            ("faults/f2_impossible_period", "setup"), ("faults/f3_unassigned_pin", "pins_assigned")])
 def test_real_builds_meet_their_expectation(design, expect):
