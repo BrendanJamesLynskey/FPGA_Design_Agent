@@ -25,7 +25,8 @@
    "2026-12-17",
    "2026-12-18",
    "2026-12-19",
-   "2026-12-21"
+   "2026-12-21",
+   "2026-12-22"
   ],
   "prs": [
    232,
@@ -211,7 +212,8 @@
    480,
    482,
    483,
-   485
+   485,
+   487
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -238,7 +240,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 152,
+   "changes_n": 153,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -481,6 +483,8 @@
    "wc_ok": 13,
    "wc_ok_flagged": 0,
    "wc_records": 39,
+   "xc_all": 8,
+   "xc_done": 6,
    "yosys_n": 55,
    "yosys_rho": 0.749
   }
@@ -3253,11 +3257,38 @@
     "pages": [],
     "pr": 485,
     "title": "The debug build with the logic analyser core (the ILA) no longer stops when it is resumed from the base build's synthesis checkpoint. It stopped with \"IP commands are only valid for RTL projects\" on every Nexys design of the December success-rate runs"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 487,
+    "title": "A slow second simulation is no longer read as a disagreement. The design stage runs a bench on Verilator and then on Icarus"
    }
   ],
   "smaller": {
    "intro": "Smaller changes that alter what the agent does or what it has shown. Each links to its pull request and, where there is one, its record.",
    "items": [
+    {
+     "evidence": [
+      {
+       "path": "results/355_false_rejections/a/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/355_false_rejections/a/README.md"
+      },
+      {
+       "path": "docs/agent_core.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent_core.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-22",
+       "n": 487,
+       "title": "355a: a slow Icarus cross-check is not a mismatch"
+      }
+     ],
+     "text": "A slow second simulation is no longer read as a disagreement. The design stage runs a bench on Verilator and then on Icarus, each with the same time limit, and Icarus can be several times slower. A press classifier from the December success-rate runs passed everything on the first and ran out of time on the second with most of its seeds passed; the stage failed and the run stopped trying to repair RTL that had nothing wrong with it. Now the seeds Icarus finished decide: at least one passed and nothing failed is recorded as a partial cross-check and passes, none finished is a time limit sent to the tests role, and a failure or a hang still fails. On a copy of that design the stage now passes with 6 of 8 seeds checked on both simulators. A partial check can miss a fault that only Icarus shows in a seed it did not reach, so the record names those seeds. The December scores were made with the old behaviour and are not rescored."
+    },
     {
      "evidence": [
       {
@@ -5315,7 +5346,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 152 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 153 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -5342,7 +5373,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 152,
+   "changes_n": 153,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -5585,6 +5616,8 @@
    "wc_ok": 13,
    "wc_ok_flagged": 0,
    "wc_records": 39,
+   "xc_all": 8,
+   "xc_done": 6,
    "yosys_n": 55,
    "yosys_rho": 0.749
   }

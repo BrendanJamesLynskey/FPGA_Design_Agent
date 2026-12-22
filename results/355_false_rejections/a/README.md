@@ -14,6 +14,7 @@ seed had passed, the reader never saw that a run had been cut. Both ends are fix
 * Tests: [agent/tests/test_355a_cross_check_limit.py](../../../agent/tests/test_355a_cross_check_limit.py). Four of them run real simulators: a bench padded past the limit (partial, passes), a fault
   only Icarus shows seeded in seed 1 (fails), a stalled bench (fails), and a bench with no seed inside the limit (a time limit, sent to the tests role).
 
+Checked on both simulators: 6 of 8 seeds.
 Result: the press classifier passes the gate as partial, with seeds 1 to 6 checked on both simulators and seeds 7 and 8 on Verilator only. The gate took 862.8 s in all (Verilator 259.1 s, Icarus cut at 600 s), at a load of about 2 on this PC. Before the change the same evidence failed the stage.
 
 ## Reproduce
