@@ -53,6 +53,7 @@ FILE_KINDS = (("spec.md", "the request the run started from"),
               ("architecture.yaml", "the machine-checked architecture: blocks, clocks, predicted resources"),
               ("rtl/*", "RTL written by the Designer"),
               ("design.xdc", "pin, I/O standard and timing constraints"),
+              ("design.sdc", "timing constraints (a Quartus board: the pins follow the port names)"),
               ("build.yaml", "the build description read by the flow"),
               ("model.py", "the Modeller's reference model of the visible behaviour"),
               ("tests/*.py", "the Verifier's cocotb benches and pytest entries"),
@@ -458,8 +459,8 @@ def permission_lines(pm: dict) -> list[str]:
 
 
 def _clocks(design: Path) -> list[dict]:
-    x = design / "design.xdc"
-    if not x.is_file():
+    x = next((f for f in (design / "design.xdc", design / "design.sdc") if f.is_file()), None)
+    if x is None:
         return []
     out = []
     for m in re.finditer(r"create_clock\b[^\n]*?-period\s+([\d.]+)[^\n]*?get_ports\s+\{?\s*(\w+)", x.read_text()):
@@ -835,7 +836,7 @@ def user_prompt(design: Path, h: dict, problems: list[str]) -> str:
     if arch:
         out += f"\nARCHITECTURE.md (first part):\n{arch}\n"
     src, budget = "", 30000
-    for p in [design / "design.xdc", *sorted((design / "rtl").glob("*"))]:
+    for p in [design / "design.xdc", design / "design.sdc", *sorted((design / "rtl").glob("*"))]:
         if p.is_file() and budget > 0:
             body = p.read_text(errors="replace")[:budget]
             budget -= len(body)

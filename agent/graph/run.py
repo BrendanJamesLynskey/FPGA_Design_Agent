@@ -2049,7 +2049,7 @@ def _sources_hash(rt: Runtime) -> str:
     h = hashlib.sha256()
     for p in sorted(rt.design.rglob("*")):
         rel = p.relative_to(rt.design)
-        if p.is_file() and rel.parts[0] in ("rtl", "build.yaml", "design.xdc", "probes.yaml", "lint"):
+        if p.is_file() and rel.parts[0] in ("rtl", "build.yaml", "design.xdc", "design.sdc", "probes.yaml", "lint"):
             h.update(str(rel).encode() + b"\0" + p.read_bytes())
     return h.hexdigest()
 
@@ -3131,7 +3131,7 @@ def _stage_diff(rt: Runtime, n: int) -> list[dict]:
             prev = h["n"]
             break
     try:
-        return rt.snaps.diff(prev, None, ("rtl/", "design.xdc", "spec.yaml", "architecture.yaml", "ARCHITECTURE.md"))
+        return rt.snaps.diff(prev, None, ("rtl/", "design.xdc", "design.sdc", "spec.yaml", "architecture.yaml", "ARCHITECTURE.md"))
     except (KeyError, IndexError, OSError):
         return []
 

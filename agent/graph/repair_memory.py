@@ -29,9 +29,9 @@ PROVENANCE = "agent-repair"
 MAX_INJECT = 3
 DIFF_LINES = 30                 # lines of unified diff kept per record
 DIFF_CHARS = 1800
-SNAP_FILES = ("model.py", "build.yaml", "design.xdc", "architecture.yaml", "spec.yaml")
+SNAP_FILES = ("model.py", "build.yaml", "design.xdc", "design.sdc", "architecture.yaml", "spec.yaml")
 SNAP_DIRS = ("rtl", "tests", "verif", "lint")
-TEXT_SUFFIX = (".sv", ".v", ".vh", ".svh", ".vhd", ".vhdl", ".py", ".yaml", ".yml", ".xdc", ".vlt", ".md", ".json", ".txt", "")
+TEXT_SUFFIX = (".sv", ".v", ".vh", ".svh", ".vhd", ".vhdl", ".py", ".yaml", ".yml", ".xdc", ".sdc", ".vlt", ".md", ".json", ".txt", "")
 GATE_ROLE = {"lint": "rtl", "standards": "rtl", "constants": "rtl", "report_gates": "rtl", "simulate": "rtl", "contract": "model", "verif": "tests"}
 
 _PATHNUM = re.compile(r"(?:[\w./-]+/)?[\w.-]+\.(?:sv|v|vh|svh|vhd|py|yaml|xdc|md|tcl|vlt)(?::\d+(?::\d+)?)?:?")

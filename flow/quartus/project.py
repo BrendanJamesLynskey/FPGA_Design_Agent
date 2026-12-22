@@ -220,6 +220,20 @@ def qsf_text(top: str, family: str, device: str, sources: list[Path], sdcs: list
     return "\n".join(L) + "\n"
 
 
+def assigned_pins(design: Path) -> dict[str, dict[str, Any]]:
+    """``{top port bit: the board pin it gets, with "port" the board's own name}`` for the review page (brief 352); reads the sources, writes nothing."""
+    from flow import vendor
+    cfg = yaml.safe_load((Path(design) / "build.yaml").read_text()) or {}
+    pins, top = board_pins(str(vendor.board_of(cfg))), str(cfg["top"])
+    text = next((t for t in (s.read_text(errors="replace") for s in _expand(cfg.get("sources") or [])) if re.search(rf"\bmodule\s+{re.escape(top)}\b", t)), None)
+    out: dict[str, dict[str, Any]] = {}
+    for _, p in top_ports(text, top) if text else []:
+        b = board_port(p, pins)
+        if b:
+            out[p] = {**pins[b], "port": b}
+    return out
+
+
 def generate(design: Path, out: Path, threads: int = 1) -> dict[str, Any]:
     design = Path(design).resolve()
     cfg = yaml.safe_load((design / "build.yaml").read_text()) or {}

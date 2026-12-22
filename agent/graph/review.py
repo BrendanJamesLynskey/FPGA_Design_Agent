@@ -228,6 +228,16 @@ def vcd_svg(vcd: Path, signals: int = 8, max_t: int | None = None) -> str:
 def constraints_html(design: Path, board_dir: Path) -> str:
     """design.xdc in full, and each pin traced to the board inventory (boards/<board>/inventory.yaml)."""
     xdc = _read(design / "design.xdc")
+    sdc = "" if xdc else _read(design / "design.sdc")
+    if sdc:                                                    # brief 352: a Quartus board: the pins come from the fitter's assignments, by port name
+        from flow.quartus.project import assigned_pins
+        try:
+            rows = [[p, v["pin"], f"pin list port {v['port']} ({v['iostandard']})", f"bank {v.get('bank', '?')}, {v['group']}"] for p, v in assigned_pins(design).items()]
+        except (SystemExit, OSError, ValueError, KeyError) as e:
+            rows = []
+            sdc += f"\n# (the pin table could not be made: {e})"
+        return (f'<div class="code">{_e(sdc)}</div><h3>Pins assigned from the board\'s pin list by port name</h3>'
+                + (_table(rows, ["port", "pin", "board pin list", "bank and group"]) if rows else '<p class="mut">No pins: the top module is not written yet.</p>'))
     if not xdc:
         return '<p class="mut">No design.xdc yet.</p>'
     inv = _yaml(board_dir / "inventory.yaml")

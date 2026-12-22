@@ -79,7 +79,7 @@ def source_files(design: Path, root: Path = ROOT) -> list[Path]:
     cfg = _build_cfg(design)
     files = _expand([*(cfg.get("sources") or []), *(cfg.get("constraints") or [])], root)
     if not files:
-        files = sorted(p for p in design.glob("rtl/**/*") if p.is_file()) + sorted(design.glob("*.xdc"))
+        files = sorted(p for p in design.glob("rtl/**/*") if p.is_file()) + sorted(design.glob("*.xdc")) + sorted(design.glob("*.sdc"))
     return files
 
 
@@ -111,10 +111,11 @@ def extras(design: Path, root: Path = ROOT) -> dict[str, str]:
 def _constraint_inputs(design: Path, root: Path) -> set[str]:
     """Brief 334: the constraint files a simulation does not read: the design's own (build.yaml ``constraints``, ``*.xdc`` beside it) and the XDC files of its board."""
     cons = {_rel(p, root) for p in _expand(list(_build_cfg(design).get("constraints") or []), root)}
-    cons |= {_rel(p, root) for p in design.glob("*.xdc")}
+    cons |= {_rel(p, root) for g in ("*.xdc", "*.sdc") for p in design.glob(g)}
     b = board_name(_build_cfg(design), root)
     if b and (root / "boards" / str(b)).is_dir():
         cons |= {_rel(p, root) for p in (root / "boards" / str(b)).glob("*.xdc")}
+        cons |= {_rel(p, root) for p in (root / "boards" / str(b)).glob("pins.yaml")}      # brief 352: a Quartus board's pin list
     return cons
 
 

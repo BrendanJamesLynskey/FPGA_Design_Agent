@@ -183,3 +183,30 @@ def test_a_vivado_board_still_gets_its_xdc(tmp_path):
 def test_the_agent_may_target_the_board():
     from agent.core.boards import board_arg
     assert board_arg("de10_lite") == "de10_lite"
+
+
+# ---- design.sdc counts wherever design.xdc does -----------------------------------------------------------------------------
+
+def test_the_rtl_role_may_write_design_sdc_and_the_tests_role_may_not(design):
+    from agent.core.security import PathJail, SecurityError
+    from agent.graph.roles import RoleJail
+    assert RoleJail(PathJail(design), "rtl").resolve("design.sdc", write=True).name == "design.sdc"
+    with pytest.raises(SecurityError):
+        RoleJail(PathJail(design), "tests").resolve("design.sdc", write=True)
+
+
+def test_an_sdc_edit_makes_a_build_stale_and_not_a_simulation(design):
+    from flow import stale_check as sc
+    root = design.parents[1]
+    (design / "design.sdc").write_text("# a\n")
+    b0, s0 = (sc.current_inputs(design, k, root) for k in ("build:base", "sim"))
+    (design / "design.sdc").write_text("# b\n")
+    assert sc.current_inputs(design, "build:base", root) != b0 and sc.current_inputs(design, "sim", root) == s0
+
+
+def test_the_review_page_shows_the_sdc_and_the_pins(design, monkeypatch):
+    from agent.graph.review import constraints_html
+    monkeypatch.setattr(qp, "ROOT", design.parents[1])
+    (design / "design.sdc").write_text(cs.generate_sdc(BOARD, MAP)["sdc"])
+    h = constraints_html(design, BOARD)
+    assert "derive_clock_uncertainty" in h and "P11" in h and "LEDR[9]" in h and "master XDC" not in h

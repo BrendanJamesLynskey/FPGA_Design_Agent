@@ -114,7 +114,7 @@ class PathJail:
                                          f"({', '.join(self.READ_ONLY_ENTRIES)})")
 
     #: first components of the design's own layout; '/<one of these>/...' is the Deep Agents virtual style
-    VIRTUAL_TOPS = ("spec.md", "spec.yaml", "model.py", "tests", "verif", "rtl", "lint", "build.yaml", "design.xdc",
+    VIRTUAL_TOPS = ("spec.md", "spec.yaml", "model.py", "tests", "verif", "rtl", "lint", "build.yaml", "design.xdc", "design.sdc",
                     "probes.yaml", "data", "ARCHITECTURE.md", "BRINGUP.md", "hw_checks.py", "BUILD_NOTE.md")
 
     def canonical(self, rel: str) -> str:
