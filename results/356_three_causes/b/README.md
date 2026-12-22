@@ -3,7 +3,7 @@
 A design from the December success-rate runs (`t2_sevenseg_marquee`) scrolled its text the wrong way round: it put the first character on digit 0. On the Nexys A7 the
 leftmost digit is digit 7. The board file did not say so, no role was told, and the run's own design notes listed it as an open question.
 
-The order is now in the board file (`physical_order` in `boards/<board>/board.yaml`), with the page or figure it was read from, and code adds it to the request of every
+The order is now in the board file (`left_to_right` in `boards/<board>/board.yaml`), with the page or figure it was read from, and code adds it to the request of every
 role that writes the specification, the model, the tests or the RTL. It is added in one place (`run_role` in `agent/graph/run.py`), so repairs and later stages have it too.
 No private prompt changed.
 
@@ -14,7 +14,7 @@ No private prompt changed.
   with another order gets its own.
 * **On a copy of the December design, the digit order alone is not enough.** As recorded, 1 of 7 hidden tests pass. With only the order reversed, 4 of 7 pass: the
   raw segment, window and dimming tests are fixed. Three still fail, for other reasons: what the design does with an out-of-range length,
-  and that it restarts the scroll timer when the position is written.
+  and that it does not restart the scroll timer when the position is written, which the hidden specification requires.
 * **A seeded fault still fails.** The task's reference design passes 7 of 7; with the same reversal put into it, 2 of 7.
 * [expect.yaml](expect.yaml) and [replay.log](replay.log): the expect file (no verdict change), written before the gate replay, and the replay: 0 changed.
   [grades.json](grades.json) holds the four grader results.
@@ -40,6 +40,11 @@ No private prompt changed.
 python -m pytest agent/tests/test_356b_board_order.py flow/tests/test_95_boards.py
 python -m flow.gate_replay --expect results/356_three_causes/b/expect.yaml
 ```
+
+## A fault found while testing this change
+
+The board files' new block was first called physical order. The settings interview takes any board key with "phy" in its name for an Ethernet PHY, so it would have proposed the block
+to the customer as one. The full agent test suite found it before the merge; the block is now `left_to_right`, and a test holds the two apart.
 
 ## Known gaps and limits
 
