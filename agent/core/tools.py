@@ -1082,6 +1082,9 @@ def _read_json(p: Path) -> Any:
       ["name"])
 def report(s: Session, name: str, variant: str = "base", offset: int = 0, max_bytes: int = 20000) -> dict:
     p = s.jail.resolve(f"build/{variant}/{name}")
+    if not p.is_file() and name in QUARTUS_REPORTS and quartus_board(s):          # brief 352: map.rpt is <top>.map.rpt
+        found = sorted(q for q in p.parent.glob(f"*.{name}") if not q.name.startswith(("elaboration.", "post_map.")))
+        p = found[0] if found else p
     if not p.is_file():
         return {"ok": False, "output": f"no report build/{variant}/{name}"}
     data = p.read_bytes()
@@ -1105,6 +1108,29 @@ def report_digest(s: Session, name: str, variant: str = "base", level: str = "su
     return {"output": d["output"], "kind": d["kind"], "verdict": d["verdict"], "report": d["report"]}
 
 
+#: brief 352: short names of the reports Quartus writes as <top>.<name>
+QUARTUS_REPORTS = ("map.rpt", "fit.rpt", "sta.rpt", "asm.rpt", "flow.rpt")
+#: brief 352: the checks that read only the sources; the others read Vivado's reports or AMD macros and have nothing to read on a Quartus board
+QUARTUS_CHECKS = ("lint", "standards", "resets", "fsm", "axi", "axi_profile", "constants", "stale", "fastpath", "doc")
+#: brief 352: what a tool is called on a board Quartus builds, where the usual description names Vivado's files, reports or commands
+QUARTUS_DESCRIPTIONS = {
+    "build": "Run the Quartus flow (memory-capped) up to a stage, then the stage gates. until: synth (elaboration, synthesis and the clock-crossing, reset and "
+             "structure checks), route (fit and timing at three corners), bitstream (the .sof). rtl elaborates only. place runs to the end. There is no debug "
+             "build on this board: use variant base.",
+    "report": "Read a named Quartus report or log from build/<variant>/: map.rpt (synthesis), fit.rpt (fitter), sta.rpt (timing), "
+              "design_assistant.log (clock, reset and structure rules), async_inputs.txt (what each asynchronous pin reaches), stdout.txt.",
+    "report_digest": "A typed digest of a named report. The digests are for reports of another vendor's tool; on this board read the raw text with report.",
+    "check": "Run the design checks that read the sources and get a compact digest: per check pass, fail or not run, then findings with rule id, where and a "
+             "one-line fix. names: [\"all\"] or any of " + ", ".join(QUARTUS_CHECKS) + ". The clock-crossing, reset, timing and pin results of a build are in "
+             "gates(kind=stages).",
+    "check_constraints": "Check design.sdc and the top's ports against the board: the board clock and its period, clock uncertainty, every port named as a "
+                         "board pin, no .xdc file in the build.",
+    "board_constraints": "Write design.sdc from the board's resource names. 'map' is a list of {resource, port}: resource is a board resource, port is YOUR "
+                         "design's port name, which must be the board's own name (the pin follows the name). It writes the board clock, the clock uncertainty and "
+                         "the timing of slow and asynchronous ports. With no 'map', returns the board's resource list.",
+}
+
+
 CHECK_NAMES = ("all", "lint", "standards", "resets", "cdc", "methodology", "drc", "exceptions", "io", "clocking",
                "dsp_ram_mapping", "init_values", "control_sets", "fsm", "axi", "axi_profile", "gt_plan", "constants", "stale", "constraint_scope", "xpm_sim", "cdc_margin", "clock_mux", "fastpath", "doc")
 
@@ -1125,6 +1151,17 @@ def check(s: Session, names: list[str] | None = None, scope: str = "auto", level
     and the one Vivado session go through the session's runner (fixed argv, memory-capped Vivado)."""
     from flow import checks as C
     names = list(names or ["all"])
+    if quartus_board(s):                                 # brief 352: no Vivado session, no Vivado report; what is left out is said
+        keep = [n for n in (QUARTUS_CHECKS if "all" in names else names) if n in QUARTUS_CHECKS and n in C.CHECKS]
+        gone = [n for n in (CHECK_NAMES if "all" in names else names) if n not in QUARTUS_CHECKS and n != "all"]
+        note = ("" if not gone else "not available on this board (they read another vendor's reports): " + ", ".join(gone)
+                + ". The build's clock-crossing, reset, structure, pin and timing results are in gates(kind=\"stages\").")
+        if not keep:
+            return {"ok": False, "output": note, "checks": {}}
+        rep = C.run(s.design, keep, "rtl", level, variant, root=s.root, lint=lambda: lint(s), vivado=None,
+                    cmd=lambda kind, argv, timeout: s.runner.run(kind, argv, s.root, timeout=timeout).returncode)
+        return {"ok": rep["pass"], "output": rep["digest"] + ("\n" + note if note else ""), "report": rep["report_path"], "scope": rep["scope"],
+                "checks": {c["check"]: ("partial" if c["status"] == "pass" and c.get("incomplete") else c["status"]) for c in rep["checks"]}}
     if "all" in names and len(names) > 1:
         names = ["all"]
 
@@ -1403,6 +1440,8 @@ def spec_items(s: Session) -> dict:
 def ip_lookup(s: Session, action: str, query: str = "", block: str = "", part: str | None = None, clock_ns: float | None = None,
               budget: dict | None = None, need_ii: int | None = None, objective: str = "area", language: str = "sv",
               params: dict | None = None, variant: str | None = None, k: int = 3) -> dict:
+    if quartus_board(s):
+        return {"ok": False, "output": "not available on this board: the library's entries were built and measured for AMD parts only. Write the block."}
     from flow import iplookup
     try:
         if action == "search":
@@ -1464,9 +1503,15 @@ def search_docs(s: Session, query: str, k: int = 5, sections: list[str] | None =
     if s.bank is None:
         return {"ok": False, "output": "no knowledge bank configured"}
     hits = s.bank.search(query, k=k, sections=sections)
+    note = QUARTUS_SKILL_NOTE + "\n\n" if hits and quartus_board(s) else ""
     text = "\n\n".join(f"{DATA_NOTE}\n[{h['id']}] {h.get('doc', '')} / {h.get('section', '')}\n{h['text']}" for h in hits)
-    return {"output": text or "no hits", "hits": [{k_: h.get(k_) for k_ in ("id", "doc", "section", "score")} for h in hits],
+    return {"output": note + text if text else "no hits", "hits": [{k_: h.get(k_) for k_ in ("id", "doc", "section", "score")} for h in hits],
             "untrusted": True}
+
+
+#: brief 352: put before bank text on a board Quartus builds
+QUARTUS_SKILL_NOTE = ("[this board is an Intel MAX 10 built by Quartus: where a generic text below names an AMD macro, attribute, primitive, constraint file or tool "
+                      "command, those words do not apply on this board; the technique does. The family's own notes are the max10-* skills]")
 
 
 def _bank_skills(s: Session, sections: list[str], procedures: bool) -> list[dict]:
@@ -1494,7 +1539,8 @@ def load_skill(s: Session, sections: list[str] | None = None, procedures: bool =
         if e is None:
             return {"ok": False, "output": f"no skill named {name!r} for this board and part; skill_index(query) lists names",
                     "skills": [], "untrusted": True}
-        return {"output": f"{DATA_NOTE}\n[{e.path}]\n{e.text}", "skills": [e.path], "name": name, "untrusted": True}
+        lead = QUARTUS_SKILL_NOTE + "\n" if quartus_board(s) else ""
+        return {"output": f"{lead}{DATA_NOTE}\n[{e.path}]\n{e.text}", "skills": [e.path], "name": name, "untrusted": True}
     if not sections:
         return {"ok": False, "output": "give sections (bank section ids) or name (one skill)"}
     every = _bank_skills(s, sections, procedures)
@@ -1535,6 +1581,8 @@ def load_skill(s: Session, sections: list[str] | None = None, procedures: bool =
                  + ". Call load_skill(name=...) for each one you need.]")
     empty = [x for x in sections if not any(x == y["section"] for y in sk + held)]
     note = ("" if not fallback else f"[sections {', '.join(fallback)} are procedures: returned from the procedures layer]\n\n")
+    if text and quartus_board(s):
+        note = QUARTUS_SKILL_NOTE + "\n\n" + note
     out = {"output": (note + text) if text else f"no skill matches for {', '.join(sections)}", "skills": paths,
            "sections_asked": list(sections), "sections_empty": empty, "procedures_fallback": fallback,
            "untrusted": True}

@@ -52,6 +52,20 @@ def vendor_units(root: Path, unsectioned=UNSECTIONED_VENDOR) -> list[str]:
     return sorted(found, key=lambda n: (VENDOR_FIRST.index(n) if n in VENDOR_FIRST else len(VENDOR_FIRST), n))
 
 
+#: brief 352: the vendor units that hold for any vendor's part; the others are advice for AMD parts and tools
+ANY_VENDOR_UNITS = ("amba_axi", "free_simulators", "vhdl_design", "vhdl_verification")
+
+
+def units_for_part(root: Path, part: str | None) -> list[str]:
+    """The vendor units for ``part``: all of them, or only the vendor-neutral ones for an Intel MAX 10 (brief 352)."""
+    us = vendor_units(root)
+    return [u for u in us if u in ANY_VENDOR_UNITS] if is_max10(part) else us
+
+
+def is_max10(part: str | None) -> bool:
+    return bool(part) and str(part).lower().startswith("10m")
+
+
 class LocalBank:
     def __init__(self, root: Path = DEFAULT_BANK):
         self.root = Path(root)
@@ -74,9 +88,11 @@ class LocalBank:
         else:
             items = self._select.select(board=board, family=family, sections=sections, primary_only=primary_only,
                                         procedures=procedures, root=self.root)
+        if is_max10(part):                             # brief 352: this family's own notes first, before the size limit cuts the list
+            items = sorted(items, key=lambda x: x.axis not in ("family", "board"))
         if sections:
             known = {x.path for x in items}
-            for v in vendor_units(self.root):
+            for v in units_for_part(self.root, part):
                 try:
                     more = self._select.select(sections=sections, vendor=v, generic=False, primary_only=primary_only,
                                                procedures=False, root=self.root)
@@ -101,7 +117,7 @@ class LocalBank:
         else:
             items = list(self._select.select(board=board, family=family, procedures=True, root=self.root))
         known = {x.path for x in items}
-        for v in vendor_units(self.root):
+        for v in units_for_part(self.root, part):
             try:
                 more = self._select.select(vendor=v, generic=False, procedures=False, root=self.root)
             except Exception:

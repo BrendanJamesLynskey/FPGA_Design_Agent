@@ -166,6 +166,16 @@ _CONST = re.compile(r"^\s*(\d*'[sS]?[bBhHdD][0-9a-fA-F_xXzZ]+|'[01xXzZ]|[01]|)\s
 _POSITIONAL_CLK = re.compile(r"\b(BUFGMUX\w*|BUFGCTRL|BUFGCE\w*|BUFHCE|BUFMRCE)\b\s*(?:#\s*\([^;]*?\)\s*)?([A-Za-z_]\w*)\s*\(\s*(?![.)])")
 #: brief 246: the user's confirmation that internal registers use an asynchronous reset must be emphatic: the words "confirm ... asynchronous reset"
 ASYNC_CONFIRM = re.compile(r"(?is)\bconfirm(?:ed|s)?\b.{0,60}?\basync(?:hronous)?\b.{0,25}?\breset\b")
+#: brief 352: a rule's words on a board Quartus builds, where the title names AMD primitives; None: the rule cannot arise there and is not shown to a role
+QUARTUS_TITLES: dict[str, str | None] = {
+    "STD-CLK-01": "no derived or gated clocks: every clock a register uses is a clock input, an alias of one, or the output of a PLL",
+    "STD-CLK-05": None, "STD-CLK-04": None, "STD-STUB-01": None,
+    "STD-RST-02": "a reset input that arrives asynchronously from the board (spec.yaml reset.asynchronous_input: true) is taken by a reset synchroniser "
+                  "(asynchronous assert, synchronous de-assert: a module in architecture.yaml reset.synchronisers) at the top boundary and reaches no register or "
+                  "other instance directly",
+    "STD-CDC-04": "a pulse crossing (pulse_cdc or a toggle synchroniser) states the closest spacing of its source pulses and the spacing is at least the minimum "
+                  "from the two clock periods (pulse width + 2 x the larger period); an unknown spacing needs a counter or FIFO crossing",
+}
 #: brief 246: names of Xilinx primitives and XPM macros a design's own RTL should not define outside `ifndef SYNTHESIS`
 PRIMITIVE_NAMES = re.compile(r"^(xpm_\w+|BSCANE2|USR_ACCESSE2|STARTUPE[23]|ICAPE[23]|XADC|SYSMON\w*|IBUF\w*|OBUF\w*|IOBUF\w*|BUFG\w*|BUFH\w*|BUFR|BUFIO|MMCM\w*|PLL\w*|"
                              r"FD[CPRSE]E?|FDRE|FDSE|FDCE|FDPE|LUT[1-6]|CARRY[48]|DSP48\w*|RAMB\w*|URAM\w*|SRL\w+|IDDR\w*|ODDR\w*|IDELAY\w*|ODELAY\w*|ISERDES\w*|OSERDES\w*|"

@@ -298,7 +298,7 @@ def portable_note(rt: Runtime) -> str:
     return "\n" + _p("graph/run/portable_note").format(reset_style=st["reset_style"], target_source=st["target_source"])
 
 
-def stage2_rules_note() -> str:
+def stage2_rules_note(vendor: str = "vivado") -> str:
     """Brief 239: the rules the stage-2 gates apply, with their ids and one-line fixes, shown to the Designer BEFORE it writes RTL.
     Code, not a private prompt (like FILE_BY_FILE_NOTE): the Verilator-backed rules come from ``flow/hdl_rules.yaml`` (id, the
     warning codes, the rule's own one-line fix), so the list cannot drift from the checker. In the 36 stage-2 runs of briefs 213 and
@@ -309,6 +309,8 @@ def stage2_rules_note() -> str:
         codes = (r.get("checks") or {}).get("verilator")
         if codes and not r["id"].endswith("-00"):
             rows.append(f"  {r['id']} (Verilator {', '.join(codes)}): {' '.join(str(r.get('fix', '')).split())}")
+    if vendor == "quartus":                            # brief 352: two fixes name an AMD macro and a LUT
+        rows = [r.replace("xpm_cdc_async_rst, ", "").replace("a LUT", "logic") for r in rows]
     return (
         "\nWHAT THE STAGE-2 GATES CHECK (read before you write RTL; each failing rule comes back to you with its id):\n"
         "- `lint` = Verilator --lint-only -Wall on the build.yaml sources (PROCASSINIT is off), then Icarus elaboration "
@@ -630,13 +632,13 @@ def no_ila_build(rt_or_cfg: Any) -> bool:
     return transport_of(rt_or_cfg) != "uart"
 
 
-def no_shell_conventions(t: str) -> str:
+def no_shell_conventions(t: str, bullet: str | None = None) -> str:
     """CONVENTIONS for a design without the test shell: no shell source in build.yaml, no fpga_shell bullet, no shell in the test sources."""
     t = t.replace(_p("graph/run/no_shell_conventions_1"), "sources: [{design_rel}/rtl/*.sv]")
     t = t.replace(_p("graph/run/no_shell_conventions_2"),
                   _p("graph/run/no_shell_conventions_3"))
     head, *bullets = t.split("\n- ")
-    bullets = [_p("graph/run/no_shell_bullet")[2:] if b.startswith(_p("graph/run/no_shell_conventions_4")) else b for b in bullets]
+    bullets = [(bullet or _p("graph/run/no_shell_bullet"))[2:] if b.startswith(_p("graph/run/no_shell_conventions_4")) else b for b in bullets]
     return "\n- ".join([head, *bullets])
 
 
@@ -658,29 +660,53 @@ def vhdl_conventions(t: str) -> str:
     return "\n- ".join([head, vhdl_bullet, *bullets])
 
 
+def board_vendor(board: str | None) -> str:
+    from flow.vendor import vendor_for_board
+    return vendor_for_board(board)
+
+
+def _vprompt(name: str, board: str | None) -> str:
+    """The private prompt ``graph/run/<name>``, or its ``quartus_`` variant on a board Quartus builds (brief 352: no AMD-only advice there). A pin that
+    lacks the variant refuses the run; the Vivado text is never substituted."""
+    return _p("graph/run/" + ("quartus_" if board_vendor(board) == "quartus" else "") + name)
+
+
+def role_prompt(role: str, board: str | None) -> str:
+    return _vprompt(f"prompt_{role}", board) if role in ("rtl", "hwtests") else PROMPTS[role]
+
+
 def conventions_text(fmt: dict, template: str | None = None) -> str:
     """CONVENTIONS with this run's values; the one place that fills it (the Claude Code arm's tests use it too)."""
     from flow import architecture as am
-    t = template or _p("graph/run/conventions")
+    vendor = board_vendor(fmt.get("board"))
+    t = template or _vprompt("conventions", fmt.get("board"))
     if fmt.get("no_shell"):
-        t = no_shell_conventions(t)
+        t = no_shell_conventions(t, _vprompt("no_shell_bullet", fmt.get("board")))
     if fmt.get("hdl") == "vhdl":
         t = vhdl_conventions(t)
-    return t.format(**{"cdc_prims": ", ".join(am.CDC_PRIMITIVES), "standards": _standards_summary(), **fmt})
+    return t.format(**{"cdc_prims": ", ".join(am.cdc_primitives(vendor)), "standards": _standards_summary(vendor), **fmt})
 
 
 def tests_conventions_text(fmt: dict) -> str:
     """05l: the part of ``CONVENTIONS`` that concerns the tests role: where file paths are rooted, the test entry, and the
     verification stages. The rest (constraints, probes, architecture files, standards) is addressed to the Designer and
     names tools (board_constraints, gates) the tests role does not have, so it is not shown to the tests role."""
-    head, *bullets = _p("graph/run/conventions").split("\n- ")
+    head, *bullets = _vprompt("conventions", fmt.get("board")).split("\n- ")
     keep = [b for b in bullets if b.startswith(("File tool paths", "Tests (Verifier)", "Stage 2 ends only"))]
     return conventions_text(fmt, "\n- ".join([head, *keep]))
 
 
-def _standards_summary() -> str:
-    from flow.standards_check import RULES
+def _standards_summary(vendor: str = "vivado") -> str:
+    from flow.standards_check import QUARTUS_TITLES, RULES
+    if vendor == "quartus":          # brief 352: only the rules that vendor's build is judged on, without another vendor's names
+        return "\n".join(f"    {k}: {QUARTUS_TITLES.get(k, v[1])}" for k, v in RULES.items() if v[0] == "rtl" and QUARTUS_TITLES.get(k, v[1]))
     return "\n".join(f"    {k}: {v[1]}" for k, v in RULES.items() if v[0] != "review")
+
+
+def tool_description(name: str, board: str | None) -> str:
+    from agent.core.registry import TOOLS
+    from agent.core.tools import QUARTUS_DESCRIPTIONS
+    return (QUARTUS_DESCRIPTIONS.get(name) if board_vendor(board) == "quartus" else None) or TOOLS[name].describe()
 
 
 def _core_tools(rt: Runtime, sess: Session, allowed: tuple[str, ...]):
@@ -705,7 +731,7 @@ def _core_tools(rt: Runtime, sess: Session, allowed: tuple[str, ...]):
                 rt.offload_seq += 1
                 return offload_result(res, rt.design, _n, rt.offload_seq)[:20000]
             return json.dumps(res)[:20000]
-        out.append(StructuredTool.from_function(func=fn, name=f"fda_{name}", description=t.describe(),
+        out.append(StructuredTool.from_function(func=fn, name=f"fda_{name}", description=tool_description(name, sess.board),
                                                 args_schema={"type": "object", "properties": t.schema().get(
                                                     "properties", {}), "additionalProperties": False}))
     return out
@@ -1111,6 +1137,7 @@ def tests_checklist(rt: Runtime, stage: int, repair: bool) -> str:
     from agent.core.runner import tool_available
     name = rt.cfg.name
     formal = tool_available("sby")
+    quartus = board_vendor(rt.cfg.board) == "quartus"          # brief 352: no debug build there, so no capture checks and no probe names; the test reads the result
     lines = ["", "", _p("graph/run/tests_checklist_1")]
     if stage == 2:
         lines += [
@@ -1125,13 +1152,14 @@ def tests_checklist(rt: Runtime, stage: int, repair: bool) -> str:
               if rt.cfg.verif_level == "V3" else []),
             *([_p("graph/run/tests_checklist_9").format(floors_text())]
               if rt.cfg.verif_level == "V3" else []),
-            ("8" if rt.cfg.verif_level == "V3" else "6") + _p("graph/run/tests_checklist_10") + name + _p("graph/run/tests_checklist_11"),
+            ("8" if rt.cfg.verif_level == "V3" else "6") + _p("graph/run/tests_checklist_10") + name + (_p("graph/run/tests_checklist_11").replace(", hw_checks.py", "").replace(", ila_captures", "")
+                                                                                                          if quartus else _p("graph/run/tests_checklist_11")),
         ]
     else:
         lines += [
             _p("graph/run/tests_checklist_12").format(name),
-            _p("graph/run/tests_checklist_13"),
-            _p("graph/run/tests_checklist_14"),
+            *([] if quartus else [_p("graph/run/tests_checklist_13")]),
+            (_p("graph/run/tests_checklist_14").replace(", and probes.yaml for the probe names", "") if quartus else _p("graph/run/tests_checklist_14")),
             _p("graph/run/tests_checklist_15").format(name),
         ]
     lines.append(_p("graph/run/tests_checklist_16") + (
@@ -1686,7 +1714,7 @@ def node_work(state: State) -> dict:
     if rt.cfg.design_plan:                   # closure-loop hook: the datapaths bullet (stage 1) and the computed plan (later stages)
         from flow import timing_plan as _tp
         conv0 += _tp.DATAPATHS_CONVENTION + (("\n" + (rt.design / _tp.PLAN_MD).read_text()) if (rt.design / _tp.PLAN_MD).is_file() else "")
-    if n == 1 and "ip_lookup" in st.tools and ip_lookup_allowed(rt.cfg):   # brief 150: the library is consulted before a block is invented, and the choice is recorded
+    if n == 1 and "ip_lookup" in st.tools and ip_lookup_allowed(rt.cfg) and board_vendor(rt.cfg.board) != "quartus":   # brief 150: the library is consulted before a block is invented, and the choice is recorded
         from flow import iplookup as _ipl
         conv0 += _ipl.IP_LOOKUP_CONVENTION
     conv_tests = tests_conventions_text(fmt) + (JTAG_NOTE.replace("{design_rel}", fmt["design_rel"]) if jtag else "")
@@ -1734,8 +1762,8 @@ def node_work(state: State) -> dict:
                 else:
                     own = "; ".join(r[:1500] for r in reasons) if repair else (
                         "; ".join(state.get("fails") or []) or "none")
-                    run_writing_role(rt, "rtl", PROMPTS["rtl"].format(**{**fmt, "fails": own})
-                                     + (note if repair else "") + prompt_note("rtl") + conv0 + stage2_rules_note() + FILE_BY_FILE_NOTE, role_allowed("rtl", 2), repair)
+                    run_writing_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**{**fmt, "fails": own})
+                                     + (note if repair else "") + prompt_note("rtl") + conv0 + stage2_rules_note(board_vendor(rt.cfg.board)) + FILE_BY_FILE_NOTE, role_allowed("rtl", 2), repair)
             plan2 = stage2_plan(rt, state)
             from agent.graph import bus as _bus
             bus = _bus.for_runtime(rt)
@@ -1746,7 +1774,7 @@ def node_work(state: State) -> dict:
             else:
                 run_stage2_lanes(rt, bus, plan2, stage2_one)         # brief 265: the verification lane and the design lane at the same time
         else:           # stage 9 too: the model writes probes.yaml and BRINGUP.md BEFORE the builds and the hardware pause
-            run_role(rt, "rtl", PROMPTS["rtl"].format(**fmt) + gap_note(rt.cfg, n) + conv + ((JTAG_HW_FORMAT if jtag else _p("graph/run/hw_format").format(**fmt)) if n == 9 else ""),
+            run_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**fmt) + gap_note(rt.cfg, n) + conv + ((JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) if n == 9 else ""),
                          role_allowed("rtl", n))
             if n == 9:                                  # then the bring-up tests, which need the probe names (planner item, 05d)
                 from flow import hw_dry_check
@@ -1756,8 +1784,8 @@ def node_work(state: State) -> dict:
                     mk = hw_mock_gate(rt)
                     own = [] if mk["ok"] else ["the checks fail against the mock bus: " + mk["error"]]
                 if own:
-                    run_role(rt, "tests", PROMPTS["hwtests"].format(**{**fmt, "fails": "; ".join(own)})
-                                 + tests_checklist(rt, 9, True) + gap_note(rt.cfg, n) + (JTAG_HW_FORMAT if jtag else _p("graph/run/hw_format").format(**fmt)) + _p("graph/contract/model_contract"), role_allowed("tests", 9),
+                    run_role(rt, "tests", role_prompt("hwtests", rt.cfg.board).format(**{**fmt, "fails": "; ".join(own)})
+                                 + tests_checklist(rt, 9, True) + gap_note(rt.cfg, n) + (JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) + _p("graph/contract/model_contract"), role_allowed("tests", 9),
                                  repair=True)        # never "fresh": a fresh tests write deletes the stage-2 benches
         if n == 9 and getattr(rt.cfg, "soak", "off") == "on":      # brief 259: the optional soak mode (deterministic, no model call)
             write_soak(rt, jtag, st.name)
