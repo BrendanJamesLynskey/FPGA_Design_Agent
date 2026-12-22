@@ -39,6 +39,7 @@ from flow import srcorder, vhdl
 PY = sys.executable
 _ID = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
 _PART = re.compile(r"^[a-z0-9]{5,24}(-[0-9A-Za-z]{1,8}){0,3}$")   # brief 100: xck26-sfvc784-2LV-c (KR260) was refused as "not a plain part name"
+_PART_ALTERA = re.compile(r"^[0-9][0-9A-Z]{5,23}$")             # brief 352: an Altera ordering code, 10M50DAF484C7G (the board file's part is compared next)
 _GEN_VAL = re.compile(r"^[A-Za-z0-9_'.\-]{1,40}$")
 _REPORT = re.compile(r"^[A-Za-z0-9_\-]{1,60}\.(rpt|txt|log|json|xdc|tcl)$")
 HW_SKIPS = ()
@@ -144,7 +145,7 @@ def load_build_cfg(s: Session) -> dict[str, Any]:
             raise SecurityError("build-yaml", f"build.yaml has no {k!r}")
     if not _ID.match(str(cfg["top"])):
         raise SecurityError("build-yaml", f"top {cfg['top']!r} is not a plain identifier")
-    if not _PART.match(str(cfg["part"])):
+    if not _PART.match(str(cfg["part"])) and not _PART_ALTERA.match(str(cfg["part"])):
         raise SecurityError("build-yaml", f"part {cfg['part']!r} is not a plain part name")
     if cfg["part"] != yaml.safe_load((s.root / "boards" / s.board / "board.yaml").read_text())["part"]:
         raise SecurityError("build-yaml", "part is not the board's part")
@@ -425,9 +426,38 @@ def _lint_vhdl(s: Session, cfg: dict) -> dict:
     return {"ok": ok, "output": "\n".join(out), "returncode": rc or (0 if ok else 1), "seconds_run": secs}
 
 
+def quartus_board(s: Session) -> bool:
+    """Brief 352: the session's board is built by Quartus (``flow: quartus`` in its board file)."""
+    from flow.vendor import vendor_for_board
+    return vendor_for_board(s.board) == "quartus"
+
+
+def quartus_top_findings(s: Session, cfg: dict) -> list[dict]:
+    """Brief 352: the top module against the DE10-Lite style pin list, spec.yaml and design.sdc (``agent.core.constraints_sdc.top_findings``)."""
+    from agent.core import constraints_sdc as sdc
+    from flow.quartus.project import top_ports
+    from flow.standards_check import parse_modules
+    top, ports, others, bad = cfg["top"], None, set(), []
+    for pat in cfg["sources"]:
+        for f in sorted(glob.glob(str(s.root / pat))):
+            if srcorder.is_shell_source(f):
+                continue
+            text = Path(f).read_text(errors="replace")
+            if re.search(rf"\bmodule\s+{re.escape(top)}\b", text):
+                try:
+                    ports = top_ports(text, top)
+                except ValueError as e:                 # the project generator would refuse it with the same words
+                    bad.append({"file": Path(f).name, "rule": "FDA-CON-7", "line": 0, "text": f"module {top}", "message": str(e)})
+            others |= {str(p).strip() for m in parse_modules(text, Path(f).name) if m.name != top for p in m.ports}
+    texts = [f.read_text() for f in con_files(s, cfg) if f.suffix.lower() == ".sdc"]
+    return bad + sdc.top_findings(s.root / "boards" / s.board, top, ports, "\n".join(texts) if texts else None, spec_ports_of(s), others)
+
+
 def top_port_findings(s: Session, cfg: dict, xdc_check: bool = True) -> list[dict]:
     """08a: FDA-CON-8 / FDA-CON-9 for the design's top module (see agent.core.constraints.check_top_ports). Nothing is
     reported while the top module's source does not exist yet (the early stages), or spec.yaml cannot be read."""
+    if quartus_board(s):
+        return [x for x in quartus_top_findings(s, cfg) if x["rule"] != "FDA-CON-14"]      # completeness is complete_findings'
     from flow.standards_check import parse_modules
     top = cfg["top"]
     mods = []
@@ -467,6 +497,8 @@ def complete_findings(s: Session, cfg: dict) -> tuple[list[dict], list[str]]:
     """Brief 230: every top port has a class and a constraint, every clock-source primitive a clock (``flow/known_constraints.py``),
     read from the files before synthesis. Returns (findings, notes about what the flow writes itself). Nothing is reported while the
     top module's source or design.xdc does not exist yet. A failure of the check itself never blocks a build: it is reported as a note."""
+    if quartus_board(s):                                # brief 352: the flow writes no constraint of its own there
+        return [x for x in quartus_top_findings(s, cfg) if x["rule"] == "FDA-CON-14"], []
     if os.environ.get("FDA_KNOWN_XDC", "1") == "0":
         return [], []
     try:
@@ -853,9 +885,20 @@ def build(s: Session, until: str = "bitstream", variant: str = "base") -> dict:
             raise SecurityError("arguments", "the ila variant always runs to the bitstream")
         if not cfg.get("probes"):
             return {"ok": False, "output": "build.yaml has no probes for an ila build"}
-    bad = [f for f in con_files(s, cfg) if any(x["rule"] == "FDA-CON-6" for x in con.check_xdc_safety(f.read_text()))]
+    quartus = quartus_board(s)
+    if quartus:                                         # brief 352
+        from agent.core import constraints_sdc as sdc
+        if variant == "ila":
+            return {"ok": False, "returncode": 2, "until": until, "variant": variant, "not_run": "no debug build",
+                    "output": "not available: this board is built by Quartus and the flow has no debug (ILA) build for it; build variant base"}
+        xdc = sdc.xdc_findings(s.design, con_files(s, cfg))
+        if xdc:
+            return {"ok": False, "returncode": 2, "until": until, "variant": variant, "not_run": "FDA-SDC-1",
+                    "output": "build not run: " + "\n".join(f"{x['rule']} {x['message']}" for x in xdc)}
+    safety = sdc.check_sdc_safety if quartus else con.check_xdc_safety
+    bad = [f for f in con_files(s, cfg) if any(x["rule"] == "FDA-CON-6" for x in safety(f.read_text()))]
     if bad:
-        raise SecurityError("tcl-allow-list", "refused: the XDC has commands outside the allow-list: " +
+        raise SecurityError("tcl-allow-list", f"refused: the {'SDC' if quartus else 'XDC'} has commands outside the allow-list: " +
                             ", ".join(f.name for f in bad) + " (run check_constraints)")
     _refuse_on_scan(s, python=False, hdl=True)
     # brief 230: the run does not go to Vivado while a top port has no constraint class or a clock source has no clock: the same finding
@@ -1107,6 +1150,8 @@ def check(s: Session, names: list[str] | None = None, scope: str = "auto", level
 def check_constraints(s: Session) -> dict:
     if srcorder.block_shell(s.design):                      # brief 235: goal kind "block for a shell": the block's interface to the shell, not board pins
         return check_block_constraints(s)
+    if quartus_board(s):
+        return check_sdc_constraints(s)
     # the XDC check needs only the XDC: a missing build.yaml must not block it (build reports it instead)
     files = con_files(s, load_build_cfg(s)) if (s.design / "build.yaml").is_file() else \
         [s.design / "design.xdc"] if (s.design / "design.xdc").is_file() else []
@@ -1132,6 +1177,26 @@ def check_constraints(s: Session) -> dict:
         found += more
     out = "\n".join(f"{x['file']}:{x['line']}: {x['rule']} {x['message']}\n    {x['text']}" for x in found)
     return {"ok": not found, "output": (out or "no findings") + ("\n" + "\n".join(notes) if notes else ""), "findings": found}
+
+
+def check_sdc_constraints(s: Session) -> dict:
+    """Brief 352: ``check_constraints`` on a board Quartus builds: design.sdc, the top's ports against the board's pin list, and no XDC."""
+    from agent.core import constraints_sdc as sdc
+    cfg = load_build_cfg(s) if (s.design / "build.yaml").is_file() else None
+    files = con_files(s, cfg) if cfg else sorted(s.design.glob("*.sdc"))
+    found = sdc.xdc_findings(s.design, files)
+    sdcs = [f for f in files if f.suffix.lower() == ".sdc"]
+    if not sdcs and not found:
+        return {"ok": False, "output": "no design.sdc yet: call board_constraints to write it", "findings": []}
+    for f in sdcs:
+        text = f.read_text()
+        found += [{"file": f.name, **x} for x in sdc.check_sdc(text, s.root / "boards" / s.board) + sdc.check_sdc_safety(text)]
+    if cfg:
+        found += top_port_findings(s, cfg)
+        if getattr(s, "stage", "constraints") not in ("clarify", "board-and-device-planning", "rtl-design-creation"):
+            found += complete_findings(s, cfg)[0]
+    out = "\n".join(f"{x['file']}:{x['line']}: {x['rule']} {x['message']}\n    {x['text']}" for x in found)
+    return {"ok": not found, "output": out or "no findings", "findings": found}
 
 
 def spec_ports_of(s: Session) -> list[str]:
@@ -1235,6 +1300,8 @@ def board_constraints(s: Session, map: list[dict[str, str]] | None = None, write
         return {"ok": False, "output": "this design is a block for a supplied shell: it has no board pins, so there is nothing to map. Leave design.xdc "
                                        "empty; the shell's own constraints give the clock and the pins. check_constraints checks the block's ports against the shell.",
                 "errors": ["block for a shell: no pins"]}
+    if quartus_board(s):
+        return board_constraints_sdc(s, board_dir, map, write)
     if not map:
         cat = con.resource_catalogue(board_dir)
         return {"output": "board resources (name[first:last]):\n" + con.describe_catalogue(cat), "resources": sorted(cat)}
@@ -1253,6 +1320,31 @@ def board_constraints(s: Session, map: list[dict[str, str]] | None = None, write
             + "ports (name: width) the top module must declare, with the directions you choose: "
             + ", ".join(f"{k}: {v}" for k, v in r["ports"].items()), "ports": r["ports"], "findings": found,
             "written": wrote}
+
+
+def board_constraints_sdc(s: Session, board_dir: Path, map: list[dict[str, str]] | None, write: bool) -> dict:
+    """Brief 352: ``board_constraints`` on a board Quartus builds: writes design.sdc (timing only; the pins follow the port names)."""
+    from agent.core import constraints_sdc as sdc
+    if not map:
+        cat = sdc.resource_catalogue(board_dir)
+        return {"output": "board resources (name[first:last]):\n" + con.describe_catalogue(cat) + "\nThis board is built by Quartus: the tool writes design.sdc "
+                "(timing only) and the flow assigns the pins by port name, so each top-level port uses the board's own name in capitals (LEDR, KEY; a "
+                "connector bit may be a scalar, ARDUINO_IO0).", "resources": sorted(cat)}
+    r = sdc.generate_sdc(board_dir, map)
+    if not r["ok"]:
+        return {"ok": False, "output": "not written:\n" + "\n".join(r["errors"]), "errors": r["errors"]}
+    found = sdc.check_sdc(r["sdc"], board_dir) + sdc.check_sdc_safety(r["sdc"])
+    wrote = None
+    if write:
+        p = s.jail.resolve("design.sdc", write=True)
+        if s.jail.policy is not None:
+            s.jail.policy.check_content("design.sdc", r["sdc"])
+        p.write_text(r["sdc"])
+        wrote = str(p.relative_to(s.jail.root))
+    more = ("\nthese ports are neither slow nor a clock and have no line yet: write set_input_delay or set_output_delay for each, from the data sheet of what is "
+            "connected, with a comment that shows the sum: " + ", ".join(r["needs_timing"])) if r["needs_timing"] else ""
+    return {"ok": not found, "output": (f"wrote {wrote}\n" if wrote else "") + r["sdc"] + "ports (name: width) the top module must declare, with the directions you "
+            "choose: " + ", ".join(f"{k}: {v}" for k, v in r["ports"].items()) + more, "ports": r["ports"], "findings": found, "written": wrote}
 
 
 @tool("spec_items", "List the spec items the test plan must trace (verif/testplan.yaml requirements[].spec), by the "

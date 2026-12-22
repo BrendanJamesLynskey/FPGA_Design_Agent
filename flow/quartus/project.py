@@ -8,8 +8,8 @@ Reads the design's ``build.yaml`` (the same keys the Vivado flow reads: ``top``,
 
 * the family and device from the board file (the build.yaml ``part`` must be the board's part);
 * every source by its kind (``.sv`` SYSTEMVERILOG_FILE, ``.v`` VERILOG_FILE, ``.vhd``/``.vhdl`` VHDL_FILE) and every ``.sdc`` as SDC_FILE.
-  An ``.xdc`` is refused: Quartus does not read XDC, and silently dropping it would leave the design unconstrained (the XDC to SDC step
-  is brief 352's);
+  An ``.xdc``, listed or lying beside build.yaml, is refused: Quartus does not read XDC, and silently dropping it would leave the design
+  unconstrained (the agent writes design.sdc instead: agent/core/constraints_sdc.py);
 * one ``set_location_assignment`` and one ``IO_STANDARD`` per bit of every top-level port whose name is in the board's pin list. A
   port the board does not have is listed in ``unassigned_ports`` and left without a location, never guessed: the fitter then places it
   anywhere and the ``pins_assigned`` gate (flow/quartus/gates.py) fails on the fitter's own report;
@@ -60,8 +60,22 @@ def board_pins(board: str) -> dict[str, dict[str, Any]]:
         for port, p in (g.get("pins") or {}).items():
             if port in out:
                 raise ValueError(f"{f.name}: port {port} is listed twice")
-            out[port] = {**p, "group": g["name"], "source": g["source"]}
+            out[port] = {**p, "group": g["name"], "source": g["source"], **({"direction": g["direction"]} if g.get("direction") else {})}
     return out
+
+
+#: Connector buses whose bits a design may declare as scalar ports (``ARDUINO_IO0`` for ``ARDUINO_IO[0]``), as the benchmark's specs do with a Pmod's
+#: ``JA1``. LEDs, switches and digits are written as the bus.
+SCALAR_CONNECTORS = ("ARDUINO_IO", "GPIO")
+
+
+def board_port(name: str, pins: dict[str, dict[str, Any]]) -> str | None:
+    """The board port a top-level port bit is, or None: its own name, or the scalar spelling of a connector's bit (brief 352)."""
+    if name in pins:
+        return name
+    m = re.fullmatch(r"([A-Za-z_]\w*?)(\d+)", name)
+    bit = f"{m.group(1)}[{int(m.group(2))}]" if m and m.group(1) in SCALAR_CONNECTORS else None
+    return bit if bit in pins else None
 
 
 # ---- the top's ports ------------------------------------------------------------------------------------------------------
@@ -219,10 +233,10 @@ def generate(design: Path, out: Path, threads: int = 1) -> dict[str, Any]:
         raise SystemExit(f"quartus project: build.yaml part {cfg.get('part')} is not the board's part {b['part']}")
     srcs = _expand(cfg.get("sources") or [])
     cons = _expand(cfg.get("constraints") or [])
-    bad = [c for c in cons if c.suffix.lower() != ".sdc"]
+    bad = [c for c in cons if c.suffix.lower() != ".sdc"] + [f for f in sorted(design.glob("*.xdc")) if f not in cons]
     if bad:
         raise SystemExit("quartus project: Quartus reads SDC, not XDC: " + ", ".join(_rel(c) for c in bad)
-                         + " (translate the clocks and exceptions to an .sdc; the agent's XDC-to-SDC step is brief 352)")
+                         + " (put the clocks, delays and exceptions in design.sdc and delete the XDC; pins come from the board's pin list by port name)")
     unknown = [s for s in srcs if s.suffix.lower() not in KINDS]
     if unknown:
         raise SystemExit("quartus project: unknown source kind: " + ", ".join(_rel(s) for s in unknown))
@@ -236,8 +250,12 @@ def generate(design: Path, out: Path, threads: int = 1) -> dict[str, Any]:
     except ValueError as e:
         raise SystemExit(f"quartus project: {e}") from None
     pins = board_pins(board)
-    assigned = [(p, pins[p]) for _, p in ports if p in pins]
-    unassigned = [p for _, p in ports if p not in pins]
+    where = {p: board_port(p, pins) for _, p in ports}
+    twice = sorted({b for b in where.values() if b and list(where.values()).count(b) > 1})
+    if twice:
+        raise SystemExit(f"quartus project: board port {twice[0]} is used by two top-level ports: {', '.join(p for p, b in where.items() if b == twice[0])}")
+    assigned = [(p, pins[b]) for p, b in where.items() if b]
+    unassigned = [p for p, b in where.items() if not b]
     stamp = sources_sha256(srcs + cons)
     generics = dict(cfg.get("generics") or {})
     if re.search(r"\bparameter\b[^;,)]*\bBUILD_STAMP\b", _strip_comments(top_text)):
