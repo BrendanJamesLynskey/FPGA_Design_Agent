@@ -1499,6 +1499,7 @@ def bus_reverify_finish(rt: Runtime, job: "ReverifyJob | None", ok: bool, fails:
         return ok, fails
     job.th.join()
     res = job.res or {"ok": False, "text": "no result"}
+    note_cross_check(rt, {"simulate": res}, detail)
     bus_gate_results(rt, job.snap, {"simulate": res}, bool(res.get("ok")))
     _run_event(rt, "reverify", getattr(rt.session, "stage", None), snapshot=job.snap, ok=bool(res.get("ok")), seconds=round(time.time() - job.t0, 1))
     if res.get("ok"):
@@ -1540,6 +1541,7 @@ def reverify_built(rt: Runtime, state: State, n: int) -> dict | None:
         ev2["lint"] = {"ok": lr.get("ok"), "text": str(lr.get("output", ""))[-1500:]}
         ev2["contract"] = _contract(rt, detail) if "verif" in rt.cfg.services else {"ok": True}
         ev2["simulate"] = simulate_gate(rt.session, d) if ev2["contract"]["ok"] else {"ok": False}
+        note_cross_check(rt, ev2, detail)
         ev2["verif"] = d("verif_gates", dispatch(rt.session, "gates", {"kind": "verif"})).get("gates") or {}
         ev2["verif_level"] = rt.cfg.verif_level
         if rt.cfg.verif_level == "V3" and ev2["lint"]["ok"] and ev2["simulate"]["ok"] and (ev2["verif"].get("reached") or "") >= "V2":
@@ -2226,14 +2228,71 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
     """07a2 fix 5 E: the stage-2 simulation gate. The bench runs on Verilator first (``simulate(sim="auto")``: a few times
     faster, and a failure comes back in a minute instead of ten); only when that passes does Icarus run the same bench as
     the final cross-check, and the gate passes only if both do. A design that does not build in Verilator runs on Icarus
-    alone (the tool falls back). ``d`` records a failed result into the visit's detail."""
+    alone (the tool falls back). ``d`` records a failed result into the visit's detail.
+
+    Brief 355: the cross-check has the same wall-clock cap as any ``simulate`` call and Icarus can be several times slower, so a cut cross-check is judged by what it
+    finished (``agent/core/cross_check.py``): partial when at least one seed passed and nothing failed (the gate passes and says which seeds ran), a time limit for the
+    tests role when no seed finished, and a failure when a seed or a test failed or the simulation had stopped advancing."""
+    from agent.core import cross_check as xc
+    from agent.core.tools import sim_journal
     sr = d("simulate", dispatch(session, "simulate", {"sim": "auto"}))
     used = sr.get("sim") or "icarus"
-    if sr.get("ok") and used != "icarus":
-        sr = d("simulate [icarus cross-check]", dispatch(session, "simulate", {"sim": "icarus"}))
-        used = "verilator+icarus" if sr.get("ok") else "icarus (cross-check)"
-    return {"ok": sr.get("ok"), "first_failure": sr.get("first_failure"), "sim": used,
-            "text": str(sr.get("log_tail") or sr.get("output", ""))[-3000:]}
+    if not (sr.get("ok") and used != "icarus"):
+        return {"ok": sr.get("ok"), "first_failure": sr.get("first_failure"), "sim": used,
+                "text": str(sr.get("log_tail") or sr.get("output", ""))[-3000:]}
+    verif = session.design / "build" / "verif"
+    first, sim_dir, kept = xc.read_journal(sim_journal(session.design)), verif / "sim", verif / "sim_first"
+    shutil.rmtree(kept, ignore_errors=True)
+    if sim_dir.is_dir():                                   # the cross-check clears it; a cut one leaves only the seeds it finished
+        shutil.copytree(sim_dir, kept)
+    sr = dispatch(session, "simulate", {"sim": "icarus"})
+    ff, text, cut = sr.get("first_failure"), str(sr.get("log_tail") or sr.get("output", ""))[-3000:], sr.get("hang")
+    out: dict[str, Any] = {}
+    if sr.get("ok"):
+        seeds = sorted({xc._seed(r["unit"]) for r in first if r["event"] == "end"})
+        cc = {"status": "full", "sim": "icarus", "seeds_done": seeds, "seeds_not_done": [], "in_progress": None}
+    elif cut:
+        cc = xc.judge(first, xc.read_journal(sim_journal(session.design)), cut)
+    else:
+        cc = {"status": "failed", "sim": "icarus", "why": "the bench failed"}
+    if cc["status"] in ("partial", "time_limit"):
+        if kept.is_dir():                                  # the verification gate reads every seed's results: the first simulator's, which are complete
+            shutil.rmtree(sim_dir, ignore_errors=True)
+            shutil.copytree(kept, sim_dir)
+        text = xc.line(cc)
+        sr = {**sr, "ok": cc["status"] == "partial", "output": text}
+        if cc["status"] == "time_limit":
+            out["kind"] = "time_limit"
+    elif cut and cut.get("failed"):                        # a test had failed before the cap came: that failure is the result, not the cap
+        ff = {"test": cut["failed"][0], "message": [x for x in str(cut.get("failed_text") or "").splitlines() if x.strip()][-6:], "where": None, "log_errors": [], "cause": [],
+              "frames": []}
+        text = f"[simulate] {cc['why']}\n{cut.get('failed_text')}\n" + text[-1500:]
+    shutil.rmtree(kept, ignore_errors=True)
+    d("simulate [icarus cross-check]", {**sr, "first_failure": ff})
+    try:
+        verif.mkdir(parents=True, exist_ok=True)
+        (verif / "cross_check.json").write_text(json.dumps(cc, indent=1) + "\n")
+    except OSError:
+        pass
+    used = {"full": "verilator+icarus", "partial": "verilator+icarus (partial)"}.get(cc["status"], "icarus (cross-check)")
+    return {"ok": sr.get("ok"), "first_failure": ff, "sim": used, "text": text, "cross_check": cc, **out}
+
+
+def note_cross_check(rt: Runtime, ev: dict, detail: list) -> None:
+    """Brief 355: the cross-check's outcome as one ``sim_cross_check`` event of trace.jsonl, and a line of the gate output when it was partial."""
+    from agent.core import cross_check as xc
+    cc = (ev.get("simulate") or {}).get("cross_check")
+    if not cc:
+        return
+    _run_event(rt, "sim_cross_check", getattr(rt.session, "stage", None), **cc)
+    if cc.get("status") == "partial":
+        detail.append("[simulate] " + xc.line(cc))
+
+
+def gate_rows(st, ev: dict) -> list[list]:
+    """The passed gates of a stage for the review page, with what a reader must know about one that passed on less than its full run (brief 355)."""
+    from agent.core import cross_check as xc
+    return [[g, True, xc.line((ev.get("simulate") or {}).get("cross_check")) if g == "simulate" else ""] for g in st.gates]
 
 
 def constants_gate(rt: Runtime) -> dict:
@@ -2592,7 +2651,11 @@ def services_failure(rt: Runtime, state: State, ev: dict, owners: dict, out: dic
         findings.append(S.gate_finding(rt.design, ROOT, n, "the given RTL does not pass the lint gate", str(lint.get("text") or ""), verdict="rtl_bug", kind="lint"))
     sim = ev.get("simulate") or {}
     tf_routed: dict[str, list[str]] = {}
-    if lint.get("ok") and not sim.get("ok"):
+    if lint.get("ok") and sim.get("kind") == "time_limit":                      # brief 355: the given bench is too long for the cross-check; nothing failed, nothing to triage
+        n += 1
+        findings.append(S.gate_finding(rt.design, ROOT, n, "the given tests do not finish one seed on the second simulator in the time limit", str(sim.get("text") or ""),
+                                       verdict="test_fault", kind="time_limit"))
+    elif lint.get("ok") and not sim.get("ok"):
         failing = S.merge_failures(S.failing_tests(rt.design), icarus_failures(rt))     # a bound checker ends a Verilator run at its first violation: one Icarus run lists the rest
         ff = sim.get("first_failure")
         role_of = None
@@ -2767,6 +2830,7 @@ def _node_gate(state: State) -> dict:
         if ev["contract"]["ok"]:                       # fail fast: no simulate on a model the tests cannot load
             bus_snap = bus_gate_sim_start(rt) if bus_snap else bus_snap
             ev["simulate"] = simulate_gate(rt.session, d)
+            note_cross_check(rt, ev, detail)
             synth_job = bus_gate_overlap(rt, bus_snap, ev, no_build)         # brief 265: synthesis starts now and runs beside the rest of the verification gate
             if "R1" in rt.cfg.arms and not ev["simulate"].get("ok") and ev["simulate"].get("first_failure"):
                 from agent.graph.repair import classify_sim
@@ -2983,7 +3047,7 @@ def node_review(state: State) -> dict:
     ungated = bool(state.get("stop"))
     passed = not state.get("fails") and not ungated
     gates = ([["not gated", False, f"{state['stop']}; this entry ran no gate"]] if ungated else
-             [[f, False, ""] for f in state.get("fails") or []] or [[g, True, ""] for g in st.gates])
+             [[f, False, ""] for f in state.get("fails") or []] or gate_rows(st, state.get("evidence") or {}))
     ev = state.get("evidence") or {}
     info = {"gates": gates, "visits": (state.get("visits") or {}).get(str(n), 1), "used": rt.meter.stage,
             "limits": st.limits, "inputs": list(ROLES["rtl"]["read"]) if n else ["spec.md"],

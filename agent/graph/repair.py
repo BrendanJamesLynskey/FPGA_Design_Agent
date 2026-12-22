@@ -84,6 +84,14 @@ def classify_sim(ff: dict[str, Any] | None, output: str = "") -> tuple[str, str]
     return "rtl", "mismatch"
 
 
+def sim_owner(sim: dict[str, Any]) -> tuple[str, str]:
+    """(role, kind) of a failed simulate gate: ``classify_sim``, except that a cross-check no seed of which finished in its time budget (brief 355) is the bench's
+    length: the tests role's, never the RTL role's, which can do nothing about it."""
+    if sim.get("kind") == "time_limit":
+        return "tests", "time_limit"
+    return classify_sim(sim.get("first_failure"), str(sim.get("text") or ""))
+
+
 def constants_holder_texts(c: dict | None) -> dict[str, str]:
     """Brief 82P6: a ``CONST-ID-01`` that persisted into a later visit (the gate marks the table ``persisted``) goes to the owner
     of every artefact that carries the wrong value, not only to the RTL role that rewrote its binding. Returns role -> text for
@@ -152,7 +160,7 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
     mismatch_test, sim_text = None, ""
     if c.get("ok") and not sim.get("ok"):
         ff = sim.get("first_failure")
-        role, kind = classify_sim(ff, str(sim.get("text") or ""))
+        role, kind = sim_owner(sim)
         head = (f"first failing test {ff['test']}: " + " | ".join(ff.get("message", [])) + (f" ({ff['where']})" if ff.get("where") else "")
                 + "".join("\n  cause: " + x for x in ff.get("cause", [])[:8])) if ff else ""
         fc = (sim.get("first_check") or {}).get("text")           # brief 213 (R1): the first failing check replaces the raw log tail
