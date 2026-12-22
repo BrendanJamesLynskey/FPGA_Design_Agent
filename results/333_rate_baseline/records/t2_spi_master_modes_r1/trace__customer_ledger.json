@@ -1,0 +1,281 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want an SPI master on Pmod JB of the Nexys A7-100T that I can point at whatever SPI part I plug in later, so it must not assume one device.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-02",
+   "text": "Pins: JB1 is chip select (active low), JB2 MOSI, JB3 MISO, JB4 SCLK.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "All four SPI modes (clock polarity and phase both selectable), MSB-first by default with an LSB-first option,",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "and 8-bit or 16-bit frames.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-05",
+   "text": "SCLK speed from a divisor register that gives the SCLK half period in 100 MHz clocks; 2 is the smallest that",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "makes sense, so anything smaller is not accepted.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "After reset I'd like 1 MHz.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "Normally chip select goes low for one frame and back high after it, but I need a \"hold\" setting that keeps it low",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "across several frames (for parts that want a command and then data in one select), and releases it when I clear the setting.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "Writing the transmit register starts a frame. The received frame is readable afterwards. Status: busy, and a",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "done flag I clear by writing 1 to it.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "With nothing plugged in I still want to test it on the board, so add an internal loopback (MISO fed from our",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "own MOSI).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "Everything through the test shell; design ID \"SPIM\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "Test hooks: top module `t2_spi_master_modes_top`, ports named as in the board's master XDC (`JB1`, `JB2`, `JB3`, `JB4`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "The SCLK rate comes only from the divisor register.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0 DIV: offset 0x01, RW, reset 50: [15:0] SCLK half period in clocks (>= 2); writes below 2 ignored; [31:16] read 0 TXDATA: offset 0x02, RW, reset 0: [15:0] the last accepted frame data; a write while idle starts a frame; [31:16] read 0 RXDATA: offset 0x03, RO, reset 0: [15:0] the last received frame, right-aligned ([15:8] = 0 for 8-bit frames); [31:16] 0 STATUS: offset 0x04, RO + W1C, reset 0: [0] BUSY, [1] DONE (sticky, write 1 to clear), [2] CS_ACTIVE (1 while CS_N is low); [31:3] 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x05-0x7F read 0; writes to them are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "Reset is CPU_RESETN (pin C12), active low.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "It is an asynchronous button input that asserts at once and releases on the clock.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "Every register returns to its reset value, no frame is in progress, CS_N is high, SCLK is low, and MOSI is low.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "The proposed default is correct on polarity, pin, and register reset values, but 'synchronised to CLK100MHZ' is only true for release.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "Assertion is immediate.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "Partly.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-24",
+   "text": "The top module name is fixed as t2_spi_master_modes_top.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-25",
+   "text": "The spec does not specify source file names or an rtl/ directory, so the proposed file-naming default is not settled by the specification.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-26",
+   "text": "CLKS_PER_BIT is 868 and TIMEOUT_CYCLES is 100000.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "BUILD_STAMP is not specified.",
+   "source": "answer q4",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-28",
+   "text": "The proposed TIMEOUT_CYCLES of 100000000 and the 115200 baud label do not appear in the spec.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-29",
+   "text": "The write is ignored entirely (DIV keeps its old value).",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-30",
+   "text": "The proposed default matches the spec.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-31",
+   "text": "Yes.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-32",
+   "text": "Changing CTRL or DIV during a frame does not affect that frame.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-33",
+   "text": "CTRL (except CS_HOLD) and DIV are taken when a frame starts.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-34",
+   "text": "CS_HOLD is not latched at frame start.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-35",
+   "text": "The spec does not say whether such writes are accepted or blocked, so the proposed default's 'accepted' part is not settled by the spec.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-36",
+   "text": "CS setup and hold are each one half period, which is DIV clocks.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-37",
+   "text": "CS_N falls one half period before the first SCLK edge and rises one half period after the last edge.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-38",
+   "text": "The spec does not state any gap length between frames when CS_HOLD is set, so the 'no extra gap with hold' part of the proposed default is not specified.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-39",
+   "text": "For 8-bit frames, TXDATA bits [7:0] are sent (TXDATA bits [15:0] are the frame data field, and N = 8 uses bits [N-1:0] = [7:0]).",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-40",
+   "text": "RXDATA holds the received frame right-aligned with [15:8] = 0 for 8-bit frames.",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-41",
+   "text": "The proposed default is consistent with the specification.",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-42",
+   "text": "Yes.",
+   "source": "answer q9",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-43",
+   "text": "While no frame is in progress, clearing CTRL.CS_HOLD releases CS_N (JB1) within 2 clocks of the CTRL write.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-44",
+   "text": "Not reprogram.",
+   "source": "answer q10",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-45",
+   "text": "The spec defines a reset input: CPU_RESETN is an active-low, asynchronous button that returns every register to its reset value while the design keeps running.",
+   "source": "answer q10",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-46",
+   "text": "The design does have a reset input, so the proposed default's reprogram model does not match the spec.",
+   "source": "answer q10",
+   "kind": "requirement"
+  }
+ ]
+}

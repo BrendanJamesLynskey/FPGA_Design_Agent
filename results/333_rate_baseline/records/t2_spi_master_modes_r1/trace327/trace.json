@@ -1,0 +1,1895 @@
+{
+ "run": "results/333_rate_baseline/records/t2_spi_master_modes_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "I want an SPI master on Pmod JB of the Nexys A7-100T that I can point at whatever SPI part I plug in later, so it must not assume one device.",
+   "items": [
+    {
+     "text": "SPI",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: General-purpose SPI master on Pmod JB with test-shell registers"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_core.sv:1: // spi_core.sv: SPI master engine. Cycle behaviour follows model.py.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "Pins: JB1 is chip select (active low), JB2 MOSI, JB3 MISO, JB4 SCLK.",
+   "items": [
+    {
+     "text": "MOSI",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MISO",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SCLK",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:50: board_pin_role: Pmod JB pin 2 - MOSI"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_spi_master_modes_top.sv:12: output logic JB2,   // MOSI",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "All four SPI modes (clock polarity and phase both selectable), MSB-first by default with an LSB-first option,",
+   "items": [
+    {
+     "text": "SPI",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: General-purpose SPI master on Pmod JB with test-shell registers"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_core.sv:1: // spi_core.sv: SPI master engine. Cycle behaviour follows model.py.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "SCLK speed from a divisor register that gives the SCLK half period in 100 MHz clocks; 2 is the smallest that",
+   "items": [
+    {
+     "text": "SCLK",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "100 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:58: board_pin_role: Pmod JB pin 4 - SCLK"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_core.sv:26: logic [4:0]  k;          // index of the last SCLK edge made in this frame",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "makes sense, so anything smaller is not accepted.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:10: makes sense, so anything smaller is not accepted. After reset I'd like 1 MHz."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/spi_core.sv:6: input  logic        start,       // one-cycle pulse: accepted TXDATA write",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "After reset I'd like 1 MHz.",
+   "items": [
+    {
+     "text": "1 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:77: - After reset DIV holds 50, giving a 1 MHz SCLK."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/spi_bench.py:531: fr = await run_frame(env, 0xA5)      # DIV = 50 after reset: 1 MHz SCLK",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "Normally chip select goes low for one frame and back high after it, but I need a \"hold\" setting that keeps it low",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:11: - Normally chip select goes low for one frame and back high after it, but I need a \"hold\" setting that keeps it low"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/spi_core.sv:89: // SCLK goes to the frame's idle level one clock before CS falls,",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "across several frames (for parts that want a command and then data in one select), and releases it when I clear the setting.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:12: across several frames (for parts that want a command and then data in one select), and releases it when I clear"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/spi_bench.py:554: # setting CS_HOLD while idle does not by itself select the slave",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "Writing the transmit register starts a frame. The received frame is readable afterwards. Status: busy, and a",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:14: - Writing the transmit register starts a frame. The received frame is readable afterwards. Status: busy, and a"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/spi_bench.py:629: # status read inside the frame: BUSY and CS_ACTIVE set, DONE clear. A TXDATA write while",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R10",
+   "source": "request",
+   "question": null,
+   "text": "done flag I clear by writing 1 to it.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:15: done flag I clear by writing 1 to it."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/spi_bench.py:639: assert (await env.read(4)) == 0b010, \"writing 1 to BUSY/CS_ACTIVE must not clear DONE\"",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R11",
+   "source": "request",
+   "question": null,
+   "text": "With nothing plugged in I still want to test it on the board, so add an internal loopback (MISO fed from our",
+   "items": [
+    {
+     "text": "MISO",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:54: board_pin_role: Pmod JB pin 3 - MISO"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_spi_master_modes_top.sv:13: input  logic JB3,   // MISO",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R12",
+   "source": "request",
+   "question": null,
+   "text": "own MOSI).",
+   "items": [
+    {
+     "text": "MOSI",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:50: board_pin_role: Pmod JB pin 2 - MOSI"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_spi_master_modes_top.sv:12: output logic JB2,   // MOSI",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R13",
+   "source": "request",
+   "question": null,
+   "text": "Everything through the test shell; design ID \"SPIM\".",
+   "items": [
+    {
+     "text": "SPIM",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:25: DESIGN_ID: SPIM"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/spi_bench.py:438: assert (await env.shell_read(0)) == 0x5350494D, \"DESIGN_ID SPIM\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R14",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t2_spi_master_modes_top`, ports named as in the board's master XDC (`JB1`, `JB2`, `JB3`, `JB4`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters as top-level parameters.",
+   "items": [
+    {
+     "text": "t2_spi_master_modes_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "JB1",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "JB2",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "JB3",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "JB4",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLK100MHZ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t2_spi_master_modes_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_spi_master_modes_top.sv:1: // t2_spi_master_modes_top.sv: SPI master on Pmod JB with test-shell registers.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R15",
+   "source": "request",
+   "question": null,
+   "text": "The SCLK rate comes only from the divisor register.",
+   "items": [
+    {
+     "text": "SCLK",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:58: board_pin_role: Pmod JB pin 4 - SCLK"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_core.sv:26: logic [4:0]  k;          // index of the last SCLK edge made in this frame",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0 DIV: offset 0x01, RW, reset 50: [15:0] SCLK half period in clocks (>= 2); writes below 2 ignored; [31:16] read 0 TXDATA: offset 0x02, RW, reset 0: [15:0] the last accepted frame data; a write while idle starts a frame; [31:16] read 0 RXDATA: offset 0x03, RO, reset 0: [15:0] the last received frame, right-aligned ([15:8] = 0 for 8-bit frames); [31:16] 0 STATUS: offset 0x04, RO + W1C, reset 0: [0] BUSY, [1] DONE (sticky, write 1 to clear), [2] CS_ACTIVE (1 while CS_N is low); [31:3] 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x05-0x7F read 0; writes to them are ignored",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CPOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CPHA",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CS_HOLD",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LOOP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DIV",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SCLK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TXDATA",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RXDATA",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STATUS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CS_ACTIVE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CS_N",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "paraphrased"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x05",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0\nDIV: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:571: answer: 'CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first),"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:62: - A frame shifts 8 bits when CTRL.W16 is 0 and 16 bits when CTRL.W16 is 1."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/spi_core.sv:8: input  logic [5:0]  ctrl,        // live CTRL register",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q2",
+   "text": "Reset is CPU_RESETN (pin C12), active low.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is CPU_RESETN (pin C12), active low. It is an asynchronous button input that asserts at once and releases on the clock. Every register returns to its "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:594: answer: Reset is CPU_RESETN (pin C12), active low. It is an asynchronous button"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_spi_master_modes_top.sv:8: input  logic CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q2",
+   "text": "It is an asynchronous button input that asserts at once and releases on the clock.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is CPU_RESETN (pin C12), active low. It is an asynchronous button input that asserts at once and releases on the clock. Every register returns to its "
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:595: input that asserts at once and releases on the clock. Every register returns to"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:17: note: board CPU RESET button; assertion is immediate (asynchronous), release is"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "design.xdc:14: # Asynchronous inputs (reset button, UART RX, MISO) go to synchronisers. Input delay max = external data valid",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "changed"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q2",
+   "text": "Every register returns to its reset value, no frame is in progress, CS_N is high, SCLK is low, and MOSI is low.",
+   "items": [
+    {
+     "text": "CS_N",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "paraphrased"
+    },
+    {
+     "text": "SCLK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MOSI",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0\nDIV: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:584: clear), [2] CS_ACTIVE (1 while CS_N is low); [31:3] 0"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:58: board_pin_role: Pmod JB pin 4 - SCLK"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/spi_core.sv:14: output logic        cs_n,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q2",
+   "text": "The proposed default is correct on polarity, pin, and register reset values, but 'synchronised to CLK100MHZ' is only true for release.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is CPU_RESETN (pin C12), active low. It is an asynchronous button input that asserts at once and releases on the clock. Every register returns to its "
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:597: is low. The proposed default is correct on polarity, pin, and register reset values,"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:133: sclk_half_period: DIV register value in CLK100MHZ cycles (default 50, 1 MHz SCLK)"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "design.xdc:4: set_property -dict { PACKAGE_PIN E3   IOSTANDARD LVCMOS33 } [get_ports { CLK100MHZ }];  # CLK100MHZ",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q2",
+   "text": "Assertion is immediate.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is CPU_RESETN (pin C12), active low. It is an asynchronous button input that asserts at once and releases on the clock. Every register returns to its "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:598: but 'synchronised to CLK100MHZ' is only true for release. Assertion is immediate."
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:17: note: board CPU RESET button; assertion is immediate (asynchronous), release is"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q3",
+   "text": "The top module name is fixed as t2_spi_master_modes_top.",
+   "items": [
+    {
+     "text": "t2_spi_master_modes_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Partly. The top module name is fixed as t2_spi_master_modes_top. The spec does not specify source file names or an rtl/ directory, so the proposed file-nami"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:604: answer: Partly. The top module name is fixed as t2_spi_master_modes_top. The spec"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t2_spi_master_modes_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_spi_master_modes_top.sv:1: // t2_spi_master_modes_top.sv: SPI master on Pmod JB with test-shell registers.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q3",
+   "text": "The spec does not specify source file names or an rtl/ directory, so the proposed file-naming default is not settled by the specification.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Partly. The top module name is fixed as t2_spi_master_modes_top. The spec does not specify source file names or an rtl/ directory, so the proposed file-nami"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:605: does not specify source file names or an rtl/ directory, so the proposed file-naming"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:133: sclk_half_period: DIV register value in CLK100MHZ cycles (default 50, 1 MHz SCLK)"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/spi_core.sv:90: // so a slave never sees an SCLK edge while CS is low before the first edge.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q4",
+   "text": "CLKS_PER_BIT is 868 and TIMEOUT_CYCLES is 100000.",
+   "items": [
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "100000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: CLKS_PER_BIT is 868 and TIMEOUT_CYCLES is 100000. BUILD_STAMP is not specified. The proposed TIMEOUT_CYCLES of 100000000 and the 115200 baud label do not ap"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:611: - question: What values do CLKS_PER_BIT, TIMEOUT_CYCLES and BUILD_STAMP take?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:20: CLKS_PER_BIT: 868"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_spi_master_modes_top.sv:3: parameter int          CLKS_PER_BIT   = 868,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q4",
+   "text": "BUILD_STAMP is not specified.",
+   "items": [
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: CLKS_PER_BIT is 868 and TIMEOUT_CYCLES is 100000. BUILD_STAMP is not specified. The proposed TIMEOUT_CYCLES of 100000000 and the 115200 baud label do not ap"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:611: - question: What values do CLKS_PER_BIT, TIMEOUT_CYCLES and BUILD_STAMP take?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:22: BUILD_STAMP: 0"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_spi_master_modes_top.sv:5: parameter logic [31:0] BUILD_STAMP    = 32'h0",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q4",
+   "text": "The proposed TIMEOUT_CYCLES of 100000000 and the 115200 baud label do not appear in the spec.",
+   "items": [
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "100000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    },
+    {
+     "text": "115200",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: CLKS_PER_BIT is 868 and TIMEOUT_CYCLES is 100000. BUILD_STAMP is not specified. The proposed TIMEOUT_CYCLES of 100000000 and the 115200 baud label do not ap"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:611: - question: What values do CLKS_PER_BIT, TIMEOUT_CYCLES and BUILD_STAMP take?"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:21: TIMEOUT_CYCLES: 100000"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t2_spi_master_modes_top.sv:4: parameter int          TIMEOUT_CYCLES = 100000,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q5",
+   "text": "The write is ignored entirely (DIV keeps its old value).",
+   "items": [
+    {
+     "text": "DIV",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0\nDIV: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:574: DIV: offset 0x01, RW, reset 50: [15:0] SCLK half period in clocks (>= 2); writes"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:23: DIV_RESET_CYCLES: 50"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_core.sv:2: // States: IDLE, SETUP (CS low, wait DIV to first edge), EDGES (2*W edges), HOLD (CS hold, DIV).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q6",
+   "text": "Changing CTRL or DIV during a frame does not affect that frame.",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DIV",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0\nDIV: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:571: answer: 'CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first),"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:62: - A frame shifts 8 bits when CTRL.W16 is 0 and 16 bits when CTRL.W16 is 1."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_core.sv:8: input  logic [5:0]  ctrl,        // live CTRL register",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A14",
+   "source": "answer",
+   "question": "q6",
+   "text": "CTRL (except CS_HOLD) and DIV are taken when a frame starts.",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CS_HOLD",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DIV",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0\nDIV: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:571: answer: 'CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first),"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:62: - A frame shifts 8 bits when CTRL.W16 is 0 and 16 bits when CTRL.W16 is 1."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_core.sv:8: input  logic [5:0]  ctrl,        // live CTRL register",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A15",
+   "source": "answer",
+   "question": "q6",
+   "text": "CS_HOLD is not latched at frame start.",
+   "items": [
+    {
+     "text": "CS_HOLD",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0\nDIV: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:572: [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:67: - CTRL (except CS_HOLD) and DIV are taken when a frame starts."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_core.sv:102: cnt  <= 16'd1;   // CS already low (CS_HOLD): no extra setup",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A16",
+   "source": "answer",
+   "question": "q6",
+   "text": "The spec does not say whether such writes are accepted or blocked, so the proposed default's 'accepted' part is not settled by the spec.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: Yes. Changing CTRL or DIV during a frame does not affect that frame. CTRL (except CS_HOLD) and DIV are taken when a frame starts. CS_HOLD is not latched at "
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:631: at frame start. The spec does not say whether such writes are accepted or blocked,"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "verif/testplan.yaml:491: - {requirement: REQ-32, method: formal, replaced_by: simulation, artefact: spi_bench.test_config_latched_at_start, why: \"SymbiYosys is not installed here, so fr"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/spi_core.sv:6: input  logic        start,       // one-cycle pulse: accepted TXDATA write",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A17",
+   "source": "answer",
+   "question": "q7",
+   "text": "CS setup and hold are each one half period, which is DIV clocks.",
+   "items": [
+    {
+     "text": "DIV",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0\nDIV: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:574: DIV: offset 0x01, RW, reset 50: [15:0] SCLK half period in clocks (>= 2); writes"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:23: DIV_RESET_CYCLES: 50"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_core.sv:2: // States: IDLE, SETUP (CS low, wait DIV to first edge), EDGES (2*W edges), HOLD (CS hold, DIV).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A18",
+   "source": "answer",
+   "question": "q7",
+   "text": "CS_N falls one half period before the first SCLK edge and rises one half period after the last edge.",
+   "items": [
+    {
+     "text": "CS_N",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "paraphrased"
+    },
+    {
+     "text": "SCLK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0\nDIV: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:584: clear), [2] CS_ACTIVE (1 while CS_N is low); [31:3] 0"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:58: board_pin_role: Pmod JB pin 4 - SCLK"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/spi_core.sv:14: output logic        cs_n,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A19",
+   "source": "answer",
+   "question": "q7",
+   "text": "The spec does not state any gap length between frames when CS_HOLD is set, so the 'no extra gap with hold' part of the proposed default is not specified.",
+   "items": [
+    {
+     "text": "CS_HOLD",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0\nDIV: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:572: [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:67: - CTRL (except CS_HOLD) and DIV are taken when a frame starts."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_core.sv:102: cnt  <= 16'd1;   // CS already low (CS_HOLD): no extra setup",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A20",
+   "source": "answer",
+   "question": "q8",
+   "text": "For 8-bit frames, TXDATA bits [7:0] are sent (TXDATA bits [15:0] are the frame data field, and N = 8 uses bits [N-1:0] = [7:0]).",
+   "items": [
+    {
+     "text": "TXDATA",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0\nDIV: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:577: TXDATA: offset 0x02, RW, reset 0: [15:0] the last accepted frame data; a write"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:61: - Writing TXDATA while BUSY is 0 starts one frame."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_core.sv:6: input  logic        start,       // one-cycle pulse: accepted TXDATA write",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A21",
+   "source": "answer",
+   "question": "q8",
+   "text": "RXDATA holds the received frame right-aligned with [15:8] = 0 for 8-bit frames.",
+   "items": [
+    {
+     "text": "RXDATA",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0\nDIV: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:580: RXDATA: offset 0x03, RO, reset 0: [15:0] the last received frame, right-aligned"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:65: - The received bits are captured into RXDATA right-aligned and stay readable after"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/spi_bench.py:13: - RXDATA is checked against the independently computed expected word (the slave's word); the",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A22",
+   "source": "answer",
+   "question": "q8",
+   "text": "The proposed default is consistent with the specification.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: For 8-bit frames, TXDATA bits [7:0] are sent (TXDATA bits [15:0] are the frame data field, and N = 8 uses bits [N-1:0] = [7:0]). RXDATA holds the received f"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:597: is low. The proposed default is correct on polarity, pin, and register reset values,"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:133: sclk_half_period: DIV register value in CLK100MHZ cycles (default 50, 1 MHz SCLK)"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/spi_core.sv:152: default: state <= S_IDLE;",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A23",
+   "source": "answer",
+   "question": "q9",
+   "text": "While no frame is in progress, clearing CTRL.CS_HOLD releases CS_N (JB1) within 2 clocks of the CTRL write.",
+   "items": [
+    {
+     "text": "CS_N",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "paraphrased"
+    },
+    {
+     "text": "CTRL.CS_HOLD",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "paraphrased",
+     "build": "paraphrased"
+    },
+    {
+     "text": "2 clocks",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0\nDIV: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:584: clear), [2] CS_ACTIVE (1 while CS_N is low); [31:3] 0"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:67: - CTRL (except CS_HOLD) and DIV are taken when a frame starts."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/spi_core.sv:14: output logic        cs_n,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A24",
+   "source": "answer",
+   "question": "q10",
+   "text": "The spec defines a reset input: CPU_RESETN is an active-low, asynchronous button that returns every register to its reset value while the design keeps running.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is CPU_RESETN (pin C12), active low. It is an asynchronous button input that asserts at once and releases on the clock. Every register returns to its "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:594: answer: Reset is CPU_RESETN (pin C12), active low. It is an asynchronous button"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_spi_master_modes_top.sv:8: input  logic CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A25",
+   "source": "answer",
+   "question": "q10",
+   "text": "The design does have a reset input, so the proposed default's reprogram model does not match the spec.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q10: Not reprogram. The spec defines a reset input: CPU_RESETN is an active-low, asynchronous button that returns every register to its reset value while the de"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:668: keeps running. The design does have a reset input, so the proposed default''s"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "verif/testplan.yaml:367: spec: [\"reset\"]"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t2_spi_master_modes_top.sv:61: // Reset takes effect on the pins at once (spec: CPU_RESETN asserts asynchronously):",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  }
+ ],
+ "not_elicited": []
+}
