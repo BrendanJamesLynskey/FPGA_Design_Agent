@@ -38,9 +38,13 @@ from typing import Any
 import yaml
 
 try:
+    from flow import lint_vector
     from flow.traceability import match_item
+    from flow.vendor import board_of, vendor_for_board
 except ImportError:                                     # run as a script
+    import lint_vector                                         # type: ignore[no-redef]
     from traceability import match_item                        # type: ignore[no-redef]
+    from vendor import board_of, vendor_for_board              # type: ignore[no-redef]
 
 ROOT = Path(__file__).resolve().parents[1]
 RULES_FILE = Path(__file__).with_name("hdl_rules.yaml")
@@ -107,6 +111,10 @@ def verilator_findings(design: Path) -> tuple[list[dict[str, Any]] | None, str]:
         return None, "build.yaml lists no sources that exist"
     cmd = [exe, "--lint-only", "-Wall", "-Wno-PROCASSINIT", "-Wno-fatal", "--top-module", str(b["top"]), *srcs, *stubs]
     r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, timeout=600)
+    if f"%Warning-{lint_vector.RULE}" in (r.stderr or "") and vendor_for_board(board_of(b)) == "quartus":     # brief 352: as the lint tool judges it
+        split = lint_vector.per_bit_copy(r.stderr, srcs, str(b["top"]), design / "build" / "lint" / "per_bit")
+        if split and lint_vector.cleared(subprocess.run([*cmd[:len(cmd) - len(srcs) - len(stubs)], *split, *stubs], capture_output=True, text=True, cwd=ROOT, timeout=600).stderr):
+            r = subprocess.run([*cmd[:3], lint_vector.OFF, *cmd[3:]], capture_output=True, text=True, cwd=ROOT, timeout=600)
     out = []
     for line in (r.stderr or "").splitlines():
         m = _VL.match(line.strip())

@@ -35,7 +35,7 @@ from agent.core.artefacts import check_artefact
 from agent.core.registry import MAX_OUTPUT, clip, tool
 from agent.core.security import FLASH_WORDS, SecurityError
 from agent.core.session import STAGES, Session
-from flow import srcorder, vhdl
+from flow import lint_vector, srcorder, vhdl
 
 PY = sys.executable
 _ID = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
@@ -361,6 +361,11 @@ def lint(s: Session) -> dict:
     argv = ["verilator", "--lint-only", "-Wall", *LINT_OFF, "--top-module", cfg["top"], *vlt_path, *srcs, *stubs]
     r = s.runner.run("lint", argv, s.root, timeout=300)
     out, ok = _text_out(r), r.returncode == 0
+    if not ok and f"%Warning-{lint_vector.RULE}" in out and quartus_board(s):     # brief 352: one bus holds the reset key and the other keys
+        first, split = out, lint_vector.per_bit_copy(out, srcs, cfg["top"], s.design / "build" / "lint" / "per_bit")
+        if split and lint_vector.cleared(_text_out(s.runner.run("lint", argv[:len(argv) - len(srcs) - len(stubs)] + split + stubs, s.root, timeout=300))):
+            r = s.runner.run("lint", [*argv[:3], lint_vector.OFF, *argv[3:]], s.root, timeout=300)
+            out, ok = (_text_out(r) + "\n" + lint_vector.note(first)).strip(), r.returncode == 0
     out += lint_hints(out)
     waived_clean = False
     if not ok:                                          # brief 219 fix 6: lint/waivers.yaml applies here, as it does at the stage gate

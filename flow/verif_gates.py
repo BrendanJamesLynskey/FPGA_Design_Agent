@@ -312,6 +312,16 @@ def _yaml_file(path: Path, what: str) -> Any:
         raise PlanError(f"{what} cannot be read: {e.strerror or e}")
 
 
+def analysis_gates(board: str | None) -> list[str] | None:
+    """Brief 352: every ``stage:gate`` an ``analysis`` proof can name on a board Quartus builds (the back end's own mapping; ``rtl`` is left out, a full build
+    has no such stage). None on every other board: there the reference is judged when the gate has run, as before."""
+    from flow.vendor import vendor_for_board
+    if vendor_for_board(board) != "quartus":
+        return None
+    from flow.quartus.gates import MAPPING
+    return [f"{m['stage']}:{m['quartus']}" for m in MAPPING if m["quartus"] and m["stage"] != "rtl"]
+
+
 def plan_file(design: Path, p) -> Path:
     """A path named in the testplan: absolute, repo-relative (the documented form) or, as a fallback, relative to the
     design directory (live run 20261105-001259-e811 wrote ``model: model.py`` and V0 failed on a file that existed)."""
@@ -552,8 +562,13 @@ def evaluate(design: Path, runs: Path, also: list[Path], formal: Path, mutation:
                                                       and e.get("artefact") for e in entries)]
     ids = {r.get("id") for r in spec_reqs}
     bad_proof = []
+    gate_names = analysis_gates(spec.get("board"))
     for e in entries:
         a, m = str(e.get("artefact", "")), e.get("method")
+        if gate_names and "analysis" in (m, (e.get("replan") or {}).get("to")) and a and a not in gate_names and a not in {g.split(":")[1] for g in gate_names}:
+            bad_proof.append(f"{e.get('requirement')}:analysis:{a}: the build for this board has no such gate, so the proof could never pass; name the one that "
+                             f"judges the requirement most closely: {', '.join(gate_names)}")
+            continue
         if e.get("replan"):
             to = e["replan"]["to"]
             ok_ref = {"simulation": a in tests_all, "hardware": True, "analysis": True}.get(to, False)

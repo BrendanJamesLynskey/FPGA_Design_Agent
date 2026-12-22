@@ -165,6 +165,15 @@ Seeded faults (each must fail the named gate): `faults/f1_unconstrained_clock` (
 `flow/tests/test_351_quartus_gates.py::test_real_builds_meet_their_expectation` checks the local builds of all seven when they exist
 (skipped elsewhere).
 
+## Lint and the plan's analysis proofs
+
+- Verilator's `SYNCASYNCNET` tracks a whole bus as one net, so a reset synchroniser on `KEY[0]` beside an ordinary synchroniser on `KEY[1]` was reported although no
+  bit is used both ways. On a board Quartus builds, a finding on a top-level input bus is judged per bit: Verilator reads a copy of the top with the bus split into
+  one port per bit (`flow/lint_vector.py`), and the rule is off for the real sources only when that copy has no such finding. A bus used other than bit by bit, or a
+  bit used both ways, still fails.
+- An `analysis` proof in `verif/testplan.yaml` must name a gate from the table above. V1 refuses any other name on these boards, because the requirement could never
+  pass at stage 9.
+
 ## What is not covered
 
 - Programming (`quartus_pgm`, the `.sof` over the on-board USB-Blaster) and anything on the board (brief 353).

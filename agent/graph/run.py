@@ -672,8 +672,15 @@ def _vprompt(name: str, board: str | None) -> str:
     return _p("graph/run/" + ("quartus_" if board_vendor(board) == "quartus" else "") + name)
 
 
+#: brief 352: the Verifier's prompt shows how an `analysis` proof is written with a gate only a Vivado build has; on a Quartus board the example is one that exists there
+TESTS_GATE_EXAMPLE = ("post_synth:post_synth_resources_in_range", "post_synth:post_synth_analysis_ok")
+
+
 def role_prompt(role: str, board: str | None) -> str:
-    return _vprompt(f"prompt_{role}", board) if role in ("rtl", "hwtests") else PROMPTS[role]
+    if role in ("rtl", "hwtests"):
+        return _vprompt(f"prompt_{role}", board)
+    t = PROMPTS[role]
+    return t.replace(*TESTS_GATE_EXAMPLE) if role == "tests" and board_vendor(board) == "quartus" else t
 
 
 def conventions_text(fmt: dict, template: str | None = None) -> str:
@@ -1757,10 +1764,10 @@ def node_work(state: State) -> dict:
                     run_writing_role(rt, "model", PROMPTS["model"].format(**fmt) + note + prompt_note("model"), role_allowed("model", 2), repair)
                 elif role == "tests":
                     mut = surviving_mutants_note(rt.design) if repair else ""        # 07a2 fix 7 (3)
-                    run_writing_role(rt, "tests", PROMPTS["tests"].format(**fmt) + (note if repair else _p("graph/run/fresh_tests")) + mut
+                    run_writing_role(rt, "tests", role_prompt("tests", rt.cfg.board).format(**fmt) + (note if repair else _p("graph/run/fresh_tests")) + mut
                                  + tests_checklist(rt, 2, repair) + prompt_note("tests") + conv_tests, role_allowed("tests", 2), repair)
                     selfcheck_tests_role(rt, lambda extra: run_role(            # 07a2 fix 7 (2): convention misses end here
-                        rt, "tests", PROMPTS["tests"].format(**fmt) + repair_note("tests", extra) + mut
+                        rt, "tests", role_prompt("tests", rt.cfg.board).format(**fmt) + repair_note("tests", extra) + mut
                         + tests_checklist(rt, 2, True) + gap_note(rt.cfg, n) + conv_tests, role_allowed("tests", 2), True))      # brief 255: the repair call carries the note too
                 else:
                     own = "; ".join(r[:1500] for r in reasons) if repair else (
