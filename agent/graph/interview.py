@@ -762,13 +762,26 @@ def _norm(t: str) -> str:
     return " ".join(str(t).replace("\u2019", "'").split()).strip(" \"'`-")
 
 
+#: how a quote made of several places is taken apart, coarsest first: lines, lines joined by a bar, sentences
+_QUOTE_JOINS = (r"\n+", r"\s\|\s", r"(?<=[.;])\s+")
+
+
 def quote_found(quote: str, texts: Sequence[str]) -> bool:
-    """The quote stands word for word in one of the (normalised) ``texts``; or, brief 352, it is several sentences that each do, wherever they stand. A sentence
-    of fewer than four words is no evidence by itself. A quote with one sentence that is not there is refused whole."""
-    if not _norm(quote):
+    """The quote stands word for word in one of the (normalised) ``texts``; or, brief 352, every part of it does, wherever each stands. A part is a line, a stretch
+    between bars or a sentence, tried whole before it is cut further, and needs four words to count. One part that is not there refuses the whole quote."""
+    def there(p: str) -> bool:
+        return any(p in t for t in texts)
+
+    def part(p: str, joins: tuple[str, ...]) -> bool:
+        if len(_norm(p).split()) >= 4 and there(_norm(p)):
+            return True
+        for k, j in enumerate(joins):
+            cut = [x for x in re.split(j, p) if _norm(x)]
+            if len(cut) > 1:
+                return all(part(x, joins[k + 1:]) for x in cut)
         return False
-    parts = [x for x in (_norm(p) for p in re.split(r"(?<=[.;])\s+|\n+", quote.strip())) if x]
-    return any(_norm(quote) in t for t in texts) or (len(parts) > 1 and all(len(p.split()) >= 4 and any(p in t for t in texts) for p in parts))
+
+    return bool(_norm(quote)) and (there(_norm(quote)) or part(quote.strip(), _QUOTE_JOINS))
 
 
 def _yaml_strings(text: str) -> str:
@@ -798,7 +811,7 @@ def _yaml_strings(text: str) -> str:
 
 class SpecOracle:
     """Answers only from a hidden full spec file. ``llm`` is a callable (system, user) -> dict with keys
-    ``answer`` and ``quote``; the quote must appear verbatim in the hidden spec (each sentence of it), else the answer is refused and
+    ``answer`` and ``quote``; the quote must appear verbatim in the hidden spec (or every line or sentence of it), else the answer is refused and
     counted as ``not specified`` (the oracle cannot invent requirements). The hidden file never enters any
     agent's state: the oracle is outside the graph's sub-agents."""
 
