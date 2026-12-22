@@ -11,9 +11,9 @@
 #   1. refuses to start if MemAvailable is below MIN_AVAIL_GB (default 4; exit 69, as run_vivado.sh);
 #   2. writes the Quartus project (flow/quartus/project.py) and its prepare record into build/base/ (an earlier build is removed:
 #      there is no build cache on this path yet);
-#   3. runs `quartus_sh --flow compile <top>` (analysis and synthesis, fitter, assembler, timing analyser) in a transient
+#   3. runs the tools (steps.sh: analysis and synthesis, the post-synthesis checks, fitter, assembler, timing analyser), up to FDA_STOP_AFTER, in a transient
 #      systemd scope capped at MEM_MAX (default 3G), under nice 15, with NUM_PARALLEL_PROCESSORS = FDA_QUARTUS_THREADS (default 1);
-#   4. records wall time, quartus_sh's peak RSS (/usr/bin/time -v; its children are separate processes, so this is the largest
+#   4. records wall time, the peak RSS (/usr/bin/time -v; the tools are separate processes, so this is the largest
 #      single tool's peak, not the sum) and from the scope's cgroup (polled every 2 s) the peak charged and anonymous memory,
 #      swap and how often the cap was hit, in run.json, with the .sof's SHA-256 (the artefact stage 9's hardware approval binds to);
 #   5. runs the gates (flow/quartus/gates.py) into gates.json, in the schema flow/gates.py writes (with "vendor": "quartus").
@@ -22,7 +22,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 QROOT="${FDA_QUARTUS_ROOT:-$HOME/altera_lite/25.1std/quartus}"
-QSH="$QROOT/bin/quartus_sh"
+QMAP="$QROOT/bin/quartus_map"
 PY="${PYTHON:-python3}"
 MIN_AVAIL_GB="${MIN_AVAIL_GB:-4}"
 MEM_MAX="${MEM_MAX:-3G}"
@@ -30,6 +30,13 @@ THREADS="${FDA_QUARTUS_THREADS:-1}"
 case "$THREADS" in [1-4]) ;; *) echo "run_quartus: FDA_QUARTUS_THREADS must be 1-4, not $THREADS" >&2; exit 1 ;; esac
 
 die() { echo "run_quartus: $*" >&2; exit 1; }
+# the stage to stop after, as flow/run_vivado.sh reads it. The fitter places and routes in one step and the assembler takes seconds, so place and route run
+# to the end; there is no result to stop at in between.
+case "${FDA_STOP_AFTER:-bitstream}" in
+  rtl|synth) STOP="$FDA_STOP_AFTER" ;;
+  place|route|bitstream) STOP=bitstream ;;
+  *) die "FDA_STOP_AFTER must be rtl, synth, place, route or bitstream" ;;
+esac
 
 [ $# -ge 1 ] || die "usage: flow/quartus/run_quartus.sh designs/<name> [base]"
 DESIGN="$(cd "$1" && pwd)" || die "no design directory $1"
@@ -52,7 +59,7 @@ if [ "${FDA_QUARTUS_DRYRUN:-0}" = "1" ]; then
   echo "run_quartus: dry run: project written to $out/$top.qsf; Quartus not run"
   exit 0
 fi
-[ -x "$QSH" ] || die "Quartus not found at $QSH (set FDA_QUARTUS_ROOT=.../quartus)"
+[ -x "$QMAP" ] || die "Quartus not found at $QMAP (set FDA_QUARTUS_ROOT=.../quartus)"
 command -v systemd-run >/dev/null || die "systemd-run not found"
 
 avail_kb="$(awk '/^MemAvailable:/ {print $2}' /proc/meminfo)"
@@ -66,7 +73,7 @@ unit="fda-quartus-$$-base"
 t_start="$(date +%s.%N)"
 (cd "$out" && exec systemd-run --user --scope --quiet --unit="$unit" -p MemoryMax="$MEM_MAX" \
     nice -n 15 /usr/bin/time -v -o "$out/time.txt" \
-    "$QSH" --flow compile "$top" >"$out/stdout.txt" 2>&1) &
+    "$ROOT/flow/quartus/steps.sh" "$QROOT/bin" "$ROOT/flow/quartus" "$top" "$STOP" "$PY" >"$out/stdout.txt" 2>&1) &
 pid=$!
 peak=0 anon=0 swap=0 hits=0 ooms=0 cg=""
 while kill -0 "$pid" 2>/dev/null; do
@@ -91,10 +98,10 @@ rc=0
 wait "$pid" || rc=$?
 t_end="$(date +%s.%N)"
 
-"$PY" - "$out" "$rc" "$t_start" "$t_end" "$peak" "$MEM_MAX" "$REL" "$anon" "$swap" "$hits" "$ooms" "$THREADS" "$unit" "$top" <<'EOF'
+"$PY" - "$out" "$rc" "$t_start" "$t_end" "$peak" "$MEM_MAX" "$REL" "$anon" "$swap" "$hits" "$ooms" "$THREADS" "$unit" "$top" "$STOP" <<'EOF'
 import hashlib, json, re, subprocess, sys
 from pathlib import Path
-out, rc, t0, t1, peak, cap, rel, anon, swap, hits, ooms, threads, unit, top = sys.argv[1:]
+out, rc, t0, t1, peak, cap, rel, anon, swap, hits, ooms, threads, unit, top, stop = sys.argv[1:]
 out = Path(out)
 t = (out / "time.txt").read_text() if (out / "time.txt").exists() else ""
 m = re.search(r"Maximum resident set size \(kbytes\): (\d+)", t)
@@ -108,7 +115,7 @@ def git(*a):
 prep = json.loads((out / "prepare.json").read_text())
 sof = out / f"{top}.sof"
 run = {
-    "design": rel, "variant": "base", "vendor": "quartus", "exit_code": int(rc),
+    "design": rel, "variant": "base", "vendor": "quartus", "exit_code": int(rc), "stop_after": stop,
     "wall_s": round(float(t1) - float(t0), 1),
     "quartus_peak_rss_mib": round(int(m.group(1)) / 1024) if m else None,
     "scope_memory_peak_mib": round(int(peak) / 2**20) if int(peak) else None,
@@ -122,7 +129,7 @@ run = {
     "sof": {"file": sof.name, "bytes": sof.stat().st_size, "sha256": hashlib.sha256(sof.read_bytes()).hexdigest()} if sof.is_file() else None,
 }
 (out / "run.json").write_text(json.dumps(run, indent=2) + "\n")
-print(f"run_quartus: {rel}: exit {rc}, {run['wall_s']} s, quartus_sh peak RSS {run['quartus_peak_rss_mib']} MiB, scope peak "
+print(f"run_quartus: {rel}: exit {rc}, {run['wall_s']} s, largest tool peak RSS {run['quartus_peak_rss_mib']} MiB, scope peak "
       f"{run['scope_memory_peak_mib']} MiB (anon {run['scope_anon_peak_mib']} MiB, swap {run['scope_swap_peak_mib']} MiB; cap {cap} hit "
       f"{run['scope_cap_hits']} times, OOM kills {run['scope_oom_kills']})"
       + (f"; {sof.name} sha256 {run['sof']['sha256']}" if run["sof"] else "; no .sof"))
