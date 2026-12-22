@@ -21,7 +21,9 @@ Gates (``MAPPING`` below is the table in docs/quartus_back_end.md; a test keeps 
                 io_rules_clean              the fitter's I/O Rules Summary has no failed rule
                 utilisation_within_device   Fitter Status Successful and every "used / available" row within the device
                 no_critical_warnings        no Critical Warning in the map, fit, sta or asm report
-    bitstream   bitstream_present           <top>.sof present and non-empty; its SHA-256 is recorded
+    bitstream   assembler_ok                Assembler Status is Successful (<top>.asm.rpt)
+                bitstream_present           <top>.sof present and non-empty; its SHA-256 is recorded
+``errors`` lists every Error line of the reports, so a flow that stopped early names its cause.
 
 Every Vivado gate that has no Quartus counterpart is in ``not_judged`` with the reason (and in its stage's ``not_judged``), never in
 ``gates``: a not-judged check is not a pass. As in flow/gates.py, a build made by the runner (run.json present) whose report is
@@ -102,6 +104,8 @@ MAPPING: list[dict[str, Any]] = [
      "quartus_source": "none: flow/exceptions_check.py reads Vivado reports (ignored SDC filters show as warnings 332174 only)"},
     {"vivado": "io_timing_clean", "quartus": None, "same_meaning": "n/a", "stage": "post_route",
      "quartus_source": "none: flow/io_check.py reads Vivado reports"},
+    {"vivado": None, "quartus": "assembler_ok", "same_meaning": "n/a", "stage": "bitstream",
+     "quartus_source": "<top>.asm.rpt Assembler Status is Successful (Vivado: write_bitstream failing stops the flow, no gate)"},
     {"vivado": "bitstream_present", "quartus": "bitstream_present", "same_meaning": "yes", "stage": "bitstream",
      "quartus_source": "<top>.sof present and non-empty (Vivado: <top>.bit); SHA-256 recorded"},
 ]
@@ -205,11 +209,19 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
     # --- bitstream ---
     sof = d / f"{top}.sof"
     bitstream = None
+    asm = _read(d, f"{top}.asm.rpt")
     if stages["post_route"]["ran"]:
         present = sof.is_file() and sof.stat().st_size > 0
         bitstream = {"file": sof.name, "bytes": sof.stat().st_size if sof.is_file() else 0,
                      "sha256": hashlib.sha256(sof.read_bytes()).hexdigest() if present else None}
-        stages["bitstream"].update(ran=True, gates={"bitstream_present": present})
+        bg = {"bitstream_present": present}
+        if asm is not None or strict:
+            bg["assembler_ok"] = (R.status_of(asm or "", "Assembler Status") or "").startswith("Successful")
+        stages["bitstream"].update(ran=True, gates=bg)
+    # every Error line of the reports, so a stopped flow names its cause (the compile flow stops at the first failing tool: a failed
+    # assembler leaves no timing reports, whose gates then fail as missing)
+    errors = [{**m, "report": rep} for rep, txt in (("map", map_rpt), ("fit", _read(d, f"{top}.fit.rpt")), ("asm", asm),
+                                                    ("sta", _read(d, f"{top}.sta.rpt"))) if txt for m in R.messages(txt, "Error")]
 
     gates: dict[str, bool] = {}
     warnings: list[dict[str, Any]] = []
@@ -239,6 +251,7 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
         "first_failed_stage": first_failed,
         "gates": gates,
         "not_judged": not_judged,
+        "errors": errors,
         "warnings": warnings,
         "stages": stages,
         "timing": timing,
@@ -281,6 +294,8 @@ def main(argv: list[str] | None = None) -> int:
     for w in r["warnings"]:
         what = f"critical warning ({w['report']})" if w.get("report") else f"warning {w['name']}"
         print(f"  {what}: {w['note'][:160]} (recorded)" if not w.get("report") else f"  {what}: {w['note'][:160]}")
+    for e in r["errors"][:10]:
+        print(f"  error ({e['report']}) {e['id']}: {e['text'][:160]}")
     if r["first_failed_stage"]:
         print(f"first failed stage: {r['first_failed_stage']}")
     return 0 if r["pass"] else 1

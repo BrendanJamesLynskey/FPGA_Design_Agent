@@ -13,6 +13,8 @@ Reads the design's ``build.yaml`` (the same keys the Vivado flow reads: ``top``,
 * one ``set_location_assignment`` and one ``IO_STANDARD`` per bit of every top-level port whose name is in the board's pin list. A
   port the board does not have is listed in ``unassigned_ports`` and left without a location, never guessed: the fitter then places it
   anywhere and the ``pins_assigned`` gate (flow/quartus/gates.py) fails on the fitter's own report;
+* for MAX 10, the internal configuration mode "single image with memory initialisation" (``INTERNAL_FLASH_UPDATE_MODE "SINGLE IMAGE
+  WITH ERAM"``), without which the assembler refuses a design with initialised memory;
 * the build.yaml generics and, when the top has a ``BUILD_STAMP`` parameter, the build stamp (the first 8 hex digits of the SHA-256 over
   every source and constraint file, path and content: the same formula as flow/prepare.py, so a design in the repository gets the same
   stamp from either flow).
@@ -185,6 +187,11 @@ def qsf_text(top: str, family: str, device: str, sources: list[Path], sdcs: list
          'set_global_assignment -name RESERVE_ALL_UNUSED_PINS_WEAK_PULLUP "AS INPUT TRI-STATED WITH WEAK PULL-UP"',
          # the timing analyser runs every corner in the compile flow (slow 85 C, slow 0 C, fast 0 C for a C7 MAX 10)
          "set_global_assignment -name TIMING_ANALYZER_MULTICORNER_ANALYSIS ON"]
+    if family == "MAX 10":
+        # the internal configuration mode that allows initialised memory (ROMs, RAM contents): in the default mode the assembler refuses
+        # such a design (error 14703, found by brief 351 on t1_pattern_sequencer). It only shapes the configuration-flash image (.pof);
+        # the SRAM .sof is the same kind of file either way
+        L.append('set_global_assignment -name INTERNAL_FLASH_UPDATE_MODE "SINGLE IMAGE WITH ERAM"')
     for s in sources:
         kind = KINDS.get(s.suffix.lower())
         if kind:

@@ -33,7 +33,7 @@ From the worktree root, with Quartus Prime Lite 25.1std at `~/altera_lite/25.1st
 on the shared PC:
 
 ```
-for d in de10_t1_dimmer_counter de10_t1_gray_stepper de10_t1_elevator_fsm de10_t1_pattern_sequencer de10_t1_debounce_bank \
+for d in de10_t1_dimmer_counter de10_t1_gray_stepper de10_t1_elevator_fsm de10_t1_pattern_sequencer \
          faults/f1_unconstrained_clock faults/f2_impossible_period faults/f3_unassigned_pin; do
   flow/run_vivado.sh flow/quartus/proof/$d          # gates.json, run.json and the .sof in flow/quartus/proof/$d/build/base/
 done

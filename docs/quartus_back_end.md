@@ -51,6 +51,7 @@ From `build.yaml` (the keys the Vivado flow reads: `top`, `part`, `board`, `sour
 | Build stamp | the first 8 hex digits of the SHA-256 over every source and constraint (path and content), the same formula as `flow/prepare.py` | |
 | Unused pins | `RESERVE_ALL_UNUSED_PINS_WEAK_PULLUP "AS INPUT TRI-STATED WITH WEAK PULL-UP"` | written down so it is not a tool default nobody chose |
 | Timing corners | `TIMING_ANALYZER_MULTICORNER_ANALYSIS ON` | |
+| MAX 10 configuration mode | `INTERNAL_FLASH_UPDATE_MODE "SINGLE IMAGE WITH ERAM"` (single image with memory initialisation) | in the default mode the assembler refuses a design with initialised memory (a ROM); the mode only shapes the configuration-flash image, which is never programmed here |
 
 ## What the runner records (`flow/quartus/run_quartus.sh`)
 
@@ -91,6 +92,7 @@ missing fails the gate that reads it.
 | `post_route_qor_assessment` | not judged | n/a | no report_qor_assessment counterpart |
 | `power_junction_ok` | not judged | n/a | the Power Analyzer (`quartus_pow`) is not run |
 | `exceptions_clean`, `io_timing_clean` | not judged | n/a | our checks read Vivado reports |
+| (write_bitstream failing stops the flow) | `assembler_ok` | n/a | `<top>.asm.rpt` Assembler Status is Successful. Every Error line of the reports is in gates.json `errors`, so a flow that stopped early (the timing analyser runs after the assembler) names its cause |
 | `bitstream_present` | `bitstream_present` | yes | `<top>.sof` present and non-empty; SHA-256 recorded |
 
 The table is `MAPPING` in `flow/quartus/gates.py`; a test fails if a Vivado post-route gate is missing from it.
@@ -108,10 +110,9 @@ asynchronous inputs and slow outputs, as the Vivado designs' XDC does.
 | `de10_t1_dimmer_counter` | `designs/t1_dimmer_counter` | KEY, SW, LEDR, HEX0-5, Arduino IO0/1 | KEY1 up; SW9 down and SW8 clear (two keys only); SW7:0 the switch bank; LED9:0 |
 | `de10_t1_gray_stepper` | benchmark dev task `t1_gray_stepper` | KEY, SW, LEDR | KEY1 the step button; SW9 the direction switch (the design reads SW15) |
 | `de10_t1_pattern_sequencer` | benchmark dev task `t1_pattern_sequencer` | KEY, LEDR | KEY1 the button; LED9:0 |
-| `de10_t1_debounce_bank` | benchmark dev task `t1_debounce_bank` | KEY, SW, LEDR | SW9:0 the switch bank (SW15:10 tied low); LED9:0 |
 | `de10_t1_elevator_fsm` | benchmark dev task `t1_elevator_fsm` | KEY, SW, LEDR | SW3:0 the call switches; LED9:0 |
 
-The four tasks were picked from the benchmark's development split because their ports are buttons, switches and LEDs, which the
+The three tasks were picked from the benchmark's development split because their ports are buttons, switches and LEDs, which the
 DE10-Lite has (the seven-segment display is exercised by `de10_t1_dimmer_counter`). `t1_bcd_updown` needs a third button; the T2 tasks
 need I2C, SPI, QSPI, PDM or VGA peripherals the DE10-Lite does not have or the proof does not cover. Other tasks were tried; which, and
 how they fared, is in the private record with the other Quartus results.

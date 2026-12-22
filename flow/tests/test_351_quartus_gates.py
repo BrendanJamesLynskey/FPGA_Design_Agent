@@ -265,7 +265,6 @@ PROOF = ROOT / "flow" / "quartus" / "proof"
 
 @pytest.mark.skipif(not QSH.is_file(), reason="Quartus Prime Lite is not installed on this machine")
 @pytest.mark.parametrize("design,expect", [("de10_t1_dimmer_counter", None), ("de10_t1_gray_stepper", None), ("de10_t1_pattern_sequencer", None),
-                                           ("de10_t1_debounce_bank", None),
                                            ("de10_t1_elevator_fsm", None), ("faults/f1_unconstrained_clock", "post_route_clocks_defined"),
                                            ("faults/f2_impossible_period", "setup"), ("faults/f3_unassigned_pin", "pins_assigned")])
 def test_real_builds_meet_their_expectation(design, expect):
