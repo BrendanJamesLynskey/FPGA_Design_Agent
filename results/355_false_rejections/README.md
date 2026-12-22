@@ -12,7 +12,8 @@ Each folder has a README with what was wrong, what changed, what must still fail
 
 ## Reproduce
 
-See the README in each folder.
+From the repository root, `python -m flow.gate_replay --expect results/355_false_rejections/a/expect.yaml` (or `b`, `c`) replays the saved evidence of the kept runs through the
+changed gates. The simulator, Vivado and test commands of each change are in the README of its folder.
 
 ## Known gaps and limits
 

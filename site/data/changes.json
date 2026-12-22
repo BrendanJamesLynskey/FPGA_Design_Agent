@@ -25,7 +25,8 @@
    "2026-12-17",
    "2026-12-18",
    "2026-12-19",
-   "2026-12-21"
+   "2026-12-21",
+   "2026-12-22"
   ],
   "prs": [
    232,
@@ -211,7 +212,8 @@
    480,
    482,
    483,
-   485
+   485,
+   488
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -238,7 +240,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 152,
+   "changes_n": 153,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -481,6 +483,8 @@
    "wc_ok": 13,
    "wc_ok_flagged": 0,
    "wc_records": 39,
+   "xf_all": 75,
+   "xf_same": 75,
    "yosys_n": 55,
    "yosys_rho": 0.749
   }
@@ -3253,11 +3257,38 @@
     "pages": [],
     "pr": 485,
     "title": "The debug build with the logic analyser core (the ILA) no longer stops when it is resumed from the base build's synthesis checkpoint. It stopped with \"IP commands are only valid for RTL projects\" on every Nexys design of the December success-rate runs"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 488,
+    "title": "A design whose inputs are all switches or buttons no longer fails the constraints stage on a line the flow wrote itself. The flow tells Vivado to ignore timing from slow inputs"
    }
   ],
   "smaller": {
    "intro": "Smaller changes that alter what the agent does or what it has shown. Each links to its pull request and, where there is one, its record.",
    "items": [
+    {
+     "evidence": [
+      {
+       "path": "results/355_false_rejections/b/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/355_false_rejections/b/README.md"
+      },
+      {
+       "path": "flow/xpm_cdc.tcl",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/xpm_cdc.tcl"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-22",
+       "n": 488,
+       "title": "355b: no second false path to a synchroniser fed only by false-pathed ports"
+      }
+     ],
+     "text": "A design whose inputs are all switches or buttons no longer fails the constraints stage on a line the flow wrote itself. The flow tells Vivado to ignore timing from slow inputs, and separately to ignore timing into every synchroniser; when all the synchronisers are fed by those inputs, Vivado reports the second instruction as overridden and the exception gate failed it. A switch debouncer from the December success-rate runs stopped there, and no edit of the design could clear it. The second instruction is now left out for a synchroniser fed only by inputs the flow has already dealt with. The gate itself is unchanged: a timing exception in the design's own constraints that overrides a synchroniser's rule still fails, tried two ways in Vivado. Built before and after from the same netlist, the timing, clock-crossing and constraint reports are identical apart from the row that is gone. The saved exception reports of the December runs give the recorded verdict in 75 of 75 cases. One design was built, as far as synthesis."
+    },
     {
      "evidence": [
       {
@@ -5315,7 +5346,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 152 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 153 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -5342,7 +5373,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 152,
+   "changes_n": 153,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -5585,6 +5616,8 @@
    "wc_ok": 13,
    "wc_ok_flagged": 0,
    "wc_records": 39,
+   "xf_all": 75,
+   "xf_same": 75,
    "yosys_n": 55,
    "yosys_rho": 0.749
   }
