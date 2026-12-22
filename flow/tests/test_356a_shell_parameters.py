@@ -2,8 +2,11 @@
 frame) as a limit of their own I2C bus; a bench that shortens it to speed up the link then changes the design. STD-SHELL-01 reports such a use with its place."""
 from __future__ import annotations
 
+import json
 import re
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -94,6 +97,15 @@ def test_a_request_that_asks_for_the_use_does_not_fail(tmp_path: Path) -> None:
     assert r["status"] == "warn"
 
 
+@pytest.mark.parametrize("answer", ["TIMEOUT_CYCLES is 100000 cycles, not 100000000 as proposed.", "The proposed TIMEOUT_CYCLES (100000000) does not match.",
+                                    "CLKS_PER_BIT = 868 and TIMEOUT_CYCLES = 100000."])
+def test_an_answer_that_only_gives_the_value_asks_for_nothing(tmp_path: Path, answer: str) -> None:
+    """Found on kept runs: two designs with the fault had such an answer."""
+    assert design(tmp_path, BAD, answers=[{"question": "What are the defaults?", "answer": answer, "status": "answered"}])["status"] == "fail"
+    r = design(tmp_path / "u", BAD, answers=[{"question": "How long?", "answer": "The bus gives up after TIMEOUT_CYCLES (100000) clocks.", "status": "answered"}])
+    assert r["status"] == "warn"
+
+
 def test_a_default_the_agent_proposed_is_not_the_customers_wish(tmp_path: Path) -> None:
     r = design(tmp_path, BAD, answers=[{"question": "How long may the bus wait?", "answer": "it gives up after TIMEOUT_CYCLES clocks", "status": "defaulted"}])
     assert r["status"] == "fail"
@@ -102,6 +114,13 @@ def test_a_default_the_agent_proposed_is_not_the_customers_wish(tmp_path: Path) 
 def test_the_other_shell_parameters_are_advice_only(tmp_path: Path) -> None:
     r = design(tmp_path, "assign id = BUILD_STAMP;")
     assert r["status"] == "warn" and not r["findings"]
+
+
+def test_the_checker_runs_as_a_script_with_the_rule(tmp_path: Path) -> None:
+    design(tmp_path, BAD)
+    out = tmp_path / "o.json"
+    subprocess.run([sys.executable, str(ROOT / "flow" / "standards_check.py"), str(tmp_path / "d"), "--json", str(out)], cwd=ROOT, capture_output=True, text=True)
+    assert next(x for x in json.loads(out.read_text())["rules"] if x["id"] == "STD-SHELL-01")["status"] == "fail"
 
 
 def test_no_public_design_or_reference_is_reported() -> None:

@@ -65,7 +65,7 @@ except ImportError:
     import config_apply                 # type: ignore[no-redef]
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "1.8"           # 1.8 (brief 330): STD-CLK-05 uses the architecture clock domain's gt_refclk field before the name-and-frequency guess; 1.7 (brief 329): STD-CLK-05 (a transceiver reference-clock pin enters through IBUFDS_GTE*), STD-CLK-01 accepts IBUFDS_GTE2/3/4/5; 1.6 (brief 271): STD-CLK-04 (a module output port driven by a register on a gated clock, advisory); 1.5 (brief 252): STD-CDC-03 (configuration applied at a defined point, advisory), STD-CDC-04 (closest spacing of pulses); 1.4 (brief 246): STD-COMB-01, STD-STUB-01 (advisory), STD-RST-01 skips simulation stubs; 1.3 (brief 246): STD-RST-01 honours a recorded async-reset waiver, STD-RST-02; 1.2 (brief 231): STD-INIT-02, the setting rtl.reset_model
+VERSION = "1.9"           # 1.9 (brief 356): STD-SHELL-01 (a parameter of the test shell used by the design); 1.8 (brief 330): STD-CLK-05 uses the architecture clock domain's gt_refclk field before the name-and-frequency guess; 1.7 (brief 329): STD-CLK-05 (a transceiver reference-clock pin enters through IBUFDS_GTE*), STD-CLK-01 accepts IBUFDS_GTE2/3/4/5; 1.6 (brief 271): STD-CLK-04 (a module output port driven by a register on a gated clock, advisory); 1.5 (brief 252): STD-CDC-03 (configuration applied at a defined point, advisory), STD-CDC-04 (closest spacing of pulses); 1.4 (brief 246): STD-COMB-01, STD-STUB-01 (advisory), STD-RST-01 skips simulation stubs; 1.3 (brief 246): STD-RST-01 honours a recorded async-reset waiver, STD-RST-02; 1.2 (brief 231): STD-INIT-02, the setting rtl.reset_model
 #: brief 205 (owner decision 38): initial values in RTL are a setting. ``deny`` fails an initial block or a register
 #: initial value; ``warn`` reports it without failing; ``allow`` (the default) passes power-up values and still flags an
 #: initial block that does more. ROM initialisation (``$readmemh`` / ``$readmemb``) passes in every mode.
@@ -115,6 +115,9 @@ RULES: dict[str, tuple[str, str, str]] = {
     "STD-STUB-01": ("rtl", "advisory: a module named like a Xilinx primitive or XPM macro is defined only inside `ifndef SYNTHESIS` (the house convention is rtl/xilinx_sim_stubs.sv), "
                            "so synthesis uses the real primitive",
                     "static scan of module names against the primitive list; warning only (brief 246)"),
+    "STD-SHELL-01": ("rtl", "a parameter of the test shell sets the shell only: TIMEOUT_CYCLES (how long its serial link waits for the next byte) is never a limit of the design, "
+                            "which needs a parameter of its own; advisory for the shell's other parameters, and when the request asks for the use",
+                     "static scan of the module that instantiates fpga_shell (flow/shell_params.py, brief 356)"),
     "STD-LATCH-01": ("rtl", "no latches", "Verilator -Wall LATCH warnings; Yosys proc (a $dlatch cell)"),
     "STD-LOOP-01": ("rtl", "no combinational loops", "Verilator UNOPTFLAT warnings; Yosys check (logic loop)"),
     "STD-INIT-01": ("rtl", "initial values in synthesisable RTL follow the setting rtl.initial_values (allow, the default: power-up "
@@ -1008,6 +1011,28 @@ class Check:
                                                        "would shadow the real primitive. Put simulation stand-ins in rtl/xilinx_sim_stubs.sv between `ifndef SYNTHESIS` and `endif`",
                          warn=True)
 
+    def rule_shell_params(self) -> None:
+        """STD-SHELL-01 (brief 356): a bench shortens the shell's timeout to speed up the serial link, so a limit of the design taken from it changes with the bench."""
+        try:
+            from flow import shell_params       # here, not at the top: that module uses this one's scanner
+        except ImportError:
+            import shell_params                 # type: ignore[no-redef]
+        for f in self.rtl_files:
+            if self.is_stub_file(f):
+                continue
+            for u in shell_params.findings(self.texts[f], f):
+                p = u.shell_parameter
+                also = f" ({u.name} here)" if u.name != p else ""
+                who = shell_params.asked_for(self.design, p) if p in shell_params.FAULT else ""
+                msg = f"{p}{also} belongs to the test shell ({shell_params.SHELL_PARAMETERS[p]}) and is used by the design: `{u.text[:120]}`. "
+                if p not in shell_params.FAULT:
+                    msg += "Advice: give the design a parameter of its own if it needs this value."
+                elif who:
+                    msg += f"Not a failure: {who} names it for this."
+                else:
+                    msg += "Add a parameter of its own for the design's limit and set it to the figure in spec.yaml; if the specification states no limit, take it out."
+                self.add("STD-SHELL-01", f, u.line, msg, warn=p not in shell_params.FAULT or bool(who))
+
     # -- brief 271: STD-CLK-04, outputs on a gated clock (advisory)
     _GATE_OUT_PRIMS = re.compile(r"^(BUFGCE\w*|BUFGMUX\w*|BUFGCTRL|BUFHCE|BUFMRCE)$")
 
@@ -1508,6 +1533,7 @@ class Check:
             self.rule_reset_boundary()
             self.rule_comb()
             self.rule_stubs()
+            self.rule_shell_params()
             self.rule_gated_outputs()
             self.rule_init()
             self.rule_init_reset()
