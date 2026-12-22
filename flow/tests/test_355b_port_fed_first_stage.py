@@ -112,10 +112,9 @@ def test_with_no_port_false_path_of_the_flow_there_is_no_list():
     assert KC.flow_false_from("", []) == [] and KC.flow_false_from("set_false_path -to [get_ports {LED[*]}]\n", []) == []
 
 
-def test_the_exception_gate_is_unchanged_a_flow_rule_overridden_by_a_false_path_still_fails(tmp_path):
-    """The gate was not relaxed: the December row, judged as it was."""
-    head = "Position  From                     Through         To                       Setup           Hold            Status\n" + \
-           "--------  -----------------------  --------------  -----------------------  --------------  --------------  -------------------------------\n"
-    row = '10        *                        *               [get_pins { a/D }]       false           false           Totally overridden path by FP 8\n'
-    rows = EC.parse_exceptions("Exceptions Report\n" + head + row)
-    assert rows[0]["position"] == 10 and not EC.is_xpm_scoped_exception(rows[0], 9, {10})
+def test_the_exception_gate_was_not_relaxed_for_a_flow_rule_overridden_by_a_false_path():
+    """Vivado's own reports of the switch debouncer, same netlist, before and after: the overridden row still fails, and it is gone after the fix, not excused."""
+    recs = FLOW.parent / "results" / "355_false_rejections" / "b"
+    before, after = EC.evaluate(recs / "before", "synth", []), EC.evaluate(recs / "after", "synth", [])
+    assert [(f["rule"], f["vivado"]["Status"]) for f in before["failures"]] == [("EXC-IGNORED", "Totally overridden path by FP 8")]
+    assert after["pass"] is True and after["ignored"] == 0 and after["info"] == []
