@@ -18,6 +18,7 @@ Gates (``MAPPING`` below is the table in docs/quartus_back_end.md; a test keeps 
                                             1 GHz clocks (332142), an SDC was read (not 332012)
                 pins_assigned               no pin placed without a location (169085/169086 in <top>.fit.rpt) and no top-level
                                             port the project generator could not find in the board's pin list
+                io_rules_clean              the fitter's I/O Rules Summary has no failed rule
                 utilisation_within_device   Fitter Status Successful and every "used / available" row within the device
                 no_critical_warnings        no Critical Warning in the map, fit, sta or asm report
     bitstream   bitstream_present           <top>.sof present and non-empty; its SHA-256 is recorded
@@ -80,6 +81,9 @@ MAPPING: list[dict[str, Any]] = [
      "quartus_source": "<top>.sta.rpt Clocks table and messages 332060, 332142, 332012 (in Vivado a missing clock shows as no_clock in check_timing)"},
     {"vivado": None, "quartus": "pins_assigned", "same_meaning": "n/a", "stage": "post_route",
      "quartus_source": "<top>.fit.rpt messages 169085/169086 and the generator's unassigned_ports (in Vivado UCIO-1/NSTD-1 are part of drc_clean)"},
+    {"vivado": None, "quartus": "io_rules_clean", "same_meaning": "n/a", "stage": "post_route",
+     "quartus_source": "<top>.fit.rpt I/O Rules Summary: Number of I/O Rules Failed is 0 (bank, standard and placement rules; in Vivado "
+                       "the I/O standard and bank rules are part of drc_clean)"},
     {"vivado": None, "quartus": "utilisation_within_device", "same_meaning": "n/a", "stage": "post_route",
      "quartus_source": "<top>.fit.summary Fitter Status and every 'used / available' row"},
     {"vivado": "drc_clean", "quartus": None, "same_meaning": "n/a", "stage": "post_route",
@@ -180,8 +184,12 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
             pins_info["messages"] = [m for m in R.messages(fit_rpt, "Critical Warning") if m["id"] == "169085"]
             g["pins_assigned"] = not pins_info["unplaced"] and not pins_info["messages"] and not pins_info["unassigned_ports"]
             crit += [{**m, "report": "fit"} for m in R.messages(fit_rpt, "Critical Warning")]
+            io_rules = R.parse_io_rules(fit_rpt)
+            g["io_rules_clean"] = bool(io_rules) and io_rules.get("Number of I/O Rules Failed", 1) == 0
+            pins_info["io_rules"] = io_rules
+            pins_info["io_assignment_warnings"] = R.io_assignment_warnings(fit_rpt)
         else:
-            g["pins_assigned"] = False
+            g["pins_assigned"] = g["io_rules_clean"] = False
         g["utilisation_within_device"] = g_util
         if asm_rpt is not None:
             crit += [{**m, "report": "asm"} for m in R.messages(asm_rpt, "Critical Warning")]
@@ -212,6 +220,12 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
         gates.update(st["gates"])
         if st["ran"] and not st["pass"] and first_failed is None:
             first_failed = name
+    io_warn = ((stages["post_route"].get("pins") or {}).get("io_assignment_warnings")) or []
+    if io_warn:            # recorded, not a gate: Quartus flags outputs with no drive strength assigned (the board file sets none yet)
+        reasons = sorted({w["reason"] for w in io_warn})
+        warnings.append({"name": "io_assignment_incomplete", "stage": "post_route",
+                         "note": f"{len(io_warn)} pin(s) with an incomplete I/O assignment ({', '.join(reasons)}): "
+                                 + ", ".join(w["pin"] for w in io_warn[:12]) + (" ..." if len(io_warn) > 12 else "")})
     for c in crit:
         warnings.append({"name": f"quartus_{c['id'] or 'critical'}", "stage": "post_route", "note": c["text"], "report": c["report"]})
     return {
@@ -265,7 +279,8 @@ def main(argv: list[str] | None = None) -> int:
         for g in st.get("not_judged", {}):
             print(f"    n/a  {g} (not judged by the Quartus back end)")
     for w in r["warnings"]:
-        print(f"  critical warning ({w['report']}): {w['note'][:160]}")
+        what = f"critical warning ({w['report']})" if w.get("report") else f"warning {w['name']}"
+        print(f"  {what}: {w['note'][:160]} (recorded)" if not w.get("report") else f"  {what}: {w['note'][:160]}")
     if r["first_failed_stage"]:
         print(f"first failed stage: {r['first_failed_stage']}")
     return 0 if r["pass"] else 1

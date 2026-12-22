@@ -166,3 +166,19 @@ def status_of(text: str, label: str) -> str | None:
     """The ``; <label> ; <value> ;`` row of a report's summary table (e.g. ``Analysis & Synthesis Status``)."""
     m = re.search(rf"^;\s*{re.escape(label)}\s*;\s*(.*?)\s*;\s*$", text, re.M)
     return m.group(1) if m else None
+
+
+def parse_io_rules(text: str) -> dict[str, int]:
+    """The fitter's I/O Rules Summary (``Number of I/O Rules Failed`` and the other counts)."""
+    tabs = _table(text, "I/O Rules Summary")
+    out: dict[str, int] = {}
+    for r in (tabs[0][1:] if tabs else []):
+        if len(r) >= 2 and r[1].isdigit():
+            out[r[0]] = int(r[1])
+    return out
+
+
+def io_assignment_warnings(text: str) -> list[dict[str, str]]:
+    """The fitter's I/O Assignment Warnings table: pins with an incomplete assignment (e.g. no drive strength)."""
+    tabs = _table(text, "I/O Assignment Warnings")
+    return [{"pin": r[0], "reason": r[1]} for r in (tabs[0][1:] if tabs else []) if len(r) >= 2]

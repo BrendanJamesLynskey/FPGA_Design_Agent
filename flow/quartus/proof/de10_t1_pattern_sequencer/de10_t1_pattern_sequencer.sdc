@@ -1,4 +1,4 @@
-# de10_t1_lfsr_dice.sdc: brief 351 proof design on the DE10-Lite, hand-written (the agent's constraints stage writes XDC today; SDC is brief 352's).
+# de10_t1_pattern_sequencer.sdc: brief 351 proof design on the DE10-Lite, hand-written (the agent's constraints stage writes XDC today; SDC is brief 352's).
 # The 50 MHz board clock (MAX10_CLK1_50, PIN_P11, Terasic DE10-Lite User Manual v1.7, Table 3-2).
 create_clock -name clk50 -period 20.000 [get_ports {MAX10_CLK1_50}]
 derive_clock_uncertainty
@@ -10,6 +10,6 @@ set_input_delay -clock clk50 0.000 $async_in
 set_false_path -from $async_in
 
 # Slow outputs: registered, and nothing outside samples them against clk50.
-set slow_out [get_ports {HEX0[*] HEX1[*] HEX2[*] HEX3[*] HEX4[*] HEX5[*] ARDUINO_IO[1]}]
+set slow_out [get_ports {LEDR[*] ARDUINO_IO[1]}]
 set_output_delay -clock clk50 0.000 $slow_out
 set_false_path -to $slow_out
