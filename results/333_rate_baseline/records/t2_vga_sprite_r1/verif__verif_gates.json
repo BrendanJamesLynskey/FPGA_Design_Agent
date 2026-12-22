@@ -1,0 +1,1253 @@
+{
+  "design": "t2_vga_sprite_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "vga_sprite_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "30/30",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 2,
+          "threshold": ">=3",
+          "pass": false,
+          "why": "2 seed(s) run, the plan needs 3: call flow.cocotb_run.run once per seed"
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 95,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "missing",
+          "threshold": "no unsafe crossing",
+          "pass": false,
+          "why": "no structural CDC result: build the design through the post-synthesis stage (flow/build.tcl writes cdc_paths_synth.rpt) and pass its gates.json as --gates"
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-05:analysis=pending",
+            "REQ-07:hardware=pending",
+            "REQ-07b:hardware=pending",
+            "REQ-08:hardware=pending",
+            "REQ-08b:hardware=pending",
+            "REQ-09:hardware=pending",
+            "REQ-09b:hardware=pending",
+            "REQ-09c:hardware=pending",
+            "REQ-16:hardware=pending",
+            "REQ-16b:hardware=pending",
+            "REQ-17:hardware=pending",
+            "REQ-18:analysis=pending",
+            "REQ-18b:analysis=pending",
+            "REQ-19:analysis=pending",
+            "REQ-19b:analysis=pending",
+            "REQ-19c:analysis=pending",
+            "REQ-20:analysis=pending",
+            "REQ-21b:analysis=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "Pixel enable is asserted once every 4 cycles of CLK100MHZ.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "Horizontal timing is 800 pixels per line with 640 visible, 16 front porch, 96 sync, 48 back porch.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Vertical timing is 525 lines per frame with 480 visible, 10 front porch, 2 sync, 33 back porch.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "VGA_HS is 0 during horizontal sync, 1 otherwise.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-04b",
+      "text": "VGA_VS is 0 during vertical sync, 1 otherwise.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "No clocking primitive (MMCM or PLL) is instantiated.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "A sprite row bit equal to 1 outputs SPRITE_COLOR.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-06b",
+      "text": "A sprite row bit equal to 0 outputs BG_COLOR.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "ROW0 at offset 0x00 to ROW15 at offset 0x0F are RW with reset 0.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "ROW0 at offset 0x00 to ROW15 at offset 0x0F are RW with reset 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-07a",
+      "text": "Bits [31:16] of ROW0 to ROW15 read 0.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-07c",
+      "text": "Bit 15 of a row is the leftmost pixel.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-07b",
+      "text": "A value written to ROWn reads back unchanged in bits [15:0].",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-07b",
+      "text": "A value written to ROWn reads back unchanged in bits [15:0].",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "X at offset 0x10 is RW with reset 0 and a 10-bit field [9:0].",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "X at offset 0x10 is RW with reset 0 and a 10-bit field [9:0].",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-08b",
+      "text": "Y at offset 0x11 is RW with reset 0 and a 10-bit field [9:0].",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-08b",
+      "text": "Y at offset 0x11 is RW with reset 0 and a 10-bit field [9:0].",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-08c",
+      "text": "Bits [31:10] of X read 0.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-08d",
+      "text": "Bits [31:10] of Y read 0.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "SPRITE_COLOR at offset 0x12 is RW, 12-bit RGB 4:4:4 with R in [11:8], reset 4095.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "SPRITE_COLOR at offset 0x12 is RW, 12-bit RGB 4:4:4 with R in [11:8], reset 4095.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-09b",
+      "text": "BG_COLOR at offset 0x13 is RW, 12-bit RGB 4:4:4, reset 0.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-09b",
+      "text": "BG_COLOR at offset 0x13 is RW, 12-bit RGB 4:4:4, reset 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-09c",
+      "text": "The 12-bit colour drives VGA_R from bits [11:8], VGA_G from bits [7:4], VGA_B from bits [3:0].",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-09c",
+      "text": "The 12-bit colour drives VGA_R from bits [11:8], VGA_G from bits [7:4], VGA_B from bits [3:0].",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "CTRL.EN equal to 0 makes every visible pixel BG_COLOR.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-10b",
+      "text": "CTRL at offset 0x14 is RW with reset 1, bits [0] EN, [1] BOUNCE, [2] DX_NEG, [3] DY_NEG.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-10c",
+      "text": "Bits [31:4] of CTRL read 0.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "With CTRL.BOUNCE equal to 1 X changes by 1 pixel once per frame.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-11b",
+      "text": "With CTRL.BOUNCE equal to 1 Y changes by 1 pixel once per frame.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The sprite reverses its horizontal direction when X is 0 or X+16 reaches 640.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The sprite reverses its horizontal direction when X is 0 or X+16 reaches 640.",
+      "method": "formal",
+      "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (No formal tool is available here; the reversal at X = 0 and X + 16 = 640 is checked by lock-step simulation against the model.): passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-12b",
+      "text": "The sprite reverses its vertical direction when Y is 0 or Y+16 reaches 480.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-12b",
+      "text": "The sprite reverses its vertical direction when Y is 0 or Y+16 reaches 480.",
+      "method": "formal",
+      "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (No formal tool is available here; the vertical reversal at Y = 0 and Y + 16 = 480 is checked by lock-step simulation.): passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "A sprite partly outside the visible area draws only its pixels inside the area.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "A sprite fully outside the visible area draws no sprite pixel.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_sprite_offscreen",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "VGA_R, VGA_G and VGA_B are 0 outside the 640 x 480 visible area.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "VGA_R, VGA_G and VGA_B are 0 outside the 640 x 480 visible area.",
+      "method": "formal",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (No formal tool is available here; the colour outputs are checked to be 0 outside the visible area at every sample of full frames.): passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "FRAME increments by 1 per frame at vertical sync start.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "FRAME increments by 1 per frame at vertical sync start.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-16b",
+      "text": "FRAME is a 32-bit read-only register at offset 0x15 with reset 0.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-16b",
+      "text": "FRAME is a 32-bit read-only register at offset 0x15 with reset 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-16d",
+      "text": "A write to FRAME is ignored.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-16c",
+      "text": "Offsets 0x16 to 0x7F read 0.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-16e",
+      "text": "A write to offsets 0x16 to 0x7F is ignored.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "The design ID is SPRT, ASCII 0x53505254.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "The design ID is SPRT, ASCII 0x53505254.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "The top module is named t2_vga_sprite_top with ports CLK100MHZ, CPU_RESETN, VGA_R, VGA_G, VGA_B, VGA_HS, VGA_VS, as in the master XDC.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-18b",
+      "text": "The top module has the USB-UART pins named as in the master XDC.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP are top-level parameters.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-19b",
+      "text": "CLKS_PER_BIT is 868.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-19c",
+      "text": "TIMEOUT_CYCLES is 100000.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "The design has no video timing parameters.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "CPU_RESETN is active low, asynchronous, asserting at once.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_reset_async",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "CPU_RESETN is active low, asynchronous, asserting at once.",
+      "method": "formal",
+      "artefact": "vga_sprite_bench.test_reset_async",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (No formal tool is available here; asynchronous assertion is checked in simulation by asserting reset between clock edges.): passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-21b",
+      "text": "CPU_RESETN is released synchronised to the rising edge of CLK100MHZ.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_reset_async",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-21b",
+      "text": "CPU_RESETN is released synchronised to the rising edge of CLK100MHZ.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pending",
+      "detail": "gate post_route:setup has not run yet (post_route stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "In bounce mode a sprite with X >= 624 has X decreasing by 1 per frame.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "In bounce mode a sprite with X >= 624 has X decreasing by 1 per frame.",
+      "method": "formal",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (No formal tool is available here; X >= 624 decreasing is checked in lock-step simulation.): passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-22b",
+      "text": "In bounce mode with X >= 624 and DX_NEG = 0, DX_NEG is set to 1.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-22c",
+      "text": "In bounce mode with X >= 624 and DX_NEG = 1, DX_NEG stays 1.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_sprite_offscreen",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "In bounce mode a sprite with Y >= 464 has Y decreasing by 1 per frame.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "In bounce mode a sprite with Y >= 464 has Y decreasing by 1 per frame.",
+      "method": "formal",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (No formal tool is available here; Y >= 464 decreasing is checked in lock-step simulation.): passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-23b",
+      "text": "In bounce mode with Y >= 464 and DY_NEG = 0, DY_NEG is set to 1.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_frame_chain",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    },
+    {
+      "requirement": "REQ-23c",
+      "text": "In bounce mode with Y >= 464 and DY_NEG = 1, DY_NEG stays 1.",
+      "method": "simulation",
+      "artefact": "vga_sprite_bench.test_sprite_offscreen",
+      "result": "pass",
+      "detail": "passed on 2 seed(s)"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.video_timing[0]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.video_timing[1]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.video_timing[2]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.video_timing[3]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04b",
+        "spec": [
+          "timing.latency.pixel_pipeline"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.sprite[1]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain",
+          "vga_sprite_bench.test_bounce_origin_interior"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06b",
+        "spec": [
+          "behaviour.sprite[2]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain",
+          "vga_sprite_bench.test_bounce_origin_interior"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "registers.map.ROW0"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_registers",
+          "vga_sprite_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07a",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07c",
+        "spec": [
+          "behaviour.sprite[0]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain",
+          "vga_sprite_bench.test_bounce_origin_interior"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07b",
+        "spec": [
+          "behaviour.host[0]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_registers",
+          "vga_sprite_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "registers.map.X",
+          "behaviour.bounce[5]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_registers",
+          "vga_sprite_bench.test_frame_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08b",
+        "spec": [
+          "registers.map.Y",
+          "timing.latency.register_write"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_registers",
+          "vga_sprite_bench.test_frame_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08c",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08d",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "registers.map.SPRITE_COLOR"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_registers",
+          "vga_sprite_bench.test_frame_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09b",
+        "spec": [
+          "registers.map.BG_COLOR"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_registers",
+          "vga_sprite_bench.test_frame_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09c",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain",
+          "vga_sprite_bench.test_bounce_origin_interior"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.sprite[3]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10b",
+        "spec": [
+          "registers.map.CTRL",
+          "behaviour.bounce[2]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_registers",
+          "vga_sprite_bench.test_frame_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10c",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.bounce[0]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain",
+          "vga_sprite_bench.test_bounce_origin_interior"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11b",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain",
+          "vga_sprite_bench.test_bounce_origin_interior"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "behaviour.bounce[1]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain",
+          "vga_sprite_bench.test_bounce_origin_interior"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12b",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain",
+          "vga_sprite_bench.test_bounce_origin_interior"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.sprite[4]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain",
+          "vga_sprite_bench.test_sprite_offscreen"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "behaviour.sprite[5]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_sprite_offscreen"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "behaviour.video_timing[4]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain",
+          "vga_sprite_bench.test_bounce_origin_interior",
+          "vga_sprite_bench.test_sprite_offscreen"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "behaviour.frame_counter[0]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain",
+          "vga_sprite_bench.test_bounce_origin_interior"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16b",
+        "spec": [
+          "registers.map.FRAME"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16d",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_registers",
+          "vga_sprite_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16c",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_registers",
+          "vga_sprite_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16e",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_registers",
+          "vga_sprite_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18b",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19b",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19c",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_reset_async"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21b",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_reset_async"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "behaviour.bounce[3]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22b",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22c",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_sprite_offscreen"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.bounce[4]"
+        ],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23b",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_frame_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23c",
+        "spec": [],
+        "tests": [
+          "vga_sprite_bench.test_sprite_offscreen"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

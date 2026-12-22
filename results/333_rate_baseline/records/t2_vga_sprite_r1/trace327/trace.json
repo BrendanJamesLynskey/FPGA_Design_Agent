@@ -1,0 +1,1092 @@
+{
+ "run": "results/333_rate_baseline/records/t2_vga_sprite_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": false,
+ "stop": "stage 2 visited more than 5 times; last failing gate: simulate; owned by the rtl role; the same failure on 5 consecutive visits",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "I want one small sprite on a VGA monitor from the Nexys A7-100T, at the ordinary 640 x 480, 60 Hz mode (25 MHz pixel rate made from the 100 MHz clock with an enable, no clocking wizard; standard timing and sync polarity for that mode).",
+   "items": [
+    {
+     "text": "VGA",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "60 Hz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "100 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: Bouncing 16 x 16 sprite on VGA (640x480@60)"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t2_vga_sprite_top.sv:1: // t2_vga_sprite_top: bouncing 16 x 16 sprite on 640x480@60 VGA, controlled over the test shell.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "The sprite is 16 x 16 pixels, one bit per pixel: 1 draws the sprite colour, 0 lets the background show",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:7: - The sprite is 16 x 16 pixels, one bit per pixel: 1 draws the sprite colour, 0 lets the background show"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/vga_sprite_bench.py:7: visible area, sprite pixel colour from the intended register values).  Coordinates are derived from the first",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "I can set its position (X, Y of its top-left corner), the sprite colour and the background colour (12-bit RGB),",
+   "items": [
+    {
+     "text": "RGB",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:115: bits: '[11:0] RGB 4:4:4 (R [11:8])'"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/sprite_render.sv:1: // sprite_render: hit test, clipping, colour select, registered RGB444 and HS/VS.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "It must behave sensibly if I put it partly or completely off the screen.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:13: - It must behave sensibly if I put it partly or completely off the screen."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/sprite_bounce.sv:2: // X >= 624 (Y >= 464) always moves toward the screen; 0 reverses to positive.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "Outside the visible area the colour outputs are black. A frame counter would help me check it runs.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:14: - Outside the visible area the colour outputs are black. A frame counter would help me check it runs."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/vga_sprite_bench.py:166: assert (r, g, bb) == (0, 0, 0), f\"colour not 0 outside visible area h={h} v={v}: {got}\"",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "Design ID \"SPRT\".",
+   "items": [
+    {
+     "text": "SPRT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:398: text: The design ID is SPRT, ASCII 0x53505254."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t2_vga_sprite_top.sv:29: .DESIGN_ID(32'h53505254), .BUILD_STAMP(BUILD_STAMP)",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t2_vga_sprite_top`, ports named as in the board's master XDC (`VGA_R`, `VGA_G`, `VGA_B`, `VGA_HS`, `VGA_VS`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters as top-level parameters.",
+   "items": [
+    {
+     "text": "t2_vga_sprite_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "VGA_R",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "VGA_G",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "VGA_B",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "VGA_HS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "VGA_VS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLK100MHZ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t2_vga_sprite_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_vga_sprite_top.sv:1: // t2_vga_sprite_top: bouncing 16 x 16 sprite on 640x480@60 VGA, controlled over the test shell.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "The video timing is fixed (no parameters).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:19: `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters as top-level parameters. The video timing is fixed (no parameters)."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t2_vga_sprite_top.sv:41: vga_timing u_timing (",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "ROW0: offset 0x00, RW, reset 0: [15:0] top row of the sprite, bit 15 = leftmost pixel; [31:16] read 0.",
+   "items": [
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: ROW0: offset 0x00, RW, reset 0: [15:0] top row of the sprite, bit 15 = leftmost pixel; [31:16] read 0. ROW1-ROW15 at 0x01-0x0F the same, in order\nX: offset "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:506: answer: 'ROW0: offset 0x00, RW, reset 0: [15:0] top row of the sprite, bit 15 ="
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:210: text: ROW0 at offset 0x00 to ROW15 at offset 0x0F are RW with reset 0."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/vga_sprite_bench.py:290: st, did = await b.txn(1, 0x00)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q1",
+   "text": "ROW1-ROW15 at 0x01-0x0F the same, in order X: offset 0x10, RW, reset 0: [9:0] left column; [31:10] read 0 Y: offset 0x11, RW, reset 0: [9:0] top line; [31:10] read 0 SPRITE_COLOR: offset 0x12, RW, reset 4095: [11:0] RGB 4:4:4 (R [11:8]) BG_COLOR: offset 0x13, RW, reset 0: [11:0] RGB 4:4:4 CTRL: offset 0x14, RW, reset 1: [0] EN (sprite shown), [1] BOUNCE, [2] DX_NEG (moving left), [3] DY_NEG (moving up); the bounce logic updates [3:2]; [31:4] read 0 FRAME: offset 0x15, RO, reset 0: [31:0] completed frames shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x16-0x7F read 0; writes to them and to FRAME are ignored",
+   "items": [
+    {
+     "text": "SPRITE_COLOR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "RGB",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "BG_COLOR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BOUNCE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DX_NEG",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DY_NEG",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "FRAME",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x0F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x10",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x11",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x12",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x13",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x14",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x15",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x16",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "4095",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: ROW0: offset 0x00, RW, reset 0: [15:0] top row of the sprite, bit 15 = leftmost pixel; [31:16] read 0. ROW1-ROW15 at 0x01-0x0F the same, in order\nX: offset "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:513: SPRITE_COLOR: offset 0x12, RW, reset 4095: [11:0] RGB 4:4:4 (R [11:8])"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:69: - A pixel with bit 1 outputs SPRITE_COLOR, a pixel with bit 0 outputs BG_COLOR."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/sprite_render.sv:1: // sprite_render: hit test, clipping, colour select, registered RGB444 and HS/VS.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q2",
+   "text": "The specification says reset is asynchronous and active low: CPU_RESETN is an asynchronous button, synchronised, that asserts at once and releases on the clock.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: No. The specification says reset is asynchronous and active low: CPU_RESETN is an asynchronous button, synchronised, that asserts at once and releases on th"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:530: - question: Is reset CPU_RESETN (active low, synchronous)?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_vga_sprite_top.sv:8: input  logic       CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q2",
+   "text": "The proposed default's 'synchronous' is not what the spec states.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: No. The specification says reset is asynchronous and active low: CPU_RESETN is an asynchronous button, synchronised, that asserts at once and releases on th"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:533: the clock. The proposed default''s ''synchronous'' is not what the spec states.'"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "verif/testplan.yaml:3: spec: runs/20261222-155927-6732/t2_vga_sprite_r1/spec.yaml"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/sprite_regs.sv:102: default: win_rdata <= 32'h0;",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q3",
+   "text": "CLKS_PER_BIT = 868 (the spec's parameter value).",
+   "items": [
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: CLKS_PER_BIT = 868 (the spec's parameter value). TIMEOUT_CYCLES is 100000, not 1000000. BUILD_STAMP is not specified."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:538: - question: Which values for CLKS_PER_BIT, TIMEOUT_CYCLES and BUILD_STAMP?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:18: CLKS_PER_BIT: 868"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_vga_sprite_top.sv:3: parameter int          CLKS_PER_BIT   = 868,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q3",
+   "text": "TIMEOUT_CYCLES is 100000, not 1000000.",
+   "items": [
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: CLKS_PER_BIT = 868 (the spec's parameter value). TIMEOUT_CYCLES is 100000, not 1000000. BUILD_STAMP is not specified."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:538: - question: Which values for CLKS_PER_BIT, TIMEOUT_CYCLES and BUILD_STAMP?"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:19: TIMEOUT_CYCLES: 100000"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t2_vga_sprite_top.sv:4: parameter int          TIMEOUT_CYCLES = 100000,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q3",
+   "text": "BUILD_STAMP is not specified.",
+   "items": [
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: CLKS_PER_BIT = 868 (the spec's parameter value). TIMEOUT_CYCLES is 100000, not 1000000. BUILD_STAMP is not specified."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:538: - question: Which values for CLKS_PER_BIT, TIMEOUT_CYCLES and BUILD_STAMP?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:20: BUILD_STAMP: 0"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_vga_sprite_top.sv:5: parameter logic [31:0] BUILD_STAMP    = 32'h0",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q5",
+   "text": "Under the bounce rule, a sprite with X >= 624 (or Y >= 464) is always moved toward the visible area.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: Yes. Under the bounce rule, a sprite with X >= 624 (or Y >= 464) is always moved toward the visible area. If DX_NEG = 0 it is reversed and X decreases by 1 "
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:552: answer: Yes. Under the bounce rule, a sprite with X >= 624 (or Y >= 464) is always"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:82: - A sprite with X >= 624 is always moved toward the visible area. If DX_NEG = 0"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/sprite_bounce.sv:2: // X >= 624 (Y >= 464) always moves toward the screen; 0 reverses to positive.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q5",
+   "text": "If DX_NEG = 0 it is reversed and X decreases by 1 per frame.",
+   "items": [
+    {
+     "text": "DX_NEG",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: ROW0: offset 0x00, RW, reset 0: [15:0] top row of the sprite, bit 15 = leftmost pixel; [31:16] read 0. ROW1-ROW15 at 0x01-0x0F the same, in order\nX: offset "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:517: CTRL: offset 0x14, RW, reset 1: [0] EN (sprite shown), [1] BOUNCE, [2] DX_NEG"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:80: - Reset direction is dX=+1, dY=+1 (DX_NEG=0, DY_NEG=0 in the model; CTRL reset value"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/vga_sprite_bench.py:448: # window B2: second frame start: X 624 -> 623 (reversed), Y 464 -> 463, DX_NEG = DY_NEG = 1",
+     "where": [
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q5",
+   "text": "If DX_NEG = 1 it keeps decreasing by 1 per frame, since the reversal only happens at X = 0.",
+   "items": [
+    {
+     "text": "DX_NEG",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: ROW0: offset 0x00, RW, reset 0: [15:0] top row of the sprite, bit 15 = leftmost pixel; [31:16] read 0. ROW1-ROW15 at 0x01-0x0F the same, in order\nX: offset "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:517: CTRL: offset 0x14, RW, reset 1: [0] EN (sprite shown), [1] BOUNCE, [2] DX_NEG"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:80: - Reset direction is dX=+1, dY=+1 (DX_NEG=0, DY_NEG=0 in the model; CTRL reset value"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/vga_sprite_bench.py:448: # window B2: second frame start: X 624 -> 623 (reversed), Y 464 -> 463, DX_NEG = DY_NEG = 1",
+     "where": [
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q5",
+   "text": "The same applies vertically with Y and DY_NEG.",
+   "items": [
+    {
+     "text": "DY_NEG",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: ROW0: offset 0x00, RW, reset 0: [15:0] top row of the sprite, bit 15 = leftmost pixel; [31:16] read 0. ROW1-ROW15 at 0x01-0x0F the same, in order\nX: offset "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:518: (moving left), [3] DY_NEG (moving up); the bounce logic updates [3:2]; [31:4]"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:80: - Reset direction is dX=+1, dY=+1 (DX_NEG=0, DY_NEG=0 in the model; CTRL reset value"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/vga_sprite_bench.py:448: # window B2: second frame start: X 624 -> 623 (reversed), Y 464 -> 463, DX_NEG = DY_NEG = 1",
+     "where": [
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q7",
+   "text": "FRAME, a 32-bit read-only register at offset 0x15 (reset 0) that holds the number of completed frames.",
+   "items": [
+    {
+     "text": "FRAME",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x15",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: ROW0: offset 0x00, RW, reset 0: [15:0] top row of the sprite, bit 15 = leftmost pixel; [31:16] read 0. ROW1-ROW15 at 0x01-0x0F the same, in order\nX: offset "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:521: FRAME: offset 0x15, RO, reset 0: [31:0] completed frames"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:88: - FRAME is 32 bits, read-only, and increments by 1 at each frame start (vertical"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/sprite_regs.sv:2: // bounce update and FRAME counter.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q7",
+   "text": "The proposed name FRAME_COUNT is not the spec's name; the register is called FRAME.",
+   "items": [
+    {
+     "text": "FRAME_COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "paraphrased",
+     "build": "paraphrased"
+    },
+    {
+     "text": "FRAME",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: FRAME, a 32-bit read-only register at offset 0x15 (reset 0) that holds the number of completed frames. The proposed name FRAME_COUNT is not the spec's name;"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:570: number of completed frames. The proposed name FRAME_COUNT is not the spec's name;"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:87: frame_counter:"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/sprite_regs.sv:2: // bounce update and FRAME counter.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  }
+ ],
+ "not_elicited": []
+}
