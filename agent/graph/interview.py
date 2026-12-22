@@ -23,7 +23,7 @@ import json
 import re
 from dataclasses import asdict, dataclass, field
 from pathlib import Path
-from typing import Any, Callable, Protocol
+from typing import Any, Callable, Protocol, Sequence
 
 NOT_SPECIFIED = "not specified"
 
@@ -762,6 +762,28 @@ def _norm(t: str) -> str:
     return " ".join(str(t).replace("\u2019", "'").split()).strip(" \"'`-")
 
 
+#: how a quote made of several places is taken apart, coarsest first: lines, lines joined by a bar, sentences
+_QUOTE_JOINS = (r"\n+", r"\s\|\s", r"(?<=[.;])\s+")
+
+
+def quote_found(quote: str, texts: Sequence[str]) -> bool:
+    """The quote stands word for word in one of the (normalised) ``texts``; or, brief 352, every part of it does, wherever each stands. A part is a line, a stretch
+    between bars or a sentence, tried whole before it is cut further, and needs four words to count. One part that is not there refuses the whole quote."""
+    def there(p: str) -> bool:
+        return any(p in t for t in texts)
+
+    def part(p: str, joins: tuple[str, ...]) -> bool:
+        if len(_norm(p).split()) >= 4 and there(_norm(p)):
+            return True
+        for k, j in enumerate(joins):
+            cut = [x for x in re.split(j, p) if _norm(x)]
+            if len(cut) > 1:
+                return all(part(x, joins[k + 1:]) for x in cut)
+        return False
+
+    return bool(_norm(quote)) and (there(_norm(quote)) or part(quote.strip(), _QUOTE_JOINS))
+
+
 def _yaml_strings(text: str) -> str:
     """Every string value of the YAML document, one per line: a single-quoted scalar holds ``two''s`` in the file
     and ``two's`` once parsed, and the oracle's model quotes the parsed form (07a2 fix 5 B, c10_dds_sine)."""
@@ -789,7 +811,7 @@ def _yaml_strings(text: str) -> str:
 
 class SpecOracle:
     """Answers only from a hidden full spec file. ``llm`` is a callable (system, user) -> dict with keys
-    ``answer`` and ``quote``; the quote must appear verbatim in the hidden spec, else the answer is refused and
+    ``answer`` and ``quote``; the quote must appear verbatim in the hidden spec (or every line or sentence of it), else the answer is refused and
     counted as ``not specified`` (the oracle cannot invent requirements). The hidden file never enters any
     agent's state: the oracle is outside the graph's sub-agents."""
 
@@ -814,9 +836,7 @@ class SpecOracle:
         out = self._llm(self.SYSTEM + "\n\n--- specification ---\n" + self._text,
                         json.dumps({"question": q.text, "proposed_default": q.default}))
         a, quote = str(out.get("answer", NOT_SPECIFIED)), out.get("quote")
-        if a.strip().lower() != NOT_SPECIFIED and (not quote or str(quote).strip() not in self._text
-                                                        and _norm(str(quote)) not in self._flat
-                                                        and _norm(str(quote)) not in self._decoded):
+        if a.strip().lower() != NOT_SPECIFIED and (not quote or str(quote).strip() not in self._text and not quote_found(str(quote), (self._flat, self._decoded))):
             self.log.append({"question": q.text, "refused": "quote not in the hidden spec", "raw": a})
             a, quote = NOT_SPECIFIED, None
         self.log.append({"question": q.text, "answer": a})
