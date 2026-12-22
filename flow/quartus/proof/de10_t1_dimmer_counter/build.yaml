@@ -1,0 +1,13 @@
+# brief 351 proof design: designs/t1_dimmer_counter (its Nexys A7 top and RTL, unchanged) on the DE10-Lite, built by the Quartus back
+# end through flow/run_vivado.sh (the board file's 'flow: quartus' sends it to flow/quartus/run_quartus.sh). Paths relative to the repo.
+top: de10_t1_dimmer_counter_top
+board: de10_lite
+part: 10M50DAF484C7G
+sources:
+  - shell/rtl/*.sv
+  - designs/t1_dimmer_counter/rtl/*.sv
+  - flow/quartus/proof/common/*.sv
+  - flow/quartus/proof/de10_t1_dimmer_counter/*.sv
+constraints:
+  - flow/quartus/proof/de10_t1_dimmer_counter/de10_t1_dimmer_counter.sdc
+generics: {}

@@ -1,0 +1,11 @@
+# brief 351 seeded fault 3 (an unassigned top-level pin); expected to fail the pins_assigned gate
+top: f3_unassigned_pin_top
+board: de10_lite
+part: 10M50DAF484C7G
+sources:
+  - shell/rtl/*.sv
+  - benchmark/tasks/t1_gray_stepper/ref/rtl/*.sv
+  - flow/quartus/proof/faults/f3_unassigned_pin/*.sv
+constraints:
+  - flow/quartus/proof/faults/f3_unassigned_pin/f3_unassigned_pin.sdc
+generics: {}
