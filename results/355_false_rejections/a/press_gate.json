@@ -1,0 +1,76 @@
+{
+ "date": "2026-12-22 10:43:50",
+ "design": "t1_press_classifier_r1",
+ "simulators": [
+  "icarus",
+  "verilator"
+ ],
+ "load_at_start": 2.05,
+ "gate_wall_s": 862.8,
+ "calls": [
+  {
+   "kind": "import_check",
+   "sim": null,
+   "returncode": 0,
+   "seconds": 0.84
+  },
+  {
+   "kind": "simulate",
+   "sim": "verilator",
+   "returncode": 0,
+   "seconds": 259.06
+  },
+  {
+   "kind": "import_check",
+   "sim": null,
+   "returncode": 0,
+   "seconds": 0.65
+  },
+  {
+   "kind": "simulate",
+   "sim": "icarus",
+   "returncode": 124,
+   "seconds": 600.55
+  }
+ ],
+ "gate": {
+  "ok": true,
+  "first_failure": null,
+  "sim": "verilator+icarus (partial)",
+  "text": "icarus cross-check PARTIAL: seed(s) 1, 2, 3, 4, 5, 6 passed, seed(s) 7, 8 not checked on icarus within its 600 s limit (seed 7 was running and had shown no failure); the first simulator passed every seed",
+  "cross_check": {
+   "sim": "icarus",
+   "seeds_done": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6
+   ],
+   "seeds_not_done": [
+    7,
+    8
+   ],
+   "limit_s": 600,
+   "wall_s": 600.1,
+   "in_progress": {
+    "seed": 7,
+    "test": "press_bench.test_last_saturation",
+    "sim_time_ns": 2548422.01,
+    "quiet_s": 0.0
+   },
+   "status": "partial"
+  }
+ },
+ "seeds_with_results": [
+  "seed1",
+  "seed2",
+  "seed3",
+  "seed4",
+  "seed5",
+  "seed6",
+  "seed7",
+  "seed8"
+ ]
+}
