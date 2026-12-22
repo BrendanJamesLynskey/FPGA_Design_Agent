@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import shutil
 import sys
 from pathlib import Path
 
@@ -57,13 +58,28 @@ def score(task: Path, rtl: Path, sim: str | None = None, seed: int = 1, tag: str
         nd = netlist_dir(task, rtl, work / "rtl", generics)
     except (RuntimeError, SystemExit) as e:
         return {"task": task.name, "tag": tag, "sim": sim or "icarus", "seed": seed, "rtl": str(rtl), "built": False,
-                "tests": {}, "pass": False, "error": f"GHDL netlist failed: {e}", "language": "vhdl"}
+                "tests": {}, "pass": False, "error": f"GHDL netlist failed: {e}", "language": "vhdl",
+                **_netlist_grade(rtl, work / "analyse", str(e))}
     r = run_task.run(task, nd, sim, seed, tag, build_root=work / "sim")
     r.update({"rtl": _rel(rtl), "language": "vhdl", "netlist": sorted(p.name for p in nd.iterdir()),
               "ghdl": vhdl.ghdl_version()})
     if r.get("log"):
         r["log"] = _rel(Path(r["log"]))
     return r
+
+
+def _netlist_grade(rtl: Path, work: Path, error: str) -> dict:
+    """No netlist: the design failed when GHDL cannot analyse its VHDL (or there is none), else the converter could not do its part and nothing was graded."""
+    vh = sorted(p for p in rtl.iterdir() if vhdl.is_vhdl(p))
+    if not vh:
+        return {"grade": "failed", "design_fault": "it has no VHDL file"}
+    exe = vhdl.ghdl_exe()
+    if exe is None:
+        return {"grade": "not graded", "reason": "GHDL is not installed"}
+    work.mkdir(parents=True, exist_ok=True)
+    r = vhdl._run([exe, "-a", f"--std={vhdl.STD}", "-fsynopsys", f"--workdir={work}", *map(str, vhdl.order_vhdl(vh))], ROOT)
+    fault = "its own VHDL does not compile: " + (r.stderr or r.stdout).strip()[:600] if r.returncode else ""
+    return {"grade": "failed", "design_fault": fault} if fault else {"grade": "not graded", "reason": f"no netlist to grade: {error}"[:600]}
 
 
 def _rel(p: Path) -> str:
@@ -89,9 +105,9 @@ def main() -> int:
         a.json.write_text(json.dumps(r, indent=2) + "\n")
     for t, ok in r["tests"].items():
         print(f"  {'PASS' if ok else 'FAIL'}  {t}")
-    print(f"{r['task']} [{r['tag']}, {r['sim']}, VHDL via GHDL netlist]: {'PASS' if r['pass'] else 'FAIL'}"
+    print(f"{r['task']} [{r['tag']}, {r['sim']}, VHDL via GHDL netlist]: {({'passed': 'PASS', 'failed': 'FAIL'}).get(r['grade'], 'NOT GRADED')}"
           f" ({sum(r['tests'].values())}/{len(r['tests'])} tests){'; ' + r['error'] if 'error' in r else ''}")
-    return 0 if r["pass"] else 1
+    return {"passed": 0, "failed": 1}.get(r["grade"], 2)
 
 
 if __name__ == "__main__":

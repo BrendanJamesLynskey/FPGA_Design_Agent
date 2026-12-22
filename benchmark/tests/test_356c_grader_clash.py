@@ -74,7 +74,7 @@ def test_a_shell_module_is_the_graders_too(tmp_path: Path) -> None:
     rtl = _rtl(tmp_path, sync2__sv="module sync2; endmodule\n", mine__sv="module mine; endmodule\n")
     srcs, replaced = run_task.use_grader_modules(run_task.sources(QSPI, rtl), rtl, tmp_path / "work")
     assert [r["module"] for r in replaced] == ["sync2"]
-    assert run_task.modules_in(next(s for s in srcs if s.name == "sync2.sv" and "work" in str(s)).read_text()) == []
+    assert run_task.modules_in((tmp_path / "work" / "sync2.sv").read_text()) == [] and tmp_path / "work" / "sync2.sv" in srcs
 
 
 @pytest.mark.parametrize("result,grade", [
@@ -96,8 +96,19 @@ def test_a_score_file_from_before_is_read_the_same_way() -> None:
 
 
 def test_every_reader_keeps_the_two_cases_apart() -> None:
-    """A reader that turns the result into its own record must carry the grade on, not only `pass`."""
-    for f in ("agent/graph/closure_task.py", "benchmark/drills/lib/grade_fsm.py", "benchmark/tools/check_task.py", "flow/vhdl_score.py",
-              "tools/run_record.py", "results/36_skill_routing/e2e.py", "results/42_workflows/driver.py",
-              *(f"benchmark/v2/runs/b82p{i}/driver.py" for i in range(2, 7))):
-        assert "grade" in (ROOT / f).read_text().replace("grade_fsm", "").replace("grader", "").replace("upgrade", ""), f
+    """A live reader that turns the result into its own record carries the grade on, not only `pass`. The drivers of finished sets
+    (results/36_*, results/42_*, benchmark/v2/runs/) are records of what was run, with the old scorer pinned, and stay as they were."""
+    for f in ("agent/graph/closure_task.py", "benchmark/drills/lib/grade_fsm.py", "benchmark/tools/check_task.py", "flow/vhdl_score.py"):
+        assert "grade_of(" in (ROOT / f).read_text() or '"grade"' in (ROOT / f).read_text(), f
+    assert "use_grader_modules(" in (ROOT / "benchmark/drills/lib/sim_enable_check.py").read_text()
+    from tools import run_record
+    assert run_record.hidden_result({"score": {"pass": False, "tests": {}, "grade": "not graded"}})[0] == run_record.UNKNOWN
+    assert run_record.hidden_result({"score": {"pass": False, "tests": {"a": False}, "grade": "failed"}})[0] is False
+    assert run_record.hidden_result({"score": {"pass": False, "tests_passed": 0, "tests_total": 0}})[0] is False      # an old record keeps its outcome
+
+
+def test_a_mutant_that_was_never_graded_is_not_called_killed(tmp_path: Path, monkeypatch) -> None:
+    from benchmark.tools import check_task
+    monkeypatch.setattr(run_task, "run", lambda *a, **k: {"built": False, "tests": {}, "pass": False, "grade": "not graded"})
+    r = check_task.check(ROOT / "benchmark" / "tasks" / "t1_gray_stepper", "icarus", {"mutants"}, tmp_path)
+    assert r["mutants_total"] and r["mutants_killed"] == 0
