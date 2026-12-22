@@ -38,6 +38,7 @@ from typing import Any, Callable, TypedDict
 
 import yaml
 
+from agent.core.boards import left_to_right_note
 from agent.core import Session, dispatch
 from agent.core.runner import ContainerRunner, LocalRunner, container_available
 from agent.core.session import ROOT
@@ -1061,6 +1062,7 @@ def run_role(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (),
     n = next((st.n for st in MACHINE if st.name == rt.session.stage), -1)
     allowed = role_tools(role, n, rt.cfg.verif_level, allowed)
     allowed, prompt = with_skill_routing(rt, allowed, prompt)
+    prompt += left_to_right_note(getattr(rt.cfg, "board", None))             # brief 356: here, not at each call, so no role, repair or later stage can miss it
     if getattr(rt.cfg, "concurrency", "off") == "on" and n == 2 and role in ("model", "tests", "rtl"):
         allowed = tuple(dict.fromkeys([*allowed, "bus"]))       # brief 265: read the others' checkpoints, post a note, wait for one
     if "H9" in rt.cfg.arms and "report" in allowed:          # brief 42 H9: typed digests beside the raw report tool
