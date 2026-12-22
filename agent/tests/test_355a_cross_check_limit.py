@@ -12,6 +12,7 @@ import pytest
 
 from agent.core import tools as tl
 from agent.core.runner import LocalRunner, RunResult
+from agent.core.session import ROOT, Session
 from agent.graph import repair, run as gr
 from agent.graph import repair_memory as rm
 from agent.graph.stages import MACHINE, classify, exit_check, route_failure
@@ -28,6 +29,11 @@ def unit(seed, ok=True, module="bench"):
 def hang(**kw):
     return {"limit_s": 600.0, "reason": "cap", "wall_s": 600.4, "test": {"name": "bench.t", "index": 3, "of": 16}, "sim_time_ns": 40.0, "sim_time_advancing": True,
             "quiet_s": 5.0, "longest_quiet_s": 15.0, "failed": [], "failed_text": "", "tail": "log tail", **kw}
+
+
+def test_a_hang_record_after_pytests_progress_dots_is_read():
+    """As 333's press classifier printed it: six passed seeds, then the record on the same line. It was not recognised, so the gate said only "simulate not passing"."""
+    assert tl._parse_hang("......FDA_HANG " + json.dumps(hang()) + "\n")["reason"] == "cap"
 
 
 class JournalRunner(FakeRunner):
@@ -128,6 +134,14 @@ def test_the_cap_landing_on_a_quiet_simulation_is_not_read_as_out_of_time(sessio
     assert not g["ok"] and g.get("kind") != "time_limit"
     g = gate(session, [*unit(1), *unit(2), *unit(3, None)], capped(quiet_s=60.0, longest_quiet_s=50.0))       # a bench with long quiet tests
     assert g["ok"] and g["cross_check"]["in_progress"]["quiet_s"] == 60.0
+    g = gate(session, unit(1, None), capped(quiet_s=200.0, longest_quiet_s=20.0))      # no seed done, no stall stop: it fails either way, and never as the RTL's
+    assert not g["ok"] and g["kind"] == "time_limit"
+
+
+def test_a_run_made_twice_must_finish_twice(session, both):
+    first = [*unit(1), *unit(1), *unit(2)]
+    g = gate(session, unit(1), capped(), first)
+    assert not g["ok"] and g["kind"] == "time_limit"
 
 
 def test_the_first_simulators_cap_is_unchanged(session, both, monkeypatch):
@@ -236,7 +250,9 @@ class TwoSims(LocalRunner):
 def counter(session, both, monkeypatch):
     if shutil.which("iverilog") is None:
         pytest.skip("needs Icarus")
-    d = session.design
+    d, root = session.design, session.root
+    (root / "flow").unlink()                              # a real copy, not the link: cocotb_run finds its root from its own path, and the watchdog reads <root>/build
+    shutil.copytree(ROOT / "flow", root / "flow", ignore=shutil.ignore_patterns("tests", "__pycache__", "build"))
     for p in (d / "rtl", d / "tests", d / "verif"):
         shutil.rmtree(p, ignore_errors=True)
         p.mkdir()

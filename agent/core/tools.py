@@ -621,11 +621,13 @@ def simulate(s: Session, sim: str = "auto", coverage: bool = False) -> dict:
     # an old result is never read as the new one.
     results = s.design / "build" / "verif" / "sim"
     shutil.rmtree(results, ignore_errors=True)
+    journal = sim_journal(s.design)          # brief 355: which seeds a run finished, readable when the cap cuts it
+    journal.unlink(missing_ok=True)
     rec_env: dict[str, str] = {}
     if "R3" in s.harness_arms and not coverage:        # brief 213 (R3): record what the bench feeds model.Model, for the fresh-stimulus regrade
         from flow.divergence import record_env
         rec_env = record_env(s.design)
-    r = s.runner.run("simulate", argv, s.root, {"SIM": sim, "FDA_SIM_RESULTS_DIR": _rel(s, results),
+    r = s.runner.run("simulate", argv, s.root, {"SIM": sim, "FDA_SIM_RESULTS_DIR": _rel(s, results), "FDA_SIM_JOURNAL": _rel(s, journal),
                                                 **({"FDA_COVERAGE": "1"} if coverage else {}), **rec_env},
                      timeout=limit + 90)
     out = _text_out(r)
@@ -663,6 +665,11 @@ SIM_WALL_CAP_S = 600
 SIM_STALL_S = 300
 
 
+def sim_journal(design: Path) -> Path:
+    """Brief 355: the per-run journal of the last ``simulate`` call (rows written by ``flow/cocotb_run.py``)."""
+    return design / "build" / "verif" / "sim_journal.jsonl"
+
+
 def sim_wall_cap(coverage: bool = False) -> int:
     """The wall-clock limit of one ``simulate`` call: the named cap (doubled with coverage, which runs a longer build), never above 1500 s."""
     try:
@@ -686,7 +693,7 @@ def _baseline(design: Path, sim: str) -> float | None:
 
 
 def _parse_hang(out: str) -> dict | None:
-    m = re.search(r"^FDA_HANG (\{.*\})\s*$", out, re.M)
+    m = re.search(r"FDA_HANG (\{.*\})\s*$", out, re.M)        # not anchored to the line's start: pytest's progress dots come before it ("......FDA_HANG", brief 355)
     if not m:
         return None
     try:
