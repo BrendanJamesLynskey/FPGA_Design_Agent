@@ -10,5 +10,24 @@ Code, tests with synthetic fixtures and documents. How it works, what each gate 
   `333a2_p2_bram_rom_r1`, changed after the corpus was made, so that run is not replayed. The requests a Vivado run sends are identical (the request golden
   is unchanged).
 
-Reproduce: `.venv/bin/python -m pytest -q agent/tests/test_352_*.py flow/tests/test_352_*.py` and
-`.venv/bin/python -m flow.gate_replay --expect results/352_quartus_agent/expect.yaml`.
+## Records
+
+- [expect.yaml](expect.yaml): the replay prediction, written before the replay.
+- [gate_replay.txt](gate_replay.txt): the replay output.
+- The Quartus build records and the agent's run records are not in this repository (see above).
+
+## Reproduce
+
+```
+.venv/bin/python -m pytest -q agent/tests/test_352_*.py flow/tests/test_352_*.py
+.venv/bin/python -m flow.gate_replay --expect results/352_quartus_agent/expect.yaml
+```
+
+The tests that read the private prompts are skipped where those are not available.
+
+## Known gaps and limits
+
+- A pass on this board covers fewer checks than a Vivado pass; the list is in the document above and in every run's summary.
+- The clock-crossing, reset and structure rules are judged on a stand-in family, because Design Assistant does not support MAX 10.
+- The MAX 10 knowledge the roles read is uncurated.
+- Nothing is programmed onto a board (brief 353).
