@@ -2,7 +2,7 @@
 
 Brief 351 added a second vendor's flow behind the same build entry point and the same `gates.json` schema as the Vivado flow. It builds
 designs for the Terasic DE10-Lite (MAX 10 `10M50DAF484C7G`) with Quartus Prime Lite 25.1std. Brief 352 made the
-agent's stages follow the board's vendor, so the agent can target this board; nothing is programmed onto a board (brief 353). How well the agent
+agent's stages follow the board's vendor, so the agent can target this board; the programming and bring-up path is built and tested against a fake programmer and a fake serial port, and no board has been programmed with it yet (brief 353). How well the agent
 does on it is not published (next paragraph), and a pass on this board covers fewer checks than a Vivado pass: see "What a run is not judged on".
 
 **Published figures.** The Quartus Prime licence (section 2.2.8) does not allow anyone to publish or disclose the results of
@@ -62,7 +62,7 @@ From `build.yaml` (the keys the Vivado flow reads: `top`, `part`, `board`, `sour
 is the largest single tool, not their sum), the scope's peak charged and anonymous memory, swap and cap hits (cgroup, polled every 2 s,
 as `run_vivado.sh` does), the Quartus version, the git commit, the build stamp, and the `.sof` file with its size and SHA-256. The SHA-256
 is what the stage-9 hardware approval is bound to (brief 352). The assembler also writes a `.pof` (the configuration flash image);
-it is a by-product and must never be programmed without the owner's explicit yes (house rules).
+it is a by-product and must never be programmed without the owner's explicit yes (house rules); this flow has no option that writes it.
 
 There is no build cache on this path: every run rebuilds from scratch (`build/base` is removed first).
 
@@ -127,7 +127,7 @@ The tests are seeded faults in synthetic form: a missing synchroniser, a raw res
 | Constraints (3) | `board_constraints` writes `design.sdc`: the board clock, `derive_clock_uncertainty`, and false paths on the asynchronous inputs and slow outputs the board file names. An `.xdc` listed or lying in the design is an error (rule FDA-SDC-1). Code: `agent/core/constraints_sdc.py` |
 | Roles' instructions | the constraints, clock-crossing and stage 9 instructions, the tool descriptions and the knowledge skills are chosen by the board's vendor. A test assembles every role's request for this board and fails on AMD-only advice (`agent/tests/test_352_vendor_advice.py`) |
 | Stages 4 to 8 | judged on the gates above. Every stage also needs `build_matches_design`: it fails when the design has an `.xdc`, an SDC command outside the allow-list or a wrong or missing board clock, or when the sources or constraints changed after the reports were made. A failed gate goes to its owner: pins, clocks and unconstrained paths to the constraints stage; synthesis errors, crossings, resets, structure and timing to the RTL. There is no separate placement stage: it is judged by the routed result |
-| Stage 9 | one build. It stops for the owner's approval, bound to the SHA-256 of the `.sof`. An approved run stops and says that programming is not available; nothing is sent to a board |
+| Stage 9 | one build. It stops for the owner's approval, bound to the SHA-256 of the `.sof`. An approved run loads that `.sof` into SRAM, checks the board over the UART and records it (see "On the board"). With no board, no adapter or a load that was not confirmed it stops with the reason, and asks for no repair of the design |
 | `check` tool | the checks that read the sources only; it never starts Vivado here |
 
 ### What a run is not judged on
@@ -174,9 +174,66 @@ Seeded faults (each must fail the named gate): `faults/f1_unconstrained_clock` (
 - An `analysis` proof in `verif/testplan.yaml` must name a gate from the table above. V1 refuses any other name on these boards, because the requirement could never
   pass at stage 9.
 
+## On the board
+
+```
+python3 flow/bringup.py designs/<name> --board de10_lite --approved-sha256 <SHA-256 of build/base/<top>.sof> [--identity-only]
+```
+
+In an agent run stage 9 gives the command the hash of the owner's approval. `flow/quartus/bringup.py` runs these steps and stops at the first that fails:
+
+| Step | Passes when |
+|---|---|
+| `build_ok` | the build's gates pass; its sources and constraints are the ones on disk; it carries a `BUILD_STAMP`; the `.sof` is an SRAM image for this device and has the approved SHA-256; the RTL's `DESIGN_ID` is the spec's |
+| `discover` | the board lock is free; `jtagconfig` lists one cable, the recorded one, with one device, whose JTAG ID is the board file's; the named serial adapter is present and is not another board's |
+| `program_base` | `quartus_pgm` loaded a private copy of the checked file, and its output says so line by line: the cable, the file and its checksum, the JTAG ID, one device configured, no errors. Exit code 0 without those lines is a failure |
+| `identity` | over the UART: `DESIGN_ID`, `BUILD_STAMP`, and four patterns through the scratch register |
+| `uart_tests` | the design's `tests/test_*_hw.py`. `--identity-only` leaves this out, for a design that has none, and the record says so |
+| `still_alive` | after two seconds: the same identity, the scratch value kept, no UART errors counted |
+
+Only a failure of the design's own tests (`design_fault`) sends an agent run back to its RTL. Every load and refusal is a line in `hw_audit.jsonl` in the log directory. `flow/quartus/program_sof.py` is
+the one place that starts the programmer; it accepts no `.pof`, `.jic` or `.rpd`, under any name, and has no flash, erase, key or fuse option.
+
+### Local set-up
+
+The board is named in `~/.config/fpga_design_agent/boards.yaml` (never committed). Neither value is searched for:
+
+```yaml
+boards:
+  de10_lite:
+    cable: "USB-Blaster [1-5]"        # as jtagconfig prints it; the numbers are the USB socket, so they change when the board moves to another one
+    uart: /dev/serial/by-id/usb-...   # the USB-UART adapter, by its stable name
+```
+
+The USB-Blaster needs a udev rule on Linux. The vendor's own note (`quartus/drivers/linux_drivers_install_instruction.txt`) gives a file `/etc/udev/rules.d/92-usbblaster.rules` with one line for each cable type; the first
+USB-Blaster is USB ID 09fb:6001.
+
+### The UART adapter
+
+The board has no USB-UART. The test shell's UART is on the Arduino header at 115200 baud, 3.3 V. Three wires, and never the adapter's supply pin:
+
+| Signal | DE10-Lite | Raspberry Pi Debug Probe, "U" cable | Raspberry Pi Pico with the `debugprobe_on_pico` firmware |
+|---|---|---|---|
+| host to FPGA | Arduino IO0 (pin AB5, marked RXD) | orange (TX, output from the probe) | GP4 (UART1 TX) |
+| FPGA to host | Arduino IO1 (pin AB6, marked TXD) | yellow (RX, input to the probe) | GP5 (UART1 RX) |
+| ground | Arduino GND | black | GND |
+
+Sources: DE10-Lite manual v1.7 pages 32 and 33 (Figure 3-19, Table 3-8); Raspberry Pi's Debug Probe documentation and product brief (nominal I/O 3.3 V); *Getting started with Raspberry Pi Pico*, Appendix A
+(PDF pages 18 and 19); Pico datasheet (I/O fixed at 3.3 V, PDF page 4).
+
+**Never 5 V logic.** The Arduino pins go straight to the FPGA. The MAX 10 datasheet's highest recommended input is 3.6 V (Table 8) and its absolute maximum is 4.12 V (Table 4), so a 5 V adapter exceeds the absolute maximum and can damage the
+pin for good. Check that an adapter with a voltage jumper is on 3.3 V before it is connected. The supply rule, with page numbers, is the `supply` block of `boards/de10_lite/board.yaml`.
+
+### What the board can prove
+
+`BUILD_STAMP` is a hash of the sources and constraints. It shows which design was built, not which file was loaded: two builds of the same sources have the same stamp. `BUILD_ID` (register 0x05) is AMD's `USR_ACCESS` word and reads 0
+here. The exact file is tied down only at the moment of loading, by the SHA-256 check and by the checksum the programmer prints, which must be the one stored in the `.sof`. The smallest way to close the gap, with no change to
+the register map, is to read the device's JTAG USERCODE after loading: Quartus sets it to that same checksum by default. That is proposed, not built.
+
 ## What is not covered
 
-- Programming (`quartus_pgm`, the `.sof` over the on-board USB-Blaster) and anything on the board (brief 353).
+- A result from a board: the path in "On the board" has been run against fakes only.
+- On the board: any reading of temperature or voltage, any capture from inside the FPGA, and any proof of the exact file after it is loaded (see "What the board can prove").
 - Debug: no Signal Tap variant.
 - CDC: Quartus has no report_cdc counterpart here, only the structure rules above; the RTL's `ASYNC_REG` attribute is not recognised by Quartus (warning 10335), so
   synchroniser chains are not marked for the timing analyser's metastability analysis. A Quartus-side synchroniser marking is open.
