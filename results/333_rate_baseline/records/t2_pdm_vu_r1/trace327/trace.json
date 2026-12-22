@@ -1,0 +1,1447 @@
+{
+ "run": "results/333_rate_baseline/records/t2_pdm_vu_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": false
+ },
+ "gates_ok": false,
+ "stop": "stage 0 visited more than 4 times; last failing gate: spec_signed (failing line: registers.map has registers at offsets the answered register map does not list (0x02): the answer is the whole map, remove them)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "I'd like a simple sound-level meter on the Nexys A7-100T using its PDM microphone, shown as a bar graph on the 16 LEDs, with the numbers readable over the test shell.",
+   "items": [
+    {
+     "text": "PDM",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: Sound-level meter from the PDM microphone"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "Clock the microphone from the 100 MHz board clock divided down (a parameter sets the half period of M_CLK in",
+   "items": [
+    {
+     "text": "M_CLK",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "100 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:10: note: single system clock; M_CLK is a divided-down output toggled by a counter,"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "clocks; about 2.5 MHz on the board).",
+   "items": [
+    {
+     "text": "2.5 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:121: M_CLK_period_cycles: 2*CLK_HALF CLK100MHZ cycles (40 by default, 2.5 MHz)"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "Use the microphone channel that has M_LRSEL driven high, and take the data on the correct clock edge for that channel.",
+   "items": [
+    {
+     "text": "M_LRSEL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:41: - name: M_LRSEL"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "Count the ones in each block of a fixed number of bits (a parameter). Silence gives about half ones, so the level",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:9: - Count the ones in each block of a fixed number of bits (a parameter). Silence gives about half ones, so the level"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "of a block is how far the count is from half the block size.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:10: of a block is how far the count is from half the block size."
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "Keep a peak value that holds for a while after a loud block and then falls back slowly; how long it holds and how",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:11: - Keep a peak value that holds for a while after a loud block and then falls back slowly; how long it holds and how"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "fast it falls should be settable.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:12: fast it falls should be settable."
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "Registers for the level, the peak (which I can reset), the settings, and how many blocks have gone by.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:14: - Registers for the level, the peak (which I can reset), the settings, and how many blocks have gone by."
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R10",
+   "source": "request",
+   "question": null,
+   "text": "Design ID \"PDMV\".",
+   "items": [
+    {
+     "text": "PDMV",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:92: - The design ID reads the ASCII value PDMV."
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R11",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t2_pdm_vu_top`, ports named as in the board's master XDC (`M_CLK`, `M_DATA`, `M_LRSEL`, `LED`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `CLK_HALF` (M_CLK half period in clocks) and `WINDOW` (bits per block, a multiple of 32) as top-level parameters.",
+   "items": [
+    {
+     "text": "t2_pdm_vu_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "M_CLK",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "M_DATA",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "M_LRSEL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "LED",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "CLK100MHZ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "CLK_HALF",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "WINDOW",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t2_pdm_vu_top"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "CTRL: offset 0x00, RW, reset 264: [7:0] HOLD (blocks), [11:8] DECAY (per block); [31:12] read 0 LEVEL: offset 0x01, RO, reset 0: [15:0] level of the last block PEAK: offset 0x02, RO + write clears, reset 0: [15:0] peak; any write sets it (and the hold) to 0 ONES: offset 0x03, RO, reset 0: [15:0] ones in the last block BLOCKS: offset 0x04, RO, reset 0: [31:0] blocks completed since reset shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x05-0x7F read 0; writes to them and to RO registers are ignored",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "HOLD",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "DECAY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "LEVEL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "PEAK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "ONES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "BLOCKS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "0x05",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "not reached"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 264: [7:0] HOLD (blocks), [11:8] DECAY (per block); [31:12] read 0\nLEVEL: offset 0x01, RO, reset 0: [15:0] level of the last bl"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:454: answer: 'CTRL: offset 0x00, RW, reset 264: [7:0] HOLD (blocks), [11:8] DECAY (per"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:96: name: CTRL"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q2",
+   "text": "Reset is active low on CPU_RESETN (pin C12).",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is active low on CPU_RESETN (pin C12). It is an asynchronous button input: it asserts immediately and releases on the clock. On reset, registers go to"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:474: answer: 'Reset is active low on CPU_RESETN (pin C12). It is an asynchronous button"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:13: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q2",
+   "text": "It is an asynchronous button input: it asserts immediately and releases on the clock.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is active low on CPU_RESETN (pin C12). It is an asynchronous button input: it asserts immediately and releases on the clock. On reset, registers go to"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:475: input: it asserts immediately and releases on the clock. On reset, registers go"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:16: style: asynchronous assertion, synchronous release on CLK100MHZ (button input passed"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": "summary",
+   "final": "changed"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q2",
+   "text": "On reset, registers go to their reset values: CTRL = 0x108 (HOLD = 8, DECAY = 1), and LEVEL, PEAK, ONES and BLOCKS = 0.",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "HOLD",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "DECAY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "LEVEL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "PEAK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "ONES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "BLOCKS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "0x108",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 264: [7:0] HOLD (blocks), [11:8] DECAY (per block); [31:12] read 0\nLEVEL: offset 0x01, RO, reset 0: [15:0] level of the last bl"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:454: answer: 'CTRL: offset 0x00, RW, reset 264: [7:0] HOLD (blocks), [11:8] DECAY (per"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:96: name: CTRL"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q2",
+   "text": "M_CLK goes low, and the first block starts with the first sample after reset.",
+   "items": [
+    {
+     "text": "M_CLK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is active low on CPU_RESETN (pin C12). It is an asynchronous button input: it asserts immediately and releases on the clock. On reset, registers go to"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:477: and BLOCKS = 0. M_CLK goes low, and the first block starts with the first sample"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:10: note: single system clock; M_CLK is a divided-down output toggled by a counter,"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q2",
+   "text": "The spec does not give a reset value for the LED outputs, so the proposed 'LED all off' is not specified and should not be assumed.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is active low on CPU_RESETN (pin C12). It is an asynchronous button input: it asserts immediately and releases on the clock. On reset, registers go to"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:478: after reset. The spec does not give a reset value for the LED outputs, so the"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:446: - text: LED reset value is all off."
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q3",
+   "text": "The top module name is fixed as t2_pdm_vu_top.",
+   "items": [
+    {
+     "text": "t2_pdm_vu_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: The top module name is fixed as t2_pdm_vu_top. The spec does not fix file names or paths, so rtl/t2_pdm_vu_top.sv is not confirmed by the specification."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:484: - question: Are the top module name t2_pdm_vu_top and the file names fixed?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t2_pdm_vu_top"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q3",
+   "text": "The spec does not fix file names or paths, so rtl/t2_pdm_vu_top.sv is not confirmed by the specification.",
+   "items": [
+    {
+     "text": "t2_pdm_vu_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: The top module name is fixed as t2_pdm_vu_top. The spec does not fix file names or paths, so rtl/t2_pdm_vu_top.sv is not confirmed by the specification."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:484: - question: Are the top module name t2_pdm_vu_top and the file names fixed?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t2_pdm_vu_top"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q4",
+   "text": "The falling edge of M_CLK.",
+   "items": [
+    {
+     "text": "M_CLK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is active low on CPU_RESETN (pin C12). It is an asynchronous button input: it asserts immediately and releases on the clock. On reset, registers go to"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:477: and BLOCKS = 0. M_CLK goes low, and the first block starts with the first sample"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:10: note: single system clock; M_CLK is a divided-down output toggled by a counter,"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q4",
+   "text": "The spec says the sample of each M_CLK cycle is the synchronised M_DATA value on the clock at which the design drives M_CLK from 1 to 0.",
+   "items": [
+    {
+     "text": "M_CLK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "M_DATA",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is active low on CPU_RESETN (pin C12). It is an asynchronous button input: it asserts immediately and releases on the clock. On reset, registers go to"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:477: and BLOCKS = 0. M_CLK goes low, and the first block starts with the first sample"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:10: note: single system clock; M_CLK is a divided-down output toggled by a counter,"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q4",
+   "text": "The proposed default's reference to the ADMP421 and the 'right channel' is not in this spec and is not used.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: The falling edge of M_CLK. The spec says the sample of each M_CLK cycle is the synchronised M_DATA value on the clock at which the design drives M_CLK from "
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:494: from 1 to 0. The proposed default's reference to the ADMP421 and the 'right channel'"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:169: text: No ADMP421 or right-channel rule is used to choose the sampling edge."
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": "summary",
+   "final": "changed"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q5",
+   "text": "Reset value of CTRL is 0x108, which gives HOLD = 8 blocks ([7:0] = 0x08) and DECAY = 1 per block ([11:8] = 0x1).",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "HOLD",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "DECAY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "0x108",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "0x08",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "0x1",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 264: [7:0] HOLD (blocks), [11:8] DECAY (per block); [31:12] read 0\nLEVEL: offset 0x01, RO, reset 0: [15:0] level of the last bl"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:454: answer: 'CTRL: offset 0x00, RW, reset 264: [7:0] HOLD (blocks), [11:8] DECAY (per"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:96: name: CTRL"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q5",
+   "text": "HOLD is counted in blocks and DECAY is per block.",
+   "items": [
+    {
+     "text": "HOLD",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "DECAY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 264: [7:0] HOLD (blocks), [11:8] DECAY (per block); [31:12] read 0\nLEVEL: offset 0x01, RO, reset 0: [15:0] level of the last bl"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:454: answer: 'CTRL: offset 0x00, RW, reset 264: [7:0] HOLD (blocks), [11:8] DECAY (per"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:75: LEVEL and the hold timer is reloaded from HOLD."
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A14",
+   "source": "answer",
+   "question": "q5",
+   "text": "The proposed default of 64 blocks and 4 is not what the specification gives.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: Reset value of CTRL is 0x108, which gives HOLD = 8 blocks ([7:0] = 0x08) and DECAY = 1 per block ([11:8] = 0x1). HOLD is counted in blocks and DECAY is per "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:503: per block. The proposed default of 64 blocks and 4 is not what the specification"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:70: - BLOCKS increments by 1 at the end of each block and wraps at 32 bits."
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A15",
+   "source": "answer",
+   "question": "q6",
+   "text": "The spec sets evenly spaced thresholds: LED[i] lights when LEVEL >= (i+1)*WINDOW/32 for i = 0..15, so the bar is linear in LEVEL, with all 16 lit at LEVEL = WINDOW/2.",
+   "items": [
+    {
+     "text": "LEVEL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    },
+    {
+     "text": "WINDOW",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 264: [7:0] HOLD (blocks), [11:8] DECAY (per block); [31:12] read 0\nLEVEL: offset 0x01, RO, reset 0: [15:0] level of the last bl"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:457: LEVEL: offset 0x01, RO, reset 0: [15:0] level of the last block"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:68: - At the end of a block, ONES holds the count and LEVEL = absolute value of (count"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A16",
+   "source": "answer",
+   "question": "q6",
+   "text": "The spec gives no separate rounding rule and does not state the floor(level*16/(WINDOW/2)) formula, so the proposed default is not confirmed.",
+   "items": [
+    {
+     "text": "WINDOW",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: The spec sets evenly spaced thresholds: LED[i] lights when LEVEL >= (i+1)*WINDOW/32 for i = 0..15, so the bar is linear in LEVEL, with all 16 lit at LEVEL ="
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:510: answer: 'The spec sets evenly spaced thresholds: LED[i] lights when LEVEL >= (i+1)*WINDOW/32"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:20: WINDOW: 4096"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A17",
+   "source": "answer",
+   "question": "q6",
+   "text": "The only rule is the >= comparison against each threshold.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: The spec sets evenly spaced thresholds: LED[i] lights when LEVEL >= (i+1)*WINDOW/32 for i = 0..15, so the bar is linear in LEVEL, with all 16 lit at LEVEL ="
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:513: formula, so the proposed default is not confirmed. The only rule is the >= comparison"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:64: - The sample of each M_CLK cycle is the synchronised M_DATA value on the CLK100MHZ"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A18",
+   "source": "answer",
+   "question": "q6",
+   "text": "At the board value WINDOW = 4096, WINDOW/32 = 128 is exact, so no rounding arises there.",
+   "items": [
+    {
+     "text": "WINDOW",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: The spec sets evenly spaced thresholds: LED[i] lights when LEVEL >= (i+1)*WINDOW/32 for i = 0..15, so the bar is linear in LEVEL, with all 16 lit at LEVEL ="
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:510: answer: 'The spec sets evenly spaced thresholds: LED[i] lights when LEVEL >= (i+1)*WINDOW/32"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:20: WINDOW: 4096"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A19",
+   "source": "answer",
+   "question": "q6",
+   "text": "For other WINDOW values, the spec does not say how a non-integer threshold is handled.",
+   "items": [
+    {
+     "text": "WINDOW",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: The spec sets evenly spaced thresholds: LED[i] lights when LEVEL >= (i+1)*WINDOW/32 for i = 0..15, so the bar is linear in LEVEL, with all 16 lit at LEVEL ="
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:510: answer: 'The spec sets evenly spaced thresholds: LED[i] lights when LEVEL >= (i+1)*WINDOW/32"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:20: WINDOW: 4096"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A20",
+   "source": "answer",
+   "question": "q7",
+   "text": "The spec gives the design a reset input: CPU_RESETN, an active-low, asynchronous, synchronised button.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is active low on CPU_RESETN (pin C12). It is an asynchronous button input: it asserts immediately and releases on the clock. On reset, registers go to"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:474: answer: 'Reset is active low on CPU_RESETN (pin C12). It is an asynchronous button"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:13: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A21",
+   "source": "answer",
+   "question": "q7",
+   "text": "Asserting it registers the design to its reset values (M_CLK low, and the first block starts with the first sample after reset).",
+   "items": [
+    {
+     "text": "M_CLK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "not reached"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is active low on CPU_RESETN (pin C12). It is an asynchronous button input: it asserts immediately and releases on the clock. On reset, registers go to"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:477: and BLOCKS = 0. M_CLK goes low, and the first block starts with the first sample"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:10: note: single system clock; M_CLK is a divided-down output toggled by a counter,"
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A22",
+   "source": "answer",
+   "question": "q7",
+   "text": "The proposed default, reprogram with no reset input, contradicts this.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: Not reprogramming. The spec gives the design a reset input: CPU_RESETN, an active-low, asynchronous, synchronised button. Asserting it registers the design "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:527: after reset). The proposed default, reprogram with no reset input, contradicts"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:422: text: The design has a reset input, CPU_RESETN."
+    },
+    "build": {
+     "status": "not reached",
+     "evidence": ""
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  }
+ ],
+ "not_elicited": []
+}

@@ -1,0 +1,215 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I'd like a simple sound-level meter on the Nexys A7-100T using its PDM microphone, shown as a bar graph on the 16 LEDs, with the numbers readable over the test shell.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-02",
+   "text": "Clock the microphone from the 100 MHz board clock divided down (a parameter sets the half period of M_CLK in",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "clocks; about 2.5 MHz on the board).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "Use the microphone channel that has M_LRSEL driven high, and take the data on the correct clock edge for that channel.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "Count the ones in each block of a fixed number of bits (a parameter). Silence gives about half ones, so the level",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "of a block is how far the count is from half the block size.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "Keep a peak value that holds for a while after a loud block and then falls back slowly; how long it holds and how",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "fast it falls should be settable.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "LEDs: a bar graph of the level, all 16 lit at full scale.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-10",
+   "text": "Registers for the level, the peak (which I can reset), the settings, and how many blocks have gone by.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "Design ID \"PDMV\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "Test hooks: top module `t2_pdm_vu_top`, ports named as in the board's master XDC (`M_CLK`, `M_DATA`, `M_LRSEL`, `LED`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `CLK_HALF` (M_CLK half period in clocks) and `WINDOW` (bits per block, a multiple of 32) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "CTRL: offset 0x00, RW, reset 264: [7:0] HOLD (blocks), [11:8] DECAY (per block); [31:12] read 0 LEVEL: offset 0x01, RO, reset 0: [15:0] level of the last block PEAK: offset 0x02, RO + write clears, reset 0: [15:0] peak; any write sets it (and the hold) to 0 ONES: offset 0x03, RO, reset 0: [15:0] ones in the last block BLOCKS: offset 0x04, RO, reset 0: [31:0] blocks completed since reset shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x05-0x7F read 0; writes to them and to RO registers are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "Reset is active low on CPU_RESETN (pin C12).",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "It is an asynchronous button input: it asserts immediately and releases on the clock.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "On reset, registers go to their reset values: CTRL = 0x108 (HOLD = 8, DECAY = 1), and LEVEL, PEAK, ONES and BLOCKS = 0.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "M_CLK goes low, and the first block starts with the first sample after reset.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "The spec does not give a reset value for the LED outputs, so the proposed 'LED all off' is not specified and should not be assumed.",
+   "source": "answer q2",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-19",
+   "text": "The top module name is fixed as t2_pdm_vu_top.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "The spec does not fix file names or paths, so rtl/t2_pdm_vu_top.sv is not confirmed by the specification.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-21",
+   "text": "The falling edge of M_CLK.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "The spec says the sample of each M_CLK cycle is the synchronised M_DATA value on the clock at which the design drives M_CLK from 1 to 0.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "The proposed default's reference to the ADMP421 and the 'right channel' is not in this spec and is not used.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "Reset value of CTRL is 0x108, which gives HOLD = 8 blocks ([7:0] = 0x08) and DECAY = 1 per block ([11:8] = 0x1).",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-25",
+   "text": "HOLD is counted in blocks and DECAY is per block.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "The proposed default of 64 blocks and 4 is not what the specification gives.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "The spec sets evenly spaced thresholds: LED[i] lights when LEVEL >= (i+1)*WINDOW/32 for i = 0..15, so the bar is linear in LEVEL, with all 16 lit at LEVEL = WINDOW/2.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-28",
+   "text": "The spec gives no separate rounding rule and does not state the floor(level*16/(WINDOW/2)) formula, so the proposed default is not confirmed.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-29",
+   "text": "The only rule is the >= comparison against each threshold.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-30",
+   "text": "At the board value WINDOW = 4096, WINDOW/32 = 128 is exact, so no rounding arises there.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-31",
+   "text": "For other WINDOW values, the spec does not say how a non-integer threshold is handled.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-32",
+   "text": "Not reprogramming.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-33",
+   "text": "The spec gives the design a reset input: CPU_RESETN, an active-low, asynchronous, synchronised button.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-34",
+   "text": "Asserting it registers the design to its reset values (M_CLK low, and the first block starts with the first sample after reset).",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-35",
+   "text": "The proposed default, reprogram with no reset input, contradicts this.",
+   "source": "answer q7",
+   "kind": "requirement"
+  }
+ ]
+}
