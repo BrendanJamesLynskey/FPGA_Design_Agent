@@ -142,3 +142,23 @@ def test_gap_traceability_hashes_only_the_first_line_of_an_assertion(tmp_path):
     base = sha("A_x: assert property (@(posedge clk)\n    a);")
     assert sha("A_x: assert property (@(posedge clk) 1'b1\n    );") != base
     assert sha("A_x: assert property (@(posedge clk)\n    1'b1);") == base
+
+
+_A = "[1250] %Error: chk.sv:24: Assertion failed in top.u_chk.A_x: 'assert' failed."
+_S = "%Error: /work/design/verif/checkers/chk.sv:24: Verilog $stop"
+
+
+@pytest.mark.parametrize("ff,output", [
+    ({"test": "t", "message": [_A, _S]}, _A + "\n" + _S + "\n" + "z" * 5900),       # the 6000-character window starts inside the assertion line
+    ({}, _A + "\n" + _S + "\n" + "z" * (6000 - len(_S) - 2)),                       # no parsed failure; the window starts at the $stop line
+    ({"test": "t", "log_errors": [_S]}, _A + "\n" + _S),                            # the assertion is only in the log
+    ({"test": "t", "message": [_A]}, _S),                                           # the $stop is only in the log
+])
+def test_a_cut_log_does_not_part_the_stop_from_its_assertion(ff, output):
+    assert repair.classify_sim(ff, output) == ("rtl", "mismatch")
+
+
+def test_a_compile_error_beside_a_cut_assertion_stays_code():
+    bad = "%Error: /work/design/rtl/top.sv:9:3: syntax error, unexpected ';'"
+    assert repair.classify_sim({}, _A + "\n" + _S + "\n" + "z" * 5000 + "\n" + bad)[1] == "code"
+    assert repair.classify_sim({"test": "t", "message": [_A]}, _S.replace(":24:", ":25:"))[1] == "code"

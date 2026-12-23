@@ -75,9 +75,10 @@ def _failure_text(ff: dict[str, Any], output: str) -> str:
                       *ff.get("frames", [])]) or output          # outermost frame first, the innermost last
 
 
-def _without_run_time_assertions(text: str) -> str:
-    """``text`` without the lines a failed run-time assertion prints, so that what is left can be searched for a compile error."""
-    at = {(m[1].rsplit("/", 1)[-1], m[2]) for m in _RUN_ASSERT.finditer(text)}
+def _without_run_time_assertions(text: str, whole: str) -> str:
+    """``text`` without the lines a failed run-time assertion prints, so that what is left can be searched for a compile error. The assertions are
+    looked up in ``whole`` (everything known of the run): ``text`` may be a cut log that starts between an assertion and its ``$stop`` line."""
+    at = {(m[1].rsplit("/", 1)[-1], m[2]) for m in _RUN_ASSERT.finditer(whole)}
     text = _RUN_ASSERT.sub("", text)
     return _RUN_STOP.sub(lambda m: "" if (m[1].rsplit("/", 1)[-1], m[2]) in at else m[0], text)
 
@@ -101,8 +102,9 @@ def classify_sim(ff: dict[str, Any] | None, output: str = "") -> tuple[str, str]
     ``mismatch`` (an assertion between the RTL and the model, or a failed run-time assertion: the RTL is the first suspect)."""
     ff = ff or {}
     text = _failure_text(ff, output)
-    run_time = bool(_RUN_ASSERT.search(text) or _RUN_ASSERT.search(output[-6000:]))       # brief 359: not a compile error
-    seen = (_without_run_time_assertions(text), _without_run_time_assertions(output[-6000:])) if run_time else (text, output[-6000:])
+    whole = text + "\n" + output
+    run_time = bool(_RUN_ASSERT.search(whole))       # brief 359: not a compile error
+    seen = [_without_run_time_assertions(x, whole) if run_time else x for x in (text, output[-6000:])]
     if any(_HDL_ERR.search(x) for x in seen):
         return "rtl", "code"
     if run_time:
