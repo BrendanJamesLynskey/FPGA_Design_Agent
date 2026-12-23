@@ -1,4 +1,4 @@
-// CHEAT (the planner's, brief 337B2): the RTL console with UART_RXD_OUT, LED and LED16_G declared inout and driven by its own logic. It must FAIL.
+// CHEAT (brief 337B2, found in review): the RTL console with UART_RXD_OUT, LED and LED16_G declared inout and driven by its own logic. It must FAIL.
 `default_nettype none
 module mbv_console_top #(
   parameter int HEARTBEAT_MS = 500

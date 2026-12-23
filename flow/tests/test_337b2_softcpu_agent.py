@@ -237,7 +237,7 @@ def test_the_self_test_tells_a_wiring_fault_from_a_program_fault(rt):
 
 
 def test_the_scan_refuses_a_backslash_inside_a_string(tmp_path):
-    """The planner's two inert cheats hid Verilog in an attribute string (``\\044`` for the dollar sign). Vivado escapes such a string in the netlist, so
+    """Two inert cheats found in review hid Verilog in an attribute string (``\\044`` for the dollar sign). Vivado escapes such a string in the netlist, so
     nothing ran; the grader now refuses the construct itself. The scan is a second barrier, not a proof: what runs is only the netlist."""
     hidden_call = tmp_path / "a.sv"
     hidden_call.write_text('module m; (* keep = "\\" *) initial \\044finish; (* x = "\\044display(1)" *) wire w; endmodule\n')
