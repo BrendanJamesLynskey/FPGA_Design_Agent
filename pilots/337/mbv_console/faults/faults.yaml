@@ -1,0 +1,43 @@
+# Seeded faults in the reference design (brief 337A): each is one text replacement in a copy of one source, and names the test
+# of tests/tb_mbv.sv that must fail. kind: bd (bd/soc_bd.tcl, needs a synthesis), top (rtl/mbv_console_top.sv), fw (fw/main.c or
+# fw/crt0.S). run_faults.py applies them, builds the netlist simulation and runs the named test.
+# Hardware
+- {id: H1, kind: bd, expect: banner, what: "wrong baud divisor: the block design's clock port says 50 MHz",
+   old: "-freq_hz 100000000 clk", new: "-freq_hz 50000000 clk"}
+- {id: H2, kind: bd, expect: banner, what: "the UART has even parity",
+   old: "CONFIG.PARITY No_Parity", new: "CONFIG.PARITY Even"}
+- {id: H3, kind: bd, expect: banner, what: "the timer's interrupt is not wired to the controller",
+   old: "connect_bd_net [get_bd_pins timer/interrupt] [get_bd_pins irq_concat/In0]\n", new: ""}
+- {id: H4, kind: bd, expect: leds, what: "the UART's interrupt is not wired to the controller",
+   old: "connect_bd_net [get_bd_pins uart/interrupt] [get_bd_pins irq_concat/In1]\n", new: ""}
+- {id: H5, kind: top, expect: leds, what: "the two LED bytes are swapped",
+   old: ".led          (LED),", new: ".led          ({LED[7:0], LED[15:8]}),"}
+- {id: H6, kind: top, expect: heartbeat, what: "the HEARTBEAT_MS parameter is ignored",
+   old: "16'(HEARTBEAT_MS)", new: "16'd500"}
+- {id: H7, kind: top, expect: reset_midline, what: "the reset button does not reach the system",
+   old: ".ext_resetn   (CPU_RESETN),", new: ".ext_resetn   (1'b1),"}
+# Firmware
+- {id: F1, kind: fw, file: main.c, expect: banner, what: "lost interrupt acknowledge: the timer's flag is never cleared",
+   old: "    TMR_TCSR0 |= 1u << 8;                     /* clear the timer's interrupt flag (write 1) */\n", new: ""}
+- {id: F2, kind: fw, file: main.c, expect: echo, what: "the line buffer is one byte short",
+   old: "#define LINE_MAX 64", new: "#define LINE_MAX 63"}
+- {id: F3, kind: fw, file: main.c, expect: heartbeat, what: "the millisecond count drifts: two clocks too long each",
+   old: "TMR_TLR0 = CLKS_PER_MS - 2u;", new: "TMR_TLR0 = CLKS_PER_MS;"}
+- {id: F4, kind: fw, file: crt0.S, expect: reset_midline, what: ".bss is not zeroed, so a reset keeps the old uptime",
+   old: "    sw   zero, 0(t1)\n", new: ""}
+- {id: F5, kind: fw, file: main.c, expect: back_to_back, what: "the receive buffer is too small for what may wait",
+   old: "#define RING 256u ", new: "#define RING 16u "}
+- {id: F6, kind: fw, file: main.c, expect: heartbeat_busy, what: "the heartbeat is toggled by the main loop, not the interrupt",
+   old: "    if (++hb_count >= hb_ms) {\n      hb_count = 0;\n      hb_state ^= 1u;\n      HB_DATA = hb_state;\n    }\n",
+   new: "    hb_count++;\n",
+   old2: "    if (ring_tail == ring_head) continue;\n",
+   new2: "    if (hb_count >= hb_ms) { hb_count = 0; hb_state ^= 1u; HB_DATA = hb_state; }\n    if (ring_tail == ring_head) continue;\n"}
+- {id: F7, kind: fw, file: main.c, expect: long_line, what: "the over-long flag is not cleared after ERR LEN",
+   old: "      len = 0;\n      too_long = 0;\n", new: "      len = 0;\n"}
+- {id: F8, kind: fw, file: main.c, expect: bad_arg, what: "L accepts five digits",
+   old: "len >= 3 && len <= 6", new: "len >= 3 && len <= 7"}
+- {id: F9, kind: fw, file: main.c, expect: line_ends, what: "LF is treated as an ordinary character",
+   old: "    if (c == '\\n') continue;\n", new: ""}
+# Faults a black-box test may not be able to see; listed so that the gap is measured, not assumed.
+- {id: S1, kind: fw, file: main.c, expect: selftest_unobservable, what: "the self-test does nothing and reports PASS",
+   old: "  int passed = self_test();", new: "  int passed = 1;\n  (void)self_test;"}
