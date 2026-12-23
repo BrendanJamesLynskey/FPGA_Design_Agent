@@ -65,8 +65,21 @@ def test_a_bit_is_named_only_where_the_board_data_names_it() -> None:
     de10 = boards.widths_note("de10_lite")
     assert "Bit 7 of HEX0, HEX1, HEX2, HEX3, HEX4, HEX5 is the decimal point" in de10 and "Table 3-6" in de10
     assert "decimal point" not in boards.widths_note("basys3")
-    # the Nexys A7's cathodes are single-bit ports; the board file groups them, so the group and its order are stated
-    assert "seg: 8 pins, bit 0 first: CA, CB, CC, CD, CE, CF, CG, DP" in boards.widths_note("nexys_a7_100t")
+
+
+@pytest.mark.parametrize("b", list(CAT))
+def test_a_label_of_the_board_file_is_never_given_as_a_port(b: str) -> None:
+    """Brief 362: the note listed ``seg: 8 pins`` among the ports "from the board's pin file". The Nexys A7's pin file has no ``seg``: its cathodes are the one-bit
+    ports CA to CG and DP. A design whose request said to use the pin file's names then declared ``seg[7:0]`` and failed 5 of 11 hidden tests."""
+    note, names = boards.widths_note(b), set(boards.pin_names(b))
+    for label, ports in boards.port_groups(b).items():
+        assert label not in names and set(ports) <= names
+        assert not re.search(rf"(?<![\w]){re.escape(label)}(?![\w])", note), label
+        assert f"- one bit each: {', '.join(ports)}" in note
+
+
+def test_the_nexys_cathodes_are_stated_as_one_bit_ports() -> None:
+    assert "- one bit each: CA, CB, CC, CD, CE, CF, CG, DP. The pin file has no bus for them." in boards.widths_note("nexys_a7_100t")
 
 
 @pytest.mark.parametrize("b", list(CAT))
