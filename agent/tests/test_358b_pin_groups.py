@@ -2,6 +2,7 @@
 customer names a pin that is left out; a specification narrower than the board port is the Clarifier's to correct, not the RTL writer's. Offline: no model."""
 from __future__ import annotations
 
+import re
 import shutil
 import uuid
 from pathlib import Path
@@ -235,6 +236,17 @@ def test_scalar_ports_are_judged_by_their_sum(inside) -> None:
     found = pg.spec_narrower(d, "nexys_a7_100t")
     assert len(found) == 1 and found[0]["spec_width"] == 7 and found[0]["left_out"] == ["DP"] and "DP" in pg.clarify_text(found, "nexys_a7_100t")
     assert rules(pg.top_findings(d, "nexys_a7_100t"))[0] == []
+
+
+def test_no_message_gives_the_board_files_label_as_a_port(inside) -> None:
+    """Brief 362: ``seg`` is board.yaml's label for eight one-bit ports. A message that calls it a port invites a design to declare one."""
+    texts = [pg.clarify_text(pg.spec_narrower(scalar(inside, 7, 7), "nexys_a7_100t"), "nexys_a7_100t")]
+    for spec, top in ((8, 7), (7, 7)):
+        fails, advice = pg.top_findings(scalar(inside, spec, top), "nexys_a7_100t")
+        texts += [f"{f['text']} {f['message']}" for f in fails] + advice
+    assert len(texts) == 3
+    for t in texts:
+        assert "CA, CB, CC, CD, CE, CF, CG, DP" in t and not re.search(r"\bseg\b", t), t
 
 
 def test_a_vhdl_top_is_advised_only(inside) -> None:
