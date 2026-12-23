@@ -1,0 +1,467 @@
+name: debounce_bank
+title: Sixteen-switch debounce bank
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t1_debounce_bank_top
+clocks:
+- name: CLK100MHZ
+  port: CLK100MHZ
+  frequency_mhz: 100
+  period_ns: 10
+reset:
+  port: CPU_RESETN
+  polarity: active_low
+  description: CPU_RESETN resets everything (levels, counters, flags, edge selection,
+    test shell); asynchronous assertion, released synchronously to CLK100MHZ.
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 1000000
+  BUILD_STAMP: 0
+  DEBOUNCE_CYCLES: 2000000
+  NUM_INPUTS: 16
+  COUNT_WIDTH: 8
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: clock_100mhz
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: cpu_reset_button_active_low
+- name: SW
+  direction: input
+  width: 16
+  board_pin_role: slide_switches
+  note: SW[15:1] are inputs 15..1, SW[0] is unused
+- name: BTNC
+  direction: input
+  width: 1
+  board_pin_role: button_centre
+  note: input 0
+- name: LED
+  direction: output
+  width: 16
+  board_pin_role: leds
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: usb_uart_to_fpga
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: usb_uart_from_fpga
+behaviour:
+  inputs:
+  - Input 0 is BTNC and input k (1 to 15) is SW[k]; raw vector is {SW[15:1], BTNC}.
+  - Each input passes through its own 2-flop synchroniser on CLK100MHZ.
+  debounce:
+  - Each input has its own debounce counter; the clean level changes only after the
+    synchronised input has differed from the clean level for DEBOUNCE_CYCLES consecutive
+    clocks.
+  - If the synchronised input returns to the clean level before DEBOUNCE_CYCLES clocks,
+    the counter restarts and no change happens.
+  - Inputs are independent; activity on one input never affects another.
+  - After reset the clean levels are 0; a switch already up at reset gives a rising
+    edge DEBOUNCE_CYCLES clocks after reset.
+  outputs:
+  - LED[15:0] equal the sixteen clean levels (LED[k] is input k).
+  counters:
+  - Each input has a COUNT_WIDTH-bit (8-bit) counter COUNT[k] incremented on every
+    change of its clean level (both directions), wrapping at 256.
+  - Any write to COUNT0..COUNT3 clears the four counters that register holds.
+  edge_flags:
+  - EDGES bit k is set when a change of clean level k matches the RISE_EN/FALL_EN
+    selection for input k.
+  - Flags are sticky; writing a 1 to a bit of EDGES clears that bit; writing 0 leaves
+    it; a set event in the same clock as a clear wins.
+  - Selection per input is a RISE_EN bit and a FALL_EN bit; both 0 means no flag;
+    both 1 means both edges.
+  shell:
+  - The test shell over USB-UART at 115200 baud (CLKS_PER_BIT clocks per bit) reads
+    and writes the registers, protocol in shell/PROTOCOL.md (version 1.0).
+  - The design ID reads as "DBNK".
+  - Offsets 0x08-0x7F read 0; writes to them and to RO registers are ignored.
+registers:
+  map:
+  - offset: 0
+    name: LEVEL
+    access: RO
+    reset: 0
+    bits: '[15:0] clean levels'
+  - offset: 1
+    name: EDGES
+    access: RW
+    reset: 0
+    bits: '[15:0] sticky edge flags, write 1 to clear'
+  - offset: 2
+    name: RISE_EN
+    access: RW
+    reset: 65535
+    bits: '[15:0] rising edges set EDGES[k]'
+  - offset: 3
+    name: FALL_EN
+    access: RW
+    reset: 0
+    bits: '[15:0] falling edges set EDGES[k]'
+  - offset: 4
+    name: COUNT0
+    access: RW
+    reset: 0
+    bits: '[7:0] COUNT[0], [15:8] COUNT[1], [23:16] COUNT[2], [31:24] COUNT[3]; any
+      write clears these four'
+  - offset: 5
+    name: COUNT1
+    access: RW
+    reset: 0
+    bits: COUNT[4..7] packed the same way; any write clears them
+  - offset: 6
+    name: COUNT2
+    access: RW
+    reset: 0
+    bits: COUNT[8..11]; any write clears them
+  - offset: 7
+    name: COUNT3
+    access: RW
+    reset: 0
+    bits: COUNT[12..15]; any write clears them
+timing:
+  debounce_cycles: DEBOUNCE_CYCLES clocks of CLK100MHZ (2000000 clocks is 20 ms)
+  baud: CLKS_PER_BIT clocks per UART bit
+  latency:
+    synchroniser: 2 clocks from pin to synchronised value
+    clean_change: DEBOUNCE_CYCLES clocks after the synchronised input settles at the
+      new level, plus 1 clock to LED
+    flag_set: 1 clock after the clean level changes
+resources_expected:
+  luts: 900
+  ffs: 800
+  bram: 0
+  dsp: 0
+assumptions:
+- assumption: SW[0] is unused
+  reason: the request names only SW[15:1] and BTNC
+- assumption: Counters wrap at 2^COUNT_WIDTH
+  reason: the customer answered 8 bits wrapping at 256
+- assumption: Clean levels reset to 0
+  reason: a defined state after CPU_RESETN
+open_questions: []
+requirements:
+- id: REQ-01
+  text: The design has 16 inputs numbered 0 to 15.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-01
+- id: REQ-02
+  text: Input 0 is BTNC.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-02
+- id: REQ-03
+  text: Input k is SW[k] for k 1 to 15.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-02
+- id: REQ-04
+  text: Each input has its own 2-flop synchroniser.
+  proof:
+  - simulation
+  from:
+  - CUST-03
+- id: REQ-05
+  text: Each input has its own debounce counter.
+  proof:
+  - simulation
+  from:
+  - CUST-03
+- id: REQ-06
+  text: A clean level changes only after the synchronised input has held the new level
+    for DEBOUNCE_CYCLES consecutive clocks.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-03
+  - CUST-04
+- id: REQ-07
+  text: A pulse shorter than DEBOUNCE_CYCLES clocks never changes the clean level,
+    whatever its alignment with other inputs.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-04
+- id: REQ-08
+  text: Each input has an 8-bit counter COUNT[k] that increments by 1 on each change
+    of its clean level.
+  proof:
+  - simulation
+  from:
+  - CUST-06
+  - CUST-22
+- id: REQ-09
+  text: COUNT[k] wraps from 255 to 0.
+  proof:
+  - simulation
+  from:
+  - CUST-22
+- id: REQ-10
+  text: EDGES bit k is set by a rising clean edge on input k when RISE_EN bit k is
+    1.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+  - CUST-08
+- id: REQ-11
+  text: EDGES bit k is set by a falling clean edge on input k when FALL_EN bit k is
+    1.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+  - CUST-08
+- id: REQ-12
+  text: Writing a 1 to EDGES bit k clears bit k, other bits stay unchanged.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-07
+- id: REQ-13
+  text: CPU_RESETN low clears the levels to 0, EDGES to 0, every count to 0, RISE_EN
+    to 0xFFFF, FALL_EN to 0x0000.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-09
+  - CUST-15
+- id: REQ-14
+  text: A switch already up at reset gives a rising edge DEBOUNCE_CYCLES clocks after
+    reset.
+  proof:
+  - simulation
+  from:
+  - CUST-16
+  - CUST-17
+- id: REQ-15
+  text: The test shell at 115200 baud reads LEVEL, COUNT0..COUNT3 and EDGES.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-10
+  - CUST-14
+- id: REQ-16
+  text: The test shell clears EDGES bits by writing ones.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-10
+  - CUST-11
+- id: REQ-17
+  text: The test shell writes RISE_EN and FALL_EN.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-11
+- id: REQ-18
+  text: The design ID reads as the ASCII string DBNK.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-12
+- id: REQ-19
+  text: The top module is named t1_debounce_bank_top.
+  proof:
+  - analysis
+  from:
+  - CUST-13
+  - CUST-18
+- id: REQ-20
+  text: The top module has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, DEBOUNCE_CYCLES.
+  proof:
+  - analysis
+  from:
+  - CUST-13
+- id: REQ-21
+  text: LED[15:0] show the sixteen clean levels.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-05
+- id: REQ-22
+  text: The register map is LEVEL 0x00, EDGES 0x01, RISE_EN 0x02, FALL_EN 0x03, COUNT0
+    0x04, COUNT1 0x05, COUNT2 0x06, COUNT3 0x07.
+  proof:
+  - simulation
+  from:
+  - CUST-14
+- id: REQ-23
+  text: Offsets 0x08-0x7F read 0, writes to them and to LEVEL are ignored.
+  proof:
+  - simulation
+  from:
+  - CUST-14
+- id: REQ-24
+  text: Any write to COUNT0, COUNT1, COUNT2 or COUNT3 clears its four counters.
+  proof:
+  - simulation
+  from:
+  - CUST-14
+- id: REQ-25
+  text: The ports are CLK100MHZ, CPU_RESETN, SW[15:0], BTNC, LED[15:0], UART_TXD_IN,
+    UART_RXD_OUT with the stated directions.
+  proof:
+  - analysis
+  from:
+  - CUST-19
+- id: REQ-26
+  text: DEBOUNCE_CYCLES defaults to 2000000 clocks.
+  proof:
+  - analysis
+  from:
+  - CUST-21
+  - CUST-23
+- id: REQ-27
+  text: The design meets timing at 100 MHz on CLK100MHZ.
+  proof:
+  - analysis
+  from:
+  - CUST-13
+resolved_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register)?
+  answer: 'LEVEL: offset 0x00, RO, reset 0: [15:0] clean levels
+
+    EDGES: offset 0x01, RW, reset 0: [15:0] sticky edge flags, write 1 to clear
+
+    RISE_EN: offset 0x02, RW, reset 65535: [15:0] rising edges set EDGES[k]
+
+    FALL_EN: offset 0x03, RW, reset 0: [15:0] falling edges set EDGES[k]
+
+    COUNT0: offset 0x04, RW, reset 0: [7:0] COUNT[0], [15:8] COUNT[1], [23:16] COUNT[2],
+    [31:24] COUNT[3]; any write clears these four
+
+    COUNT1: offset 0x05, RW, reset 0: COUNT[4..7] packed the same way; any write clears
+    them
+
+    COUNT2: offset 0x06, RW, reset 0: COUNT[8..11]; any write clears them
+
+    COUNT3: offset 0x07, RW, reset 0: COUNT[12..15]; any write clears them
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x08-0x7F read 0; writes to them and to RO registers are ignored'
+  status: answered
+  by: oracle
+  default_reason: the request names registers but gives no offsets
+  risk: high
+- question: What is the reset behaviour for the clean levels after CPU_RESETN?
+  answer: 'Clean levels reset to 0 (via the asynchronous active-low CPU_RESETN, which
+    clears levels to 0, EDGES = 0, every count to 0, RISE_EN = 0xFFFF, FALL_EN = 0x0000).
+    A switch already up at reset gives a rising edge DEBOUNCE_CYCLES clocks after
+    reset. The proposed default''s claim that levels ''follow inputs after DEBOUNCE_CYCLES''
+    is consistent with the spec''s debounce rule, which the spec states as: a switch
+    already up at reset gives a rising edge DEBOUNCE_CYCLES clocks after reset.'
+  status: answered
+  by: oracle
+  default_reason: the request only says CPU_RESETN resets everything
+  risk: high
+- question: Which names do the file names and ports take?
+  answer: The top module is t1_debounce_bank_top. The ports are CLK100MHZ (in, 1),
+    CPU_RESETN (in, 1), SW (in, 16), BTNC (in, 1), LED (out, 16), UART_TXD_IN (in,
+    1) and UART_RXD_OUT (out, 1). The spec does not name a file or path for the RTL,
+    so rtl/t1_debounce_bank_top.v is not confirmed.
+  status: answered
+  by: oracle
+  default_reason: the request fixes the top name and port names but not files
+  risk: low
+- question: What are the default values of DEBOUNCE_CYCLES and the counter width?
+  answer: DEBOUNCE_CYCLES default is 2000000 (20 ms), not 1000000 (10 ms). The counter
+    width is 8 bits, wrapping at 256, applying to COUNT[k]. The proposed default of
+    1000000 (10 ms) is incorrect.
+  status: answered
+  by: oracle
+  default_reason: the request gives neither
+  risk: high
+- question: Should the counts be clearable and what happens when a count overflows?
+  answer: counts clearable through COUNT_CLEAR and wrap
+  status: defaulted
+  by: oracle
+  default_reason: the request says clear "them" over the shell, which may include
+    counts
+  risk: high
+- question: 'This design has signals that cross between unrelated clocks, and every
+    such crossing has a failure rate: a flip-flop that samples a changing signal can
+    go metastable and pass a wrong value on. How long must a synchroniser run, on
+    average, between failures (MTBF, in YEARS), for each chain or for the whole design?
+    Answer like ''1e9 years per chain'' or ''100 years for the whole design''.'
+  answer: 1e9 years per chain (a chain is one synchroniser on one crossing), checked
+    after routing.
+  status: defaulted
+  by: oracle
+  default_reason: The flow checks the requirement after routing. On UltraScale and
+    UltraScale+ it reads Vivado's report_synchronizer_mtbf; on 7-series Vivado reports
+    no MTBF and AMD publishes no device constants, so the check there is on the settling
+    slack of every synchroniser stage (stated in the report as such, with no MTBF
+    figure). A low value costs nothing; a high one may need more stages, which cost
+    latency (Edwards 2026 ch. 5, AMD UG949).
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+mtbf_requirement:
+  years: 1000000000.0
+  scope: per_chain
+  unit: years
+  source: default
+  answer: 1e9 years per chain (a chain is one synchroniser on one crossing), checked
+    after routing.
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

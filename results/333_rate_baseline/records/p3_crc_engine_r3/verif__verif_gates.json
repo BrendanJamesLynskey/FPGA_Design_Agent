@@ -1,0 +1,1276 @@
+{
+  "design": "p3_crc_engine_r3",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "test_p3_crc_engine_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "33/33",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [
+            "A_rdata_hold"
+          ],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [
+            "C_init_after_push",
+            "C_init_write",
+            "C_push4_consecutive",
+            "C_push4_write",
+            "C_pushn_write",
+            "C_unmapped_read",
+            "C_unmapped_write"
+          ],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 95,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-02:hardware=pending",
+            "REQ-03:hardware=pending",
+            "REQ-04:hardware=pending",
+            "REQ-05:hardware=pending",
+            "REQ-34:hardware=pending",
+            "REQ-35:hardware=pending",
+            "REQ-36:hardware=pending",
+            "REQ-37:hardware=pending",
+            "REQ-38:hardware=pending",
+            "REQ-39:hardware=pending",
+            "REQ-42:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "CRC reads 0x00000000 after INIT with no bytes pushed.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_init_clears",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "CRC reads 0x00000000 after INIT with no bytes pushed.",
+      "method": "formal",
+      "artefact": "test_p3_crc_engine_bench.test_init_clears",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the formal job is replaced by directed simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "CRC register equals zlib.crc32 of the bytes pushed since INIT for 1000 random messages.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_random_messages",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "CRC register equals zlib.crc32 of the bytes pushed since INIT for 1000 random messages.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Messages of 0, 1, 2, 3, 4, 5, 7, 8, 63, 64, 65 bytes give the zlib.crc32 value.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_lengths",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Messages of 0, 1, 2, 3, 4, 5, 7, 8, 63, 64, 65 bytes give the zlib.crc32 value.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "BYTE_COUNT equals the number of bytes pushed since INIT.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_back_to_back",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "BYTE_COUNT equals the number of bytes pushed since INIT.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "BUSY_CYCLES equals N for a message of N full words pushed with PUSH4.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_back_to_back",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "BUSY_CYCLES equals N for a message of N full words pushed with PUSH4.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "The CRC datapath accepts one PUSH4 per clock on 4 consecutive clocks with the correct CRC.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_back_to_back",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "The CRC datapath accepts one PUSH4 per clock on 4 consecutive clocks with the correct CRC.",
+      "method": "formal",
+      "artefact": "test_p3_crc_engine_bench.test_back_to_back",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the formal job is replaced by directed simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "Core clock frequency is 156.25 MHz.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "Timing closes with WNS at or above 0 ns on clk.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "The 25 MHz clock input is on pin C3.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "Writing CTRL bit 0 as 1 sets CRC state to 0xFFFFFFFF one clock after h_we.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_init_clears",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "Writing CTRL bit 0 as 1 sets CRC state to 0xFFFFFFFF one clock after h_we.",
+      "method": "formal",
+      "artefact": "test_p3_crc_engine_bench.test_init_clears",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the formal job is replaced by directed simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "Writing CTRL bit 0 as 1 sets BYTE_COUNT to 0 one clock after h_we.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_init_clears",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "Writing CTRL bit 0 as 1 sets BYTE_COUNT to 0 one clock after h_we.",
+      "method": "formal",
+      "artefact": "test_p3_crc_engine_bench.test_init_clears",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the formal job is replaced by directed simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "Writing CTRL bit 0 as 1 sets BUSY_CYCLES to 0 one clock after h_we.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_init_clears",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "Writing CTRL bit 0 as 1 sets BUSY_CYCLES to 0 one clock after h_we.",
+      "method": "formal",
+      "artefact": "test_p3_crc_engine_bench.test_init_clears",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the formal job is replaced by directed simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "CTRL bit 0 reads 0 on the clock after INIT.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_init_clears",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "A write to PUSH4 pushes bytes 7:0, 15:8, 23:16, 31:24 in this order.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_byte_order",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "A write to PUSH_N pushes the low TAIL_LEN bytes of the word, bits 7:0 first.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_push_n",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "PUSH_N with TAIL_LEN 0 leaves CRC, BYTE_COUNT, BUSY_CYCLES unchanged.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_push_n",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "PUSH_N with TAIL_LEN 0 leaves CRC, BYTE_COUNT, BUSY_CYCLES unchanged.",
+      "method": "formal",
+      "artefact": "test_p3_crc_engine_bench.test_push_n",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the formal job is replaced by directed simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "PUSH_N with TAIL_LEN 1 to 3 adds 1 to BUSY_CYCLES per push.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_push_n",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "PUSH_N with TAIL_LEN 1 to 3 adds 1 to BUSY_CYCLES per push.",
+      "method": "formal",
+      "artefact": "test_p3_crc_engine_bench.test_push_n",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the formal job is replaced by directed simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "TAIL_LEN reads back the value written for values 0 to 3.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_tail_len",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "A write to TAIL_LEN stores only bits 1:0, so bits 31:2 read 0.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_tail_len",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "A write to TAIL_LEN stores only bits 1:0, so bits 31:2 read 0.",
+      "method": "formal",
+      "artefact": "test_p3_crc_engine_bench.test_tail_len",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the formal job is replaced by directed simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "A push on the same clock as an INIT is dropped, so INIT wins.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_init_push_adjacent",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "A push on the same clock as an INIT is dropped, so INIT wins.",
+      "method": "formal",
+      "artefact": "test_p3_crc_engine_bench.test_init_push_adjacent",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the formal job is replaced by directed simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "A dropped push on the same clock as an INIT leaves CRC, BYTE_COUNT, BUSY_CYCLES at their INIT values.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_init_push_adjacent",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "A dropped push on the same clock as an INIT leaves CRC, BYTE_COUNT, BUSY_CYCLES at their INIT values.",
+      "method": "formal",
+      "artefact": "test_p3_crc_engine_bench.test_init_push_adjacent",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the formal job is replaced by directed simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "Writes to CRC are ignored.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_ro_and_unmapped_writes",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "Writes to BYTE_COUNT are ignored.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_ro_and_unmapped_writes",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "Writes to BUSY_CYCLES are ignored.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_ro_and_unmapped_writes",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "The register map has CTRL at 0x010, PUSH4 at 0x014, PUSH_N at 0x018, TAIL_LEN at 0x01C, CRC at 0x020, BYTE_COUNT at 0x024, BUSY_CYCLES at 0x028.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_unmapped_reads_and_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "Every register is 32 bits wide on 4-byte address steps.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_unmapped_reads_and_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "jtag_bus from data/jtag_bus.sv is instantiated without modification.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "The register port has clk, rst, h_we, h_re, h_addr[11:0], h_wdata[31:0], h_rdata[31:0] in the clk domain.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_read_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "The register port has clk, rst, h_we, h_re, h_addr[11:0], h_wdata[31:0], h_rdata[31:0] in the clk domain.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "A write takes effect 1 clock after h_we.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_read_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "A write takes effect 1 clock after h_we.",
+      "method": "formal",
+      "artefact": "test_p3_crc_engine_bench.test_read_timing",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the formal job is replaced by directed simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "h_rdata shows the addressed register within 2 clocks of h_re.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_read_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "h_rdata shows the addressed register within 2 clocks of h_re.",
+      "method": "formal",
+      "artefact": "test_p3_crc_engine_bench.test_read_timing",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the formal job is replaced by directed simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "h_rdata holds its value until the next h_re.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_read_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "h_rdata holds its value until the next h_re.",
+      "method": "formal",
+      "artefact": "test_p3_crc_engine_bench.test_read_timing",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the formal job is replaced by directed simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "Unmapped addresses read 0.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_unmapped_reads_and_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "Unmapped addresses read 0.",
+      "method": "formal",
+      "artefact": "test_p3_crc_engine_bench.test_unmapped_reads_and_map",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the formal job is replaced by directed simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "Writes to unmapped addresses change no register.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_ro_and_unmapped_writes",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "Writes to unmapped addresses change no register.",
+      "method": "formal",
+      "artefact": "test_p3_crc_engine_bench.test_ro_and_unmapped_writes",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the formal job is replaced by directed simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "ID at 0x000 reads 0x20930001.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_reset_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "ID at 0x000 reads 0x20930001.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "BUILD at 0x004 reads the USR_ACCESSE2 DATA word of the bitstream.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "SCRATCH at 0x008 reads back the 32-bit value written.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_scratch",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "SCRATCH at 0x008 reads back the 32-bit value written.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "SCRATCH reads 0 after reset.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_scratch",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "SCRATCH reads 0 after reset.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "led[1:0] is a 2-bit output on the board user LEDs.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "led[1:0] is a 2-bit output on the board user LEDs.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-39",
+      "text": "sfp_tx_disable is driven to 1 at all times.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_outputs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-39",
+      "text": "sfp_tx_disable is driven to 1 at all times.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-39",
+      "text": "sfp_tx_disable is driven to 1 at all times.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-40",
+      "text": "The design uses 0 GT transceiver channels.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-41",
+      "text": "The CRC register shows the finished value (final XOR applied) of all bytes pushed so far, at any read time.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_lengths",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-42",
+      "text": "The CRC datapath processes 4 bytes per clock at 156.25 MHz, shown by BUSY_CYCLES equal to N for N words.",
+      "method": "simulation",
+      "artefact": "test_p3_crc_engine_bench.test_back_to_back",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-42",
+      "text": "The CRC datapath processes 4 bytes per clock at 156.25 MHz, shown by BUSY_CYCLES equal to N for N words.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-43",
+      "text": "The top-level module is p3_crc_engine_top in rtl/p3_crc_engine_top.sv.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-44",
+      "text": "The core module is p3_crc_engine_core in rtl/p3_crc_engine_core.sv.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.crc[4]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_reset_values",
+          "test_p3_crc_engine_bench.test_init_clears"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.crc[0]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_random_messages",
+          "test_p3_crc_engine_bench.test_random_traffic",
+          "test_p3_crc_engine_bench.test_lengths"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.crc[1]",
+          "behaviour.crc[2]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_lengths"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.counters[0]",
+          "registers.map.BYTE_COUNT"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_lengths",
+          "test_p3_crc_engine_bench.test_back_to_back",
+          "test_p3_crc_engine_bench.test_push_n"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.counters[1]",
+          "registers.map.BUSY_CYCLES"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_back_to_back",
+          "test_p3_crc_engine_bench.test_random_messages"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.crc[3]",
+          "timing.latency.push_to_crc"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_back_to_back"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_back_to_back"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.board[0]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_outputs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.counters[2]",
+          "timing.latency.init",
+          "registers.map.CTRL"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_init_clears"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "registers.map.BYTE_COUNT"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_init_clears"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "registers.map.BUSY_CYCLES"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_init_clears"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.counters[2]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_init_clears"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "registers.map.PUSH4"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_byte_order"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "registers.map.PUSH_N"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_push_n"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "registers.map.CRC"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_push_n"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "registers.map.TAIL_LEN"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_push_n"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "behaviour.counters[4]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_tail_len"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "behaviour.counters[4]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_tail_len"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "behaviour.counters[3]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_init_push_adjacent",
+          "test_p3_crc_engine_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "behaviour.counters[3]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_init_push_adjacent"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "behaviour.bus[3]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_ro_and_unmapped_writes"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.bus[3]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_ro_and_unmapped_writes"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "behaviour.bus[3]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_ro_and_unmapped_writes"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [
+          "registers.map.PUSH4",
+          "registers.map.PUSH_N",
+          "registers.map.CRC"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_unmapped_reads_and_map",
+          "test_p3_crc_engine_bench.test_lengths"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "behaviour.bus[0]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_unmapped_reads_and_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [
+          "behaviour.bus[4]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "behaviour.board[1]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_read_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [
+          "behaviour.bus[1]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_read_timing",
+          "test_p3_crc_engine_bench.test_init_clears"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "behaviour.bus[2]",
+          "timing.latency.read"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_read_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [
+          "behaviour.bus[2]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_read_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_unmapped_reads_and_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-33",
+        "spec": [
+          "behaviour.bus[3]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_ro_and_unmapped_writes"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-34",
+        "spec": [
+          "registers.map.ID"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-35",
+        "spec": [
+          "registers.map.BUILD"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-36",
+        "spec": [
+          "registers.map.SCRATCH"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-37",
+        "spec": [
+          "registers.map.SCRATCH"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_scratch",
+          "test_p3_crc_engine_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-38",
+        "spec": [
+          "behaviour.board[2]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_outputs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-39",
+        "spec": [
+          "behaviour.board[0]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_outputs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-40",
+        "spec": [
+          "behaviour.board[0]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_outputs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-41",
+        "spec": [
+          "behaviour.crc[0]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_lengths",
+          "test_p3_crc_engine_bench.test_random_messages"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-42",
+        "spec": [
+          "behaviour.counters[1]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_back_to_back"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-43",
+        "spec": [
+          "behaviour.bus[4]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_scratch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-44",
+        "spec": [
+          "behaviour.bus[0]"
+        ],
+        "tests": [
+          "test_p3_crc_engine_bench.test_scratch"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

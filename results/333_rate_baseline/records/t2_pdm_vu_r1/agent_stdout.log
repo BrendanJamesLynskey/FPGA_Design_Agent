@@ -1,0 +1,640 @@
+usage_before=19
+slot /home/brendan/Claude_sandbox/_handoff/heavy_slot.lock taken 2026-12-22 11:06:13
+usage_before_launch=19
+start 2026-12-22 11:06:21
+{
+ "run_id": "20261222-110621-5026",
+ "design": "t2_pdm_vu_r1",
+ "model": "claude-sonnet-5-5",
+ "harness": "claude_code",
+ "claude_code_version": "2.1.321 (Claude Code)",
+ "plan_cost_estimate_usd": 0.6325,
+ "oracle_model": "claude-haiku-5-5",
+ "harness_arm": "H1",
+ "profile": "single",
+ "role_models": {
+  "clarify": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  },
+  "model": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  },
+  "tests": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  },
+  "rtl": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  }
+ },
+ "model_table_hash": "4bb970ff20fc34f6",
+ "oracle": "claude_code",
+ "stage_overrides": [],
+ "knowledge_use": {},
+ "knowledge_bank": {
+  "root": "kb-prompts-pin",
+  "chosen_by": "FDA_KNOWLEDGE",
+  "present": true,
+  "loaded": true,
+  "head": "2c915fd"
+ },
+ "turn_trace": [
+  {
+   "stage": "clarify",
+   "visit": 1,
+   "role": "clarify",
+   "repair": false,
+   "turns_allowed": 20,
+   "turns": 4,
+   "ended": "done",
+   "wall_s": 40.1,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "spec.yaml"
+   ],
+   "files_changed": [
+    "spec.yaml"
+   ]
+  },
+  {
+   "stage": "clarify",
+   "visit": 2,
+   "role": "clarify",
+   "repair": false,
+   "turns_allowed": 20,
+   "turns": 3,
+   "ended": "done",
+   "wall_s": 46.5,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "spec.yaml"
+   ],
+   "files_changed": [
+    "spec.yaml"
+   ]
+  },
+  {
+   "stage": "clarify",
+   "visit": 3,
+   "role": "clarify",
+   "repair": false,
+   "turns_allowed": 20,
+   "turns": 2,
+   "ended": "done",
+   "wall_s": 40.7,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "spec.yaml"
+   ],
+   "files_changed": [
+    "spec.yaml"
+   ]
+  },
+  {
+   "stage": "clarify",
+   "visit": 4,
+   "role": "clarify",
+   "repair": false,
+   "turns_allowed": 20,
+   "turns": 2,
+   "ended": "done",
+   "wall_s": 43.9,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "spec.yaml"
+   ],
+   "files_changed": [
+    "spec.yaml"
+   ]
+  }
+ ],
+ "per_role": {
+  "clarify": {
+   "calls": 4,
+   "turns": 11,
+   "tokens": 182726,
+   "wall_s": 171.2,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.6324
+  }
+ },
+ "per_stage": {
+  "clarify": {
+   "calls": 4,
+   "turns": 11,
+   "tokens": 182726,
+   "wall_s": 171.2,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.6324
+  }
+ },
+ "interview": "oracle",
+ "requirements": {
+  "level": "loose",
+  "source": "command line",
+  "conflicts": []
+ },
+ "services": {
+  "services": [
+   "req",
+   "design",
+   "verif"
+  ],
+  "given": {}
+ },
+ "documents": {
+  "documents": [
+   {
+    "kind": "requirements",
+    "file": "docs/REQUIREMENTS.md",
+    "exists": false,
+    "status": "not generated yet"
+   },
+   {
+    "kind": "verification_plan",
+    "file": "docs/VERIFICATION_PLAN.md",
+    "exists": false,
+    "status": "not generated yet"
+   },
+   {
+    "kind": "design_spec",
+    "file": "docs/DESIGN_SPEC.md",
+    "exists": false,
+    "status": "not generated yet"
+   }
+  ],
+  "requirements_frozen_by_user": false,
+  "verification_plan_note": "no verification plan was generated"
+ },
+ "user_requests": {
+  "control": 0,
+  "design": 0,
+  "applied": 0,
+  "declined": 0,
+  "questions_asked": 0,
+  "user_interventions": 0
+ },
+ "review": "off",
+ "stages_visited": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "loops": 4,
+ "rewinds": [],
+ "tokens": 182726,
+ "cost_usd": 0.0,
+ "unreported_cost_calls": 0,
+ "token_split": {
+  "input": 0,
+  "output": 0,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "budget_scale": 3.5,
+ "truncated_calls": 0,
+ "turns": 11,
+ "wall_s": 161.2,
+ "questions": {
+  "asked": 11,
+  "answered": 7,
+  "defaulted": 4,
+  "waived": 0,
+  "unresolved": 0,
+  "level": "loose",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What is the register map (offset, width, reset value and access of every register)?",
+    "default": "ID 0x00 RO, LEVEL 0x04 RO, PEAK 0x08 RO, PEAK_CLR 0x0C WO, PEAK_HOLD 0x10 RW reset 64, PEAK_DECAY 0x14 RW reset 4, BLOCK_COUNT 0x18 RO, all 32-bit.",
+    "reason": "The request names registers but gives no offsets.",
+    "answer": "CTRL: offset 0x00, RW, reset 264: [7:0] HOLD (blocks), [11:8] DECAY (per block); [31:12] read 0\nLEVEL: offset 0x01, RO, reset 0: [15:0] level of the last block\nPEAK: offset 0x02, RO + write clears, reset 0: [15:0] peak; any write sets it (and the hold) to 0\nONES: offset 0x03, RO, reset 0: [15:0] ones in the last block\nBLOCKS: offset 0x04, RO, reset 0: [31:0] blocks completed since reset\nshell: shell/PROTOCOL.md (version 1.0)\nunmapped: offsets 0x05-0x7F read 0; writes to them and to RO registers are ignored",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "CTRL: offset 0x00, RW, reset 264: [7:0] HOLD (blocks), [11:8] DECAY (per block); [31:12] read 0",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "register-map",
+    "risk_reason": "the register map is what host software and the test shell are written against",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q2",
+    "text": "What are the reset values and the reset behaviour?",
+    "default": "CPU_RESETN active low, all registers at the reset values of the map, LED all off.",
+    "reason": "The request does not say.",
+    "answer": "Reset is active low on CPU_RESETN (pin C12). It is an asynchronous button input: it asserts immediately and releases on the clock. On reset, registers go to their reset values: CTRL = 0x108 (HOLD = 8, DECAY = 1), and LEVEL, PEAK, ONES and BLOCKS = 0. M_CLK goes low, and the first block starts with the first sample after reset. The spec does not give a reset value for the LED outputs, so the proposed 'LED all off' is not specified and should not be assumed.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "  effect: registers to reset values; M_CLK low; the first block starts with the first sample after reset",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "reset",
+    "risk_reason": "a reset's polarity, style or value decides the start-up state and the interface",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q3",
+    "text": "Are the top module name t2_pdm_vu_top and the file names fixed?",
+    "default": "Top is t2_pdm_vu_top in rtl/t2_pdm_vu_top.sv.",
+    "reason": "File names are not given.",
+    "answer": "The top module name is fixed as t2_pdm_vu_top. The spec does not fix file names or paths, so rtl/t2_pdm_vu_top.sv is not confirmed by the specification.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "top: t2_pdm_vu_top",
+    "fact": null,
+    "risk": "low",
+    "risk_rule": "cosmetic",
+    "risk_reason": "a name, comment or ordering that is easy to change later",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q4",
+    "text": "On which M_CLK edge is M_DATA taken with M_LRSEL high?",
+    "default": "Sample on the falling edge of M_CLK (data driven after the rising edge for the right channel of the ADMP421).",
+    "reason": "The request only says the correct edge for that channel.",
+    "answer": "The falling edge of M_CLK. The spec says the sample of each M_CLK cycle is the synchronised M_DATA value on the clock at which the design drives M_CLK from 1 to 0. The proposed default's reference to the ADMP421 and the 'right channel' is not in this spec and is not used.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "M_DATA is synchronised by two flops; the sample of each M_CLK cycle is the synchronised value on the clock at which the design drives M_CLK from 1 to 0 (the falling edge). (For CLK_HALF >= 4 this is the pin as of 2 clocks before the fall, inside the valid window.)",
+    "fact": null,
+    "risk": "medium",
+    "risk_rule": "unmatched",
+    "risk_reason": "no rule names it a behaviour, an interface or a cosmetic choice: treated as a cost choice",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q5",
+    "text": "What default hold and decay settings and what units?",
+    "default": "PEAK_HOLD 64 blocks, PEAK_DECAY 4 blocks per step of 1.",
+    "reason": "The request says only that they are settable.",
+    "answer": "Reset value of CTRL is 0x108, which gives HOLD = 8 blocks ([7:0] = 0x08) and DECAY = 1 per block ([11:8] = 0x1). HOLD is counted in blocks and DECAY is per block. The proposed default of 64 blocks and 4 is not what the specification gives.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "- {offset: 0x00, name: CTRL, access: RW, reset: 0x108, bits: \"[7:0] HOLD (blocks), [11:8] DECAY (per block); [31:12] read 0\"}",
+    "fact": null,
+    "risk": "medium",
+    "risk_rule": "unmatched",
+    "risk_reason": "no rule names it a behaviour, an interface or a cosmetic choice: treated as a cost choice",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q6",
+    "text": "Is the bar graph linear and how does it round?",
+    "default": "Linear, n = floor(level*16/(WINDOW/2)) LEDs lit from LED[0].",
+    "reason": "The request says only all 16 lit at full scale.",
+    "answer": "The spec sets evenly spaced thresholds: LED[i] lights when LEVEL >= (i+1)*WINDOW/32 for i = 0..15, so the bar is linear in LEVEL, with all 16 lit at LEVEL = WINDOW/2. The spec gives no separate rounding rule and does not state the floor(level*16/(WINDOW/2)) formula, so the proposed default is not confirmed. The only rule is the >= comparison against each threshold. At the board value WINDOW = 4096, WINDOW/32 = 128 is exact, so no rounding arises there. For other WINDOW values, the spec does not say how a non-integer threshold is handled.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "LED[i] = 1 when LEVEL >= (i + 1) * WINDOW / 32, for i = 0..15 (a bar from LED0 up; all 16 at LEVEL = WINDOW/2). Updated at each block end.",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "number-format",
+    "risk_reason": "a number format decides every value the design produces",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q7",
+    "text": "This design has no reset input. Is every reset a reconfiguration of the FPGA (the device is reprogrammed, so every register starts from its initial value), or does something restart the running design (then it needs a reset input)?",
+    "default": "Every reset is a reconfiguration of the FPGA (reset model: reprogram): registers get initial values, control state included, and the design has no reset input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts while it runs is reset: {model: reset} with a reset port.",
+    "reason": "With no reset input, a register can start only from its initial value, which the FPGA loads at configuration (owner, 2026-11-26: particularly useful for designs whose every reset reprograms the device). A design that must restart while running needs a reset input and resets its control state; the two models are checked by different rules (STD-INIT-02).",
+    "answer": "Not reprogramming. The spec gives the design a reset input: CPU_RESETN, an active-low, asynchronous, synchronised button. Asserting it registers the design to its reset values (M_CLK low, and the first block starts with the first sample after reset). The proposed default, reprogram with no reset input, contradicts this.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "  port: CPU_RESETN",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "reset",
+    "risk_reason": "a reset's polarity, style or value decides the start-up state and the interface",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q8",
+    "text": "Which verification profile should this run use? Profiles: prototype: fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks; standard: today's default: V3 with the floors, constrained-random, bounded formal on the control logic, board smoke run; thorough: standard plus the netlist checks (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper formal; ip_release: thorough plus an independent spec bench, mutation floor 85, induction and PDR proofs, pyuvm bench: what a library 'verified' label needs; high_dependability: thorough plus the structures the interview chose (ECC, parity, safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard plus the latency budget checks and the latency-path documentation rule. Answer with a profile name.",
+    "default": "standard",
+    "reason": "nothing in the spec asks for more or less; standard is the default and what runs today. measured on the development design: 9 s of checks against 9 s for standard (model time not included)",
+    "answer": "standard",
+    "status": "defaulted",
+    "by": "oracle",
+    "evidence": null,
+    "fact": null,
+    "risk": "low",
+    "risk_rule": "cosmetic",
+    "risk_reason": "a name, comment or ordering that is easy to change later",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q9",
+    "text": "Is this a production build that must be hard to copy, read back or debug? A yes turns on: readback security and JTAG access to the system monitor and the BSCAN block off, no debug core or debug port in the built design, and system-monitor alarms wired to a latched safe shutdown; the build then fails a gate for each of these that Vivado's own outputs do not show. Bitstream encryption and authentication are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that are yours: the record lists them as handed over, never as done. You keep the key: the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer yes or no.",
+    "default": "no",
+    "reason": "nothing in the spec asks for a protected or production build. cost: not measured yet",
+    "answer": "no",
+    "status": "defaulted",
+    "by": "oracle",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "interface",
+    "risk_reason": "an interface or register map is what other code is written against",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q1",
+    "text": "What are the LED outputs while reset is asserted and before the first block ends?",
+    "default": "All 16 LEDs off.",
+    "reason": "The customer gave no LED reset value.",
+    "answer": "All 16 LEDs off.",
+    "status": "defaulted",
+    "by": "oracle",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "reset",
+    "risk_reason": "a reset's polarity, style or value decides the start-up state and the interface",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q2",
+    "text": "For a WINDOW where WINDOW/32 is not an integer, how is the LED threshold rounded?",
+    "default": "Compare 32*LEVEL >= (i+1)*WINDOW so no rounding is applied.",
+    "reason": "The customer gave only the >= comparison, and WINDOW is a multiple of 32 so the threshold is an integer.",
+    "answer": "Compare 32*LEVEL >= (i+1)*WINDOW so no rounding is applied.",
+    "status": "defaulted",
+    "by": "oracle",
+    "evidence": null,
+    "fact": null,
+    "risk": "medium",
+    "risk_rule": "unmatched",
+    "risk_reason": "no rule names it a behaviour, an interface or a cosmetic choice: treated as a cost choice",
+    "waiver": null,
+    "clarifier_risk": null
+   }
+  ],
+  "level_source": "command line"
+ },
+ "stop": "stage 0 visited more than 4 times; last failing gate: spec_signed (failing line: [register-map reason wording omitted: private prompt] (0x02): the answer is the whole map, remove them)",
+ "stop_detail": {
+  "kind": "visit_limit",
+  "stage": 0,
+  "limit": 4,
+  "gates": [
+   "spec_signed"
+  ],
+  "failing_line": "[register-map reason wording omitted: private prompt] (0x02): the answer is the whole map, remove them",
+  "failed_stage": 0,
+  "roles": [],
+  "owners_last_visit": [],
+  "last_failing_assertion": null,
+  "same_signature_visits": null,
+  "last_fails": [
+   "[register-map reason wording omitted: private prompt] (0x02): the answer is the whole map, remove them"
+  ],
+  "last_failed_gate": {
+   "stage": 0,
+   "stage_name": "clarify",
+   "visit": 4,
+   "fails": [
+    "[register-map reason wording omitted: private prompt] (0x02): the answer is the whole map, remove them"
+   ],
+   "routed_to": {
+    "stage": 0,
+    "stage_name": "clarify"
+   }
+  }
+ },
+ "vivado_busy": {
+  "refusals": 0,
+  "low_memory": 0,
+  "waited_s": 0,
+  "gave_up": 0,
+  "distinct_pids": 0
+ },
+ "harness_fault": null,
+ "last_rtl_message": null,
+ "routing_events": [
+  {
+   "event": "clarify_constants_check",
+   "stage": "clarify",
+   "visit": 1,
+   "findings": [],
+   "failed": false
+  },
+  {
+   "event": "clarify_constants_check",
+   "stage": "clarify",
+   "visit": 3,
+   "findings": [],
+   "failed": false
+  }
+ ],
+ "waivers": null,
+ "approved_waivers": null,
+ "waiver_baseline": {
+  "path": "waiver_baseline.json",
+  "sha256": "e3df37ab42faad19776f1a5f8ec10e52c5d669307c9deb0757be74f5a0872f24",
+  "bytes": 160,
+  "kept_as": "waiver_baseline.json"
+ },
+ "waiver_proposals": null,
+ "reverify_built": [],
+ "verified_sources_sha256": null,
+ "clean_stop": false,
+ "verification_profile": {
+  "profile": "standard",
+  "overrides": {
+   "verif_level": {
+    "profile_value": "V3",
+    "value": "V2"
+   }
+  },
+  "effective": {
+   "lint": true,
+   "directed_sim": true,
+   "verif_level": "V2",
+   "random_sim": true,
+   "coverage_target": 100,
+   "mutation_floor": 70,
+   "seeds": 3,
+   "indep_spec_test": false,
+   "formal_depth_scale": 1,
+   "formal_induction": false,
+   "formal_pdr": false,
+   "lean_proof": false,
+   "uvm": "none",
+   "post_synth_sim": false,
+   "equivalence": false,
+   "timing_sim": "off",
+   "fault_injection": false,
+   "dependability": "none",
+   "latency_checks": false,
+   "board_hil": "smoke",
+   "repeats": 1,
+   "production_secure": false,
+   "sec_encrypt": true,
+   "sec_authenticate": true,
+   "sec_readback_off": true,
+   "sec_strip_debug": true,
+   "sec_sysmon_shutdown": true
+  },
+  "not_wired": [],
+  "ip_release_gaps": [
+   "verif_level: V2 (ip_release: V3)",
+   "mutation_floor: 70 (ip_release: 85)",
+   "seeds: 3 (ip_release: 8)",
+   "indep_spec_test: False (ip_release: True)",
+   "formal_depth_scale: 1 (ip_release: 4)",
+   "formal_induction: False (ip_release: True)",
+   "formal_pdr: False (ip_release: True)",
+   "uvm: none (ip_release: pyuvm)",
+   "post_synth_sim: False (ip_release: True)",
+   "equivalence: False (ip_release: True)",
+   "timing_sim: off (ip_release: auto)"
+  ],
+  "method_mix_gaps": [],
+  "advisory": "profile standard with 1 override(s)",
+  "policy_breaches": []
+ },
+ "constants": {
+  "ran": false
+ },
+ "gates_last": {
+  "clarify": false
+ },
+ "gates_superseded": {},
+ "approvals": [
+  {
+   "n": 0,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 0,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 0,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 0,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 0,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  }
+ ],
+ "permissions": {
+  "mode": "auto",
+  "source": "default (auto: the behaviour before brief 222)",
+  "overrides": {},
+  "ask_above_usd": 1.0,
+  "mode_changes": [],
+  "granted": {},
+  "consumed": {},
+  "refused": {},
+  "decisions": [
+   {
+    "action": "use_knowledge_bank",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 0,
+    "first": "2026-12-22 11:06:22",
+    "last": "2026-12-22 11:09:46",
+    "count": 5
+   }
+  ]
+ },
+ "bringup": null,
+ "doc": {
+  "ok": false,
+  "passes": 3,
+  "problems": [
+   "clocks: a design built with Vivado has at least one clock"
+  ],
+  "required_gaps": [
+   "E1",
+   "clarify",
+   "board-and-device-planning",
+   "rtl-design-creation",
+   "constraints",
+   "synthesis",
+   "implementation",
+   "timing-closure",
+   "power-closure",
+   "drc-closure",
+   "configuration-and-debug",
+   "resources",
+   "timing",
+   "power",
+   "latency",
+   "throughput"
+  ],
+  "documents": {
+   "documents": [
+    {
+     "kind": "requirements",
+     "file": "docs/REQUIREMENTS.md",
+     "exists": false,
+     "status": "not generated yet",
+     "version": null
+    },
+    {
+     "kind": "verification_plan",
+     "file": "docs/VERIFICATION_PLAN.md",
+     "exists": false,
+     "status": "not generated yet",
+     "version": null
+    },
+    {
+     "kind": "design_spec",
+     "file": "docs/DESIGN_SPEC.md",
+     "exists": false,
+     "status": "not generated yet",
+     "version": null
+    }
+   ],
+   "requirements_frozen_by_user": false,
+   "verification_plan_note": "no verification plan was generated"
+  },
+  "signed_off": false
+ }
+}
+exit 0 2026-12-22 11:11:35
+usage_after=19

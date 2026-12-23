@@ -803,24 +803,24 @@ ol.parts > li { margin-bottom: .3em; }
 
 <h2>The spec the agent is given</h2>
 <div class="spec"><h3>Sixteen-switch debounce bank</h3>
-<p>I want all sixteen slide switches of the Nexys A7-100T cleaned up, each on its own.</p>
-<ul><li>Every switch is synchronised and debounced separately: a switch&#x27;s clean level only changes once the switch has stayed at the new level for the whole debounce time; anything shorter is noise and is ignored completely, however it lines up with anything else.</li><li>LED[15:0] show the sixteen clean levels.</li><li>For each switch, count how many times its clean level has changed (a small counter per switch is enough).</li><li>Keep a register of sticky edge flags, one per switch, that I clear by writing ones to it. I want to choose, per switch, whether rising edges, falling edges or both set the flag.</li><li>CPU_RESETN resets everything.</li><li>Over the test shell (USB-UART, 115200 baud) I can read the clean levels, the counts and the edge flags, clear them, and set the edge selection. The design ID is &quot;DBNK&quot;.</li></ul>
+<p>I want sixteen inputs of the Nexys A7-100T cleaned up, each on its own: the fifteen slide switches SW[15:1] and the centre button BTNC. Treat BTNC as input 0 and SW[k] as input k, so the inputs are numbered 0 to 15.</p>
+<ul><li>Every input is synchronised and debounced separately: an input&#x27;s clean level only changes once the input has stayed at the new level for the whole debounce time; anything shorter is noise and is ignored completely, however it lines up with anything else.</li><li>LED[15:0] show the sixteen clean levels.</li><li>For each input, count how many times its clean level has changed (a small counter per switch is enough).</li><li>Keep a register of sticky edge flags, one per input, that I clear by writing ones to it. I want to choose, per input, whether rising edges, falling edges or both set the flag.</li><li>CPU_RESETN resets everything.</li><li>Over the test shell (USB-UART, 115200 baud) I can read the clean levels, the counts and the edge flags, clear them, and set the edge selection. The design ID is &quot;DBNK&quot;.</li></ul>
 <p>Test hooks: top module <code>t1_debounce_bank_top</code>, ports named as in the board&#x27;s master XDC, the test shell&#x27;s <code>CLKS_PER_BIT</code>, <code>TIMEOUT_CYCLES</code> and <code>BUILD_STAMP</code> parameters, plus <code>DEBOUNCE_CYCLES</code> (the debounce time in clocks) as top-level parameters.</p></div>
 <p class="small muted">Exactly <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/tasks/t1_debounce_bank/spec.md"><code>spec.md</code></a>. Anything it leaves open, the agent has to ask about.</p>
 
 <h2>Interface</h2>
 <p>Top module <code>t1_debounce_bank_top</code> on the Nexys A7-100T (<code>xc7a100tcsg324-1</code>). Clock: CLK100MHZ at 100 MHz (board oscillator). Reset: CPU_RESETN, active low: clean levels 0, EDGES = 0, every count 0, RISE_EN = 0xFFFF, FALL_EN = 0x0000. Resources expected: about 600 FFs (16 debounce counters of 21 bits, 16 8-bit counts) and 500 LUTs; no BRAM, no DSP.</p>
 <p>Top-level parameters (board values): <code>CLKS_PER_BIT</code> = 868, <code>DEBOUNCE_CYCLES</code> = 2000000, <code>TIMEOUT_CYCLES</code> = 100000. The hidden bench shrinks them to <code>CLKS_PER_BIT</code> = 8, <code>DEBOUNCE_CYCLES</code> = 24, <code>TIMEOUT_CYCLES</code> = 400.</p>
-<div class="tablewrap" tabindex="0"><table><thead><tr><th>Port</th><th>Direction</th><th class="num">Width</th><th>Note</th></tr></thead><tbody><tr><td><code>CLK100MHZ</code></td><td>in</td><td class="num">1</td><td></td></tr><tr><td><code>CPU_RESETN</code></td><td>in</td><td class="num">1</td><td></td></tr><tr><td><code>SW</code></td><td>in</td><td class="num">16</td><td></td></tr><tr><td><code>LED</code></td><td>out</td><td class="num">16</td><td></td></tr><tr><td><code>UART_TXD_IN</code></td><td>in</td><td class="num">1</td><td></td></tr><tr><td><code>UART_RXD_OUT</code></td><td>out</td><td class="num">1</td><td></td></tr></tbody></table></div>
+<div class="tablewrap" tabindex="0"><table><thead><tr><th>Port</th><th>Direction</th><th class="num">Width</th><th>Note</th></tr></thead><tbody><tr><td><code>CLK100MHZ</code></td><td>in</td><td class="num">1</td><td></td></tr><tr><td><code>CPU_RESETN</code></td><td>in</td><td class="num">1</td><td></td></tr><tr><td><code>SW</code></td><td>in</td><td class="num">16</td><td>SW[0] is not used (amended 2026-12-19); input 0 of the bank is BTNC</td></tr><tr><td><code>BTNC</code></td><td>in</td><td class="num">1</td><td></td></tr><tr><td><code>LED</code></td><td>out</td><td class="num">16</td><td></td></tr><tr><td><code>UART_TXD_IN</code></td><td>in</td><td class="num">1</td><td></td></tr><tr><td><code>UART_RXD_OUT</code></td><td>out</td><td class="num">1</td><td></td></tr></tbody></table></div>
 <h3>Registers behind the test shell</h3><div class="tablewrap" tabindex="0"><table><thead><tr><th>Offset</th><th>Name</th><th>Access</th><th>Bits</th></tr></thead><tbody><tr><td><code>0x00</code></td><td><code>LEVEL</code></td><td>RO</td><td>[15:0] clean levels</td></tr><tr><td><code>0x01</code></td><td><code>EDGES</code></td><td>RW</td><td>[15:0] sticky edge flags, write 1 to clear</td></tr><tr><td><code>0x02</code></td><td><code>RISE_EN</code></td><td>RW</td><td>[15:0] rising edges set EDGES[k]</td></tr><tr><td><code>0x03</code></td><td><code>FALL_EN</code></td><td>RW</td><td>[15:0] falling edges set EDGES[k]</td></tr><tr><td><code>0x04</code></td><td><code>COUNT0</code></td><td>RW</td><td>[7:0] COUNT[0], [15:8] COUNT[1], [23:16] COUNT[2], [31:24] COUNT[3]; any write clears these four</td></tr><tr><td><code>0x05</code></td><td><code>COUNT1</code></td><td>RW</td><td>COUNT[4..7] packed the same way; any write clears them</td></tr><tr><td><code>0x06</code></td><td><code>COUNT2</code></td><td>RW</td><td>COUNT[8..11]; any write clears them</td></tr><tr><td><code>0x07</code></td><td><code>COUNT3</code></td><td>RW</td><td>COUNT[12..15]; any write clears them</td></tr></tbody></table></div><p class="small muted">offsets 0x08-0x7F read 0; writes to them and to RO registers are ignored</p>
 <h2>What the hidden tests check</h2>
 <p>The requirements in the hidden spec, and how each is shown to hold:</p>
 <ul class="reqs"><li><span class="mono">REQ-01</span> Each clean level follows its switch after DEBOUNCE_CYCLES of steady difference and never for a shorter glitch, at any phase <span class="muted">(shown by simulation)</span><details class="why"><summary><span class="vh">Why requirement REQ-01: </span>Why this requirement</summary><p>A switch that is still settling can look like several changes. Requiring a steady difference for DEBOUNCE_CYCLES, and ignoring shorter glitches at any phase of the clock, stops contact noise from reaching the clean level.</p></details></li><li><span class="mono">REQ-02</span> The switches are debounced independently <span class="muted">(shown by simulation)</span><details class="why"><summary><span class="vh">Why requirement REQ-02: </span>Why this requirement</summary><p>Each switch is a separate physical input, so a bounce or change on one must not delay or alter the filtering of another. Independence is what lets the bank be used as 16 separate inputs.</p></details></li><li><span class="mono">REQ-03</span> COUNT[k] counts every clean change, 8-bit wrapping, cleared four at a time by a write <span class="muted">(shown by simulation)</span><details class="why"><summary><span class="vh">Why requirement REQ-03: </span>Why this requirement</summary><p>The counters report how many clean changes each switch has made, so they must count each one once and wrap at 8 bits. Clearing four at a time by one write matches the packing of the register window.</p></details></li><li><span class="mono">REQ-04</span> EDGES are sticky, W1C, set by the selected edge kinds per switch <span class="muted">(shown by simulation)</span><details class="why"><summary><span class="vh">Why requirement REQ-04: </span>Why this requirement</summary><p>Software must be able to see which edge kinds have happened without missing one that occurs between reads. Sticky bits that are cleared by writing 1 (W1C) keep an event until software has acknowledged it.</p></details></li><li><span class="mono">REQ-05</span> LED[15:0] show the clean levels; the register window has the listed map <span class="muted">(shown by simulation)</span><details class="why"><summary><span class="vh">Why requirement REQ-05: </span>Why this requirement</summary><p>The LEDs let a user see the debounced state of every switch directly on the board. The register window must match the listed map so software and the checks agree on where each value is.</p></details></li><li><span class="mono">REQ-06</span> The design closes timing at 100 MHz with no unconstrained path <span class="muted">(shown by report analysis)</span><details class="why"><summary><span class="vh">Why requirement REQ-06: </span>Why this requirement</summary><p>The board clock is 100 MHz, so the design must meet that period to work reliably on the device. A path with no constraint is not checked at all, so a timing failure could go unnoticed.</p></details></li><li><span class="mono">REQ-07</span> On the board LEVEL reads the switch positions and the register rules hold <span class="muted">(shown by on the board)</span><details class="why"><summary><span class="vh">Why requirement REQ-07: </span>Why this requirement</summary><p>A switch input is the one place where the real world meets the design, so reading the actual switch positions on the board checks that the synthesised debouncer and registers behave as the model says.</p></details></li></ul>
-<details class="rules"><summary>The full behaviour rules from <code>hidden/spec.yaml</code></summary><h4>debounce</h4><ul><li>Each SW[k] is synchronised (two flops), then debounced on its own. The clean level L[k] changes only after the synchronised input has differed from it for DEBOUNCE_CYCLES consecutive clocks; a shorter difference restarts the count. No slow sampling tick - a difference shorter than DEBOUNCE_CYCLES never changes L[k], wherever it falls in time.</li><li>Because the levels reset to 0, a switch already up at reset gives a rising edge DEBOUNCE_CYCLES clocks after reset.</li></ul><h4>counts</h4><ul><li>COUNT[k] (8 bits, wrapping at 256) adds 1 on every change of L[k], rising or falling, whatever the edge selection.</li></ul><h4>edges</h4><ul><li>EDGES[k] is set on a rise of L[k] when RISE_EN[k] = 1, and on a fall when FALL_EN[k] = 1. It stays set until a shell write to EDGES with bit k = 1 (write-1-to-clear); if an edge and the clear fall on the same clock, the edge wins.</li></ul><h4>leds</h4><ul><li>LED[15:0] = L[15:0]. No PWM.</li></ul></details>
+<details class="rules"><summary>The full behaviour rules from <code>hidden/spec.yaml</code></summary><h4>debounce</h4><ul><li>Each input k (SW[k] for k = 1 to 15, BTNC for k = 0) is synchronised (two flops), then debounced on its own. The clean level L[k] changes only after the synchronised input has differed from it for DEBOUNCE_CYCLES consecutive clocks; a shorter difference restarts the count. No slow sampling tick - a difference shorter than DEBOUNCE_CYCLES never changes L[k], wherever it falls in time.</li><li>Because the levels reset to 0, a switch already up at reset gives a rising edge DEBOUNCE_CYCLES clocks after reset.</li></ul><h4>counts</h4><ul><li>COUNT[k] (8 bits, wrapping at 256) adds 1 on every change of L[k], rising or falling, whatever the edge selection.</li></ul><h4>edges</h4><ul><li>EDGES[k] is set on a rise of L[k] when RISE_EN[k] = 1, and on a fall when FALL_EN[k] = 1. It stays set until a shell write to EDGES with bit k = 1 (write-1-to-clear); if an edge and the clear fall on the same clock, the edge wins.</li></ul><h4>leds</h4><ul><li>LED[15:0] = L[15:0]. No PWM.</li></ul></details>
 <h3>Settled assumptions</h3><ul><li>one counter per switch rather than a shared sampling tick. <span class="muted">the request says noise is ignored however it lines up.</span></li><li>rising edges only by default. <span class="muted">a switch being turned on is the usual event of interest.</span></li></ul>
 
 <h2>What the tests catch: the mutants</h2>
-<p>Each is a small edit to the reference RTL. In the committed check (icarus, 2026-11-04, <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/results/reference/t1_debounce_bank__icarus.json"><code>t1_debounce_bank__icarus.json</code></a>) the reference passed all 9 hidden tests and 8 of 8 mutants failed them.</p>
+<p>Each is a small edit to the reference RTL. In the committed check (icarus, 2026-12-19, <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/results/reference/t1_debounce_bank__icarus.json"><code>t1_debounce_bank__icarus.json</code></a>) the reference passed all 9 hidden tests and 8 of 8 mutants failed them.</p>
 <div class="tablewrap" tabindex="0"><table><thead><tr><th>Mutant</th><th>File</th><th>The bug</th><th>Hidden tests that fail</th></tr></thead><tbody><tr><td><code>debounce_half</code></td><td><code>bm_debounce.sv</code></td><td>debounce accepts glitches of half the time</td><td><code>test_glitch_on_slow_tick</code>, <code>test_independent_timing</code>, <code>test_random_activity</code></td></tr><tr><td><code>count_rises_only</code></td><td><code>debounce_bank.sv</code></td><td>only rising changes counted</td><td><code>test_levels_follow_switches</code>, <code>test_counts_and_clear</code>, <code>test_edge_selection_and_w1c</code>, <code>test_random_activity</code></td></tr><tr><td><code>count_clear_all</code></td><td><code>debounce_bank.sv</code></td><td>a write to one COUNT register clears all sixteen counts</td><td><code>test_counts_and_clear</code>, <code>test_random_activity</code></td></tr><tr><td><code>edges_not_sticky</code></td><td><code>debounce_bank.sv</code></td><td>edge flags last one clock</td><td><code>test_glitch_on_slow_tick</code>, <code>test_levels_follow_switches</code>, <code>test_independent_timing</code>, <code>test_counts_and_clear</code>, <code>test_edge_selection_and_w1c</code>, <code>test_bounce_then_steady</code>, <code>test_register_rules</code>, <code>test_random_activity</code></td></tr><tr><td><code>w1c_clears_all</code></td><td><code>debounce_bank.sv</code></td><td>any EDGES write clears every flag</td><td><code>test_edge_selection_and_w1c</code></td></tr><tr><td><code>fall_uses_rise_en</code></td><td><code>debounce_bank.sv</code></td><td>falling edges selected by RISE_EN</td><td><code>test_edge_selection_and_w1c</code>, <code>test_random_activity</code></td></tr><tr><td><code>count_packing_reversed</code></td><td><code>debounce_bank.sv</code></td><td>COUNT0 bytes in the wrong order</td><td><code>test_levels_follow_switches</code>, <code>test_independent_timing</code>, <code>test_counts_and_clear</code>, <code>test_bounce_then_steady</code>, <code>test_random_activity</code></td></tr><tr><td><code>rise_en_reset_zero</code></td><td><code>debounce_bank.sv</code></td><td>RISE_EN resets to 0</td><td><code>test_identity_and_reset</code>, <code>test_glitch_on_slow_tick</code>, <code>test_levels_follow_switches</code>, <code>test_independent_timing</code>, <code>test_counts_and_clear</code>, <code>test_bounce_then_steady</code>, <code>test_register_rules</code></td></tr></tbody></table></div>
 <h2>Sample solution</h2>
 <p class="note">Hand-written reference for the benchmark, not agent output; it passes every test, and the listed mutants fail them. With it, the hidden cocotb tests and the golden model. Repository licence: all rights reserved (source visible for review).</p>
@@ -922,7 +922,7 @@ ol.parts > li { margin-bottom: .3em; }
         <span class="hk">end</span>
     <span class="hk">end</span>
 <span class="hk">endmodule</span>
-</code></pre></details><details class="code"><summary><span class="mono">t1_debounce_bank_top.sv</span> <span class="muted small">reference RTL, 31 lines</span></summary><div class="codebar small"><a href="t1_debounce_bank/t1_debounce_bank_top.sv" download>Download</a><a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/tasks/t1_debounce_bank/ref/rtl/t1_debounce_bank_top.sv">On GitHub</a><span class="muted">All rights reserved</span></div><pre tabindex="0"><code><span class="hc">// t1_debounce_bank_top.sv: board top (Nexys A7-100T, master-XDC port names).</span>
+</code></pre></details><details class="code"><summary><span class="mono">t1_debounce_bank_top.sv</span> <span class="muted small">reference RTL, 32 lines</span></summary><div class="codebar small"><a href="t1_debounce_bank/t1_debounce_bank_top.sv" download>Download</a><a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/tasks/t1_debounce_bank/ref/rtl/t1_debounce_bank_top.sv">On GitHub</a><span class="muted">All rights reserved</span></div><pre tabindex="0"><code><span class="hc">// t1_debounce_bank_top.sv: board top (Nexys A7-100T, master-XDC port names).</span>
 <span class="hc">// Reference design for benchmark task t1_debounce_bank; DESIGN_ID &quot;DBNK&quot;.</span>
 <span class="hk">module</span> t1_debounce_bank_top #(
     <span class="hk">parameter</span> <span class="hk">int</span>          CLKS_PER_BIT    = 868,
@@ -933,6 +933,7 @@ ol.parts > li { margin-bottom: .3em; }
     <span class="hk">input</span>  <span class="hk">logic</span>        CLK100MHZ,
     <span class="hk">input</span>  <span class="hk">logic</span>        CPU_RESETN,
     <span class="hk">input</span>  <span class="hk">logic</span> [15:0] SW,
+    <span class="hk">input</span>  <span class="hk">logic</span>        BTNC,
     <span class="hk">output</span> <span class="hk">logic</span> [15:0] LED,
     <span class="hk">input</span>  <span class="hk">logic</span>        UART_TXD_IN,
     <span class="hk">output</span> <span class="hk">logic</span>        UART_RXD_OUT
@@ -950,10 +951,10 @@ ol.parts > li { margin-bottom: .3em; }
         .win_addr(win_addr), .win_wr(win_wr), .win_rd(win_rd), .win_wdata(win_wdata), .win_rdata(win_rdata));
 
     debounce_bank #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) u_bank (
-        .clk(clk), .rst(rst), .sw_async(SW), .led(LED),
+        .clk(clk), .rst(rst), .sw_async({SW[15:1], BTNC}), .led(LED),
         .win_addr(win_addr), .win_wr(win_wr), .win_rd(win_rd), .win_wdata(win_wdata), .win_rdata(win_rdata));
 <span class="hk">endmodule</span>
-</code></pre></details><details class="code"><summary><span class="mono">acceptance.py</span> <span class="muted small">hidden cocotb acceptance tests, 209 lines</span></summary><div class="codebar small"><a href="t1_debounce_bank/acceptance.py" download>Download</a><a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/tasks/t1_debounce_bank/hidden/acceptance.py">On GitHub</a><span class="muted">All rights reserved</span></div><pre tabindex="0"><code><span class="hs">&quot;&quot;&quot;Acceptance tests of t1_debounce_bank against model.py (hidden from the agent).&quot;&quot;&quot;</span>
+</code></pre></details><details class="code"><summary><span class="mono">acceptance.py</span> <span class="muted small">hidden cocotb acceptance tests, 215 lines</span></summary><div class="codebar small"><a href="t1_debounce_bank/acceptance.py" download>Download</a><a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/benchmark/tasks/t1_debounce_bank/hidden/acceptance.py">On GitHub</a><span class="muted">All rights reserved</span></div><pre tabindex="0"><code><span class="hs">&quot;&quot;&quot;Acceptance tests of t1_debounce_bank against model.py (hidden from the agent).&quot;&quot;&quot;</span>
 
 <span class="hk">from</span> __future__ <span class="hk">import</span> annotations
 
@@ -969,9 +970,15 @@ NAMES = {LEVEL: <span class="hs">&quot;LEVEL&quot;</span>, EDGES: <span class="h
          6: <span class="hs">&quot;COUNT2&quot;</span>, 7: <span class="hs">&quot;COUNT3&quot;</span>}
 
 
+<span class="hk">def</span> drive(dut, v: int) -&gt; <span class="hk">None</span>:
+    <span class="hs">&quot;&quot;&quot;Amended 2026-12-19: bank input 0 is BTNC (SW0 is not used), inputs 1 to 15 are SW[15:1].&quot;&quot;&quot;</span>
+    dut.SW.value = v &amp; 0xFFFE
+    dut.BTNC.value = v &amp; 1
+
+
 <span class="hk">class</span> Env:
     <span class="hk">def</span> __init__(self, dut) -&gt; <span class="hk">None</span>:
-        self.b = Board(dut, {<span class="hs">&quot;SW&quot;</span>: 0})
+        self.b = Board(dut, {<span class="hs">&quot;SW&quot;</span>: 0, <span class="hs">&quot;BTNC&quot;</span>: 0})
         self.dut, self.m = dut, Model()
         self.n = self.b.param(<span class="hs">&quot;DEBOUNCE_CYCLES&quot;</span>)
         self.sw = 0
@@ -981,7 +988,7 @@ NAMES = {LEVEL: <span class="hs">&quot;LEVEL&quot;</span>, EDGES: <span class="h
 
     <span class="hk">async</span> <span class="hk">def</span> set_sw(self, v: int, settle: bool = <span class="hk">True</span>) -&gt; <span class="hk">None</span>:
         self.sw = v &amp; 0xFFFF
-        self.dut.SW.value = self.sw
+        drive(self.dut, self.sw)
         <span class="hk">if</span> settle:
             <span class="hk">await</span> self.b.cycles(self.n + 8)
             self.m.settle(self.sw)
@@ -1020,9 +1027,9 @@ NAMES = {LEVEL: <span class="hs">&quot;LEVEL&quot;</span>, EDGES: <span class="h
     base = e.sw
     <span class="hk">for</span> width, step <span class="hk">in</span> ((3, 3), (e.n - 1, 1), (e.n // 2, 5)):
         <span class="hk">for</span> _ <span class="hk">in</span> range(e.n // step + 2):
-            dut.SW.value = base ^ 0xFFFF
+            drive(dut, base ^ 0xFFFF)
             <span class="hk">await</span> e.b.cycles(width)
-            dut.SW.value = base
+            drive(dut, base)
             <span class="hk">await</span> e.b.cycles(e.n + step)
     <span class="hk">await</span> e.b.cycles(e.n + 8)
     <span class="hk">await</span> e.check_regs()                         <span class="hc"># no level change, no count, no edge beyond the first settle</span>
@@ -1060,14 +1067,14 @@ NAMES = {LEVEL: <span class="hs">&quot;LEVEL&quot;</span>, EDGES: <span class="h
 
     cocotb.start_soon(watch())
     t0 = int(get_sim_time(<span class="hs">&quot;ns&quot;</span>)) // 10
-    dut.SW.value = 1 &lt;&lt; 3                       <span class="hc"># switch 3 up at t0</span>
+    drive(dut, 1 &lt;&lt; 3)                       <span class="hc"># switch 3 up at t0</span>
     <span class="hk">await</span> e.b.cycles(e.n // 2)
-    dut.SW.value = 1 &lt;&lt; 3 | 1 &lt;&lt; 9              <span class="hc"># switch 9 up half a debounce later</span>
+    drive(dut, 1 &lt;&lt; 3 | 1 &lt;&lt; 9)              <span class="hc"># switch 9 up half a debounce later</span>
     <span class="hk">for</span> _ <span class="hk">in</span> range(3):                          <span class="hc"># switch 12 chatters meanwhile</span>
         <span class="hk">await</span> e.b.cycles(e.n // 6)
-        dut.SW.value = int(dut.SW.value) | 1 &lt;&lt; 12
+        cur = (1 &lt;&lt; 3 | 1 &lt;&lt; 9) | 1 &lt;&lt; 12; drive(dut, cur)
         <span class="hk">await</span> e.b.cycles(2)
-        dut.SW.value = int(dut.SW.value) &amp; ~(1 &lt;&lt; 12)
+        drive(dut, 1 &lt;&lt; 3 | 1 &lt;&lt; 9)
     <span class="hk">await</span> e.b.cycles(2 * e.n)
     <span class="hk">assert</span> set(seen) == {3, 9}, f<span class="hs">&quot;LEDs that changed: {sorted(seen)}&quot;</span>
     <span class="hk">assert</span> seen[9] - seen[3] == e.n // 2, f<span class="hs">&quot;switch 9 settled {seen[9] - seen[3]} clocks after 3, want {e.n // 2}&quot;</span>
@@ -1120,9 +1127,9 @@ NAMES = {LEVEL: <span class="hs">&quot;LEVEL&quot;</span>, EDGES: <span class="h
     e = Env(dut)
     <span class="hk">await</span> e.start()
     <span class="hk">for</span> w <span class="hk">in</span> (2, 7, 4, 11, 3):
-        dut.SW.value = 0x0101
+        drive(dut, 0x0101)
         <span class="hk">await</span> e.b.cycles(w)
-        dut.SW.value = 0
+        drive(dut, 0)
         <span class="hk">await</span> e.b.cycles(w)
     <span class="hk">await</span> e.set_sw(0x0101)                      <span class="hc"># one rise each, however much chatter before</span>
     <span class="hk">await</span> e.check_regs()
@@ -1152,9 +1159,9 @@ NAMES = {LEVEL: <span class="hs">&quot;LEVEL&quot;</span>, EDGES: <span class="h
         r = rng.random()
         <span class="hk">if</span> r &lt; 0.15:
             mask = rng.getrandbits(16)
-            dut.SW.value = e.sw ^ mask          <span class="hc"># a glitch: shorter than the debounce time</span>
+            drive(dut, e.sw ^ mask)          <span class="hc"># a glitch: shorter than the debounce time</span>
             <span class="hk">await</span> e.b.cycles(rng.randrange(1, e.n))
-            dut.SW.value = e.sw
+            drive(dut, e.sw)
             <span class="hk">await</span> e.b.cycles(e.n + 4)
         <span class="hk">elif</span> r &lt; 0.25:
             <span class="hk">await</span> e.wr(rng.choice((EDGES, 4, 5, 6, 7)), rng.getrandbits(32))

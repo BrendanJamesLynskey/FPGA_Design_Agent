@@ -1,0 +1,407 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want to know what frequency the 25 MHz clock on pin C3 really runs at.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-02",
+   "text": "Nobody has measured it.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-03",
+   "text": "The board also has a 156.25 MHz reference clock for the SFP+ cage (the GT reference clock, MGTREFCLK0 of the SFP quad).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "I trust its frequency more, so use it as the ruler: count the rising edges of the C3 clock over a gate that is a fixed number of cycles of the 156.25 MHz clock.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "The default gate is 156,250,000 cycles (one second).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "The gate length is set by a register (default one second, minimum 1,000 cycles). Writing the start bit runs one measurement.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "When it is done I read how many C3 edges were counted, and how many reference cycles the gate actually lasted (it must equal the gate length I asked for).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "A counter of completed measurements, so I can see it ran.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-09",
+   "text": "LED 0 blinks at about 1 Hz from the C3 clock, LED 1 at about 1 Hz from the reference clock, so I can see both clocks are alive. A control bit turns both LEDs off, and",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "they are off after reset until I turn them on.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "Registers (from 0x010):",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "0x010 GATE_LEN RW gate length in reference-clock cycles, default 156,250,000",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "0x014 CTRL RW bit 0 START (self-clearing; ignored while busy), bit 1 LED_EN (default 0)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "0x018 STATUS RO bit 0 BUSY, bit 1 DONE (cleared by START, set when the result registers are valid)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "0x01C COUNT RO C3 rising edges counted in the last completed gate",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "0x020 GATE_ACTUAL RO reference cycles in the last completed gate",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "0x024 MEAS_DONE RO number of completed measurements since configuration",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "**How I check it:** the script runs five one-second measurements and a few shorter ones with other gate lengths, and computes the frequency as COUNT x 156.25 MHz / GATE_ACTUAL.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "I expect 25 MHz within 100 ppm (the two oscillators are both only crystals).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "I also check GATE_ACTUAL equals the gate I set, and that the five readings agree with each other closely.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "The reading is for the board file, so it matters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "There is no UART on this board.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-23",
+   "text": "I reach the design from the PC over the JTAG cable, through the register bus module in `data/jtag_bus.sv` (the one we already use on this board; please use it unchanged).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "It gives the design a simple register port in the clock domain of the `clk` you give it (a free-running clock; hold `rst` for a few clocks at start): `h_we` and `h_re` pulses, `h_addr[11:0]` (byte addresses), `h_wdata[31:0]` and `h_rdata[31:0]`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-25",
+   "text": "All registers are 32 bits on 4-byte steps.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "A write takes effect the clock after `h_we`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "After `h_re`, `h_rdata` must show the addressed register within 2 clocks and hold it.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-28",
+   "text": "Unmapped addresses read 0 and ignore writes.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-29",
+   "text": "The module contains Xilinx primitives, so the simulation need not include it: test the register port directly.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-30",
+   "text": "Registers every one of my designs has:",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-31",
+   "text": "0x000 ID RO the design ID given below",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-32",
+   "text": "0x004 BUILD RO the bitstream's USR_ACCESS word (the USR_ACCESSE2 primitive); I check it against the build record before every test",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-33",
+   "text": "0x008 SCRATCH RW 32 bits, reads back what was written, resets to 0",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-34",
+   "text": "The board is the Kria KR260 (K26).",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-35",
+   "text": "The two user LEDs are `led[1:0]`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-36",
+   "text": "The 25 MHz clock is the C3 pin.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-37",
+   "text": "If the design drives the SFP+ `sfp_tx_disable` pin, it holds it at 1 (laser off) at all times, and it uses no GT transceiver channel, at most the GT reference clock buffer.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-38",
+   "text": "Only partly specified.",
+   "source": "answer q1",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-39",
+   "text": "Reset values: every register resets to 0 except GATE_LEN (156,250,000) and ID, and STATUS.BUSY, STATUS.DONE, COUNT, GATE_ACTUAL and MEAS_DONE are 0 after reset.",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-40",
+   "text": "Widths: COUNT is 32 bits and MEAS_DONE wraps at 32 bits.",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-41",
+   "text": "Offsets are not specified, and the widths and access type of the other registers are not specified beyond read-only registers ignoring writes. registers.map is not part of this specification, so the proposed default cannot be confirmed from it.",
+   "source": "answer q1",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-42",
+   "text": "Top module: `p1_clkmeter_top`, in `rtl/p1_clkmeter_top.sv`.",
+   "source": "answer q3",
+   "kind": "convention"
+  },
+  {
+   "id": "CUST-43",
+   "text": "Register-port core: `p1_clkmeter_core`, in `rtl/p1_clkmeter_core.sv`.",
+   "source": "answer q3",
+   "kind": "convention"
+  },
+  {
+   "id": "CUST-44",
+   "text": "Files are SystemVerilog (`.sv`).",
+   "source": "answer q3",
+   "kind": "convention"
+  },
+  {
+   "id": "CUST-45",
+   "text": "The proposed default (`freq_meter_top`, `rtl/freq_meter_top.sv`, `rtl/freq_meter.sv`, `data/jtag_bus.sv`) does not match the specification.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-46",
+   "text": "The specification does not mention `data/jtag_bus.sv` or any JTAG bus module.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-47",
+   "text": "A write of GATE_LEN below 1,000 is stored as 1,000 (clamped), and reading GATE_LEN back returns 1,000.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-48",
+   "text": "The clamp happens at the write, not at START.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-49",
+   "text": "The spec does not say that GATE_ACTUAL reads 1000, so the proposed default's claims about START timing and GATE_ACTUAL are not confirmed.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-50",
+   "text": "Yes for START and for GATE_LEN, but not in the way the proposed default says.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-51",
+   "text": "A START write while BUSY is ignored and does not restart the gate.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-52",
+   "text": "A GATE_LEN write while BUSY is ignored, so it is not stored and does not apply at the next START.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-53",
+   "text": "The proposed default's claim that the GATE_LEN write is stored is contradicted by the specification.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-54",
+   "text": "Before the first measurement, COUNT, GATE_ACTUAL, and STATUS.DONE all read 0, because the spec sets them to 0 at reset.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-55",
+   "text": "MEAS_DONE also reads 0 after reset.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-56",
+   "text": "The spec says nothing about MEAS_DONE clearing at any other time.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-57",
+   "text": "It only says MEAS_DONE increments on every completed measurement and wraps at 32 bits.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-58",
+   "text": "So 'resets only at reset' is not stated in the spec and is not confirmed by it.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-59",
+   "text": "Accuracy for the five readings: not specified.",
+   "source": "answer q9",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-60",
+   "text": "The spec only says that COUNT may differ by plus or minus 1 edge from the true count.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-61",
+   "text": "It says nothing about agreement across five one-second gates, so the proposed 2-count spread is not a requirement.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-62",
+   "text": "LED duty: the spec gives only the toggle interval (every 12,500,000 C3 cycles for LED 0 and every 78,125,000 reference cycles for LED 1), not the words '50 percent duty'.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-63",
+   "text": "Equal toggle intervals imply a 50 percent duty cycle, but the spec does not state it directly.",
+   "source": "answer q9",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-64",
+   "text": "refclk and c3clk are asynchronous.",
+   "source": "answer q11",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-65",
+   "text": "The C3 clock crossing is a documented asynchronous crossing, synchronised with a two-flop synchroniser into the reference clock domain.",
+   "source": "answer q11",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-66",
+   "text": "The specification does not describe any related (common MMCM/PLL) or exclusive (clock-mux) relationship between them.",
+   "source": "answer q11",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-67",
+   "text": "No other clock pairs are specified.",
+   "source": "answer q11",
+   "kind": "requirement"
+  }
+ ]
+}

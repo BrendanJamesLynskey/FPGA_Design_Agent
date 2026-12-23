@@ -1,0 +1,343 @@
+schema: fpga-design-agent/testplan/v0
+design: t1_bcd_updown_r1
+spec: runs/20261221-130449-aafd/t1_bcd_updown_r1/spec.yaml
+model: model.py
+bench:
+  modules: [bcd_updown_bench]
+  dir: runs/20261221-130449-aafd/t1_bcd_updown_r1/tests
+checkers: runs/20261221-130449-aafd/t1_bcd_updown_r1/verif/checkers
+formal_dir: runs/20261221-130449-aafd/t1_bcd_updown_r1/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 95
+  toggle_pct: 80
+  mutation_score_pct: 70
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+
+requirements:
+  - id: REQ-01
+    spec: ["behaviour.buttons[2]", "timing.latency.button_to_count"]
+    tests: [bcd_updown_bench.test_press_steps, bcd_updown_bench.test_debounce_latency, bcd_updown_bench.test_random_traffic]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-02
+    spec: ["behaviour.buttons[2]"]
+    tests: [bcd_updown_bench.test_press_steps, bcd_updown_bench.test_debounce_latency, bcd_updown_bench.test_random_traffic]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-03
+    spec: ["behaviour.step[0]"]
+    tests: [bcd_updown_bench.test_press_steps, bcd_updown_bench.test_registers]
+    assertions: []
+    cover_props: [C_sw_step0, C_sw_step1, C_sw_step2, C_sw_step3]
+    bins: []
+    formal: []
+  - id: REQ-04
+    spec: ["behaviour.buttons[0]"]
+    tests: [bcd_updown_bench.test_debounce_bounce, bcd_updown_bench.test_random_traffic]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-05
+    spec: ["behaviour.counter[0]"]
+    tests: [bcd_updown_bench.test_count_write_read, bcd_updown_bench.test_wrap_cases, bcd_updown_bench.test_led]
+    assertions: [A_led_range]
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-06
+    spec: ["behaviour.counter[1]"]
+    tests: [bcd_updown_bench.test_wrap_cases, bcd_updown_bench.test_random_traffic]
+    assertions: []
+    cover_props: [C_led_max]
+    bins: []
+    formal: []
+  - id: REQ-07
+    spec: ["behaviour.counter[2]"]
+    tests: [bcd_updown_bench.test_wrap_cases, bcd_updown_bench.test_wraps_modulo_256, bcd_updown_bench.test_wraps_clear]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-22
+    spec: ["behaviour.counter[2]"]
+    tests: [bcd_updown_bench.test_wraps_modulo_256]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-08
+    spec: ["behaviour.display[1]"]
+    tests: [bcd_updown_bench.test_display]
+    assertions: [A_an_one_digit, A_dp_off]
+    cover_props: [C_an0_lit, C_an1_lit, C_an2_lit, C_an3_lit]
+    bins: []
+    formal: []
+  - id: REQ-09
+    spec: ["behaviour.display[1]"]
+    tests: [bcd_updown_bench.test_display]
+    assertions: []
+    cover_props: [C_led_zero]
+    bins: []
+    formal: []
+  - id: REQ-23
+    spec: ["behaviour.display[1]"]
+    tests: [bcd_updown_bench.test_display]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-10
+    spec: ["behaviour.display[0]", "behaviour.display[2]"]
+    tests: [bcd_updown_bench.test_display]
+    assertions: [A_an_hi_off, A_dp_off]
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-11
+    spec: ["behaviour.leds[0]", "timing.latency.count_to_led"]
+    tests: [bcd_updown_bench.test_led, bcd_updown_bench.test_count_write_read]
+    assertions: [A_led_top_zero]
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-12
+    spec: ["reset"]
+    tests: [bcd_updown_bench.test_reset_values, bcd_updown_bench.test_reset_midrun]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-24
+    spec: ["reset"]
+    tests: [bcd_updown_bench.test_reset_values, bcd_updown_bench.test_reset_midrun]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-13
+    spec: ["behaviour.shell[0]", "registers.map.COUNT"]
+    tests: [bcd_updown_bench.test_count_write_read]
+    assertions: []
+    cover_props: [C_uart_tx_active]
+    bins: []
+    formal: []
+  - id: REQ-25
+    spec: ["registers.map.BCD", "timing.latency.count_to_bcd"]
+    tests: [bcd_updown_bench.test_count_write_read, bcd_updown_bench.test_random_traffic]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-14
+    spec: ["behaviour.counter[3]"]
+    tests: [bcd_updown_bench.test_count_write_read, bcd_updown_bench.test_random_traffic]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-15
+    spec: ["registers.map.WRAPS"]
+    tests: [bcd_updown_bench.test_wrap_cases, bcd_updown_bench.test_wraps_clear]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-16
+    spec: ["registers.map.STEP"]
+    tests: [bcd_updown_bench.test_registers]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-17
+    spec: ["behaviour.shell[1]"]
+    tests: [bcd_updown_bench.test_registers]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-18
+    spec: []
+    tests: [bcd_updown_bench.test_reset_values]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-19
+    spec: []
+    tests: [bcd_updown_bench.test_reset_values]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-20
+    spec: ["behaviour.display[0]"]
+    tests: [bcd_updown_bench.test_display]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-21
+    spec: ["behaviour.buttons[0]"]
+    tests: [bcd_updown_bench.test_debounce_bounce, bcd_updown_bench.test_debounce_latency]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-26
+    spec: ["registers.map.COUNT", "registers.map.BCD", "registers.map.WRAPS", "registers.map.STEP", "registers.unmapped", "behaviour.shell[2]"]
+    tests: [bcd_updown_bench.test_registers, bcd_updown_bench.test_reset_values, bcd_updown_bench.test_random_traffic]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-27
+    spec: ["behaviour.counter[2]"]
+    tests: [bcd_updown_bench.test_wrap_cases, bcd_updown_bench.test_wraps_modulo_256]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-28
+    spec: ["behaviour.counter[3]"]
+    tests: [bcd_updown_bench.test_count_write_read, bcd_updown_bench.test_random_traffic]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-29
+    spec: ["behaviour.counter[4]"]
+    tests: [bcd_updown_bench.test_wraps_clear]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-30
+    spec: ["behaviour.buttons[3]"]
+    tests: [bcd_updown_bench.test_both_buttons]
+    assertions: []
+    cover_props: [C_both_btn]
+    bins: []
+    formal: []
+  - id: REQ-31
+    spec: ["behaviour.buttons[3]"]
+    tests: [bcd_updown_bench.test_both_buttons]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-32
+    spec: ["behaviour.buttons[1]"]
+    tests: [bcd_updown_bench.test_press_steps, bcd_updown_bench.test_debounce_bounce]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-33
+    spec: []
+    tests: [bcd_updown_bench.test_reset_midrun]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-36
+    spec: ["reset"]
+    tests: [bcd_updown_bench.test_reset_midrun]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-34
+    spec: ["reset"]
+    tests: [bcd_updown_bench.test_reset_midrun, bcd_updown_bench.test_reset_values]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: REQ-35
+    spec: ["reset"]
+    tests: [bcd_updown_bench.test_reset_midrun]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+
+proof:
+  - {requirement: REQ-01, method: simulation, artefact: bcd_updown_bench.test_press_steps}
+  - {requirement: REQ-01, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-02, method: simulation, artefact: bcd_updown_bench.test_press_steps}
+  - {requirement: REQ-02, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-03, method: simulation, artefact: bcd_updown_bench.test_press_steps}
+  - {requirement: REQ-03, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-04, method: simulation, artefact: bcd_updown_bench.test_debounce_bounce}
+  - {requirement: REQ-04, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-05, method: simulation, artefact: bcd_updown_bench.test_wrap_cases}
+  - {requirement: REQ-06, method: simulation, artefact: bcd_updown_bench.test_wrap_cases}
+  - {requirement: REQ-07, method: simulation, artefact: bcd_updown_bench.test_wraps_modulo_256}
+  - {requirement: REQ-22, method: simulation, artefact: bcd_updown_bench.test_wraps_modulo_256}
+  - {requirement: REQ-08, method: simulation, artefact: bcd_updown_bench.test_display}
+  - {requirement: REQ-08, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-09, method: simulation, artefact: bcd_updown_bench.test_display}
+  - {requirement: REQ-23, method: simulation, artefact: bcd_updown_bench.test_display}
+  - {requirement: REQ-10, method: simulation, artefact: bcd_updown_bench.test_display}
+  - {requirement: REQ-10, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-11, method: simulation, artefact: bcd_updown_bench.test_led}
+  - {requirement: REQ-11, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-12, method: simulation, artefact: bcd_updown_bench.test_reset_midrun}
+  - {requirement: REQ-12, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-24, method: simulation, artefact: bcd_updown_bench.test_reset_midrun}
+  - {requirement: REQ-24, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-13, method: simulation, artefact: bcd_updown_bench.test_count_write_read}
+  - {requirement: REQ-13, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-25, method: simulation, artefact: bcd_updown_bench.test_count_write_read}
+  - {requirement: REQ-25, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-14, method: simulation, artefact: bcd_updown_bench.test_count_write_read}
+  - {requirement: REQ-14, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-15, method: simulation, artefact: bcd_updown_bench.test_wraps_clear}
+  - {requirement: REQ-15, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-16, method: simulation, artefact: bcd_updown_bench.test_registers}
+  - {requirement: REQ-16, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-17, method: simulation, artefact: bcd_updown_bench.test_registers}
+  - {requirement: REQ-17, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-18, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-19, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-20, method: simulation, artefact: bcd_updown_bench.test_display}
+  - {requirement: REQ-21, method: simulation, artefact: bcd_updown_bench.test_debounce_latency}
+  - {requirement: REQ-26, method: simulation, artefact: bcd_updown_bench.test_registers}
+  - {requirement: REQ-26, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-27, method: simulation, artefact: bcd_updown_bench.test_wrap_cases}
+  - {requirement: REQ-28, method: simulation, artefact: bcd_updown_bench.test_count_write_read}
+  - {requirement: REQ-29, method: simulation, artefact: bcd_updown_bench.test_wraps_clear}
+  - {requirement: REQ-29, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-30, method: simulation, artefact: bcd_updown_bench.test_both_buttons}
+  - {requirement: REQ-31, method: simulation, artefact: bcd_updown_bench.test_both_buttons}
+  - {requirement: REQ-32, method: simulation, artefact: bcd_updown_bench.test_press_steps}
+  - {requirement: REQ-33, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-36, method: simulation, artefact: bcd_updown_bench.test_reset_midrun}
+  - {requirement: REQ-36, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-34, method: simulation, artefact: bcd_updown_bench.test_reset_midrun}
+  - {requirement: REQ-35, method: simulation, artefact: bcd_updown_bench.test_reset_midrun}
+
+replan:
+  - {requirement: REQ-05, method: formal, replaced_by: simulation, artefact: bcd_updown_bench.test_wrap_cases, why: "SymbiYosys is not installed here, so the count-range property is checked by directed and random simulation plus the A_led_range assertion."}
+  - {requirement: REQ-06, method: formal, replaced_by: simulation, artefact: bcd_updown_bench.test_wrap_cases, why: "SymbiYosys is not installed here; the wrap boundaries are covered by directed simulation."}
+  - {requirement: REQ-07, method: formal, replaced_by: simulation, artefact: bcd_updown_bench.test_wraps_modulo_256, why: "SymbiYosys is not installed here; wrap counting is checked by simulation against the model."}
+  - {requirement: REQ-22, method: formal, replaced_by: simulation, artefact: bcd_updown_bench.test_wraps_modulo_256, why: "SymbiYosys is not installed here; the 255 to 0 rollover is checked by a 257-press simulation."}
+  - {requirement: REQ-27, method: formal, replaced_by: simulation, artefact: bcd_updown_bench.test_wrap_cases, why: "SymbiYosys is not installed here; both wrap directions are checked by directed simulation."}
+  - {requirement: REQ-28, method: formal, replaced_by: simulation, artefact: bcd_updown_bench.test_count_write_read, why: "SymbiYosys is not installed here; ignored out-of-range writes are checked by simulation."}
+  - {requirement: REQ-30, method: formal, replaced_by: simulation, artefact: bcd_updown_bench.test_both_buttons, why: "SymbiYosys is not installed here; the both-buttons case is checked by simulation."}
+  - {requirement: REQ-31, method: formal, replaced_by: simulation, artefact: bcd_updown_bench.test_both_buttons, why: "SymbiYosys is not installed here; WRAPS unchanged on both-buttons is checked by simulation."}
+  - {requirement: REQ-32, method: formal, replaced_by: simulation, artefact: bcd_updown_bench.test_press_steps, why: "SymbiYosys is not installed here; single event per hold is checked by simulation with long holds."}
+  - {requirement: REQ-34, method: formal, replaced_by: simulation, artefact: bcd_updown_bench.test_reset_midrun, why: "SymbiYosys is not installed here; reset values are checked by simulation."}
+  - {requirement: REQ-35, method: formal, replaced_by: simulation, artefact: bcd_updown_bench.test_reset_midrun, why: "SymbiYosys is not installed here; debounced levels reset is checked by simulation with a button held across reset."}

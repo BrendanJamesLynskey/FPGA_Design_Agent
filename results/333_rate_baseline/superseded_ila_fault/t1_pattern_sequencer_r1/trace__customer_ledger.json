@@ -1,0 +1,239 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want the Nexys A7-100T's sixteen LEDs to play back a little light show that I program over the test shell.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-02",
+   "text": "The show is up to sixteen steps. Each step is a 16-bit LED pattern and how long to show it, in milliseconds, up",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "to a couple of hundred.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-04",
+   "text": "I choose how many steps are in use.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-05",
+   "text": "It can loop for ever or play once and stop on the last step. I start and stop it over the shell; starting",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-06",
+   "text": "always begins at the first step.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "BTNC pauses and resumes the show (it bounces, so debounce it).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "When I change a step's pattern while the show runs, I want to see the change straight away.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-09",
+   "text": "CPU_RESETN resets everything.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "Over the test shell (USB-UART, 115200 baud) I can write the steps, set the length and the mode, start and stop,",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "and read which step is playing, whether it is running, paused or finished, and how many times it has gone round.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "The design ID is \"PSEQ\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "Test hooks: top module `t1_pattern_sequencer_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (debounce time in clocks) and `TICK_CYCLES` (clocks per millisecond, the unit of step durations) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT LENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a write of 0 or 17..31 is ignored INDEX: offset 0x02, RO, reset 0: [3:0] the entry playing (or the last one, when DONE or stopped) STATUS: offset 0x03, RO, reset 0: [0] RUN, [1] PAUSED, [2] DONE LOOPS: offset 0x04, RO, reset 0: [15:0] passes completed ENTRY0: offset 0x10, RW, reset 0: [15:0] PATTERN, [23:16] DUR of entry 0; entries 1..15 at 0x11..0x1F likewise; [31:24] read 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x05-0x0F and 0x20-0x7F read 0; writes to them and to RO registers are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "The proposed default is wrong.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "Reset sets RUN, PAUSED and DONE to 0, ONESHOT to 0, LENGTH to 4, INDEX to 0, LOOPS to 0, and LED to 0.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "LENGTH resets to 4, not 1.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "The sixteen entries are not changed by reset and power up as 0, so DUR and PATTERN are not reset to 1.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "The spec defines no 'ID' reset value; design_id is a constant, not a register.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "CTRL reads 0 after reset.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "The maximum step duration is 256 ticks of TICK_CYCLES clocks (100000 clocks, 1 ms each on the board).",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "DUR is an 8-bit field, so the largest value written directly is 255 (0xFF), and DUR = 0 means 256 ticks.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "The proposed default of a 16-bit DUR in 1..65535 ms with 0 treated as 1 is not in the specification.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "Partly.",
+   "source": "answer q4",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-25",
+   "text": "Specified: a CTRL write with RUN = 1 while stopped begins at entry 0 with PAUSED = 0 and DONE = 0.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "Not specified: whether starting clears LOOPS (the spec's LOOP_COUNT).",
+   "source": "answer q4",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-27",
+   "text": "The spec does not say that start clears the pass count, so the proposed default cannot be confirmed.",
+   "source": "answer q4",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-28",
+   "text": "LED is 0 (dark) when stopped and not DONE.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-29",
+   "text": "This includes before the first START and after a STOP write.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-30",
+   "text": "The proposed default is not supported: the spec says the LEDs go dark on STOP, not that they hold the last pattern.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-31",
+   "text": "The last pattern is held only when DONE after a one-shot finishes.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-32",
+   "text": "Yes.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-33",
+   "text": "The spec's counter is named LOOPS, not LOOP_COUNT.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-34",
+   "text": "At the end of the last entry, LOOPS increments whether or not ONESHOT is set, so in one-shot mode it becomes 1 when the single pass finishes, and playback then stops with DONE = 1.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-35",
+   "text": "Neither the proposed default nor 'reprogram' applies.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-36",
+   "text": "The spec defines a reset as a running-design reset driven by the CPU_RESETN button (active low, asynchronous, synchronised).",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-37",
+   "text": "Reset stops playback (RUN = 0, PAUSED = 0, DONE = 0), sets ONESHOT = 0, LENGTH = 4, INDEX = 0, LOOPS = 0 and LED = 0, and leaves the sixteen entries unchanged.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-38",
+   "text": "The design therefore has a reset input, CPU_RESETN on pin C12.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-39",
+   "text": "The spec does not mention a reprogram model or reset: {model: reprogram}.",
+   "source": "answer q7",
+   "kind": "context"
+  }
+ ]
+}

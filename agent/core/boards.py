@@ -9,6 +9,7 @@ write constraints for is refused with the reason. The catalogue and the trust la
 from __future__ import annotations
 
 import argparse
+import re
 from typing import Any
 
 import yaml
@@ -61,3 +62,81 @@ def left_to_right_note(board: str | None) -> str:
     out += [f"- {n['row']}: the board file does not say which end is on the left ({n['reason']}). If the behaviour depends on it, it is an open question for the customer, "
             "not something to assume." for n in po.get("not_stated") or []]
     return "\n\nWHERE THE INDEXED PARTS ARE ON THIS BOARD, seen from the front (board.yaml left_to_right):\n" + "\n".join(out) + "\n" if out else ""
+
+
+def pin_names(board: str | None) -> list[str]:
+    """Every port name of the board's own pin file (``board.yaml``'s ``master_pins`` or ``master_xdc``), in the file's order; [] when the board has none."""
+    f = cat.BOARDS / str(board) / "board.yaml"
+    y = (yaml.safe_load(f.read_text()) or {}) if f.is_file() else {}
+    if y.get("master_pins"):
+        from flow.quartus.project import board_pins
+        return list(board_pins(str(board)))
+    if y.get("master_xdc"):
+        from tools.inventory_check import parse_xdc
+        return list(parse_xdc((f.parent / y["master_xdc"]).read_text())[0])
+    return []
+
+
+def port_buses(board: str | None) -> dict[str, list[int]]:
+    """``{name: sorted bit indices}`` of the board's ports of more than one bit, from the pin file (brief 358)."""
+    out: dict[str, list[int]] = {}
+    for n in pin_names(board):
+        m = re.fullmatch(r"(.*)\[(\d+)\]", n)
+        if m:
+            out.setdefault(m.group(1), []).append(int(m.group(2)))
+    return {k: sorted(v) for k, v in out.items() if len(v) > 1}
+
+
+def port_groups(board: str | None) -> dict[str, list[str]]:
+    """``board.yaml``'s ordered ``resources`` that join several ports into one group (the Nexys A7's eight cathodes CA..CG and DP): a list that is not just a
+    renaming of one bus."""
+    f = cat.BOARDS / str(board) / "board.yaml"
+    res = ((yaml.safe_load(f.read_text()) or {}).get("resources") or {}) if f.is_file() else {}
+    pins = set(pin_names(board))
+    return {k: list(v) for k, v in res.items()
+            if isinstance(v, list) and len(v) > 1 and set(v) <= pins and len({re.sub(r"\[\d+\]$", "", p) for p in v}) > 1}
+
+
+def bit_meanings(board: str | None) -> list[tuple[list[str], int, str, str]]:
+    """``(buses, bit, what, source)`` where a pin group's note in the board's pin list says what a bit is for ("bit 7 is the decimal point"). Only the pin
+    lists of ``master_pins`` boards carry such notes; nothing is inferred."""
+    f = cat.BOARDS / str(board) / "board.yaml"
+    y = (yaml.safe_load(f.read_text()) or {}) if f.is_file() else {}
+    if not y.get("master_pins"):
+        return []
+    out = []
+    for g in (yaml.safe_load((f.parent / y["master_pins"]).read_text()) or {}).get("groups", []):
+        src = g.get("source") or {}
+        for m in re.finditer(r"\bbit (\d+) is ([^;.]+)", str(g.get("note") or "")):
+            buses = list(dict.fromkeys(re.sub(r"\[\d+\]$", "", p) for p in g.get("pins") or {}))
+            where = ", ".join(x for x in (str(src.get("doc") or ""), str(src.get("table") or ""), f"page {src['pages']}" if src.get("pages") else "") if x)
+            out.append((buses, int(m.group(1)), m.group(2).strip(), where))
+    return out
+
+
+def _index_text(bits: list[int]) -> str:
+    """``7:0`` for a whole run of indices, else the runs joined by commas (``1-4,7-10``)."""
+    runs: list[list[int]] = []
+    for i in bits:
+        if runs and i == runs[-1][1] + 1:
+            runs[-1][1] = i
+        else:
+            runs.append([i, i])
+    if len(runs) == 1:
+        return f"{runs[0][1]}:{runs[0][0]}"
+    return ",".join(str(a) if a == z else f"{a}-{z}" for a, z in runs)
+
+
+def widths_note(board: str | None) -> str:
+    """The board's multi-bit ports and their widths, as text for a role's request; "" when the pin file has none. Brief 358: a specification gave a digit port
+    7 bits where the board has 8, and the eighth pin was never driven. Built from the board's files, so no private prompt holds a board fact."""
+    buses = port_buses(board)
+    same: dict[str, list[str]] = {}
+    for name, bits in buses.items():
+        same.setdefault(_index_text(bits), []).append(name)
+    lines = [f"- [{idx}]: {', '.join(names)}" for idx, names in same.items()]
+    lines += [f"- {name}: {len(ports)} pins, bit 0 first: {', '.join(ports)} (board.yaml resources)" for name, ports in port_groups(board).items()]
+    lines += [f"- Bit {bit} of {', '.join(names)} is {what} ({where})." for names, bit, what, where in bit_meanings(board)]
+    if not lines:
+        return ""
+    return ("\n\nWIDTHS OF THE BOARD'S MULTI-BIT PORTS, from the board's pin file. A design need not use every port, or every bit of one.\n" + "\n".join(lines) + "\n")

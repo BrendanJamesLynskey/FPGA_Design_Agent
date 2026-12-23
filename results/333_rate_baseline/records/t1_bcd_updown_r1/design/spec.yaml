@@ -1,0 +1,631 @@
+name: t1_bcd_updown
+title: Decimal up/down counter with selectable step
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t1_bcd_updown_top
+clocks:
+- name: CLK100MHZ
+  frequency_mhz: 100
+  period_ns: 10
+  pin_role: board 100 MHz oscillator
+reset:
+  name: CPU_RESETN
+  polarity: active_low
+  synchronous: false
+  pin: C12
+  note: asynchronous assert, synchronised release; resets COUNT, WRAPS, debounced
+    levels and every other register to zero (STEP has no reset value)
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 100000
+  BUILD_STAMP: 0
+  DEBOUNCE_CYCLES: 1000000
+  REFRESH_BITS: 17
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: 100 MHz clock
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: CPU reset button, active low
+- name: BTNU
+  direction: input
+  width: 1
+  board_pin_role: up push button (count up)
+- name: BTND
+  direction: input
+  width: 1
+  board_pin_role: down push button (count down)
+- name: SW
+  direction: input
+  width: 16
+  board_pin_role: slide switches, only SW[2:1] used as step select
+- name: LED
+  direction: output
+  width: 16
+  board_pin_role: LEDs, LED[13:0] show count, LED[15:14] driven 0
+- name: CA
+  direction: output
+  width: 1
+  board_pin_role: 7-segment cathode A, active low
+- name: CB
+  direction: output
+  width: 1
+  board_pin_role: 7-segment cathode B, active low
+- name: CC
+  direction: output
+  width: 1
+  board_pin_role: 7-segment cathode C, active low
+- name: CD
+  direction: output
+  width: 1
+  board_pin_role: 7-segment cathode D, active low
+- name: CE
+  direction: output
+  width: 1
+  board_pin_role: 7-segment cathode E, active low
+- name: CF
+  direction: output
+  width: 1
+  board_pin_role: 7-segment cathode F, active low
+- name: CG
+  direction: output
+  width: 1
+  board_pin_role: 7-segment cathode G, active low
+- name: DP
+  direction: output
+  width: 1
+  board_pin_role: 7-segment decimal point, held off (high)
+- name: AN
+  direction: output
+  width: 8
+  board_pin_role: 7-segment digit anodes, active low; AN[3:0] used, AN[7:4] held high
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: USB-UART line into FPGA (test shell rx)
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: USB-UART line out of FPGA (test shell tx)
+behaviour:
+  step:
+  - STEP is 1, 2, 5 or 10 for SW[2:1] = 00, 01, 10, 11 (SW[1] low bit, SW[2] high
+    bit).
+  buttons:
+  - BTNU and BTND are synchronised to CLK100MHZ and debounced; a level must be stable
+    for DEBOUNCE_CYCLES clocks before it is accepted.
+  - Each accepted press (rising edge of the debounced level) moves the count exactly
+    once by STEP; holding the button does not repeat.
+  - If BTNU and BTND are accepted in the same clock neither acts, the count does not
+    change and WRAPS is unchanged.
+  counter:
+  - count is 0..9999. BTNU adds STEP, BTND subtracts STEP, modulo 10000.
+  - Going up past 9999 continues from the bottom (e.g. 9995 + 10 = 5); going down
+    past 0 continues from the top (e.g. 3 - 10 = 9993).
+  - Each wrap in either direction increments WRAPS (8 bits), which goes from 255 to
+    0.
+  - A shell write of 0..9999 to COUNT loads the count directly and does not change
+    WRAPS.
+  - A shell write of 10000 or more to COUNT is ignored, COUNT is unchanged.
+  display:
+  - AN[0] to AN[3] show the decimal digits of count, rightmost digit on AN[0], multiplexed,
+    each lit for 2^REFRESH_BITS clocks.
+  - Leading zeros are blanked; zero shows a single 0 on AN[0]; AN[7:4] are always
+    off.
+  - LED[13:0] show count in binary; LED[15:14] are 0.
+  reset:
+  - CPU_RESETN low asserts at once (asynchronous) and is synchronised on release.
+  - On reset COUNT, WRAPS, every other register and the debounced levels return to
+    0.
+  - STEP has no reset value; it always reads the step selected by the switches.
+  shell:
+  - The test shell runs over USB-UART at 115200 baud (CLKS_PER_BIT = 868 clocks per
+    bit), protocol shell/PROTOCOL.md version 1.0.
+  - STEP reads the step value (1, 2, 5 or 10), not the raw SW[2:1] code.
+  - Offsets 0x04-0x7F read 0; writes to them and to RO registers are ignored.
+  - The design ID is the ASCII string BCDU.
+registers:
+  map:
+  - offset: 0
+    name: COUNT
+    access: RW
+    reset: 0
+    bits: '[13:0] count 0..9999; a write of 0..9999 sets it, a write of 10000 or more
+      is ignored; [31:14] read 0'
+  - offset: 1
+    name: BCD
+    access: RO
+    reset: 0
+    bits: '[3:0] units, [7:4] tens, [11:8] hundreds, [15:12] thousands; [31:16] 0'
+  - offset: 2
+    name: WRAPS
+    access: RW
+    reset: 0
+    bits: '[7:0] wrap count; any write sets it to 0'
+  - offset: 3
+    name: STEP
+    access: RO
+    reset: None
+    bits: '[3:0] the step SW[2:1] selects (1, 2, 5 or 10)'
+timing:
+  debounce: DEBOUNCE_CYCLES clocks of CLK100MHZ
+  refresh: each digit lit 2^REFRESH_BITS clocks, full scan 4 * 2^REFRESH_BITS clocks
+  baud: CLKS_PER_BIT clocks per UART bit
+  latency:
+    press_to_count: DEBOUNCE_CYCLES + 3 clocks from a stable button level to the count
+      update
+    count_to_outputs: LED follows count within 1 clock; display within one scan period
+resources_expected:
+  luts: under 600
+  ffs: under 600
+  bram: 0
+  dsp: 0
+assumptions:
+- text: Count is stored in binary and converted to BCD combinationally or by double-dabble.
+  reason: The request asks for both views and 14 bits cover 0..9999.
+- text: Segments and anodes are active low.
+  reason: Nexys A7 hardware convention.
+- text: SW[15:0] and LED[15:0] use the master XDC widths; unused ones are ignored
+    or driven 0.
+  reason: Ports are named as in the master XDC.
+- text: Simultaneous BTNU and BTND presses cancel.
+  reason: The customer confirmed it.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: An accepted BTNU press adds STEP to count modulo 10000.
+  proof:
+  - simulation
+  from:
+  - CUST-02
+- id: REQ-02
+  text: An accepted BTND press subtracts STEP from count modulo 10000.
+  proof:
+  - simulation
+  from:
+  - CUST-02
+- id: REQ-03
+  text: STEP is 1, 2, 5, 10 for SW[2:1] = 00, 01, 10, 11.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-03
+- id: REQ-04
+  text: A button level shorter than DEBOUNCE_CYCLES clocks causes no count change.
+  proof:
+  - simulation
+  from:
+  - CUST-04
+- id: REQ-05
+  text: One press with contact bounce changes count exactly once.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-04
+- id: REQ-06
+  text: count stays within 0 to 9999.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-05
+- id: REQ-07
+  text: Going up past 9999 continues from the bottom.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  - CUST-06
+- id: REQ-26
+  text: Going down past 0 continues from the top.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  - CUST-06
+- id: REQ-08
+  text: WRAPS is 8 bits wide.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+- id: REQ-27
+  text: WRAPS increments by 1 on each wrap in either direction.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+- id: REQ-09
+  text: WRAPS goes from 255 to 0.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+- id: REQ-10
+  text: AN[3:0] show the decimal digits of count with leading zeros blanked.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-08
+  - CUST-09
+- id: REQ-11
+  text: Count 0 shows a single 0 on AN[0].
+  proof:
+  - simulation
+  from:
+  - CUST-08
+  - CUST-09
+- id: REQ-28
+  text: Count 7 shows a single 7 on AN[0].
+  proof:
+  - simulation
+  from:
+  - CUST-08
+  - CUST-09
+- id: REQ-12
+  text: AN[7:4] are held high (dark).
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-10
+- id: REQ-13
+  text: Each digit is lit for 2^REFRESH_BITS clocks.
+  proof:
+  - simulation
+  from:
+  - CUST-16
+- id: REQ-14
+  text: LED[13:0] equal count in binary.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-11
+- id: REQ-15
+  text: CPU_RESETN low sets count to 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-12
+- id: REQ-29
+  text: CPU_RESETN low sets WRAPS to 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-12
+- id: REQ-16
+  text: The shell reads count in binary.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-13
+- id: REQ-17
+  text: The shell reads count as four BCD digits.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-13
+- id: REQ-18
+  text: The shell writes count.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-13
+- id: REQ-19
+  text: The shell reads WRAPS.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-20
+  text: The shell reads the step selected by SW[2:1].
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-21
+  text: The design ID reads as BCDU.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-15
+- id: REQ-22
+  text: The top module is named t1_bcd_updown_top.
+  proof:
+  - analysis
+  from:
+  - CUST-16
+- id: REQ-23
+  text: Top-level parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, DEBOUNCE_CYCLES,
+    REFRESH_BITS exist.
+  proof:
+  - analysis
+  from:
+  - CUST-16
+- id: REQ-24
+  text: Port names match the Nexys A7-100T master XDC.
+  proof:
+  - analysis
+  from:
+  - CUST-16
+- id: REQ-25
+  text: The shell UART runs at 115200 baud.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-13
+- id: REQ-30
+  text: The register map is COUNT at 0x00 RW, BCD at 0x01 RO, WRAPS at 0x02 RW, STEP
+    at 0x03 RO, with protocol shell/PROTOCOL.md version 1.0.
+  proof:
+  - simulation
+  from:
+  - CUST-17
+- id: REQ-31
+  text: Offsets 0x04-0x7F read 0.
+  proof:
+  - simulation
+  from:
+  - CUST-17
+- id: REQ-32
+  text: Writes to offsets 0x04-0x7F are ignored.
+  proof:
+  - simulation
+  from:
+  - CUST-17
+- id: REQ-33
+  text: Writes to RO registers are ignored.
+  proof:
+  - simulation
+  from:
+  - CUST-17
+- id: REQ-34
+  text: Any write to WRAPS sets it to 0.
+  proof:
+  - simulation
+  from:
+  - CUST-17
+- id: REQ-35
+  text: COUNT bits [31:14] read 0.
+  proof:
+  - simulation
+  from:
+  - CUST-17
+- id: REQ-36
+  text: BCD bits [31:16] read 0.
+  proof:
+  - simulation
+  from:
+  - CUST-17
+- id: REQ-37
+  text: The reset is not synchronous, CPU_RESETN low takes effect with no clock edge.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-18
+  - CUST-19
+  - CUST-32
+- id: REQ-38
+  text: CPU_RESETN release is synchronised to CLK100MHZ.
+  proof:
+  - simulation
+  - analysis
+  from:
+  - CUST-19
+  - CUST-32
+- id: REQ-39
+  text: On reset every register other than STEP returns to 0.
+  proof:
+  - simulation
+  from:
+  - CUST-20
+  - CUST-32
+- id: REQ-40
+  text: On reset the debounced levels return to 0.
+  proof:
+  - simulation
+  from:
+  - CUST-20
+- id: REQ-41
+  text: STEP has a null reset value, it is not in the zero set.
+  proof:
+  - simulation
+  from:
+  - CUST-21
+- id: REQ-42
+  text: A shell write of 10000 or more to COUNT leaves COUNT unchanged.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-23
+  - CUST-24
+- id: REQ-43
+  text: STEP reads 1, 2, 5 or 10, not the raw SW[2:1] code.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-25
+- id: REQ-44
+  text: DEBOUNCE_CYCLES is 1000000.
+  proof:
+  - analysis
+  from:
+  - CUST-26
+  - CUST-27
+- id: REQ-45
+  text: REFRESH_BITS is 17.
+  proof:
+  - analysis
+  from:
+  - CUST-26
+  - CUST-27
+- id: REQ-46
+  text: CLKS_PER_BIT is 868.
+  proof:
+  - analysis
+  from:
+  - CUST-26
+- id: REQ-47
+  text: TIMEOUT_CYCLES is 100000.
+  proof:
+  - analysis
+  from:
+  - CUST-26
+  - CUST-27
+- id: REQ-48
+  text: When BTNU is accepted in the same clock as BTND, COUNT is unchanged.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-30
+- id: REQ-49
+  text: When BTNU is accepted in the same clock as BTND, WRAPS is unchanged.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-30
+- id: REQ-50
+  text: CPU_RESETN is on pin C12, active low.
+  proof:
+  - analysis
+  from:
+  - CUST-32
+resolved_questions:
+- question: What is the register map of the test shell (offset, width, reset value
+    and access of every register)?
+  answer: 'COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999
+    sets it, a write of 10000 or more is ignored; [31:14] read 0
+
+    BCD: offset 0x01, RO, reset 0: [3:0] units, [7:4] tens, [11:8] hundreds, [15:12]
+    thousands; [31:16] 0
+
+    WRAPS: offset 0x02, RW, reset 0: [7:0] wrap count; any write sets it to 0
+
+    STEP: offset 0x03, RO, reset None: [3:0] the step SW[2:1] selects (1, 2, 5 or
+    10)
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x04-0x7F read 0; writes to them and to RO registers are ignored'
+  status: answered
+  by: oracle
+  default_reason: The request names the readings but gives no offsets.
+  risk: high
+- question: Is CPU_RESETN synchronous, and are all registers zero after it (apart
+    from ID and STEP)?
+  answer: 'No, the reset is not synchronous. CPU_RESETN is an active-low asynchronous
+    button: it asserts at once and is synchronised on release. On reset, COUNT, WRAPS
+    and every other register return to 0, and debounced levels return to 0. STEP''s
+    map reset is null, not 0, so it is not in the zero set. The spec defines no ID
+    register, so the spec does not state a reset value for ID.'
+  status: answered
+  by: oracle
+  default_reason: Request says reset everything to zero.
+  risk: high
+- question: What happens when the shell writes a COUNT above 9999?
+  answer: The write is ignored and COUNT is unchanged. (A write of 10000 or more is
+    ignored.)
+  status: answered
+  by: oracle
+  default_reason: The count is only defined for 0000 to 9999.
+  risk: high
+- question: Should STEP read back the step value (1, 2, 5, 10) or the raw SW[2:1]
+    code?
+  answer: STEP reads back the step value (1, 2, 5 or 10), not the raw SW[2:1] code.
+  status: answered
+  by: oracle
+  default_reason: The request says read the step the switches select.
+  risk: high
+- question: What values do DEBOUNCE_CYCLES, REFRESH_BITS, CLKS_PER_BIT and TIMEOUT_CYCLES
+    take on hardware?
+  answer: DEBOUNCE_CYCLES = 1000000, REFRESH_BITS = 17, CLKS_PER_BIT = 868, TIMEOUT_CYCLES
+    = 100000. The proposed default is wrong for REFRESH_BITS (16 proposed, 17 specified)
+    and TIMEOUT_CYCLES (1000000 proposed, 100000 specified). The other two values
+    match.
+  status: answered
+  by: oracle
+  default_reason: Only the names are given.
+  risk: high
+- question: Do two simultaneous presses cancel?
+  answer: Yes. If an up press and a down press land on the same clock, neither acts
+    and WRAPS is unchanged, so COUNT does not change.
+  status: answered
+  by: oracle
+  default_reason: Not stated.
+  risk: high
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: The spec does not support the premise of no reset input. It defines an active-low,
+    asynchronous, synchronised reset on CPU_RESETN (pin C12) that returns COUNT, WRAPS
+    and every other register to 0. The spec does not say whether a reset reprograms
+    the FPGA or restarts the running design, so the proposed reset model (reprogram)
+    is not specified.
+  status: answered
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

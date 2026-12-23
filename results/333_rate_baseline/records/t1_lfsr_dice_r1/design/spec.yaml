@@ -1,0 +1,591 @@
+name: t1_lfsr_dice
+title: Electronic dice from a 16-bit Galois LFSR
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t1_lfsr_dice_top
+clocks:
+- name: CLK100MHZ
+  freq_mhz: 100
+  period_ns: 10
+  note: single clock domain, all logic synchronous to it
+reset:
+  name: CPU_RESETN
+  polarity: active_low
+  style: asynchronous assertion, synchronised to CLK100MHZ
+  effect: STATE = SEED = 0xACE1, TAPS = 0xB400, ROLL = HISTORY = ROLLS = 0, any step
+    burst cleared, display dark
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 1000000
+  BUILD_STAMP: 0
+  DEBOUNCE_CYCLES: 1000000
+  REFRESH_BITS: 17
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: clock 100 MHz
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: reset button, active low
+- name: BTNC
+  direction: input
+  width: 1
+  board_pin_role: centre push button (roll)
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: USB-UART, host to FPGA (shell rx)
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: USB-UART, FPGA to host (shell tx)
+- name: CA
+  direction: output
+  width: 1
+  board_pin_role: 7-segment cathode A, active low
+- name: CB
+  direction: output
+  width: 1
+  board_pin_role: 7-segment cathode B, active low
+- name: CC
+  direction: output
+  width: 1
+  board_pin_role: 7-segment cathode C, active low
+- name: CD
+  direction: output
+  width: 1
+  board_pin_role: 7-segment cathode D, active low
+- name: CE
+  direction: output
+  width: 1
+  board_pin_role: 7-segment cathode E, active low
+- name: CF
+  direction: output
+  width: 1
+  board_pin_role: 7-segment cathode F, active low
+- name: CG
+  direction: output
+  width: 1
+  board_pin_role: 7-segment cathode G, active low
+- name: DP
+  direction: output
+  width: 1
+  board_pin_role: 7-segment decimal point, active low, kept off
+- name: AN
+  direction: output
+  width: 8
+  board_pin_role: 7-segment digit anodes, active low, AN[0] is rightmost
+behaviour:
+  dice:
+  - BTNC is synchronised and debounced. The debounced signal changes only after the
+    input is stable for DEBOUNCE_CYCLES clocks.
+  - Each debounced press (one rising edge) steps the LFSR once, then roll = (new state
+    mod 6) + 1, in the range 1 to 6.
+  - Each roll stores the value in ROLL, shifts it into HISTORY (newest in bits [3:0],
+    4 entries) and increments ROLLS.
+  - A button press while a STEP burst runs is lost (no step, no roll).
+  - A STEP write on the same clock as a button press is not specified.
+  lfsr:
+  - 16-bit Galois LFSR. One step shifts right by one, and when the bit shifted out
+    is 1 the state is XORed with TAPS.
+  - TAPS is a register with reset value 0xB400.
+  - A SEED write loads the state with wdata[15:0] and ends any burst. A SEED write
+    of 0 loads 0x0001.
+  - A STEP write of n starts a burst of n = wdata[15:0] steps, one per clock, from
+    the next clock, without rolling and without changing ROLL, HISTORY or ROLLS.
+  - If a step (or a SEED write) would make the state 0, the state becomes 0x0001 instead,
+    so the state is never 0.
+  - Taps of 0 are not addressed by this rule.
+  display:
+  - The ROLL digit (1 to 6) shows on the rightmost digit AN[0]. AN[7:1] stay off.
+  - The display multiplexes the digits, each lit for 2^REFRESH_BITS clocks.
+  - Before the first roll and during reset the rightmost digit is dark (ROLL is 0).
+  shell:
+  - The test shell runs over USB-UART at 115200 baud (CLKS_PER_BIT clocks per bit)
+    and exposes the registers below (shell/PROTOCOL.md version 1.0).
+  - Offsets 0x07-0x7F read 0. Writes to them and to RO registers are ignored.
+  - The design ID reads as "DICE".
+registers:
+  map:
+  - offset: 0
+    name: STATE
+    access: RO
+    reset: 44257
+    bits: '[15:0] the LFSR state; [31:16] 0'
+  - offset: 1
+    name: SEED
+    access: RW
+    reset: 44257
+    bits: '[15:0] a write loads S = wdata[15:0] (0 loads 0x0001) and ends any burst;
+      reads the last value written'
+  - offset: 2
+    name: TAPS
+    access: RW
+    reset: 46080
+    bits: '[15:0] feedback taps; [31:16] read 0'
+  - offset: 3
+    name: ROLL
+    access: RO
+    reset: 0
+    bits: '[2:0] last roll 1..6, 0 before the first; [31:3] 0'
+  - offset: 4
+    name: HISTORY
+    access: RO
+    reset: 0
+    bits: '[3:0] newest roll, [7:4], [11:8], [15:12] oldest; 0 nibbles before four
+      rolls; [31:16] 0'
+  - offset: 5
+    name: STEP
+    access: RW
+    reset: 0
+    bits: '[15:0] a write starts a burst of wdata[15:0] steps; reads the steps left
+      (0 when idle)'
+  - offset: 6
+    name: ROLLS
+    access: RO
+    reset: 0
+    bits: '[15:0] rolls since reset, wrapping; [31:16] 0'
+timing:
+  clock_period_ns: 10
+  debounce: DEBOUNCE_CYCLES clocks of CLK100MHZ (1000000 = 10 ms)
+  refresh: each digit lit for 2^REFRESH_BITS clocks of CLK100MHZ (131072 = 1.31 ms)
+  baud: CLKS_PER_BIT clocks of CLK100MHZ per UART bit
+  latency:
+    roll_after_debounced_press: the roll, history and count update 1 clock after the
+      debounced press edge
+    steps: one LFSR step per clock from the clock after a STEP write while the burst
+      runs
+resources_expected:
+  luts: under 600
+  ffs: under 600
+  bram: 0
+  dsp: 0
+assumptions:
+- assumption: CLK100MHZ is 100 MHz
+  reason: the Nexys A7-100T on-board oscillator
+- assumption: CLKS_PER_BIT is 868
+  reason: 100 MHz divided by 115200 baud rounded to an integer
+- assumption: 7-segment cathodes and anodes are active low
+  reason: Nexys A7 hardware
+- assumption: the roll uses the state after the step
+  reason: the request says each press steps then rolls from the state
+open_questions: []
+requirements:
+- id: REQ-01
+  text: The design is a dice on the Nexys A7-100T driven by a 16-bit Galois LFSR.
+  from:
+  - CUST-01
+  proof:
+  - simulation
+- id: REQ-02
+  text: A BTNC level change shorter than DEBOUNCE_CYCLES clocks causes no roll.
+  from:
+  - CUST-02
+  - CUST-19
+  proof:
+  - simulation
+- id: REQ-03
+  text: Each debounced BTNC press steps the LFSR exactly once.
+  from:
+  - CUST-02
+  proof:
+  - simulation
+  - hardware
+- id: REQ-04
+  text: Each press rolls (state mod 6) + 1, a value from 1 to 6, using the state after
+    the step.
+  from:
+  - CUST-02
+  - CUST-03
+  proof:
+  - simulation
+  - formal
+- id: REQ-05
+  text: The ROLL value shows on the rightmost 7-segment digit AN[0].
+  from:
+  - CUST-04
+  proof:
+  - simulation
+  - hardware
+- id: REQ-06
+  text: Digits AN[7:1] stay dark.
+  from:
+  - CUST-04
+  proof:
+  - simulation
+  - hardware
+- id: REQ-07
+  text: Each display digit is lit for 2^REFRESH_BITS clocks.
+  from:
+  - CUST-13
+  - CUST-20
+  proof:
+  - simulation
+- id: REQ-08
+  text: The TAPS register resets to 0xB400 (46080).
+  from:
+  - CUST-05
+  - CUST-09
+  - CUST-14
+  - CUST-26
+  proof:
+  - simulation
+- id: REQ-09
+  text: A write to SEED loads the LFSR state with wdata[15:0].
+  from:
+  - CUST-05
+  - CUST-06
+  - CUST-11
+  - CUST-14
+  proof:
+  - simulation
+- id: REQ-10
+  text: A STEP write of n starts a burst of n = wdata[15:0] LFSR steps, one per clock,
+    from the next clock.
+  from:
+  - CUST-05
+  - CUST-06
+  - CUST-11
+  - CUST-21
+  - CUST-22
+  proof:
+  - simulation
+- id: REQ-11
+  text: A STEP burst leaves ROLL, HISTORY and ROLLS unchanged.
+  from:
+  - CUST-05
+  - CUST-06
+  proof:
+  - simulation
+- id: REQ-12
+  text: The LFSR state is never 0 after reset, a SEED write or any step.
+  from:
+  - CUST-07
+  - CUST-15
+  - CUST-16
+  proof:
+  - formal
+  - simulation
+- id: REQ-13
+  text: A SEED write of 0 loads the state 0x0001.
+  from:
+  - CUST-15
+  - CUST-16
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-14
+  text: A step whose result would be 0 sets the state to 0x0001.
+  from:
+  - CUST-15
+  - CUST-16
+  proof:
+  - simulation
+  - formal
+- id: REQ-15
+  text: The behaviour with TAPS = 0 is not specified by the zero-state rule.
+  from:
+  - CUST-18
+  proof:
+  - analysis
+- id: REQ-16
+  text: HISTORY holds the last four rolls, newest in bits [3:0].
+  from:
+  - CUST-08
+  - CUST-14
+  proof:
+  - simulation
+- id: REQ-17
+  text: ROLLS increments by 1 on each button roll.
+  from:
+  - CUST-08
+  - CUST-14
+  proof:
+  - simulation
+- id: REQ-18
+  text: CPU_RESETN low sets STATE and SEED to 0xACE1.
+  from:
+  - CUST-09
+  - CUST-26
+  proof:
+  - simulation
+  - formal
+  - hardware
+- id: REQ-19
+  text: CPU_RESETN low sets ROLL, HISTORY and ROLLS to 0.
+  from:
+  - CUST-09
+  - CUST-26
+  proof:
+  - simulation
+  - hardware
+- id: REQ-20
+  text: CPU_RESETN low clears any STEP burst.
+  from:
+  - CUST-26
+  proof:
+  - simulation
+- id: REQ-21
+  text: CPU_RESETN low darkens the display.
+  from:
+  - CUST-26
+  proof:
+  - simulation
+  - hardware
+- id: REQ-22
+  text: CPU_RESETN is an active low input, asserted asynchronously and synchronised
+    to CLK100MHZ.
+  from:
+  - CUST-26
+  - CUST-27
+  proof:
+  - simulation
+  - analysis
+- id: REQ-23
+  text: The test shell reads STATE, ROLL, HISTORY and ROLLS over USB-UART at 115200
+    baud.
+  from:
+  - CUST-10
+  - CUST-14
+  proof:
+  - simulation
+  - hardware
+- id: REQ-24
+  text: The test shell writes SEED, TAPS and STEP over USB-UART at 115200 baud.
+  from:
+  - CUST-11
+  - CUST-14
+  proof:
+  - simulation
+  - hardware
+- id: REQ-25
+  text: The register map has STATE at 0x00, SEED 0x01, TAPS 0x02, ROLL 0x03, HISTORY
+    0x04, STEP 0x05, ROLLS 0x06 with the access and reset values of the registers
+    section.
+  from:
+  - CUST-14
+  proof:
+  - simulation
+- id: REQ-26
+  text: Offsets 0x07 to 0x7F read 0.
+  from:
+  - CUST-14
+  proof:
+  - simulation
+- id: REQ-27
+  text: A read of STEP returns the steps left, 0 when idle.
+  from:
+  - CUST-14
+  - CUST-22
+  proof:
+  - simulation
+- id: REQ-28
+  text: A SEED write ends any running burst.
+  from:
+  - CUST-14
+  proof:
+  - simulation
+- id: REQ-29
+  text: A button press during a STEP burst causes no step.
+  from:
+  - CUST-23
+  proof:
+  - simulation
+- id: REQ-30
+  text: The design ID reads as the string DICE.
+  from:
+  - CUST-12
+  proof:
+  - simulation
+  - hardware
+- id: REQ-31
+  text: The top module is named t1_lfsr_dice_top.
+  from:
+  - CUST-13
+  proof:
+  - analysis
+- id: REQ-32
+  text: Top-level ports carry the names of the board master XDC.
+  from:
+  - CUST-13
+  proof:
+  - analysis
+- id: REQ-33
+  text: CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, DEBOUNCE_CYCLES and REFRESH_BITS
+    are top-level parameters.
+  from:
+  - CUST-13
+  proof:
+  - analysis
+- id: REQ-34
+  text: DEBOUNCE_CYCLES defaults to 1000000.
+  from:
+  - CUST-19
+  proof:
+  - analysis
+- id: REQ-35
+  text: REFRESH_BITS defaults to 17.
+  from:
+  - CUST-20
+  proof:
+  - analysis
+- id: REQ-36
+  text: ROLLS wraps from 65535 to 0 at 16 bits.
+  from:
+  - CUST-08
+  - CUST-14
+  proof:
+  - simulation
+- id: REQ-37
+  text: Writes to offsets 0x07 to 0x7F are ignored.
+  from:
+  - CUST-14
+  proof:
+  - simulation
+- id: REQ-38
+  text: Writes to RO registers are ignored.
+  from:
+  - CUST-14
+  proof:
+  - simulation
+- id: REQ-39
+  text: A button press during a STEP burst causes no roll.
+  from:
+  - CUST-23
+  proof:
+  - simulation
+- id: REQ-40
+  text: A button press during a STEP burst is not held, so no step or roll follows
+    when the burst ends.
+  from:
+  - CUST-23
+  proof:
+  - simulation
+declined_customer_requirements: []
+resolved_questions:
+- question: What is the register map of the test shell (offset, width, reset value
+    and access of every register)?
+  answer: 'STATE: offset 0x00, RO, reset 44257: [15:0] the LFSR state; [31:16] 0
+
+    SEED: offset 0x01, RW, reset 44257: [15:0] a write loads S = wdata[15:0] (0 loads
+    0x0001) and ends any burst; reads the last value written
+
+    TAPS: offset 0x02, RW, reset 46080: [15:0] feedback taps; [31:16] read 0
+
+    ROLL: offset 0x03, RO, reset 0: [2:0] last roll 1..6, 0 before the first; [31:3]
+    0
+
+    HISTORY: offset 0x04, RO, reset 0: [3:0] newest roll, [7:4], [11:8], [15:12] oldest;
+    0 nibbles before four rolls; [31:16] 0
+
+    STEP: offset 0x05, RW, reset 0: [15:0] a write starts a burst of wdata[15:0] steps;
+    reads the steps left (0 when idle)
+
+    ROLLS: offset 0x06, RO, reset 0: [15:0] rolls since reset, wrapping; [31:16] 0
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x07-0x7F read 0; writes to them and to RO registers are ignored'
+  status: answered
+  by: oracle
+  default_reason: the request names values to read and write but gives no offsets
+  risk: high
+- question: What happens when the state would become zero, from a seed of 0, taps
+    of 0 or a step?
+  answer: If a step (or a SEED write) would make S = 0, S becomes 0x0001 instead,
+    so S is never 0. The proposed default of 0xACE1 is not what the spec says. A SEED
+    write of 0 loads 0x0001. Taps of 0 are not addressed by this rule.
+  status: answered
+  by: oracle
+  default_reason: a Galois LFSR stays at zero forever, and the request says it must
+    never get stuck there
+  risk: high
+- question: Which top-level default values do TIMEOUT_CYCLES and BUILD_STAMP take?
+  answer: TIMEOUT_CYCLES 1000000 and BUILD_STAMP 0
+  status: defaulted
+  by: oracle
+  default_reason: the request names the parameters but no values
+  risk: medium
+- question: What are the default DEBOUNCE_CYCLES and REFRESH_BITS?
+  answer: DEBOUNCE_CYCLES is 1000000 (10 ms), which matches your proposal. REFRESH_BITS
+    is 17 (1.31 ms per digit), not 16 as you proposed.
+  status: answered
+  by: oracle
+  default_reason: the request names them without values
+  risk: medium
+- question: How is the history ordered and what does the display show before the first
+    roll?
+  answer: newest roll in HISTORY bits [2:0], and the digit is dark before the first
+    roll
+  status: defaulted
+  by: oracle
+  default_reason: the request does not say
+  risk: high
+- question: Does a steps request apply while a button roll happens, and what is the
+    step limit?
+  answer: 'Step limit: yes, 16 bits. A STEP write of n starts a burst of n = wdata[15:0]
+    steps, one per clock, from the next clock. Button presses during a burst are lost
+    (no step, no roll), not held until it ends, so the proposed default''s ''ignored
+    until it ends'' is only partly right. The spec does not say what happens when
+    a STEP write lands on the same clock as a button press, so that part is not specified.'
+  status: answered
+  by: oracle
+  default_reason: the request says any number of times
+  risk: medium
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: The spec does not use the reprogram model. It defines a reset input, CPU_RESETN
+    (active low, asynchronous, synchronised), which sets STATE = SEED = 0xACE1, TAPS
+    = 0xB400, ROLL = HISTORY = ROLLS = 0, clears any step burst, and darkens the display.
+    The proposed default's premise that the design has no reset input is therefore
+    contradicted. The spec says nothing about reprogramming the FPGA as a reset mechanism.
+  status: answered
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

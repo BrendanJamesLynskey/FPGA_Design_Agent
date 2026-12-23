@@ -1,0 +1,1393 @@
+{
+ "run": "results/333_rate_baseline/records/t1_gray_stepper_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "Each press of BTNU steps the counter once. SW[15] picks the direction: down when it is up (1), up when it is",
+   "items": [
+    {
+     "text": "BTNU",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:32: - name: BTNU"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:11: input  logic        BTNU,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "The button bounces, so one press must give exactly one step.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:6: down (0). The button bounces, so one press must give exactly one step."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/gray_stepper_bench.py:513: \"\"\"Bounces shorter than DEBOUNCE_CYCLES: isolated glitches give no step, a bouncing press gives one.\"\"\"",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "There is also an automatic mode that steps on its own at a rate I set over the shell, in milliseconds per",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:7: - There is also an automatic mode that steps on its own at a rate I set over the shell, in milliseconds per"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_gray_stepper_top.sv:119: // A shell write to BIN wins over a step on the same clock (STEPS is unchanged by the write).",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "Buttons still work in automatic mode: a press gives one step of its own and does not disturb the automatic ones, which carry on exactly the set rate apart.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.md:8: step; a rate of zero means it stands still. Buttons still work in automatic mode: a press gives one step of"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/gray_stepper_bench.py:666: \"\"\"Button presses in automatic mode, at every phase around an automatic step: each press adds one step,",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "The whole point is that exactly one LED changes on every step, including when the count wraps round at either",
+   "items": [
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:58: - Exactly one bit of GRAY changes on every step, including the wrap 1023 to 0 and"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:77: // auto step on the TICK_CYCLES wrap of the RATE-th tick; restarted by a CTRL or RATE write only",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "LED[15] is lit while automatic mode is on. The other LEDs stay off.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:12: - LED[15] is lit while automatic mode is on. The other LEDs stay off."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/gray_stepper_bench.py:843: \"\"\"LED[15] equals AUTO, LED[14:10] stay 0 for BIN across its range (checked on every clock).\"\"\"",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "CPU_RESETN resets everything.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:10: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "Over the test shell (USB-UART, 115200 baud) I can read the Gray code, read and set the count in plain binary,",
+   "items": [
+    {
+     "text": "115200",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:75: - The test shell runs over USB-UART at 115200 baud (CLKS_PER_BIT clocks per bit)"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_gray_stepper_top.sv:1: // Gray-code stepper on the LEDs, with the UART test shell register window.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "turn automatic mode on and off, set the rate, and read how many steps have been taken.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:15: turn automatic mode on and off, set the rate, and read how many steps have been taken. The design ID is \"GRAY\"."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/gray_stepper_bench.py:581: \"\"\"Automatic steps are exactly RATE*TICK_CYCLES clocks apart, up and down; AUTO off stops them; STEPS counts them.\"\"\"",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R10",
+   "source": "request",
+   "question": null,
+   "text": "The design ID is \"GRAY\".",
+   "items": [
+    {
+     "text": "GRAY",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:54: - A 10-bit binary count BIN is kept. The Gray code is GRAY = BIN ^ (BIN >> 1) and"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/gray_stepper_bench.py:28: R_GRAY, R_BIN, R_CTRL, R_RATE, R_STEPS = 0, 1, 2, 3, 4",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R11",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t1_gray_stepper_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (debounce time in clocks) and `TICK_CYCLES` (clocks per unit of the rate, one millisecond on the board) as top-level parameters.",
+   "items": [
+    {
+     "text": "t1_gray_stepper_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DEBOUNCE_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TICK_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t1_gray_stepper_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:2: module t1_gray_stepper_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0 BIN: offset 0x01, RW, reset 0: [9:0] binary count; a write sets it to wdata[9:0]; [31:10] read 0 CTRL: offset 0x02, RW, reset 0: [0] AUTO; [8] DIR (read-only, SW[15] synchronised); other bits read 0 RATE: offset 0x03, RW, reset 250: [15:0] ticks per automatic step, 0 = stopped; [31:16] read 0 STEPS: offset 0x04, RO, reset 0: [15:0] steps taken (press or automatic), wrapping; [31:16] 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x05-0x7F read 0; writes to them and to RO registers or bits are ignored",
+   "items": [
+    {
+     "text": "GRAY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BIN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "AUTO",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DIR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RATE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STEPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x05",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0\nBIN: offset 0x01, RW, reset 0: [9:0] binary count; a write sets it to wdata[9:0]; [31:10] "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:437: answer: 'GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:54: - A 10-bit binary count BIN is kept. The Gray code is GRAY = BIN ^ (BIN >> 1) and"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/gray_stepper_bench.py:28: R_GRAY, R_BIN, R_CTRL, R_RATE, R_STEPS = 0, 1, 2, 3, 4",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q2",
+   "text": "CPU_RESETN is active low and asynchronous, synchronised on release.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: CPU_RESETN is active low and asynchronous, synchronised on release. Reset sets BIN = 0, AUTO = 0, RATE = 250, STEPS = 0, and returns the tick and rate count"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:460: answer: 'CPU_RESETN is active low and asynchronous, synchronised on release. Reset"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:10: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q2",
+   "text": "Reset sets BIN = 0, AUTO = 0, RATE = 250, STEPS = 0, and returns the tick and rate counters to 0.",
+   "items": [
+    {
+     "text": "BIN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "AUTO",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RATE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STEPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0\nBIN: offset 0x01, RW, reset 0: [9:0] binary count; a write sets it to wdata[9:0]; [31:10] "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:437: answer: 'GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: scope: BIN = 0, AUTO = 0, RATE = 250, STEPS = 0, tick counter and rate counter ="
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:119: // A shell write to BIN wins over a step on the same clock (STEPS is unchanged by the write).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q2",
+   "text": "The proposed default is wrong: it clears RATE to 0 (the spec says 250) and uses names (COUNT, RATE_MS) that are not in the spec.",
+   "items": [
+    {
+     "text": "RATE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "RATE_MS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0\nBIN: offset 0x01, RW, reset 0: [9:0] binary count; a write sets it to wdata[9:0]; [31:10] "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:445: RATE: offset 0x03, RW, reset 250: [15:0] ticks per automatic step, 0 = stopped;"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: scope: BIN = 0, AUTO = 0, RATE = 250, STEPS = 0, tick counter and rate counter ="
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_gray_stepper_top.sv:77: // auto step on the TICK_CYCLES wrap of the RATE-th tick; restarted by a CTRL or RATE write only",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q3",
+   "text": "Yes, the top module is named t1_gray_stepper_top.",
+   "items": [
+    {
+     "text": "t1_gray_stepper_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Yes, the top module is named t1_gray_stepper_top. The specification does not give any file names, so the proposed path rtl/t1_gray_stepper_top.v is not conf"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:468: - question: Is the top module name t1_gray_stepper_top and what are the file names?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t1_gray_stepper_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:2: module t1_gray_stepper_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q3",
+   "text": "The specification does not give any file names, so the proposed path rtl/t1_gray_stepper_top.v is not confirmed.",
+   "items": [
+    {
+     "text": "t1_gray_stepper_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Yes, the top module is named t1_gray_stepper_top. The specification does not give any file names, so the proposed path rtl/t1_gray_stepper_top.v is not conf"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:468: - question: Is the top module name t1_gray_stepper_top and what are the file names?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t1_gray_stepper_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:2: module t1_gray_stepper_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q4",
+   "text": "RATE is 16 bits (bits [15:0], with [31:16] read 0).",
+   "items": [
+    {
+     "text": "RATE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "16 bits",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0\nBIN: offset 0x01, RW, reset 0: [9:0] binary count; a write sets it to wdata[9:0]; [31:10] "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:445: RATE: offset 0x03, RW, reset 250: [15:0] ticks per automatic step, 0 = stopped;"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: scope: BIN = 0, AUTO = 0, RATE = 250, STEPS = 0, tick counter and rate counter ="
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:77: // auto step on the TICK_CYCLES wrap of the RATE-th tick; restarted by a CTRL or RATE write only",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q4",
+   "text": "STEPS is also 16 bits, wrapping (bits [15:0], with [31:16] 0).",
+   "items": [
+    {
+     "text": "STEPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "16 bits",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0\nBIN: offset 0x01, RW, reset 0: [9:0] binary count; a write sets it to wdata[9:0]; [31:10] "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:448: STEPS: offset 0x04, RO, reset 0: [15:0] steps taken (press or automatic), wrapping;"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: scope: BIN = 0, AUTO = 0, RATE = 250, STEPS = 0, tick counter and rate counter ="
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:119: // A shell write to BIN wins over a step on the same clock (STEPS is unchanged by the write).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q4",
+   "text": "The proposed 32-bit STEPS does not match the spec.",
+   "items": [
+    {
+     "text": "STEPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0\nBIN: offset 0x01, RW, reset 0: [9:0] binary count; a write sets it to wdata[9:0]; [31:10] "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:448: STEPS: offset 0x04, RO, reset 0: [15:0] steps taken (press or automatic), wrapping;"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: scope: BIN = 0, AUTO = 0, RATE = 250, STEPS = 0, tick counter and rate counter ="
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:119: // A shell write to BIN wins over a step on the same clock (STEPS is unchanged by the write).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q5",
+   "text": "STEPS is unchanged by a shell write to BIN, because shell writes to BIN are not steps.",
+   "items": [
+    {
+     "text": "STEPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BIN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0\nBIN: offset 0x01, RW, reset 0: [9:0] binary count; a write sets it to wdata[9:0]; [31:10] "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:448: STEPS: offset 0x04, RO, reset 0: [15:0] steps taken (press or automatic), wrapping;"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: scope: BIN = 0, AUTO = 0, RATE = 250, STEPS = 0, tick counter and rate counter ="
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:119: // A shell write to BIN wins over a step on the same clock (STEPS is unchanged by the write).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q5",
+   "text": "The spec does not explicitly say the automatic period continues after a BIN write.",
+   "items": [
+    {
+     "text": "BIN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0\nBIN: offset 0x01, RW, reset 0: [9:0] binary count; a write sets it to wdata[9:0]; [31:10] "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:437: answer: 'GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: scope: BIN = 0, AUTO = 0, RATE = 250, STEPS = 0, tick counter and rate counter ="
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:119: // A shell write to BIN wins over a step on the same clock (STEPS is unchanged by the write).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q5",
+   "text": "The only restart rule names writes to CTRL or RATE, which implies a BIN write does not restart the prescaler, but the spec does not state that outright, so the proposed default's second half is not confirmed.",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RATE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BIN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0\nBIN: offset 0x01, RW, reset 0: [9:0] binary count; a write sets it to wdata[9:0]; [31:10] "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:442: CTRL: offset 0x02, RW, reset 0: [0] AUTO; [8] DIR (read-only, SW[15] synchronised);"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:91: name: CTRL"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:77: // auto step on the TICK_CYCLES wrap of the RATE-th tick; restarted by a CTRL or RATE write only",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q6",
+   "text": "DEBOUNCE_CYCLES = 1000000 (10 ms) on the board.",
+   "items": [
+    {
+     "text": "DEBOUNCE_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "10 ms",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: DEBOUNCE_CYCLES = 1000000 (10 ms) on the board. The spec's parameters list gives DEBOUNCE_CYCLES: 1000000 with the comment '10 ms', and the bench shrinks ti"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:496: answer: 'DEBOUNCE_CYCLES = 1000000 (10 ms) on the board. The spec''s parameters"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:21: DEBOUNCE_CYCLES: 1000000"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_gray_stepper_top.sv:6: parameter int          DEBOUNCE_CYCLES = 1000000,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A14",
+   "source": "answer",
+   "question": "q6",
+   "text": "The spec's parameters list gives DEBOUNCE_CYCLES: 1000000 with the comment '10 ms', and the bench shrinks time constants, so the board value is 10 ms.",
+   "items": [
+    {
+     "text": "DEBOUNCE_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "10 ms",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: DEBOUNCE_CYCLES = 1000000 (10 ms) on the board. The spec's parameters list gives DEBOUNCE_CYCLES: 1000000 with the comment '10 ms', and the bench shrinks ti"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:496: answer: 'DEBOUNCE_CYCLES = 1000000 (10 ms) on the board. The spec''s parameters"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:21: DEBOUNCE_CYCLES: 1000000"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_gray_stepper_top.sv:6: parameter int          DEBOUNCE_CYCLES = 1000000,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A15",
+   "source": "answer",
+   "question": "q7",
+   "text": "The spec has a reset input: CPU_RESETN, an active-low asynchronous button, synchronised, that asserts at once and releases on the clock.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: CPU_RESETN is active low and asynchronous, synchronised on release. Reset sets BIN = 0, AUTO = 0, RATE = 250, STEPS = 0, and returns the tick and rate count"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:460: answer: 'CPU_RESETN is active low and asynchronous, synchronised on release. Reset"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:10: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A16",
+   "source": "answer",
+   "question": "q7",
+   "text": "Its effect is BIN = 0, AUTO = 0, RATE = 250, STEPS = 0, and the tick and rate counters return to 0.",
+   "items": [
+    {
+     "text": "BIN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "AUTO",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RATE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STEPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0\nBIN: offset 0x01, RW, reset 0: [9:0] binary count; a write sets it to wdata[9:0]; [31:10] "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:437: answer: 'GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: scope: BIN = 0, AUTO = 0, RATE = 250, STEPS = 0, tick counter and rate counter ="
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_gray_stepper_top.sv:119: // A shell write to BIN wins over a step on the same clock (STEPS is unchanged by the write).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A17",
+   "source": "answer",
+   "question": "q7",
+   "text": "The proposed default (no reset input, reprogram model) contradicts this, so it should not be recorded.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: Neither reprogramming nor a design-only default. The spec has a reset input: CPU_RESETN, an active-low asynchronous button, synchronised, that asserts at on"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:510: input, reprogram model) contradicts this, so it should not be recorded.'"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:11: reset:"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_gray_stepper_top.sv:144: // The synchroniser's reset output asserts with no clock edge, so masking the LEDs with it",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  }
+ ],
+ "not_elicited": []
+}

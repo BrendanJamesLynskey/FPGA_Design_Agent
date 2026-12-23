@@ -2,7 +2,7 @@
 
 I want a model of a lift serving four floors (0 to 3) on the Nexys A7-100T.
 
-- SW[3:0] are the call buttons, one per floor: flicking a switch up calls the lift to that floor. Leaving it up
+- SW[4:1] are the call buttons, one per floor, SW[1] for floor 0 up to SW[4] for floor 3: flicking a switch up calls the lift to that floor. Leaving it up
   doesn't call again; it has to go down and up again.
 - The lift takes a fixed time to travel one floor, and when it stops at a floor that was called its door stays
   open for a fixed time. It should behave like a real lift: keep going in the same direction while there are calls

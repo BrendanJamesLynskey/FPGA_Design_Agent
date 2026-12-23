@@ -1,0 +1,191 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want a 10-bit Gray-code counter shown on LED[9:0] of the Nexys A7-100T.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-02",
+   "text": "Each press of BTNU steps the counter once. SW[15] picks the direction: down when it is up (1), up when it is",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "down (0).",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-04",
+   "text": "The button bounces, so one press must give exactly one step.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "There is also an automatic mode that steps on its own at a rate I set over the shell, in milliseconds per",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "step; a rate of zero means it stands still.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-07",
+   "text": "Buttons still work in automatic mode: a press gives one step of its own and does not disturb the automatic ones, which carry on exactly the set rate apart.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "The whole point is that exactly one LED changes on every step, including when the count wraps round at either",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "end.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-10",
+   "text": "I want that checked on every step of the whole count, in both directions, not just on a few.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-11",
+   "text": "LED[15] is lit while automatic mode is on. The other LEDs stay off.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "CPU_RESETN resets everything.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "Over the test shell (USB-UART, 115200 baud) I can read the Gray code, read and set the count in plain binary,",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "turn automatic mode on and off, set the rate, and read how many steps have been taken.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "The design ID is \"GRAY\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "Test hooks: top module `t1_gray_stepper_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (debounce time in clocks) and `TICK_CYCLES` (clocks per unit of the rate, one millisecond on the board) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "GRAY: offset 0x00, RO, reset 0: [9:0] Gray code of BIN; [31:10] 0 BIN: offset 0x01, RW, reset 0: [9:0] binary count; a write sets it to wdata[9:0]; [31:10] read 0 CTRL: offset 0x02, RW, reset 0: [0] AUTO; [8] DIR (read-only, SW[15] synchronised); other bits read 0 RATE: offset 0x03, RW, reset 250: [15:0] ticks per automatic step, 0 = stopped; [31:16] read 0 STEPS: offset 0x04, RO, reset 0: [15:0] steps taken (press or automatic), wrapping; [31:16] 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x05-0x7F read 0; writes to them and to RO registers or bits are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "Asynchronous, active low (CPU_RESETN is an asynchronous button, synchronised, asserting at once and releasing on the clock).",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "Effect: BIN = 0, AUTO = 0, RATE = 250, STEPS = 0, and the tick and rate counters return to 0.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "The proposed default is wrong on synchronous vs asynchronous, on COUNT (the spec names BIN), and on RATE (spec says 250, not 0).",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "Yes, the top module is t1_gray_stepper_top.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "Required file names are not specified, so the proposed rtl/ path and file naming are not confirmed by the specification.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-23",
+   "text": "Live: the direction is SW[15] as synchronised, read at each step.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "The specification defines DIR as the synchronised SW[15] and does not describe any latch taken when AUTO is enabled.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-25",
+   "text": "If a press and an automatic step fall on the same clock, the counter moves one step only (STEPS += 1).",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "The proposed default of two steps is not correct.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "No.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-28",
+   "text": "A shell write to BIN is not a step, so it does not add to STEPS.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-29",
+   "text": "The spec names the register BIN, not COUNT, so this answer covers writes to BIN.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-30",
+   "text": "DEBOUNCE_CYCLES = 1000000 (10 ms), TICK_CYCLES = 100000 (1 ms), TIMEOUT_CYCLES = 100000.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-31",
+   "text": "The proposed TIMEOUT_CYCLES value of 100000000 does not match the spec.",
+   "source": "answer q7",
+   "kind": "requirement"
+  }
+ ]
+}

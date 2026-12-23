@@ -1,0 +1,209 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want to identify the Nexys A7-100T's configuration flash from the FPGA after it has booted: read its JEDEC ID and the start of its SFDP table (the standard self-description), and show them over the test shell.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-02",
+   "text": "Single-bit SPI only, mode 0. The flash clock goes out through the configuration clock pin, so it has to go",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "through the STARTUPE2 primitive.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-04",
+   "text": "Keep the write-protect line low and the hold line high.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "On a start command: read the 3-byte JEDEC ID, then read 16 bytes of SFDP data from address 0 (the SFDP header and",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "the first parameter header), with the dummy clocks the SFDP read needs.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "Registers: the ID, the 16 SFDP bytes as four words, and status (busy, done, and whether the first four SFDP bytes",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "are the \"SFDP\" signature).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "This flash holds the board's bitstream: the design must never send anything but those two read commands.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "The SPI clock half period is a parameter in clocks (5 MHz on the board is plenty).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "Design ID \"SFDP\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "Test hooks: top module `t2_qspi_sfdp_top`, ports named as in the board's master XDC (`QSPI_CSN`, `QSPI_DQ0`..",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "`QSPI_DQ3`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `HALF` (SPI clock half period in clocks) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "CTRL: offset 0x00, WO, reset 0: [0] write 1 to start; reads return 0 STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE, [2] SIG_OK; [31:3] 0 ID: offset 0x02, RO, reset 0: [23:16] first RDID byte (manufacturer), [15:8] second, [7:0] third; [31:24] 0 SFDP0: offset 0x03, RO, reset 0: SFDP bytes 0-3, byte 0 in [7:0] (little-endian; the signature reads 0x50444653) SFDP1: offset 0x04, RO, reset 0: SFDP bytes 4-7, byte 4 in [7:0] SFDP2: offset 0x05, RO, reset 0: SFDP bytes 8-11 SFDP3: offset 0x06, RO, reset 0: SFDP bytes 12-15 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x07-0x7F read 0; writes to them and to RO registers are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "CPU_RESETN is active low and asynchronous to the clock: it asserts at once and releases on the clock (synchronised).",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "Its effect is to set registers to reset values, drive QSPI_CSN high and SCK low, then send the start-up SCK cycles.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "The spec does not mention returning an engine to idle, so that part of the proposed default is not specified.",
+   "source": "answer q2",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-18",
+   "text": "The spec also says nothing about idle, but it does require the start-up SCK cycles, which the proposed default omits.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "Not as proposed.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-20",
+   "text": "The start command is a write to CTRL (offset 0x00, the register named CTRL, not CONTROL at 0x18) with bit 0 set to 1, and it is accepted only while BUSY is 0.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "Writes to CTRL while BUSY is set are ignored.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "The spec has no register named CONTROL and no offset 0x18.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "The spec gives the design ID only as the header field design_id = 0x53464450, annotated as \"SFDP\".",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "It does not appear in the register map, the ports, or the requirements.",
+   "source": "answer q4",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-25",
+   "text": "The proposed default's claim that it is a read-only DESIGN_ID value supplied by the test shell is not in the specification.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "Partly specified.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-27",
+   "text": "Registers hold what the flash returned (REQ-03), and SIG_OK is computed as (SFDP0 == 0x50444653), so a garbage or non-matching SFDP0 gives SIG_OK = 0.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-28",
+   "text": "The spec does not define behaviour for an absent flash, and it specifies no error flag and no retry.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-29",
+   "text": "The proposed default's 'no error flag, no retry' is therefore not stated in the spec, though nothing in it adds either one.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-30",
+   "text": "The absent-flash case is not specified.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-31",
+   "text": "Yes.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-32",
+   "text": "A start written to CTRL while BUSY = 0 (after done) clears DONE and SIG_OK, then repeats both the RDID and RSFDP reads.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-33",
+   "text": "At least 3 full SCK cycles with QSPI_CSN high after reset, before any transaction.",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-34",
+   "text": "The spec does not specify 8, so the proposed default of 8 is not supported.",
+   "source": "answer q1",
+   "kind": "context"
+  }
+ ]
+}
