@@ -2398,33 +2398,30 @@ def portable_gate(rt: Runtime) -> dict | None:
 
 
 def pin_width_records(rt: Runtime) -> list[dict]:
-    """Brief 358: the spec.yaml outputs narrower than the board port of the same name (``flow.pin_groups.spec_narrower``); [] without a board, or when the check
-    cannot run."""
+    """Brief 358: the spec.yaml outputs narrower than the board port of the same name (``flow.pin_groups.spec_narrower``); [] without a board, for a block for a
+    shell, or when the check cannot run."""
     from flow import pin_groups
     try:
-        return pin_groups.spec_narrower(rt.design, rt.cfg.board) if getattr(rt.cfg, "board", None) else []
+        if not getattr(rt.cfg, "board", None) or srcorder.block_shell(rt.design):
+            return []
+        return pin_groups.spec_narrower(rt.design, rt.cfg.board)
     except Exception:                                            # noqa: BLE001
         return []
 
 
-def pin_width_errors(rt: Runtime) -> list[str]:
-    """Brief 358: the clarify-exit failures: a port declared narrower than the board's, where the request or a requirement names a pin that would be left out."""
-    from flow import pin_groups
-    return ["FDA-CON-20 " + pin_groups.spec_message(f) for f in pin_width_records(rt) if f["asked"]]
-
-
 def tell_clarifier_pin_widths(rt: Runtime, prompt: str) -> None:
-    """Brief 358: once per run, straight after the Clarifier has written spec.yaml, send it the ports it declared narrower than the board's where that is worth
-    a word. Only the Clarifier can correct the specification; the Designer is bound by it."""
+    """Brief 358: once per run, straight after the Clarifier has written spec.yaml, put to it the ports it declared narrower than the board's where that is worth
+    a word. A question, never a gate: keeping a port narrow may be what the customer wants."""
     from flow import pin_groups
     told = rt.design / "build" / "pin_widths_told.json"
-    text = pin_groups.clarify_text(pin_width_records(rt))
+    records = pin_width_records(rt)
+    text = pin_groups.clarify_text(records, rt.cfg.board) if records else ""
     if not text or told.is_file():
         return
+    run_role(rt, "clarify", prompt + text, role_allowed("clarify", 0))
     told.parent.mkdir(parents=True, exist_ok=True)
     told.write_text(json.dumps({"note": text}) + "\n")
-    log_routing_event(rt, "pin_widths_sent_to_clarifier", ports=[f["port"] for f in pin_width_records(rt)])
-    run_role(rt, "clarify", prompt + text, role_allowed("clarify", 0))
+    log_routing_event(rt, "pin_widths_sent_to_clarifier", ports=[f["port"] for f in records])
 
 
 def spec_constants_findings(rt: Runtime) -> list[dict]:
@@ -2882,7 +2879,6 @@ def _node_gate(state: State) -> dict:
                     if rsum.get("requirements_stop"):
                         out["stop"] = rsum["requirements_stop"]
                 errs = validate(spec) + requirement_quality_errors(spec) + register_map_errors(req, spec)   # brief 53
-                errs += pin_width_errors(rt)                       # brief 358: a port narrower than the board's while the request names a pin left out
                 cf = spec_constants_findings(rt)                   # brief 82P6: spec.yaml against the derived constants, at the clarify exit
                 errs += ["constants " + f"{f['code']} {f['where']}: {f['message']}" for f in cf]
                 ev["spec_constants"] = {"findings": cf}

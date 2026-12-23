@@ -231,7 +231,7 @@
    "bu_checks": 34,
    "bu_checks_ok": 34,
    "bu_clean_passes": 1,
-   "bw_designs": 130,
+   "bw_designs": 131,
    "bw_pass": 65,
    "cc7_clean": 0,
    "cc7_cut": 0,
@@ -3360,7 +3360,7 @@
        "title": "358: board port widths reach every role; pin groups driven in part are checked"
       }
      ],
-     "text": "Every role is now told how wide the board's ports are, read from the board's own pin file, and a new check looks for a digit or row of LEDs that the design drives only in part. A specification can give a seven-segment digit seven bits where the board has eight, the eighth being the decimal point, which is then left undriven; no check said so. The check fails a design only where the request or a requirement names a pin that is left out; a row of LEDs used in part is left alone. Before the rule was chosen it was counted over 130 kept designs, 65 of them passing their hidden tests, and in that form it fails none of them; none of the passing ones drives a digit in part, so that says little about digits. No agent run to a bitstream was made with it."
+     "text": "Every role is now told how wide the board's ports are, read from the board's own pin file, and a new check looks for a digit or row of LEDs that the design drives only in part. A specification can give a seven-segment digit seven bits where the board has eight, the eighth being the decimal point, which is then left undriven; no check said so. The check now asks the role that writes the specification, once, whether that is meant. It fails a design only where the specification declares the board's full width and the design declares less: the wording of a request never fails one, because matching words read an instruction to leave a pin off as asking for it. It was counted over 131 kept designs, 65 of them passing their hidden tests, and fails none of them; none of the passing ones drives a digit in part, so that says little about digits. No agent run to a bitstream was made with it."
     },
     {
      "evidence": [
@@ -5565,7 +5565,7 @@
    "bu_checks": 34,
    "bu_checks_ok": 34,
    "bu_clean_passes": 1,
-   "bw_designs": 130,
+   "bw_designs": 131,
    "bw_pass": 65,
    "cc7_clean": 0,
    "cc7_cut": 0,

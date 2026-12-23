@@ -75,7 +75,7 @@ def test_the_same_design_with_the_pins_driven_is_clean(inside) -> None:
 def test_four_of_the_ten_leds_is_clean(inside) -> None:
     d = design(inside, "output logic [3:0] LEDR", request="Show a 4-bit count on the four right-hand LEDs.\n", widths={"LEDR": 4})
     assert pg.top_findings(d, "de10_lite") == ([], []) and pg.spec_narrower(d, "de10_lite")[0]["named"] == []
-    assert not pg.spec_narrower(d, "de10_lite")[0]["notable"]
+    assert not pg.clarify_text(pg.spec_narrower(d, "de10_lite"), "de10_lite")
 
 
 def test_an_input_port_is_not_judged(inside) -> None:
@@ -105,8 +105,8 @@ def test_a_narrow_specification_is_not_the_rtl_writers_to_correct(inside) -> Non
 
 def test_the_specification_check_finds_it_before_any_rtl(inside) -> None:
     found = pg.spec_narrower(design(inside, SEVEN, widths=NARROW), "de10_lite")
-    assert [f["port"] for f in found] == ["HEX0", "HEX1"] and all(f["notable"] for f in found)
-    assert "7 bits" in pg.spec_message(found[0]) and "8 bits wide" in pg.spec_message(found[0])
+    assert [f["port"] for f in found] == ["HEX0", "HEX1"] and all(pg.worth_a_word(f, "de10_lite") for f in found)
+    assert "7 bits" in pg.clarify_text(found, "de10_lite") and "8 bits wide" in pg.clarify_text(found, "de10_lite")
     assert pg.spec_narrower(design(inside, EIGHT), "de10_lite") == []
 
 
@@ -129,7 +129,7 @@ def test_a_narrow_specification_is_advice_whatever_the_sentence_says(inside, sen
     d = design(inside, SEVEN, request=QUIET + sentence + "\n", widths=NARROW)
     fails, advice = rules(pg.top_findings(d, "de10_lite"))
     assert fails == [] and len(advice) == 2
-    note = pg.clarify_text(pg.spec_narrower(d, "de10_lite"))
+    note = pg.clarify_text(pg.spec_narrower(d, "de10_lite"), "de10_lite")
     assert "7 bits" in note and "8 bits wide" in note and "unconnected" in note and "nothing asks" not in note.lower()
 
 
@@ -140,7 +140,7 @@ def test_eight_declared_and_seven_written_fails_whatever_the_sentence_says(insid
 
 def test_a_named_pin_of_a_plain_bus_is_worth_a_note_and_fails_nothing(inside) -> None:
     d = design(inside, "output logic [3:0] LEDR", request="Show the count on four LEDs and leave LEDR[9] off.\n", widths={"LEDR": 4})
-    assert pg.spec_narrower(d, "de10_lite")[0]["named"] == ["LEDR[9]"] and "LEDR" in pg.clarify_text(pg.spec_narrower(d, "de10_lite"))
+    assert pg.spec_narrower(d, "de10_lite")[0]["named"] == ["LEDR[9]"] and "LEDR" in pg.clarify_text(pg.spec_narrower(d, "de10_lite"), "de10_lite")
     assert rules(pg.top_findings(d, "de10_lite"))[0] == []
 
 
@@ -196,7 +196,8 @@ def test_a_bit_the_constraints_do_not_place_is_not_the_rtl_writers_fault(inside)
     fails, advice = rules(pg.top_findings(d, "nexys_a7_100t"))
     assert fails == [] and len(advice) == 1 and "design.xdc" in advice[0] and "DP" in advice[0]
     s = Session(design=d, root=ROOT, runner=Clean(), board="nexys_a7_100t")
-    assert tl.lint(s)["ok"]
+    lines = [x for x in tl.lint(s)["output"].splitlines() if "FDA-CON-20" in x]     # the stripped-down top fails FDA-CON-8 and -9 for other reasons
+    assert len(lines) == 1 and "(advice)" in lines[0]
 
 
 def test_the_completeness_check_does_not_catch_an_unplaced_bit(inside) -> None:
@@ -232,7 +233,7 @@ def test_scalar_ports_are_judged_by_their_sum(inside) -> None:
     assert rules(pg.top_findings(scalar(inside, 8, 7), "nexys_a7_100t"))[0] == ["FDA-CON-20"]
     d = scalar(inside, 7, 7)
     found = pg.spec_narrower(d, "nexys_a7_100t")
-    assert len(found) == 1 and found[0]["spec_width"] == 7 and found[0]["left_out"] == ["DP"] and "DP" in pg.clarify_text(found)
+    assert len(found) == 1 and found[0]["spec_width"] == 7 and found[0]["left_out"] == ["DP"] and "DP" in pg.clarify_text(found, "nexys_a7_100t")
     assert rules(pg.top_findings(d, "nexys_a7_100t"))[0] == []
 
 
@@ -309,7 +310,7 @@ def test_a_call_that_fails_does_not_count_as_sent(clarify_run, monkeypatch) -> N
 
 
 def test_a_block_for_a_shell_has_no_board_pins_to_ask_about(clarify_run) -> None:
-    from agent.core import srcorder
+    from flow import srcorder
     gr, rt, _ = clarify_run("Show a 4-bit count on four LEDs.\n", {"LEDR": 4})
     (rt.design / "spec.yaml").write_text(spec_yaml(NARROW))
     assert gr.pin_width_records(rt)

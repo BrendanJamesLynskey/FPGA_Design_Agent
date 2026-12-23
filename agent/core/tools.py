@@ -473,6 +473,16 @@ def pin_group_findings(s: Session) -> tuple[list[dict], list[str]]:
         return [], [f"(the board pin group check did not run: {type(e).__name__}: {e})"]
 
 
+#: stages whose role cannot change the RTL, or has its own lint gate: ``check_constraints`` raises no RTL finding there that lint does not (brief 358)
+EARLY_STAGES = ("clarify", "board-and-device-planning", "rtl-design-creation")
+
+
+def pin_group_advice(s: Session, early: bool) -> list[str]:
+    """What ``check_constraints`` prints of FDA-CON-20: the advice, and in an early stage the failures too, as advice."""
+    fails, advice = pin_group_findings(s)
+    return advice + ([f"FDA-CON-20 (advice at this stage) {f['message']}" for f in fails] if early else [])
+
+
 def top_port_findings(s: Session, cfg: dict, xdc_check: bool = True) -> list[dict]:
     """08a: FDA-CON-8 / FDA-CON-9 for the design's top module, and brief 358's FDA-CON-20 (:func:`pin_group_findings`)."""
     return spec_port_findings(s, cfg, xdc_check) + pin_group_findings(s)[0]
@@ -1286,14 +1296,15 @@ def check_constraints(s: Session) -> dict:
     if note:
         notes.append(note)
     if (s.design / "build.yaml").is_file():
-        found += top_port_findings(s, load_build_cfg(s))      # 08a: FDA-CON-8 / FDA-CON-9
+        early = getattr(s, "stage", "constraints") in EARLY_STAGES
+        found += (spec_port_findings if early else top_port_findings)(s, load_build_cfg(s))      # 08a: FDA-CON-8 / FDA-CON-9; brief 358
         more, notes = complete_findings(s, load_build_cfg(s))       # brief 230: FDA-CON-14 / FDA-CON-15, and what the flow writes itself
         # completeness belongs to the constraints stage and later: the early stages' exit checks also run this tool, and a finding there loops a stage whose role
         # cannot fix it (arm run v2: stage 1 visited more than 4 times on check_constraints). The build tool still refuses to start Vivado on a finding.
-        if getattr(s, "stage", "constraints") in ("clarify", "board-and-device-planning", "rtl-design-creation"):
+        if early:
             more = []
         found += more
-        notes += pin_group_findings(s)[1]                # brief 358
+        notes += pin_group_advice(s, early)              # brief 358
     out = "\n".join(f"{x['file']}:{x['line']}: {x['rule']} {x['message']}\n    {x['text']}" for x in found)
     return {"ok": not found, "output": (out or "no findings") + ("\n" + "\n".join(notes) if notes else ""), "findings": found}
 
@@ -1310,12 +1321,13 @@ def check_sdc_constraints(s: Session) -> dict:
     for f in sdcs:
         text = f.read_text()
         found += [{"file": f.name, **x} for x in sdc.check_sdc(text, s.root / "boards" / s.board) + sdc.check_sdc_safety(text)]
+    early = getattr(s, "stage", "constraints") in EARLY_STAGES
     if cfg:
-        found += top_port_findings(s, cfg)
-        if getattr(s, "stage", "constraints") not in ("clarify", "board-and-device-planning", "rtl-design-creation"):
+        found += (spec_port_findings if early else top_port_findings)(s, cfg)
+        if not early:
             found += complete_findings(s, cfg)[0]
     out = "\n".join(f"{x['file']}:{x['line']}: {x['rule']} {x['message']}\n    {x['text']}" for x in found)
-    advice = pin_group_findings(s)[1] if cfg else []          # brief 358
+    advice = pin_group_advice(s, early) if cfg else []        # brief 358
     return {"ok": not found, "output": "\n".join([out or "no findings", *advice]), "findings": found}
 
 

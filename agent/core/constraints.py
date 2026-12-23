@@ -57,9 +57,9 @@ Rules (raw findings, rule id plus the offending line; no fix hints):
   test shell, or uses either UART pin, the top has both, and design.xdc constrains both. Brief 08a: ``c14_nexys_tiny_cnn``
   run 1 left ``UART_TXD_IN`` out because the design only sends, and the bench, which drives it, scored 0 of 5.
 
-- ``FDA-CON-20`` (brief 358, ``flow/pin_groups.py``) a board pin group (a multi-bit port, or an ordered group of ``board.yaml`` ``resources``) of which the top drives
-  some pins and leaves out one that the specification or the customer names. A specification narrower than the board port goes to the Clarifier; unnamed pins are advice
-  or nothing (docs/board_pin_groups.md).
+- ``FDA-CON-20`` (brief 358, ``flow/pin_groups.py``) a board pin group (a multi-bit port, or an ordered group of ``board.yaml`` ``resources``) that spec.yaml
+  declares at the board's width and the top declares narrower. Wording never fails a design; everything else is advice, or a question to the Clarifier
+  (docs/board_pin_groups.md).
 
 Goal kind "block for a shell" (brief 235; ``Config.block_shell``, the ``.block_for_shell`` marker in the design): the design is a block inside
 a supplied shell, not a board top, so the board-top rules above do not apply. ``check_block_xdc`` and ``check_block_ports`` replace them:

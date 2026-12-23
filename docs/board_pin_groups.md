@@ -15,27 +15,39 @@ A board with no pin file, or with no port of more than one bit, gets no note: `k
 ## FDA-CON-20: a group the top drives in part
 
 A group is a multi-bit board port, or one of those resource groups. A pin is driven when an output of the top is on it, whatever it is tied to: on a Vivado board the
-pins are read from `design.xdc`, on a Quartus board from the port names. A group with a pin on an input is not judged.
+pins are read from `design.xdc`, on a Quartus board from the port names. A group with a pin on an input is not judged. Scalar ports (`CA` to `CG`, `DP`) are counted
+together over their group.
+
+**Wording never fails a design.** The check fails only on structure: `spec.yaml` declares the group at the board's width and the top declares fewer bits.
 
 | Case | What happens | Who is told |
 |---|---|---|
-| `spec.yaml` declares the port narrower than the board's, and the request, a requirement or an answer names a pin that would be left out | the clarify stage fails | the Clarifier |
-| the same, nobody names the pin, and it is a digit's (the board data says what it is for, or it is in a resource group) | one note to the Clarifier, once per run; nothing fails | the Clarifier |
-| the top leaves out a pin that is named (or a meaningful one the specification itself declares), and the specification is not the narrow one | lint and `check_constraints` fail | the RTL writer |
-| the top is narrow because the specification is | advice in the lint output; nothing fails | the RTL writer, who is told not to change the port against the specification |
-| a digit's pin left out and unnamed | advice | the RTL writer |
-| a plain bus used in part (4 of 16 LEDs), unnamed | nothing | nobody |
+| `spec.yaml` declares the port narrower than the board's, and a left-out pin is a digit's (the board data says what it is for, or it is in a resource group) or its board name appears in the request, a requirement or an answer | one question, once per run: give the port the board's width, or keep it narrower if leaving the pins unconnected is what the customer wants. Nothing fails | the Clarifier |
+| `spec.yaml` declares the board's width and the top declares fewer bits | lint fails; `check_constraints` fails from the constraints stage on | the RTL writer |
+| the top declares the bits and `design.xdc` places too few | advice naming `design.xdc` | the reader of the lint or constraints output |
+| the top is narrow because the specification is | advice; the port is not to be changed against the specification | the RTL writer |
+| a digit's pin, or a pin named in the text, left out and not declared by the specification | advice | the RTL writer |
+| a plain bus used in part (4 of 16 LEDs), no left-out pin named | nothing | nobody |
 
-A sentence that says a pin is unused or not connected does not count as naming it.
+In the clarify, board-and-device-planning and rtl-design-creation stages `check_constraints` prints these as advice: their roles either cannot change the RTL or have
+lint for it.
 
-The rule was chosen after a report-only count over kept designs ([results](../results/358_board_widths/README.md)).
+`FDA-CON-14` (every top port has a constraint) works per port, not per bit: it says the same with seven of eight bits placed as with all eight (tested). So before the
+build, the advice above is what names `design.xdc`.
+
+The first version of this rule also failed a design where the request's wording named a left-out pin. A code review showed it read "do not drive the decimal point" as
+asking for it, and missed a request when another word of the same sentence said "unused". Matching words cannot tell these apart, so wording now only decides whether a
+plain bus is worth a question.
+
+The counts behind the rule are in [results](../results/358_board_widths/README.md).
 
 ## What it does not do
 
+- A customer who names a pin and a specification that drops it are not caught by any gate: the Clarifier is asked once and its answer stands.
+- Widths are read only from a plain number in `spec.yaml` and one packed range `[n:0]` on the top. A parameterised width (`[W-1:0]`), a packed two-dimensional port
+  (`[3:0][7:0]`) and a range not ending at zero (`[8:1]`) are not read, and a width that is not read never fails.
+- VHDL widths are not read either: a VHDL top gets advice through `design.xdc` on Vivado boards, never a failure.
 - A bit inside a declared width that nothing assigns is left to lint (`verilator -Wall`, UNDRIVEN). For VHDL, lint is GHDL and no such check is made.
-- VHDL is judged on Vivado boards through `design.xdc` only.
-- Whether a pin is "named" is read from wording. A request that asks for a decimal point on one digit can be read as naming every digit's decimal point; the cure is to
-  drive the pin with a constant.
 - Only outputs that are partly driven are judged. A board port the design does not use at all is not.
 - Nothing is said here about what an undriven pin does on the board.
 

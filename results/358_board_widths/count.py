@@ -45,7 +45,7 @@ def one(d: Path, board: str) -> list | None:
     found = PG.partly_driven(ports, board)
     text = "\n\n".join(f.read_text(errors="replace") for f in (d.parent / "spec.md", d.parent / "hidden" / "spec.yaml") if f.is_file())
     for f in found:
-        f["spec_widths"], f["named_by"] = {}, PG.named_by(f, text)
+        f["spec_width"], f["named"] = 0, PG.named(f["left_out"], text)
     return found
 
 
@@ -73,13 +73,8 @@ def main() -> None:
                 found, err = None, f"{type(e).__name__}: {e}"[:200]
             name = d.name if d.name not in ("design", "ref") else d.parent.name
             narrow = PG.spec_narrower(d, board) if (d / "spec.yaml").is_file() else []
-            try:
-                spec = yaml.safe_load((d / "spec.yaml").read_text()) if (d / "spec.yaml").is_file() else None
-            except yaml.YAMLError:
-                spec = None
-            text = PG.statements(d, spec)
             for h_ in found or []:
-                h_["verdict"] = PG.judge(h_, board, spec, text)
+                h_["verdict"] = PG.verdict(h_, board)
             out.append({"set": s["set"], "design": name, "board": board, "passes_hidden": passes, "error": err, "hits": found or [],
                         "spec_narrower": narrow})
     Path(sys.argv[2]).write_text(json.dumps(out, indent=1) + "\n")
@@ -88,10 +83,9 @@ def main() -> None:
         sets.setdefault(r["set"], []).append(r)
     for n, rows in sets.items():
         print(n, "designs", len(rows), "errors", sum(bool(r["error"]) for r in rows), "with a hit", sum(bool(r["hits"]) for r in rows),
-              "named", sum(any(h["named_by"] for h in r["hits"]) for r in rows), "fail", sum(any(h["verdict"] == "fail" for h in r["hits"]) for r in rows),
-              "spec", sum(any(h["verdict"] == "spec" for h in r["hits"]) for r in rows), "advise", sum(any(h["verdict"] == "advise" for h in r["hits"]) for r in rows),
-              "spec narrower", sum(bool(r["spec_narrower"]) for r in rows), "of which asked", sum(any(n["asked"] for n in r["spec_narrower"]) for r in rows))
-
+              "named", sum(any(h["named"] for h in r["hits"]) for r in rows),
+              *[x for v in ("fail", "xdc", "spec", "advise") for x in (v, sum(any(h["verdict"] == v for h in r["hits"]) for r in rows))],
+              "spec narrower", sum(bool(r["spec_narrower"]) for r in rows), "noted", sum(bool(PG.clarify_text(r["spec_narrower"], r["board"])) for r in rows))
 
 if __name__ == "__main__":
     main()
