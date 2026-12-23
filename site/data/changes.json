@@ -26,7 +26,8 @@
    "2026-12-18",
    "2026-12-19",
    "2026-12-21",
-   "2026-12-22"
+   "2026-12-22",
+   "2026-12-23"
   ],
   "prs": [
    232,
@@ -219,7 +220,8 @@
    492,
    493,
    494,
-   495
+   495,
+   499
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -246,7 +248,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 159,
+   "changes_n": 160,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3326,6 +3328,13 @@
     "pages": [],
     "pr": 495,
     "title": "The agent's last stage can now be carried out on a board with a second make of FPGA"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 499,
+    "title": "A failed assertion is no longer mistaken for code that would not compile. The simulator heads both with the same word"
    }
   ],
   "smaller": {
@@ -5519,12 +5528,36 @@
       }
      ],
      "text": "The customer gate now catches part of what it used to miss. A requirement whose text or proof list changed after it was agreed, while its tests and proofs did not, is now a problem, and a run that reaches the last stage with no traceability record now fails instead of passing with a note. Planted mistakes caught went from 6 to 8 of 10. Before the change, the expected effect on every kept run was written down and the gate replayed over them: one stage visit gained a problem, as predicted, and no run's verdict moved. The rest still missed (a tag on a test that does not check the requirement, and a test that cannot fail) need a check that a test can fail, which is a separate step."
+    },
+    {
+     "evidence": [
+      {
+       "path": "results/359_assertion_owner/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/359_assertion_owner/README.md"
+      },
+      {
+       "path": "agent/graph/repair.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/graph/repair.py"
+      },
+      {
+       "path": "agent/tests/test_359_assertion_owner.py",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/agent/tests/test_359_assertion_owner.py"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-23",
+       "n": 499,
+       "title": "359: a failed assertion is not a compile error, so the Verifier hears about it"
+      }
+     ],
+     "text": "A failed assertion is no longer mistaken for code that would not compile. The simulator heads both with the same word, so when a check failed only the designing role was asked to repair it, even if the fault was in the check itself. Now the role that writes the checks is asked too when the same failure comes back after a repair, and is told which check failed. This shows who is asked, not that the repair then works: no model was run. No gate yet notices a check that has been weakened."
     }
    ]
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 159 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 160 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -5551,7 +5584,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 159,
+   "changes_n": 160,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,

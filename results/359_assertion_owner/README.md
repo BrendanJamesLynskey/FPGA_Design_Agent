@@ -33,3 +33,13 @@ hash blocks nothing.
 * Icarus fails a test only on `$fatal`; a failed `assert` without `$fatal`, or `$error`, prints `ERROR:` and the test passes. Unchanged here.
 * The failure signature is made from the first failing test's first message line, which for a simulator failure is the wrapper's "the cocotb run failed":
   two different assertions failing in one test count as the same failure. This was so before.
+
+## Reproduce
+
+```
+python -m pytest agent/tests/test_359_assertion_owner.py        # recorded output, no simulator; needs the private prompts for the repeat hints
+python3 results/359_assertion_owner/capture.py <empty folder>   # re-record the output: Verilator 5.036+, Icarus, cocotb; under a memory cap
+python -m flow.gate_replay --expect results/359_assertion_owner/replay_expect.yaml     # on the PC that holds the kept run folders
+```
+
+The owner tables were recomputed from the run folders' saved checkpoints, which are not in the repository.
