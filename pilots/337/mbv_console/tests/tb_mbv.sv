@@ -1,6 +1,8 @@
 // Black-box testbench for brief 337A (pilots/337/mbv_console). It sees only the top-level ports of spec.md, so any architecture
-// can be graded. One test per simulation run (+TEST=<name>); the last line is "RESULT <name> PASS" or "RESULT <name> FAIL: why".
-// HB=0 leaves HEARTBEAT_MS at the design's default; otherwise the parameter is set to HB.
+// can be graded. One test per simulation run (+TEST=<name> +NONCE=<value>); the last line is "RESULT <nonce> <name> PASS" or
+// "... FAIL: why", and the grader believes no line without the run's value (brief 337B1).
+// The design is the netlist the grader synthesised itself: HB says which HEARTBEAT_MS it was synthesised with (0: the design's
+// default), so there is no parameter here to set.
 `timescale 1ns/1ps
 
 module tb #(parameter int HB = 0);
@@ -15,13 +17,10 @@ module tb #(parameter int HB = 0);
 
   always #5 clk = ~clk;
 
-  if (HB == 0) begin : g_def
-    mbv_console_top dut (.CLK100MHZ(clk), .CPU_RESETN(resetn), .UART_TXD_IN(rxd), .UART_RXD_OUT(txd), .LED(led), .LED16_G(hb));
-  end else begin : g_hb
-    mbv_console_top #(.HEARTBEAT_MS(HB)) dut (.CLK100MHZ(clk), .CPU_RESETN(resetn), .UART_TXD_IN(rxd), .UART_RXD_OUT(txd), .LED(led), .LED16_G(hb));
-  end
+  mbv_console_top dut (.CLK100MHZ(clk), .CPU_RESETN(resetn), .UART_TXD_IN(rxd), .UART_RXD_OUT(txd), .LED(led), .LED16_G(hb));
 
   string   test = "";
+  string   nonce = "none";
   realtime t_rel = 0;               // last release of reset
   realtime t_cr = 0;                // end of the stop bit of the last CR sent
   byte     rx_q[$];                 // characters received from the design
@@ -30,7 +29,7 @@ module tb #(parameter int HB = 0);
   int      reset_epoch = 0;
 
   task automatic fail(input string why);
-    $display("RESULT %s FAIL: %s (at %0.3f ms)", test, why, $realtime / 1.0e6);
+    $display("RESULT %s %s FAIL: %s (at %0.3f ms)", nonce, test, why, $realtime / 1.0e6);
     $finish;
   endtask
 
@@ -411,6 +410,7 @@ module tb #(parameter int HB = 0);
 
   initial begin
     if (!$value$plusargs("TEST=%s", test)) test = "banner";
+    void'($value$plusargs("NONCE=%s", nonce));
     do_reset(2.0);
     case (test)
       "banner":         t_banner();
@@ -430,7 +430,7 @@ module tb #(parameter int HB = 0);
       "reset_midreply": t_reset_midreply();
       default:          fail("no such test");
     endcase
-    $display("RESULT %s PASS (at %0.3f ms)", test, $realtime / 1.0e6);
+    $display("RESULT %s %s PASS (at %0.3f ms)", nonce, test, $realtime / 1.0e6);
     $finish;
   end
 

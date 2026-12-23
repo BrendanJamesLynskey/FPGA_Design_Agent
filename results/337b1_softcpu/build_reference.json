@@ -1,0 +1,751 @@
+{
+ "gates": {
+  "build_dir": "$REPO/pilots/337/mbv_console/ref/build/base",
+  "vivado_version": "2026.1",
+  "kb_measured_version": "2026.1",
+  "kb_version_match": true,
+  "top": "mbv_console_top",
+  "variant": "base",
+  "pass": true,
+  "first_failed_stage": null,
+  "gates": {
+   "rtl_methodology_no_critical": true,
+   "post_synth_no_unconstrained_endpoints": true,
+   "post_synth_methodology_no_critical": true,
+   "post_synth_drc_clean": true,
+   "post_synth_cdc_no_critical": true,
+   "post_synth_cdc_structure_clean": true,
+   "post_synth_exceptions_clean": true,
+   "post_synth_io_constraints_clean": true,
+   "post_synth_resets_clean": true,
+   "post_place_hold": true,
+   "setup": true,
+   "hold": true,
+   "pulse_width": true,
+   "no_unconstrained_endpoints": true,
+   "drc_clean": true,
+   "methodology_no_critical": true,
+   "cdc_no_critical": true,
+   "power_junction_ok": true,
+   "post_route_bus_skew_met": true,
+   "exceptions_clean": true,
+   "io_timing_clean": true,
+   "bitstream_present": true,
+   "bitstream_holds_firmware": true
+  },
+  "warnings": [],
+  "stages": {
+   "rtl": {
+    "ran": true,
+    "gates": {
+     "rtl_methodology_no_critical": true
+    },
+    "methodology": {
+     "errors": 0,
+     "critical_warnings": 0,
+     "warnings": 20,
+     "rules": [
+      {
+       "rule": "XDCH-2",
+       "severity": "Warning",
+       "description": "Same min and max delay values on IO port",
+       "count": 20
+      }
+     ]
+    },
+    "pass": true
+   },
+   "post_synth": {
+    "ran": true,
+    "gates": {
+     "post_synth_no_unconstrained_endpoints": true,
+     "post_synth_methodology_no_critical": true,
+     "post_synth_drc_clean": true,
+     "post_synth_cdc_no_critical": true,
+     "post_synth_cdc_structure_clean": true,
+     "post_synth_exceptions_clean": true,
+     "post_synth_io_constraints_clean": true,
+     "post_synth_resets_clean": true
+    },
+    "warnings": [],
+    "timing": {
+     "wns_ns": 2.582,
+     "tns_ns": 0.0,
+     "tns_failing_endpoints": 0,
+     "tns_total_endpoints": 6265,
+     "whs_ns": 0.045,
+     "ths_ns": 0.0,
+     "ths_failing_endpoints": 0,
+     "ths_total_endpoints": 6265,
+     "wpws_ns": 3.75,
+     "tpws_ns": 0.0,
+     "tpws_failing_endpoints": 0,
+     "tpws_total_endpoints": 2196,
+     "timing_met": true
+    },
+    "check_timing": {
+     "no_clock": 0,
+     "constant_clock": 0,
+     "pulse_width_clock": 0,
+     "unconstrained_internal_endpoints": 0,
+     "no_input_delay": 0,
+     "no_output_delay": 0,
+     "multiple_clock": 0,
+     "generated_clocks": 0,
+     "loops": 0,
+     "partial_input_delay": 0,
+     "partial_output_delay": 0,
+     "latch_loops": 0
+    },
+    "unconstrained_ports": {},
+    "methodology": {
+     "errors": 0,
+     "critical_warnings": 0,
+     "warnings": 20,
+     "rules": [
+      {
+       "rule": "XDCH-2",
+       "severity": "Warning",
+       "description": "Same min and max delay values on IO port",
+       "count": 20
+      }
+     ]
+    },
+    "drc": {
+     "errors": 0,
+     "critical_warnings": 0,
+     "warnings": 9,
+     "rules": [
+      {
+       "rule": "DPOP-1",
+       "severity": "Warning",
+       "description": "PREG Output pipelining",
+       "count": 6
+      },
+      {
+       "rule": "DPOP-2",
+       "severity": "Warning",
+       "description": "MREG Output pipelining",
+       "count": 3
+      }
+     ]
+    },
+    "qor_assessment": null,
+    "cdc": {
+     "safely_timed": true,
+     "rules": []
+    },
+    "cdc_structure": {
+     "crossings": [],
+     "summary": {},
+     "unsafe": [],
+     "n_crossings": 0,
+     "clocks": {
+      "sys_clk_pin": {
+       "period": 10.0,
+       "root": "sys_clk_pin"
+      }
+     },
+     "pass": true
+    },
+    "exceptions": {
+     "stage": "synth",
+     "pass": true,
+     "status": "pass",
+     "waived": 0,
+     "waived_rules": [],
+     "exceptions": 5,
+     "ignored": 8,
+     "info": [
+      {
+       "rule": "EXC-IGNORED-XPM-SCOPED",
+       "position": 8,
+       "status": "Non-existent path",
+       "vivado": {
+        "From": "*",
+        "Through": "*",
+        "To": "[get_cells {syncstages_ff_reg[0][*]}]",
+        "Setup": "false",
+        "Hold": "false"
+       }
+      },
+      {
+       "rule": "EXC-IGNORED-XPM-SCOPED",
+       "position": 10,
+       "status": "Non-existent path",
+       "vivado": {
+        "From": "*",
+        "Through": "*",
+        "To": "[get_cells {syncstages_ff_reg[0][*]}]",
+        "Setup": "false",
+        "Hold": "false"
+       }
+      },
+      {
+       "rule": "EXC-IGNORED-XPM-SCOPED",
+       "position": 11,
+       "status": "Totally overridden path by FP 6",
+       "vivado": {
+        "From": "*",
+        "Through": "*",
+        "To": "[get_cells {syncstages_ff_reg[0]}]",
+        "Setup": "false",
+        "Hold": "false"
+       }
+      },
+      {
+       "rule": "EXC-IGNORED-XPM-SCOPED",
+       "position": 12,
+       "status": "Totally overridden path by FP 6",
+       "vivado": {
+        "From": "*",
+        "Through": "*",
+        "To": "[get_cells {syncstages_ff_reg[0]}]",
+        "Setup": "false",
+        "Hold": "false"
+       }
+      },
+      {
+       "rule": "EXC-IGNORED-XPM-SCOPED",
+       "position": 13,
+       "status": "Non-existent path",
+       "vivado": {
+        "From": "*",
+        "Through": "*",
+        "To": "[get_cells {syncstages_ff_reg[0]}]",
+        "Setup": "false",
+        "Hold": "false"
+       }
+      },
+      {
+       "rule": "EXC-IGNORED-XPM-SCOPED",
+       "position": 14,
+       "status": "Non-existent path",
+       "vivado": {
+        "From": "*",
+        "Through": "*",
+        "To": "[get_cells {syncstages_ff_reg[0]}]",
+        "Setup": "false",
+        "Hold": "false"
+       }
+      },
+      {
+       "rule": "EXC-IGNORED-XPM-SCOPED",
+       "position": 15,
+       "status": "Non-existent path",
+       "vivado": {
+        "From": "*",
+        "Through": "*",
+        "To": "[get_cells {syncstages_ff_reg[0]}]",
+        "Setup": "false",
+        "Hold": "false"
+       }
+      },
+      {
+       "rule": "EXC-IGNORED-XPM-SCOPED",
+       "position": 16,
+       "status": "Non-existent path",
+       "vivado": {
+        "From": "*",
+        "Through": "*",
+        "To": "[get_cells {syncstages_ff_reg[0]}]",
+        "Setup": "false",
+        "Hold": "false"
+       }
+      }
+     ],
+     "covered": {
+      "1": 1,
+      "2": 1,
+      "6": 2,
+      "7": 18,
+      "8": 0,
+      "9": 16,
+      "10": 0,
+      "11": 1,
+      "12": 1,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16": 0
+     },
+     "failures": []
+    },
+    "io_timing": {
+     "stage": "synth",
+     "pass": true,
+     "interfaces": [],
+     "failures": [],
+     "delays": 0,
+     "clocks": {
+      "sys_clk_pin": {
+       "period": 10.0,
+       "waveform": "0.000 5.000",
+       "virtual": false,
+       "generated": false,
+       "source": "CLK100MHZ",
+       "input_jitter": 0.0
+      }
+     },
+     "worst": {
+      "setup": {
+       "slack": 2.582,
+       "requirement": 10.0,
+       "start_clock": "sys_clk_pin",
+       "end_clock": "sys_clk_pin",
+       "corner": "Slow",
+       "uncertainty": 0.035,
+       "pessimism": 0.116,
+       "from": "u_soc/fda_mbv_bd_i/mb/U0/riscv_core_I/Base.Core/Data_Flow_I/Operand_Select_I/EX_Op2_reg[31]/C",
+       "to": "u_soc/fda_mbv_bd_i/mb/U0/riscv_core_I/Base.Core/Data_Flow_I/csr_I/mtval_reg[0]/CE"
+      },
+      "hold": {
+       "slack": 0.045,
+       "requirement": 0.0,
+       "start_clock": "sys_clk_pin",
+       "end_clock": "sys_clk_pin",
+       "corner": "Fast",
+       "uncertainty": null,
+       "pessimism": -0.209,
+       "from": "u_soc/fda_mbv_bd_i/gpio_in/U0/gpio_core_1/Not_Dual.INPUT_DOUBLE_REGS3/syncstages_ff_reg[0][0]/C",
+       "to": "u_soc/fda_mbv_bd_i/gpio_in/U0/gpio_core_1/Not_Dual.INPUT_DOUBLE_REGS3/syncstages_ff_reg[1][0]/D"
+      }
+     }
+    },
+    "gt": null,
+    "resets": {
+     "status": "pass",
+     "parts": {
+      "source": "not run: module(s) fda_mbv_soc carry a blackbox attribute in the source: their bodies are not judged",
+      "amd_methodology": "ran",
+      "amd_drc": "ran",
+      "amd_cdc": "ran",
+      "netlist": "ran",
+      "netlist_clocks": "ran",
+      "polarity": "ran"
+     },
+     "n_findings": 0,
+     "findings": []
+    },
+    "oss_netlist": null,
+    "resource_sanity": null,
+    "utilization": {
+     "lut": 2623,
+     "lut_available": 63400,
+     "lutram": 131,
+     "lutram_available": 19000,
+     "ff": 1982,
+     "ff_available": 126800,
+     "carry4": 151,
+     "bram_tile": 8,
+     "bram_tile_available": 135,
+     "dsp": 4,
+     "dsp_available": 240,
+     "iob": 21,
+     "iob_available": 210,
+     "bufg": 1,
+     "bufg_available": 32
+    },
+    "pass": true
+   },
+   "post_place": {
+    "ran": true,
+    "gates": {
+     "post_place_hold": true
+    },
+    "timing": {
+     "wns_ns": 1.571,
+     "tns_ns": 0.0,
+     "tns_failing_endpoints": 0,
+     "tns_total_endpoints": 6256,
+     "whs_ns": 0.064,
+     "ths_ns": 0.0,
+     "ths_failing_endpoints": 0,
+     "ths_total_endpoints": 6256,
+     "wpws_ns": 3.75,
+     "tpws_ns": 0.0,
+     "tpws_failing_endpoints": 0,
+     "tpws_total_endpoints": 2140,
+     "timing_met": true
+    },
+    "pass": true
+   },
+   "post_route": {
+    "ran": true,
+    "gates": {
+     "setup": true,
+     "hold": true,
+     "pulse_width": true,
+     "no_unconstrained_endpoints": true,
+     "drc_clean": true,
+     "methodology_no_critical": true,
+     "cdc_no_critical": true,
+     "power_junction_ok": true,
+     "post_route_bus_skew_met": true,
+     "exceptions_clean": true,
+     "io_timing_clean": true
+    },
+    "qor_assessment": {
+     "available": false,
+     "reason": "report_qor_assessment needs a licence tier above Basic (Implflow 47-2944); the QoR gate is not judged"
+    },
+    "exceptions": {
+     "stage": "route",
+     "pass": true,
+     "status": "pass",
+     "waived": 0,
+     "waived_rules": [],
+     "exceptions": 5,
+     "ignored": 6,
+     "info": [
+      {
+       "rule": "EXC-IGNORED-XPM-SCOPED",
+       "position": 11,
+       "status": "Totally overridden path by FP 6",
+       "vivado": {
+        "From": "*",
+        "Through": "*",
+        "To": "[get_cells {syncstages_ff_reg[0]}]",
+        "Setup": "false",
+        "Hold": "false"
+       }
+      },
+      {
+       "rule": "EXC-IGNORED-XPM-SCOPED",
+       "position": 12,
+       "status": "Totally overridden path by FP 6",
+       "vivado": {
+        "From": "*",
+        "Through": "*",
+        "To": "[get_cells {syncstages_ff_reg[0]}]",
+        "Setup": "false",
+        "Hold": "false"
+       }
+      },
+      {
+       "rule": "EXC-IGNORED-XPM-SCOPED",
+       "position": 13,
+       "status": "Non-existent path",
+       "vivado": {
+        "From": "*",
+        "Through": "*",
+        "To": "[get_cells {syncstages_ff_reg[0]}]",
+        "Setup": "false",
+        "Hold": "false"
+       }
+      },
+      {
+       "rule": "EXC-IGNORED-XPM-SCOPED",
+       "position": 14,
+       "status": "Non-existent path",
+       "vivado": {
+        "From": "*",
+        "Through": "*",
+        "To": "[get_cells {syncstages_ff_reg[0]}]",
+        "Setup": "false",
+        "Hold": "false"
+       }
+      },
+      {
+       "rule": "EXC-IGNORED-XPM-SCOPED",
+       "position": 15,
+       "status": "Non-existent path",
+       "vivado": {
+        "From": "*",
+        "Through": "*",
+        "To": "[get_cells {syncstages_ff_reg[0]}]",
+        "Setup": "false",
+        "Hold": "false"
+       }
+      },
+      {
+       "rule": "EXC-IGNORED-XPM-SCOPED",
+       "position": 16,
+       "status": "Non-existent path",
+       "vivado": {
+        "From": "*",
+        "Through": "*",
+        "To": "[get_cells {syncstages_ff_reg[0]}]",
+        "Setup": "false",
+        "Hold": "false"
+       }
+      }
+     ],
+     "covered": {
+      "1": 1,
+      "2": 1,
+      "6": 2,
+      "7": 18,
+      "9": 16,
+      "11": 1,
+      "12": 1,
+      "13": 0,
+      "14": 0,
+      "15": 0,
+      "16": 0
+     },
+     "failures": []
+    },
+    "io_timing": {
+     "stage": "route",
+     "pass": true,
+     "interfaces": [],
+     "failures": [],
+     "delays": 0,
+     "clocks": {
+      "sys_clk_pin": {
+       "period": 10.0,
+       "waveform": "0.000 5.000",
+       "virtual": false,
+       "generated": false,
+       "source": "CLK100MHZ",
+       "input_jitter": 0.0
+      }
+     },
+     "worst": {
+      "setup": {
+       "slack": 0.944,
+       "requirement": 10.0,
+       "start_clock": "sys_clk_pin",
+       "end_clock": "sys_clk_pin",
+       "corner": "Slow",
+       "uncertainty": 0.035,
+       "pessimism": 0.267,
+       "from": "u_soc/fda_mbv_bd_i/mb/U0/riscv_core_I/Use_Async_Reset.sync_reset_reg/C",
+       "to": "u_soc/fda_mbv_bd_i/mb/U0/riscv_core_I/Base.Core/Decode_I/has_MEM_5.wb_exception_kind_i_reg[1]/R"
+      },
+      "hold": {
+       "slack": 0.116,
+       "requirement": 0.0,
+       "start_clock": "sys_clk_pin",
+       "end_clock": "sys_clk_pin",
+       "corner": "Fast",
+       "uncertainty": null,
+       "pessimism": -0.504,
+       "from": "u_soc/fda_mbv_bd_i/mb/U0/riscv_core_I/Base.Core/Data_Flow_I/Byte_Doublet_Handle_gti_I/More_Pipestages.MEM_DataBus_Write_Data_reg[24]/C",
+       "to": "u_soc/fda_mbv_bd_i/timer/U0/TC_CORE_I/GEN_SECOND_TIMER.COUNTER_1_I/LOAD_REG_GEN[24].LOAD_REG_I/D"
+      }
+     },
+     "uncertainty": {
+      "setup": {
+       "total_ns": 0.035,
+       "formula": "((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE",
+       "tsj_ns": 0.071,
+       "tij_ns": 0.0,
+       "dj_ns": 0.0,
+       "pe_ns": 0.0,
+       "pessimism_ns": 0.267,
+       "requirement_ns": 10.0,
+       "slack_ns": 0.944
+      },
+      "hold": null
+     }
+    },
+    "timing_margin": null,
+    "place_directive": null,
+    "ila_hub_crossing": null,
+    "config_voltage": {
+     "applies": false,
+     "board": "nexys_a7_100t",
+     "rows": [],
+     "ok": true
+    },
+    "cdc_margin": {
+     "evaluated": true,
+     "pass": true,
+     "findings": [],
+     "bus_skew": [],
+     "mtbf": null,
+     "mtbf_target_years": 1000000000.0,
+     "mtbf_requirement": null,
+     "mtbf_basis": "none",
+     "settling": null
+    },
+    "warnings": [],
+    "unconstrained_ports": {},
+    "pass": true
+   },
+   "bitstream": {
+    "ran": true,
+    "gates": {
+     "bitstream_present": true,
+     "bitstream_holds_firmware": true
+    },
+    "firmware": {
+     "elf_sha256": "f55b8e54ec57fb57e8cd0d63fde37042a5614fc20a375b888af179e3e44061aa",
+     "image_sha256": "43807694ca9ffb93b0616324b8016d61693ebc24c822b81150b304038dffbf42",
+     "used_bytes": 4248,
+     "memory_bytes": 32768,
+     "processor": "u_soc/fda_mbv_bd_i/mb"
+    },
+    "pass": true
+   }
+  },
+  "timing": {
+   "wns_ns": 0.944,
+   "tns_ns": 0.0,
+   "tns_failing_endpoints": 0,
+   "tns_total_endpoints": 6256,
+   "whs_ns": 0.116,
+   "ths_ns": 0.0,
+   "ths_failing_endpoints": 0,
+   "ths_total_endpoints": 6256,
+   "wpws_ns": 3.75,
+   "tpws_ns": 0.0,
+   "tpws_failing_endpoints": 0,
+   "tpws_total_endpoints": 2140,
+   "timing_met": true
+  },
+  "check_timing": {
+   "no_clock": 0,
+   "constant_clock": 0,
+   "pulse_width_clock": 0,
+   "unconstrained_internal_endpoints": 0,
+   "no_input_delay": 0,
+   "no_output_delay": 0,
+   "multiple_clock": 0,
+   "generated_clocks": 0,
+   "loops": 0,
+   "partial_input_delay": 0,
+   "partial_output_delay": 0,
+   "latch_loops": 0
+  },
+  "utilization": {
+   "lut": 2383,
+   "lut_available": 63400,
+   "lutram": 101,
+   "lutram_available": 19000,
+   "ff": 1926,
+   "ff_available": 126800,
+   "carry4": 151,
+   "bram_tile": 8,
+   "bram_tile_available": 135,
+   "dsp": 4,
+   "dsp_available": 240,
+   "iob": 21,
+   "iob_available": 210,
+   "bufg": 1,
+   "bufg_available": 32
+  },
+  "drc": {
+   "errors": 0,
+   "critical_warnings": 0,
+   "warnings": 0,
+   "rules": []
+  },
+  "methodology": {
+   "errors": 0,
+   "critical_warnings": 0,
+   "warnings": 20,
+   "rules": [
+    {
+     "rule": "XDCH-2",
+     "severity": "Warning",
+     "description": "Same min and max delay values on IO port",
+     "count": 20
+    }
+   ]
+  },
+  "cdc": {
+   "safely_timed": true,
+   "rules": []
+  },
+  "power": {
+   "total_w": 0.143,
+   "dynamic_w": 0.029,
+   "static_w": 0.114,
+   "confidence": "Medium",
+   "clocks_w": 0.01,
+   "slice_logic_w": 0.007,
+   "signals_w": 0.008,
+   "io_w": 0.001,
+   "core_w": 0.028
+  },
+  "power_environment": {
+   "junction_c": 42.6,
+   "max_ambient_c": 82.4,
+   "theta_ja_c_per_w": 18.2,
+   "ambient_c": 40.0,
+   "airflow_lfm": 0.0,
+   "heatsink": "none",
+   "board": "small (4\"x4\")",
+   "board_layers": "4to7 (4 to 7 Layers)"
+  },
+  "bitstream": {
+   "file": "mbv_console_top.bit",
+   "bytes": 852417
+  },
+  "build_stamp": "dcef7de1",
+  "sources_sha256": "dcef7de197b87f3db1a6e9ef92c674dd0a13eb33d4ab9b914853991150867abb"
+ },
+ "run": {
+  "design": "pilots/337/mbv_console/ref",
+  "variant": "base",
+  "exit_code": 0,
+  "wall_s": 239.3,
+  "vivado_peak_rss_mib": 2825,
+  "scope_memory_peak_mib": 2890,
+  "scope_anon_peak_mib": 2675,
+  "scope_swap_peak_mib": 0,
+  "scope_cap_hits": 0,
+  "scope_oom_kills": 0,
+  "memory_cap": "6G",
+  "max_threads": 2,
+  "nice": 15,
+  "scope_unit": "fda-vivado-1378200-base",
+  "vivado_version": "2026.1",
+  "git_commit": "1174a22e3ab2147f23b54c4a5ba9ef35e39d9beb",
+  "git_dirty": true,
+  "build_stamp": "dcef7de1",
+  "sources_sha256": "dcef7de197b87f3db1a6e9ef92c674dd0a13eb33d4ab9b914853991150867abb",
+  "stages_s": {
+   "read": 6.4,
+   "elaborate": 20.9,
+   "rtl_reports": 21.3,
+   "synth": 56.5,
+   "synth_reports": 97.2,
+   "opt": 103.4,
+   "place": 119.1,
+   "phys_opt": 120.2,
+   "placement_id_place": 122.1,
+   "place_reports": 122.5,
+   "route": 160.9,
+   "placement_id_route": 166.9,
+   "reports": 179.1,
+   "bitstream": 232.5
+  },
+  "cache": "fresh",
+  "flow_key": "473e2ba8eda360741278549e9aa1e158f5932d6a132acd138bae1e5658bbf94e",
+  "build_id": "43a5785a",
+  "firmware": {
+   "elf_sha256": "f55b8e54ec57fb57e8cd0d63fde37042a5614fc20a375b888af179e3e44061aa",
+   "image_sha256": "43807694ca9ffb93b0616324b8016d61693ebc24c822b81150b304038dffbf42",
+   "mem_sha256": "09ea8eadd61f610ad6f5ff4612dc803b223f4183762eb0acd7784fb7caf7ff3b",
+   "memory_bytes": 32768,
+   "used_bytes": 4248
+  },
+  "placement_id": {
+   "schema": "placement_id/1",
+   "place": {
+    "placement_sha256": "d5adce25a211d843da18b9f2727fc7151bf5777d985ce783b20551f9672373d1",
+    "routing_sha256": null,
+    "cells": 5224,
+    "nets": null,
+    "wns_ns": 1.571,
+    "dump_s": 1.879,
+    "hash_s": 0.017,
+    "dump_bytes": 700896
+   },
+   "route": {
+    "placement_sha256": "d5adce25a211d843da18b9f2727fc7151bf5777d985ce783b20551f9672373d1",
+    "routing_sha256": "d595e080cee51c615f879decf074b0ac5a7e7a3ebaa111fc55765231902e8837",
+    "cells": 5224,
+    "nets": 6243,
+    "wns_ns": 0.944,
+    "dump_s": 5.257,
+    "hash_s": 0.199,
+    "dump_bytes": 45047328
+   }
+  }
+ }
+}
