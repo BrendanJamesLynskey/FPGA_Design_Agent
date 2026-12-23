@@ -2,7 +2,7 @@
 # Brief 361: one lane of the run queue (start two for two lanes). Claims the next unclaimed line of queue.txt (atomic mkdir), runs it, records it.
 set -uo pipefail
 ROOT=/home/brendan/Claude_sandbox/_worktrees/361-round2; cd "$ROOT"
-export R361_COMMIT=79b78e76624cdf9dcfde1fd16d7e29dd5800de55   # the recorder needs it (333 lost it here)
+export R361_COMMIT=63012fb12804ca21529a18a8ef41775cab8b298c   # the recorder needs it (333 lost it here)
 R=results/361_rate_round2; PY=/home/brendan/Claude_sandbox/_worktrees/88-venv/bin/python
 mkdir -p runs/_logs/claims
 LANE="${1:-1}"; MAX="${2:-0}"; N=0   # MAX runs for this lane (0: the whole queue)

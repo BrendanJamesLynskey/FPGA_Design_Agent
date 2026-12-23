@@ -136,7 +136,19 @@ A rate for real customers; a rate under `standard` or `strict`; anything about t
 - Two further runs had been claimed by the lanes (`t1_debounce_bank` r1, `t1_elevator_fsm` r1). Both were still waiting for a slot when they were ended: no agent process started and there is nothing to score.
 - **The whole round restarts from the first task of the queue at a new commit, `t1_bcd_updown` r1 included.** No run made at `79b78e766` is mixed with runs at the new commit.
 - The set, the queue order, the two measures, the tests and the bar **do not change**. Neither does round 1 or its re-score.
-- **New agent commit: to be filled in before the restart.** The prompts pin, and the commit named in `run_one.sh` and `driver.sh`, are confirmed or updated at the same time, and what else differs on the new commit is listed here.
+- **New agent commit, for the whole restarted round: main `63012fb12804ca21529a18a8ef41775cab8b298c`** (merge of pull request #503). It replaces the `79b78e766` of the freeze table above, which is left as first written. `run_one.sh` and `driver.sh` name it, and `run_one.sh` refuses to run if `agent`, `flow`, `benchmark`, `shell`, `boards`, `tools` or `pilots` differ from it (tests of the agent excepted). No later main is merged during the round.
+- **Unchanged, checked again before the restart:** the prompts pin `040d3470a06c6fd42f6d19a55f5de94c54b78ff6` with `prompts/MANIFEST.json` SHA-256 `420455a6c41be1fa050695d18f3203d7583a1363c5bc650af058e160a7cb4874`; the CLI copy, 2.1.321, SHA-256 `426c33815ca6645a772f722fbff10dbf2cbdb124a8aeab733c1365dbf8bbf61f`; models, efforts, oracle and login.
+
+**What differs on the new commit from `79b78e766`** (from git: `git log 79b78e766..63012fb12` is one commit, `990eaef41`, and its merge; #503, brief 362):
+
+| File | Change |
+|---|---|
+| `agent/core/boards.py` | the port-width note given to every role names a board group's one-bit ports (CA to CG and DP on the Nexys A7), says the pin file has no bus for them, and no longer says the label `seg` |
+| `flow/pin_groups.py` | the `FDA-CON-20` messages (the note to the Clarifier and the gate failure) name the same pins in place of the label. The diff changes message text, not which designs pass or fail |
+| `agent/tests/test_358a_board_widths.py`, `agent/tests/test_358b_pin_groups.py` | tests of the two changes |
+| `docs/board_pin_groups.md`, `docs/status.md`, `site/` (four files) | text and change pages; not read by a run |
+
+Nothing under `benchmark`, `shell`, `boards`, `tools` or `pilots` changed, nor the grader, so the re-score of round 1 above stands. The correction was made because of a run on a development task of this set, so it is, like the other fixes, development evidence only. The table of differences from round 1 gains this pull request.
 
 ## Comparison rules (copied word for word; only the writer's session name is removed from the opening paragraph)
 

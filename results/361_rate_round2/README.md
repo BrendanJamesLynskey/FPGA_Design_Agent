@@ -2,7 +2,7 @@
 
 Round 2 of the fixed set of [333](../333_rate_baseline/README.md), on one frozen main. Pre-registration: [PREREG.md](PREREG.md); set: [SET.md](SET.md); queue: [queue.txt](queue.txt).
 
-**Status: stopped on 23 December 2026, to restart whole at a new commit** (PREREG amendment). One run had been made: `t1_bcd_updown` r1, own gates passed, hidden tests 6 of 11. It is kept in [superseded_358_seg_note/](superseded_358_seg_note/) and is not part of the restarted round. Nothing here is a result of round 2.
+**Status: stopped on 23 December 2026 after one run, and restarted whole the same day at main `63012fb12`** (PREREG amendment); the restarted round is running. One run had been made: `t1_bcd_updown` r1, own gates passed, hidden tests 6 of 11. It is kept in [superseded_358_seg_note/](superseded_358_seg_note/) and is not part of the restarted round. Nothing here is a result of round 2.
 
 ## Records
 

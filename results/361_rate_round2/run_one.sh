@@ -5,7 +5,7 @@
 set -uo pipefail
 KIND="${1:?kind}"; ID="${2:?id}"; K="${3:?k}"
 ROOT=/home/brendan/Claude_sandbox/_worktrees/361-round2
-export R361_COMMIT=79b78e76624cdf9dcfde1fd16d7e29dd5800de55   # main; one commit for the whole round (PREREG)
+export R361_COMMIT=63012fb12804ca21529a18a8ef41775cab8b298c   # main; one commit for the whole round (PREREG)
 KB_PIN=040d3470a06c6fd42f6d19a55f5de94c54b78ff6
 H=/home/brendan/Claude_sandbox/_handoff
 EVAL=/home/brendan/Claude_sandbox/_worktrees/307-evalbin
