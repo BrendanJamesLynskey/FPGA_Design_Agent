@@ -1,0 +1,1163 @@
+{
+  "design": "t1_gray_stepper_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "gray_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "31/31",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 90,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 75,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat) [testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-02:hardware=pending",
+            "REQ-12:hardware=pending",
+            "REQ-14:hardware=pending",
+            "REQ-15:hardware=pending",
+            "REQ-16:hardware=pending",
+            "REQ-17:hardware=pending",
+            "REQ-18:hardware=pending",
+            "REQ-20:hardware=pending",
+            "REQ-21:hardware=pending",
+            "REQ-22:hardware=pending",
+            "REQ-23:hardware=pending",
+            "REQ-24:hardware=pending",
+            "REQ-25:hardware=pending",
+            "REQ-34:hardware=pending",
+            "REQ-38:hardware=pending",
+            "REQ-40:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "LED[9:0] shows the Gray code BIN ^ (BIN >> 1) of a 10-bit count.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_gray_walk_up",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "LED[9:0] shows the Gray code BIN ^ (BIN >> 1) of a 10-bit count.",
+      "method": "formal",
+      "artefact": "gray_bench.test_gray_walk_down",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the Gray code of the count is checked every clock against the model in the walk tests.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "One accepted BTNU press steps the count exactly once.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_button_press",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "One accepted BTNU press steps the count exactly once.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "With SW[15] = 1 a step subtracts 1 from the count modulo 1024.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_button_press",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "With SW[15] = 0 a step adds 1 to the count modulo 1024.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_button_press",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "A BTNU level shorter than DEBOUNCE_CYCLES clocks gives no step.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_debounce_short",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "AUTO = 1 with RATE = N (N above 0) gives one step every N * TICK_CYCLES clocks.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_auto_intervals",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "RATE = 0 gives no automatic step.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_auto_rate_zero",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "A button step leaves the interval between automatic steps at N * TICK_CYCLES clocks.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_button_during_auto",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "A button step during automatic mode adds one step of its own.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_button_during_auto",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "Exactly one bit of LED[9:0] changes on every step in the up direction, over all 1024 counts including the wrap from 1023 to 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_gray_walk_up",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "Exactly one bit of LED[9:0] changes on every step in the up direction, over all 1024 counts including the wrap from 1023 to 0.",
+      "method": "formal",
+      "artefact": "gray_bench.test_gray_walk_up",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the full up walk with the wrap is checked in simulation, one bit per step on every clock.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "Exactly one bit of LED[9:0] changes on every step in the down direction, over all 1024 counts including the wrap from 0 to 1023.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_gray_walk_down",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "Exactly one bit of LED[9:0] changes on every step in the down direction, over all 1024 counts including the wrap from 0 to 1023.",
+      "method": "formal",
+      "artefact": "gray_bench.test_gray_walk_down",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the full down walk with the wrap is checked in simulation, one bit per step on every clock.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "LED[15] is 1 while AUTO is 1 and 0 otherwise.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_auto_intervals",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "LED[15] is 1 while AUTO is 1 and 0 otherwise.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "LED[14:10] are 0 at all times.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_gray_walk_up",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "LED[14:10] are 0 at all times.",
+      "method": "formal",
+      "artefact": "gray_bench.test_gray_walk_down",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; LED[14:10] equal to 0 is asserted on every clock of every bench test.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "CPU_RESETN low clears BIN to 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_async_and_level",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "CPU_RESETN low clears BIN to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "CPU_RESETN low clears AUTO to 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_async_and_level",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "CPU_RESETN low clears AUTO to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "CPU_RESETN low sets RATE to 250.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_defaults",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "CPU_RESETN low sets RATE to 250.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "CPU_RESETN low clears STEPS to 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_async_and_level",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "CPU_RESETN low clears STEPS to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "After reset GRAY reads 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_defaults",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "After reset GRAY reads 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "CPU_RESETN is an active-low asynchronous input that restarts the running design.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_async_and_level",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "CPU_RESETN is an active-low asynchronous input that restarts the running design.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "GRAY at offset 0x00 reads the 10-bit Gray code of BIN.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_bin_write",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "GRAY at offset 0x00 reads the 10-bit Gray code of BIN.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "BIN at offset 0x01 reads the 10-bit binary count.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_bin_write",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "BIN at offset 0x01 reads the 10-bit binary count.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "CTRL at offset 0x02 bit 0 is AUTO, written to turn automatic mode on and off.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "CTRL at offset 0x02 bit 0 is AUTO, written to turn automatic mode on and off.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "CTRL bit 8 is DIR, read-only, and reads SW[15] synchronised.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "CTRL bit 8 is DIR, read-only, and reads SW[15] synchronised.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "RATE at offset 0x03 is a 16-bit read-write field with greatest value 65535 ticks.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "RATE at offset 0x03 is a 16-bit read-write field with greatest value 65535 ticks.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "STEPS at offset 0x04 is a read-only 16-bit count that wraps from 65535 to 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_steps_wrap",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "STEPS at offset 0x04 is a read-only 16-bit count that wraps from 65535 to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "Offsets 0x05 to 0x7F read 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "Writes to unmapped offsets are ignored.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "A write to BIN does not change STEPS.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_bin_write",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "Each button step and each automatic step increases STEPS by 1.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_steps_wrap",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "A button step and an automatic step in the same clock move the count one step.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_coincident_press_and_tick",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "A button step and an automatic step in the same clock increase STEPS by 1.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_coincident_press_and_tick",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "Automatic steps apply SW[15] as direction, up when 0 and down when 1.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_auto_intervals",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "DEBOUNCE_CYCLES is 1000000.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "The design ID read over the test shell is the string GRAY.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_defaults",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "The design ID read over the test shell is the string GRAY.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "The top module is named t1_gray_stepper_top.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "The top module has the parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, DEBOUNCE_CYCLES, TICK_CYCLES.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "The top-level ports carry the names of the board master XDC.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "After reset LED is 0.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_reset_defaults",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "After reset LED is 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-39",
+      "text": "GRAY at offset 0x00 is read-only.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-40",
+      "text": "A write to BIN at offset 0x01 sets the count to wdata[9:0].",
+      "method": "simulation",
+      "artefact": "gray_bench.test_bin_write",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-40",
+      "text": "A write to BIN at offset 0x01 sets the count to wdata[9:0].",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-41",
+      "text": "Writes to read-only registers or bits are ignored.",
+      "method": "simulation",
+      "artefact": "gray_bench.test_registers",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.counter[0]"
+        ],
+        "tests": [
+          "gray_bench.test_gray_walk_up",
+          "gray_bench.test_gray_walk_down",
+          "gray_bench.test_bin_write",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.button[1]",
+          "behaviour.button[2]",
+          "timing.latency.button_to_led"
+        ],
+        "tests": [
+          "gray_bench.test_button_press",
+          "gray_bench.test_debounce_short",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.counter[2]"
+        ],
+        "tests": [
+          "gray_bench.test_button_press",
+          "gray_bench.test_gray_walk_down"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.counter[1]"
+        ],
+        "tests": [
+          "gray_bench.test_button_press",
+          "gray_bench.test_gray_walk_up"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.button[0]"
+        ],
+        "tests": [
+          "gray_bench.test_debounce_short"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.automatic[0]"
+        ],
+        "tests": [
+          "gray_bench.test_auto_intervals",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.automatic[1]"
+        ],
+        "tests": [
+          "gray_bench.test_auto_rate_zero"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.automatic[3]"
+        ],
+        "tests": [
+          "gray_bench.test_button_during_auto"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.automatic[3]"
+        ],
+        "tests": [
+          "gray_bench.test_button_during_auto",
+          "gray_bench.test_coincident_press_and_tick",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.counter[4]"
+        ],
+        "tests": [
+          "gray_bench.test_gray_walk_up"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.counter[4]"
+        ],
+        "tests": [
+          "gray_bench.test_gray_walk_down"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "behaviour.leds[0]"
+        ],
+        "tests": [
+          "gray_bench.test_gray_walk_up",
+          "gray_bench.test_gray_walk_down",
+          "gray_bench.test_auto_intervals",
+          "gray_bench.test_auto_rate_zero",
+          "gray_bench.test_registers",
+          "gray_bench.test_reset_async_and_level"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.leds[1]"
+        ],
+        "tests": [
+          "gray_bench.test_gray_walk_up",
+          "gray_bench.test_gray_walk_down"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "gray_bench.test_reset_defaults",
+          "gray_bench.test_reset_async_and_level"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "gray_bench.test_reset_defaults",
+          "gray_bench.test_reset_async_and_level"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "gray_bench.test_reset_defaults",
+          "gray_bench.test_reset_async_and_level"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "reset",
+          "behaviour.shell[5]"
+        ],
+        "tests": [
+          "gray_bench.test_reset_defaults",
+          "gray_bench.test_reset_async_and_level"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "gray_bench.test_reset_defaults",
+          "gray_bench.test_reset_async_and_level"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "gray_bench.test_reset_async_and_level"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "registers.map.GRAY",
+          "behaviour.shell[0]"
+        ],
+        "tests": [
+          "gray_bench.test_reset_defaults",
+          "gray_bench.test_gray_walk_up",
+          "gray_bench.test_bin_write",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "registers.map.BIN"
+        ],
+        "tests": [
+          "gray_bench.test_reset_defaults",
+          "gray_bench.test_bin_write",
+          "gray_bench.test_button_press",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "registers.map.CTRL",
+          "behaviour.shell[2]"
+        ],
+        "tests": [
+          "gray_bench.test_registers",
+          "gray_bench.test_reset_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.counter[3]"
+        ],
+        "tests": [
+          "gray_bench.test_registers",
+          "gray_bench.test_button_press"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "registers.map.RATE",
+          "behaviour.shell[4]"
+        ],
+        "tests": [
+          "gray_bench.test_registers",
+          "gray_bench.test_auto_intervals",
+          "gray_bench.test_reset_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [
+          "registers.map.STEPS",
+          "behaviour.shell[3]"
+        ],
+        "tests": [
+          "gray_bench.test_steps_wrap",
+          "gray_bench.test_registers",
+          "gray_bench.test_reset_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "gray_bench.test_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "gray_bench.test_registers"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "behaviour.shell[1]"
+        ],
+        "tests": [
+          "gray_bench.test_bin_write"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [
+          "behaviour.shell[3]"
+        ],
+        "tests": [
+          "gray_bench.test_auto_intervals",
+          "gray_bench.test_steps_wrap",
+          "gray_bench.test_button_during_auto",
+          "gray_bench.test_button_press",
+          "gray_bench.test_gray_walk_up"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "behaviour.automatic[4]"
+        ],
+        "tests": [
+          "gray_bench.test_coincident_press_and_tick",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [
+          "behaviour.automatic[4]"
+        ],
+        "tests": [
+          "gray_bench.test_coincident_press_and_tick",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [
+          "behaviour.automatic[2]",
+          "behaviour.counter[3]"
+        ],
+        "tests": [
+          "gray_bench.test_gray_walk_up",
+          "gray_bench.test_gray_walk_down",
+          "gray_bench.test_auto_intervals"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-34",
+        "spec": [
+          "behaviour.shell[6]"
+        ],
+        "tests": [
+          "gray_bench.test_reset_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-38",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "gray_bench.test_reset_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-39",
+        "spec": [
+          "registers.map.GRAY"
+        ],
+        "tests": [
+          "gray_bench.test_registers",
+          "gray_bench.test_bin_write"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-40",
+        "spec": [
+          "behaviour.shell[1]",
+          "timing.latency.shell_write_to_led"
+        ],
+        "tests": [
+          "gray_bench.test_bin_write",
+          "gray_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-41",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "gray_bench.test_registers",
+          "gray_bench.test_bin_write"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

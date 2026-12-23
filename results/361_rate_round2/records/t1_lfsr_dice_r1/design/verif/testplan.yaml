@@ -1,0 +1,186 @@
+schema: fpga-design-agent/testplan/v0
+design: t1_lfsr_dice
+spec: runs/20261223-193535-bd28/t1_lfsr_dice_r1/spec.yaml
+model: runs/20261223-193535-bd28/t1_lfsr_dice_r1/model.py
+bench:
+  modules: [dice_bench]
+  dir: runs/20261223-193535-bd28/t1_lfsr_dice_r1/tests
+checkers: runs/20261223-193535-bd28/t1_lfsr_dice_r1/verif/checkers
+formal_dir: runs/20261223-193535-bd28/t1_lfsr_dice_r1/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 95
+  toggle_pct: 80
+  mutation_score_pct: 80
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+
+requirements:
+  - id: REQ-01
+    spec: ["behaviour.lfsr[0]"]
+    tests: [dice_bench.test_single_press, dice_bench.test_seed_taps_write, dice_bench.test_zero_state_guard, dice_bench.test_random_traffic]
+  - id: REQ-02
+    spec: ["behaviour.roll[0]", "behaviour.roll[1]"]
+    tests: [dice_bench.test_single_press, dice_bench.test_debounce, dice_bench.test_press_during_burst, dice_bench.test_random_traffic]
+  - id: REQ-03
+    spec: []
+    tests: [dice_bench.test_single_press, dice_bench.test_history_shift, dice_bench.test_all_roll_values, dice_bench.test_random_traffic]
+  - id: REQ-04
+    spec: ["behaviour.display[0]", "timing.latency.roll_to_display"]
+    tests: [dice_bench.test_display_timing, dice_bench.test_single_press]
+  - id: REQ-04b
+    spec: []
+    tests: [dice_bench.test_display_timing, dice_bench.test_reset_defaults]
+  - id: REQ-05
+    spec: ["behaviour.lfsr[1]", "registers.map.TAPS"]
+    tests: [dice_bench.test_reset_defaults, dice_bench.test_reset_midrun]
+  - id: REQ-05b
+    spec: []
+    tests: [dice_bench.test_seed_taps_write, dice_bench.test_random_traffic]
+  - id: REQ-06
+    spec: ["registers.map.SEED", "behaviour.steps[2]"]
+    tests: [dice_bench.test_seed_taps_write, dice_bench.test_seed_ends_burst]
+  - id: REQ-07
+    spec: ["behaviour.steps[0]", "registers.map.STEP", "timing.latency.step"]
+    tests: [dice_bench.test_step_burst, dice_bench.test_step_latency_and_max, dice_bench.test_step_replace]
+  - id: REQ-08
+    spec: ["behaviour.lfsr[2]"]
+    tests: [dice_bench.test_zero_state_guard, dice_bench.test_random_traffic]
+  - id: REQ-08b
+    spec: []
+    tests: [dice_bench.test_zero_state_guard, dice_bench.test_seed_taps_write]
+  - id: REQ-08c
+    spec: []
+    tests: [dice_bench.test_zero_state_guard]
+  - id: REQ-09
+    spec: ["behaviour.history[0]", "registers.map.HISTORY"]
+    tests: [dice_bench.test_history_shift, dice_bench.test_all_roll_values]
+  - id: REQ-10
+    spec: ["behaviour.roll[2]", "registers.map.ROLLS"]
+    tests: [dice_bench.test_history_shift, dice_bench.test_debounce, dice_bench.test_rolls_wrap]
+  - id: REQ-10b
+    spec: ["behaviour.history[1]"]
+    tests: [dice_bench.test_rolls_wrap]
+  - id: REQ-10c
+    spec: []
+    tests: [dice_bench.test_rolls_wrap]
+  - id: REQ-11
+    spec: ["reset", "registers.map.STATE"]
+    tests: [dice_bench.test_reset_defaults, dice_bench.test_reset_midrun]
+  - id: REQ-11b
+    spec: ["registers.map.ROLL"]
+    tests: [dice_bench.test_reset_defaults, dice_bench.test_reset_midrun]
+  - id: REQ-11d
+    spec: []
+    tests: [dice_bench.test_reset_defaults, dice_bench.test_reset_midrun]
+  - id: REQ-11e
+    spec: []
+    tests: [dice_bench.test_reset_defaults, dice_bench.test_reset_midrun]
+  - id: REQ-11c
+    spec: ["behaviour.display[2]"]
+    tests: [dice_bench.test_display_timing, dice_bench.test_reset_defaults, dice_bench.test_reset_midrun]
+  - id: REQ-12
+    spec: ["behaviour.shell[0]"]
+    tests: [dice_bench.test_reset_defaults, dice_bench.test_single_press]
+  - id: REQ-12b
+    spec: []
+    tests: [dice_bench.test_single_press, dice_bench.test_history_shift]
+  - id: REQ-12c
+    spec: []
+    tests: [dice_bench.test_history_shift, dice_bench.test_all_roll_values]
+  - id: REQ-12d
+    spec: []
+    tests: [dice_bench.test_history_shift, dice_bench.test_rolls_wrap]
+  - id: REQ-13
+    spec: ["behaviour.shell[1]"]
+    tests: [dice_bench.test_seed_taps_write, dice_bench.test_seed_ends_burst]
+  - id: REQ-13a
+    spec: ["registers.unmapped", "behaviour.shell[3]"]
+    tests: [dice_bench.test_seed_taps_write, dice_bench.test_unmapped_and_ro_writes]
+  - id: REQ-13d
+    spec: []
+    tests: [dice_bench.test_step_burst, dice_bench.test_step_latency_and_max]
+  - id: REQ-13b
+    spec: ["behaviour.steps[1]"]
+    tests: [dice_bench.test_step_replace]
+  - id: REQ-13c
+    spec: ["behaviour.roll[3]"]
+    tests: [dice_bench.test_press_during_burst]
+  - id: REQ-14
+    spec: ["behaviour.shell[2]"]
+    tests: [dice_bench.test_design_id]
+  - id: REQ-15
+    spec: []
+    tests: [dice_bench.test_top_interface]
+  - id: REQ-15b
+    spec: []
+    tests: [dice_bench.test_top_interface]
+  - id: REQ-16
+    spec: ["behaviour.display[1]"]
+    tests: [dice_bench.test_display_timing]
+  - id: REQ-17
+    spec: []
+    tests: [dice_bench.test_debounce]
+
+replan:
+  - {requirement: REQ-01, method: formal, replaced_by: simulation, artefact: dice_bench.test_random_traffic, why: SymbiYosys is not installed so the Galois step is checked against the model by directed and constrained-random simulation.}
+  - {requirement: REQ-03, method: formal, replaced_by: simulation, artefact: dice_bench.test_all_roll_values, why: SymbiYosys is not installed so roll = state mod 6 + 1 is checked in simulation over all six values.}
+  - {requirement: REQ-08, method: formal, replaced_by: simulation, artefact: dice_bench.test_random_traffic, why: SymbiYosys is not installed so the never-zero state is checked on every random state read and in directed zero cases.}
+  - {requirement: REQ-08b, method: formal, replaced_by: simulation, artefact: dice_bench.test_zero_state_guard, why: SymbiYosys is not installed so the SEED=0 case is checked by a directed test.}
+  - {requirement: REQ-08c, method: formal, replaced_by: simulation, artefact: dice_bench.test_zero_state_guard, why: SymbiYosys is not installed so steps that would give 0 are checked by a directed test.}
+
+proof:
+  - {requirement: REQ-01, method: simulation, artefact: dice_bench.test_single_press}
+  - {requirement: REQ-02, method: simulation, artefact: dice_bench.test_debounce}
+  - {requirement: REQ-03, method: simulation, artefact: dice_bench.test_all_roll_values}
+  - {requirement: REQ-04, method: simulation, artefact: dice_bench.test_display_timing}
+  - {requirement: REQ-04, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-04b, method: simulation, artefact: dice_bench.test_display_timing}
+  - {requirement: REQ-04b, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-05, method: simulation, artefact: dice_bench.test_reset_defaults}
+  - {requirement: REQ-05b, method: simulation, artefact: dice_bench.test_seed_taps_write}
+  - {requirement: REQ-06, method: simulation, artefact: dice_bench.test_seed_taps_write}
+  - {requirement: REQ-07, method: simulation, artefact: dice_bench.test_step_burst}
+  - {requirement: REQ-08, method: simulation, artefact: dice_bench.test_zero_state_guard}
+  - {requirement: REQ-08b, method: simulation, artefact: dice_bench.test_zero_state_guard}
+  - {requirement: REQ-08c, method: simulation, artefact: dice_bench.test_zero_state_guard}
+  - {requirement: REQ-09, method: simulation, artefact: dice_bench.test_history_shift}
+  - {requirement: REQ-10, method: simulation, artefact: dice_bench.test_history_shift}
+  - {requirement: REQ-10b, method: simulation, artefact: dice_bench.test_rolls_wrap}
+  - {requirement: REQ-10c, method: simulation, artefact: dice_bench.test_rolls_wrap}
+  - {requirement: REQ-11, method: simulation, artefact: dice_bench.test_reset_midrun}
+  - {requirement: REQ-11, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-11b, method: simulation, artefact: dice_bench.test_reset_midrun}
+  - {requirement: REQ-11b, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-11d, method: simulation, artefact: dice_bench.test_reset_midrun}
+  - {requirement: REQ-11d, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-11e, method: simulation, artefact: dice_bench.test_reset_midrun}
+  - {requirement: REQ-11e, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-11c, method: simulation, artefact: dice_bench.test_reset_defaults}
+  - {requirement: REQ-11c, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-12, method: simulation, artefact: dice_bench.test_reset_defaults}
+  - {requirement: REQ-12, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-12b, method: simulation, artefact: dice_bench.test_single_press}
+  - {requirement: REQ-12b, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-12c, method: simulation, artefact: dice_bench.test_history_shift}
+  - {requirement: REQ-12c, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-12d, method: simulation, artefact: dice_bench.test_rolls_wrap}
+  - {requirement: REQ-12d, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-13, method: simulation, artefact: dice_bench.test_seed_taps_write}
+  - {requirement: REQ-13, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-13a, method: simulation, artefact: dice_bench.test_seed_taps_write}
+  - {requirement: REQ-13a, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-13d, method: simulation, artefact: dice_bench.test_step_burst}
+  - {requirement: REQ-13d, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-13b, method: simulation, artefact: dice_bench.test_step_replace}
+  - {requirement: REQ-13c, method: simulation, artefact: dice_bench.test_press_during_burst}
+  - {requirement: REQ-14, method: simulation, artefact: dice_bench.test_design_id}
+  - {requirement: REQ-14, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-15, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-15b, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-16, method: simulation, artefact: dice_bench.test_display_timing}
+  - {requirement: REQ-17, method: simulation, artefact: dice_bench.test_debounce}

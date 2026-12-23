@@ -1,0 +1,1928 @@
+{
+ "schema": "fpga-design-agent/trace/v1",
+ "design": "t1_elevator_fsm_r1",
+ "generated": "2026-12-23T18:28:28Z",
+ "note": "DO-254-style evidence: a record of what was verified and how; not a claim of compliance with any standard.",
+ "defer": [
+  "hardware",
+  "coverage"
+ ],
+ "inputs": {
+  "source": "manifest",
+  "path": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/build/base/manifest.json",
+  "inputs": {
+   "shell/rtl/fpga_shell.sv": "d41c96ec3750ca81768d297197058bd75e7dfeb4586d0a2316d6a650f368173d",
+   "shell/rtl/reset_sync.sv": "1beca829ea724f3a4eb1e7cf3688d8e0f26706c8f89810730672306ba66e0815",
+   "shell/rtl/shell_core.sv": "11ccc8679db31bdf10965dd87e50152536fd8c5945707aebcdf16946e8d58abf",
+   "shell/rtl/sync2.sv": "9103308bbb71cd224d958c434bddd7b3bd2647d49cc8e718df0c6acba49509ba",
+   "shell/rtl/uart_rx.sv": "df36889737e1714453c29b4efb1134e3bed54be50be3f31b18d51e929711df49",
+   "shell/rtl/uart_tx.sv": "ccc19a6bd09120d11b9258452eb93a9a0f8fd5852fd4badacce549ef6e38b358",
+   "runs/20261223-171046-7e51/t1_elevator_fsm_r1/rtl/elevator_ctrl.sv": "de9490ee3e9d163efb2ce81183371247dbe3b480c287ec6e5556c1acbfcb68c7",
+   "runs/20261223-171046-7e51/t1_elevator_fsm_r1/rtl/t1_elevator_fsm_top.sv": "2329c03b261da8ca22542a6cd5816787c1af14adcd90644958b24a55d634452a",
+   "runs/20261223-171046-7e51/t1_elevator_fsm_r1/rtl/xilinx_sim_stubs.sv": "18650041d354da3a99f844d2bab08fc6a3c4bf17d7f504042152f6b5419694e2",
+   "runs/20261223-171046-7e51/t1_elevator_fsm_r1/design.xdc": "558823ce622c85a3afd6b1c8aea8ea3f253ab5102e4e0c713baf43070a5151bf",
+   "runs/20261223-171046-7e51/t1_elevator_fsm_r1/build.yaml": "1f2f7c72c438d74233fe497dadd859225d570f29722f0f5b11ef41c238b67491",
+   "flow/build.tcl": "2806d1a8276c8e305f4213835c9e821ca630cb3bb6c18bd6e50ccf307329ee4a",
+   "flow/xpm_cdc.tcl": "09012b7f1227992663c06f0ed6d997a987f63565e514177ca41d35891864d126",
+   "flow/checks/vivado_checks.tcl": "b597cd87e26296336dcbf2dc686956e6d05048a5771d438576550b3524e80604",
+   "flow/cdc_paths.tcl": "ed96818775ea69428ad033f30b1758098efe3c4a03b3ef230d45a437124b5bc9",
+   "flow/mcp_paths.tcl": "5e9fc71305b667e408afe8f1748522e2c3a0e022daebdb9e53a5c636372be8c1",
+   "flow/io_paths.tcl": "d071501fd49e4de7118afe2f59c466bc6621932e93dd408e212b40900ad4df0e",
+   "flow/iob_paths.tcl": "50e9b6f0b82d8e6c3623dd91700cafea70dee098d33dd100dbe31f67840ad998",
+   "flow/result_hash.tcl": "b4b3f0a27564484176019800445c33c33e9ede1f1f0004d2b0c8e96a7b2b1fbe",
+   "flow/placement_id.tcl": "ed4163217bdbfc4ba34e5f2d8d316baec63479f5873f2e3209804f7b71d8d462",
+   "flow/security.tcl": "37ac3e09ae1e88d380962e8d7dc8cc70eac7f46311ca8fb7f3895383535e0fb4",
+   "flow/dsp_cells.tcl": "f2677fbe691cdbdd7c0a38ffbe4f29d9c33e995ec208a5f05eba8f54309dad38",
+   "flow/power_levers.tcl": "12022f8c38e554b1dabe992a53f95908b85a1c02b0a13dd38cab08afa018f40b",
+   "flow/debug.tcl": "fe62bda49bd96a531701ef93b46e2a3e177eac968f8d3a596a99b40e5b741ba6",
+   "flow/xprobe.tcl": "171186ca700efc0e20f819186003cdbc30d9b2fc6be28490849de4e281192713",
+   "flow/prepare.py": "53fc09b335a8a901a0b429093dbaae261f8823e77ff78525be77d00c2da6e0e4",
+   "flow/srcorder.py": "b8cf2ec8f650e2e1bc9b5f02eba7c6160ee340f4f1f3af60d24dd3aaf4a6fa8b",
+   "flow/vhdl.py": "5ada4776bd3034d498ab18423d66c75ca91f1f24c99e24253571c857702b1f9a",
+   "flow/ltx_fix.py": "a85ffcbaae897bd3a8364cc7d10c416a5200a8c78a4a37f5bb7f41f0f2b330b9"
+  },
+  "tools": {
+   "vivado": "2026.1",
+   "python": "3.12.3",
+   "pyyaml": "6.0.1",
+   "vivado_ran": "2026.1",
+   "vivado_sw_build": "6511674",
+   "vivado_licence_tier": "BASIC"
+  },
+  "kb_pin": "eaf6794",
+  "flow": {
+   "commit": "c0b15ae46e98",
+   "commit_full": "c0b15ae46e98130f857da2bfbf238964ea9f07b8",
+   "dirty": true,
+   "dirty_files": [],
+   "inputs_untracked": [
+    "runs/20261223-171046-7e51/t1_elevator_fsm_r1/rtl/elevator_ctrl.sv",
+    "runs/20261223-171046-7e51/t1_elevator_fsm_r1/rtl/t1_elevator_fsm_top.sv",
+    "runs/20261223-171046-7e51/t1_elevator_fsm_r1/rtl/xilinx_sim_stubs.sv",
+    "runs/20261223-171046-7e51/t1_elevator_fsm_r1/design.xdc",
+    "runs/20261223-171046-7e51/t1_elevator_fsm_r1/build.yaml"
+   ]
+  },
+  "missing_keys": [],
+  "extra": {
+   "schema": "fda-build-manifest/1",
+   "design": "runs/20261223-171046-7e51/t1_elevator_fsm_r1",
+   "variant": "base",
+   "top": "t1_elevator_fsm_top",
+   "part": "xc7a100tcsg324-1",
+   "build_id": "b82bb602",
+   "build_id_sha256": "b82bb602887e82f925520dcfa3ed713f55df1fe767c672af2ffa988b48d5345b",
+   "build_id_covers": [
+    "schema",
+    "design",
+    "variant",
+    "top",
+    "part",
+    "inputs",
+    "inputs_tcl",
+    "settings",
+    "tools.vivado"
+   ],
+   "input_roles": {
+    "shell/rtl/fpga_shell.sv": "rtl",
+    "shell/rtl/reset_sync.sv": "rtl",
+    "shell/rtl/shell_core.sv": "rtl",
+    "shell/rtl/sync2.sv": "rtl",
+    "shell/rtl/uart_rx.sv": "rtl",
+    "shell/rtl/uart_tx.sv": "rtl",
+    "runs/20261223-171046-7e51/t1_elevator_fsm_r1/rtl/elevator_ctrl.sv": "rtl",
+    "runs/20261223-171046-7e51/t1_elevator_fsm_r1/rtl/t1_elevator_fsm_top.sv": "rtl",
+    "runs/20261223-171046-7e51/t1_elevator_fsm_r1/rtl/xilinx_sim_stubs.sv": "rtl",
+    "runs/20261223-171046-7e51/t1_elevator_fsm_r1/design.xdc": "xdc",
+    "runs/20261223-171046-7e51/t1_elevator_fsm_r1/build.yaml": "build_yaml",
+    "flow/build.tcl": "tcl",
+    "flow/xpm_cdc.tcl": "tcl",
+    "flow/checks/vivado_checks.tcl": "tcl",
+    "flow/cdc_paths.tcl": "tcl",
+    "flow/mcp_paths.tcl": "tcl",
+    "flow/io_paths.tcl": "tcl",
+    "flow/iob_paths.tcl": "tcl",
+    "flow/result_hash.tcl": "tcl",
+    "flow/placement_id.tcl": "tcl",
+    "flow/security.tcl": "tcl",
+    "flow/dsp_cells.tcl": "tcl",
+    "flow/power_levers.tcl": "tcl",
+    "flow/debug.tcl": "tcl",
+    "flow/xprobe.tcl": "tcl",
+    "flow/prepare.py": "flow_py",
+    "flow/srcorder.py": "flow_py",
+    "flow/vhdl.py": "flow_py",
+    "flow/ltx_fix.py": "flow_py"
+   },
+   "inputs_tcl": [
+    "set top {t1_elevator_fsm_top}",
+    "set part {xc7a100tcsg324-1}",
+    "set sources [list {$ROOT/shell/rtl/fpga_shell.sv} {$ROOT/shell/rtl/reset_sync.sv} {$ROOT/shell/rtl/shell_core.sv} {$ROOT/shell/rtl/sync2.sv} {$ROOT/shell/rtl/uart_rx.sv} {$ROOT/shell/rtl/uart_tx.sv} {$ROOT/runs/20261223-171046-7e51/t1_elevator_fsm_r1/rtl/elevator_ctrl.sv} {$ROOT/runs/20261223-171046-7e51/t1_elevator_fsm_r1/rtl/t1_elevator_fsm_top.sv} {$ROOT/runs/20261223-171046-7e51/t1_elevator_fsm_r1/rtl/xilinx_sim_stubs.sv}]",
+    "set constraints [list {$ROOT/runs/20261223-171046-7e51/t1_elevator_fsm_r1/design.xdc} {$OUT/known_post.xdc}]",
+    "set ip_tcls [list ]",
+    "set netlists {}",
+    "set generics [list {BUILD_STAMP=32'hdf58be3c}]",
+    "set ila 0",
+    "set power_env {-airflow 0 -heatsink none -board small -board_layers 4to7 -ambient_temp 40.0}",
+    "set timing_margin_ns 0",
+    "set flow_false_from [list {CPU_RESETN} {SW[*]} {UART_TXD_IN}]"
+   ],
+   "settings": {
+    "threads": 2,
+    "directives": {
+     "synth_design": "Default",
+     "opt_design": "Default",
+     "place_design": "Default",
+     "phys_opt_design": "Default",
+     "route_design": "Default"
+    },
+    "seeds": {},
+    "switches": {
+     "FDA_INCREMENTAL": "0",
+     "FDA_ILA_INSERT": "ip"
+    },
+    "incremental_ref_sha256": null,
+    "build_stamp": "df58be3c"
+   },
+   "settings_recorded": {
+    "commands": {
+     "synth_design": [
+      "synth_design -rtl -rtl_skip_ip -top $top -part $part {*}$gen_args",
+      "synth_design -top $top -part $part {*}$gen_args"
+     ],
+     "opt_design": [
+      "opt_design"
+     ],
+     "place_design": [
+      "place_design -directive $place_directive",
+      "place_design"
+     ],
+     "phys_opt_design": [
+      "phys_opt_design"
+     ],
+     "route_design": [
+      "route_design"
+     ],
+     "write_bitstream": [
+      "write_bitstream -force -verbose $out/$top.bit      ;",
+      "write_bitstream -force $out/$top.bit"
+     ]
+    },
+    "report_switches": {
+     "FDA_XPROBE": "",
+     "FDA_POWER_LEVERS": "",
+     "FDA_RESULT_HASH": "",
+     "FDA_BUILD_CACHE": ""
+    },
+    "stop_after": "bitstream",
+    "incremental_ref": null,
+    "seeds_note": "flow/build.tcl sets no seed option on any command; the result is fixed by the inputs, the settings and the tool"
+   },
+   "build_dir": "/home/brendan/Claude_sandbox/_worktrees/361-round2/runs/20261223-171046-7e51/t1_elevator_fsm_r1/build/base",
+   "created": "2026-12-23T18:14:47+00:00",
+   "tools_consistent": true,
+   "outputs": {
+    "bit": {
+     "file": "t1_elevator_fsm_top.bit",
+     "sha256": "a7667f6ed868b063e9ac4d581e902a3815f15340f528ffc1b91886a132a3f28a",
+     "usr_access": "B82BB602"
+    }
+   },
+   "cache": {
+    "flow_key": "d99635422a18e61bb6d29550dcc3d2e09840f9497a6520b0be5fcaf42b0e39d1",
+    "synth_key": "acbdcb0325e2f52a9fdc77bcda7718be62f2ee47435723f023da693125063689",
+    "action": "resume_route"
+   },
+   "incremental": {
+    "hashed": null,
+    "used": null,
+    "consistent": true,
+    "status": "not incremental"
+   },
+   "finalised": "2026-12-23T18:16:07+00:00"
+  }
+ },
+ "evidence_sources": {
+  "runs": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/build/verif/sim",
+  "also": [],
+  "coverage": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/build/verif/sim",
+  "formal": "build/verif/formal",
+  "gates": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/build/base/gates.json",
+  "hw": null,
+  "baseline": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/build/trace/baseline.json"
+ },
+ "requirements": [
+  {
+   "id": "REQ-01",
+   "text": "A rising edge on SW[1], SW[2], SW[3] or SW[4] sets PENDING[0], PENDING[1], PENDING[2] or PENDING[3] respectively.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_switch_edge_calls",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_elevator.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "f59c4df2afd4d90b342e8d461435cc77cb8ad8ddb16ec91e761aca60f8167e7f",
+   "evidence_hash": "bf6be7bec911beaa816be8c02b56a166fb27e3cbb7d91f8ca81efe2aa9f00554",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-02",
+   "text": "A switch held up places exactly one call until it goes down and up again.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_held_switch_one_call",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_held_switch_one_call",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed, so the one-call-per-held-switch property is checked by the lockstep bench test instead.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "0ddd17f65f490ba54714ba36627f714427df454aa1a9406440d57621ecfe0d91",
+   "evidence_hash": "4c6c507ec3e14b140c913282a81d6bf6359e8e67e33328824f37ac58e3b01411",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-03",
+   "text": "The lift keeps its direction while an outstanding call exists at a floor further in that direction.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_direction_rules",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_elevator.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_direction_rules",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed; direction keeping is checked by directed and random lockstep tests against the model.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "cf1ece37a01e27c3eedf89704068802f92af9c95a522932f656702598232b817",
+   "evidence_hash": "d7bb31d4c49710c6cd72505117fa146f75aba19902f93b24718af5bfa351adcd",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-04",
+   "text": "The lift reverses direction only when no outstanding call exists ahead and one exists behind.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_direction_rules",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_elevator.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_direction_rules",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed; reversal is checked by directed and random lockstep tests against the model.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "5f30249c477459dfcf73b0a3c8b7639bb3702f9c19f8513ef6c5706288b1cc71",
+   "evidence_hash": "d7bb31d4c49710c6cd72505117fa146f75aba19902f93b24718af5bfa351adcd",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-05",
+   "text": "Travel between adjacent floors takes exactly FLOOR_CYCLES clocks.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_travel_and_door_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "0b0f3aaa3431d0466008267103236a2cd77e6b4855bf6a70d606071a54bb6741",
+   "evidence_hash": "e2ed3e5546e3e58856c96a68e29116d529f80619604b47d4b3fd5e2ed439e7f3",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-06",
+   "text": "The door stays open exactly DOOR_CYCLES clocks at a floor that was called.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_travel_and_door_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "31e5c07b7ef018e1db652a143e2ac03e9e60c6a8823945837ecb7d7ba51b848b",
+   "evidence_hash": "e2ed3e5546e3e58856c96a68e29116d529f80619604b47d4b3fd5e2ed439e7f3",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-07",
+   "text": "After reset the lift is at floor 0 with the door shut.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [
+    "t1_elevator_fsm_top"
+   ],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_reset_values_and_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_elevator.test_reset_async_and_release",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "kind": "assertion",
+     "name": "A_rst_led",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    }
+   ],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "769b03beaf0a24a65bf596deeba284d402067f87b0bc8f7cfdfd6497cdde9a25",
+   "evidence_hash": "7aca68a6d602bf711b95a0d7be41eb327fb8fbb3100090fb50a91a45ab1e0d6a",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-08",
+   "text": "LED[3:0] show the current floor with exactly one LED lit.",
+   "proof": [
+    "simulation",
+    "formal",
+    "hardware"
+   ],
+   "design_elements": [
+    "t1_elevator_fsm_top"
+   ],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_travel_and_door_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_travel_and_door_timing",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed; the one-hot floor LED is asserted on every clock of every test.)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "kind": "assertion",
+     "name": "A_led_floor_onehot",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    },
+    {
+     "kind": "assertion",
+     "name": "A_led_unused_zero",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    },
+    {
+     "kind": "cover",
+     "name": "C_floor1",
+     "result": "pending",
+     "detail": "no coverage data"
+    },
+    {
+     "kind": "cover",
+     "name": "C_floor2",
+     "result": "pending",
+     "detail": "no coverage data"
+    },
+    {
+     "kind": "cover",
+     "name": "C_floor3",
+     "result": "pending",
+     "detail": "no coverage data"
+    }
+   ],
+   "coverage": {
+    "cover_properties": 3,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "a020906fbc83f68659d853733d14142112ed3f2b5961ba4254246e2fdc9c57d5",
+   "evidence_hash": "68a03a016cf0aae071f48ac56a812644033eb5efb395077cc3f2055efce623be",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-09",
+   "text": "LED[15] is lit exactly while the door is open.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [
+    "t1_elevator_fsm_top"
+   ],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_travel_and_door_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "kind": "assertion",
+     "name": "A_door_moving_exclusive",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    },
+    {
+     "kind": "cover",
+     "name": "C_door",
+     "result": "pending",
+     "detail": "no coverage data"
+    }
+   ],
+   "coverage": {
+    "cover_properties": 1,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "9b3133d237eb7eddf0bd3d9fc9cc23169032863c3064a988248306f6e486db80",
+   "evidence_hash": "f247c33cd19c390245d718a6d0816bad9c3359984fbe69cb957b0c96f5a5dc09",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-10",
+   "text": "LED[7:4] show the outstanding calls, LED[4] for floor 0 to LED[7] for floor 3.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [
+    "t1_elevator_fsm_top"
+   ],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_switch_edge_calls",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_elevator.test_travel_and_door_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_elevator.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "kind": "cover",
+     "name": "C_pending_any",
+     "result": "pending",
+     "detail": "no coverage data"
+    }
+   ],
+   "coverage": {
+    "cover_properties": 1,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "1a116040e966a9d4d98a7d8c8dfd5b859d65c9fbf245a330705286ccd3ff387d",
+   "evidence_hash": "b4948fb8c464612ce3beb3c977f3fb88be2bfda79836eac765cd7dbb34115025",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-11",
+   "text": "LED[14] is lit exactly while the lift is moving between floors.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [
+    "t1_elevator_fsm_top"
+   ],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_travel_and_door_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "kind": "assertion",
+     "name": "A_door_moving_exclusive",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    },
+    {
+     "kind": "cover",
+     "name": "C_moving",
+     "result": "pending",
+     "detail": "no coverage data"
+    }
+   ],
+   "coverage": {
+    "cover_properties": 1,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "3d502b3858a89314f5dfe925617d5972bdeaf63e2d0d918af3d58052ac74d142",
+   "evidence_hash": "66aabacea43bb00d1679808944b80eb61252e1ff0af7e7bfedae6135468cc8ba",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-12",
+   "text": "CPU_RESETN low returns FLOOR, DIR, PENDING, STATE and MOVES to their reset values.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [
+    "t1_elevator_fsm_top"
+   ],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_reset_async_and_release",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_elevator.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_reset_async_and_release",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed; reset values are checked by simulation, mid-motion and mid-door.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "kind": "assertion",
+     "name": "A_rst_led",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    }
+   ],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "ac082d2cc74bfbf9f8f6b4c9f91ccf58f22b9d440ec2ca34c78b2aa5fbf0ce2b",
+   "evidence_hash": "3d81b08b80c941b34d206b777f478bcbce358fb6c37d47bc7b2a4da9eee97ac9",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-13",
+   "text": "The test shell reads FLOOR, DIR, PENDING, STATE and MOVES at offsets 0x00, 0x01, 0x02, 0x03 and 0x04 with the access and reset values of the register map.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_reset_values_and_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "d38120939f9334378bcd5622d25fb05df4e522d5daa0890ee8f854dd301aba60",
+   "evidence_hash": "e2e8943448f62046e7a5ed11357f792bea1ad6a30db007c6837a12585bf072ca",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-14",
+   "text": "A write of 1 to bit k of PENDING over the test shell places a call for floor k.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_shell_writes_place_calls",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_elevator.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "1e242c9c0c21f3163587aead0e95fae438b59aceb1a65e23382ffc2dd1200213",
+   "evidence_hash": "5af335c022e2be51ae3e54c853375e9964b8f9cf41d8a34349d4a3b4438c9cbf",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-15",
+   "text": "The design ID reads as ELEV.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_reset_values_and_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "6cfaf0f50286b9f1857f43cad98132b714bbf878f8f2fb051cc3e622d17ffa3e",
+   "evidence_hash": "e2e8943448f62046e7a5ed11357f792bea1ad6a30db007c6837a12585bf072ca",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-16",
+   "text": "The top module is t1_elevator_fsm_top with parameters FLOOR_CYCLES, DOOR_CYCLES, CLKS_PER_BIT, TIMEOUT_CYCLES and BUILD_STAMP.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "1d6b51784d65f3dd6582fedce93c64e5c3db5ed5dec1f67883d038871fe6e5d6",
+   "evidence_hash": "79a242dc91b626d2c3cc747b450da779632d00ad5aa8a29a4a419314bedeaf8d",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-17",
+   "text": "The floors travelled count increases by 1 for each completed move between adjacent floors.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_moves_count",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "f6ee4f2cad229ac18ff9de3e5760f1ccc4132ece52883b7db4d9a742def1a585",
+   "evidence_hash": "3be5385fb5e3edfd77c686e9878a9715296122afd16b75c44fdebae91163d8ab",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-18",
+   "text": "CPU_RESETN is an active-low asynchronous input whose assertion takes effect at once.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [
+    "t1_elevator_fsm_top"
+   ],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_reset_async_and_release",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_reset_async_and_release",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed; asynchronous assertion is checked by a reset pulse that spans no clock edge.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "kind": "assertion",
+     "name": "A_rst_led",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    }
+   ],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "d0c22e15817a5e48a3cd659d854490a4591c12e416e51f3fbca764b5ba011f8a",
+   "evidence_hash": "862568c7c09615c917251d5c76c4b2349595dca34ba0f34d654cad919b70ab05",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-19",
+   "text": "The release of CPU_RESETN is synchronised to CLK100MHZ.",
+   "proof": [
+    "simulation",
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_reset_async_and_release",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_route:setup = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "01c6e68d2f21cd25c00c4c3ddc8e4138ab479661a9b0b4bf5ce95af97c9f16f3",
+   "evidence_hash": "9600152c774c058f02ded6764e7b94007c6103ab14a45f0b0f79c36669d8dc2c",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-20",
+   "text": "Reset sets MOVES to 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_reset_values_and_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_elevator.test_reset_async_and_release",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "9b4b1d1005ff26610b46661640c6c455c3e189b4ce2320bc05e23364c783c8c1",
+   "evidence_hash": "6cf4889dc10531d4f4b23b6200675dde4af20a3bffa538e0d280df02294455cd",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-21",
+   "text": "Reset clears the previous value of the switch edge detector.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_reset_async_and_release",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "51a8d61c352ad52d1d72a056ab94960478677324a9e59702470963bb87778ece",
+   "evidence_hash": "aac871d5cb0c77edb30ad801a84ba72ee5eb861d7ae23619f8a1e21a9bb9c0fb",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-22",
+   "text": "The default FLOOR_CYCLES is 150000000.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "e903351216bab491a9bc2f167deb6622ba23d6813f2b5ca2c89499b04d1282ed",
+   "evidence_hash": "79a242dc91b626d2c3cc747b450da779632d00ad5aa8a29a4a419314bedeaf8d",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-23",
+   "text": "The default DOOR_CYCLES is 200000000.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "560b1dd5917267ae5ff2b6f977dbd4d0e22ec97fea9e82bb38774d4aab836f85",
+   "evidence_hash": "79a242dc91b626d2c3cc747b450da779632d00ad5aa8a29a4a419314bedeaf8d",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-24",
+   "text": "A call for the current floor while the lift is idle with door shut opens the door at that floor without moving.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_idle_call_current_floor",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "8f558047a74a566caea0d159cdf6ad39c1f4fcc15846e6ccc8e2ff5be2298e2d",
+   "evidence_hash": "0ca4f9ec0fa9090a8ef92c79869f31cb4c92fd41f60a971654e83153fd571cd2",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-25",
+   "text": "In that case the door stays open for DOOR_CYCLES clocks in STATE DOOR.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_idle_call_current_floor",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "2075a3aa04e0c55029aa266aa8f657eb986b74341d1f63ce69e7017908e809c4",
+   "evidence_hash": "0ca4f9ec0fa9090a8ef92c79869f31cb4c92fd41f60a971654e83153fd571cd2",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-26",
+   "text": "A call for the floor where the door is open is ignored and PENDING does not change.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_call_ignored_door_open",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_elevator.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_call_ignored_door_open",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed; the ignored call is swept over every clock of the door window in simulation.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "5db2d680d96c616395f1569c24431ea1986f49cbf3c32479e3badd15cddfd279",
+   "evidence_hash": "32d7feac9e73fec5d821f3a40f408658c8957b607c31f172b4877427feaf7ef9",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-27",
+   "text": "MOVES is 16 bits wide.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_reset_values_and_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_elevator.test_moves_wrap",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "a982e89c44cf6579db31f8d69dd4c265f3053f09eb8061f1b76150f2615e2c44",
+   "evidence_hash": "5ac45043bf13c6dfc1035fc5132bc91fb79f9638bdcbd321d1c1c39ef50246cf",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-28",
+   "text": "MOVES wraps from 65535 to 0 on the next completed floor move.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_moves_wrap",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_moves_wrap",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed; the wrap from 65535 to 0 is reached in simulation with FLOOR_CYCLES=2.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "611258d7d7ab56ed56d65c3a070bcae03706b0e56e4f67fbce6f262bf25155ee",
+   "evidence_hash": "89153f1a5e7deab9a9bdacd8cb278b3b0871a6dee3131914d863b548e8a30f24",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-29",
+   "text": "A switch-edge call for floor k sets PENDING[k].",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_switch_edge_calls",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "0b31087c40628741f1f6202ebf5aafa873a9acb0dc0e6430d9e09f2985122957",
+   "evidence_hash": "6560c68becac2b99e9dd0e80ff30be384c55cfc81562fab7ffc45b7a345f13ca",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-30",
+   "text": "A shell write of 1 to bit k of PENDING sets PENDING[k].",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_elevator.test_shell_writes_place_calls",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_elevator.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "6a879af95e8eee7158d5559dcb92414bdf8371c179319ba3d8badf863596332a",
+   "evidence_hash": "d565d8d22d2aa73480f907daf3aaf125fa512579c6c4cf19ae218f558e45e635",
+   "status": "pass"
+  }
+ ],
+ "artefacts": [
+  {
+   "kind": "test",
+   "name": "bench_elevator.test_reset_values_and_registers",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/tests/bench_elevator.py",
+   "line": 261,
+   "cites": [
+    "REQ-07",
+    "REQ-13",
+    "REQ-15",
+    "REQ-16",
+    "REQ-20",
+    "REQ-22",
+    "REQ-23",
+    "REQ-27"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "cdde511f2ea27f74639ba0b3537a4e577ba1531d7af12f601b2ccbb570c60733"
+  },
+  {
+   "kind": "test",
+   "name": "bench_elevator.test_switch_edge_calls",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/tests/bench_elevator.py",
+   "line": 284,
+   "cites": [
+    "REQ-01",
+    "REQ-10",
+    "REQ-29"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "b46315026d82cf6fc0510df36200692c472a8a0f60288ef4e2a9156e1e1d260b"
+  },
+  {
+   "kind": "test",
+   "name": "bench_elevator.test_held_switch_one_call",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/tests/bench_elevator.py",
+   "line": 320,
+   "cites": [
+    "REQ-02"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "da8405960b7a395238c956004e92ba80dd6d2508a6b2ffe31e99e745fc35a0ad"
+  },
+  {
+   "kind": "test",
+   "name": "bench_elevator.test_direction_rules",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/tests/bench_elevator.py",
+   "line": 343,
+   "cites": [
+    "REQ-03",
+    "REQ-04"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "d073bf59dfa455996871777354addcd11ade2f188c57babea1e14e3b34674082"
+  },
+  {
+   "kind": "test",
+   "name": "bench_elevator.test_travel_and_door_timing",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/tests/bench_elevator.py",
+   "line": 398,
+   "cites": [
+    "REQ-05",
+    "REQ-06",
+    "REQ-08",
+    "REQ-09",
+    "REQ-10",
+    "REQ-11"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "2f85c89b4a771b46a6e96ec750d1a997d2a2501338e41d511b063a0a6dc6d738"
+  },
+  {
+   "kind": "test",
+   "name": "bench_elevator.test_idle_call_current_floor",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/tests/bench_elevator.py",
+   "line": 419,
+   "cites": [
+    "REQ-24",
+    "REQ-25"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "bfb253e2ee0274e86de2f70f84ec5c4e47847b85cee66bc58ad494bd1b670eb3"
+  },
+  {
+   "kind": "test",
+   "name": "bench_elevator.test_call_ignored_door_open",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/tests/bench_elevator.py",
+   "line": 442,
+   "cites": [
+    "REQ-26"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "a1beeee51da2434c7079e3ac777c5d8a3e3762ef168e6a3009832cb5702568f8"
+  },
+  {
+   "kind": "test",
+   "name": "bench_elevator.test_shell_writes_place_calls",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/tests/bench_elevator.py",
+   "line": 534,
+   "cites": [
+    "REQ-14",
+    "REQ-30"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "b46644c88c2de377e6932e951b5c14b53c46d74049d852abafa8f07078fdc806"
+  },
+  {
+   "kind": "test",
+   "name": "bench_elevator.test_reset_async_and_release",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/tests/bench_elevator.py",
+   "line": 560,
+   "cites": [
+    "REQ-12",
+    "REQ-18",
+    "REQ-19",
+    "REQ-20",
+    "REQ-21",
+    "REQ-07"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "d55a75de347f7f81cc0eaaaf04b9b4dfb91f2a222ebf98d14e5da0c40740c6e9"
+  },
+  {
+   "kind": "test",
+   "name": "bench_elevator.test_moves_count",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/tests/bench_elevator.py",
+   "line": 643,
+   "cites": [
+    "REQ-17"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "e267a23906c3ceb72e152ec57d8d4764ada94c3a357c26408e94dc87969e199f"
+  },
+  {
+   "kind": "test",
+   "name": "bench_elevator.test_moves_wrap",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/tests/bench_elevator.py",
+   "line": 657,
+   "cites": [
+    "REQ-27",
+    "REQ-28"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "1a911cc04845ace9cf0f4f10eff90b9501ac2b7bc61209d5c614f9470893b0ee"
+  },
+  {
+   "kind": "test",
+   "name": "bench_elevator.test_random_traffic",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/tests/bench_elevator.py",
+   "line": 699,
+   "cites": [
+    "REQ-01",
+    "REQ-03",
+    "REQ-04",
+    "REQ-10",
+    "REQ-14",
+    "REQ-26",
+    "REQ-30",
+    "REQ-12"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "79245e1c52e3d8664df7e4b799c90f1438f414c31476c03552b6955b889d1512"
+  },
+  {
+   "kind": "assertion",
+   "name": "A_led_floor_onehot",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/verif/checkers/t1_elevator_fsm_checker.sv",
+   "line": 15,
+   "cites": [
+    "REQ-08"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "bound in 3 seed(s), no failure",
+   "source_sha256": "a988615b41defac211a71c384a1815214d69f1d7076c6f512de0edee9c36e37e"
+  },
+  {
+   "kind": "assertion",
+   "name": "A_led_unused_zero",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/verif/checkers/t1_elevator_fsm_checker.sv",
+   "line": 16,
+   "cites": [
+    "REQ-08"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "bound in 3 seed(s), no failure",
+   "source_sha256": "01078c5e3bb06068e83e68fe5c5f117bbba2ed5952d4d8430a0ad542f7d0f46e"
+  },
+  {
+   "kind": "assertion",
+   "name": "A_door_moving_exclusive",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/verif/checkers/t1_elevator_fsm_checker.sv",
+   "line": 17,
+   "cites": [
+    "REQ-09",
+    "REQ-11"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "bound in 3 seed(s), no failure",
+   "source_sha256": "097f8db5d4fb457c16b2a3ed79ada8296f1a5970ca46ae57eaa3431435db599d"
+  },
+  {
+   "kind": "assertion",
+   "name": "A_rst_led",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/verif/checkers/t1_elevator_fsm_checker.sv",
+   "line": 18,
+   "cites": [
+    "REQ-07",
+    "REQ-12",
+    "REQ-18"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "bound in 3 seed(s), no failure",
+   "source_sha256": "0a302d41c776161e777f79f3f99b7bbfe9fb1e9294dfabc255f4eacfe71fc520"
+  },
+  {
+   "kind": "cover",
+   "name": "C_moving",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/verif/checkers/t1_elevator_fsm_checker.sv",
+   "line": 20,
+   "cites": [
+    "REQ-11"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pending",
+   "detail": "no coverage data",
+   "source_sha256": "7abc7ca2ccff637d28c361993f4dd2e2d4677757f88ba0f3a6bf3710290edf77"
+  },
+  {
+   "kind": "cover",
+   "name": "C_door",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/verif/checkers/t1_elevator_fsm_checker.sv",
+   "line": 21,
+   "cites": [
+    "REQ-09"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pending",
+   "detail": "no coverage data",
+   "source_sha256": "217b4a46e96ecf6dd82b680fb03531691848fce615b44126f8268f39c05936c0"
+  },
+  {
+   "kind": "cover",
+   "name": "C_floor1",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/verif/checkers/t1_elevator_fsm_checker.sv",
+   "line": 22,
+   "cites": [
+    "REQ-08"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pending",
+   "detail": "no coverage data",
+   "source_sha256": "895fd14d8ddf3d877f680a7d2f3ceac5b7e92aa600c4dc16574d036b6ecde9b9"
+  },
+  {
+   "kind": "cover",
+   "name": "C_floor2",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/verif/checkers/t1_elevator_fsm_checker.sv",
+   "line": 23,
+   "cites": [
+    "REQ-08"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pending",
+   "detail": "no coverage data",
+   "source_sha256": "c94081d0dcf8d6a6770502c06255209198b76cbecd706d768b2c5f348389881b"
+  },
+  {
+   "kind": "cover",
+   "name": "C_floor3",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/verif/checkers/t1_elevator_fsm_checker.sv",
+   "line": 24,
+   "cites": [
+    "REQ-08"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pending",
+   "detail": "no coverage data",
+   "source_sha256": "a92e0079e91debc7f10ea39fb6b1ab8ba8347b89b79532b92dd741432d5936fd"
+  },
+  {
+   "kind": "cover",
+   "name": "C_pending_any",
+   "file": "runs/20261223-171046-7e51/t1_elevator_fsm_r1/verif/checkers/t1_elevator_fsm_checker.sv",
+   "line": 25,
+   "cites": [
+    "REQ-10"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pending",
+   "detail": "no coverage data",
+   "source_sha256": "b9f867d97c85cefbf8bb2881f96d1ec9e8f015d293f13c5e9c637cf419e26065"
+  }
+ ],
+ "artefact_summary": {
+  "total": 22,
+  "citing": 22,
+  "robustness": 0,
+  "structural": 0,
+  "untagged": 0
+ },
+ "coverage": {
+  "measured": false,
+  "summary": {},
+  "holes": []
+ },
+ "waivers": [],
+ "change": {
+  "baseline": {
+   "generated": "2026-12-23T18:16:34Z",
+   "flow": {
+    "commit": "c0b15ae46e98",
+    "commit_full": "c0b15ae46e98130f857da2bfbf238964ea9f07b8",
+    "dirty": true,
+    "dirty_files": [],
+    "inputs_untracked": [
+     "runs/20261223-171046-7e51/t1_elevator_fsm_r1/rtl/elevator_ctrl.sv",
+     "runs/20261223-171046-7e51/t1_elevator_fsm_r1/rtl/t1_elevator_fsm_top.sv",
+     "runs/20261223-171046-7e51/t1_elevator_fsm_r1/rtl/xilinx_sim_stubs.sv",
+     "runs/20261223-171046-7e51/t1_elevator_fsm_r1/design.xdc",
+     "runs/20261223-171046-7e51/t1_elevator_fsm_r1/build.yaml"
+    ]
+   }
+  },
+  "added": [],
+  "removed": [],
+  "text_changed": [],
+  "evidence_changed": [],
+  "stale": []
+ },
+ "gates": {
+  "requirements_verified": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "artefacts_cite_requirements": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "coverage_holes_justified": {
+   "value": "not measured",
+   "threshold": "every hole closed or justified",
+   "pass": true
+  },
+  "waivers_complete": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "changed_requirements_reverified": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  }
+ },
+ "pass": true
+}

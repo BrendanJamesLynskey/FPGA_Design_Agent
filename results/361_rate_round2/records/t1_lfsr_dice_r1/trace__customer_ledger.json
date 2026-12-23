@@ -1,0 +1,173 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want a dice on the Nexys A7-100T, driven by a 16-bit Galois LFSR.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-02",
+   "text": "Each press of BTNC (it bounces, so debounce it) steps the LFSR once and rolls a number from 1 to 6, taken from",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "the LFSR state as (state mod 6) + 1.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "The roll shows on the rightmost 7-segment digit; the other digits stay dark.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-05",
+   "text": "The feedback taps are a register, starting at 0xB400. I can also load the state (a seed) and make the LFSR step",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "any number of times without rolling.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-07",
+   "text": "The state must never get stuck at zero.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "Keep a history of the last four rolls and a count of rolls.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "CPU_RESETN resets everything, the state to 0xACE1.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "Over the test shell (USB-UART, 115200 baud) I can read the state, the last roll, the history and the roll count,",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "set the seed and the taps, and ask for a number of steps.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "The design ID is \"DICE\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "Test hooks: top module `t1_lfsr_dice_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (debounce time in clocks) and `REFRESH_BITS` (each display digit is lit for 2^REFRESH_BITS clocks) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "STATE: offset 0x00, RO, reset 44257: [15:0] the LFSR state; [31:16] 0 SEED: offset 0x01, RW, reset 44257: [15:0] a write loads S = wdata[15:0] (0 loads 0x0001) and ends any burst; reads the last value written TAPS: offset 0x02, RW, reset 46080: [15:0] feedback taps; [31:16] read 0 ROLL: offset 0x03, RO, reset 0: [2:0] last roll 1..6, 0 before the first; [31:3] 0 HISTORY: offset 0x04, RO, reset 0: [3:0] newest roll, [7:4], [11:8], [15:12] oldest; 0 nibbles before four rolls; [31:16] 0 STEP: offset 0x05, RW, reset 0: [15:0] a write starts a burst of wdata[15:0] steps; reads the steps left (0 when idle) ROLLS: offset 0x06, RO, reset 0: [15:0] rolls since reset, wrapping; [31:16] 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x07-0x7F read 0; writes to them and to RO registers are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "Yes, the reset sets ROLL, HISTORY and ROLLS to 0.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "The proposed default is wrong on the display: digit 0 is dark (all AN high in its slot) until the first roll, not showing 0.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "Neither case gives 0xACE1.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "A SEED write of 0 loads S = 0x0001, and a step that would make S = 0 sets S to 0x0001 instead.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "S is never 0.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "No, the proposed default is wrong.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "A STEP write sets the burst length to wdata[15:0] steps (up to 65535, the 16-bit field width).",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "A STEP write during a running burst replaces the steps left rather than adding to them, and there is no queue, so a new request does not wait for the current burst to end.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-23",
+   "text": "Yes, the history is newest first, but the newest roll occupies bits [3:0], a full nibble, not [2:0].",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "The roll count is 16 bits and wraps.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-25",
+   "text": "The proposed default's [2:0] is incorrect.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "No.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-27",
+   "text": "A press during a step burst is lost: it causes no step and no roll.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-28",
+   "text": "The proposed default (held until the steps end, then rolls) contradicts the spec.",
+   "source": "answer q7",
+   "kind": "context"
+  }
+ ]
+}

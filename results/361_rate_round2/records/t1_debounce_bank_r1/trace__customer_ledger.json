@@ -1,0 +1,185 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want sixteen inputs of the Nexys A7-100T cleaned up, each on its own: the fifteen slide switches SW[15:1] and the centre button BTNC.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-02",
+   "text": "Treat BTNC as input 0 and SW[k] as input k, so the inputs are numbered 0 to 15.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "Every input is synchronised and debounced separately: an input's clean level only changes once the input",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "has stayed at the new level for the whole debounce time; anything shorter is noise and is ignored completely, however it lines up with anything else.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "LED[15:0] show the sixteen clean levels.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-06",
+   "text": "For each input, count how many times its clean level has changed (a small counter per switch is enough).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "Keep a register of sticky edge flags, one per input, that I clear by writing ones to it. I want to choose, per",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "input, whether rising edges, falling edges or both set the flag.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "CPU_RESETN resets everything.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "Over the test shell (USB-UART, 115200 baud) I can read the clean levels, the counts and the edge flags, clear",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "them, and set the edge selection.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "The design ID is \"DBNK\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "Test hooks: top module `t1_debounce_bank_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (the debounce time in clocks) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "LEVEL: offset 0x00, RO, reset 0: [15:0] clean levels EDGES: offset 0x01, RW, reset 0: [15:0] sticky edge flags, write 1 to clear RISE_EN: offset 0x02, RW, reset 65535: [15:0] rising edges set EDGES[k] FALL_EN: offset 0x03, RW, reset 0: [15:0] falling edges set EDGES[k] COUNT0: offset 0x04, RW, reset 0: [7:0] COUNT[0], [15:8] COUNT[1], [23:16] COUNT[2], [31:24] COUNT[3]; any write clears these four COUNT1: offset 0x05, RW, reset 0: COUNT[4..7] packed the same way; any write clears them COUNT2: offset 0x06, RW, reset 0: COUNT[8..11]; any write clears them COUNT3: offset 0x07, RW, reset 0: COUNT[12..15]; any write clears them shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x08-0x7F read 0; writes to them and to RO registers are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "Clean levels reset to 0 (along with EDGES = 0, all counts 0, RISE_EN = 0xFFFF, FALL_EN = 0x0000).",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "The spec does not say whether CPU_RESETN resets the test shell, so the proposed default's shell claim is not specified.",
+   "source": "answer q2",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-17",
+   "text": "DEBOUNCE_CYCLES is 2000000 (20 ms), not 1000000.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "The proposed default of 1000000 (10 ms) does not match the specification.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "\"Clear them\" refers only to the counts.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "Any write to COUNT0, COUNT1, COUNT2 or COUNT3 clears the four COUNT[k] fields that register holds, and it does not touch the edge flags.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "The edge flags are cleared separately by writing 1 to the matching bit of EDGES (write-1-to-clear).",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "The specification names no EDGE_FLAGS or COUNT_CLEAR registers, so the proposed default's register names are not from the spec.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "COUNT[k] is 8 bits wide and wraps at 256 (wraps to 0 after 255).",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "The proposed default of 8 bits wrapping to 0 matches the specification.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-25",
+   "text": "Yes.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-26",
+   "text": "If the clean-level edge and the clear write fall on the same clock, the edge wins and the flag stays set.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "The proposed default is correct.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-28",
+   "text": "The spec does not support the proposed default.",
+   "source": "answer q8",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-29",
+   "text": "It defines a reset input, CPU_RESETN (active-low, asynchronous, synchronised), and says that asserting it sets the clean levels to 0, EDGES to 0, every count to 0, RISE_EN to 0xFFFF and FALL_EN to 0x0000 on the running design.",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-30",
+   "text": "It does not describe a reprogram-only reset model.",
+   "source": "answer q8",
+   "kind": "requirement"
+  }
+ ]
+}
