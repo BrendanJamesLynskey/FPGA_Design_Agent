@@ -175,6 +175,10 @@ the stage had no visit left. Now:
   reserved visit, brief 329). If that visit also fails, the stop line names the gate and the ids: `gate customer_reqs: N customer statements still not in the
   spec after the reserved clarify visit (CUST-nn, ...)`.
 
+**What the gate does not see.** It does not ask whether a linked test can fail when the design is wrong: a vacuous test with its tag kept passes. A command that
+tries to answer that, `python3 -m flow.can_fail`, was measured in brief 346 and is not reliable enough to gate on
+([results](../results/346_can_fail/README.md)).
+
 ## Configuration and change record
 
 `flow/change_record.py` records what the evidence was made from: input file hashes, tool versions, the knowledge-bank

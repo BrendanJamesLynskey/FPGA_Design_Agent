@@ -141,6 +141,41 @@ def candidates(files: list[Path], operators: list[str] | None = None) -> list[di
     return uniq
 
 
+def _clocked_assigns(code: str) -> list[tuple[str, int, int]]:
+    """``(target, start of the right-hand side, end of it)`` for every ``x <= e;`` statement on the line. A ``<=`` inside brackets is a comparison, and so is one
+    without a target at the start of a statement; an assignment that goes on to the next line is skipped."""
+    out, depth = [], 0
+    for i, ch in enumerate(code):
+        depth += ch in "([{"
+        depth -= ch in ")]}"
+        if depth or not code.startswith("<=", i):
+            continue
+        lhs = re.search(r"(?:^\s*|\)\s*|:\s+|\belse\s+|\bbegin\s+|;\s*)([A-Za-z_]\w*(?:\s*\[[^\[\]]*(?:\[[^\]]*\])?[^\[\]]*\])*|\{[^{}]*\})\s*$", code[:i])
+        end = code.find(";", i)
+        if lhs and end > 0:
+            start = i + 2 + len(code[i + 2:end]) - len(code[i + 2:end].lstrip())
+            out.append((lhs.group(1), start, end))
+    return out
+
+
+def drop_candidates(files: list[Path]) -> list[dict]:
+    """Brief 346, opt-in and not part of :func:`candidates` (seeded samples in older records stay the same): the statement-deletion mutant of clocked logic. ``x <= e;``
+    becomes ``x <= x;``, so the design no longer does that action."""
+    out: list[dict] = []
+    for f in sorted(files, key=lambda p: p.name):
+        for n, raw in enumerate(f.read_text(errors="replace").splitlines(), 1):
+            code = _code(raw)
+            if not code.strip() or _SKIP_LINE.search(code) or re.search(r"\bfor\s*\(", code):
+                continue
+            for lhs, start, end in _clocked_assigns(code):
+                if code[start:end].strip() == lhs:
+                    continue
+                new = code[:start] + lhs + code[end:]
+                out.append({"name": f"{f.stem}_L{n}_dropped_action_{start}", "file": f.name, "line": n, "col": start, "span": end - start, "rep": lhs, "target": lhs,
+                            "class": "dropped_action", "why": "the assignment is dropped (the register holds)", "old_line": code.strip(), "new_line": new.strip()})
+    return out
+
+
 def apply(m: dict, src: str) -> str | None:
     """The mutated source, or None when the text at the recorded position is not what the generator saw."""
     if "old_text" in m:

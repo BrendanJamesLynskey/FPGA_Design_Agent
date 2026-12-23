@@ -1,0 +1,438 @@
+{
+ "verilator/immediate": {
+  "ok": false,
+  "first_failure": {
+   "test": "test_rtl",
+   "message": [
+    "AssertionError: pulse_359: the cocotb run failed. From /work/design/immediate/build/pulse_359/sim.log:",
+    "[50000] %Error: pulse_checker.sv:4: Assertion failed in pulse_top.u_checker.A_never_two: 'assert' failed.",
+    "%Error: /work/design/immediate/verif/checkers/pulse_checker.sv:4: Verilog $stop",
+    "Aborting...",
+    "50.00ns WARNING  cocotb.regression                  test_pulse_rtl.test_counts failed",
+    "50.00ns INFO     cocotb.regression                  **************************************************************************************",
+    "** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **",
+    "**************************************************************************************",
+    "** test_pulse_rtl.test_counts     FAIL          50.00           0.00      82891.38  **",
+    "** TESTS=1 PASS=0 FAIL=1 SKIP=0                 50.00           0.01       5806.71  **",
+    "- (null):0: Verilog $finish"
+   ],
+   "where": "/work/design/immediate/tests/test_pulse_rtl.py:20:",
+   "log_errors": [
+    "ERROR    Verilator:runner.py:558 Simulation failed: 1",
+    "ERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "cause": [
+    "ERROR    Verilator:runner.py:558 Simulation failed: 1",
+    "ERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "frames": []
+  },
+  "text": "et-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE=\"<Vtop.h>\" -DVM_PREFIX_INCLUDE_DPI=\"<Vtop__Dpi.h>\"      -c -o verilated_threads.o /work/.local/opt/oss-cad-suite/share/verilator/include/verilated_threads.cpp\npython3 /work/.local/opt/oss-cad-suite/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vtop.cpp Vtop___024root__0.cpp Vtop__Dpi.cpp Vtop___024root__Slow.cpp Vtop___024root__0__Slow.cpp Vtop__Syms__Slow.cpp > Vtop__ALL.cpp\ng++ -Os  -I.  -MMD -I/work/.local/opt/oss-cad-suite/share/verilator/include -I/work/.local/opt/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE=\"<Vtop.h>\" -DVM_PREFIX_INCLUDE_DPI=\"<Vtop__Dpi.h>\"      -c -o Vtop__ALL.o Vtop__ALL.cpp\ng++    -rdynamic verilator.o verilated.o verilated_dpi.o verilated_vpi.o verilated_threads.o Vtop__ALL.a   -Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator  -pthread -lpthread -latomic -ldl   -o pulse_top\nrm Vtop__ALL.verilator_deplist.tmp\nmake: Leaving directory '/work/design/immediate/build/pulse_359'\n------------------------------ Captured log call -------------------------------\nINFO     Verilator:runner.py:632 Running command perl /work/.local/opt/oss-cad-suite/bin/verilator -cc --exe -Mdir /work/design/immediate/build/pulse_359 --top-module pulse_top --vpi --public-flat-rw --prefix Vtop -o pulse_top -LDFLAGS '-Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator' --assert -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -j 1 -I/work/design/immediate/rtl -I/work/design/immediate/verif/checkers --timescale 1ns/1ps /work/site-packages/cocotb/share/lib/verilator/verilator.cpp /work/design/immediate/rtl/pulse.sv /work/design/immediate/verif/checkers/pulse_checker.sv /work/design/immediate/rtl/pulse_top.sv in directory /work/design/immediate/build/pulse_359\nINFO     Verilator:runner.py:632 Running command make -j 4 -C /work/design/immediate/build/pulse_359 -f Vtop.mk VM_TRACE=0 in directory /work/design/immediate/build/pulse_359\nINFO     Verilator:runner.py:632 Running command /work/design/immediate/build/pulse_359/pulse_top in directory /work/design/immediate/tests\nERROR    Verilator:runner.py:558 Simulation failed: 1\nERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests.\n=========================== short test summary info ============================\nFAILED ../../../../../work/design/immediate/tests/test_pulse_rtl.py::test_rtl\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 7.40s",
+  "log_errors": [
+   "[50000] %Error: pulse_checker.sv:4: Assertion failed in pulse_top.u_checker.A_never_two: 'assert' failed."
+  ]
+ },
+ "verilator/immediate_msg": {
+  "ok": false,
+  "first_failure": {
+   "test": "test_rtl",
+   "message": [
+    "AssertionError: pulse_359: the cocotb run failed. From /work/design/immediate_msg/build/pulse_359/sim.log:",
+    "[50000] %Error: pulse_checker.sv:4: Assertion failed in pulse_top.u_checker.A_never_two: q reached two",
+    "%Error: /work/design/immediate_msg/verif/checkers/pulse_checker.sv:4: Verilog $stop",
+    "Aborting...",
+    "50.00ns WARNING  cocotb.regression                  test_pulse_rtl.test_counts failed",
+    "50.00ns INFO     cocotb.regression                  **************************************************************************************",
+    "** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **",
+    "**************************************************************************************",
+    "** test_pulse_rtl.test_counts     FAIL          50.00           0.00      87163.42  **",
+    "** TESTS=1 PASS=0 FAIL=1 SKIP=0                 50.00           0.01       5514.03  **",
+    "- (null):0: Verilog $finish"
+   ],
+   "where": "/work/design/immediate_msg/tests/test_pulse_rtl.py:20:",
+   "log_errors": [
+    "ERROR    Verilator:runner.py:558 Simulation failed: 1",
+    "ERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "cause": [
+    "ERROR    Verilator:runner.py:558 Simulation failed: 1",
+    "ERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "frames": []
+  },
+  "text": "le  -DVM_PREFIX_INCLUDE=\"<Vtop.h>\" -DVM_PREFIX_INCLUDE_DPI=\"<Vtop__Dpi.h>\"      -c -o verilated_threads.o /work/.local/opt/oss-cad-suite/share/verilator/include/verilated_threads.cpp\npython3 /work/.local/opt/oss-cad-suite/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vtop.cpp Vtop___024root__0.cpp Vtop__Dpi.cpp Vtop___024root__Slow.cpp Vtop___024root__0__Slow.cpp Vtop__Syms__Slow.cpp > Vtop__ALL.cpp\ng++ -Os  -I.  -MMD -I/work/.local/opt/oss-cad-suite/share/verilator/include -I/work/.local/opt/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE=\"<Vtop.h>\" -DVM_PREFIX_INCLUDE_DPI=\"<Vtop__Dpi.h>\"      -c -o Vtop__ALL.o Vtop__ALL.cpp\ng++    -rdynamic verilator.o verilated.o verilated_dpi.o verilated_vpi.o verilated_threads.o Vtop__ALL.a   -Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator  -pthread -lpthread -latomic -ldl   -o pulse_top\nrm Vtop__ALL.verilator_deplist.tmp\nmake: Leaving directory '/work/design/immediate_msg/build/pulse_359'\n------------------------------ Captured log call -------------------------------\nINFO     Verilator:runner.py:632 Running command perl /work/.local/opt/oss-cad-suite/bin/verilator -cc --exe -Mdir /work/design/immediate_msg/build/pulse_359 --top-module pulse_top --vpi --public-flat-rw --prefix Vtop -o pulse_top -LDFLAGS '-Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator' --assert -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -j 1 -I/work/design/immediate_msg/rtl -I/work/design/immediate_msg/verif/checkers --timescale 1ns/1ps /work/site-packages/cocotb/share/lib/verilator/verilator.cpp /work/design/immediate_msg/rtl/pulse.sv /work/design/immediate_msg/verif/checkers/pulse_checker.sv /work/design/immediate_msg/rtl/pulse_top.sv in directory /work/design/immediate_msg/build/pulse_359\nINFO     Verilator:runner.py:632 Running command make -j 4 -C /work/design/immediate_msg/build/pulse_359 -f Vtop.mk VM_TRACE=0 in directory /work/design/immediate_msg/build/pulse_359\nINFO     Verilator:runner.py:632 Running command /work/design/immediate_msg/build/pulse_359/pulse_top in directory /work/design/immediate_msg/tests\nERROR    Verilator:runner.py:558 Simulation failed: 1\nERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests.\n=========================== short test summary info ============================\nFAILED ../../../../../work/design/immediate_msg/tests/test_pulse_rtl.py::test_rtl\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 7.37s",
+  "log_errors": [
+   "[50000] %Error: pulse_checker.sv:4: Assertion failed in pulse_top.u_checker.A_never_two: q reached two"
+  ]
+ },
+ "verilator/property": {
+  "ok": false,
+  "first_failure": {
+   "test": "test_rtl",
+   "message": [
+    "AssertionError: pulse_359: the cocotb run failed. From /work/design/property/build/pulse_359/sim.log:",
+    "[50000] %Error: pulse_checker.sv:3: Assertion failed in pulse_top.u_checker.A_never_two: 'assert' failed.",
+    "%Error: /work/design/property/verif/checkers/pulse_checker.sv:3: Verilog $stop",
+    "Aborting...",
+    "50.00ns WARNING  cocotb.regression                  test_pulse_rtl.test_counts failed",
+    "50.00ns INFO     cocotb.regression                  **************************************************************************************",
+    "** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **",
+    "**************************************************************************************",
+    "** test_pulse_rtl.test_counts     FAIL          50.00           0.00      83220.32  **",
+    "** TESTS=1 PASS=0 FAIL=1 SKIP=0                 50.00           0.01       5619.38  **",
+    "- (null):0: Verilog $finish"
+   ],
+   "where": "/work/design/property/tests/test_pulse_rtl.py:20:",
+   "log_errors": [
+    "ERROR    Verilator:runner.py:558 Simulation failed: 1",
+    "ERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "cause": [
+    "ERROR    Verilator:runner.py:558 Simulation failed: 1",
+    "ERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "frames": []
+  },
+  "text": "-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE=\"<Vtop.h>\" -DVM_PREFIX_INCLUDE_DPI=\"<Vtop__Dpi.h>\"      -c -o verilated_threads.o /work/.local/opt/oss-cad-suite/share/verilator/include/verilated_threads.cpp\npython3 /work/.local/opt/oss-cad-suite/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vtop.cpp Vtop___024root__0.cpp Vtop__Dpi.cpp Vtop___024root__Slow.cpp Vtop___024root__0__Slow.cpp Vtop__Syms__Slow.cpp > Vtop__ALL.cpp\ng++ -Os  -I.  -MMD -I/work/.local/opt/oss-cad-suite/share/verilator/include -I/work/.local/opt/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE=\"<Vtop.h>\" -DVM_PREFIX_INCLUDE_DPI=\"<Vtop__Dpi.h>\"      -c -o Vtop__ALL.o Vtop__ALL.cpp\ng++    -rdynamic verilator.o verilated.o verilated_dpi.o verilated_vpi.o verilated_threads.o Vtop__ALL.a   -Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator  -pthread -lpthread -latomic -ldl   -o pulse_top\nrm Vtop__ALL.verilator_deplist.tmp\nmake: Leaving directory '/work/design/property/build/pulse_359'\n------------------------------ Captured log call -------------------------------\nINFO     Verilator:runner.py:632 Running command perl /work/.local/opt/oss-cad-suite/bin/verilator -cc --exe -Mdir /work/design/property/build/pulse_359 --top-module pulse_top --vpi --public-flat-rw --prefix Vtop -o pulse_top -LDFLAGS '-Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator' --assert -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -j 1 -I/work/design/property/rtl -I/work/design/property/verif/checkers --timescale 1ns/1ps /work/site-packages/cocotb/share/lib/verilator/verilator.cpp /work/design/property/rtl/pulse.sv /work/design/property/verif/checkers/pulse_checker.sv /work/design/property/rtl/pulse_top.sv in directory /work/design/property/build/pulse_359\nINFO     Verilator:runner.py:632 Running command make -j 4 -C /work/design/property/build/pulse_359 -f Vtop.mk VM_TRACE=0 in directory /work/design/property/build/pulse_359\nINFO     Verilator:runner.py:632 Running command /work/design/property/build/pulse_359/pulse_top in directory /work/design/property/tests\nERROR    Verilator:runner.py:558 Simulation failed: 1\nERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests.\n=========================== short test summary info ============================\nFAILED ../../../../../work/design/property/tests/test_pulse_rtl.py::test_rtl\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 7.37s",
+  "log_errors": [
+   "[50000] %Error: pulse_checker.sv:3: Assertion failed in pulse_top.u_checker.A_never_two: 'assert' failed."
+  ]
+ },
+ "verilator/property_msg": {
+  "ok": false,
+  "first_failure": {
+   "test": "test_rtl",
+   "message": [
+    "AssertionError: pulse_359: the cocotb run failed. From /work/design/property_msg/build/pulse_359/sim.log:",
+    "[50000] %Error: pulse_checker.sv:3: Assertion failed in pulse_top.u_checker.A_never_two: q reached two",
+    "%Error: /work/design/property_msg/verif/checkers/pulse_checker.sv:3: Verilog $stop",
+    "Aborting...",
+    "50.00ns WARNING  cocotb.regression                  test_pulse_rtl.test_counts failed",
+    "50.00ns INFO     cocotb.regression                  **************************************************************************************",
+    "** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **",
+    "**************************************************************************************",
+    "** test_pulse_rtl.test_counts     FAIL          50.00           0.00      85598.04  **",
+    "** TESTS=1 PASS=0 FAIL=1 SKIP=0                 50.00           0.01       5848.17  **",
+    "- (null):0: Verilog $finish"
+   ],
+   "where": "/work/design/property_msg/tests/test_pulse_rtl.py:20:",
+   "log_errors": [
+    "ERROR    Verilator:runner.py:558 Simulation failed: 1",
+    "ERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "cause": [
+    "ERROR    Verilator:runner.py:558 Simulation failed: 1",
+    "ERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "frames": []
+  },
+  "text": "unused-variable  -DVM_PREFIX_INCLUDE=\"<Vtop.h>\" -DVM_PREFIX_INCLUDE_DPI=\"<Vtop__Dpi.h>\"      -c -o verilated_threads.o /work/.local/opt/oss-cad-suite/share/verilator/include/verilated_threads.cpp\npython3 /work/.local/opt/oss-cad-suite/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vtop.cpp Vtop___024root__0.cpp Vtop__Dpi.cpp Vtop___024root__Slow.cpp Vtop___024root__0__Slow.cpp Vtop__Syms__Slow.cpp > Vtop__ALL.cpp\ng++ -Os  -I.  -MMD -I/work/.local/opt/oss-cad-suite/share/verilator/include -I/work/.local/opt/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE=\"<Vtop.h>\" -DVM_PREFIX_INCLUDE_DPI=\"<Vtop__Dpi.h>\"      -c -o Vtop__ALL.o Vtop__ALL.cpp\ng++    -rdynamic verilator.o verilated.o verilated_dpi.o verilated_vpi.o verilated_threads.o Vtop__ALL.a   -Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator  -pthread -lpthread -latomic -ldl   -o pulse_top\nrm Vtop__ALL.verilator_deplist.tmp\nmake: Leaving directory '/work/design/property_msg/build/pulse_359'\n------------------------------ Captured log call -------------------------------\nINFO     Verilator:runner.py:632 Running command perl /work/.local/opt/oss-cad-suite/bin/verilator -cc --exe -Mdir /work/design/property_msg/build/pulse_359 --top-module pulse_top --vpi --public-flat-rw --prefix Vtop -o pulse_top -LDFLAGS '-Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator' --assert -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -j 1 -I/work/design/property_msg/rtl -I/work/design/property_msg/verif/checkers --timescale 1ns/1ps /work/site-packages/cocotb/share/lib/verilator/verilator.cpp /work/design/property_msg/rtl/pulse.sv /work/design/property_msg/verif/checkers/pulse_checker.sv /work/design/property_msg/rtl/pulse_top.sv in directory /work/design/property_msg/build/pulse_359\nINFO     Verilator:runner.py:632 Running command make -j 4 -C /work/design/property_msg/build/pulse_359 -f Vtop.mk VM_TRACE=0 in directory /work/design/property_msg/build/pulse_359\nINFO     Verilator:runner.py:632 Running command /work/design/property_msg/build/pulse_359/pulse_top in directory /work/design/property_msg/tests\nERROR    Verilator:runner.py:558 Simulation failed: 1\nERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests.\n=========================== short test summary info ============================\nFAILED ../../../../../work/design/property_msg/tests/test_pulse_rtl.py::test_rtl\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 7.21s",
+  "log_errors": [
+   "[50000] %Error: pulse_checker.sv:3: Assertion failed in pulse_top.u_checker.A_never_two: q reached two"
+  ]
+ },
+ "verilator/error": {
+  "ok": false,
+  "first_failure": {
+   "test": "test_rtl",
+   "message": [
+    "AssertionError: pulse_359: the cocotb run failed. From /work/design/error/build/pulse_359/sim.log:",
+    "[50000] %Error: pulse_checker.sv:4: Assertion failed in pulse_top.u_checker: q reached two",
+    "%Error: /work/design/error/verif/checkers/pulse_checker.sv:4: Verilog $stop",
+    "Aborting...",
+    "50.00ns WARNING  cocotb.regression                  test_pulse_rtl.test_counts failed",
+    "50.00ns INFO     cocotb.regression                  **************************************************************************************",
+    "** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **",
+    "**************************************************************************************",
+    "** test_pulse_rtl.test_counts     FAIL          50.00           0.00      87308.58  **",
+    "** TESTS=1 PASS=0 FAIL=1 SKIP=0                 50.00           0.01       5868.46  **",
+    "- (null):0: Verilog $finish"
+   ],
+   "where": "/work/design/error/tests/test_pulse_rtl.py:20:",
+   "log_errors": [
+    "/work/design/error/tests/test_pulse_rtl.py:20:",
+    "sources = [PosixPath('/work/design/error/rtl/pulse.sv'), PosixPath('/work/...'), PosixPath('/work/design/error/rtl/pulse_top.sv')]",
+    "test_dir = PosixPath('/work/design/error/tests')",
+    "build_root = PosixPath('/work/design/error/build')",
+    "make: Entering directory '/work/design/error/build/pulse_359'"
+   ],
+   "cause": [
+    "make: Entering directory '/work/design/error/build/pulse_359'",
+    "make: Leaving directory '/work/design/error/build/pulse_359'",
+    "INFO     Verilator:runner.py:632 Running command perl /work/.local/opt/oss-cad-suite/bin/verilator -cc --exe -Mdir /work/design/error/build/pulse_359 --top-module pulse_top --vpi --public-flat-rw --prefix Vtop -o pulse_top -LDFLAGS '-Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/co",
+    "INFO     Verilator:runner.py:632 Running command make -j 4 -C /work/design/error/build/pulse_359 -f Vtop.mk VM_TRACE=0 in directory /work/design/error/build/pulse_359",
+    "INFO     Verilator:runner.py:632 Running command /work/design/error/build/pulse_359/pulse_top in directory /work/design/error/tests",
+    "ERROR    Verilator:runner.py:558 Simulation failed: 1",
+    "ERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "frames": []
+  },
+  "text": "ized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE=\"<Vtop.h>\" -DVM_PREFIX_INCLUDE_DPI=\"<Vtop__Dpi.h>\"      -c -o verilated_threads.o /work/.local/opt/oss-cad-suite/share/verilator/include/verilated_threads.cpp\npython3 /work/.local/opt/oss-cad-suite/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vtop.cpp Vtop___024root__0.cpp Vtop__Dpi.cpp Vtop___024root__Slow.cpp Vtop___024root__0__Slow.cpp Vtop__Syms__Slow.cpp > Vtop__ALL.cpp\ng++ -Os  -I.  -MMD -I/work/.local/opt/oss-cad-suite/share/verilator/include -I/work/.local/opt/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE=\"<Vtop.h>\" -DVM_PREFIX_INCLUDE_DPI=\"<Vtop__Dpi.h>\"      -c -o Vtop__ALL.o Vtop__ALL.cpp\ng++    -rdynamic verilator.o verilated.o verilated_dpi.o verilated_vpi.o verilated_threads.o Vtop__ALL.a   -Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator  -pthread -lpthread -latomic -ldl   -o pulse_top\nrm Vtop__ALL.verilator_deplist.tmp\nmake: Leaving directory '/work/design/error/build/pulse_359'\n------------------------------ Captured log call -------------------------------\nINFO     Verilator:runner.py:632 Running command perl /work/.local/opt/oss-cad-suite/bin/verilator -cc --exe -Mdir /work/design/error/build/pulse_359 --top-module pulse_top --vpi --public-flat-rw --prefix Vtop -o pulse_top -LDFLAGS '-Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator' --assert -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -j 1 -I/work/design/error/rtl -I/work/design/error/verif/checkers --timescale 1ns/1ps /work/site-packages/cocotb/share/lib/verilator/verilator.cpp /work/design/error/rtl/pulse.sv /work/design/error/verif/checkers/pulse_checker.sv /work/design/error/rtl/pulse_top.sv in directory /work/design/error/build/pulse_359\nINFO     Verilator:runner.py:632 Running command make -j 4 -C /work/design/error/build/pulse_359 -f Vtop.mk VM_TRACE=0 in directory /work/design/error/build/pulse_359\nINFO     Verilator:runner.py:632 Running command /work/design/error/build/pulse_359/pulse_top in directory /work/design/error/tests\nERROR    Verilator:runner.py:558 Simulation failed: 1\nERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests.\n=========================== short test summary info ============================\nFAILED ../../../../../work/design/error/tests/test_pulse_rtl.py::test_rtl\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 7.40s",
+  "log_errors": [
+   "[50000] %Error: pulse_checker.sv:4: Assertion failed in pulse_top.u_checker: q reached two"
+  ]
+ },
+ "icarus/error": {
+  "ok": true,
+  "first_failure": null,
+  "text": ".                                                                        [100%]\n1 passed in 0.66s",
+  "log_errors": [
+   "ERROR: /work/design/error/verif/checkers/pulse_checker.sv:4: q reached two",
+   "ERROR: /work/design/error/verif/checkers/pulse_checker.sv:4: q reached two"
+  ]
+ },
+ "verilator/fatal": {
+  "ok": false,
+  "first_failure": {
+   "test": "test_rtl",
+   "message": [
+    "AssertionError: pulse_359: the cocotb run failed. From /work/design/fatal/build/pulse_359/sim.log:",
+    "[50000] %Fatal: pulse_checker.sv:4: Assertion failed in pulse_top.u_checker: q reached two",
+    "%Error: /work/design/fatal/verif/checkers/pulse_checker.sv:4: Verilog $stop",
+    "Aborting...",
+    "50.00ns WARNING  cocotb.regression                  test_pulse_rtl.test_counts failed",
+    "50.00ns INFO     cocotb.regression                  **************************************************************************************",
+    "** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **",
+    "**************************************************************************************",
+    "** test_pulse_rtl.test_counts     FAIL          50.00           0.00      88115.63  **",
+    "** TESTS=1 PASS=0 FAIL=1 SKIP=0                 50.00           0.01       5625.56  **",
+    "- (null):0: Verilog $finish"
+   ],
+   "where": "/work/design/fatal/tests/test_pulse_rtl.py:20:",
+   "log_errors": [
+    "ERROR    Verilator:runner.py:558 Simulation failed: 1",
+    "ERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "cause": [
+    "make: Entering directory '/work/design/fatal/build/pulse_359'",
+    "make: Leaving directory '/work/design/fatal/build/pulse_359'",
+    "INFO     Verilator:runner.py:632 Running command perl /work/.local/opt/oss-cad-suite/bin/verilator -cc --exe -Mdir /work/design/fatal/build/pulse_359 --top-module pulse_top --vpi --public-flat-rw --prefix Vtop -o pulse_top -LDFLAGS '-Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/co",
+    "INFO     Verilator:runner.py:632 Running command make -j 4 -C /work/design/fatal/build/pulse_359 -f Vtop.mk VM_TRACE=0 in directory /work/design/fatal/build/pulse_359",
+    "INFO     Verilator:runner.py:632 Running command /work/design/fatal/build/pulse_359/pulse_top in directory /work/design/fatal/tests",
+    "ERROR    Verilator:runner.py:558 Simulation failed: 1",
+    "ERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "frames": []
+  },
+  "text": "ized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE=\"<Vtop.h>\" -DVM_PREFIX_INCLUDE_DPI=\"<Vtop__Dpi.h>\"      -c -o verilated_threads.o /work/.local/opt/oss-cad-suite/share/verilator/include/verilated_threads.cpp\npython3 /work/.local/opt/oss-cad-suite/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vtop.cpp Vtop___024root__0.cpp Vtop__Dpi.cpp Vtop___024root__Slow.cpp Vtop___024root__0__Slow.cpp Vtop__Syms__Slow.cpp > Vtop__ALL.cpp\ng++ -Os  -I.  -MMD -I/work/.local/opt/oss-cad-suite/share/verilator/include -I/work/.local/opt/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE=\"<Vtop.h>\" -DVM_PREFIX_INCLUDE_DPI=\"<Vtop__Dpi.h>\"      -c -o Vtop__ALL.o Vtop__ALL.cpp\ng++    -rdynamic verilator.o verilated.o verilated_dpi.o verilated_vpi.o verilated_threads.o Vtop__ALL.a   -Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator  -pthread -lpthread -latomic -ldl   -o pulse_top\nrm Vtop__ALL.verilator_deplist.tmp\nmake: Leaving directory '/work/design/fatal/build/pulse_359'\n------------------------------ Captured log call -------------------------------\nINFO     Verilator:runner.py:632 Running command perl /work/.local/opt/oss-cad-suite/bin/verilator -cc --exe -Mdir /work/design/fatal/build/pulse_359 --top-module pulse_top --vpi --public-flat-rw --prefix Vtop -o pulse_top -LDFLAGS '-Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator' --assert -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -j 1 -I/work/design/fatal/rtl -I/work/design/fatal/verif/checkers --timescale 1ns/1ps /work/site-packages/cocotb/share/lib/verilator/verilator.cpp /work/design/fatal/rtl/pulse.sv /work/design/fatal/verif/checkers/pulse_checker.sv /work/design/fatal/rtl/pulse_top.sv in directory /work/design/fatal/build/pulse_359\nINFO     Verilator:runner.py:632 Running command make -j 4 -C /work/design/fatal/build/pulse_359 -f Vtop.mk VM_TRACE=0 in directory /work/design/fatal/build/pulse_359\nINFO     Verilator:runner.py:632 Running command /work/design/fatal/build/pulse_359/pulse_top in directory /work/design/fatal/tests\nERROR    Verilator:runner.py:558 Simulation failed: 1\nERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests.\n=========================== short test summary info ============================\nFAILED ../../../../../work/design/fatal/tests/test_pulse_rtl.py::test_rtl\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 7.44s",
+  "log_errors": [
+   "[50000] %Fatal: pulse_checker.sv:4: Assertion failed in pulse_top.u_checker: q reached two"
+  ]
+ },
+ "icarus/fatal": {
+  "ok": false,
+  "first_failure": {
+   "test": "test_rtl",
+   "message": [
+    "AssertionError: pulse_359: the cocotb run failed. From /work/design/fatal/build/pulse_359/sim.log:",
+    "50.00ns WARNING  cocotb.regression                  test_pulse_rtl.test_counts failed",
+    "50.00ns INFO     cocotb.regression                  **************************************************************************************",
+    "** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **",
+    "**************************************************************************************",
+    "** test_pulse_rtl.test_counts     FAIL          50.00           0.00      47858.33  **",
+    "** TESTS=1 PASS=0 FAIL=1 SKIP=0                 50.00           0.01       5536.60  **",
+    "FATAL: /work/design/fatal/verif/checkers/pulse_checker.sv:4: q reached two",
+    "Time: 50000  Scope: pulse_top.u_checker"
+   ],
+   "where": "/work/design/fatal/tests/test_pulse_rtl.py:20:",
+   "log_errors": [
+    "ERROR    Icarus:runner.py:558 Simulation failed: 1",
+    "ERROR    Icarus:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "cause": [
+    "INFO     Icarus:runner.py:632 Running command iverilog -o /work/design/fatal/build/pulse_359/sim.vvp -s pulse_top -g2012 -g2012 -I/work/design/fatal/rtl -I/work/design/fatal/verif/checkers -f /work/design/fatal/build/pulse_359/cmds.f /work/design/fatal/rtl/pulse.sv /work/design/fatal/verif/checkers/",
+    "INFO     Icarus:runner.py:632 Running command vvp -M /work/site-packages/cocotb/libs -m libcocotbvpi_icarus /work/design/fatal/build/pulse_359/sim.vvp -none in directory /work/design/fatal/tests",
+    "ERROR    Icarus:runner.py:558 Simulation failed: 1",
+    "ERROR    Icarus:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "frames": []
+  },
+  "text": "              timescale=(\"1ns\", \"1ps\"), results_xml=str(build_dir / \"results.xml\"),\n                                   log_file=build_dir / \"sim.log\", plusargs=plus)\n        except SystemExit:\n            if lockstep:\n                raise LockstepDone() from None\n            collect_results(build_dir, seed)         # a failing run is evidence too: the gate reads the failures\n            # cocotb's runner exits with only \"Failed n of m tests\"; the failing assertions and tracebacks are in the\n            # simulator log, which lives in a scratch directory the caller never sees. Say what they are.\n>           raise AssertionError(f\"{name}: the cocotb run failed. From {build_dir / 'sim.log'}:\\n\"\n                                 + failure_excerpt(build_dir / \"sim.log\")) from None\nE           AssertionError: pulse_359: the cocotb run failed. From /work/design/fatal/build/pulse_359/sim.log:\nE               50.00ns WARNING  cocotb.regression                  test_pulse_rtl.test_counts failed\nE               50.00ns INFO     cocotb.regression                  **************************************************************************************\nE                                                                   ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **\nE                                                                   **************************************************************************************\nE                                                                   ** test_pulse_rtl.test_counts     FAIL          50.00           0.00      47858.33  **\nE                                                                   ** TESTS=1 PASS=0 FAIL=1 SKIP=0                 50.00           0.01       5536.60  **\nE           FATAL: /work/design/fatal/verif/checkers/pulse_checker.sv:4: q reached two\nE                  Time: 50000  Scope: pulse_top.u_checker\n\nflow/cocotb_run.py:252: AssertionError\n------------------------------ Captured log call -------------------------------\nINFO     Icarus:runner.py:632 Running command iverilog -o /work/design/fatal/build/pulse_359/sim.vvp -s pulse_top -g2012 -g2012 -I/work/design/fatal/rtl -I/work/design/fatal/verif/checkers -f /work/design/fatal/build/pulse_359/cmds.f /work/design/fatal/rtl/pulse.sv /work/design/fatal/verif/checkers/pulse_checker.sv /work/design/fatal/rtl/pulse_top.sv in directory /work/design/fatal/build/pulse_359\nINFO     Icarus:runner.py:632 Running command vvp -M /work/site-packages/cocotb/libs -m libcocotbvpi_icarus /work/design/fatal/build/pulse_359/sim.vvp -none in directory /work/design/fatal/tests\nERROR    Icarus:runner.py:558 Simulation failed: 1\nERROR    Icarus:runner.py:572 ERROR: Failed 1 of 1 tests.\n=========================== short test summary info ============================\nFAILED ../../../../../work/design/fatal/tests/test_pulse_rtl.py::test_rtl\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.62s",
+  "log_errors": [
+   "FATAL: /work/design/fatal/verif/checkers/pulse_checker.sv:4: q reached two"
+  ]
+ },
+ "icarus/assert": {
+  "ok": true,
+  "first_failure": null,
+  "text": ".                                                                        [100%]\n1 passed in 0.64s",
+  "log_errors": [
+   "ERROR: /work/design/assert/verif/checkers/pulse_checker.sv:4: ",
+   "ERROR: /work/design/assert/verif/checkers/pulse_checker.sv:4: "
+  ]
+ },
+ "icarus/assert_fatal": {
+  "ok": false,
+  "first_failure": {
+   "test": "test_rtl",
+   "message": [
+    "AssertionError: pulse_359: the cocotb run failed. From /work/design/assert_fatal/build/pulse_359/sim.log:",
+    "50.00ns WARNING  cocotb.regression                  test_pulse_rtl.test_counts failed",
+    "50.00ns INFO     cocotb.regression                  **************************************************************************************",
+    "** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **",
+    "**************************************************************************************",
+    "** test_pulse_rtl.test_counts     FAIL          50.00           0.00      50075.26  **",
+    "** TESTS=1 PASS=0 FAIL=1 SKIP=0                 50.00           0.01       5636.29  **",
+    "FATAL: /work/design/assert_fatal/verif/checkers/pulse_checker.sv:4: q reached two",
+    "Time: 50000  Scope: pulse_top.u_checker"
+   ],
+   "where": "/work/design/assert_fatal/tests/test_pulse_rtl.py:20:",
+   "log_errors": [
+    "ERROR    Icarus:runner.py:558 Simulation failed: 1",
+    "ERROR    Icarus:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "cause": [
+    "INFO     Icarus:runner.py:632 Running command iverilog -o /work/design/assert_fatal/build/pulse_359/sim.vvp -s pulse_top -g2012 -g2012 -I/work/design/assert_fatal/rtl -I/work/design/assert_fatal/verif/checkers -f /work/design/assert_fatal/build/pulse_359/cmds.f /work/design/assert_fatal/rtl/pulse.sv",
+    "INFO     Icarus:runner.py:632 Running command vvp -M /work/site-packages/cocotb/libs -m libcocotbvpi_icarus /work/design/assert_fatal/build/pulse_359/sim.vvp -none in directory /work/design/assert_fatal/tests",
+    "ERROR    Icarus:runner.py:558 Simulation failed: 1",
+    "ERROR    Icarus:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "frames": []
+  },
+  "text": "                            log_file=build_dir / \"sim.log\", plusargs=plus)\n        except SystemExit:\n            if lockstep:\n                raise LockstepDone() from None\n            collect_results(build_dir, seed)         # a failing run is evidence too: the gate reads the failures\n            # cocotb's runner exits with only \"Failed n of m tests\"; the failing assertions and tracebacks are in the\n            # simulator log, which lives in a scratch directory the caller never sees. Say what they are.\n>           raise AssertionError(f\"{name}: the cocotb run failed. From {build_dir / 'sim.log'}:\\n\"\n                                 + failure_excerpt(build_dir / \"sim.log\")) from None\nE           AssertionError: pulse_359: the cocotb run failed. From /work/design/assert_fatal/build/pulse_359/sim.log:\nE               50.00ns WARNING  cocotb.regression                  test_pulse_rtl.test_counts failed\nE               50.00ns INFO     cocotb.regression                  **************************************************************************************\nE                                                                   ** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **\nE                                                                   **************************************************************************************\nE                                                                   ** test_pulse_rtl.test_counts     FAIL          50.00           0.00      50075.26  **\nE                                                                   ** TESTS=1 PASS=0 FAIL=1 SKIP=0                 50.00           0.01       5636.29  **\nE           FATAL: /work/design/assert_fatal/verif/checkers/pulse_checker.sv:4: q reached two\nE                  Time: 50000  Scope: pulse_top.u_checker\n\nflow/cocotb_run.py:252: AssertionError\n------------------------------ Captured log call -------------------------------\nINFO     Icarus:runner.py:632 Running command iverilog -o /work/design/assert_fatal/build/pulse_359/sim.vvp -s pulse_top -g2012 -g2012 -I/work/design/assert_fatal/rtl -I/work/design/assert_fatal/verif/checkers -f /work/design/assert_fatal/build/pulse_359/cmds.f /work/design/assert_fatal/rtl/pulse.sv /work/design/assert_fatal/verif/checkers/pulse_checker.sv /work/design/assert_fatal/rtl/pulse_top.sv in directory /work/design/assert_fatal/build/pulse_359\nINFO     Icarus:runner.py:632 Running command vvp -M /work/site-packages/cocotb/libs -m libcocotbvpi_icarus /work/design/assert_fatal/build/pulse_359/sim.vvp -none in directory /work/design/assert_fatal/tests\nERROR    Icarus:runner.py:558 Simulation failed: 1\nERROR    Icarus:runner.py:572 ERROR: Failed 1 of 1 tests.\n=========================== short test summary info ============================\nFAILED ../../../../../work/design/assert_fatal/tests/test_pulse_rtl.py::test_rtl\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.63s",
+  "log_errors": [
+   "FATAL: /work/design/assert_fatal/verif/checkers/pulse_checker.sv:4: q reached two"
+  ]
+ },
+ "verilator/in_rtl": {
+  "ok": false,
+  "first_failure": {
+   "test": "test_rtl",
+   "message": [
+    "AssertionError: pulse_359: the cocotb run failed. From /work/design/in_rtl/build/pulse_359/sim.log:",
+    "[50000] %Error: pulse.sv:7: Assertion failed in pulse_top.u_pulse.A_never_two: 'assert' failed.",
+    "%Error: /work/design/in_rtl/rtl/pulse.sv:7: Verilog $stop",
+    "Aborting...",
+    "50.00ns WARNING  cocotb.regression                  test_pulse_rtl.test_counts failed",
+    "50.00ns INFO     cocotb.regression                  **************************************************************************************",
+    "** TEST                          STATUS  SIM TIME (ns)  REAL TIME (s)  RATIO (ns/s) **",
+    "**************************************************************************************",
+    "** test_pulse_rtl.test_counts     FAIL          50.00           0.00      87820.44  **",
+    "** TESTS=1 PASS=0 FAIL=1 SKIP=0                 50.00           0.01       6067.80  **",
+    "- (null):0: Verilog $finish"
+   ],
+   "where": "/work/design/in_rtl/tests/test_pulse_rtl.py:20:",
+   "log_errors": [
+    "ERROR    Verilator:runner.py:558 Simulation failed: 1",
+    "ERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "cause": [
+    "ERROR    Verilator:runner.py:558 Simulation failed: 1",
+    "ERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests."
+   ],
+   "frames": []
+  },
+  "text": "sed-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE=\"<Vtop.h>\" -DVM_PREFIX_INCLUDE_DPI=\"<Vtop__Dpi.h>\"      -c -o verilated_threads.o /work/.local/opt/oss-cad-suite/share/verilator/include/verilated_threads.cpp\npython3 /work/.local/opt/oss-cad-suite/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vtop.cpp Vtop___024root__0.cpp Vtop__Dpi.cpp Vtop___024root__Slow.cpp Vtop___024root__0__Slow.cpp Vtop__Syms__Slow.cpp > Vtop__ALL.cpp\ng++ -Os  -I.  -MMD -I/work/.local/opt/oss-cad-suite/share/verilator/include -I/work/.local/opt/oss-cad-suite/share/verilator/include/vltstd -DVERILATOR=1 -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TIMING=0 -DVM_DPI=1 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -DVM_TRACE_SAIF=0 -DVM_VPI=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-int-in-bool-context -Wno-shadow -Wno-sign-compare -Wno-subobject-linkage -Wno-tautological-compare -Wno-uninitialized -Wno-unused-but-set-parameter -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable  -DVM_PREFIX_INCLUDE=\"<Vtop.h>\" -DVM_PREFIX_INCLUDE_DPI=\"<Vtop__Dpi.h>\"      -c -o Vtop__ALL.o Vtop__ALL.cpp\ng++    -rdynamic verilator.o verilated.o verilated_dpi.o verilated_vpi.o verilated_threads.o Vtop__ALL.a   -Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator  -pthread -lpthread -latomic -ldl   -o pulse_top\nrm Vtop__ALL.verilator_deplist.tmp\nmake: Leaving directory '/work/design/in_rtl/build/pulse_359'\n------------------------------ Captured log call -------------------------------\nINFO     Verilator:runner.py:632 Running command perl /work/.local/opt/oss-cad-suite/bin/verilator -cc --exe -Mdir /work/design/in_rtl/build/pulse_359 --top-module pulse_top --vpi --public-flat-rw --prefix Vtop -o pulse_top -LDFLAGS '-Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator' --assert -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -j 1 -I/work/design/in_rtl/rtl -I/work/design/in_rtl/verif/checkers --timescale 1ns/1ps /work/site-packages/cocotb/share/lib/verilator/verilator.cpp /work/design/in_rtl/rtl/pulse.sv /work/design/in_rtl/verif/checkers/pulse_checker.sv /work/design/in_rtl/rtl/pulse_top.sv in directory /work/design/in_rtl/build/pulse_359\nINFO     Verilator:runner.py:632 Running command make -j 4 -C /work/design/in_rtl/build/pulse_359 -f Vtop.mk VM_TRACE=0 in directory /work/design/in_rtl/build/pulse_359\nINFO     Verilator:runner.py:632 Running command /work/design/in_rtl/build/pulse_359/pulse_top in directory /work/design/in_rtl/tests\nERROR    Verilator:runner.py:558 Simulation failed: 1\nERROR    Verilator:runner.py:572 ERROR: Failed 1 of 1 tests.\n=========================== short test summary info ============================\nFAILED ../../../../../work/design/in_rtl/tests/test_pulse_rtl.py::test_rtl\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 7.25s",
+  "log_errors": [
+   "[50000] %Error: pulse.sv:7: Assertion failed in pulse_top.u_pulse.A_never_two: 'assert' failed."
+  ]
+ },
+ "verilator/syntax": {
+  "ok": false,
+  "first_failure": {
+   "test": "test_rtl",
+   "message": [
+    "subprocess.CalledProcessError: Command '['perl', '/work/.local/opt/oss-cad-suite/bin/verilator', '-cc', '--exe', '-Mdir', '/work/design/syntax/build/pulse_359', '--top-module', 'pulse_top', '--vpi', '--public-flat-rw', '--prefix', 'Vtop', '-o', 'pulse_top', '-LDFLAGS', '-Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator', '--assert', '-Wno-fatal', '-Wno-lint', '-Wno-style', '-Wno-TIMESCALEMOD', '-j', '1', '-I/work/design/syntax/rtl', '-I/work/design/syntax/verif/checkers', '--timescale', '1ns/1ps', '/work/site-packages/cocotb/share/lib/verilator/"
+   ],
+   "where": "/work/design/syntax/tests/test_pulse_rtl.py:20:",
+   "log_errors": [
+    "%Error: /work/design/syntax/verif/checkers/pulse_checker.sv:3:84: syntax error, unexpected ')'",
+    "3 |   A_never_two: assert property (@(posedge clk) disable iff (rst) q != 2'd2) else ;;) $error(\"assertion\");",
+    "%Error: Exiting due to 1 error(s)"
+   ],
+   "cause": [
+    "%Error: /work/design/syntax/verif/checkers/pulse_checker.sv:3:84: syntax error, unexpected ')'",
+    "3 |   A_never_two: assert property (@(posedge clk) disable iff (rst) q != 2'd2) else ;;) $error(\"assertion\");",
+    "%Error: Exiting due to 1 error(s)",
+    "INFO     Verilator:runner.py:632 Running command perl /work/.local/opt/oss-cad-suite/bin/verilator -cc --exe -Mdir /work/design/syntax/build/pulse_359 --top-module pulse_top --vpi --public-flat-rw --prefix Vtop -o pulse_top -LDFLAGS '-Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/c"
+   ],
+   "frames": []
+  },
+  "text": " _communicate already populated the output so\n                    # far into the TimeoutExpired exception.\n                    process.wait()\n                raise\n            except:  # Including KeyboardInterrupt, communicate handled that.\n                process.kill()\n                # We don't call process.wait() as .__exit__ does that for us.\n                raise\n            retcode = process.poll()\n            if check and retcode:\n>               raise CalledProcessError(retcode, process.args,\n                                         output=stdout, stderr=stderr)\nE               subprocess.CalledProcessError: Command '['perl', '/work/.local/opt/oss-cad-suite/bin/verilator', '-cc', '--exe', '-Mdir', '/work/design/syntax/build/pulse_359', '--top-module', 'pulse_top', '--vpi', '--public-flat-rw', '--prefix', 'Vtop', '-o', 'pulse_top', '-LDFLAGS', '-Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator', '--assert', '-Wno-fatal', '-Wno-lint', '-Wno-style', '-Wno-TIMESCALEMOD', '-j', '1', '-I/work/design/syntax/rtl', '-I/work/design/syntax/verif/checkers', '--timescale', '1ns/1ps', '/work/site-packages/cocotb/share/lib/verilator/verilator.cpp', '/work/design/syntax/rtl/pulse.sv', '/work/design/syntax/verif/checkers/pulse_checker.sv', '/work/design/syntax/rtl/pulse_top.sv']' returned non-zero exit status 1.\n\n/usr/lib/python3.12/subprocess.py:571: CalledProcessError\n----------------------------- Captured stderr call -----------------------------\n%Error: /work/design/syntax/verif/checkers/pulse_checker.sv:3:84: syntax error, unexpected ')'\n    3 |   A_never_two: assert property (@(posedge clk) disable iff (rst) q != 2'd2) else ;;) $error(\"assertion\");\n      |                                                                                    ^\n        ... See the manual at https://verilator.org/verilator_doc.html?v=5.055 for more assistance.\n%Error: Exiting due to 1 error(s)\n------------------------------ Captured log call -------------------------------\nINFO     Verilator:runner.py:632 Running command perl /work/.local/opt/oss-cad-suite/bin/verilator -cc --exe -Mdir /work/design/syntax/build/pulse_359 --top-module pulse_top --vpi --public-flat-rw --prefix Vtop -o pulse_top -LDFLAGS '-Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator' --assert -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -j 1 -I/work/design/syntax/rtl -I/work/design/syntax/verif/checkers --timescale 1ns/1ps /work/site-packages/cocotb/share/lib/verilator/verilator.cpp /work/design/syntax/rtl/pulse.sv /work/design/syntax/verif/checkers/pulse_checker.sv /work/design/syntax/rtl/pulse_top.sv in directory /work/design/syntax/build/pulse_359\n=========================== short test summary info ============================\nFAILED ../../../../../work/design/syntax/tests/test_pulse_rtl.py::test_rtl\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.41s",
+  "log_errors": []
+ },
+ "icarus/syntax": {
+  "ok": false,
+  "first_failure": {
+   "test": "test_rtl",
+   "message": [
+    "subprocess.CalledProcessError: Command '['iverilog', '-o', '/work/design/syntax/build/pulse_359/sim.vvp', '-s', 'pulse_top', '-g2012', '-g2012', '-I/work/design/syntax/rtl', '-I/work/design/syntax/verif/checkers', '-f', '/work/design/syntax/build/pulse_359/cmds.f', '/work/design/syntax/rtl/pulse.sv', '/work/design/syntax/verif/checkers/pulse_checker.sv', '/work/design/syntax/rtl/pulse_top.sv']' returned non-zero exit status 3."
+   ],
+   "where": "/work/design/syntax/tests/test_pulse_rtl.py:20:",
+   "log_errors": [
+    "/work/design/syntax/verif/checkers/pulse_checker.sv:3: syntax error",
+    "/work/design/syntax/verif/checkers/pulse_checker.sv:3: error: Invalid module item."
+   ],
+   "cause": [
+    "/work/design/syntax/verif/checkers/pulse_checker.sv:3: sorry: concurrent_assertion_item not supported. Try -gno-assertions or -gsupported-assertions to turn this message off.",
+    "/work/design/syntax/verif/checkers/pulse_checker.sv:3: syntax error",
+    "/work/design/syntax/verif/checkers/pulse_checker.sv:3: error: Invalid module item.",
+    "INFO     Icarus:runner.py:632 Running command iverilog -o /work/design/syntax/build/pulse_359/sim.vvp -s pulse_top -g2012 -g2012 -I/work/design/syntax/rtl -I/work/design/syntax/verif/checkers -f /work/design/syntax/build/pulse_359/cmds.f /work/design/syntax/rtl/pulse.sv /work/design/syntax/verif/che"
+   ],
+   "frames": []
+  },
+  "text": "tdout'] = PIPE\n            kwargs['stderr'] = PIPE\n    \n        with Popen(*popenargs, **kwargs) as process:\n            try:\n                stdout, stderr = process.communicate(input, timeout=timeout)\n            except TimeoutExpired as exc:\n                process.kill()\n                if _mswindows:\n                    # Windows accumulates the output in a single blocking\n                    # read() call run on child threads, with the timeout\n                    # being done in a join() on those threads.  communicate()\n                    # _after_ kill() is required to collect that and add it\n                    # to the exception.\n                    exc.stdout, exc.stderr = process.communicate()\n                else:\n                    # POSIX _communicate already populated the output so\n                    # far into the TimeoutExpired exception.\n                    process.wait()\n                raise\n            except:  # Including KeyboardInterrupt, communicate handled that.\n                process.kill()\n                # We don't call process.wait() as .__exit__ does that for us.\n                raise\n            retcode = process.poll()\n            if check and retcode:\n>               raise CalledProcessError(retcode, process.args,\n                                         output=stdout, stderr=stderr)\nE               subprocess.CalledProcessError: Command '['iverilog', '-o', '/work/design/syntax/build/pulse_359/sim.vvp', '-s', 'pulse_top', '-g2012', '-g2012', '-I/work/design/syntax/rtl', '-I/work/design/syntax/verif/checkers', '-f', '/work/design/syntax/build/pulse_359/cmds.f', '/work/design/syntax/rtl/pulse.sv', '/work/design/syntax/verif/checkers/pulse_checker.sv', '/work/design/syntax/rtl/pulse_top.sv']' returned non-zero exit status 3.\n\n/usr/lib/python3.12/subprocess.py:571: CalledProcessError\n----------------------------- Captured stderr call -----------------------------\n/work/design/syntax/verif/checkers/pulse_checker.sv:3: sorry: concurrent_assertion_item not supported. Try -gno-assertions or -gsupported-assertions to turn this message off.\n/work/design/syntax/verif/checkers/pulse_checker.sv:3: syntax error\n/work/design/syntax/verif/checkers/pulse_checker.sv:3: error: Invalid module item.\n------------------------------ Captured log call -------------------------------\nINFO     Icarus:runner.py:632 Running command iverilog -o /work/design/syntax/build/pulse_359/sim.vvp -s pulse_top -g2012 -g2012 -I/work/design/syntax/rtl -I/work/design/syntax/verif/checkers -f /work/design/syntax/build/pulse_359/cmds.f /work/design/syntax/rtl/pulse.sv /work/design/syntax/verif/checkers/pulse_checker.sv /work/design/syntax/rtl/pulse_top.sv in directory /work/design/syntax/build/pulse_359\n=========================== short test summary info ============================\nFAILED ../../../../../work/design/syntax/tests/test_pulse_rtl.py::test_rtl\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.32s",
+  "log_errors": []
+ },
+ "verilator/unknown_module": {
+  "ok": false,
+  "first_failure": {
+   "test": "test_rtl",
+   "message": [
+    "subprocess.CalledProcessError: Command '['perl', '/work/.local/opt/oss-cad-suite/bin/verilator', '-cc', '--exe', '-Mdir', '/work/design/unknown_module/build/pulse_359', '--top-module', 'pulse_top', '--vpi', '--public-flat-rw', '--prefix', 'Vtop', '-o', 'pulse_top', '-LDFLAGS', '-Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator', '--assert', '-Wno-fatal', '-Wno-lint', '-Wno-style', '-Wno-TIMESCALEMOD', '-j', '1', '-I/work/design/unknown_module/rtl', '-I/work/design/unknown_module/verif/checkers', '--timescale', '1ns/1ps', '/work/site-packages/coc"
+   ],
+   "where": "/work/design/unknown_module/tests/test_pulse_rtl.py:20:",
+   "log_errors": [
+    "%Error-MODMISSING: /work/design/unknown_module/verif/checkers/pulse_checker.sv:3:3: Cannot find file containing module: 'no_such_assertion_module'",
+    "... For error description see https://verilator.org/warn/MODMISSING?v=5.055",
+    "%Error: Exiting due to 1 error(s)"
+   ],
+   "cause": [
+    "%Error-MODMISSING: /work/design/unknown_module/verif/checkers/pulse_checker.sv:3:3: Cannot find file containing module: 'no_such_assertion_module'",
+    "3 |   no_such_assertion_module u_assert (.clk(clk));",
+    "... For error description see https://verilator.org/warn/MODMISSING?v=5.055",
+    "/work/design/unknown_module/rtl/no_such_assertion_module",
+    "/work/design/unknown_module/rtl/no_such_assertion_module.v",
+    "/work/design/unknown_module/rtl/no_such_assertion_module.sv",
+    "/work/design/unknown_module/verif/checkers/no_such_assertion_module",
+    "/work/design/unknown_module/verif/checkers/no_such_assertion_module.v",
+    "/work/design/unknown_module/verif/checkers/no_such_assertion_module.sv",
+    "no_such_assertion_module",
+    "no_such_assertion_module.v",
+    "no_such_assertion_module.sv"
+   ],
+   "frames": []
+  },
+  "text": ", '--timescale', '1ns/1ps', '/work/site-packages/cocotb/share/lib/verilator/verilator.cpp', '/work/design/unknown_module/rtl/pulse.sv', '/work/design/unknown_module/verif/checkers/pulse_checker.sv', '/work/design/unknown_module/rtl/pulse_top.sv']' returned non-zero exit status 1.\n\n/usr/lib/python3.12/subprocess.py:571: CalledProcessError\n----------------------------- Captured stderr call -----------------------------\n%Error-MODMISSING: /work/design/unknown_module/verif/checkers/pulse_checker.sv:3:3: Cannot find file containing module: 'no_such_assertion_module'\n    3 |   no_such_assertion_module u_assert (.clk(clk));\n      |   ^~~~~~~~~~~~~~~~~~~~~~~~\n                   ... For error description see https://verilator.org/warn/MODMISSING?v=5.055\n                   ... Looked in:\n                        /work/design/unknown_module/rtl/no_such_assertion_module\n                        /work/design/unknown_module/rtl/no_such_assertion_module.v\n                        /work/design/unknown_module/rtl/no_such_assertion_module.sv\n                        /work/design/unknown_module/verif/checkers/no_such_assertion_module\n                        /work/design/unknown_module/verif/checkers/no_such_assertion_module.v\n                        /work/design/unknown_module/verif/checkers/no_such_assertion_module.sv\n                        no_such_assertion_module\n                        no_such_assertion_module.v\n                        no_such_assertion_module.sv\n                        /work/design/unknown_module/build/pulse_359/no_such_assertion_module\n                        /work/design/unknown_module/build/pulse_359/no_such_assertion_module.v\n                        /work/design/unknown_module/build/pulse_359/no_such_assertion_module.sv\n                   ... With current working directory '/work/design/unknown_module/build/pulse_359'\n%Error: Exiting due to 1 error(s)\n------------------------------ Captured log call -------------------------------\nINFO     Verilator:runner.py:632 Running command perl /work/.local/opt/oss-cad-suite/bin/verilator -cc --exe -Mdir /work/design/unknown_module/build/pulse_359 --top-module pulse_top --vpi --public-flat-rw --prefix Vtop -o pulse_top -LDFLAGS '-Wl,-rpath,/work/site-packages/cocotb/libs -L/work/site-packages/cocotb/libs -lcocotbvpi_verilator' --assert -Wno-fatal -Wno-lint -Wno-style -Wno-TIMESCALEMOD -j 1 -I/work/design/unknown_module/rtl -I/work/design/unknown_module/verif/checkers --timescale 1ns/1ps /work/site-packages/cocotb/share/lib/verilator/verilator.cpp /work/design/unknown_module/rtl/pulse.sv /work/design/unknown_module/verif/checkers/pulse_checker.sv /work/design/unknown_module/rtl/pulse_top.sv in directory /work/design/unknown_module/build/pulse_359\n=========================== short test summary info ============================\nFAILED ../../../../../work/design/unknown_module/tests/test_pulse_rtl.py::test_rtl\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.40s",
+  "log_errors": []
+ },
+ "icarus/unknown_module": {
+  "ok": false,
+  "first_failure": {
+   "test": "test_rtl",
+   "message": [
+    "subprocess.CalledProcessError: Command '['iverilog', '-o', '/work/design/unknown_module/build/pulse_359/sim.vvp', '-s', 'pulse_top', '-g2012', '-g2012', '-I/work/design/unknown_module/rtl', '-I/work/design/unknown_module/verif/checkers', '-f', '/work/design/unknown_module/build/pulse_359/cmds.f', '/work/design/unknown_module/rtl/pulse.sv', '/work/design/unknown_module/verif/checkers/pulse_checker.sv', '/work/design/unknown_module/rtl/pulse_top.sv']' returned non-zero exit status 2."
+   ],
+   "where": "/work/design/unknown_module/tests/test_pulse_rtl.py:20:",
+   "log_errors": [
+    "/work/design/unknown_module/verif/checkers/pulse_checker.sv:3: error: Unknown module type: no_such_assertion_module",
+    "2 error(s) during elaboration."
+   ],
+   "cause": [
+    "/work/design/unknown_module/verif/checkers/pulse_checker.sv:3: error: Unknown module type: no_such_assertion_module",
+    "2 error(s) during elaboration.",
+    "no_such_assertion_module referenced 1 times.",
+    "INFO     Icarus:runner.py:632 Running command iverilog -o /work/design/unknown_module/build/pulse_359/sim.vvp -s pulse_top -g2012 -g2012 -I/work/design/unknown_module/rtl -I/work/design/unknown_module/verif/checkers -f /work/design/unknown_module/build/pulse_359/cmds.f /work/design/unknown_module/rt"
+   ],
+   "frames": []
+  },
+  "text": "err'] = PIPE\n    \n        with Popen(*popenargs, **kwargs) as process:\n            try:\n                stdout, stderr = process.communicate(input, timeout=timeout)\n            except TimeoutExpired as exc:\n                process.kill()\n                if _mswindows:\n                    # Windows accumulates the output in a single blocking\n                    # read() call run on child threads, with the timeout\n                    # being done in a join() on those threads.  communicate()\n                    # _after_ kill() is required to collect that and add it\n                    # to the exception.\n                    exc.stdout, exc.stderr = process.communicate()\n                else:\n                    # POSIX _communicate already populated the output so\n                    # far into the TimeoutExpired exception.\n                    process.wait()\n                raise\n            except:  # Including KeyboardInterrupt, communicate handled that.\n                process.kill()\n                # We don't call process.wait() as .__exit__ does that for us.\n                raise\n            retcode = process.poll()\n            if check and retcode:\n>               raise CalledProcessError(retcode, process.args,\n                                         output=stdout, stderr=stderr)\nE               subprocess.CalledProcessError: Command '['iverilog', '-o', '/work/design/unknown_module/build/pulse_359/sim.vvp', '-s', 'pulse_top', '-g2012', '-g2012', '-I/work/design/unknown_module/rtl', '-I/work/design/unknown_module/verif/checkers', '-f', '/work/design/unknown_module/build/pulse_359/cmds.f', '/work/design/unknown_module/rtl/pulse.sv', '/work/design/unknown_module/verif/checkers/pulse_checker.sv', '/work/design/unknown_module/rtl/pulse_top.sv']' returned non-zero exit status 2.\n\n/usr/lib/python3.12/subprocess.py:571: CalledProcessError\n----------------------------- Captured stderr call -----------------------------\n/work/design/unknown_module/verif/checkers/pulse_checker.sv:3: error: Unknown module type: no_such_assertion_module\n2 error(s) during elaboration.\n*** These modules were missing:\n        no_such_assertion_module referenced 1 times.\n***\n------------------------------ Captured log call -------------------------------\nINFO     Icarus:runner.py:632 Running command iverilog -o /work/design/unknown_module/build/pulse_359/sim.vvp -s pulse_top -g2012 -g2012 -I/work/design/unknown_module/rtl -I/work/design/unknown_module/verif/checkers -f /work/design/unknown_module/build/pulse_359/cmds.f /work/design/unknown_module/rtl/pulse.sv /work/design/unknown_module/verif/checkers/pulse_checker.sv /work/design/unknown_module/rtl/pulse_top.sv in directory /work/design/unknown_module/build/pulse_359\n=========================== short test summary info ============================\nFAILED ../../../../../work/design/unknown_module/tests/test_pulse_rtl.py::test_rtl\n!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!\n1 failed in 0.30s",
+  "log_errors": []
+ },
+ "verilator-lint/width": {
+  "ok": false,
+  "first_failure": null,
+  "text": "%Warning-WIDTHTRUNC: verif/checkers/pulse_checker.sv:6:17: Operator ASSIGNW expects 2 bits on the Assign RHS, but Assign RHS's VARREF 'wide' generates 4 bits.\n                                                         : ... note: In instance 'pulse_top.u_checker'\n    6 |   assign narrow = wide;\n      |                 ^\n                     ... For warning description see https://verilator.org/warn/WIDTHTRUNC?v=5.055\n                     ... Use \"/* verilator lint_off WIDTHTRUNC */\" and lint_on around source to disable this message.\n%Warning-UNUSEDSIGNAL: verif/checkers/pulse_checker.sv:2:52: Signal is not used: 'rst'\n                                                           : ... note: In instance 'pulse_top.u_checker'\n    2 | module pulse_checker (input logic clk, input logic rst, input logic [1:0] q);\n      |                                                    ^~~\n                       ... For warning description see https://verilator.org/warn/UNUSEDSIGNAL?v=5.055\n                       ... Use \"/* verilator lint_off UNUSEDSIGNAL */\" and lint_on around source to disable this message.\n%Warning-UNUSEDSIGNAL: verif/checkers/pulse_checker.sv:3:15: Bits of signal are not used: 'wide'[3:2]\n                                                           : ... note: In instance 'pulse_top.u_checker'\n    3 |   logic [3:0] wide;\n      |               ^~~~\n%Error: Exiting due to 3 warning(s)\n",
+  "log_errors": []
+ }
+}
