@@ -1,0 +1,26 @@
+# 361: success-rate round 2
+
+Round 2 of the fixed set of [333](../333_rate_baseline/README.md), on one frozen main. Pre-registration: [PREREG.md](PREREG.md); set: [SET.md](SET.md); queue: [queue.txt](queue.txt).
+
+**Status: prepared, no run made.** Nothing here is a result of round 2.
+
+## Records
+
+Round 2's records will be in `records/<design>_r<k>/`, one directory per run, as in [333](../333_rate_baseline/README.md). None yet.
+
+## What is here
+
+| File | What it is |
+|---|---|
+| [record_run.py](record_run.py) | 333's recorder, repaired: it carries the grader's `grade`, never reads "not graded" as a failed design, counts the visit that waits at the stage 9 pause, and needs the agent commit named |
+| [rescore.py](rescore.py), [rescore.json](rescore.json) | round 1's 34 kept runs scored again, with every row that differs. Round 1's published count is unchanged |
+| [compare.py](compare.py) | the pre-registered paired test; `--plan` prints what the set could show |
+| [run_one.sh](run_one.sh), [driver.sh](driver.sh), [aggregate.py](aggregate.py) | one run, one lane, the totals (as 333's) |
+
+## Reproduce
+
+From the repository root: `python3 results/361_rate_round2/compare.py --plan`. The re-score needs round 1's runs folder, which is kept on the build PC and not committed: `python3 results/361_rate_round2/rescore.py <runs folder> <scratch folder>`.
+
+## Known gaps and limits
+
+Coarse rates from small sets; development tasks only; round 2 is "now against then" with no same-week control.
