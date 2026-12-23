@@ -22,12 +22,12 @@ from typing import Any
 
 import yaml
 
+from flow import version_pin
 from flow.softcpu import config as C, firmware as FW
 
 HERE = Path(__file__).resolve().parent
 MODEL = HERE / "model" / "fda_mbv_model.sv"
 IMAGE = os.environ.get("FDA_FW_IMAGE", "fda-sim:2")
-VIVADO = "/opt/Xilinx/2026.1/Vivado/bin/vivado"
 #: the directory of a design that holds its program
 FW_DIR = "fw"
 
@@ -162,7 +162,7 @@ def program_key(design: Path, p: dict, files: Any) -> str:
 # ---- the compile ---------------------------------------------------------------------------------------------------------------
 
 def compiler_prefix() -> str:
-    return FW.gcc_prefix(os.environ.get("VIVADO_BIN", str(Path(VIVADO).parent)) + "/vivado")
+    return FW.gcc_prefix(version_pin.vivado_path())        # the one place that says which Vivado
 
 
 def have_compiler() -> bool:
