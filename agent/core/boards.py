@@ -135,7 +135,8 @@ def widths_note(board: str | None) -> str:
     for name, bits in buses.items():
         same.setdefault(_index_text(bits), []).append(name)
     lines = [f"- [{idx}]: {', '.join(names)}" for idx, names in same.items()]
-    lines += [f"- {name}: {len(ports)} pins, bit 0 first: {', '.join(ports)} (board.yaml resources)" for name, ports in port_groups(board).items()]
+    # brief 362: the group's label (``seg``) is board.yaml's, not a port of the pin file, so it is not said: a design took it for a port name
+    lines += [f"- one bit each: {', '.join(ports)}. The pin file has no bus for them." for ports in port_groups(board).values()]
     lines += [f"- Bit {bit} of {', '.join(names)} is {what} ({where})." for names, bit, what, where in bit_meanings(board)]
     if not lines:
         return ""

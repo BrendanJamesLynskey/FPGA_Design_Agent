@@ -6,7 +6,9 @@ output, and until this change no gate said so. Two things now guard it.
 ## The widths are given to every role
 
 Code adds to every role's request (beside the left-to-right note) the board's ports of more than one bit, read from the board's own pin file (the master XDC, or the
-Quartus pin list), with the ordered groups of `board.yaml`'s `resources` that join single-bit ports (the Nexys A7's cathodes CA to CG and DP). What a bit is for is said
+Quartus pin list), with the ordered groups of `board.yaml`'s `resources` that join single-bit ports (the Nexys A7's cathodes CA to CG and DP). Such a group is given by its
+one-bit ports and never by the label `board.yaml` uses for it: `seg` is not a port of the pin file, and a design told of `seg: 8 pins` declared `seg[7:0]` where the
+request asked for the pin file's names (brief 362). What a bit is for is said
 only where the pin list's own note says it (the DE10-Lite's bit 7). The note states facts and does not ask a design to use every pin (`agent/core/boards.py`,
 `widths_note`).
 
