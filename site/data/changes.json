@@ -221,7 +221,8 @@
    493,
    494,
    495,
-   497
+   497,
+   500
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -250,7 +251,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 160,
+   "changes_n": 161,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -291,6 +292,10 @@
    "dw_f64_base": -0.189,
    "dw_fir": 0.017,
    "dw_udp": 0.002,
+   "fa_all": 100,
+   "fa_compound": 31,
+   "fa_free": 4,
+   "fa_runs": 34,
    "fc_sd": 3.12,
    "gc_all": 5,
    "gc_clash": 1,
@@ -3337,11 +3342,42 @@
     "pages": [],
     "pr": 497,
     "title": "Every role is now told how wide the board's ports are"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 500,
+    "title": "A visit of the requirements stage that only waits for new answers no longer uses up one of its visits. The interview runs inside the check that closes that stage"
    }
   ],
   "smaller": {
    "intro": "Smaller changes that alter what the agent does or what it has shown. Each links to its pull request and, where there is one, its record.",
    "items": [
+    {
+     "evidence": [
+      {
+       "path": "results/360_fresh_answers/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/360_fresh_answers/README.md"
+      },
+      {
+       "path": "results/360_fresh_answers/replay.json",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/360_fresh_answers/replay.json"
+      },
+      {
+       "path": "docs/agent.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/agent.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-23",
+       "n": 500,
+       "title": "360: a stage-0 visit that only waits on fresh customer answers does not use up a visit"
+      }
+     ],
+     "text": "A visit of the requirements stage that only waits for new answers no longer uses up one of its visits. The interview runs inside the check that closes that stage, so an answer that has just arrived has no requirement yet and the visit fails; only the next visit can write one. Such a visit is now not counted against the limit, at most twice a run. Nothing passes that failed before, and the visit is still recorded as failed, marked as not counted. Replayed on the saved evidence of 34 kept runs, the effect is small: 4 of 100 visits of that stage would have qualified, because 31 of the first visits also fail on a requirement that says two things at once, and the one run that ran out of visits gains none. No live run was made, so whether a run passes with the extra visit is not known."
+    },
     {
      "evidence": [
       {
@@ -5555,7 +5591,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 160 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 161 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -5584,7 +5620,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 160,
+   "changes_n": 161,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -5625,6 +5661,10 @@
    "dw_f64_base": -0.189,
    "dw_fir": 0.017,
    "dw_udp": 0.002,
+   "fa_all": 100,
+   "fa_compound": 31,
+   "fa_free": 4,
+   "fa_runs": 34,
    "fc_sd": 3.12,
    "gc_all": 5,
    "gc_clash": 1,

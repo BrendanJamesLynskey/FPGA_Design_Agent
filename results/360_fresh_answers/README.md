@@ -24,11 +24,29 @@ the register map. A further visit would not have been granted, and this change d
 
 This counts visits left. It does not show that any run would then have passed: what the Clarifier does with an extra visit needs a live run.
 
-Gate replay over the kept corpus ([gate_replay.txt](gate_replay.txt)): 0 verdicts changed against the baseline, as predicted (the gate is unchanged). Exit code 2 is the
-known changed evidence of `333a2_p2_bram_rom_r1`.
+Gate replay over the kept corpus: 0 verdicts changed against the baseline, as predicted (the gate is unchanged). Exit code 2 is the known changed evidence of
+`333a2_p2_bram_rom_r1`.
+
+## Records
+
+| File | What it is |
+|---|---|
+| [expect.yaml](expect.yaml) | the prediction, written before the replay was first run |
+| [replay.py](replay.py) | the replay; it reads the run folders and changes nothing in them |
+| [replay.json](replay.json) | its result, visit by visit |
+| [gate_replay.txt](gate_replay.txt) | the output of `flow.gate_replay --expect` |
+
+## Reproduce
+
+The run folders are not published, so this is a local step. 333's records are on its public branch.
 
 ```
 python results/360_fresh_answers/replay.py --records <333's records> --runs '<worktrees>/333-rate*/runs' --scratch <empty dir>
+python -m flow.gate_replay --expect results/360_fresh_answers/expect.yaml
 ```
 
-The run folders are not published, so this is a local step.
+## Known gaps and limits
+
+- This counts visits left. It does not show that any run would then have passed: what the Clarifier does with an extra visit needs a live run.
+- The replay sees the visits each run made. A run that gained a visit might have gone differently from that point, which it cannot show.
+- Only the 34 runs of one round, on one model and one set of prompts. An interview that asks more questions would meet the condition more often or less.
