@@ -212,7 +212,7 @@ def spec_narrower(design: Path, board: str) -> list[dict[str, Any]]:
         pins = groups(board)[group]
         left = [p for p in pins[w:] if "[" in p or _norm(p) not in others]     # a single-bit board pin (DP) the spec declares by its own name is not left out
         if any(re.search(r"(?i)(^|_)dp|decimal|point", f"{o['name']} {o.get('role', '')} {o.get('board_pin_role', '')}") for o in outputs if o is not e):
-            left = [p for p in left if p.lower() != "dp" and "decimal point" not in mean.get(p, "")]
+            left = [p for p in left if p.lower() != "dp"]                # only a single-bit board pin can be another port; HEX0[7] is bit 7 of HEX0
         if not left:
             continue
         f = {"port": base(e["name"]), "group": group, "width": len(pins), "spec_width": w, "left_out": left, "meaning": {p: mean[p] for p in left if p in mean}}
