@@ -127,6 +127,7 @@ NOT_RUNNING_THE_AGENT = {
     "results/36_skill_routing/measure.py": "an old measurement script under results/ (frozen record)",
     "debug_core/demo_t1.py": "a demo that replays recorded calls",
     "designs/b58a_trigger/host/nl_rule.py": "a host-side tool using only the model client",
+    "flow/pin_groups.py": "prints the report-only record of the board pin groups a design drives in part; reads design files; no model, no tools (brief 358)",
     "flow/requirements_report.py": "reads a design's run records and writes its requirements report (brief 210); no model, no tools",
     "flow/readiness.py": "the mechanical checks of the requirements readiness gate (brief 227); imports the spec schema's quality rules only; no model, no tools (the model roles are agent/graph/readiness.py, which calls the gate)",
     "flow/req_style.py": "the requirement-writing rules as code (brief 269); reads requirements files and prints findings; no model, no tools",

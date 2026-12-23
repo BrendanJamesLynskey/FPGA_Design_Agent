@@ -1,0 +1,2300 @@
+{
+ "schema": "fpga-design-agent/trace/v1",
+ "design": "t2_adt7420_alarm_r1",
+ "generated": "2026-12-22T08:08:44Z",
+ "note": "DO-254-style evidence: a record of what was verified and how; not a claim of compliance with any standard.",
+ "defer": [
+  "hardware",
+  "coverage"
+ ],
+ "inputs": {
+  "source": "manifest",
+  "path": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/build/base/manifest.json",
+  "inputs": {
+   "shell/rtl/fpga_shell.sv": "d41c96ec3750ca81768d297197058bd75e7dfeb4586d0a2316d6a650f368173d",
+   "shell/rtl/reset_sync.sv": "1beca829ea724f3a4eb1e7cf3688d8e0f26706c8f89810730672306ba66e0815",
+   "shell/rtl/shell_core.sv": "11ccc8679db31bdf10965dd87e50152536fd8c5945707aebcdf16946e8d58abf",
+   "shell/rtl/sync2.sv": "9103308bbb71cd224d958c434bddd7b3bd2647d49cc8e718df0c6acba49509ba",
+   "shell/rtl/uart_rx.sv": "df36889737e1714453c29b4efb1134e3bed54be50be3f31b18d51e929711df49",
+   "shell/rtl/uart_tx.sv": "ccc19a6bd09120d11b9258452eb93a9a0f8fd5852fd4badacce549ef6e38b358",
+   "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/rtl/adt_i2c.sv": "b4eb63c6ee8612c86be85561eac257082a50689afb747193f9aed5e30bfbb4d8",
+   "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/rtl/t2_adt7420_alarm_top.sv": "55ad1f138ce39cbaff9e2ce64b913ad332cd29191fd71907e5b4998e19d8fe8e",
+   "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/rtl/xilinx_sim_stubs.sv": "5421f8b32626eb9571bbb999e5a6d0c388568c5ba95b2a3ad178358247c504fa",
+   "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/design.xdc": "d538e6a300ebd978ad27f2bf3dd30f1a4590c2cd65ad26f9e9cc29a8d455bbce",
+   "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/build.yaml": "12f3aeebf13fb163d06802ca4084df86db23c204c431a85f5990b0aa9893882e",
+   "flow/build.tcl": "2806d1a8276c8e305f4213835c9e821ca630cb3bb6c18bd6e50ccf307329ee4a",
+   "flow/xpm_cdc.tcl": "a7c61631883111892c60656a13ba499a81a0de91a8cf878e85fd50f40afdd5f4",
+   "flow/checks/vivado_checks.tcl": "b597cd87e26296336dcbf2dc686956e6d05048a5771d438576550b3524e80604",
+   "flow/cdc_paths.tcl": "ed96818775ea69428ad033f30b1758098efe3c4a03b3ef230d45a437124b5bc9",
+   "flow/mcp_paths.tcl": "5e9fc71305b667e408afe8f1748522e2c3a0e022daebdb9e53a5c636372be8c1",
+   "flow/io_paths.tcl": "d071501fd49e4de7118afe2f59c466bc6621932e93dd408e212b40900ad4df0e",
+   "flow/iob_paths.tcl": "50e9b6f0b82d8e6c3623dd91700cafea70dee098d33dd100dbe31f67840ad998",
+   "flow/result_hash.tcl": "b4b3f0a27564484176019800445c33c33e9ede1f1f0004d2b0c8e96a7b2b1fbe",
+   "flow/placement_id.tcl": "ed4163217bdbfc4ba34e5f2d8d316baec63479f5873f2e3209804f7b71d8d462",
+   "flow/security.tcl": "37ac3e09ae1e88d380962e8d7dc8cc70eac7f46311ca8fb7f3895383535e0fb4",
+   "flow/dsp_cells.tcl": "f2677fbe691cdbdd7c0a38ffbe4f29d9c33e995ec208a5f05eba8f54309dad38",
+   "flow/power_levers.tcl": "12022f8c38e554b1dabe992a53f95908b85a1c02b0a13dd38cab08afa018f40b",
+   "flow/debug.tcl": "fe62bda49bd96a531701ef93b46e2a3e177eac968f8d3a596a99b40e5b741ba6",
+   "flow/xprobe.tcl": "171186ca700efc0e20f819186003cdbc30d9b2fc6be28490849de4e281192713",
+   "flow/prepare.py": "cf0b60f6e5a302b762e18468b50524915ed066cae8a6e99d33fac076c5234f85",
+   "flow/srcorder.py": "b8cf2ec8f650e2e1bc9b5f02eba7c6160ee340f4f1f3af60d24dd3aaf4a6fa8b",
+   "flow/vhdl.py": "5ada4776bd3034d498ab18423d66c75ca91f1f24c99e24253571c857702b1f9a",
+   "flow/ltx_fix.py": "a85ffcbaae897bd3a8364cc7d10c416a5200a8c78a4a37f5bb7f41f0f2b330b9"
+  },
+  "tools": {
+   "vivado": "2026.1",
+   "python": "3.12.3",
+   "pyyaml": "6.0.1",
+   "vivado_ran": "2026.1",
+   "vivado_sw_build": "6511674",
+   "vivado_licence_tier": "BASIC"
+  },
+  "kb_pin": "eaf6794",
+  "flow": {
+   "commit": "91007693e610",
+   "commit_full": "91007693e610a372c5e9afa803bd68dd22cac120",
+   "dirty": true,
+   "dirty_files": [],
+   "inputs_untracked": [
+    "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/rtl/adt_i2c.sv",
+    "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/rtl/t2_adt7420_alarm_top.sv",
+    "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/rtl/xilinx_sim_stubs.sv",
+    "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/design.xdc",
+    "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/build.yaml"
+   ]
+  },
+  "missing_keys": [],
+  "extra": {
+   "schema": "fda-build-manifest/1",
+   "design": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1",
+   "variant": "base",
+   "top": "t2_adt7420_alarm_top",
+   "part": "xc7a100tcsg324-1",
+   "build_id": "e3b6b85d",
+   "build_id_sha256": "e3b6b85de3c6da10bcc5ad84c041173a92cda18d81b9197270290acad8e094dd",
+   "build_id_covers": [
+    "schema",
+    "design",
+    "variant",
+    "top",
+    "part",
+    "inputs",
+    "inputs_tcl",
+    "settings",
+    "tools.vivado"
+   ],
+   "input_roles": {
+    "shell/rtl/fpga_shell.sv": "rtl",
+    "shell/rtl/reset_sync.sv": "rtl",
+    "shell/rtl/shell_core.sv": "rtl",
+    "shell/rtl/sync2.sv": "rtl",
+    "shell/rtl/uart_rx.sv": "rtl",
+    "shell/rtl/uart_tx.sv": "rtl",
+    "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/rtl/adt_i2c.sv": "rtl",
+    "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/rtl/t2_adt7420_alarm_top.sv": "rtl",
+    "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/rtl/xilinx_sim_stubs.sv": "rtl",
+    "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/design.xdc": "xdc",
+    "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/build.yaml": "build_yaml",
+    "flow/build.tcl": "tcl",
+    "flow/xpm_cdc.tcl": "tcl",
+    "flow/checks/vivado_checks.tcl": "tcl",
+    "flow/cdc_paths.tcl": "tcl",
+    "flow/mcp_paths.tcl": "tcl",
+    "flow/io_paths.tcl": "tcl",
+    "flow/iob_paths.tcl": "tcl",
+    "flow/result_hash.tcl": "tcl",
+    "flow/placement_id.tcl": "tcl",
+    "flow/security.tcl": "tcl",
+    "flow/dsp_cells.tcl": "tcl",
+    "flow/power_levers.tcl": "tcl",
+    "flow/debug.tcl": "tcl",
+    "flow/xprobe.tcl": "tcl",
+    "flow/prepare.py": "flow_py",
+    "flow/srcorder.py": "flow_py",
+    "flow/vhdl.py": "flow_py",
+    "flow/ltx_fix.py": "flow_py"
+   },
+   "inputs_tcl": [
+    "set top {t2_adt7420_alarm_top}",
+    "set part {xc7a100tcsg324-1}",
+    "set sources [list {$ROOT/shell/rtl/fpga_shell.sv} {$ROOT/shell/rtl/reset_sync.sv} {$ROOT/shell/rtl/shell_core.sv} {$ROOT/shell/rtl/sync2.sv} {$ROOT/shell/rtl/uart_rx.sv} {$ROOT/shell/rtl/uart_tx.sv} {$ROOT/runs/20261222-064415-03fa/t2_adt7420_alarm_r1/rtl/adt_i2c.sv} {$ROOT/runs/20261222-064415-03fa/t2_adt7420_alarm_r1/rtl/t2_adt7420_alarm_top.sv} {$ROOT/runs/20261222-064415-03fa/t2_adt7420_alarm_r1/rtl/xilinx_sim_stubs.sv}]",
+    "set constraints [list {$ROOT/runs/20261222-064415-03fa/t2_adt7420_alarm_r1/design.xdc} {$OUT/known_post.xdc}]",
+    "set ip_tcls [list ]",
+    "set netlists {}",
+    "set generics [list {BUILD_STAMP=32'h297e9e4b}]",
+    "set ila 0",
+    "set power_env {-airflow 0 -heatsink none -board small -board_layers 4to7 -ambient_temp 40.0}",
+    "set timing_margin_ns 0"
+   ],
+   "settings": {
+    "threads": 2,
+    "directives": {
+     "synth_design": "Default",
+     "opt_design": "Default",
+     "place_design": "Default",
+     "phys_opt_design": "Default",
+     "route_design": "Default"
+    },
+    "seeds": {},
+    "switches": {
+     "FDA_INCREMENTAL": "0",
+     "FDA_ILA_INSERT": "ip"
+    },
+    "incremental_ref_sha256": null,
+    "build_stamp": "297e9e4b"
+   },
+   "settings_recorded": {
+    "commands": {
+     "synth_design": [
+      "synth_design -rtl -rtl_skip_ip -top $top -part $part {*}$gen_args",
+      "synth_design -top $top -part $part {*}$gen_args"
+     ],
+     "opt_design": [
+      "opt_design"
+     ],
+     "place_design": [
+      "place_design -directive $place_directive",
+      "place_design"
+     ],
+     "phys_opt_design": [
+      "phys_opt_design"
+     ],
+     "route_design": [
+      "route_design"
+     ],
+     "write_bitstream": [
+      "write_bitstream -force -verbose $out/$top.bit      ;",
+      "write_bitstream -force $out/$top.bit"
+     ]
+    },
+    "report_switches": {
+     "FDA_XPROBE": "",
+     "FDA_POWER_LEVERS": "",
+     "FDA_RESULT_HASH": "",
+     "FDA_BUILD_CACHE": ""
+    },
+    "stop_after": "bitstream",
+    "incremental_ref": null,
+    "seeds_note": "flow/build.tcl sets no seed option on any command; the result is fixed by the inputs, the settings and the tool"
+   },
+   "build_dir": "/home/brendan/Claude_sandbox/_worktrees/333-rate3/runs/20261222-064415-03fa/t2_adt7420_alarm_r1/build/base",
+   "created": "2026-12-22T08:00:21+00:00",
+   "tools_consistent": true,
+   "outputs": {
+    "bit": {
+     "file": "t2_adt7420_alarm_top.bit",
+     "sha256": "eea917a79b3aa3ca0ea4b84519363dd09ecb165bf84d48f77a712e5db3fc38db",
+     "usr_access": "E3B6B85D"
+    }
+   },
+   "cache": {
+    "flow_key": "7c11d19934361e07ab7b5264f8d69456f78a07912f9631a952868cd90abeeb95",
+    "synth_key": "81c84d6c18b1c9901a16011aa1d5adb6343f7716d79d142b6c8f5f527b89d7db",
+    "action": "resume_route"
+   },
+   "incremental": {
+    "hashed": null,
+    "used": null,
+    "consistent": true,
+    "status": "not incremental"
+   },
+   "finalised": "2026-12-22T08:01:36+00:00"
+  }
+ },
+ "evidence_sources": {
+  "runs": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/build/verif/sim",
+  "also": [],
+  "coverage": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/build/verif/sim",
+  "formal": "build/verif/formal",
+  "gates": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/build/base/gates.json",
+  "hw": null,
+  "baseline": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/build/trace/baseline.json"
+ },
+ "requirements": [
+  {
+   "id": "REQ-01",
+   "text": "The design talks to the ADT7420 at 7-bit I2C address 0x4B on TMP_SCL and TMP_SDA.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_configure_sequence",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "ila_captures",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "406bf637127d93542dd55a326273d72e12d5370c54b46ff363f66d7101fc066a",
+   "evidence_hash": "86570616adba23744781bbd12fdbac1eaaf66fa79b72e505949d5cf659ff2921",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-02",
+   "text": "A configure command writes 0x90 to sensor register 0x03.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_configure_sequence",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "abd7756dbbd8ec374b597e157fe751ae4e82aed98bf158359ab2bcd19e89b9b9",
+   "evidence_hash": "caff25d6526fb84305de340562921f2f34c46eba7f896e24e6b8c96b448a7657",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-03",
+   "text": "A configure command writes THIGH to sensor register 0x04, MSB first, unmodified.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_configure_sequence",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "ila_captures",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "26020e47f3637afbe57d9d9e8394ec7adf7af1bad88865cabe1760521ad72197",
+   "evidence_hash": "86570616adba23744781bbd12fdbac1eaaf66fa79b72e505949d5cf659ff2921",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-04",
+   "text": "A 2-byte read starting at sensor register 0x00 begins every PERIOD_CYCLES clocks after a completed configure.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_configure_sequence",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_periodic_reads_and_extremes",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_nack_handling",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_config_nack",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "68215d13e6454ad2b3dc2df909c99dea330f884d7e334b8ac0d4f32e88acfde0",
+   "evidence_hash": "5de2a06de58859ed24b64d95702e41525dc751afa4faf2fbef399d573dac045f",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-05",
+   "text": "TEMP holds the raw 16-bit value of the latest successful reading.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_periodic_reads_and_extremes",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "28d2bda608d7ddb41771e95e6e2a8d41fce1e42c4a6ed6be2f992c62c18ab81b",
+   "evidence_hash": "b862ab3528b2fc7651cde352c282070077d0ef766cb9e1e868e95800f3161a16",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-06",
+   "text": "MAX holds the highest signed reading since the last configure.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_periodic_reads_and_extremes",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "dc98ca8c8271dfcff60c4c7f5be1edea7078420cec19718692fc3dee5832f2a4",
+   "evidence_hash": "e1acfd297ee162065e03b1807fc32db23db915e12a432f8ac354ebd57dafda0b",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-07",
+   "text": "MIN holds the lowest signed reading since the last configure.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_periodic_reads_and_extremes",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "8733fe558e165258145bb1de1b0d9719a23c01007dbb5f485342259ea8691669",
+   "evidence_hash": "e1acfd297ee162065e03b1807fc32db23db915e12a432f8ac354ebd57dafda0b",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-08",
+   "text": "SAMPLES increments by 1 for each successful reading.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_periodic_reads_and_extremes",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "3ef4799a16acfb54568436a7d6e518f8d5ec0f43e7d2857b6d27b8a42c392069",
+   "evidence_hash": "e1acfd297ee162065e03b1807fc32db23db915e12a432f8ac354ebd57dafda0b",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-09",
+   "text": "SAMPLES is 0 after configure.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_configure_sequence",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_periodic_reads_and_extremes",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "a31a66cb82330318875e8eb2633f6dc1152f23461d090bd33bfe9bf1602e53af",
+   "evidence_hash": "375752b46e6a05c552d174573f55d834aa7c17d6289eaba4db8a583a5138fbc6",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-10",
+   "text": "Configure clears MAX to 0 and MIN to 0, not 0x8000 or 0x7FFF.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_configure_sequence",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_periodic_reads_and_extremes",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "59c6dbd9cfde6d0b187febf8a1172d86429c1712754164dbf0f3de33bc29e7b8",
+   "evidence_hash": "375752b46e6a05c552d174573f55d834aa7c17d6289eaba4db8a583a5138fbc6",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-11",
+   "text": "The first successful reading after a configure sets MAX and MIN both equal to that reading.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_periodic_reads_and_extremes",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "6eef108a0dfc265546c41670ed00b0e687d00126774968b9e0ddb689c9529c6a",
+   "evidence_hash": "932572413581b0ad89ace0020e8f79c842239d59fe9da1393e7a64d6c09d8904",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-12",
+   "text": "The STATUS ALARM bit is 1 when TMP_INT is low.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [
+    "t2_adt7420_alarm_top"
+   ],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_alarm_led_status",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "kind": "assertion",
+     "name": "A_led_follows_low",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    },
+    {
+     "kind": "cover",
+     "name": "C_alarm_active",
+     "result": "pending",
+     "detail": "no coverage data"
+    }
+   ],
+   "coverage": {
+    "cover_properties": 1,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "5b1cbbce829d09eab681bcd93deb8fd96838e859af065548f0324fcb6d85ad4a",
+   "evidence_hash": "a45f8c633da769d0ac9170ac9dc43f08fa9ccd6afe177f8677fc2375597b774a",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-13",
+   "text": "The STATUS ALARM bit is 0 when TMP_INT is high.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [
+    "t2_adt7420_alarm_top"
+   ],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_alarm_led_status",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "kind": "assertion",
+     "name": "A_led_follows_high",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    },
+    {
+     "kind": "cover",
+     "name": "C_alarm_idle",
+     "result": "pending",
+     "detail": "no coverage data"
+    }
+   ],
+   "coverage": {
+    "cover_properties": 1,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "98e5782b53d6fe1d9398d9f415fc0a2a4e2d1ac1c4195f8c9c8561ca4940bc85",
+   "evidence_hash": "c45eea8459cabebc2d1ed9c13465d3829e163744e7ec9a465ba47d609077272e",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-14",
+   "text": "LED bit 0 equals the STATUS ALARM bit.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [
+    "t2_adt7420_alarm_top"
+   ],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_alarm_led_status",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "kind": "assertion",
+     "name": "A_led_upper_zero",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    },
+    {
+     "kind": "assertion",
+     "name": "A_led_follows_low",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    },
+    {
+     "kind": "assertion",
+     "name": "A_led_follows_high",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    }
+   ],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c4937b51e7f98e566f5baae33a66cc1cadb173ad3dd04ddd35f5159725edcf5c",
+   "evidence_hash": "defe638ba7d5809b524e1fbc9c5e86d433cf1bad1f15fdfd096a342f08204164",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-15",
+   "text": "A missing acknowledge sets the sticky STATUS NACK bit.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_nack_handling",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_config_nack",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c9ff7e2557f2548726cb24644beb10c5267eef17edb1f335869fd237c7bfd07d",
+   "evidence_hash": "c94d528f1437d0cd37439587856c2d0256291c6294ac9da221281a0646446ad7",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-16",
+   "text": "After a NACKed byte the master sends STOP.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_nack_handling",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_config_nack",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "32f9ee6b165fe2aeae7721c2de8eaaac7c381060ae47e29fcf5e22ce1ae46d99",
+   "evidence_hash": "8cffb8a2f0eb205aec5b04ff72dcc485112a22783715297f11eb34a407da40c9",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-17",
+   "text": "A NACK discards the current reading, leaving TEMP, MAX, MIN and SAMPLES unchanged.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_nack_handling",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "028c76b70eda3b7f5471709534d6bdfc1e80a98244c5259f5af76f716b7d3bf0",
+   "evidence_hash": "0665938d2befc9c1339e03ecbb72dc19c3035bd68e55f79113e756bac7e96a22",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-18",
+   "text": "A NACK does not stop periodic reading.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_nack_handling",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "8852612af19706fbb9b27868864aeacf900aa2990a189f7ce07422a76fe70dac",
+   "evidence_hash": "0665938d2befc9c1339e03ecbb72dc19c3035bd68e55f79113e756bac7e96a22",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-19",
+   "text": "TMP_SCL is only driven low or released, never driven high.",
+   "proof": [
+    "formal",
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_clock_stretch",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed here, so the open-drain SCL claim is checked in the cocotb bench (X on the resolved bus flags drive-high or contention).)"
+      }
+     ]
+    },
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_configure_sequence",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_nack_handling",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_clock_stretch",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "6b53187a1f723b177d273cdbd1d4a8a21708785efc6dc7a84f94b06c5cf71cd1",
+   "evidence_hash": "6232d8b7b1e354813e1376a448ceec54775a7a89f8e03c382294d86d82ff188f",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-20",
+   "text": "TMP_SDA is only driven low or released, never driven high.",
+   "proof": [
+    "formal",
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_nack_handling",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed here, so the open-drain SDA claim is checked in the cocotb bench (X on the resolved bus flags drive-high or contention).)"
+      }
+     ]
+    },
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_configure_sequence",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_nack_handling",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_clock_stretch",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "65723af0c8a32afca48550cb04c37512a2f131725b8e4702b451108c0d317880",
+   "evidence_hash": "a24514feb52d99c220925ba4913dc64b57ebc35dce3f814136226b59f228da41",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-21",
+   "text": "The master waits for TMP_SCL to read high after releasing it before counting the SCL high time.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_clock_stretch",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "dc2b495cc8960d5f0afe23071827cb601bc6c3eadc159d5b0e62cc18e2838c62",
+   "evidence_hash": "0b37b311af946198332891a308384c3ecfb339f25eb47adae2da08feed3cc3b5",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-22",
+   "text": "The SCL period is 4*QUARTER clocks, 1000 clocks when QUARTER is 250.",
+   "proof": [
+    "simulation",
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_configure_sequence",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_clock_stretch",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_route:setup = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "697652c1cde8d396f3d198eb220a97e46e1d501c282e0974f91af9c840d306db",
+   "evidence_hash": "8e7349ff2b7317787624ded48760e8436ba7e80d0ba79fa23155b7c6c77f6f37",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-23",
+   "text": "The ID register reads 0x54414C4D, ASCII TALM, through the test shell.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_reset_defaults_and_id",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "acb976f1d2fd8918e8a3ecdadaf2a59ba6669c79e11569fb9a7a2c1ace83a8a9",
+   "evidence_hash": "0fed732aabeb3defe7eda63f61acad1dd8b6d78ae6d10f0548e1b0f31bc5e1a8",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-24",
+   "text": "The top module is named t2_adt7420_alarm_top with ports TMP_SCL, TMP_SDA, TMP_INT, LED, CLK100MHZ, CPU_RESETN, UART_TXD_IN, UART_RXD_OUT.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "a0b516b541c645dfd200f981840ada38add1b7267c71ef1fc494894d49553a2e",
+   "evidence_hash": "c70f2fc1be0ce07bcd150feabf9ac36fe562d30279dd0f6eb4de69f6fbf29f70",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-25",
+   "text": "The top module has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, QUARTER, PERIOD_CYCLES.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b87097107a2abfa5d12cc2f580bf75ca9fb0340e217f66db1d81c2924b96c194",
+   "evidence_hash": "c70f2fc1be0ce07bcd150feabf9ac36fe562d30279dd0f6eb4de69f6fbf29f70",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-26",
+   "text": "The design meets timing at 100 MHz on CLK100MHZ.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_route:setup = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "4e8914f0969051af26c90e1653032016bdf51f482197eda700be3b8ac5753cde",
+   "evidence_hash": "6c2e3ce01710465d1f2c7b741d5e073a438337b211c1614090b133ebf3c5fda9",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-27",
+   "text": "The registers have the offsets, access and reset values of the register map.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_reset_defaults_and_id",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_rw_registers_and_ctrl",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_unmapped_and_ro_writes",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_configure_sequence",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "a085c9ee8420e338d133ddacd08d90ec81d5375d06ebc4fe1a8c936169191d46",
+   "evidence_hash": "afdaedf12674b1c72de9fc99ca5d508ea157856042f2978ab45cd3e429197f67",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-28",
+   "text": "CPU_RESETN is active low.",
+   "proof": [
+    "simulation",
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_reset_defaults_and_id",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_reset_behaviour",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_route:setup = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "34650f9989a8ffb0efeb089b8a299cc79187b94fa0d49a1a7794eaa309752c9e",
+   "evidence_hash": "e564e8b6cac9a143ddae0d6722e343033b2e85629eda954eea7b8edf82ff9e24",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-29",
+   "text": "CPU_RESETN asserts asynchronously at once.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_reset_behaviour",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_reset_behaviour",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (No formal tool is available; a reset pulse containing no clock edge in the bench shows the asynchronous assert.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "4b2b589389edb85e00cfe222bb8440d326196dacb82a1f28916629a6b9a4a7e9",
+   "evidence_hash": "e652782d4a70bd6dcde205d71e0c24560043c0fcdee92bbdb23f0304fa271c0d",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-30",
+   "text": "Reset sets every register to its reset value.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [
+    "t2_adt7420_alarm_top"
+   ],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_reset_defaults_and_id",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_reset_behaviour",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_reset_behaviour",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (No formal tool is available; the bench reads every register after a mid-transfer reset and the A_led_reset assertion runs in Verilator.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [
+    {
+     "kind": "assertion",
+     "name": "A_led_reset",
+     "result": "pass",
+     "detail": "bound in 3 seed(s), no failure"
+    }
+   ],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "21ac2a04c43926c417b74c578ff195fd820c635e6deda8a1ff75d40a3d6f9fce",
+   "evidence_hash": "a3d867460dddbf5457d5bbb3e79da5d5f90e79ce60eb6fb05c2ae33df669060d",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-31",
+   "text": "Reset releases TMP_SCL and TMP_SDA.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_reset_behaviour",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_reset_behaviour",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (No formal tool is available; the bench checks SCL and SDA are released at once when CPU_RESETN falls mid-transfer.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "5b4827f842041e960acad87bf53d537a2b220a0927018720b682feb34063b997",
+   "evidence_hash": "e652782d4a70bd6dcde205d71e0c24560043c0fcdee92bbdb23f0304fa271c0d",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-32",
+   "text": "After reset there is no I2C traffic until a configure command.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_reset_defaults_and_id",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_reset_behaviour",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_reset_defaults_and_id",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (No formal tool is available; the bench holds an idle-bus check for a full read period after reset.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "2cbf32c95b9d764263a230c67bac125cf14a772bcd81069465b4020fdc72a89f",
+   "evidence_hash": "a2055a81838d532489d98cadb9c5b9d52b2b9ff2df3c159ef749047239cc8b41",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-33",
+   "text": "The default parameters are CLKS_PER_BIT 868, TIMEOUT_CYCLES 100000, QUARTER 250, PERIOD_CYCLES 25000000.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "0035938fecc1e15c36ebd901d70735c39fe450d24682865feda7cba6884aa9bd",
+   "evidence_hash": "c70f2fc1be0ce07bcd150feabf9ac36fe562d30279dd0f6eb4de69f6fbf29f70",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-34",
+   "text": "QUARTER, PERIOD_CYCLES, TIMEOUT_CYCLES are top-level parameters that the bench overrides at elaboration with smaller positive integers.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_params_override",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "53917ba40cfd0d96b9dba02ddcaefaccf7953695171880ee44f2063740db0f13",
+   "evidence_hash": "fc0d02a10387a7f9bac65a232e2c70b14e0c59f92610f4eda96202f99bd70085",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-35",
+   "text": "The CT pin is not used by the design.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "a23866ced287317895f184c04fa1c93607b4425e2242e600f78a0888c561afed",
+   "evidence_hash": "c70f2fc1be0ce07bcd150feabf9ac36fe562d30279dd0f6eb4de69f6fbf29f70",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-36",
+   "text": "A write to offsets 0x08-0x7F is ignored.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_unmapped_and_ro_writes",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b80eaa885452e7f9695c1d7b3344a145447d924118463c64b554dffa10aa1599",
+   "evidence_hash": "2b865a039bd22d377bb7ac928b13f60f4a1bd074ab106cf9fdf626492216299d",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-37",
+   "text": "A read of offsets 0x08-0x7F returns 0.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_unmapped_and_ro_writes",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "7d0a1071667452c0047c9bfd84f1d4f134d29c9d244004a807eeb520cc4e2407",
+   "evidence_hash": "2b865a039bd22d377bb7ac928b13f60f4a1bd074ab106cf9fdf626492216299d",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-38",
+   "text": "A write to a RO register is ignored.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_unmapped_and_ro_writes",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_periodic_reads_and_extremes",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "bench_adt7420.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "90ad240167bf0c746922e6a9d2a44e2408c3f3894771ca2084893c7ebd111b25",
+   "evidence_hash": "af9fe1d2cbd71fddffc2da1d2266269dd58c2ec73d555aee3ad5cff5c6afbaa9",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-39",
+   "text": "The release of CPU_RESETN is synchronised to CLK100MHZ.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_reset_behaviour",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_reset_behaviour",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (No formal tool is available; the bench releases CPU_RESETN between clock edges and checks the design recovers cleanly.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "e98f9ea63132da7c525521c2ecb85b40f16c402c00b1899cf2cfd6281ceedfdd",
+   "evidence_hash": "e652782d4a70bd6dcde205d71e0c24560043c0fcdee92bbdb23f0304fa271c0d",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-40",
+   "text": "A configure command writes TLOW to sensor register 0x06, MSB first, unmodified.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "bench_adt7420.test_configure_sequence",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "ila_captures",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "4f291c680bdafe2a187de14835322dd46eb31931f2a9ac17fb489a6b262c4719",
+   "evidence_hash": "86570616adba23744781bbd12fdbac1eaaf66fa79b72e505949d5cf659ff2921",
+   "status": "pending"
+  }
+ ],
+ "artefacts": [
+  {
+   "kind": "test",
+   "name": "bench_adt7420.test_reset_defaults_and_id",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/tests/bench_adt7420.py",
+   "line": 594,
+   "cites": [
+    "REQ-23",
+    "REQ-27",
+    "REQ-28",
+    "REQ-30",
+    "REQ-32"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "14111994e4aaef28f2b541a4c30ffd1ad4a225462aef579bd6847c8981918e43"
+  },
+  {
+   "kind": "test",
+   "name": "bench_adt7420.test_rw_registers_and_ctrl",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/tests/bench_adt7420.py",
+   "line": 610,
+   "cites": [
+    "REQ-27"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "a05959bffc3dbea3fd1287e2e5e21b089fa613dc48c165a23eba43d19e38fa86"
+  },
+  {
+   "kind": "test",
+   "name": "bench_adt7420.test_unmapped_and_ro_writes",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/tests/bench_adt7420.py",
+   "line": 630,
+   "cites": [
+    "REQ-27",
+    "REQ-36",
+    "REQ-37",
+    "REQ-38"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "da2e56cc3a51a9560dec3d4b995eea2956ab9f01481cc5553f56dde166145c07"
+  },
+  {
+   "kind": "test",
+   "name": "bench_adt7420.test_configure_sequence",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/tests/bench_adt7420.py",
+   "line": 651,
+   "cites": [
+    "REQ-01",
+    "REQ-02",
+    "REQ-03",
+    "REQ-04",
+    "REQ-09",
+    "REQ-10",
+    "REQ-19",
+    "REQ-20",
+    "REQ-22",
+    "REQ-27",
+    "REQ-40"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "109aa6b859c2130af0e49451a36de92731229aedc32850d0899678db3bf42388"
+  },
+  {
+   "kind": "test",
+   "name": "bench_adt7420.test_periodic_reads_and_extremes",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/tests/bench_adt7420.py",
+   "line": 691,
+   "cites": [
+    "REQ-04",
+    "REQ-05",
+    "REQ-06",
+    "REQ-07",
+    "REQ-08",
+    "REQ-09",
+    "REQ-10",
+    "REQ-11",
+    "REQ-38"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "82729b827998b86d5096590b5e68c1ea7a2a9e15e21fea0589f3e319be098a2c"
+  },
+  {
+   "kind": "test",
+   "name": "bench_adt7420.test_nack_handling",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/tests/bench_adt7420.py",
+   "line": 750,
+   "cites": [
+    "REQ-04",
+    "REQ-15",
+    "REQ-16",
+    "REQ-17",
+    "REQ-18",
+    "REQ-19",
+    "REQ-20"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "05d753d09223e6bfb526018deb3e05c70ac81443ededb0b8ec717351199ff961"
+  },
+  {
+   "kind": "test",
+   "name": "bench_adt7420.test_config_nack",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/tests/bench_adt7420.py",
+   "line": 791,
+   "cites": [
+    "REQ-04",
+    "REQ-15",
+    "REQ-16"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "b956484bab3c55b990fc70c75185ccfaaa30508eccadc989bd42da71c60c99cc"
+  },
+  {
+   "kind": "test",
+   "name": "bench_adt7420.test_clock_stretch",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/tests/bench_adt7420.py",
+   "line": 815,
+   "cites": [
+    "REQ-19",
+    "REQ-20",
+    "REQ-21",
+    "REQ-22"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "88a1c0918e50011bbe1cc9c1186d48e8aa999c9d18f150624734e44b741eaedf"
+  },
+  {
+   "kind": "test",
+   "name": "bench_adt7420.test_alarm_led_status",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/tests/bench_adt7420.py",
+   "line": 832,
+   "cites": [
+    "REQ-12",
+    "REQ-13",
+    "REQ-14"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "83b6a6612f16a8cb83e4ff4b9e83f1d2463301781a4352cf18bb63c40e4dee17"
+  },
+  {
+   "kind": "test",
+   "name": "bench_adt7420.test_reset_behaviour",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/tests/bench_adt7420.py",
+   "line": 858,
+   "cites": [
+    "REQ-28",
+    "REQ-29",
+    "REQ-30",
+    "REQ-31",
+    "REQ-32",
+    "REQ-39"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "0de16dda87f770be9810ec3b41f0e918aadb942852bb3c9b718f78abba698fdd"
+  },
+  {
+   "kind": "test",
+   "name": "bench_adt7420.test_random_traffic",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/tests/bench_adt7420.py",
+   "line": 925,
+   "cites": [
+    "REQ-05",
+    "REQ-06",
+    "REQ-07",
+    "REQ-08",
+    "REQ-14",
+    "REQ-15",
+    "REQ-17",
+    "REQ-18",
+    "REQ-27",
+    "REQ-36",
+    "REQ-37",
+    "REQ-38"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "a0d8fe40282552216bfe5b0d200174cb798e7cf9d0cd205da1a894fbd096daee"
+  },
+  {
+   "kind": "test",
+   "name": "bench_adt7420.test_params_override",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/tests/bench_adt7420.py",
+   "line": 988,
+   "cites": [
+    "REQ-24",
+    "REQ-25",
+    "REQ-26",
+    "REQ-33",
+    "REQ-34",
+    "REQ-35"
+   ],
+   "class": "structural",
+   "reason": "the bench elaborates the top with QUARTER, PERIOD_CYCLES, TIMEOUT_CYCLES, CLKS_PER_BIT and",
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "f555b0055f35147a5bbd000c18bbc4559f1453635c934a5f7461aa507c43ddde"
+  },
+  {
+   "kind": "assertion",
+   "name": "A_led_upper_zero",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/verif/checkers/adt7420_checker.sv",
+   "line": 26,
+   "cites": [
+    "REQ-14"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "bound in 3 seed(s), no failure",
+   "source_sha256": "95bbd209848e682a85c482ef29eca37047008845616903f033f7fa91cdf1db15"
+  },
+  {
+   "kind": "assertion",
+   "name": "A_led_follows_low",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/verif/checkers/adt7420_checker.sv",
+   "line": 27,
+   "cites": [
+    "REQ-12",
+    "REQ-14"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "bound in 3 seed(s), no failure",
+   "source_sha256": "c75d394fa114aab76765981649d31d8bb2a9115e469ea0592ed5e94dfb729916"
+  },
+  {
+   "kind": "assertion",
+   "name": "A_led_follows_high",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/verif/checkers/adt7420_checker.sv",
+   "line": 28,
+   "cites": [
+    "REQ-13",
+    "REQ-14"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "bound in 3 seed(s), no failure",
+   "source_sha256": "659253ca9bcad05126eb6d48b90af57355e9c8baf9ebf5fadd7b2e144744101f"
+  },
+  {
+   "kind": "assertion",
+   "name": "A_led_reset",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/verif/checkers/adt7420_checker.sv",
+   "line": 29,
+   "cites": [
+    "REQ-30"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "bound in 3 seed(s), no failure",
+   "source_sha256": "8eb9eb175ec65251e5baa0028c12d915df3e5667b6b4610f518855e76fcb54fd"
+  },
+  {
+   "kind": "cover",
+   "name": "C_alarm_active",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/verif/checkers/adt7420_checker.sv",
+   "line": 31,
+   "cites": [
+    "REQ-12"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pending",
+   "detail": "no coverage data",
+   "source_sha256": "e90f1dd79efae63a96e207103757e4456622c2c96276eb98e96f53ef0af6b369"
+  },
+  {
+   "kind": "cover",
+   "name": "C_alarm_idle",
+   "file": "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/verif/checkers/adt7420_checker.sv",
+   "line": 32,
+   "cites": [
+    "REQ-13"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pending",
+   "detail": "no coverage data",
+   "source_sha256": "e470d299549b9ffaaffc53ced88dba2c4630b164b5c3dcde5dd93ea0389edb45"
+  }
+ ],
+ "artefact_summary": {
+  "total": 18,
+  "citing": 18,
+  "robustness": 0,
+  "structural": 0,
+  "untagged": 0
+ },
+ "coverage": {
+  "measured": false,
+  "summary": {},
+  "holes": []
+ },
+ "waivers": [],
+ "change": {
+  "baseline": {
+   "generated": "2026-12-22T07:53:01Z",
+   "flow": {
+    "commit": "91007693e610",
+    "commit_full": "91007693e610a372c5e9afa803bd68dd22cac120",
+    "dirty": true,
+    "dirty_files": [],
+    "inputs_untracked": [
+     "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/rtl/adt_i2c.sv",
+     "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/rtl/t2_adt7420_alarm_top.sv",
+     "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/rtl/xilinx_sim_stubs.sv",
+     "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/design.xdc",
+     "runs/20261222-064415-03fa/t2_adt7420_alarm_r1/build.yaml"
+    ]
+   }
+  },
+  "added": [],
+  "removed": [],
+  "text_changed": [],
+  "evidence_changed": [],
+  "stale": []
+ },
+ "gates": {
+  "requirements_verified": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "artefacts_cite_requirements": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "coverage_holes_justified": {
+   "value": "not measured",
+   "threshold": "every hole closed or justified",
+   "pass": true
+  },
+  "waivers_complete": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "changed_requirements_reverified": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  }
+ },
+ "pass": true
+}

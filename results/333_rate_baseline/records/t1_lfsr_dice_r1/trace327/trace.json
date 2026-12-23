@@ -1,0 +1,1309 @@
+{
+ "run": "results/333_rate_baseline/records/t1_lfsr_dice_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "I want a dice on the Nexys A7-100T, driven by a 16-bit Galois LFSR.",
+   "items": [
+    {
+     "text": "LFSR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: Electronic dice from a 16-bit Galois LFSR"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/lfsr_core.sv:1: // lfsr_core: 16-bit Galois LFSR, STEP burst, ROLL/HISTORY/ROLLS and the register window.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "Each press of BTNC (it bounces, so debounce it) steps the LFSR once and rolls a number from 1 to 6, taken from",
+   "items": [
+    {
+     "text": "BTNC",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LFSR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:32: - name: BTNC"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_lfsr_dice_top.sv:11: input  logic       BTNC,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "the LFSR state as (state mod 6) + 1.",
+   "items": [
+    {
+     "text": "LFSR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: Electronic dice from a 16-bit Galois LFSR"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/lfsr_core.sv:1: // lfsr_core: 16-bit Galois LFSR, STEP burst, ROLL/HISTORY/ROLLS and the register window.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "The feedback taps are a register, starting at 0xB400. I can also load the state (a seed) and make the LFSR step",
+   "items": [
+    {
+     "text": "LFSR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0xB400",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: Electronic dice from a 16-bit Galois LFSR"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/lfsr_core.sv:1: // lfsr_core: 16-bit Galois LFSR, STEP burst, ROLL/HISTORY/ROLLS and the register window.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "The state must never get stuck at zero.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:8: any number of times without rolling. The state must never get stuck at zero."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/t1_dice_bench.py:8: * TAPS = 0 is unspecified by the zero-state rule, only a robustness test touches it.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "Keep a history of the last four rolls and a count of rolls.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:9: - Keep a history of the last four rolls and a count of rolls."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/lfsr_core.sv:1: // lfsr_core: 16-bit Galois LFSR, STEP burst, ROLL/HISTORY/ROLLS and the register window.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "CPU_RESETN resets everything, the state to 0xACE1.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0xACE1",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_lfsr_dice_top.sv:10: input  logic       CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "Over the test shell (USB-UART, 115200 baud) I can read the state, the last roll, the history and the roll count,",
+   "items": [
+    {
+     "text": "115200",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:106: - The test shell runs over USB-UART at 115200 baud (CLKS_PER_BIT clocks per bit)"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/test_t1_lfsr_dice_r1_hw.py:1: \"\"\"Board bring-up tests for t1_lfsr_dice (pytest -m hw, over the USB-UART test shell).\"\"\"",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "set the seed and the taps, and ask for a number of steps.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:12: set the seed and the taps, and ask for a number of steps. The design ID is \"DICE\"."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/lfsr_core.sv:15: logic [15:0] state, seed, taps, history, rolls, left;",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R10",
+   "source": "request",
+   "question": null,
+   "text": "The design ID is \"DICE\".",
+   "items": [
+    {
+     "text": "DICE",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:109: - The design ID reads as \"DICE\"."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/t1_dice_bench.py:244: assert d.to_bytes(4, \"big\") == b\"DICE\", f\"design id {d:#010x}\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R11",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t1_lfsr_dice_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (debounce time in clocks) and `REFRESH_BITS` (each display digit is lit for 2^REFRESH_BITS clocks) as top-level parameters.",
+   "items": [
+    {
+     "text": "t1_lfsr_dice_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DEBOUNCE_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "REFRESH_BITS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t1_lfsr_dice_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_lfsr_dice_top.sv:1: // t1_lfsr_dice_top: electronic dice on the Nexys A7-100T.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "STATE: offset 0x00, RO, reset 44257: [15:0] the LFSR state; [31:16] 0 SEED: offset 0x01, RW, reset 44257: [15:0] a write loads S = wdata[15:0] (0 loads 0x0001) and ends any burst; reads the last value written TAPS: offset 0x02, RW, reset 46080: [15:0] feedback taps; [31:16] read 0 ROLL: offset 0x03, RO, reset 0: [2:0] last roll 1..6, 0 before the first; [31:3] 0 HISTORY: offset 0x04, RO, reset 0: [3:0] newest roll, [7:4], [11:8], [15:12] oldest; 0 nibbles before four rolls; [31:16] 0 STEP: offset 0x05, RW, reset 0: [15:0] a write starts a burst of wdata[15:0] steps; reads the steps left (0 when idle) ROLLS: offset 0x06, RO, reset 0: [15:0] rolls since reset, wrapping; [31:16] 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x07-0x7F read 0; writes to them and to RO registers are ignored",
+   "items": [
+    {
+     "text": "STATE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LFSR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SEED",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TAPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ROLL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "HISTORY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STEP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ROLLS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x0001",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x05",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x06",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x07",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "44257",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "46080",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: STATE: offset 0x00, RO, reset 44257: [15:0] the LFSR state; [31:16] 0\nSEED: offset 0x01, RW, reset 44257: [15:0] a write loads S = wdata[15:0] (0 loads 0x00"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:470: answer: 'STATE: offset 0x00, RO, reset 44257: [15:0] the LFSR state; [31:16] 0"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: effect: STATE = SEED = 0xACE1, TAPS = 0xB400, ROLL = HISTORY = ROLLS = 0, any step"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/t1_dice_bench.py:28: STATE, SEED, TAPS, ROLL, HISTORY, STEP, ROLLS = range(7)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q2",
+   "text": "If a step (or a SEED write) would make S = 0, S becomes 0x0001 instead, so S is never 0.",
+   "items": [
+    {
+     "text": "SEED",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x0001",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: STATE: offset 0x00, RO, reset 44257: [15:0] the LFSR state; [31:16] 0\nSEED: offset 0x01, RW, reset 44257: [15:0] a write loads S = wdata[15:0] (0 loads 0x00"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:472: SEED: offset 0x01, RW, reset 44257: [15:0] a write loads S = wdata[15:0] (0 loads"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: effect: STATE = SEED = 0xACE1, TAPS = 0xB400, ROLL = HISTORY = ROLLS = 0, any step"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/lfsr_core.sv:2: // Reading choice: a STEP or SEED write on the same clock as a button press wins over the press",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q2",
+   "text": "The proposed default of 0xACE1 is not what the spec says.",
+   "items": [
+    {
+     "text": "0xACE1",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: If a step (or a SEED write) would make S = 0, S becomes 0x0001 instead, so S is never 0. The proposed default of 0xACE1 is not what the spec says. A SEED wr"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:498: so S is never 0. The proposed default of 0xACE1 is not what the spec says. A SEED"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: effect: STATE = SEED = 0xACE1, TAPS = 0xB400, ROLL = HISTORY = ROLLS = 0, any step"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/t1_dice_bench.py:223: want = {STATE: 0xACE1, SEED: 0xACE1, TAPS: 0xB400, ROLL: 0, HISTORY: 0, STEP: 0, ROLLS: 0}",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q2",
+   "text": "A SEED write of 0 loads 0x0001.",
+   "items": [
+    {
+     "text": "SEED",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x0001",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: STATE: offset 0x00, RO, reset 44257: [15:0] the LFSR state; [31:16] 0\nSEED: offset 0x01, RW, reset 44257: [15:0] a write loads S = wdata[15:0] (0 loads 0x00"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:472: SEED: offset 0x01, RW, reset 44257: [15:0] a write loads S = wdata[15:0] (0 loads"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: effect: STATE = SEED = 0xACE1, TAPS = 0xB400, ROLL = HISTORY = ROLLS = 0, any step"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/lfsr_core.sv:2: // Reading choice: a STEP or SEED write on the same clock as a button press wins over the press",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q2",
+   "text": "Taps of 0 are not addressed by this rule.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: If a step (or a SEED write) would make S = 0, S becomes 0x0001 instead, so S is never 0. The proposed default of 0xACE1 is not what the spec says. A SEED wr"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:499: write of 0 loads 0x0001. Taps of 0 are not addressed by this rule."
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:100: - Taps of 0 are not addressed by this rule."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/t1_dice_bench.py:8: * TAPS = 0 is unspecified by the zero-state rule, only a robustness test touches it.",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q4",
+   "text": "DEBOUNCE_CYCLES is 1000000 (10 ms), which matches your proposal.",
+   "items": [
+    {
+     "text": "DEBOUNCE_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "10 ms",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: DEBOUNCE_CYCLES is 1000000 (10 ms), which matches your proposal. REFRESH_BITS is 17 (1.31 ms per digit), not 16 as you proposed."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:511: - question: What are the default DEBOUNCE_CYCLES and REFRESH_BITS?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:21: DEBOUNCE_CYCLES: 1000000"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/btn_debounce.sv:2: // The output changes only after the input differed from it for DEBOUNCE_CYCLES clocks",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q4",
+   "text": "REFRESH_BITS is 17 (1.31 ms per digit), not 16 as you proposed.",
+   "items": [
+    {
+     "text": "REFRESH_BITS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1.31 ms",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: DEBOUNCE_CYCLES is 1000000 (10 ms), which matches your proposal. REFRESH_BITS is 17 (1.31 ms per digit), not 16 as you proposed."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:511: - question: What are the default DEBOUNCE_CYCLES and REFRESH_BITS?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:22: REFRESH_BITS: 17"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/display_mux.sv:2: // Each of the 8 digit slots is lit for 2^REFRESH_BITS clocks; ROLL = 0 keeps everything dark.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q6",
+   "text": "Step limit: yes, 16 bits.",
+   "items": [
+    {
+     "text": "16 bits",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: Step limit: yes, 16 bits. A STEP write of n starts a burst of n = wdata[15:0] steps, one per clock, from the next clock. Button presses during a burst are l"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:528: answer: 'Step limit: yes, 16 bits. A STEP write of n starts a burst of n = wdata[15:0]"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:435: text: ROLLS wraps from 65535 to 0 at 16 bits."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/lfsr_core.sv:11: input  logic [15:0] wd16,       // win_wdata[15:0]",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q6",
+   "text": "A STEP write of n starts a burst of n = wdata[15:0] steps, one per clock, from the next clock.",
+   "items": [
+    {
+     "text": "STEP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: STATE: offset 0x00, RO, reset 44257: [15:0] the LFSR state; [31:16] 0\nSEED: offset 0x01, RW, reset 44257: [15:0] a write loads S = wdata[15:0] (0 loads 0x00"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:483: STEP: offset 0x05, RW, reset 0: [15:0] a write starts a burst of wdata[15:0] steps;"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:88: - A button press while a STEP burst runs is lost (no step, no roll)."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/lfsr_core.sv:1: // lfsr_core: 16-bit Galois LFSR, STEP burst, ROLL/HISTORY/ROLLS and the register window.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q6",
+   "text": "Button presses during a burst are lost (no step, no roll), not held until it ends, so the proposed default's 'ignored until it ends' is only partly right.",
+   "items": [
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: STATE: offset 0x00, RO, reset 44257: [15:0] the LFSR state; [31:16] 0\nSEED: offset 0x01, RW, reset 44257: [15:0] a write loads S = wdata[15:0] (0 loads 0x00"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:490: unmapped: offsets 0x07-0x7F read 0; writes to them and to RO registers are ignored'"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:108: - Offsets 0x07-0x7F read 0. Writes to them and to RO registers are ignored."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "design.xdc:39: ## first flop for setup and hold. A full port false path would override it (EXC-IGNORED), so the",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q6",
+   "text": "The spec does not say what happens when a STEP write lands on the same clock as a button press, so that part is not specified.",
+   "items": [
+    {
+     "text": "STEP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: STATE: offset 0x00, RO, reset 44257: [15:0] the LFSR state; [31:16] 0\nSEED: offset 0x01, RW, reset 44257: [15:0] a write loads S = wdata[15:0] (0 loads 0x00"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:483: STEP: offset 0x05, RW, reset 0: [15:0] a write starts a burst of wdata[15:0] steps;"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:88: - A button press while a STEP burst runs is lost (no step, no roll)."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/lfsr_core.sv:1: // lfsr_core: 16-bit Galois LFSR, STEP burst, ROLL/HISTORY/ROLLS and the register window.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q7",
+   "text": "It defines a reset input, CPU_RESETN (active low, asynchronous, synchronised), which sets STATE = SEED = 0xACE1, TAPS = 0xB400, ROLL = HISTORY = ROLLS = 0, clears any step burst, and darkens the display.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STATE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SEED",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TAPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ROLL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "HISTORY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ROLLS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0xACE1",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0xB400",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: The spec does not use the reprogram model. It defines a reset input, CPU_RESETN (active low, asynchronous, synchronised), which sets STATE = SEED = 0xACE1, "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:540: answer: The spec does not use the reprogram model. It defines a reset input, CPU_RESETN"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_lfsr_dice_top.sv:10: input  logic       CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q7",
+   "text": "The proposed default's premise that the design has no reset input is therefore contradicted.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: The spec does not use the reprogram model. It defines a reset input, CPU_RESETN (active low, asynchronous, synchronised), which sets STATE = SEED = 0xACE1, "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:543: The proposed default's premise that the design has no reset input is therefore"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "verif/testplan.yaml:178: tests: [t1_dice_bench.test_button_roll, t1_dice_bench.test_reset_values, t1_dice_bench.test_design_id]"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/t1_dice_bench.py:286: # default taps and seed straight after reset",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A14",
+   "source": "answer",
+   "question": "q7",
+   "text": "The spec says nothing about reprogramming the FPGA as a reset mechanism.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: The spec does not use the reprogram model. It defines a reset input, CPU_RESETN (active low, asynchronous, synchronised), which sets STATE = SEED = 0xACE1, "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:544: contradicted. The spec says nothing about reprogramming the FPGA as a reset mechanism."
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "verif/testplan.yaml:142: spec: [\"reset\"]"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/lfsr_core.sv:3: // (the spec leaves that clock unspecified). SEED reads back the raw last value written.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  }
+ ],
+ "not_elicited": []
+}

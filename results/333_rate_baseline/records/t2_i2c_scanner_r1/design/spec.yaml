@@ -1,0 +1,492 @@
+name: t2_i2c_scanner
+title: I2C bus scanner on the temperature-sensor bus
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t2_i2c_scanner_top
+clocks:
+- name: CLK100MHZ
+  port: CLK100MHZ
+  frequency: 100 MHz
+  period_ns: 10
+reset:
+  name: CPU_RESETN
+  port: CPU_RESETN
+  polarity: active_low
+  synchronous: true
+  note: synchronised to CLK100MHZ inside the top module
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 100000
+  BUILD_STAMP: 0
+  QUARTER: 250
+  FIRST_ADDR: 8
+  LAST_ADDR: 119
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: clock 100 MHz
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: CPU reset button, active low
+- name: TMP_SCL
+  direction: inout
+  width: 1
+  board_pin_role: temperature sensor I2C clock, open-drain with board pull-up
+- name: TMP_SDA
+  direction: inout
+  width: 1
+  board_pin_role: temperature sensor I2C data, open-drain with board pull-up
+- name: LED
+  direction: output
+  width: 16
+  board_pin_role: user LEDs LD0..LD15
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: USB-UART, host to FPGA (test shell rx)
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: USB-UART, FPGA to host (test shell tx)
+behaviour:
+  scan:
+  - A start command from the test shell clears the 128-bit map, the count and the
+    lowest address, sets busy and clears done.
+  - The scanner probes addresses 0x08 to 0x77 inclusive in ascending order.
+  - Each probe is START, the byte {addr[6:0], 0} (write), sampling of ACK on the ninth
+    clock, then STOP.
+  - SDA low during the ninth SCL high phase means ACK, and the map bit for that address
+    is set.
+  - No data byte is ever sent after the address byte.
+  - Addresses 0x00 to 0x07 and 0x78 to 0x7F are never probed and their map bits stay
+    0.
+  - After 0x77 the scanner clears busy and sets done.
+  - A start command while busy is ignored.
+  - A stretch longer than TIMEOUT_CYCLES clocks aborts that probe with no ACK recorded
+    and the scan goes on to the next address.
+  results:
+  - The map is 128 bits, bit n is address n.
+  - The count is the number of set map bits.
+  - The lowest address is the lowest set map bit, and is 0xFF when the count is 0.
+  - LED[15:0] shows COUNT in binary, zero-extended, updated along with COUNT.
+  bus:
+  - TMP_SCL and TMP_SDA are open-drain, the FPGA drives only low or releases to high-Z,
+    never drives high.
+  - Before counting an SCL high phase the master releases SCL and waits until the
+    TMP_SCL input reads high (clock stretching).
+  - Each SCL period is 4*QUARTER clocks.
+  - SDA changes only while SCL is low, except START and STOP.
+  - Inputs TMP_SCL, TMP_SDA and UART_TXD_IN are synchronised with two flip-flops.
+registers:
+  map:
+  - offset: 0
+    name: CTRL
+    access: WO
+    reset: 0
+    bits: '[0] write 1 to start a scan; reads return 0'
+  - offset: 1
+    name: STATUS
+    access: RO
+    reset: 0
+    bits: '[0] BUSY, [1] DONE; [31:2] 0'
+  - offset: 2
+    name: COUNT
+    access: RO
+    reset: 0
+    bits: '[7:0] addresses that answered in this scan; [31:8] 0'
+  - offset: 3
+    name: LOWEST
+    access: RO
+    reset: 255
+    bits: '[7:0] lowest address that answered, 0xFF if none (yet); [31:8] 0'
+  - offset: 4
+    name: MAP0
+    access: RO
+    reset: 0
+    bits: bit i = address i answered (addresses 0x00-0x1F)
+  - offset: 5
+    name: MAP1
+    access: RO
+    reset: 0
+    bits: bit i = address 0x20 + i answered
+  - offset: 6
+    name: MAP2
+    access: RO
+    reset: 0
+    bits: bit i = address 0x40 + i answered
+  - offset: 7
+    name: MAP3
+    access: RO
+    reset: 0
+    bits: bit i = address 0x60 + i answered
+timing:
+  scl_period_cycles: 1000
+  quarter_cycles: 250
+  latency:
+    start_to_busy: busy is set within 4 clocks of the start command
+    probe: one probe takes about 40*QUARTER clocks plus any stretch time
+    full_scan: 112 probes, about 1.12 million clocks (11.2 ms) with no stretching
+resources_expected:
+  luts: 600
+  ffs: 500
+  bram: 0
+  dsp: 0
+  note: 128-bit map in flip-flops plus the test shell
+assumptions:
+- text: The board pull-ups on TMP_SCL and TMP_SDA are present and the sensor bus idles
+    high.
+  reason: the request says to rely on the board's pull-ups.
+- text: CLK100MHZ is 100 MHz, so QUARTER = 250 gives 100 kHz.
+  reason: 100 MHz / (4*250) = 100 kHz.
+- text: Only one master is on the bus, so no arbitration is done.
+  reason: a scanner is the sole master.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: The design scans the TMP_SCL and TMP_SDA bus of the Nexys A7-100T.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-01
+- id: REQ-02
+  text: After a start command the scanner probes every address from 0x08 to 0x77 inclusive
+    in ascending order.
+  proof:
+  - simulation
+  from:
+  - CUST-02
+- id: REQ-03
+  text: Each probe is START then the address byte with R/W bit 0 then ACK sampling
+    then STOP before the next address.
+  proof:
+  - simulation
+  from:
+  - CUST-02
+  - CUST-03
+- id: REQ-04
+  text: An address whose ninth clock shows SDA low sets its map bit.
+  proof:
+  - simulation
+  from:
+  - CUST-03
+- id: REQ-04B
+  text: An address whose ninth clock shows SDA high leaves its map bit 0.
+  proof:
+  - simulation
+  from:
+  - CUST-03
+- id: REQ-05
+  text: Addresses 0x00 to 0x07 are never probed.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-04
+- id: REQ-05B
+  text: Addresses 0x78 to 0x7F are never probed.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-04
+- id: REQ-06
+  text: The scanner sends no byte after the address byte of a probe.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-04
+- id: REQ-07
+  text: A 128-bit map holds one bit per address, bit n for address n.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+- id: REQ-08
+  text: The COUNT register equals the number of set map bits.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+- id: REQ-09
+  text: The LOWEST register holds the lowest address whose map bit is set.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+- id: REQ-10
+  text: The busy flag is 1 from the start command until the probe of 0x77 ends.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  - CUST-06
+- id: REQ-10B
+  text: The done flag is 1 after the probe of 0x77 ends.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  - CUST-06
+- id: REQ-11
+  text: A start command clears the map and the count before the first probe.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+- id: REQ-12
+  text: LED[15:0] shows the COUNT value in binary, zero-extended to 16 bits.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-08
+  - CUST-14
+  - CUST-15
+  - CUST-16
+- id: REQ-12B
+  text: LED changes in the same clock cycle as COUNT.
+  proof:
+  - simulation
+  from:
+  - CUST-14
+- id: REQ-13
+  text: TMP_SCL is driven low or released, never driven high.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-09
+- id: REQ-13B
+  text: TMP_SDA is driven low or released, never driven high.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-09
+- id: REQ-14
+  text: The master waits for the TMP_SCL input to read high before counting the SCL
+    high phase.
+  proof:
+  - simulation
+  from:
+  - CUST-09
+- id: REQ-15
+  text: Each SCL period is 4*QUARTER clocks of CLK100MHZ when no slave stretches.
+  proof:
+  - simulation
+  from:
+  - CUST-10
+- id: REQ-16
+  text: QUARTER is 250 on the board, giving 100 kHz SCL.
+  proof:
+  - analysis
+  - hardware
+  from:
+  - CUST-10
+- id: REQ-17
+  text: The design is reachable through the test shell.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-11
+- id: REQ-17B
+  text: The ID register reads 0x5343414E, the ASCII value of SCAN.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-11
+- id: REQ-18
+  text: The top module is named t2_i2c_scanner_top with ports TMP_SCL, TMP_SDA, LED,
+    CLK100MHZ, CPU_RESETN and the USB-UART pins.
+  proof:
+  - analysis
+  from:
+  - CUST-12
+- id: REQ-19
+  text: The top module has the parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP
+    and QUARTER.
+  proof:
+  - analysis
+  from:
+  - CUST-12
+- id: REQ-20
+  text: CTRL at offset 0x00 is write-only with reset 0.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-20B
+  text: A write of 1 to CTRL bit 0 starts a scan.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-20C
+  text: A read of CTRL returns 0.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-21
+  text: STATUS at offset 0x01 is read-only with reset 0.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-21B
+  text: STATUS bit 0 is BUSY, bit 1 is DONE, bits [31:2] read 0.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-22
+  text: COUNT at offset 0x02 is read-only with reset 0.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-22B
+  text: COUNT bits [7:0] hold the number of addresses that answered in this scan,
+    bits [31:8] read 0.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-23
+  text: LOWEST at offset 0x03 is read-only with reset 255.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-23B
+  text: LOWEST bits [7:0] hold the lowest address that answered, bits [31:8] read
+    0.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-24
+  text: LOWEST reads 0xFF when no address has answered.
+  proof:
+  - simulation
+  from:
+  - CUST-17
+  - CUST-18
+declined_customer_requirements: []
+resolved_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register) of the test shell?
+  answer: 'CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return
+    0
+
+    STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE; [31:2] 0
+
+    COUNT: offset 0x02, RO, reset 0: [7:0] addresses that answered in this scan; [31:8]
+    0
+
+    LOWEST: offset 0x03, RO, reset 255: [7:0] lowest address that answered, 0xFF if
+    none (yet); [31:8] 0
+
+    MAP0: offset 0x04, RO, reset 0: bit i = address i answered (addresses 0x00-0x1F)
+
+    MAP1: offset 0x05, RO, reset 0: bit i = address 0x20 + i answered
+
+    MAP2: offset 0x06, RO, reset 0: bit i = address 0x40 + i answered
+
+    MAP3: offset 0x07, RO, reset 0: bit i = address 0x60 + i answered
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x08-0x7F read 0; writes to them and to RO registers are ignored'
+  status: answered
+  by: oracle
+  default_reason: the request names the test shell and results but gives no offsets.
+  risk: high
+- question: What reset behaviour is wanted?
+  answer: CPU_RESETN active low, synchronous, clears the map, count and flags and
+    releases both lines.
+  status: defaulted
+  by: oracle
+  default_reason: the request names CPU_RESETN only.
+  risk: high
+- question: What are the file names?
+  answer: rtl/t2_i2c_scanner_top.v and rtl/i2c_scanner.v
+  status: defaulted
+  by: oracle
+  default_reason: the request names only the top module.
+  risk: low
+- question: How is the ID SCAN encoded in the ID register?
+  answer: 0x5343414E (ASCII S C A N)
+  status: defaulted
+  by: oracle
+  default_reason: the encoding is not stated.
+  risk: high
+- question: How do the LEDs show the count, given it can reach 112 and there are 16
+    LEDs?
+  answer: LED[15:0] shows COUNT in binary, zero-extended, and is updated along with
+    COUNT. The proposed default (count on LED[7:0] with the upper LEDs off) does not
+    match the spec. Since COUNT is at most 112, it fits in the lower 7 bits, but the
+    spec drives all 16 LEDs from COUNT.
+  status: answered
+  by: oracle
+  default_reason: the encoding is not given.
+  risk: medium
+- question: What happens when SCL is held low by a slave forever?
+  answer: a stretch longer than TIMEOUT_CYCLES clocks aborts that probe with no ACK
+    recorded and the scan goes on to the next address
+  status: defaulted
+  by: oracle
+  default_reason: the request allows stretching but gives no limit.
+  risk: high
+- question: What does the lowest-address result read when nothing answered?
+  answer: LOWEST reads 0xFF when nothing has answered, not 0. The proposed default
+    of 0 is not supported by the specification.
+  status: answered
+  by: oracle
+  default_reason: the request does not say.
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

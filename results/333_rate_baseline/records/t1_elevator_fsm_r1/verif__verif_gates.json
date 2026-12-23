@@ -1,0 +1,1005 @@
+{
+  "design": "t1_elevator_fsm_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "elevator_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "30/30",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [
+            "A_door_no_call_at_floor",
+            "A_floor_change_after_move",
+            "A_floor_onehot",
+            "A_led_unused_zero",
+            "A_not_moving_and_door",
+            "A_reset_led"
+          ],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [
+            "C_call0",
+            "C_call1",
+            "C_call2",
+            "C_call3",
+            "C_door",
+            "C_floor3",
+            "C_floor_down",
+            "C_floor_up",
+            "C_moving"
+          ],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 95,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-07:hardware=pending",
+            "REQ-08:hardware=pending",
+            "REQ-09:hardware=pending",
+            "REQ-10:hardware=pending",
+            "REQ-11:hardware=pending",
+            "REQ-12:hardware=pending",
+            "REQ-13:hardware=pending",
+            "REQ-14:hardware=pending",
+            "REQ-15:hardware=pending",
+            "REQ-16:hardware=pending",
+            "REQ-17:hardware=pending",
+            "REQ-21:hardware=pending",
+            "REQ-30:hardware=pending",
+            "REQ-32:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "SW[1] to SW[4] latch a call for floors 0 to 3 on a 0 to 1 edge of the switch.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_switch_edge_latency_and_hold",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "A switch held at 1 places no second call after the call is cleared.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_switch_edge_latency_and_hold",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "A switch held at 1 places no second call after the call is cleared.",
+      "method": "formal",
+      "artefact": "elevator_bench.test_call_window_sweep",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the switch-held property is checked clock for clock against the model over every second-call offset.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "The lift moves one floor in FLOOR_CYCLES clocks.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_travel_and_door_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "The door stays open DOOR_CYCLES clocks at a called floor.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_travel_and_door_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "The lift keeps its direction while a call lies further in that direction.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_direction_rules",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "The lift keeps its direction while a call lies further in that direction.",
+      "method": "formal",
+      "artefact": "elevator_bench.test_random_traffic",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so direction keeping is checked by constrained-random lockstep against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "The lift reverses only when no call lies further in the current direction.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_direction_rules",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "The lift reverses only when no call lies further in the current direction.",
+      "method": "formal",
+      "artefact": "elevator_bench.test_random_traffic",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so reversal is checked by constrained-random lockstep against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "After reset the lift is at floor 0 with the door shut.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_reset_async_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "After reset the lift is at floor 0 with the door shut.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "LED[3:0] show the current floor with exactly one LED lit.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_travel_and_door_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "LED[3:0] show the current floor with exactly one LED lit.",
+      "method": "formal",
+      "artefact": "elevator_bench.test_random_traffic",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the one-hot floor LEDs are checked every clock of the random run plus the bound checker A_floor_onehot.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "LED[3:0] show the current floor with exactly one LED lit.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "LED[15] is 1 exactly while the door is open.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_travel_and_door_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "LED[15] is 1 exactly while the door is open.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "LED[7:4] show the outstanding calls, LED[4] for floor 0 to LED[7] for floor 3.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_travel_and_door_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "LED[7:4] show the outstanding calls, LED[4] for floor 0 to LED[7] for floor 3.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "LED[14] is 1 exactly while the lift moves between floors.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_travel_and_door_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "LED[14] is 1 exactly while the lift moves between floors.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "CPU_RESETN low returns every register to its reset value.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_reset_async_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "CPU_RESETN low returns every register to its reset value.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "The test shell reads return floor, direction, outstanding calls and state.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_shell_register_reads",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "The test shell reads return floor, direction, outstanding calls and state.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "The test shell reads return the count of floors travelled.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_shell_register_reads",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "The test shell reads return the count of floors travelled.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "A test shell write places a call for the selected floor.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_shell_writes",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "A test shell write places a call for the selected floor.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "The test shell runs at 115200 baud with CLKS_PER_BIT 868 on CLK100MHZ.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_shell_design_id_and_baud",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "The test shell runs at 115200 baud with CLKS_PER_BIT 868 on CLK100MHZ.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "The design ID read from the test shell is ELEV.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_shell_design_id_and_baud",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "The design ID read from the test shell is ELEV.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "The top module is named t1_elevator_fsm_top.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "The top module has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, FLOOR_CYCLES and DOOR_CYCLES.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "Top-level port names match the Nexys A7-100T master XDC.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "The shell registers are FLOOR at 0x00 (RO, [1:0]), DIR at 0x01 (RO, [0]), PENDING at 0x02 (RW, [3:0]), STATE at 0x03 (RO, [1:0]) and MOVES at 0x04 (RO, [15:0], wrapping), each with reset 0.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_shell_register_reads",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "The shell registers are FLOOR at 0x00 (RO, [1:0]), DIR at 0x01 (RO, [0]), PENDING at 0x02 (RW, [3:0]), STATE at 0x03 (RO, [1:0]) and MOVES at 0x04 (RO, [15:0], wrapping), each with reset 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "A shell write of 1 to PENDING bit k calls floor k.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_shell_writes",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "STATE reads 0 for IDLE, 1 for MOVING and 2 for DOOR.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_shell_register_reads",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "STATE reads 0 for IDLE, 1 for MOVING and 2 for DOOR.",
+      "method": "formal",
+      "artefact": "elevator_bench.test_direction_rules",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the STATE encoding is checked by shell reads in the directed and phase-swept tests.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "Shell reads of offsets 0x05 to 0x7F return 0.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_shell_register_reads",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "Shell writes to offsets 0x05 to 0x7F and to RO registers leave every register unchanged.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_shell_writes",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "CPU_RESETN is active low, asserts asynchronously and releases synchronously to CLK100MHZ.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_reset_async_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "CPU_RESETN is active low, asserts asynchronously and releases synchronously to CLK100MHZ.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "The FLOOR_CYCLES default is 150000000 clocks.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "The DOOR_CYCLES default is 200000000 clocks.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "While the lift is idle, DIR keeps its last value.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_direction_rules",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "While the lift is idle, DIR keeps its last value.",
+      "method": "formal",
+      "artefact": "elevator_bench.test_random_traffic",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so DIR holding while idle is checked by shell reads and random lockstep.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "DIR reads 0 (up) after reset.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_shell_register_reads",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "DIR reads 0 (up) after reset.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "On each arrival while moving the car opens the door if PENDING[FLOOR] is 1.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_travel_and_door_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "On each arrival while moving the car opens the door if PENDING[FLOOR] is 1.",
+      "method": "formal",
+      "artefact": "elevator_bench.test_call_window_sweep",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the arrival check is checked by the sweep of second-call offsets against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "Reset sets FLOOR to 0, DIR to 0, PENDING to 0, STATE to IDLE and MOVES to 0.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_reset_async_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "Reset sets FLOOR to 0, DIR to 0, PENDING to 0, STATE to IDLE and MOVES to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "Reset sets the previous value of the switch edge detector to 0.",
+      "method": "simulation",
+      "artefact": "elevator_bench.test_reset_clears_edge_detector",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.calls[0]",
+          "timing.latency.switch_to_call_led"
+        ],
+        "tests": [
+          "elevator_bench.test_switch_edge_latency_and_hold",
+          "elevator_bench.test_call_window_sweep",
+          "elevator_bench.test_random_traffic",
+          "elevator_bench.test_reset_clears_edge_detector"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.calls[1]"
+        ],
+        "tests": [
+          "elevator_bench.test_switch_edge_latency_and_hold",
+          "elevator_bench.test_call_window_sweep",
+          "elevator_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.motion[1]"
+        ],
+        "tests": [
+          "elevator_bench.test_travel_and_door_timing",
+          "elevator_bench.test_call_window_sweep",
+          "elevator_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.calls[2]",
+          "behaviour.calls[3]",
+          "behaviour.calls[4]",
+          "behaviour.motion[3]"
+        ],
+        "tests": [
+          "elevator_bench.test_travel_and_door_timing",
+          "elevator_bench.test_direction_rules",
+          "elevator_bench.test_call_window_sweep",
+          "elevator_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.motion[4]",
+          "behaviour.motion[7]"
+        ],
+        "tests": [
+          "elevator_bench.test_direction_rules",
+          "elevator_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.motion[6]"
+        ],
+        "tests": [
+          "elevator_bench.test_direction_rules",
+          "elevator_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.motion[0]"
+        ],
+        "tests": [
+          "elevator_bench.test_reset_async_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.display[0]"
+        ],
+        "tests": [
+          "elevator_bench.test_travel_and_door_timing",
+          "elevator_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.display[3]"
+        ],
+        "tests": [
+          "elevator_bench.test_travel_and_door_timing",
+          "elevator_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.display[1]"
+        ],
+        "tests": [
+          "elevator_bench.test_travel_and_door_timing",
+          "elevator_bench.test_call_window_sweep",
+          "elevator_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.display[2]"
+        ],
+        "tests": [
+          "elevator_bench.test_travel_and_door_timing",
+          "elevator_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "elevator_bench.test_reset_async_values",
+          "elevator_bench.test_reset_clears_edge_detector",
+          "elevator_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.shell[1]",
+          "registers.map.FLOOR",
+          "registers.map.DIR"
+        ],
+        "tests": [
+          "elevator_bench.test_shell_register_reads",
+          "elevator_bench.test_direction_rules",
+          "elevator_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "registers.map.MOVES"
+        ],
+        "tests": [
+          "elevator_bench.test_shell_register_reads",
+          "elevator_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "behaviour.calls[5]",
+          "timing.latency.shell_call_to_led"
+        ],
+        "tests": [
+          "elevator_bench.test_shell_writes"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "behaviour.shell[0]"
+        ],
+        "tests": [
+          "elevator_bench.test_shell_design_id_and_baud"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [],
+        "tests": [
+          "elevator_bench.test_shell_design_id_and_baud"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [],
+        "tests": [
+          "elevator_bench.test_shell_register_reads",
+          "elevator_bench.test_shell_writes",
+          "elevator_bench.test_shell_design_id_and_baud"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "registers.map.PENDING"
+        ],
+        "tests": [
+          "elevator_bench.test_shell_writes",
+          "elevator_bench.test_shell_register_reads"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "registers.map.STATE"
+        ],
+        "tests": [
+          "elevator_bench.test_shell_register_reads",
+          "elevator_bench.test_direction_rules"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "elevator_bench.test_shell_register_reads"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [
+          "behaviour.shell[2]"
+        ],
+        "tests": [
+          "elevator_bench.test_shell_writes"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [],
+        "tests": [
+          "elevator_bench.test_reset_async_values",
+          "elevator_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [
+          "behaviour.motion[5]"
+        ],
+        "tests": [
+          "elevator_bench.test_direction_rules",
+          "elevator_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [],
+        "tests": [
+          "elevator_bench.test_shell_register_reads",
+          "elevator_bench.test_reset_async_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [
+          "behaviour.motion[2]"
+        ],
+        "tests": [
+          "elevator_bench.test_travel_and_door_timing",
+          "elevator_bench.test_direction_rules",
+          "elevator_bench.test_call_window_sweep"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [],
+        "tests": [
+          "elevator_bench.test_reset_async_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-33",
+        "spec": [],
+        "tests": [
+          "elevator_bench.test_reset_clears_edge_detector"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

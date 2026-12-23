@@ -1,0 +1,1185 @@
+{
+  "design": "p4_fir_dsp_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "fir_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "31/31",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 90,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 75,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat) [testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-09:hardware=pending",
+            "REQ-10:hardware=pending",
+            "REQ-30:hardware=pending",
+            "REQ-39:hardware=pending",
+            "REQ-40:hardware=pending",
+            "REQ-41:hardware=pending",
+            "REQ-42:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "The filter has 32 taps with coefficients read from data/coeffs.hex, tap 0 first, 16-bit signed Q1.15.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_impulse_step",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "The datapath uses DSP48E2 slices and no more than 16 multipliers by pre-adding symmetric tap pairs.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Each output equals saturate16((sum h[k]*x[n-k] + 0x4000) >>> 15) with an exact sum and x[m]=0 for m<0.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_random_traffic",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Each output equals saturate16((sum h[k]*x[n-k] + 0x4000) >>> 15) with an exact sum and x[m]=0 for m<0.",
+      "method": "formal",
+      "artefact": "fir_bench.test_random_traffic",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the bit-exact model comparison in simulation replaces the formal job.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "The datapath accepts one sample on every dp_clk cycle.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_throughput_one_per_dp_clk",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "The datapath closes timing at 250 MHz or faster on a dp_clk generated from the 25 MHz clock.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "The build report lists the DSP slice count and the achieved datapath clock.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "The input FIFO holds 1024 samples.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_capacity",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "The output FIFO holds 1024 samples.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_capacity",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "RUN processes the samples in the input FIFO in order, up to the free room in the output FIFO, and pushes the results to the output FIFO.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_impulse_step",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "RUN processes the samples in the input FIFO in order, up to the free room in the output FIFO, and pushes the results to the output FIFO.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "Filter history is kept between RUN commands, so 10 chunks of 1000 samples give the same output as one run.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_chunks_history",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "Filter history is kept between RUN commands, so 10 chunks of 1000 samples give the same output as one run.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "SAT_COUNT counts outputs that saturated since CLEAR.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_saturation_count",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "CTRL bit 0 CLEAR reads back 0 after the clock that applies it.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_clear",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "CLEAR empties both FIFOs.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_clear",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "CLEAR zeroes the filter history.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_history_persists_then_clear",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "CLEAR zeroes SAT_COUNT and SAMPLES_DONE.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_clear",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "CTRL bit 1 RUN self-clears after starting processing of the input FIFO.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_clear",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "A write to IN_PUSH at 0x014 pushes bits 15:0 as a sample.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_capacity",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "A write to IN_PUSH at 0x014 pushes bits 15:0 as a sample.",
+      "method": "formal",
+      "artefact": "fir_bench.test_fifo_capacity",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the push check against the model replaces the formal job.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "A write to IN_PUSH is ignored when the input FIFO holds 1024 samples.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_capacity",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "A write to IN_PUSH is ignored when the input FIFO holds 1024 samples.",
+      "method": "formal",
+      "artefact": "fir_bench.test_fifo_capacity",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the full FIFO push-ignored simulation replaces the formal job.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "A read of OUT_POP at 0x018 returns bit 31 = 1 and bits 15:0 = the oldest output.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_out_pop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "A read of OUT_POP at 0x018 with a non-empty output FIFO removes the oldest output.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_out_pop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "A read of OUT_POP on an empty output FIFO returns 0x00000000.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_out_pop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "A read of OUT_POP on an empty output FIFO removes nothing.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_out_pop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "STATUS at 0x01C returns BUSY in bit 0.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_busy_rules",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "STATUS bits 15:4 hold the input FIFO count (0 to 1024).",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_capacity",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-48",
+      "text": "STATUS bits 31:20 hold the output FIFO count (0 to 1024).",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_capacity",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "SAMPLES_DONE at 0x024 counts samples processed since CLEAR.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_impulse_step",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "A RUN processes at most as many samples as there is free room in the output FIFO.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_capacity",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "Samples a RUN did not process stay in the input FIFO.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_capacity",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "SAMPLES_DONE counts only the samples processed.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_capacity",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "No output is dropped or overwritten in the output FIFO.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_fifo_capacity",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "No output is dropped or overwritten in the output FIFO.",
+      "method": "formal",
+      "artefact": "fir_bench.test_fifo_capacity",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the full output FIFO simulation replaces the formal job.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "Impulse, step and 10000 random samples sent in chunks of 1000 without CLEAR match the Python model bit for bit.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_random_traffic",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "Impulse, step and 10000 random samples sent in chunks of 1000 without CLEAR match the Python model bit for bit.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "data/jtag_bus.sv is instantiated unchanged.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "jtag_bus drives the register port h_we, h_re, h_addr, h_wdata and h_rdata in the clk domain.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_reset_and_common_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "All registers are 32 bits wide on 4-byte address steps.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_reset_and_common_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "A write takes effect 1 clk cycle after h_we.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_bus_timing_and_hold",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "A write takes effect 1 clk cycle after h_we.",
+      "method": "formal",
+      "artefact": "fir_bench.test_bus_timing_and_hold",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the bus timing simulation replaces the formal job.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "h_rdata shows the addressed register within 2 clk cycles after h_re.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_bus_timing_and_hold",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "h_rdata shows the addressed register within 2 clk cycles after h_re.",
+      "method": "formal",
+      "artefact": "fir_bench.test_bus_timing_and_hold",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the read latency simulation replaces the formal job.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "h_rdata holds the addressed value until the next h_re.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_bus_timing_and_hold",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "h_rdata holds the addressed value until the next h_re.",
+      "method": "formal",
+      "artefact": "fir_bench.test_bus_timing_and_hold",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the read hold simulation replaces the formal job.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "Unmapped addresses read 0.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_unmapped",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "Unmapped addresses read 0.",
+      "method": "formal",
+      "artefact": "fir_bench.test_unmapped",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the unmapped read simulation replaces the formal job.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "Writes to unmapped addresses change no register.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_unmapped",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "Writes to unmapped addresses change no register.",
+      "method": "formal",
+      "artefact": "fir_bench.test_unmapped",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the unmapped write simulation replaces the formal job.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-39",
+      "text": "ID at 0x000 reads 0x20940001.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_reset_and_common_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-39",
+      "text": "ID at 0x000 reads 0x20940001.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-40",
+      "text": "BUILD at 0x004 reads the USR_ACCESS word from the USR_ACCESSE2 primitive.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-41",
+      "text": "SCRATCH at 0x008 reads back the 32-bit value written.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_reset_and_common_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-41",
+      "text": "SCRATCH at 0x008 reads back the 32-bit value written.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-42",
+      "text": "SCRATCH resets to 0.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_reset_and_common_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-42",
+      "text": "SCRATCH resets to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-43",
+      "text": "The two user LEDs are the output port led[1:0].",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-44",
+      "text": "The 25 MHz clock input is on pin C3.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-45",
+      "text": "sfp_tx_disable is driven to 1 at all times.",
+      "method": "simulation",
+      "artefact": "fir_bench.test_reset_and_common_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-45",
+      "text": "sfp_tx_disable is driven to 1 at all times.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-46",
+      "text": "The design uses 0 GT transceiver channels.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-47",
+      "text": "The top-level module is p4_fir_dsp_top in rtl/p4_fir_dsp_top.sv.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.filter[1]"
+        ],
+        "tests": [
+          "fir_bench.test_impulse_step"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.filter[2]"
+        ],
+        "tests": [
+          "fir_bench.test_throughput_one_per_dp_clk"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.filter[0]"
+        ],
+        "tests": [
+          "fir_bench.test_impulse_step",
+          "fir_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "timing.latency.filter_pipeline"
+        ],
+        "tests": [
+          "fir_bench.test_throughput_one_per_dp_clk"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.fifos[0]"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_capacity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.fifos[1]"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_capacity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.fifos[2]",
+          "behaviour.fifos[3]"
+        ],
+        "tests": [
+          "fir_bench.test_impulse_step",
+          "fir_bench.test_busy_rules",
+          "fir_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.filter[3]"
+        ],
+        "tests": [
+          "fir_bench.test_chunks_history",
+          "fir_bench.test_history_persists_then_clear"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "registers.map.SAT_COUNT",
+          "behaviour.pins[1]"
+        ],
+        "tests": [
+          "fir_bench.test_saturation_count",
+          "fir_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "registers.map.CTRL",
+          "behaviour.registers_behaviour[0]"
+        ],
+        "tests": [
+          "fir_bench.test_clear"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.run_control[0]"
+        ],
+        "tests": [
+          "fir_bench.test_clear",
+          "fir_bench.test_clear_aborts_run"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "behaviour.registers_behaviour[4]"
+        ],
+        "tests": [
+          "fir_bench.test_clear",
+          "fir_bench.test_history_persists_then_clear"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "registers.map.SAMPLES_DONE"
+        ],
+        "tests": [
+          "fir_bench.test_clear",
+          "fir_bench.test_saturation_count"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "registers.map.CTRL"
+        ],
+        "tests": [
+          "fir_bench.test_clear",
+          "fir_bench.test_busy_rules"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "registers.map.IN_PUSH"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_capacity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "registers.map.IN_PUSH"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_capacity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "registers.map.OUT_POP"
+        ],
+        "tests": [
+          "fir_bench.test_out_pop"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "registers.map.OUT_POP"
+        ],
+        "tests": [
+          "fir_bench.test_out_pop"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "registers.map.OUT_POP",
+          "behaviour.registers_behaviour[3]"
+        ],
+        "tests": [
+          "fir_bench.test_out_pop"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "registers.map.OUT_POP"
+        ],
+        "tests": [
+          "fir_bench.test_out_pop"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "fir_bench.test_busy_rules"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_capacity",
+          "fir_bench.test_impulse_step"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-48",
+        "spec": [
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_capacity",
+          "fir_bench.test_impulse_step"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [
+          "registers.map.SAMPLES_DONE"
+        ],
+        "tests": [
+          "fir_bench.test_impulse_step",
+          "fir_bench.test_fifo_capacity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "behaviour.fifos[2]"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_capacity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [
+          "behaviour.fifos[2]"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_capacity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "registers.map.SAMPLES_DONE"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_capacity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [
+          "behaviour.fifos[1]"
+        ],
+        "tests": [
+          "fir_bench.test_fifo_capacity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "behaviour.filter[0]"
+        ],
+        "tests": [
+          "fir_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "fir_bench.test_reset_and_common_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-33",
+        "spec": [
+          "registers.map.CTRL"
+        ],
+        "tests": [
+          "fir_bench.test_reset_and_common_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-34",
+        "spec": [
+          "timing.latency.register_write",
+          "behaviour.registers_behaviour[1]"
+        ],
+        "tests": [
+          "fir_bench.test_bus_timing_and_hold"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-35",
+        "spec": [
+          "timing.latency.register_read"
+        ],
+        "tests": [
+          "fir_bench.test_bus_timing_and_hold"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-36",
+        "spec": [
+          "timing.latency.register_read"
+        ],
+        "tests": [
+          "fir_bench.test_bus_timing_and_hold"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-37",
+        "spec": [
+          "registers.unmapped",
+          "behaviour.registers_behaviour[2]"
+        ],
+        "tests": [
+          "fir_bench.test_unmapped"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-38",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "fir_bench.test_unmapped"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-39",
+        "spec": [
+          "registers.map.ID"
+        ],
+        "tests": [
+          "fir_bench.test_reset_and_common_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-40",
+        "spec": [
+          "registers.map.BUILD"
+        ],
+        "tests": [
+          "fir_bench.test_reset_and_common_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-41",
+        "spec": [
+          "registers.map.SCRATCH"
+        ],
+        "tests": [
+          "fir_bench.test_reset_and_common_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-42",
+        "spec": [
+          "registers.map.SCRATCH"
+        ],
+        "tests": [
+          "fir_bench.test_reset_and_common_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-45",
+        "spec": [
+          "behaviour.pins[0]"
+        ],
+        "tests": [
+          "fir_bench.test_reset_and_common_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-47",
+        "spec": [
+          "behaviour.structure[0]"
+        ],
+        "tests": [
+          "fir_bench.test_reset_and_common_regs"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

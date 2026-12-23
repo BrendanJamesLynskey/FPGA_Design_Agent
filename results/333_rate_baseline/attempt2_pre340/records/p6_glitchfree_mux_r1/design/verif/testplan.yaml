@@ -1,0 +1,240 @@
+schema: fpga-design-agent/testplan/v0
+design: p6_glitchfree_mux_r1
+spec: runs/20261219-183605-9d18/p6_glitchfree_mux_r1/spec.yaml
+model: runs/20261219-183605-9d18/p6_glitchfree_mux_r1/model.py
+bench:
+  modules: [p6_bench]
+  dir: runs/20261219-183605-9d18/p6_glitchfree_mux_r1/tests
+checkers: runs/20261219-183605-9d18/p6_glitchfree_mux_r1/verif/checkers
+formal_dir: runs/20261219-183605-9d18/p6_glitchfree_mux_r1/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 85
+  toggle_pct: 60
+  mutation_score_pct: 60
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+
+requirements:
+  - id: REQ-01
+    spec: ["behaviour.mux[0]"]
+    tests: [p6_bench.test_freq_gate]
+  - id: REQ-31
+    spec: ["behaviour.mux[5]"]
+    tests: [p6_bench.test_freq_gate]
+  - id: REQ-02
+    spec: ["behaviour.mux[5]", "registers.map.B_DIV"]
+    tests: [p6_bench.test_reset_values]
+  - id: REQ-32
+    spec: ["behaviour.mux[5]"]
+    tests: [p6_bench.test_reset_values, p6_bench.test_freq_gate]
+  - id: REQ-33
+    spec: ["registers.map.B_DIV"]
+    tests: [p6_bench.test_reset_values, p6_bench.test_register_map]
+  - id: REQ-03
+    spec: ["behaviour.mux[0]", "timing.latency.switch"]
+    tests: [p6_bench.test_sel_switching, p6_bench.test_many_switches]
+  - id: REQ-04
+    spec: ["behaviour.mux[2]"]
+    tests: [p6_bench.test_sel_switching, p6_bench.test_freq_gate, p6_bench.test_snapshot_mux_count]
+  - id: REQ-34
+    spec: ["behaviour.mux[1]"]
+    tests: [p6_bench.test_sel_switching, p6_bench.test_many_switches]
+  - id: REQ-05
+    spec: ["behaviour.muxed_domain[0]", "behaviour.muxed_domain[1]"]
+    tests: [p6_bench.test_many_switches, p6_bench.test_random_traffic, p6_bench.test_snapshot_mux_count]
+  - id: REQ-06
+    spec: ["behaviour.muxed_domain[2]"]
+    tests: [p6_bench.test_many_switches, p6_bench.test_random_traffic]
+  - id: REQ-07
+    spec: ["behaviour.muxed_domain[3]", "registers.map.MUX_ERRS"]
+    tests: [p6_bench.test_many_switches, p6_bench.test_random_traffic]
+  - id: REQ-08
+    spec: ["behaviour.freq[0]", "behaviour.freq[2]", "registers.map.FREQ_COUNT"]
+    tests: [p6_bench.test_freq_gate, p6_bench.test_random_traffic]
+  - id: REQ-09
+    spec: ["reset", "registers.map.GATE_LEN"]
+    tests: [p6_bench.test_reset_values, p6_bench.test_gate_len]
+  - id: REQ-10
+    spec: ["registers.map.GATE_LEN"]
+    tests: [p6_bench.test_gate_len]
+  - id: REQ-35
+    spec: ["behaviour.freq[1]"]
+    tests: [p6_bench.test_gate_len, p6_bench.test_random_traffic]
+  - id: REQ-36
+    spec: ["behaviour.freq[1]"]
+    tests: [p6_bench.test_freq_gate]
+  - id: REQ-37
+    spec: ["behaviour.freq[1]"]
+    tests: [p6_bench.test_freq_gate]
+  - id: REQ-11
+    spec: ["behaviour.freq[3]", "registers.map.FREQ_CTRL"]
+    tests: [p6_bench.test_freq_gate]
+  - id: REQ-38
+    spec: ["behaviour.freq[0]", "registers.map.FREQ_STATUS"]
+    tests: [p6_bench.test_freq_gate]
+  - id: REQ-39
+    spec: ["behaviour.freq[2]"]
+    tests: [p6_bench.test_freq_gate]
+  - id: REQ-12
+    spec: ["behaviour.mux[3]", "registers.map.SWITCH_COUNT"]
+    tests: [p6_bench.test_sel_switching, p6_bench.test_many_switches]
+  - id: REQ-13
+    spec: ["registers.map.SEL"]
+    tests: [p6_bench.test_sel_switching, p6_bench.test_random_traffic]
+  - id: REQ-40
+    spec: ["reset"]
+    tests: [p6_bench.test_reset_values]
+  - id: REQ-41
+    spec: ["behaviour.mux[4]"]
+    tests: [p6_bench.test_sel_switching, p6_bench.test_random_traffic]
+  - id: REQ-42
+    spec: ["behaviour.mux[4]"]
+    tests: [p6_bench.test_sel_switching]
+  - id: REQ-14
+    spec: ["registers.map.STATUS", "behaviour.mux[1]"]
+    tests: [p6_bench.test_sel_switching]
+  - id: REQ-43
+    spec: ["registers.map.STATUS"]
+    tests: [p6_bench.test_sel_switching]
+  - id: REQ-15
+    spec: ["behaviour.muxed_domain[4]", "registers.map.MUX_COUNT", "registers.map.SNAPSHOT"]
+    tests: [p6_bench.test_snapshot_mux_count, p6_bench.test_random_traffic]
+  - id: REQ-16
+    spec: ["behaviour.bus[4]"]
+    tests: [p6_bench.test_register_map, p6_bench.test_reset_values, p6_bench.test_random_traffic]
+  - id: REQ-17
+    spec: ["behaviour.mux[3]"]
+    tests: [p6_bench.test_many_switches]
+  - id: REQ-18
+    spec: ["behaviour.freq[2]"]
+    tests: [p6_bench.test_many_switches, p6_bench.test_freq_gate]
+  - id: REQ-19
+    spec: ["behaviour.bus[0]"]
+    tests: [p6_bench.test_register_map]
+  - id: REQ-20
+    spec: ["behaviour.bus[0]"]
+    tests: [p6_bench.test_bus_timing]
+  - id: REQ-21
+    spec: ["registers.unmapped"]
+    tests: [p6_bench.test_register_map, p6_bench.test_random_traffic]
+  - id: REQ-22
+    spec: ["behaviour.bus[1]", "timing.latency.write"]
+    tests: [p6_bench.test_bus_timing]
+  - id: REQ-23
+    spec: ["behaviour.bus[2]", "timing.latency.read"]
+    tests: [p6_bench.test_bus_timing]
+  - id: REQ-44
+    spec: ["behaviour.bus[2]"]
+    tests: [p6_bench.test_bus_timing]
+  - id: REQ-24
+    spec: ["behaviour.bus[3]", "registers.unmapped"]
+    tests: [p6_bench.test_register_map, p6_bench.test_random_traffic]
+  - id: REQ-45
+    spec: ["behaviour.bus[3]"]
+    tests: [p6_bench.test_register_map, p6_bench.test_random_traffic]
+  - id: REQ-25
+    spec: ["registers.map.ID"]
+    tests: [p6_bench.test_reset_values, p6_bench.test_register_map]
+  - id: REQ-26
+    spec: ["registers.map.BUILD"]
+    tests: [p6_bench.test_register_map, p6_bench.test_reset_values]
+  - id: REQ-27
+    spec: ["registers.map.SCRATCH"]
+    tests: [p6_bench.test_register_map, p6_bench.test_bus_timing]
+  - id: REQ-46
+    spec: ["registers.map.SCRATCH", "reset"]
+    tests: [p6_bench.test_reset_values]
+  - id: REQ-28
+    spec: ["behaviour.leds[0]"]
+    tests: [p6_bench.test_reset_values, p6_bench.test_many_switches]
+  - id: REQ-29
+    spec: ["behaviour.leds[1]"]
+    tests: [p6_bench.test_reset_values, p6_bench.test_many_switches]
+  - id: REQ-30
+    spec: ["behaviour.leds[1]"]
+    tests: [p6_bench.test_reset_values]
+  - id: REQ-47
+    spec: ["registers.map.ID"]
+    tests: [p6_bench.test_reset_values]
+
+proof:
+  - {requirement: REQ-01, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-01, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-31, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-31, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-02, method: simulation, artefact: p6_bench.test_reset_values}
+  - {requirement: REQ-02, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-32, method: simulation, artefact: p6_bench.test_reset_values}
+  - {requirement: REQ-32, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-33, method: simulation, artefact: p6_bench.test_reset_values}
+  - {requirement: REQ-33, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-03, method: simulation, artefact: p6_bench.test_sel_switching}
+  - {requirement: REQ-03, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-04, method: simulation, artefact: p6_bench.test_sel_switching}
+  - {requirement: REQ-04, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-34, method: simulation, artefact: p6_bench.test_sel_switching}
+  - {requirement: REQ-34, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-05, method: simulation, artefact: p6_bench.test_many_switches}
+  - {requirement: REQ-06, method: simulation, artefact: p6_bench.test_many_switches}
+  - {requirement: REQ-07, method: simulation, artefact: p6_bench.test_many_switches}
+  - {requirement: REQ-07, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-08, method: simulation, artefact: p6_bench.test_freq_gate}
+  - {requirement: REQ-08, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-09, method: simulation, artefact: p6_bench.test_reset_values}
+  - {requirement: REQ-10, method: simulation, artefact: p6_bench.test_gate_len}
+  - {requirement: REQ-35, method: simulation, artefact: p6_bench.test_gate_len}
+  - {requirement: REQ-36, method: simulation, artefact: p6_bench.test_freq_gate}
+  - {requirement: REQ-37, method: simulation, artefact: p6_bench.test_freq_gate}
+  - {requirement: REQ-11, method: simulation, artefact: p6_bench.test_freq_gate}
+  - {requirement: REQ-11, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-38, method: simulation, artefact: p6_bench.test_freq_gate}
+  - {requirement: REQ-38, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-39, method: simulation, artefact: p6_bench.test_freq_gate}
+  - {requirement: REQ-39, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-12, method: simulation, artefact: p6_bench.test_many_switches}
+  - {requirement: REQ-12, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-13, method: simulation, artefact: p6_bench.test_sel_switching}
+  - {requirement: REQ-40, method: simulation, artefact: p6_bench.test_reset_values}
+  - {requirement: REQ-41, method: simulation, artefact: p6_bench.test_sel_switching}
+  - {requirement: REQ-42, method: simulation, artefact: p6_bench.test_sel_switching}
+  - {requirement: REQ-14, method: simulation, artefact: p6_bench.test_sel_switching}
+  - {requirement: REQ-43, method: simulation, artefact: p6_bench.test_sel_switching}
+  - {requirement: REQ-15, method: simulation, artefact: p6_bench.test_snapshot_mux_count}
+  - {requirement: REQ-15, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-16, method: simulation, artefact: p6_bench.test_register_map}
+  - {requirement: REQ-17, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-18, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-19, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-20, method: simulation, artefact: p6_bench.test_bus_timing}
+  - {requirement: REQ-21, method: simulation, artefact: p6_bench.test_register_map}
+  - {requirement: REQ-22, method: simulation, artefact: p6_bench.test_bus_timing}
+  - {requirement: REQ-23, method: simulation, artefact: p6_bench.test_bus_timing}
+  - {requirement: REQ-44, method: simulation, artefact: p6_bench.test_bus_timing}
+  - {requirement: REQ-24, method: simulation, artefact: p6_bench.test_register_map}
+  - {requirement: REQ-45, method: simulation, artefact: p6_bench.test_register_map}
+  - {requirement: REQ-25, method: simulation, artefact: p6_bench.test_reset_values}
+  - {requirement: REQ-25, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-26, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-27, method: simulation, artefact: p6_bench.test_register_map}
+  - {requirement: REQ-27, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-46, method: simulation, artefact: p6_bench.test_reset_values}
+  - {requirement: REQ-28, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-29, method: simulation, artefact: p6_bench.test_reset_values}
+  - {requirement: REQ-29, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-30, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-47, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+
+replan:
+  - {requirement: REQ-05, method: formal, replaced_by: simulation, artefact: p6_bench.test_many_switches, why: "SymbiYosys is not installed here and the counter pair lives across clocks, so the no-false-error behaviour is shown by long simulation with switching."}
+  - {requirement: REQ-06, method: formal, replaced_by: simulation, artefact: p6_bench.test_many_switches, why: "SymbiYosys is not installed here; MUX_ERRS staying 0 over hundreds of switches and random traffic is checked in simulation."}
+  - {requirement: REQ-42, method: formal, replaced_by: simulation, artefact: p6_bench.test_sel_switching, why: "SymbiYosys is not installed here; never-aborted queued switches are checked with directed SEL write sequences against the model."}
+  - {requirement: REQ-22, method: formal, replaced_by: simulation, artefact: p6_bench.test_bus_timing, why: "SymbiYosys is not installed here; write timing is checked in the directed bus test."}
+  - {requirement: REQ-23, method: formal, replaced_by: simulation, artefact: p6_bench.test_bus_timing, why: "SymbiYosys is not installed here; read latency is checked in the directed bus test."}
+  - {requirement: REQ-44, method: formal, replaced_by: simulation, artefact: p6_bench.test_bus_timing, why: "SymbiYosys is not installed here; h_rdata hold is checked in the directed bus test."}
+  - {requirement: REQ-24, method: formal, replaced_by: simulation, artefact: p6_bench.test_register_map, why: "SymbiYosys is not installed here; every 4-byte offset of the 4 KiB window is read in simulation."}
+  - {requirement: REQ-45, method: formal, replaced_by: simulation, artefact: p6_bench.test_register_map, why: "SymbiYosys is not installed here; writes to unmapped addresses are shown to change no register in simulation."}

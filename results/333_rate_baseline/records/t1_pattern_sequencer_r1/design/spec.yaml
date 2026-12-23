@@ -1,0 +1,577 @@
+name: pattern_sequencer
+title: LED pattern sequencer
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t1_pattern_sequencer_top
+clocks:
+- name: CLK100MHZ
+  freq_mhz: 100
+  period_ns: 10
+  pin_role: board_clock
+reset:
+  name: CPU_RESETN
+  polarity: active_low
+  sync: asynchronous assert, synchronous release in CLK100MHZ domain
+  scope: stops playback, clears ONESHOT, LOOPS, INDEX, LED, sets LENGTH to 4, leaves
+    the sixteen entries unchanged
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 100000
+  BUILD_STAMP: 0
+  DEBOUNCE_CYCLES: 2000000
+  TICK_CYCLES: 100000
+  NUM_STEPS: 16
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: board_clock
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: reset_button_active_low
+- name: BTNC
+  direction: input
+  width: 1
+  board_pin_role: button_center
+- name: LED
+  direction: output
+  width: 16
+  board_pin_role: leds
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: usb_uart_host_to_fpga
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: usb_uart_fpga_to_host
+behaviour:
+  playback:
+  - The sequence has up to 16 entries; each entry holds a 16-bit PATTERN and an 8-bit
+    DUR in ticks (1 tick is 1 ms, TICK_CYCLES clocks).
+  - DUR = 0 encodes 256 ticks, so the maximum step duration is 256 ms at TICK_CYCLES
+    of 100000.
+  - LENGTH selects how many entries (1 to 16) are played; a write of 0 or 17..31 is
+    ignored.
+  - LENGTH is read at each entry end, so a changed LENGTH takes effect at the next
+    entry end.
+  - While RUN is 1 and PAUSED is 0, LED shows the PATTERN of the current entry for
+    its DUR, then advances to the next entry.
+  - A CTRL write with RUN = 1 while idle sets INDEX to 0 and starts playback with
+    DONE = 0.
+  - A CTRL write with RUN = 1 while running does not restart the show from entry 0,
+    it only updates ONESHOT.
+  - A CTRL write with RUN = 0 (STOP) sets RUN, PAUSED and DONE to 0 and LED to 0.
+  - LOOPS is not cleared on START, it is cleared only by reset.
+  - In loop mode (ONESHOT = 0) after the last entry the sequence returns to entry
+    0 and LOOPS increments by 1.
+  - In one-shot mode (ONESHOT = 1) at the end of the last entry LOOPS increments by
+    1, playback stops and DONE = 1.
+  live_edit:
+  - A write to the PATTERN of the entry being shown changes LED on the next clock
+    cycle after the write is accepted.
+  pause:
+  - BTNC is synchronised and debounced; the debounced signal must be stable for DEBOUNCE_CYCLES
+    clocks to change.
+  - Each debounced press edge toggles PAUSED while RUN is 1 and DONE is 0; a paused
+    show holds the entry and the elapsed time and keeps the LED pattern.
+  - BTNC has no effect when RUN is 0 or DONE is 1.
+  reset:
+  - CPU_RESETN low sets RUN, PAUSED, DONE, ONESHOT, INDEX, LOOPS and LED to 0 and
+    LENGTH to 4.
+  - Reset does not change the sixteen entries, which power up 0.
+  shell:
+  - The test shell is a USB-UART at 115200 baud, 8N1, CLKS_PER_BIT clocks per bit,
+    protocol in shell/PROTOCOL.md (version 1.0).
+  - The shell reads ID as the ASCII string PSEQ.
+  - Offsets 0x05-0x0F and 0x20-0x7F read 0; writes to them and to RO registers are
+    ignored.
+registers:
+  map:
+  - offset: 0
+    name: CTRL
+    access: RW
+    reset: 0
+    bits: '[0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT'
+  - offset: 1
+    name: LENGTH
+    access: RW
+    reset: 4
+    bits: '[4:0] entries played, 1..16; a write of 0 or 17..31 is ignored'
+  - offset: 2
+    name: INDEX
+    access: RO
+    reset: 0
+    bits: '[3:0] the entry playing (or the last one, when DONE or stopped)'
+  - offset: 3
+    name: STATUS
+    access: RO
+    reset: 0
+    bits: '[0] RUN, [1] PAUSED, [2] DONE'
+  - offset: 4
+    name: LOOPS
+    access: RO
+    reset: 0
+    bits: '[15:0] passes completed'
+  - offset: 16
+    name: ENTRY0
+    access: RW
+    reset: 0
+    bits: '[15:0] PATTERN, [23:16] DUR of entry 0; entries 1..15 at 0x11..0x1F likewise;
+      [31:24] read 0'
+timing:
+  clock_period_ns: 10
+  tick: TICK_CYCLES clocks per millisecond
+  debounce: DEBOUNCE_CYCLES clocks
+  latency:
+    live_edit: LED updates 1 clock after a pattern write to the current entry is accepted
+    step_advance: LED changes within 1 clock of the duration's last tick
+    start: entry 0 pattern on LED within 2 clocks of the START write
+resources_expected:
+  luts: 600
+  ffs: 700
+  bram: 0
+  dsp: 0
+  note: Entry memory is 16x16 plus 16x8 bits, held in registers or distributed RAM
+assumptions:
+- text: CLK100MHZ is 100 MHz
+  reason: Nexys A7-100T on-board oscillator
+- text: Pause toggles on each debounced rising edge of BTNC
+  reason: request says BTNC pauses and resumes, one button
+- text: Paused time does not elapse and LED holds the current pattern
+  reason: natural meaning of pause
+- text: LOOPS is 16 bits wide
+  reason: register map gives [15:0]
+- text: UART pins are UART_TXD_IN and UART_RXD_OUT
+  reason: names in the board master XDC
+- text: There is no MODE register, ONESHOT in CTRL is the mode
+  reason: register map answer defines only CTRL ONESHOT
+- text: BUILD_STAMP defaults to 0
+  reason: customer did not specify it
+open_questions: []
+requirements:
+- id: REQ-01
+  text: The sequencer stores 16 entries, each with a 16-bit PATTERN.
+  from:
+  - CUST-02
+  proof:
+  - simulation
+- id: REQ-02
+  text: Each entry stores an 8-bit DUR counted in ticks of TICK_CYCLES clocks.
+  from:
+  - CUST-02
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-03
+  text: DUR = 0 gives a step duration of 256 ticks.
+  from:
+  - CUST-22
+  - CUST-23
+  - CUST-24
+  proof:
+  - simulation
+- id: REQ-04
+  text: Each entry is shown for DUR ticks of TICK_CYCLES clocks.
+  from:
+  - CUST-02
+  - CUST-22
+  proof:
+  - simulation
+- id: REQ-05
+  text: A LENGTH write of 1 to 16 sets the number of entries played.
+  from:
+  - CUST-10
+  - CUST-14
+  proof:
+  - simulation
+- id: REQ-06
+  text: A LENGTH write of 0 or 17 to 31 is ignored.
+  from:
+  - CUST-14
+  proof:
+  - simulation
+  - formal
+- id: REQ-07
+  text: A changed LENGTH takes effect at the next entry end.
+  from:
+  - CUST-32
+  proof:
+  - simulation
+- id: REQ-08
+  text: In loop mode the sequence returns to entry 0 after the last entry.
+  from:
+  - CUST-02
+  proof:
+  - simulation
+- id: REQ-09
+  text: In loop mode LOOPS increments by 1 at the end of the last entry.
+  from:
+  - CUST-11
+  - CUST-14
+  proof:
+  - simulation
+- id: REQ-10
+  text: In one-shot mode LOOPS increments by 1 at the end of the last entry.
+  from:
+  - CUST-28
+  proof:
+  - simulation
+- id: REQ-11
+  text: In one-shot mode playback stops with DONE = 1 after the last entry.
+  from:
+  - CUST-28
+  proof:
+  - simulation
+- id: REQ-12
+  text: A CTRL write with RUN = 1 while idle sets INDEX to 0.
+  from:
+  - CUST-06
+  proof:
+  - simulation
+  - formal
+- id: REQ-13
+  text: A CTRL write with RUN = 1 while running does not restart the show from entry
+    0.
+  from:
+  - CUST-36
+  - CUST-40
+  proof:
+  - simulation
+- id: REQ-14
+  text: A START does not clear LOOPS.
+  from:
+  - CUST-30
+  proof:
+  - simulation
+- id: REQ-15
+  text: A CTRL write with RUN = 0 sets RUN, PAUSED and DONE to 0.
+  from:
+  - CUST-10
+  - CUST-38
+  proof:
+  - simulation
+- id: REQ-16
+  text: A CTRL write with RUN = 0 sets LED to 0.
+  from:
+  - CUST-38
+  proof:
+  - simulation
+- id: REQ-17
+  text: BTNC is accepted only after DEBOUNCE_CYCLES stable clocks.
+  from:
+  - CUST-07
+  - CUST-13
+  proof:
+  - simulation
+  - formal
+- id: REQ-18
+  text: Each debounced BTNC press toggles PAUSED while RUN is 1 and DONE is 0.
+  from:
+  - CUST-07
+  proof:
+  - simulation
+  - hardware
+- id: REQ-19
+  text: A pattern write to the entry being shown changes LED 1 clock after the write
+    is accepted.
+  from:
+  - CUST-02
+  proof:
+  - simulation
+- id: REQ-20
+  text: CPU_RESETN is active-low, asserted asynchronously, released synchronously
+    to CLK100MHZ.
+  from:
+  - CUST-09
+  - CUST-15
+  - CUST-42
+  proof:
+  - simulation
+  - analysis
+- id: REQ-21
+  text: Reset sets RUN, PAUSED and DONE to 0.
+  from:
+  - CUST-09
+  - CUST-16
+  - CUST-43
+  proof:
+  - simulation
+  - hardware
+- id: REQ-22
+  text: Reset sets ONESHOT to 0, LENGTH to 4, INDEX to 0 and LOOPS to 0.
+  from:
+  - CUST-16
+  - CUST-18
+  - CUST-43
+  proof:
+  - simulation
+- id: REQ-23
+  text: Reset sets LED to 0.
+  from:
+  - CUST-16
+  - CUST-43
+  proof:
+  - simulation
+  - hardware
+- id: REQ-24
+  text: Reset leaves the sixteen entries unchanged, they power up 0.
+  from:
+  - CUST-17
+  - CUST-18
+  - CUST-43
+  proof:
+  - simulation
+- id: REQ-25
+  text: The shell writes ENTRY0 to ENTRY15 PATTERN and DUR over UART at 115200 baud.
+  from:
+  - CUST-10
+  - CUST-14
+  proof:
+  - simulation
+  - hardware
+- id: REQ-26
+  text: The shell writes LENGTH at offset 0x01 and CTRL at offset 0x00 with ONESHOT
+    in bit 1.
+  from:
+  - CUST-10
+  - CUST-14
+  proof:
+  - simulation
+  - hardware
+- id: REQ-27
+  text: STATUS at offset 0x03 reads RUN in bit 0, PAUSED in bit 1, DONE in bit 2.
+  from:
+  - CUST-11
+  - CUST-14
+  proof:
+  - simulation
+  - hardware
+- id: REQ-28
+  text: INDEX at offset 0x02 reads the entry playing in bits 3 to 0.
+  from:
+  - CUST-11
+  - CUST-14
+  proof:
+  - simulation
+  - hardware
+- id: REQ-29
+  text: LOOPS at offset 0x04 reads the 16-bit count of passes completed.
+  from:
+  - CUST-11
+  - CUST-14
+  proof:
+  - simulation
+- id: REQ-30
+  text: Offsets 0x05-0x0F and 0x20-0x7F read 0.
+  from:
+  - CUST-14
+  proof:
+  - simulation
+- id: REQ-31
+  text: A write to an unmapped offset changes no register.
+  from:
+  - CUST-14
+  proof:
+  - simulation
+- id: REQ-38
+  text: A write to an RO register changes no register.
+  from:
+  - CUST-14
+  proof:
+  - simulation
+- id: REQ-32
+  text: The design ID reads as PSEQ.
+  from:
+  - CUST-12
+  proof:
+  - simulation
+  - hardware
+- id: REQ-33
+  text: The top module is named t1_pattern_sequencer_top.
+  from:
+  - CUST-13
+  - CUST-20
+  proof:
+  - analysis
+- id: REQ-34
+  text: The top module has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, DEBOUNCE_CYCLES,
+    TICK_CYCLES.
+  from:
+  - CUST-13
+  proof:
+  - analysis
+- id: REQ-35
+  text: TIMEOUT_CYCLES is 100000.
+  from:
+  - CUST-25
+  proof:
+  - analysis
+- id: REQ-36
+  text: Port names match the board master XDC.
+  from:
+  - CUST-13
+  proof:
+  - analysis
+- id: REQ-37
+  text: The design meets timing at 100 MHz with worst setup slack of 0 ns or more.
+  from:
+  - CUST-01
+  proof:
+  - analysis
+declined_customer_requirements: []
+resolved_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register) of the test shell?
+  answer: 'CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads
+    RUN and ONESHOT
+
+    LENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a write of 0 or
+    17..31 is ignored
+
+    INDEX: offset 0x02, RO, reset 0: [3:0] the entry playing (or the last one, when
+    DONE or stopped)
+
+    STATUS: offset 0x03, RO, reset 0: [0] RUN, [1] PAUSED, [2] DONE
+
+    LOOPS: offset 0x04, RO, reset 0: [15:0] passes completed
+
+    ENTRY0: offset 0x10, RW, reset 0: [15:0] PATTERN, [23:16] DUR of entry 0; entries
+    1..15 at 0x11..0x1F likewise; [31:24] read 0
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x05-0x0F and 0x20-0x7F read 0; writes to them and to RO registers
+    are ignored'
+  status: answered
+  by: oracle
+  default_reason: the request names shell actions but gives no offsets
+  risk: high
+- question: What reset values and what reset style apply?
+  answer: 'Reset is active-low on CPU_RESETN (polarity active_low), an asynchronous
+    button that is synchronised and takes effect on the clock. It sets RUN, PAUSED
+    and DONE to 0, ONESHOT to 0, LENGTH to 4, INDEX to 0, LOOPS to 0 and LED to 0.
+    The sixteen entries are not changed by reset. The proposed default is wrong: LENGTH
+    resets to 4, not 1, and the entries are not set to 1 (they power up 0 and reset
+    leaves them alone).'
+  status: answered
+  by: oracle
+  default_reason: request says only that CPU_RESETN resets everything
+  risk: high
+- question: Are the top module name and file names as given?
+  answer: Partly. The top module name is t1_pattern_sequencer_top, as the proposed
+    default says. The specification does not give any file name or path (such as rtl/t1_pattern_sequencer_top.v),
+    so that part is not specified.
+  status: answered
+  by: oracle
+  default_reason: the request names the top but no files
+  risk: low
+- question: What is the maximum step duration?
+  answer: The maximum step duration is 256 ticks, which is 256 ms at the board's TICK_CYCLES
+    of 100000 (1 ms per tick). DUR = 0 encodes 256 ticks, so the 8-bit field does
+    not cap the maximum at 255. The proposed default of 255 ms is incorrect.
+  status: answered
+  by: oracle
+  default_reason: '''a couple of hundred'' is not a number'
+  risk: high
+- question: What do TIMEOUT_CYCLES and BUILD_STAMP default to?
+  answer: TIMEOUT_CYCLES is 100000 (the board value), not the proposed 1000000. BUILD_STAMP
+    is not specified, so its default cannot be confirmed.
+  status: answered
+  by: oracle
+  default_reason: the request names them without values
+  risk: medium
+- question: What does the loop count do at start and in once mode?
+  answer: 'Not fully specified. In one-shot mode, LOOPS does increment: at the end
+    of the last entry it is incremented by 1, and then playback stops with DONE =
+    1. The specification does not say LOOPS is cleared on START. It only gives LOOPS
+    a reset value of 0, so the proposed ''cleared on START'' default is not supported.'
+  status: answered
+  by: oracle
+  default_reason: '''how many times it has gone round'' is ambiguous'
+  risk: high
+- question: What happens to a running show when LENGTH or MODE is written?
+  answer: Partly specified. A changed LENGTH takes effect at the next entry end, not
+    mid-entry, because LENGTH is read at each entry end. The spec does not say that
+    the show goes to step 0 when the current index is beyond the new LENGTH. It also
+    does not define a MODE register; the only mode-like control is ONESHOT in CTRL,
+    and the spec does not say when a ONESHOT write applies while running.
+  status: answered
+  by: oracle
+  default_reason: not stated in the request
+  risk: high
+- question: Does START while running or paused restart the show, and does STOP while
+    paused clear the pause?
+  answer: No. START (a CTRL write with RUN = 1) while running does not restart the
+    show from step 0. It only updates ONESHOT, and the spec's LED rule counts paused
+    as running, so this also applies while paused; the spec does not say START while
+    paused clears the pause. STOP (a CTRL write with RUN = 0) does clear the pause,
+    since it sets RUN = PAUSED = DONE = 0 and the LEDs go dark. The spec does not
+    say whether STOP resets INDEX or the entry timing, so the proposed 'returns to
+    idle' wording goes beyond it. The proposed 'START restarts from step 0 unpaused'
+    is contradicted for the running case.
+  status: answered
+  by: oracle
+  default_reason: not stated in the request
+  risk: medium
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Neither option as proposed. The spec defines a reset input: CPU_RESETN,
+    an active-low, asynchronous, synchronised board button. Reset stops playback (RUN,
+    PAUSED, DONE = 0), sets ONESHOT = 0, LENGTH = 4, INDEX = 0, LOOPS = 0 and LED
+    = 0, and does not change the sixteen entries, which power up 0. The spec does
+    not describe reset as FPGA reprogramming, so the ''reprogram'' model does not
+    apply.'
+  status: answered
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+rtl:
+  reset_style: async_assert_sync_release
+  source:
+    reset_style: default
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

@@ -1,0 +1,443 @@
+schema: fpga-design-agent/testplan/v0
+design: t2_vga_sprite_r1
+spec: runs/20261222-155927-6732/t2_vga_sprite_r1/spec.yaml
+model: model.py
+bench:
+  modules:
+  - vga_sprite_bench
+  dir: runs/20261222-155927-6732/t2_vga_sprite_r1/tests
+checkers: runs/20261222-155927-6732/t2_vga_sprite_r1/verif/checkers
+formal_dir: runs/20261222-155927-6732/t2_vga_sprite_r1/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 95
+  toggle_pct: 80
+  mutation_score_pct: 70
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+
+# Notes on the plan
+# - Video timing, sprite drawing and bounce are checked in lock-step with model.py and, independently, against the
+#   spec formulas (HS/VS windows, zero outside the 640x480 area, sprite pixel colours).
+# - REQ-05, REQ-18, REQ-18b, REQ-19 .. REQ-20 are analysis requirements; the bench elaborates the top with the named
+#   ports and parameters (test_registers), which is the traced test; the evidence is the analysis gate.
+
+requirements:
+- id: REQ-01
+  spec: ["behaviour.video_timing[0]"]
+  tests: [vga_sprite_bench.test_frame_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-02
+  spec: ["behaviour.video_timing[1]"]
+  tests: [vga_sprite_bench.test_frame_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-03
+  spec: ["behaviour.video_timing[2]"]
+  tests: [vga_sprite_bench.test_frame_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-04
+  spec: ["behaviour.video_timing[3]"]
+  tests: [vga_sprite_bench.test_frame_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-04b
+  spec: ["timing.latency.pixel_pipeline"]
+  tests: [vga_sprite_bench.test_frame_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-05
+  spec: []
+  tests: [vga_sprite_bench.test_registers]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-06
+  spec: ["behaviour.sprite[1]"]
+  tests: [vga_sprite_bench.test_frame_chain, vga_sprite_bench.test_bounce_origin_interior]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-06b
+  spec: ["behaviour.sprite[2]"]
+  tests: [vga_sprite_bench.test_frame_chain, vga_sprite_bench.test_bounce_origin_interior]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-07
+  spec: ["registers.map.ROW0"]
+  tests: [vga_sprite_bench.test_registers, vga_sprite_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-07a
+  spec: []
+  tests: [vga_sprite_bench.test_registers]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-07c
+  spec: ["behaviour.sprite[0]"]
+  tests: [vga_sprite_bench.test_frame_chain, vga_sprite_bench.test_bounce_origin_interior]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-07b
+  spec: ["behaviour.host[0]"]
+  tests: [vga_sprite_bench.test_registers, vga_sprite_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-08
+  spec: ["registers.map.X", "behaviour.bounce[5]"]
+  tests: [vga_sprite_bench.test_registers, vga_sprite_bench.test_frame_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-08b
+  spec: ["registers.map.Y", "timing.latency.register_write"]
+  tests: [vga_sprite_bench.test_registers, vga_sprite_bench.test_frame_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-08c
+  spec: []
+  tests: [vga_sprite_bench.test_registers]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-08d
+  spec: []
+  tests: [vga_sprite_bench.test_registers]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-09
+  spec: ["registers.map.SPRITE_COLOR"]
+  tests: [vga_sprite_bench.test_registers, vga_sprite_bench.test_frame_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-09b
+  spec: ["registers.map.BG_COLOR"]
+  tests: [vga_sprite_bench.test_registers, vga_sprite_bench.test_frame_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-09c
+  spec: []
+  tests: [vga_sprite_bench.test_frame_chain, vga_sprite_bench.test_bounce_origin_interior]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-10
+  spec: ["behaviour.sprite[3]"]
+  tests: [vga_sprite_bench.test_frame_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-10b
+  spec: ["registers.map.CTRL", "behaviour.bounce[2]"]
+  tests: [vga_sprite_bench.test_registers, vga_sprite_bench.test_frame_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-10c
+  spec: []
+  tests: [vga_sprite_bench.test_registers]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-11
+  spec: ["behaviour.bounce[0]"]
+  tests: [vga_sprite_bench.test_frame_chain, vga_sprite_bench.test_bounce_origin_interior]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-11b
+  spec: []
+  tests: [vga_sprite_bench.test_frame_chain, vga_sprite_bench.test_bounce_origin_interior]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-12
+  spec: ["behaviour.bounce[1]"]
+  tests: [vga_sprite_bench.test_frame_chain, vga_sprite_bench.test_bounce_origin_interior]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-12b
+  spec: []
+  tests: [vga_sprite_bench.test_frame_chain, vga_sprite_bench.test_bounce_origin_interior]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-13
+  spec: ["behaviour.sprite[4]"]
+  tests: [vga_sprite_bench.test_frame_chain, vga_sprite_bench.test_sprite_offscreen]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-14
+  spec: ["behaviour.sprite[5]"]
+  tests: [vga_sprite_bench.test_sprite_offscreen]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-15
+  spec: ["behaviour.video_timing[4]"]
+  tests: [vga_sprite_bench.test_frame_chain, vga_sprite_bench.test_bounce_origin_interior, vga_sprite_bench.test_sprite_offscreen]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-16
+  spec: ["behaviour.frame_counter[0]"]
+  tests: [vga_sprite_bench.test_frame_chain, vga_sprite_bench.test_bounce_origin_interior]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-16b
+  spec: ["registers.map.FRAME"]
+  tests: [vga_sprite_bench.test_registers]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-16d
+  spec: []
+  tests: [vga_sprite_bench.test_registers, vga_sprite_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-16c
+  spec: ["registers.unmapped"]
+  tests: [vga_sprite_bench.test_registers, vga_sprite_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-16e
+  spec: []
+  tests: [vga_sprite_bench.test_registers, vga_sprite_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-17
+  spec: []
+  tests: [vga_sprite_bench.test_registers]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-18
+  spec: []
+  tests: [vga_sprite_bench.test_registers]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-18b
+  spec: []
+  tests: [vga_sprite_bench.test_registers]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-19
+  spec: []
+  tests: [vga_sprite_bench.test_registers]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-19b
+  spec: []
+  tests: [vga_sprite_bench.test_registers]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-19c
+  spec: []
+  tests: [vga_sprite_bench.test_registers]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-20
+  spec: []
+  tests: [vga_sprite_bench.test_registers]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-21
+  spec: ["reset"]
+  tests: [vga_sprite_bench.test_reset_async]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-21b
+  spec: []
+  tests: [vga_sprite_bench.test_reset_async]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-22
+  spec: ["behaviour.bounce[3]"]
+  tests: [vga_sprite_bench.test_frame_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-22b
+  spec: []
+  tests: [vga_sprite_bench.test_frame_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-22c
+  spec: []
+  tests: [vga_sprite_bench.test_sprite_offscreen]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-23
+  spec: ["behaviour.bounce[4]"]
+  tests: [vga_sprite_bench.test_frame_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-23b
+  spec: []
+  tests: [vga_sprite_bench.test_frame_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-23c
+  spec: []
+  tests: [vga_sprite_bench.test_sprite_offscreen]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+
+proof:
+- {requirement: REQ-01, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-02, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-03, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-04, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-04b, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-05, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-06, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-06b, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-07, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-07, method: hardware, artefact: uart_tests}
+- {requirement: REQ-07a, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-07c, method: simulation, artefact: vga_sprite_bench.test_bounce_origin_interior}
+- {requirement: REQ-07b, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-07b, method: hardware, artefact: uart_tests}
+- {requirement: REQ-08, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-08, method: hardware, artefact: uart_tests}
+- {requirement: REQ-08b, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-08b, method: hardware, artefact: uart_tests}
+- {requirement: REQ-08c, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-08d, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-09, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-09, method: hardware, artefact: uart_tests}
+- {requirement: REQ-09b, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-09b, method: hardware, artefact: uart_tests}
+- {requirement: REQ-09c, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-09c, method: hardware, artefact: uart_tests}
+- {requirement: REQ-10, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-10b, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-10c, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-11, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-11b, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-12, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-12b, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-13, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-14, method: simulation, artefact: vga_sprite_bench.test_sprite_offscreen}
+- {requirement: REQ-15, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-16, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-16, method: hardware, artefact: uart_tests}
+- {requirement: REQ-16b, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-16b, method: hardware, artefact: uart_tests}
+- {requirement: REQ-16d, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-16c, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-16e, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-17, method: simulation, artefact: vga_sprite_bench.test_registers}
+- {requirement: REQ-17, method: hardware, artefact: uart_tests}
+- {requirement: REQ-18, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-18b, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-19, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-19b, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-19c, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-20, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-21, method: simulation, artefact: vga_sprite_bench.test_reset_async}
+- {requirement: REQ-21b, method: simulation, artefact: vga_sprite_bench.test_reset_async}
+- {requirement: REQ-21b, method: analysis, artefact: "post_route:setup"}
+- {requirement: REQ-22, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-22b, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-22c, method: simulation, artefact: vga_sprite_bench.test_sprite_offscreen}
+- {requirement: REQ-23, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-23b, method: simulation, artefact: vga_sprite_bench.test_frame_chain}
+- {requirement: REQ-23c, method: simulation, artefact: vga_sprite_bench.test_sprite_offscreen}
+
+# SymbiYosys is not installed: every formal method is re-planned onto the simulation evidence below.
+replan:
+- {requirement: REQ-12, method: formal, replaced_by: simulation, artefact: vga_sprite_bench.test_bounce_origin_interior, why: "No formal tool is available here; the reversal at X = 0 and X + 16 = 640 is checked by lock-step simulation against the model."}
+- {requirement: REQ-12b, method: formal, replaced_by: simulation, artefact: vga_sprite_bench.test_bounce_origin_interior, why: "No formal tool is available here; the vertical reversal at Y = 0 and Y + 16 = 480 is checked by lock-step simulation."}
+- {requirement: REQ-15, method: formal, replaced_by: simulation, artefact: vga_sprite_bench.test_frame_chain, why: "No formal tool is available here; the colour outputs are checked to be 0 outside the visible area at every sample of full frames."}
+- {requirement: REQ-21, method: formal, replaced_by: simulation, artefact: vga_sprite_bench.test_reset_async, why: "No formal tool is available here; asynchronous assertion is checked in simulation by asserting reset between clock edges."}
+- {requirement: REQ-22, method: formal, replaced_by: simulation, artefact: vga_sprite_bench.test_frame_chain, why: "No formal tool is available here; X >= 624 decreasing is checked in lock-step simulation."}
+- {requirement: REQ-23, method: formal, replaced_by: simulation, artefact: vga_sprite_bench.test_frame_chain, why: "No formal tool is available here; Y >= 464 decreasing is checked in lock-step simulation."}

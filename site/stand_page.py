@@ -48,7 +48,7 @@ def results(C: dict) -> str:
                 + ("" if done else " This is not a rate until the whole set is in.")
                 + (f' Interval ({s["r_level"]} percent Wilson): {s["r_lo"]} to {s["r_hi"]} percent.' if done else "") + "</p>")
     shape = (f'<p class="small muted">The set: {s["n_pilots"]} designs, each run {s["r_repeats"]} times (the pilots), and {s["n_dev"]} benchmark development tasks, each run once: '
-             f'{s["r_total"]} runs, on one pinned version of the agent.</p>')
+             f'{s["r_total"]} runs, on pinned versions of the agent (a flow fault found part-way was fixed and the affected runs were repeated; the report names both versions and lists the superseded runs).</p>')
     out = h + head + shape + f'<p>{e(T["set333_what"])}</p>'
     if S["runs"]:
         out += (f'<details class="rules"><summary>Every recorded run ({len(S["runs"])}): outcome, highest stage, and why a run did not succeed</summary>'

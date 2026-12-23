@@ -69,7 +69,7 @@ class Env:
     async def switch(self, k: int, v: int) -> None:
         old = self.sw >> k & 1
         self.sw = (self.sw & ~(1 << k)) | v << k
-        self.dut.SW.value = self.sw
+        self.dut.SW.value = self.sw << 1   # amended 2026-12-19: floor k is SW[k+1] (SW0 is not used)
         if v and not old:
             self.m.call(self.now() + SW_LAT, 1 << k)
         await self.b.cycles(1)
@@ -79,12 +79,12 @@ class Env:
         mask = sum(1 << k for k in floors)
         new = mask & ~self.sw
         self.sw |= mask
-        self.dut.SW.value = self.sw
+        self.dut.SW.value = self.sw << 1   # amended 2026-12-19: floor k is SW[k+1] (SW0 is not used)
         if new:
             self.m.call(self.now() + SW_LAT, new)
         await self.b.cycles(6)
         self.sw &= ~mask
-        self.dut.SW.value = self.sw
+        self.dut.SW.value = self.sw << 1   # amended 2026-12-19: floor k is SW[k+1] (SW0 is not used)
         await self.b.cycles(1)
 
     async def shell_call(self, mask: int) -> None:

@@ -1,0 +1,143 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want a model of a lift serving four floors (0 to 3) on the Nexys A7-100T.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-02",
+   "text": "SW[4:1] are the call buttons, one per floor, SW[1] for floor 0 up to SW[4] for floor 3: flicking a switch up calls the lift to that floor. Leaving it up",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "doesn't call again; it has to go down and up again.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-04",
+   "text": "The lift takes a fixed time to travel one floor, and when it stops at a floor that was called its door stays",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-05",
+   "text": "open for a fixed time.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-06",
+   "text": "It should behave like a real lift: keep going in the same direction while there are calls further on, and only then turn round.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "It starts at floor 0 with the door shut.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-08",
+   "text": "LED[3:0] show which floor the lift is at (one LED lit) and LED[15] is lit while the door is open. Also show the",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "outstanding calls on LED[7:4].",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-10",
+   "text": "LED[14] is lit while the lift is moving between floors.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "CPU_RESETN resets everything.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "Over the test shell (USB-UART, 115200 baud) I can read the floor, the direction, the outstanding calls, what the",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "lift is doing and how many floors it has travelled, and place calls.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "The design ID is \"ELEV\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "Test hooks: top module `t1_elevator_fsm_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `FLOOR_CYCLES` (clocks to travel one floor) and `DOOR_CYCLES` (clocks the door stays open) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "FLOOR: offset 0x00, RO, reset 0: [1:0] current floor (the floor last reached while moving) DIR: offset 0x01, RO, reset 0: [0] 0 up, 1 down PENDING: offset 0x02, RW, reset 0: [3:0] outstanding calls; a write of 1 to bit k calls floor k STATE: offset 0x03, RO, reset 0: [1:0] 0 IDLE, 1 MOVING, 2 DOOR MOVES: offset 0x04, RO, reset 0: [15:0] floors travelled, wrapping shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x05-0x7F read 0; writes to them and to RO registers are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "The spec gives FLOOR_CYCLES = 150000000 (1.5 s a floor) and DOOR_CYCLES = 200000000 (2 s door open).",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "The proposed defaults (200000000 and 300000000) do not match.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "The spec also says the bench shrinks these time constants.",
+   "source": "answer q2",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-20",
+   "text": "Not as proposed.",
+   "source": "answer q4",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-21",
+   "text": "A call for the floor where the door is open now is ignored: it is not cleared into PENDING and it does not restart or reopen the door.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "While idle at the floor, the spec says the call opens the door there without moving (per the assumption that a call for the floor the car is idle at opens the door without moving, and the decision rule that opens the door when PENDING[FLOOR] is set).",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "Yes, LED[13:8] = 0 (driven 0).",
+   "source": "answer q5",
+   "kind": "requirement"
+  }
+ ]
+}

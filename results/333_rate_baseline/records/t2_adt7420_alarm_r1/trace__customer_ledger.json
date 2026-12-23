@@ -1,0 +1,221 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "Using the Nexys A7-100T's ADT7420 temperature sensor (I2C on TMP_SCL / TMP_SDA, address 0x4B), I want a temperature monitor with a hardware alarm.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-02",
+   "text": "On a configure command, set the sensor to its high-resolution 16-bit mode with the interrupt pin in comparator",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "mode, active low, and load its high and low limits from two registers I write beforehand (raw sensor format).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "After that, read the temperature regularly (a parameter gives the period in clocks) and keep the raw 16-bit",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "reading, the highest and lowest readings since configuring, and a count of readings.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "The alarm is the sensor's own TMP_INT pin: show it in a status bit and on LED0.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "Report I2C failures (no acknowledge) in the status.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-08",
+   "text": "The usual open-drain care on the bus; the sensor may stretch the clock. SCL speed from a parameter giving a",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "quarter of the SCL period in clocks (100 kHz on the board).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "Through the test shell; design ID \"TALM\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "Test hooks: top module `t2_adt7420_alarm_top`, ports named as in the board's master XDC (`TMP_SCL`, `TMP_SDA`, `TMP_INT`, `LED`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `QUARTER` (a quarter of the SCL period, in clocks) and `PERIOD_CYCLES` (clocks between temperature readings) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "CTRL: offset 0x00, WO, reset 0: [0] write 1 to configure; reads return 0 STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] CONFIGURED, [2] VALID, [3] NACK, [4] ALARM; [31:5] 0 THIGH: offset 0x02, RW, reset 8192: [15:0] T_HIGH in the sensor's 16-bit format (0x2000 = 64 C); [31:16] read 0 TLOW: offset 0x03, RW, reset 1280: [15:0] T_LOW (0x0500 = 10 C); [31:16] read 0 TEMP: offset 0x04, RO, reset 0: [15:0] last raw reading (16-bit mode - two's complement, 1/128 C); [31:16] 0 MAX: offset 0x05, RO, reset 0: [15:0] highest reading since configure MIN: offset 0x06, RO, reset 0: [15:0] lowest reading since configure SAMPLES: offset 0x07, RO, reset 0: [31:0] readings since configure shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x08-0x7F read 0; writes to them and to RO registers are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "Not as proposed.",
+   "source": "answer q2",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-14",
+   "text": "The spec says CPU_RESETN is active low and is an asynchronous button, synchronised: it asserts at once and releases on the clock.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "It is not purely synchronous.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "Reset sets registers to their reset values, gives no I2C traffic until a configure command, and releases both lines.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "The spec does not say the design 'returns unconfigured' in those words, but the no-traffic-until-configure effect implies it.",
+   "source": "answer q2",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-18",
+   "text": "Not as proposed.",
+   "source": "answer q4",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-19",
+   "text": "The spec gives CLKS_PER_BIT = 868, TIMEOUT_CYCLES = 100000, QUARTER = 250, and PERIOD_CYCLES = 25000000.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "The proposed TIMEOUT_CYCLES (100000000) and PERIOD_CYCLES (10000000) do not match.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "The spec gives these as board values, and the bench shrinks the time constants.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "Not 0x8000/0x7FFF.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "The spec says configure clears MAX and MIN to 0 (reset value 0).",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "The first reading after a configure then sets both MAX and MIN to that reading.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-25",
+   "text": "The proposed signed-extreme defaults are not in the spec.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "No.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-27",
+   "text": "A NACK aborts only the current reading: the master sends STOP after the NACKed byte, sets the sticky NACK flag, and discards the reading.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-28",
+   "text": "Polling is not stopped, and the next reading starts PERIOD_CYCLES after the previous one started.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-29",
+   "text": "Your proposed default matches this.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-30",
+   "text": "Signed: yes.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-31",
+   "text": "MAX and MIN are compared as signed 16-bit values.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-32",
+   "text": "The spec does not mention a CT pin, so whether it matters is not specified.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-33",
+   "text": "The proposed default of 'CT pin is unused' is not confirmed by the spec.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-34",
+   "text": "not specified.",
+   "source": "answer q8",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-35",
+   "text": "The spec does not say whether a reset is a reprogram of the FPGA or a restart of the running design, and it does not mention a reset model.",
+   "source": "answer q8",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-36",
+   "text": "It does define a reset input, so the premise that the design has no reset input is contradicted: CPU_RESETN is an active-low, asynchronous, synchronised reset that returns registers to reset values and releases both I2C lines.",
+   "source": "answer q8",
+   "kind": "requirement"
+  }
+ ]
+}

@@ -5,6 +5,32 @@ finding), the change and the new hash. Only **development** tasks are amended; n
 v1 and course units are re-recorded with `freeze.py refreeze`; v2 development tasks through a hash-chained `amend` entry in `v2/ledger.jsonl`.
 Reviews: `reports/12_quality_review_area2.md` (planner repository), items R2, R5-R9, B2, Q2.
 
+## 2026-12-19: SW0 remapped in three development tasks (brief 333 restart)
+
+**Amended 2026-12-19 (owner decision "Remap to another switch", brief 333, before the success-rate set; no scored run of these tasks exists
+since the 2026-11-10 amendment).** Why: the owner's rule is that no run may use SW0 (a board interlock of another lane), and three development
+tasks read it: `t1_bcd_updown` (SW[1:0]), `t1_elevator_fsm` (SW[3:0]) and `t1_debounce_bank` (all sixteen switches). Remapped, behaviour unchanged:
+
+- `t1_bcd_updown`: the step switches are SW[2:1] (SW[1] the low bit; same encoding 00 = 1, 01 = 2, 10 = 5, 11 = 10).
+- `t1_elevator_fsm`: floor k is called by SW[k+1], so SW[4:1].
+- `t1_debounce_bank`: the board has only sixteen switches, so the bank cannot keep sixteen switch inputs without SW0. Input 0 of the bank is now
+  the centre button BTNC (pin N17, already in the master XDC), inputs 1 to 15 are SW[15:1]; widths, registers, counts, LED[15:0] and the debounce
+  rule are unchanged. This goes one step beyond "another switch" and is flagged to the planner.
+
+Changed in each: `spec.md` (what the agent sees), `hidden/spec.yaml` (ports, pins, behaviour text), `hidden/bench.yaml` phrase where it quoted the
+old wording, `hidden/acceptance.py` (drives the new pins; the model is unchanged), `ref/rtl/*_top.sv`, and for the lift `hidden/selfcheck.py`'s
+comment. No model, mutant, trap or grader changed. Checked: reference passes under Icarus (11/11, 9/9, 9/9 tests); every mutant killed (9/9, 8/8,
+10/10) and the traps still fire (`check_task.py`; `benchmark/results/reference/*.json` re-written). Other development tasks: only
+`t1_gray_stepper` reads a switch, SW[15]; no other development task and no pilot names SW0. The held-out tasks were not opened, so whether one
+reads SW0 is not known (note only). The private manifest (`MANIFEST_full.json`) is not reachable from this session: the owner should run
+`freeze.py refreeze t1_bcd_updown t1_debounce_bank t1_elevator_fsm --private-manifest <private>/benchmark_private/MANIFEST_full.json` (dry run first).
+
+| Unit | Old digest | New digest |
+|---|---|---|
+| `t1_bcd_updown` | `826ae6443a7a0647936f53ca04a2ebd57429994ca846c5ad720be7505ac84dab` | `5bf30a099d6181618259b3e520f7931541b633e8e6be70f7d3f29cc8ff2bbc77` |
+| `t1_debounce_bank` | `fd3232ff3a077bb8d4720b8e2ff534d05078c3fcd9503302989cc2dfca168450` | `630b8950dccac6ece67c41ea4be3fd46ad1e44bf0c23de337218f3fc62a2060a` |
+| `t1_elevator_fsm` | `944a56ad22c0d171083e561b722e3042129d51574c6033d5517c2496c5ed5382` | `8fd5552b40749003d0fd7b4812ca19c371f4b4f8b2cd92c7c72c291802806868` |
+
 ## 2026-11-14: Claude Code 2.1.321 and the DOC step's wording (request golden re-pin, brief 80)
 
 **Amended 2026-11-14 (planner brief 80 under "Benchmarks do not block improvements").** What: the agent's Claude Code arm accepts CLI

@@ -1,0 +1,1840 @@
+{
+ "run": "results/333_rate_baseline/records/p4_fir_dsp_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": false,
+ "stop": "stage 2 visited more than 5 times; last failing gate: other gates; owned by the rtl role; the same failure on 3 consecutive visits",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "I want a 32-tap symmetric FIR low-pass filter in fixed point that I can feed from the PC, built on the DSP slices and fast.",
+   "items": [
+    {
+     "text": "FIR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: 32-tap symmetric FIR low-pass filter with FIFOs, JTAG register bus"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/fir_engine.sv:1: // fir_engine: clk_dp side of the symmetric 32-tap FIR.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "Input samples are 16-bit signed. The 32 coefficients are 16-bit signed (Q1.15) and fixed: they are in `data/coeffs.hex`, one per line, tap 0 first (they are symmetric: use that to halve the multipliers).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:7: - Input samples are 16-bit signed. The 32 coefficients are 16-bit signed (Q1.15) and fixed: they are in `data/coeffs.hex`, one per line, tap 0 first (they are s"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/fir_engine.sv:40: // Coefficients h[0..15] of data/coeffs.hex (h[k] = h[31-k]).",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "Output = (sum over k of h[k] x x[n-k] + 0x4000) arithmetic-shifted right by 15, then saturated to the 16-bit signed range. The sum is exact (no intermediate rounding). Samples before the first one are 0.",
+   "items": [
+    {
+     "text": "0x4000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "saturated",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:69: - y[n] = sat16((sum_{k=0..31} h[k]*x[n-k] + 0x4000) >>> 15), sum exact (no intermediate"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p4_fir_dsp_bench.py:55: y = (s + 0x4000) >> 15",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "The datapath takes one sample per clock and must close timing at 250 MHz or faster (make a clock for it from the 25 MHz board clock; the register bus can stay on its own clock).",
+   "items": [
+    {
+     "text": "250 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:227: text: The datapath clock clk_dp is 250 MHz or faster, generated from the 25 MHz"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p4_fir_dsp_top.sv:2: // Power-on reset counter (clk), MMCM 25 MHz -> 250 MHz (clk_dp), jtag_bus (BSCANE2 USER4) and the register core.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "An input FIFO of 1,024 samples that I fill, an output FIFO of 1,024 samples that I drain. A RUN command processes everything that is in the input FIFO, in order, and puts the results in the output FIFO. The filter's history stays between runs until I clear it, so I can send a long signal in chunks and get the same result as sending it in one go.",
+   "items": [
+    {
+     "text": "RUN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1,024",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:77: - A write of 1 to CTRL bit 1 (RUN) processes samples of the input FIFO in order"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p4_fir_dsp_core.sv:11: //  - CTRL written with CLEAR and RUN together: CLEAR wins, RUN is dropped (as the model does).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "A count of the outputs that saturated.",
+   "items": [
+    {
+     "text": "saturated",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:74: - Saturation clamps to -32768..32767; each saturated output increments SAT_COUNT."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/fir_engine.sv:215: // result stage: saturate",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "Registers (from 0x010):",
+   "items": [
+    {
+     "text": "0x010",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:282: text: Registers sit from offset 0x010 as in the registers.map table."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p4_fir_dsp_bench.py:17: REG_CTRL, REG_PUSH, REG_POP, REG_STATUS, REG_SAT, REG_DONE = 0x010, 0x014, 0x018, 0x01C, 0x020, 0x024",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "0x010 CTRL RW bit 0 CLEAR (self-clearing: empties both FIFOs, zeroes the filter history and the counters), bit 1 RUN (self-clearing: process the input FIFO)",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLEAR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RUN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x010",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:77: - A write of 1 to CTRL bit 1 (RUN) processes samples of the input FIFO in order"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p4_fir_dsp_core.sv:11: //  - CTRL written with CLEAR and RUN together: CLEAR wins, RUN is dropped (as the model does).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "0x014 IN_PUSH WO push the low 16 bits as a sample (ignored when the input FIFO is full)",
+   "items": [
+    {
+     "text": "IN_PUSH",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "0x014",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "16 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:85: - RUN while BUSY is ignored; IN_PUSH during BUSY is accepted if the input FIFO is"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/p4_fir_dsp_bench.py:17: REG_CTRL, REG_PUSH, REG_POP, REG_STATUS, REG_SAT, REG_DONE = 0x010, 0x014, 0x018, 0x01C, 0x020, 0x024",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R10",
+   "source": "request",
+   "question": null,
+   "text": "0x018 OUT_POP RO bit 31 = 1 and bits 15:0 = the oldest output, which is removed by the read; bit 31 = 0 and 0 otherwise when the FIFO is empty",
+   "items": [
+    {
+     "text": "OUT_POP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x018",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:95: - A read of OUT_POP returns bit 31 = 1, bits 30:16 zero, bits 15:0 = oldest output,"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p4_fir_dsp_core.sv:10: //  - OUT_POP pops at the edge that samples h_re (once per pulse).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R11",
+   "source": "request",
+   "question": null,
+   "text": "0x01C STATUS RO bit 0 BUSY, bits 15:4 input FIFO count (0 to 1,024), bits 31:20 output FIFO count",
+   "items": [
+    {
+     "text": "STATUS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01C",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1,024",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:136: name: STATUS"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p4_fir_dsp_bench.py:17: REG_CTRL, REG_PUSH, REG_POP, REG_STATUS, REG_SAT, REG_DONE = 0x010, 0x014, 0x018, 0x01C, 0x020, 0x024",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R12",
+   "source": "request",
+   "question": null,
+   "text": "0x020 SAT_COUNT RO outputs that saturated since CLEAR",
+   "items": [
+    {
+     "text": "SAT_COUNT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLEAR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x020",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "saturated",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:74: - Saturation clamps to -32768..32767; each saturated output increments SAT_COUNT."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/fir_engine.sv:5: //  - SAT_COUNT / SAMPLES_DONE counters and the status snapshot (source of the clk_dp -> clk handshake)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R13",
+   "source": "request",
+   "question": null,
+   "text": "0x024 SAMPLES_DONE RO samples processed since CLEAR",
+   "items": [
+    {
+     "text": "SAMPLES_DONE",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLEAR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x024",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:83: - SAMPLES_DONE counts only the samples processed, not the ones left behind."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/fir_engine.sv:5: //  - SAT_COUNT / SAMPLES_DONE counters and the status snapshot (source of the clk_dp -> clk handshake)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R14",
+   "source": "request",
+   "question": null,
+   "text": "**How I check it:** the script compares every output bit for bit with a Python model of the formula above, for an impulse, a step, and 10,000 random samples sent in chunks of 1,000 with no CLEAR between them.",
+   "items": [
+    {
+     "text": "CLEAR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "10,000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1,000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:80: - Filter history persists across runs until CLEAR."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/fir_engine.sv:117: // CLEAR: abort run, reset the output FIFO, then acknowledge",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R15",
+   "source": "request",
+   "question": null,
+   "text": "There is no UART on this board.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:28: There is no UART on this board. I reach the design from the PC over the JTAG cable, through the register bus module in"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p4_fir_dsp_top.sv:1: // p4_fir_dsp_top: board top of the 32-tap symmetric FIR on the KR260.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R16",
+   "source": "request",
+   "question": null,
+   "text": "I reach the design from the PC over the JTAG cable, through the register bus module in `data/jtag_bus.sv` (the one we already use on this board; please use it unchanged).",
+   "items": [
+    {
+     "text": "jtag_bus",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:14: role: board clock, also the register-bus clock for jtag_bus"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p4_fir_dsp_top.sv:2: // Power-on reset counter (clk), MMCM 25 MHz -> 250 MHz (clk_dp), jtag_bus (BSCANE2 USER4) and the register core.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R17",
+   "source": "request",
+   "question": null,
+   "text": "It gives the design a simple register port in the clock domain of the `clk` you give it (a free-running clock; hold `rst` for a few clocks at start): `h_we` and `h_re` pulses, `h_addr[11:0]` (byte addresses), `h_wdata[31:0]` and `h_rdata[31:0]`.",
+   "items": [
+    {
+     "text": "clk",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "rst",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_we",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_re",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_addr",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_wdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_rdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:11: - name: clk"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/fir_engine.sv:1: // fir_engine: clk_dp side of the symmetric 32-tap FIR.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R18",
+   "source": "request",
+   "question": null,
+   "text": "All registers are 32 bits on 4-byte steps.",
+   "items": [
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:91: - All registers are 32 bits at 4-byte steps; a write takes effect the clock after"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/fir_engine.sv:8: // Snapshot word: {epoch_seen[1:0], run_id_seen[1:0], busy, sat[31:0], done[31:0]}.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R19",
+   "source": "request",
+   "question": null,
+   "text": "A write takes effect the clock after `h_we`.",
+   "items": [
+    {
+     "text": "h_we",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:52: - name: h_we"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p4_fir_dsp_core.sv:7: //  - A write takes effect the clock after h_we (registered at the edge that samples h_we, visible the",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R20",
+   "source": "request",
+   "question": null,
+   "text": "After `h_re`, `h_rdata` must show the addressed register within 2 clocks and hold it.",
+   "items": [
+    {
+     "text": "h_re",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_rdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "2 clocks",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:55: - name: h_re"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p4_fir_dsp_core.sv:8: //    next cycle); a read samples the register file at the edge that samples h_re, so a write and read in",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R21",
+   "source": "request",
+   "question": null,
+   "text": "Unmapped addresses read 0 and ignore writes.",
+   "items": [
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignore",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:93: - Unmapped addresses read 0 and ignore writes."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p4_fir_dsp_bench.py:204: unmapped = [0x00C, 0x028, 0x02C, 0x030, 0x040, 0x0FC, 0x100, 0x400, 0x800, 0xBFC, 0xFF8, 0xFFC]",
+     "where": [
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R22",
+   "source": "request",
+   "question": null,
+   "text": "0x000 ID RO the design ID given below",
+   "items": [
+    {
+     "text": "0x000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:449: text: ID at 0x000 reads 0x20940001."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p4_fir_dsp_bench.py:16: REG_ID, REG_BUILD, REG_SCRATCH = 0x000, 0x004, 0x008",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R23",
+   "source": "request",
+   "question": null,
+   "text": "0x004 BUILD RO the bitstream's USR_ACCESS word (the USR_ACCESSE2 primitive); I check it against the build record before every test",
+   "items": [
+    {
+     "text": "BUILD",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "USR_ACCESS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "USR_ACCESSE2",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x004",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:99: - BUILD reads 0 in simulation (USR_ACCESSE2 only in synthesis)."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p4_fir_dsp_core.sv:40: assign build_word = 32'd0;   // BUILD reads 0 in simulation",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R24",
+   "source": "request",
+   "question": null,
+   "text": "0x008 SCRATCH RW 32 bits, reads back what was written, resets to 0",
+   "items": [
+    {
+     "text": "SCRATCH",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x008",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:116: name: SCRATCH"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p4_fir_dsp_bench.py:16: REG_ID, REG_BUILD, REG_SCRATCH = 0x000, 0x004, 0x008",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R25",
+   "source": "request",
+   "question": null,
+   "text": "The board is the Kria KR260 (K26).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:44: The board is the Kria KR260 (K26). The two user LEDs are `led[1:0]`. The 25 MHz clock is the C3 pin. If the design drives the SFP+"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p4_fir_dsp_top.sv:1: // p4_fir_dsp_top: board top of the 32-tap symmetric FIR on the KR260.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R26",
+   "source": "request",
+   "question": null,
+   "text": "The two user LEDs are `led[1:0]`.",
+   "items": [
+    {
+     "text": "led",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:41: - name: led"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p4_fir_dsp_core.sv:28: output logic [1:0]  led,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R27",
+   "source": "request",
+   "question": null,
+   "text": "The 25 MHz clock is the C3 pin.",
+   "items": [
+    {
+     "text": "25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:40: board_pin_role: 25 MHz board clock, pin C3"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p4_fir_dsp_top.sv:2: // Power-on reset counter (clk), MMCM 25 MHz -> 250 MHz (clk_dp), jtag_bus (BSCANE2 USER4) and the register core.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R28",
+   "source": "request",
+   "question": null,
+   "text": "If the design drives the SFP+ `sfp_tx_disable` pin, it holds it at 1 (laser off) at all times, and it uses no GT transceiver channel, at most the GT reference clock buffer.",
+   "items": [
+    {
+     "text": "sfp_tx_disable",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:45: - name: sfp_tx_disable"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p4_fir_dsp_core.sv:29: output logic        sfp_tx_disable",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q3",
+   "text": "Top module is `p4_fir_dsp_top` in `rtl/p4_fir_dsp_top.sv`, not `fir32_top` in `rtl/fir32_top.sv`.",
+   "items": [
+    {
+     "text": "p4_fir_dsp_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "fir32_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Top module is `p4_fir_dsp_top` in `rtl/p4_fir_dsp_top.sv`, not `fir32_top` in `rtl/fir32_top.sv`. The register-port core is `p4_fir_dsp_core` in `rtl/p4_fir"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:557: answer: Top module is `p4_fir_dsp_top` in `rtl/p4_fir_dsp_top.sv`, not `fir32_top`"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:5: top: p4_fir_dsp_top"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p4_fir_dsp_top.sv:1: // p4_fir_dsp_top: board top of the 32-tap symmetric FIR on the KR260.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q3",
+   "text": "The register-port core is `p4_fir_dsp_core` in `rtl/p4_fir_dsp_core.sv`.",
+   "items": [
+    {
+     "text": "p4_fir_dsp_core",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Top module is `p4_fir_dsp_top` in `rtl/p4_fir_dsp_top.sv`, not `fir32_top` in `rtl/fir32_top.sv`. The register-port core is `p4_fir_dsp_core` in `rtl/p4_fir"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:558: in `rtl/fir32_top.sv`. The register-port core is `p4_fir_dsp_core` in `rtl/p4_fir_dsp_core.sv`."
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:8: core: rtl/p4_fir_dsp_core.sv"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p4_fir_dsp_core.sv:1: // p4_fir_dsp_core: register core of the 32-tap symmetric FIR (simulated toplevel).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q3",
+   "text": "Files are SystemVerilog (`.sv`).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Top module is `p4_fir_dsp_top` in `rtl/p4_fir_dsp_top.sv`, not `fir32_top` in `rtl/fir32_top.sv`. The register-port core is `p4_fir_dsp_core` in `rtl/p4_fir"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:559: Files are SystemVerilog (`.sv`). The specification does not state a path for the"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:6: files:"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/test_p4_fir_dsp_r1_rtl.py:12: sources = sorted((DESIGN_DIR / \"rtl\").glob(\"*.sv\"))",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q3",
+   "text": "The specification does not state a path for the coefficients (`data/coeffs.hex` is not confirmed).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Top module is `p4_fir_dsp_top` in `rtl/p4_fir_dsp_top.sv`, not `fir32_top` in `rtl/fir32_top.sv`. The register-port core is `p4_fir_dsp_core` in `rtl/p4_fir"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:560: coefficients (`data/coeffs.hex` is not confirmed)."
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:71: - Coefficients h[0..31] are read from data/coeffs.hex (one per line, tap 0 first)"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/fir_engine.sv:40: // Coefficients h[0..15] of data/coeffs.hex (h[k] = h[31-k]).",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "changed"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q5",
+   "text": "If a run would produce more outputs than the output FIFO has room for, the run processes only as many samples as fit and leaves the rest in the input FIFO.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: No. The spec does not drop results. If a run would produce more outputs than the output FIFO has room for, the run processes only as many samples as fit and"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:574: than the output FIFO has room for, the run processes only as many samples as fit"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:81: - If a run would produce more outputs than the output FIFO has room for, the run"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p4_fir_dsp_core.sv:12: //  - RUN with room for fewer samples than the input FIFO holds processes only as many as fit.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "changed"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q5",
+   "text": "SAMPLES_DONE counts only the samples processed, not the ones left behind.",
+   "items": [
+    {
+     "text": "SAMPLES_DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: No. The spec does not drop results. If a run would produce more outputs than the output FIFO has room for, the run processes only as many samples as fit and"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:543: IN_PUSH 0x014, OUT_POP 0x018, STATUS 0x01C, SAT_COUNT 0x020, SAMPLES_DONE 0x024,"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:83: - SAMPLES_DONE counts only the samples processed, not the ones left behind."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/fir_engine.sv:5: //  - SAT_COUNT / SAMPLES_DONE counters and the status snapshot (source of the clk_dp -> clk handshake)",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q5",
+   "text": "Nothing is dropped or overwritten.",
+   "items": [
+    {
+     "text": "dropped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: No. The spec does not drop results. If a run would produce more outputs than the output FIFO has room for, the run processes only as many samples as fit and"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:576: not the ones left behind. Nothing is dropped or overwritten. The spec does not"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:84: - Nothing is dropped or overwritten."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p4_fir_dsp_core.sv:11: //  - CTRL written with CLEAR and RUN together: CLEAR wins, RUN is dropped (as the model does).",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q5",
+   "text": "The spec does not mention a host-side rule to keep input plus output count at 1024 or less.",
+   "items": [
+    {
+     "text": "1024",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: No. The spec does not drop results. If a run would produce more outputs than the output FIFO has room for, the run processes only as many samples as fit and"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:577: mention a host-side rule to keep input plus output count at 1024 or less."
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:29: FIFO_DEPTH: 1024"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p4_fir_dsp_core.sv:16: parameter integer FIFO_DEPTH = 1024,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q8",
+   "text": "The register-port core has an active-high `rst` input, so the design has a reset input and is not reprogram-only.",
+   "items": [
+    {
+     "text": "rst",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: The spec settles this against the proposed default. The register-port core has an active-high `rst` input, so the design has a reset input and is not reprog"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:549: - question: 'Reset: what drives rst for jtag_bus and the design?'"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:20: name: rst"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/fir_engine.sv:16: input  logic        rst_dp,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q8",
+   "text": "The spec does not list the top-level ports, so whether `p4_fir_dsp_top` exposes `rst` directly is not stated.",
+   "items": [
+    {
+     "text": "p4_fir_dsp_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "rst",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Top module is `p4_fir_dsp_top` in `rtl/p4_fir_dsp_top.sv`, not `fir32_top` in `rtl/fir32_top.sv`. The register-port core is `p4_fir_dsp_core` in `rtl/p4_fir"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:557: answer: Top module is `p4_fir_dsp_top` in `rtl/p4_fir_dsp_top.sv`, not `fir32_top`"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: p4_fir_dsp_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p4_fir_dsp_top.sv:1: // p4_fir_dsp_top: board top of the 32-tap symmetric FIR on the KR260.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q8",
+   "text": "Use `reset: {model: reset}` with a reset port, not `reset: {model: reprogram}`.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: The spec settles this against the proposed default. The register-port core has an active-high `rst` input, so the design has a reset input and is not reprog"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:602: `rst` directly is not stated. Use `reset: {model: reset}` with a reset port, not"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:21: model: reset"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/xilinx_sim_stubs.sv:115: // First-word-fall-through asynchronous FIFO model (READ_MODE \"fwft\" only), 0 reset latency.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  }
+ ],
+ "not_elicited": [
+  {
+   "text": "RUN while BUSY is ignored. RUN with an empty input FIFO does nothing and BUSY stays 0. CLEAR while BUSY stops the run at once and clears everything; CLEAR wins over RUN written in the same clock."
+  },
+  {
+   "text": "IN_PUSH with a full input FIFO is ignored; the sample is lost and not counted. IN_PUSH while BUSY is accepted if there is room and is processed in the same run if it arrives before the FIFO has been drained, else in the next run."
+  },
+  {
+   "text": "OUT_POP of an empty FIFO returns 0 (bit 31 clear) and removes nothing."
+  },
+  {
+   "text": "The 16-bit input is two's-complement. The sum is exact in a 40-bit accumulator; rounding adds 0x4000 before the shift. Saturation clips to -32768 and +32767 and increments SAT_COUNT once per saturated output; SAT_COUNT is 32 bits and wraps."
+  },
+  {
+   "text": "The first output of a run corresponds to the first input of that run (no latency visible to the host: outputs appear in the output FIFO in input order, one per input). The history carries over between runs until CLEAR."
+  },
+  {
+   "text": "STATUS counts are the number of samples now in each FIFO. SAMPLES_DONE is 32 bits and wraps."
+  },
+  {
+   "text": "The datapath clock is 250 MHz derived from the 25 MHz board clock; the FIFOs cross between the bus clock and the datapath clock with asynchronous FIFOs; STATUS and counters are read in the bus clock domain through a documented crossing."
+  },
+  {
+   "text": "Names and files: the top-level module is named `p4_fir_dsp_top` in `rtl/p4_fir_dsp_top.sv`; the register-port core (the logic behind the `h_*` port, with no vendor primitive) is a separate module named `p4_fir_dsp_core` in `rtl/p4_fir_dsp_core.sv`, with ports `clk`, `rst` (active high), `h_we`, `h_re`, `h_addr[11:0]`, `h_wdata[31:0]`, `h_rdata[31:0]` and the design's own signals. Files are SystemVerilog (`.sv`). The bench drives the core."
+  }
+ ]
+}
