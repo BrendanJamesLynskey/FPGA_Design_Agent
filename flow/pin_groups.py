@@ -216,10 +216,17 @@ def _pins(finding: dict[str, Any]) -> str:
     return ", ".join(f"{p} ({finding['meaning'][p]})" if p in finding["meaning"] else p for p in finding["left_out"])
 
 
+def _what(f: dict[str, Any], board: str) -> str:
+    """The group in words. A label of ``board.yaml`` (``seg``) is not a port of the pin file, so its pins are named and it is not (brief 362)."""
+    pins = boards.port_groups(board).get(f["group"])
+    return f"{', '.join(pins)} are {len(pins)} one-bit ports" if pins else f"{f['group']} is {f['width']} bits wide"
+
+
 def clarify_text(found: list[dict[str, Any]], board: str) -> str:
     """The note to the Clarifier about :func:`spec_narrower`'s records that are worth one."""
-    out = [f"- spec.yaml gives {f['port']} {f['spec_width']} bits, and the board's {f['group']} is {f['width']} bits wide: {_pins(f)} would be on no output. Give "
-           f"the port the board's width, or keep it narrower if leaving those pins unconnected is what the customer wants."
+    out = [f"- spec.yaml gives {f['port']} {f['spec_width']} bits, and the board's {_what(f, board)}: {_pins(f)} would be on no output. "
+           + ("Give those pins an output too, or leave them out" if f["group"] in boards.port_groups(board) else "Give the port the board's width, or keep it narrower")
+           + " if leaving those pins unconnected is what the customer wants."
            for f in found if worth_a_word(f, board)]
     return "\n\nYOUR spec.yaml AGAINST THE BOARD'S PORT WIDTHS (FDA-CON-20):\n" + "\n".join(out) + "\n" if out else ""
 
@@ -242,11 +249,12 @@ def top_findings(design: Path, board: str, root: Path = ROOT) -> tuple[list[dict
     fails, advice = [], []
     for f in analyse(design, board, root) or []:
         v = verdict(f, board)
-        head = f"{f['group']} is {f['width']} bits wide on this board and {f['driven']} of them are driven ({', '.join(f['ports'])}): {_pins(f)} are on no output."
+        head = f"{_what(f, board)} on this board and {f['driven']} of them are driven ({', '.join(f['ports'])}): {_pins(f)} are on no output."
         if v == "fail":
-            fails.append({"file": "rtl", "rule": "FDA-CON-20", "line": 0, "text": f"group {f['group']}",
-                          "message": f"{head} spec.yaml declares {f['spec_width']} bits and the top declares {f['declared']}. Declare the port at the board's "
-                          "width and drive each of these pins; a constant counts."})
+            fails.append({"file": "rtl", "rule": "FDA-CON-20", "line": 0, "text": f"group {', '.join(boards.port_groups(board).get(f['group'], [f['group']]))}",
+                          "message": f"{head} spec.yaml declares {f['spec_width']} bits and the top declares {f['declared']}. "
+                          + ("Give each of these pins an output" if f["group"] in boards.port_groups(board) else "Declare the port at the board's width")
+                          + " and drive each of these pins; a constant counts."})
         elif v == "xdc":
             advice.append(f"FDA-CON-20 (advice) {head} The top declares the bits: design.xdc does not place them, so correct design.xdc, not the RTL.")
         elif v == "spec":
