@@ -114,6 +114,8 @@ The prompts pin moved from `8210e93` to `040d347`. The customer (the model oracl
 - At the stage 9 pause the approval is recorded and **not approved**; no board is touched.
 - The agent's access key is a temporary copy of `.env` in this worktree (git-ignored, never printed or committed), made when the runs start and deleted when they end, stop or are handed over.
 
+**23 December 2026, before the first scored run (scripts only; no measure, set or bar changes):** the usage stop is read by [stop_pct.sh](stop_pct.sh), the first whole number followed by % in the cell, refused unless between 1 and 100 (the earlier parser kept every digit in the cell); `driver.sh` stops every lane when a run leaves no `run_record.json`, and can be told to stop after a number of runs, so that the first queued run is made alone and checked by hand before a second lane starts.
+
 ## Reporting and leak gate
 
 Nulls first. Per design k/3, pilots k/18, development tasks k/16, the whole set k/34, each with a 95 % Wilson interval; the two paired tests; one row in `results/rate_tracker.json` and `docs/success_rate.md`. `tools/prompts/leak_scan.py` over the records (after `git add -N`, so that new files are read) and `agent/tests/test_99_prompts.py` with the pinned prompts, before every push of run records.

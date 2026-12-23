@@ -151,3 +151,12 @@ def test_pairs_leave_out_what_has_no_value():
     after["t6"] = {"bench_success": None}                                     # not graded; t7 not run
     out = cmp361.paired(before, after, "bench_success", "bench")
     assert (out["pairs"], out["before"], out["after"], out["verdict"], out["excluded"]) == (6, 0, 6, "gain", ["t6", "t7"])
+
+
+@pytest.mark.parametrize("cell,want", [("**89%**", "89"), ("89% until 24 Dec", "89"), ("**89%** until the reset on 24 Dec, then 90%", "89"), ("100%", "100"),
+                                       ("until 24 Dec", None), ("0%", None), ("850%", None), ("", None)])
+def test_the_usage_stop_is_the_first_percentage_in_the_cell(tmp_path, cell, want):
+    f = tmp_path / "usage_stops.md"
+    f.write_text(f"| Session | Stop | Its executors stop at | Set by |\n| APL planner (x) | **90%** | **70%** | a |\n| FPGA Force (session 11) | **90%** | {cell} | b 22 Dec 17:21 |\n")
+    r = subprocess.run(["bash", str(HERE / "stop_pct.sh"), str(f)], capture_output=True, text=True)
+    assert (r.returncode, r.stdout.strip()) == ((0, want) if want else (1, ""))

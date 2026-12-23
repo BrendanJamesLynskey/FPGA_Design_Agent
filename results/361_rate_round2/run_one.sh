@@ -12,8 +12,7 @@ EVAL=/home/brendan/Claude_sandbox/_worktrees/307-evalbin
 PY=/home/brendan/Claude_sandbox/_worktrees/88-venv/bin/python
 WANT="2.1.321 (Claude Code)"
 # no new run at (FPGA Force executor stop - 2) or above; the stop is read from usage_stops.md before every run
-STOP_PCT="$(awk -F'|' '/^\| FPGA Force \(/{gsub(/[^0-9]/,"",$4); print $4; exit}' "$H/usage_stops.md")"
-[ -n "$STOP_PCT" ] || { echo "no FPGA Force stop in usage_stops.md: no new run"; exit 5; }
+STOP_PCT="$("$ROOT/results/361_rate_round2/stop_pct.sh" "$H/usage_stops.md")" || { echo "no readable FPGA Force stop in usage_stops.md: no new run"; exit 5; }
 START_LIMIT=$((STOP_PCT - 2))
 cd "$ROOT"; mkdir -p runs/_logs
 LOG="runs/_logs/${ID}_r${K}.log"; STOP="$ROOT/runs/_logs/STOP"

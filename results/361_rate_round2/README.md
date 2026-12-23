@@ -14,6 +14,7 @@ Round 2's records will be in `records/<design>_r<k>/`, one directory per run, as
 |---|---|
 | [record_run.py](record_run.py) | 333's recorder, repaired: it carries the grader's `grade`, never reads "not graded" as a failed design, counts the visit that waits at the stage 9 pause, and needs the agent commit named |
 | [rescore.py](rescore.py), [rescore.json](rescore.json) | round 1's 34 kept runs scored again, with every row that differs. Round 1's published count is unchanged |
+| [stop_pct.sh](stop_pct.sh) | the weekly usage stop, read before every run |
 | [compare.py](compare.py) | the pre-registered paired test; `--plan` prints what the set could show |
 | [run_one.sh](run_one.sh), [driver.sh](driver.sh), [aggregate.py](aggregate.py) | one run, one lane, the totals (as 333's) |
 
