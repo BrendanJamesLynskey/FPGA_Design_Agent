@@ -209,6 +209,17 @@ def known_xdcs(design: Path, cfg: dict, xdcs: list[Path], out: Path) -> tuple[Pa
     return res[0], res[1]
 
 
+def flow_false_ports(known_post: Path | None, xdcs: list[Path]) -> list[str]:
+    """Brief 355: the ports flow/xpm_cdc.tcl may treat as already false-pathed by known_post.xdc (``known_constraints.flow_false_from``)."""
+    if not known_post:
+        return []
+    try:
+        from flow import known_constraints as KC
+    except ImportError:                 # run as a script: flow/ itself is on sys.path
+        import known_constraints as KC  # type: ignore[no-redef]
+    return KC.flow_false_from(known_post.read_text(), [(x.name, x.read_text(errors="replace")) for x in xdcs])
+
+
 def board_config_xdc(board: str | None, out: Path) -> Path | None:
     """Write ``<out>/board_config.xdc`` (CFGBVS, CONFIG_VOLTAGE) for a board with a confirmed configuration voltage; None otherwise."""
     try:
@@ -401,6 +412,9 @@ def main(argv: list[str] | None = None) -> int:
            f"set power_env {{{power_env_tcl(board_for(cfg))}}}",
            f"set stop_after {{{stop_after()}}}",
            f"set timing_margin_ns {timing_margin(cfg, xdcs):g}"]
+    fports = flow_false_ports(known_post, xdcs)
+    if fports:                        # brief 355: only when there are any, so other builds keep the inputs.tcl they had
+        tcl.append(f"set flow_false_from {tcl_list(fports)}")
     if place_directive(cfg):          # brief 299: only when asked for, so a build without the key has the inputs.tcl it always had
         tcl.append(f"set place_directive {{{place_directive(cfg)}}}")
     sec = security_tcl(cfg, cfg["part"], out)

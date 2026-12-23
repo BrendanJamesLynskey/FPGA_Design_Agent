@@ -53,6 +53,7 @@ FILE_KINDS = (("spec.md", "the request the run started from"),
               ("architecture.yaml", "the machine-checked architecture: blocks, clocks, predicted resources"),
               ("rtl/*", "RTL written by the Designer"),
               ("design.xdc", "pin, I/O standard and timing constraints"),
+              ("design.sdc", "timing constraints (a Quartus board: the pins follow the port names)"),
               ("build.yaml", "the build description read by the flow"),
               ("model.py", "the Modeller's reference model of the visible behaviour"),
               ("tests/*.py", "the Verifier's cocotb benches and pytest entries"),
@@ -458,8 +459,8 @@ def permission_lines(pm: dict) -> list[str]:
 
 
 def _clocks(design: Path) -> list[dict]:
-    x = design / "design.xdc"
-    if not x.is_file():
+    x = next((f for f in (design / "design.xdc", design / "design.sdc") if f.is_file()), None)
+    if x is None:
         return []
     out = []
     for m in re.finditer(r"create_clock\b[^\n]*?-period\s+([\d.]+)[^\n]*?get_ports\s+\{?\s*(\w+)", x.read_text()):
@@ -596,6 +597,11 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
     for s in carried or ():                     # resume: stages before the entry that passed in the handover, inputs unchanged
         if res.get(s) == "not-run":
             res[s] = "pass"
+    # brief 355: a run paused for the programming approval has passed stage 9's own gates (gates_last says so) but not finished the stage: the board step waits for the owner.
+    # The handover keeps the stage as not run, so a paused design is never "signed-off", and its gap says what is missing.
+    waits = str(stop or "").startswith("paused: awaiting the owner's approval to program the board") and res.get(STAGE_NAMES[-1]) == "pass"
+    if waits:
+        res[STAGE_NAMES[-1]] = "not-run"
     summ = run_dir / "summary.json"
     S = _json(summ) or {}
     ungated_note, gate_notes = "", {}
@@ -728,6 +734,8 @@ def draft(design: Path, run_dir: Path, *, run_id: str, board: str, gates_last: d
             rec = reconcile(design, s, why)
             gap(s, f"stage {s} did not pass its gates in this run" + (f"; at its last visit: {why}" if why else
                 "; the run summary and the review pages under build/review/ give the failures") + (f". {rec}" if rec else ""))
+        elif waits and s == STAGE_NAMES[-1]:
+            gap(s, f"stage {s} is not finished: its bitstream was built and its own gates passed, and the owner's approval to program the board is pending, so nothing has run on a board")
         elif r == "not-run":
             why = ("the run resumed after this stage; its inputs had not changed since the handover"
                    if resumed_from and STAGE_NAMES.index(s) < _first_visited(gates_last) else
@@ -835,7 +843,7 @@ def user_prompt(design: Path, h: dict, problems: list[str]) -> str:
     if arch:
         out += f"\nARCHITECTURE.md (first part):\n{arch}\n"
     src, budget = "", 30000
-    for p in [design / "design.xdc", *sorted((design / "rtl").glob("*"))]:
+    for p in [design / "design.xdc", design / "design.sdc", *sorted((design / "rtl").glob("*"))]:
         if p.is_file() and budget > 0:
             body = p.read_text(errors="replace")[:budget]
             budget -= len(body)

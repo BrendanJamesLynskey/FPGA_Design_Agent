@@ -1,0 +1,78 @@
+# "Where we stand" (brief 347): one row per requirement of the plan, on the home page, and the 333 section of /results.
+# Rendered by site/stand.py. Prose holds no typed number: a figure is a {name} placeholder whose value one of site/expertise.py's expressions reads
+# from a committed file (the `values:` below), or site/stand.py computes from the 333 run records on main. A claim of the form "not yet" is checked
+# against the file that says so (`claims:`), so a row cannot go on saying it after the file changes.
+# `as_of` is the date the row's figures were last read from their source, a date and not a figure.
+text:
+  intro: "The project's own requirements, one row each, with the figure today and where it comes from. Every figure is read from a committed file when the site is built, so a rebuild moves it. Nulls and failures are shown as they are."
+  how_to_read: "The first line of each row is the answer. Open the drawer to see what is counted, how it was measured, and the records."
+  set333_intro: "A fixed set of tasks, run the same way each time, so that a later change to the agent can be compared with this one. Every run is a full run: the agent gets a plain-English request, an oracle model plays the customer in the interview, and the run goes as far as it can with no person in the loop."
+  set333_what: "What counts as a success here is narrow and was fixed before the first run: the run reached the stage-9 pause (the point where it waits for a person to approve programming a board) with every stage gate passing. It is the agent's own gates, with the independent specification tests switched off for this set. A benchmark development task is also graded by the benchmark's own hidden tests; that result is shown beside the outcome and is not part of the success count."
+  set333_limit: "The set is small, so a success rate from it has a wide interval, and a change to the agent can only be confirmed if it moves the rate a long way. How small a change the set can detect is not published on this site yet."
+  set333_none: "No run of the fixed set is recorded on the main branch yet. The runs are being made; their records appear here when they are merged."
+fixed_set:        # the pre-registered shape of the set; the pilots and the development tasks are counted from committed files, the repeats are checked against queue.txt when present
+  repeats: 3
+values:
+  cg_runs: {source: results/343_customer_gate_letthrough/README.md, expr: 're:was run over (\d+) kept runs'}
+  cg_flagged: {source: results/343_customer_gate_letthrough/README.md, expr: 're:Of (\d+) statements the 327 matcher'}
+  cg_judged_lost: {source: results/343_customer_gate_letthrough/README.md, expr: 're:found (\d+) lost by majority'}
+  cg_caught: {source: results/343_customer_gate_letthrough/README.md, expr: 're:Planted drops: (\d+) of \d+ caught'}
+  cg_plants: {source: results/343_customer_gate_letthrough/README.md, expr: 're:Planted drops: \d+ of (\d+) caught'}
+  cgf_caught: {source: results/344_gate_fix/README.md, expr: 're:Planted drops: (\d+) of \d+ caught \(was'}
+  uart_passed: {source: site/data/board.json, expr: 'get:agent_board.uart_passed'}
+  uart_tests: {source: site/data/board.json, expr: 'get:agent_board.uart_tests'}
+  bu_n: {source: site/data/board.json, expr: 'get:agent_bringups.n'}
+  bu_passed: {source: site/data/board.json, expr: 'get:agent_bringups.passed'}
+  bu_date_iso: {source: site/data/board.json, expr: 'get:agent_bringups.last_date'}
+  bu_name: {source: site/data/board.json, expr: 'get:agent_bringups.last.design'}
+  bu_checks: {source: site/data/board.json, expr: 'get:agent_bringups.last.checks'}
+  bu_checks_ok: {source: site/data/board.json, expr: 'get:agent_bringups.last.checks_ok'}
+  bu_clean_passes: {source: site/data/board.json, expr: 'get:agent_bringups.last.clean_march_passes'}
+  bu_asked: {source: results/341_board_bringup/README.md, expr: 're:not the (\d+) that REQ-15'}
+  bu_seconds: {source: site/data/board.json, expr: 'get:agent_bringups.last.seconds'}
+claims:           # text that must still be in the named file for a row's "not yet" wording to stand
+  - {id: board_run, source: results/341_board_bringup/README.md, contains: "was brought up on the board on 21 December 2026"}
+  - {id: board_hand_run, source: results/341_board_bringup/README.md, contains: "not through the agent's own resume"}
+  - {id: board_agent_date, source: results/f2/agent_luna_05c2_run7_bringup.json, contains: "owner-approved 2026-11-02"}
+  - {id: p6_earlier, source: results/338_p6r7_rerun/README.md, contains: "did not reach the stage 9 pause"}
+  - {id: held_frozen, source: benchmark/FROZEN.md, contains: "scoring of the held-out set waits for the owner's sign-off"}
+rows:
+  - id: rate
+    requirement: "A request becomes a verified bitstream, reliably"
+    now_none: "Not measured yet. The fixed set of {r_total} runs is being made; {r_made} are recorded on the main branch, so there is no success rate to report."
+    now_partial: "Not a rate yet. {r_made} of the {r_total} runs of the fixed set are recorded: {r_ok} reached the stage-9 pause with every gate passing, {r_fail} did not. The reasons are on the Results page, nulls first."
+    now_done: "{r_ok} of {r_total} runs reached the stage-9 pause with every gate passing ({r_level} percent Wilson interval {r_lo} to {r_hi} percent); {r_fail} did not. The reasons are on the Results page."
+    counts: "Counts runs of the fixed set (the pilots {r_repeats} times each, and the benchmark development tasks once each) that reached the stage-9 pause with every stage gate passing, using the agent's own gates only. Read from the run records of the fixed set. A run that stops earlier is a failure, whatever the cause, including a harness limit."
+    evidence: [results/333_rate_baseline/README.md, results/333_rate_baseline/records]
+    link: {href: "results.html#set333", label: "The fixed set, run by run"}
+  - id: customer
+    requirement: "The design is checked against what the customer asked for"
+    now: "A gate now stops a run whose customer requirements are lost or changed. On the {cg_runs} runs whose gate passed, a judge model found {cg_judged_lost} of the {cg_flagged} statements the matcher counted as lost to be really lost. Mistakes planted on purpose were caught {cg_caught} of {cg_plants} times before the latest fix and {cgf_caught} of {cg_plants} after it; a tag on a test that does not check the requirement, and a test that can never fail, still get through."
+    counts: "The matcher compares the customer's statements with the requirements the design carries and counts each statement as carried, changed or lost. The judge is a model asked to read the statement and the evidence, so it is a check on the matcher, never a score. The planted mistakes are ten edits made to finished designs, with the expected result written down before each was run."
+    evidence: [results/343_customer_gate_letthrough/README.md, results/344_gate_fix/README.md]
+    as_of: "2026-12-21"
+  - id: heldout
+    requirement: "Scored on tasks the agent has never seen"
+    now: "No. {held_n} held-out benchmark tasks are set aside and none has been scored, so there is no held-out result. The first attempt was stopped before any result was analysed."
+    counts: "Held-out tasks are written down by name in the benchmark's split file and are never used while the agent is tuned. A score is published only when the owner signs it off. Everything on the Results page is from development tasks."
+    evidence: [benchmark/FROZEN.md, benchmark/split.yaml]
+    as_of: "2026-12-21"
+    link: {href: "results.html", label: "Results"}
+  - id: board
+    requirement: "Agent-built bitstreams brought up on a real board"
+    now: "Of the December agent-built designs brought up on the board so far ({bu_n}), {bu_passed} passed: {bu_name}, on {bu_date}. Its bitstream was loaded into the board's volatile memory only, and it passed {bu_checks_ok} of {bu_checks} register-bus checks in {bu_seconds} seconds, with die temperature and supply voltages inside the device's limits. The checks are the agent's own, and the clean memory-test run did {bu_clean_passes} pass where the customer asked for {bu_asked}. An earlier design (November) passed {uart_passed} of {uart_tests} serial-link tests and failed its logic-analyser captures."
+    counts: "The recent runs stop at the stage-9 pause, where a person approves programming the board, so a recent run does not reach hardware by itself. This one was brought up by running the agent's own bring-up command directly at the owner's request, not through the agent's own resume: the resume used up the owner's approval without recording it and re-ran stage 9, a defect recorded for repair. It is one design and one run, so it shows that the path works once and says nothing about a rate. Figures are read from the bring-up record, which holds the cable's last four serial characters only. The earlier design's figure is from its own board record (the SRAM only, with the owner's approval)."
+    evidence: [results/341_board_bringup/README.md, results/341_board_bringup/p2_bram_rom_r1/p2_bram_rom_r1_bringup.json, results/f2/agent_luna_05c2_run7_bringup.json]
+  - id: hard
+    requirement: "Hard designs"
+    now_none: "The hard design in the set, a glitch-free clock multiplexer (p6), is not recorded in the fixed set yet. The earlier single reruns of it did not reach the stage-9 pause."
+    now: "On the glitch-free clock multiplexer (p6), {p6_ok} of {p6_made} recorded runs of the fixed set reached the stage-9 pause with every gate passing; the highest stage reached was {p6_stage}."
+    counts: "The clock multiplexer needs a generated-clock constraint, a clock-domain-crossing review and a gate-level reset behaviour that a simple design does not. Read from the run records of that design in the fixed set."
+    evidence: [results/333_rate_baseline/records, results/338_p6r7_rerun/README.md]
+    link: {href: "results.html#set333", label: "The fixed set, run by run"}
+  - id: software
+    requirement: "Software the agent writes: firmware, drivers, host code"
+    now: "Not started in the current programme: {t45_records} records of agent-written firmware or drivers."
+    counts: "Counted as the folders of results/ whose name mentions firmware, a driver, MicroBlaze or the software tiers. A record kept under another name would not be counted, so this is a floor on the work and zero means none was looked for."
+    evidence: [docs/status.md]
+    as_of: "2026-12-21"

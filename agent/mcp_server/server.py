@@ -32,10 +32,13 @@ SERVER_NAME = "fpga-design-agent-core"
 def build_server(session: Session, only: set[str] | None = None) -> Server:
     """``only``: expose just these tools (05c: the stage machine's per-stage tool list); others are not listed and
     a call to one is refused like an unknown tool."""
+    from flow.vendor import vendor_for_board
+    vendor = vendor_for_board(getattr(session, "board", None))         # brief 352: the descriptions follow the board's vendor
+
     async def list_tools(ctx, params):
         return types.ListToolsResult(tools=[
             types.Tool(name=t["name"], description=t["description"], input_schema=t["inputSchema"],
-                       meta={"fda/schemaVersion": t["version"]}) for t in tool_list()
+                       meta={"fda/schemaVersion": t["version"]}) for t in tool_list(vendor=vendor)
             if only is None or t["name"] in only])
 
     async def call_tool(ctx, params):

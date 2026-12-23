@@ -9,6 +9,9 @@ write constraints for is refused with the reason. The catalogue and the trust la
 from __future__ import annotations
 
 import argparse
+from typing import Any
+
+import yaml
 
 from flow import board_catalogue as cat
 
@@ -38,3 +41,23 @@ def board_arg(value: str, require_targetable: bool = True) -> str:
             f"{board} ({e['display']}) is in the catalogue but the agent cannot target it yet: {e.get('smoke_note') or 'no usable pin list'}. "
             f"See boards/{board}/board.yaml (facts and known gaps)")
     return board
+
+
+def left_to_right(board: str | None) -> dict[str, Any]:
+    """``board.yaml``'s ``left_to_right`` (brief 356): ``rows`` (``what``, ``left``, ``right``, ``from``) and ``not_stated`` (``row``, ``reason``). ``{}`` when the
+    board has none."""
+    f = cat.BOARDS / str(board) / "board.yaml"
+    return ((yaml.safe_load(f.read_text()) or {}).get("left_to_right") or {}) if f.is_file() else {}
+
+
+def left_to_right_note(board: str | None) -> str:
+    """The board's rows of digits, LEDs, switches and buttons from left to right, as text for a role's request; "" when the board file says nothing. Built from
+    ``board.yaml``, so no private prompt holds a board fact. Brief 356: a design scrolled its text the wrong way because nobody was told which digit is on the left."""
+    po = left_to_right(board)
+    out = [f"- {r['what']}: leftmost {r['left']}, rightmost {r['right']} ({r['from']})" for r in po.get("rows") or []]
+    if out:
+        out.append("  The index changes by one from each position to the next. Words such as left, right, first character or most significant digit mean these positions, "
+                   "unless the request says otherwise: then the request decides.")
+    out += [f"- {n['row']}: the board file does not say which end is on the left ({n['reason']}). If the behaviour depends on it, it is an open question for the customer, "
+            "not something to assume." for n in po.get("not_stated") or []]
+    return "\n\nWHERE THE INDEXED PARTS ARE ON THIS BOARD, seen from the front (board.yaml left_to_right):\n" + "\n".join(out) + "\n" if out else ""

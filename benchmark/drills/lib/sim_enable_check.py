@@ -53,12 +53,13 @@ def check(task: Path, rtl: Path, dump: Path) -> dict:
     os.environ.update(FDA_MCP_SIGNALS=json.dumps(sigs), FDA_MCP_N=str(n), FDA_MCP_OUT=str(tmp / "mcp_enable.json"))
     from cocotb_tools.runner import get_runner
     b = run_task.load_bench(task)
-    srcs = run_task.sources(task, Path(rtl).resolve())
+    rtl_dir = Path(rtl).resolve()
+    srcs, _ = run_task.use_grader_modules(run_task.sources(task, rtl_dir), rtl_dir, tmp / "grader_rtl")
     r = get_runner("icarus")
     try:
         r.build(sources=[str(x) for x in srcs], hdl_toplevel=b["toplevel"], parameters=b.get("parameters") or {},
                 build_dir=tmp, timescale=("1ns", "1ps"), always=True,
-                build_args=["-g2012"] + [f"-I{d}" for d in sorted({str(x.parent) for x in srcs})], log_file=tmp / "build.log")
+                build_args=["-g2012"] + [f"-I{d}" for d in sorted({str(x.parent) for x in srcs} | {str(rtl_dir)})], log_file=tmp / "build.log")
     except (SystemExit, Exception) as e:
         return {**out, "pass": False, "error": f"build failed: {e}"}
     xml = tmp / "results.xml"

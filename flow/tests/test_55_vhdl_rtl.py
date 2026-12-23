@@ -35,11 +35,12 @@ def test_translation_passes_the_hidden_bench(tmp_path):
     assert len(r["tests"]) == 9
 
 
-def test_first_translation_clashes_with_the_shell(tmp_path):
+def test_a_translation_that_clashes_with_the_shell_is_graded_on_the_shells_modules(tmp_path):
+    """This translation carries its own sync2 and reset_sync. Until brief 356 the clash stopped the build and it was recorded as a failure."""
     from flow.vhdl_score import score
     r = score(ROOT / "benchmark" / "tasks" / "t1_gray_stepper", T / "A" / "t1_gray_stepper" / "rtl", "icarus",
               build_root=tmp_path)
-    assert not r["built"] and not r["pass"]
+    assert r["built"] and r["pass"] and sorted(m["module"] for m in r["replaced_modules"]) == ["reset_sync", "sync2"]
 
 
 def _cdc(name: str, rtl: Path, tmp_path: Path, monkeypatch) -> None:

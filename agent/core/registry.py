@@ -71,9 +71,13 @@ NO_WRITE_LOCK_TOOLS = frozenset({"read_file", "write_file", "list_files", "stage
                                  "skill_index", "skill_excerpt", "spec_items", "design_analysis", "bus"})
 
 
-def tool_list(refined: bool = True) -> list[dict[str, Any]]:
+def tool_list(refined: bool = True, vendor: str = "vivado") -> list[dict[str, Any]]:
+    """``vendor="quartus"`` (brief 352): the same tools and schemas, with the descriptions that name Vivado's files and reports replaced."""
     from agent.core import tools as _t  # noqa: F401  (registers the tools)
-    return [TOOLS[n].descriptor(refined) for n in sorted(TOOLS)]
+    out = [TOOLS[n].descriptor(refined) for n in sorted(TOOLS)]
+    if vendor == "quartus":
+        out = [{**d, "description": _t.QUARTUS_DESCRIPTIONS.get(d["name"], d["description"])} for d in out]
+    return out
 
 
 def clip(text: str, limit: int = MAX_OUTPUT) -> str:

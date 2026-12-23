@@ -197,8 +197,21 @@ def board():
                    "uart_tests": ab_steps["uart_tests"]["tests"],
                    "uart_passed": ab_steps["uart_tests"]["tests"] - ab_steps["uart_tests"]["failures"],
                    "programmed": ab_steps["program_base"]["pass"] and ab_steps["program_ila"]["pass"]}
+    # brief 349: bring-ups of agent-built designs of the December set (results/341_board_bringup/<design>/<design>_bringup.json)
+    dec = []
+    for p in sorted((ROOT / "results/341_board_bringup").glob("*/*_bringup.json")):
+        b = jload(p)
+        chk = b["steps"]["bus_checks"]["checks"]
+        clean = next(c for c in chk if c["name"] == "clean_run_status")
+        dec.append({"design": p.parent.name, "source": str(p.relative_to(ROOT)), "pass": b["pass"], "date": b["started"][:10],
+                    "checks": len(chk), "checks_ok": sum(1 for c in chk if c["ok"]),
+                    "clean_march_passes": (int(clean["detail"].split()[1], 16) >> 16) & 0xFFFF,
+                    "seconds": round(b["seconds"]), "inside_roc": b["steps"]["program_base"]["conditions"]["inside_roc"]})
+    agent_bringups = {"n": len(dec), "passed": sum(1 for d in dec if d["pass"]), "last_date": max(d["date"] for d in dec) if dec else None,
+                      "last": dec[-1] if dec else None, "runs": dec}
     return {
         "agent_board": agent_board,
+        "agent_bringups": agent_bringups,
         "design": "t1_dimmer_counter", "vivado": bring["steps"]["discover"]["vivado_version"], "part": bring["steps"]["discover"]["part"],
         "wns": row("setup WNS (ns)"), "whs": row("hold WHS (ns)"), "lut": row("LUTs"), "ff": row("FFs"), "bram": row("BRAM tiles"),
         "dsp": row("DSP48E1"), "power": row("power, total on-chip (W, vectorless)"),
@@ -518,6 +531,8 @@ def main():
     emit(out)
     import changes
     emit({"changes": changes.build()})                                  # brief 237: what changed since 23 November, from site/changes/changes.yaml
+    import stand
+    emit({"stand": stand.build()})                                      # brief 347: "where we stand" and the fixed-set section, from site/stand/stand.yaml and the run records
     import why                                                          # brief 193: "Why FPGA Force", site/why/why.yaml; reads the data files
     emit({"why": why.build()})                                          # written just above, so it comes last (one export run is enough)
     extra = sorted(set(p.stem for p in (OUT / "tasks").glob("*.json")) - set(pages))

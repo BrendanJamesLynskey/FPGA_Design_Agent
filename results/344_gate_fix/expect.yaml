@@ -1,0 +1,10 @@
+# Brief 344: written BEFORE any change to flow/. Two changes to the customer gate (flow/customer_ledger.py gate): (1) a customer-linked requirement the trace lists as
+# stale (text or proof list changed since the baseline, evidence did not) is a problem; (2) at stage 9 a missing traceability record is a problem, not only a note.
+# Predictions come from brief 343's two expect files (results/343_customer_gate_letthrough/expect_*.yaml) and its replay of the same diff:
+#  - (1) changes one kept verdict line: the failed attempt-1 stage-2 visit with end-state files gains one customer-gate problem and still fails on the same first gate.
+#  - (2) changes none: every kept run that reaches stage 9 has a trace.
+# Any other change exits 1; a prediction that matches no change exits 3.
+expect:
+  - key: "333a1_p4_fir_dsp_r1/2.2"
+    fields: [n_fails, customer_problems]
+    reason: "this failed stage-2 visit (attempt 1, end-state files) has one stale customer-linked requirement, so the customer gate lists one more problem (44 to 45 failures, 40 to 41 problems); it failed before and fails now on the same first gate"

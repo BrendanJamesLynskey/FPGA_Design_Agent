@@ -34,6 +34,10 @@ and the gate counts it (measured: 224 arm p5 run 1, `led[0]`, `led[1]`). So a sl
   - the clock of each `BSCANE2` in the RTL (the JTAG TCK, `create_clock -name jtag_tck -period 33.333` on `<instance path>/INTERNAL_TCK`): this covers the supplied `jtag_bus` wherever the module came from (`data/` or `designs/`);
   - the clock of each `USR_ACCESSE2` (`create_clock -name usr_cclk -period 10.000 [get_pins <inst>/CCLK]`); the crossing out of it is the design's (see below);
   - for each slow or `async: true` port the design's XDC does not already constrain: the placeholder delay against the board clock's port and the false path, each with its reason; one command per kind, listing the ports together (a false path on a constant output alone is reported `EXC-IGNORED`, measured);
+    The XPM synchronisers those ports feed get no second false path (brief 355): `flow/xpm_cdc.tcl` writes one to every first stage, and when every first stage in a design is fed by such ports
+    Vivado lists that copy as "Totally overridden path by FP" and the exception gate fails it. `flow/prepare.py` passes the list of ports (`flow_false_from` in `inputs.tcl`) and a first stage whose
+    start points are all in it is skipped, with the count in the `xpm_cdc:` log line. The list is left out when `design.xdc` has a `set_false_path` that could reach a synchroniser (one from the same
+    ports, to pins or cells, from clocks, through a net, or written with a variable or a loop): the copy is then written, and an overlap with the design's own line fails the gate as before;
   - for the one transceiver reference clock pair of a one-lane board: `PACKAGE_PIN` on both pins and the `create_clock` at the board's frequency, unless the design's XDC already has them.
   A clock the design's own XDC already defines on the same pin is left alone (nothing is written twice). `FDA_KNOWN_XDC=0` turns the files off.
 - **The model writes** the timed-interface delays and the design's own exceptions (CDC groups, multicycle paths) and every clock the flow cannot know (a reference clock's frequency comes from the board file, `gt.<lane>.refclk.mhz`).

@@ -1,0 +1,252 @@
+# The Quartus back end (MAX 10 on the DE10-Lite)
+
+Brief 351 added a second vendor's flow behind the same build entry point and the same `gates.json` schema as the Vivado flow. It builds
+designs for the Terasic DE10-Lite (MAX 10 `10M50DAF484C7G`) with Quartus Prime Lite 25.1std. Brief 352 made the
+agent's stages follow the board's vendor, so the agent can target this board; the programming and bring-up path is built and tested against a fake programmer and a fake serial port, and no board has been programmed with it yet (brief 353). How well the agent
+does on it is not published (next paragraph), and a pass on this board covers fewer checks than a Vivado pass: see "What a run is not judged on".
+
+**Published figures.** The Quartus Prime licence (section 2.2.8) does not allow anyone to publish or disclose the results of
+benchmarking or testing the software without Intel's prior written permission. So this repository holds the code, the board file, the
+proof designs and synthetic test fixtures, but no Quartus measurements: no wall times, memory peaks, utilisation, timing slack, gate
+outcomes of real builds or report excerpts. Run the flow to get them locally.
+
+## How to run it
+
+```
+flow/run_vivado.sh flow/quartus/proof/de10_t1_gray_stepper          # the usual entry point; the board file sends it to Quartus
+flow/quartus/run_quartus.sh flow/quartus/proof/de10_t1_gray_stepper # the same, directly
+FDA_QUARTUS_DRYRUN=1 flow/run_vivado.sh <design>                    # write the project only (no Quartus)
+python3 -m flow.quartus.gates <design>/build/base                   # re-run the gates on an earlier build
+```
+
+On the shared PC a Quartus compile is a heavy job: take a slot first (`_handoff/take_heavy_slot.sh "<prefix>: ..., peak 2G"`) and release
+it after the batch. The runner caps itself at `MEM_MAX` (default 3G) in a systemd scope under `nice 15`.
+
+Settings (environment): `FDA_QUARTUS_ROOT` (default `~/altera_lite/25.1std/quartus`), `FDA_QUARTUS_THREADS` (1-4, default 1; Quartus's
+NUM_PARALLEL_PROCESSORS), `MEM_MAX` (default `3G`), `MIN_AVAIL_GB` (default 4; below it the runner exits 69 without running, like
+`run_vivado.sh`), `FDA_QUARTUS_DRYRUN=1`.
+
+`FDA_STOP_AFTER` (brief 352): `rtl` elaborates only, `synth` stops after synthesis and the structure checks, anything else runs to the `.sof`.
+
+Only the `base` variant exists. `ila`, `both`, `program` and `program-ila` are refused with a message: there is no Signal Tap variant,
+and this script only builds (loading is `flow/bringup.py`'s, below).
+
+## How a design is dispatched
+
+`flow/run_vivado.sh` first asks `flow/vendor.py` which flow builds the design. The design's board comes from `build.yaml` (`board:`, or
+the one board whose part it names, as `flow/prepare.py` finds it); the board file's `flow:` key names the vendor. Only
+`boards/de10_lite/board.yaml` has `flow: quartus`; a board without the key is a Vivado board, so every earlier design is built exactly
+as before. If `flow/vendor.py` fails, `run_vivado.sh` stops with a message rather than guessing.
+
+## What the project generator does (`flow/quartus/project.py`)
+
+From `build.yaml` (the keys the Vivado flow reads: `top`, `part`, `board`, `sources`, `constraints`, `generics`) and
+`boards/de10_lite/pins.yaml` it writes `build/base/<top>.qpf` and `<top>.qsf`:
+
+| What | How | What could surprise you |
+|---|---|---|
+| Device and family | from the board file | a `part` in build.yaml that is not the board's part is refused |
+| Sources | `.sv` SYSTEMVERILOG_FILE, `.v` VERILOG_FILE, `.vhd`/`.vhdl` VHDL_FILE; `.svh`/`.vh` are left to `include | another extension is refused |
+| Constraints | every `.sdc` as SDC_FILE | an `.xdc` is refused (Quartus would ignore it and leave the design unconstrained). The agent writes design.sdc on this board (below) |
+| Pins | one `set_location_assignment` and one `IO_STANDARD` per bit of every top-level port whose name is in the board's pin list | a port the board does not have gets **no** location: it is listed as `unassigned_ports` in `prepare.json` (a bit of a header may be declared as a scalar port, `ARDUINO_IO0` for `ARDUINO_IO[0]`), the fitter places it where it likes, and the `pins_assigned` gate fails |
+| Port names | the top's ports must use the pin list's names (`MAX10_CLK1_50`, `KEY[1:0]`, `SW[9:0]`, `LEDR[9:0]`, `HEX0[7:0]`..`HEX5[7:0]`, `GPIO[35:0]`, `ARDUINO_IO[15:0]`, `ARDUINO_RESET_N`) | the port parser reads ANSI headers with integer ranges only; anything else stops with a message rather than leaving a port out |
+| Generics | build.yaml `generics` as `set_parameter`; `BUILD_STAMP` (when the top has it) as a **decimal** integer | Quartus 25.1std reads `32'h...` given to `set_parameter` as a string (a 96-bit value truncated to 32), so the hex form would not reach the register |
+| Build stamp | the first 8 hex digits of the SHA-256 over every source and constraint (path and content), the same formula as `flow/prepare.py` | |
+| Unused pins | `RESERVE_ALL_UNUSED_PINS_WEAK_PULLUP "AS INPUT TRI-STATED WITH WEAK PULL-UP"` | written down so it is not a tool default nobody chose |
+| Timing corners | `TIMING_ANALYZER_MULTICORNER_ANALYSIS ON` | |
+| MAX 10 configuration mode | `INTERNAL_FLASH_UPDATE_MODE "SINGLE IMAGE WITH ERAM"` (single image with memory initialisation) | in the default mode the assembler refuses a design with initialised memory (a ROM); the mode only shapes the configuration-flash image, which is never programmed here |
+
+## What the runner records (`flow/quartus/run_quartus.sh`)
+
+`build/base/run.json`: exit code, wall time, `quartus_sh`'s peak RSS (`/usr/bin/time -v`; the flow's tools run as children, so this
+is the largest single tool, not their sum), the scope's peak charged and anonymous memory, swap and cap hits (cgroup, polled every 2 s,
+as `run_vivado.sh` does), the Quartus version, the git commit, the build stamp, and the `.sof` file with its size and SHA-256. The SHA-256
+is what the stage-9 hardware approval is bound to (brief 352). The assembler also writes a `.pof` (the configuration flash image);
+it is a by-product and must never be programmed without the owner's explicit yes (house rules); this flow has no option that writes it.
+
+There is no build cache on this path: every run rebuilds from scratch (`build/base` is removed first).
+
+## The gates (`flow/quartus/gates.py`)
+
+`gates.json` has flow/gates.py's shape (`pass`, `first_failed_stage`, `gates`, `warnings`, `stages.<stage>.{ran, gates, pass}`,
+`timing` with `wns_ns`/`tns_ns`/`whs_ns`/`ths_ns`/`wpws_ns`/`tpws_ns`, `utilization`, `bitstream`), plus `vendor: "quartus"`,
+`quartus_version` and `not_judged`. A check Quartus cannot make is listed in `not_judged` (and in its stage's `not_judged`) with the
+reason, printed as `n/a`, and is never in `gates`: it is not a pass. A build made by the runner (with `run.json`) whose report is
+missing fails the gate that reads it.
+
+| Vivado gate | Quartus gate | Same meaning | What the Quartus gate reads |
+|---|---|---|---|
+| `rtl_methodology_no_critical` | not judged | n/a | Quartus Standard/Lite has no methodology check on the elaborated RTL |
+| (synthesis failure stops the flow) | `post_synth_analysis_ok` | n/a | `<top>.map.rpt` Analysis & Synthesis Status is Successful |
+| `post_synth_no_unconstrained_endpoints` | same name | partly | the Timing Analyzer's unconstrained-path report on the netlist after synthesis (`post_map.sta.rpt`), every count 0 |
+| `post_synth_cdc_no_critical`, `post_synth_cdc_structure_clean` | `post_synth_cdc_synchronised` | partly | Design Assistant's clock-crossing rules D101 and D103, on a stand-in family (below). It is a rule check on structure, not Vivado's CDC report, so the Vivado gates stay in `not_judged` by name |
+| (part of the `resets` checks) | `post_synth_reset_synchronised` | partly | Design Assistant's reset rules R101 to R105, on the stand-in |
+| (latch, gated-clock and loop rules of `drc_clean`) | `post_synth_structure_rules_clean` | partly | Design Assistant's rules C101, C102, A101, A103, A104, A107 and A108, on the stand-in |
+| (none: stricter than the Vivado flow) | `post_synth_async_inputs_synchronised` | n/a | the design's own netlist: an input pin with a false path must reach a register that feeds only one more register (or the asynchronous clears of a reset synchroniser) |
+| `post_synth_methodology_no_critical`, `post_synth_drc_clean`, `post_synth_exceptions_clean`, `post_synth_io_constraints_clean` | not judged | n/a | there is no methodology report; our exception and I/O checks read Vivado reports |
+| `post_place_hold` | not judged | n/a | the fitter places and routes in one step; hold is judged after it |
+| `setup` | `setup` | yes | `<top>.sta.summary` Setup and Recovery rows, every corner (slow 85 C, slow 0 C, fast 0 C): worst slack >= 0 and TNS 0 |
+| `hold` | `hold` | yes | Hold and Removal rows, every corner |
+| `pulse_width` | `pulse_width` | yes | Minimum Pulse Width rows, every corner |
+| `no_unconstrained_endpoints` | `no_unconstrained_endpoints` | partly | `<top>.sta.rpt` Unconstrained Paths Summary (clocks, input and output ports and paths), every count 0. Vivado's version waives forwarded clocks and unloaded pins; this one has no waivers |
+| (a missing clock is `no_clock` in check_timing) | `post_route_clocks_defined` | n/a | at least one user clock in the Clocks table, and none of the messages 332060 (a node acts as a clock with no clock assignment), 332142 (no user clocks: the analyser made default 1 GHz clocks), 332012 (no SDC read) |
+| (UCIO-1 and NSTD-1 are part of `drc_clean`) | `pins_assigned` | n/a | `<top>.fit.rpt` messages 169085 and 169086 (a pin placed without a location), and the generator's `unassigned_ports` |
+| (I/O standard and bank rules are part of `drc_clean`) | `io_rules_clean` | n/a | `<top>.fit.rpt` I/O Rules Summary: no failed rule. The I/O Assignment Warnings table (for example outputs with no drive strength assigned: the board file sets none yet) is recorded as the warning `io_assignment_incomplete`, not a gate |
+| (the build fails when it does not fit) | `utilisation_within_device` | n/a | `<top>.fit.summary` Fitter Status Successful and every `used / available` row within the device |
+| `drc_clean` | not judged | n/a | Design Assistant's structure rules are a gate of their own after synthesis (above); critical warnings and pins have their own gates |
+| (critical warnings are judged per report) | `no_critical_warnings` | n/a | no Critical Warning line in the map, fit, sta or asm report |
+| `methodology_no_critical` | not judged | n/a | no report_methodology counterpart |
+| `cdc_no_critical` | not judged | n/a | no report_cdc counterpart in Quartus Standard/Lite |
+| `post_route_qor_assessment` | not judged | n/a | no report_qor_assessment counterpart |
+| `power_junction_ok` | not judged | n/a | the Power Analyzer (`quartus_pow`) is not run |
+| `exceptions_clean`, `io_timing_clean` | not judged | n/a | our checks read Vivado reports |
+| (write_bitstream failing stops the flow) | `assembler_ok` | n/a | `<top>.asm.rpt` Assembler Status is Successful. Every Error line of the reports is in gates.json `errors`, so a flow that stopped early (the timing analyser runs after the assembler) names its cause |
+| `bitstream_present` | `bitstream_present` | yes | `<top>.sof` present and non-empty; SHA-256 recorded |
+
+The table is `MAPPING` in `flow/quartus/gates.py`; a test fails if a Vivado post-route gate is missing from it.
+
+### Clock crossings, resets and structure: what is checked and on what (brief 352)
+
+Design Assistant (`quartus_drc`) does not support MAX 10. The flow maps the same sources and the same `design.sdc` to a stand-in family and
+runs Design Assistant there (`build/base/design_assistant/`, `flow/quartus/structure.py`). So its findings are about the RTL's structure; they say
+nothing about this device's netlist, placement or metastability figures. The rules that count as failures and those that are only recorded are
+`JUDGED` and `ADVISORY` in that file. Two limits a user could be caught by:
+
+* Design Assistant does not report an input pin that is used without a synchroniser, because no second clock is involved. The input-pin gate
+  covers that on the real netlist (`flow/quartus/async_inputs.tcl`), for the ports the SDC marks as asynchronous.
+* Rule R102 (an external reset with no synchroniser) asks what the input-pin gate answers on the real netlist. When that shows a synchroniser on
+  every asynchronous input, R102 is recorded and not a failure.
+* The input-pin gate follows an input to registers. An input that goes straight to a memory block's port is not reported.
+
+The tests are seeded faults in synthetic form: a missing synchroniser, a raw reset pin, a gated clock (`flow/tests/test_352_quartus_structure.py`).
+
+## How the agent works on this board (brief 352)
+
+| Stage | On this board |
+|---|---|
+| Constraints (3) | `board_constraints` writes `design.sdc`: the board clock, `derive_clock_uncertainty`, and false paths on the asynchronous inputs and slow outputs the board file names. An `.xdc` listed or lying in the design is an error (rule FDA-SDC-1). Code: `agent/core/constraints_sdc.py` |
+| Roles' instructions | the constraints, clock-crossing and stage 9 instructions, the tool descriptions and the knowledge skills are chosen by the board's vendor. A test assembles every role's request for this board and fails on AMD-only advice (`agent/tests/test_352_vendor_advice.py`) |
+| Stages 4 to 8 | judged on the gates above. Every stage also needs `build_matches_design`: it fails when the design has an `.xdc`, an SDC command outside the allow-list or a wrong or missing board clock, or when the sources or constraints changed after the reports were made. A failed gate goes to its owner: pins, clocks and unconstrained paths to the constraints stage; synthesis errors, crossings, resets, structure and timing to the RTL. There is no separate placement stage: it is judged by the routed result |
+| Stage 9 | one build. It stops for the owner's approval, bound to the SHA-256 of the `.sof`. An approved run loads that `.sof` into SRAM, checks the board over the UART and records it (see "On the board"). With no board, no adapter or a load that was not confirmed it stops with the reason, and asks for no repair of the design |
+| `check` tool | the checks that read the sources only; it never starts Vivado here |
+
+### What a run is not judged on
+
+The run summary (`not_judged`, `debug_build: "not available"`) and the stage 9 page list by name every check a Vivado run is judged on and this one is not:
+the gates marked "not judged" above, the standards rules that read a Vivado report (STD-CLK-03, STD-CDC-02, STD-METH-01), the synthesis report rules
+(RPT-LL-02, RPT-CS-02, RPT-LOG-03), resource use against the architecture's prediction, the debug build, power and operating conditions on the board, and board bring-up while it has not passed. A stage passes on the
+gates that exist; it is not evidence about the ones that do not.
+
+## Proof designs and seeded faults (`flow/quartus/proof/`)
+
+Each proof design keeps a Nexys A7 top unchanged and wraps it in a DE10-Lite top (`de10_*_top.sv`), clocked at 50 MHz with every
+cycle-count parameter halved. The test shell's UART is on Arduino IO0 (FPGA receive) and IO1 (FPGA transmit). The Nexys's scanned
+8-digit display is shown on HEX0..HEX5 by `common/de10_scan_to_hex.sv`, each digit lit 1/8 of the time (scan digits 6 and 7 are not shown).
+Each design has a hand-written SDC: the 50 MHz clock, `derive_clock_uncertainty`, and zero I/O delays followed by false paths on the
+asynchronous inputs and slow outputs, as the Vivado designs' XDC does.
+
+| Design | From | Board I/O used | Port mapping the board forces |
+|---|---|---|---|
+| `de10_t1_dimmer_counter` | `designs/t1_dimmer_counter` | KEY, SW, LEDR, HEX0-5, Arduino IO0/1 | KEY1 up; SW9 down and SW8 clear (two keys only); SW7:0 the switch bank; LED9:0 |
+| `de10_t1_gray_stepper` | benchmark dev task `t1_gray_stepper` | KEY, SW, LEDR | KEY1 the step button; SW9 the direction switch (the design reads SW15) |
+| `de10_t1_pattern_sequencer` | benchmark dev task `t1_pattern_sequencer` | KEY, LEDR | KEY1 the button; LED9:0 |
+| `de10_t1_elevator_fsm` | benchmark dev task `t1_elevator_fsm` | KEY, SW, LEDR | SW3:0 the call switches; LED9:0 |
+
+The three tasks were picked from the benchmark's development split because their ports are buttons, switches and LEDs, which the
+DE10-Lite has (the seven-segment display is exercised by `de10_t1_dimmer_counter`). `t1_bcd_updown` needs a third button; the T2 tasks
+need I2C, SPI, QSPI, PDM or VGA peripherals the DE10-Lite does not have or the proof does not cover. Other tasks were tried; which, and
+how they fared, is in the private record with the other Quartus results.
+
+Seeded faults (each must fail the named gate): `faults/f1_unconstrained_clock` (a second board clock drives logic and has no
+`create_clock`: `post_route_clocks_defined`), `faults/f2_impossible_period` (gray stepper with a 1 ns clock: `setup`),
+`faults/f3_unassigned_pin` (gray stepper with an extra output `DEBUG_OUT` the board does not have: `pins_assigned`).
+`de10_all_pins` makes every board pin a port so that the fitter's pin report gives each pin's bank; it is not a proof design.
+
+`flow/tests/test_351_quartus_gates.py::test_real_builds_meet_their_expectation` checks the local builds of all seven when they exist
+(skipped elsewhere).
+
+## Lint and the plan's analysis proofs
+
+- Verilator's `SYNCASYNCNET` tracks a whole bus as one net, so a reset synchroniser on `KEY[0]` beside an ordinary synchroniser on `KEY[1]` was reported although no
+  bit is used both ways. On a board Quartus builds, a finding on a top-level input bus is judged per bit: Verilator reads a copy of the top with the bus split into
+  one port per bit (`flow/lint_vector.py`), and the rule is off for the real sources only when that copy has no such finding. A bus used other than bit by bit, or a
+  bit used both ways, still fails.
+- An `analysis` proof in `verif/testplan.yaml` must name a gate from the table above. V1 refuses any other name on these boards, because the requirement could never
+  pass at stage 9.
+
+## On the board
+
+```
+python3 flow/bringup.py designs/<name> --board de10_lite --approved-sha256 <SHA-256 of build/base/<top>.sof> [--identity-only]
+```
+
+In an agent run stage 9 gives the command the hash of the owner's approval. `flow/quartus/bringup.py` runs these steps and stops at the first that fails:
+
+| Step | Passes when |
+|---|---|
+| `build_ok` | the build's gates pass; its sources and constraints are the ones on disk; it carries a `BUILD_STAMP`; the `.sof` is an SRAM image for this device and has the approved SHA-256; the RTL's `DESIGN_ID` is the spec's |
+| `discover` | the board lock is free; `jtagconfig` lists one cable, the recorded one, with one device, whose JTAG ID is the board file's; the named serial adapter is present and is not another board's |
+| `program_base` | `quartus_pgm` loaded a private copy of the checked file, and its output says so line by line: the cable, the file and its checksum, the JTAG ID, one device configured, no errors. Exit code 0 without those lines is a failure |
+| `identity` | over the UART: `DESIGN_ID`, `BUILD_STAMP`, and four patterns through the scratch register |
+| `uart_tests` | the design's `tests/test_*_hw.py`. `--identity-only` leaves this out, for a design that has none, and the record says so |
+| `still_alive` | after two seconds: the same identity, the scratch value kept, no UART errors counted |
+
+An agent run goes back to its design only when the record says `design_fault`: its tests fail while the board still answers as this design, or its build lacks a build stamp or a readable design ID. Anything
+else stops the run with its reason, because no change of RTL is known to cure it; a design that hangs its own shell looks the same as a loose wire and stops too. Every load and refusal is a line in `hw_audit.jsonl` in the log directory. `flow/quartus/program_sof.py` is
+the one place that starts the programmer; it accepts no `.pof`, `.jic` or `.rpd`, under any name, and has no flash, erase, key or fuse option.
+
+If the bring-up process is killed, `_handoff/board.lock` stays, with its process number in the text: check that the process is gone, then remove that lock.
+
+### Local set-up
+
+The board is named in `~/.config/fpga_design_agent/boards.yaml` (never committed). Neither value is searched for:
+
+```yaml
+boards:
+  de10_lite:
+    cable: "USB-Blaster [1-5]"        # as jtagconfig prints it; the numbers are the USB socket, so they change when the board moves to another one
+    uart: /dev/serial/by-id/usb-...   # the USB-UART adapter, by its stable name
+```
+
+The USB-Blaster needs a udev rule on Linux. The vendor's own note (`quartus/drivers/linux_drivers_install_instruction.txt`) gives a file `/etc/udev/rules.d/92-usbblaster.rules` with one line for each cable type; the first
+USB-Blaster is USB ID 09fb:6001.
+
+### The UART adapter
+
+The board has no USB-UART. The test shell's UART is on the Arduino header at 115200 baud, 3.3 V. Three wires, with a 1 kOhm resistor in series in each of the two signal wires, and never the adapter's supply pin:
+
+| Signal | DE10-Lite | In series | Raspberry Pi Debug Probe, "U" cable | Raspberry Pi Pico with the `debugprobe_on_pico` firmware |
+|---|---|---|---|---|
+| host to FPGA | Arduino IO0 (pin AB5, marked RXD) | 1 kOhm | orange (TX, output from the probe) | GP4 (UART1 TX) |
+| FPGA to host | Arduino IO1 (pin AB6, marked TXD) | 1 kOhm | yellow (RX, input to the probe) | GP5 (UART1 RX) |
+| ground | Arduino GND | nothing | black | GND |
+
+Sources: DE10-Lite manual v1.7 pages 32 and 33 (Figure 3-19, Table 3-8); Raspberry Pi's Debug Probe documentation and product brief (nominal I/O 3.3 V); *Getting started with Raspberry Pi Pico*, Appendix A
+(PDF pages 18 and 19); Pico datasheet (I/O fixed at 3.3 V, PDF page 4).
+
+Order: wire with both USB cables out, ground first; then the board's USB (Power Good on); then the adapter's USB. To disconnect: the adapter's USB, the board's USB, the wires, ground last. The adapter's TX idles high, so this order
+reduces driving a part that has no supply, and the resistors limit what remains to about 3.3 mA. Both are our own precautions, not the manual's; the cases that remain are in the board file's `order_note`.
+
+**Never 5 V logic.** The Arduino pins go straight to the FPGA. The MAX 10 datasheet's highest recommended input is 3.6 V (Table 8) and its absolute maximum is 4.12 V (Table 4), so a 5 V adapter exceeds the absolute maximum and can damage the
+pin for good. Check that an adapter with a voltage jumper is on 3.3 V before it is connected. The supply rule, with page numbers, is the `supply` block of `boards/de10_lite/board.yaml`.
+
+### What the board can prove
+
+`BUILD_STAMP` is a hash of the sources and constraints. It shows which design was built, not which file was loaded: two builds of the same sources have the same stamp. `BUILD_ID` (register 0x05) is AMD's `USR_ACCESS` word and reads 0
+here. The exact file is tied down only at the moment of loading, by the SHA-256 check and by the checksum the programmer prints, which must be the one stored in the `.sof`. The smallest way to close the gap, with no change to
+the register map, is to read the device's JTAG USERCODE after loading: Quartus sets it to that same checksum by default. That is proposed, not built.
+
+## What is not covered
+
+- A result from a board: the path in "On the board" has been run against fakes only.
+- On the board: any reading of temperature or voltage, any capture from inside the FPGA, and any proof of the exact file after it is loaded (see "What the board can prove").
+- Debug: no Signal Tap variant.
+- CDC: Quartus has no report_cdc counterpart here, only the structure rules above; the RTL's `ASYNC_REG` attribute is not recognised by Quartus (warning 10335), so
+  synchroniser chains are not marked for the timing analyser's metastability analysis. A Quartus-side synchroniser marking is open.
+- The power analyser, the methodology and QoR checks (see the gate table).
+- Cyclone IV/V families, VHDL tops, non-ANSI or parameterised port lists, IP generation, a build cache.
+- The board's VGA, SDRAM, accelerometer and ADC pins (not in `pins.yaml` yet).
+- The board catalogue's `built` label reads Vivado smoke records only, so the DE10-Lite stays `documented`.
+
+Sources: Terasic DE10-Lite User Manual v1.7 (2022-10), cited per pin group in `boards/de10_lite/pins.yaml`; Quartus Prime Lite 25.1std
+(build 1129).

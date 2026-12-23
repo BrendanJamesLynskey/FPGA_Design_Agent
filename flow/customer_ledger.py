@@ -259,7 +259,9 @@ def _unknown_from_for_design(design: Path) -> list[str]:
 def gate(ledger: dict | None, spec: dict, trace: dict | None, stage: int | None = None) -> dict[str, Any]:
     """The stage-exit gate. ``trace`` is the traceability matrix (``flow.traceability.build``); without one only the link check runs.
     Brief 340: ``stage`` is the stage the gate runs at. A method whose only missing evidence is a gate a later stage makes (``awaiting``) is deferred while the
-    trace's ``defer`` carries ``awaiting`` and the stage is before 9; at stage 9 nothing awaiting is deferred. A failed or missing method is never deferred."""
+    trace's ``defer`` carries ``awaiting`` and the stage is before 9; at stage 9 nothing awaiting is deferred. A failed or missing method is never deferred.
+    Brief 344: a customer-linked requirement the trace lists as stale (``change.stale``: its text or proof list changed since the baseline while its evidence did not) is a
+    problem, and at stage 9 a missing traceability record is a problem (before stage 9 it stays a note). Still not checked: that a tagged test can fail (brief 343, P03 and P08)."""
     if not ledger:
         return {"ok": True, "applies": False, "problems": [], "hardware": [], "note": "no customer ledger (a given specification, or no request)"}
     probs = link_problems(ledger, spec)
@@ -267,6 +269,8 @@ def gate(ledger: dict | None, spec: dict, trace: dict | None, stage: int | None 
     linked = {r["id"]: _froms(r) for r in _reqs(spec)}
     if trace is None:
         note = "no traceability record: the test and pass checks did not run"
+        if stage is not None and stage >= 9:                       # brief 344: at stage 9 a missing record is a failure, not a pass
+            probs.append("no traceability record at stage 9, so the test and pass checks did not run: re-run the stage-9 trace (see the trace_record error in the run log) and fix what stopped it")
     else:
         note = ""
         defer = set(trace.get("defer") or [])
@@ -288,6 +292,10 @@ def gate(ledger: dict | None, spec: dict, trace: dict | None, stage: int | None 
                     probs.append(f"customer requirement {rid} has no test, proof or analysis for {m['method']}")
                 elif linked.get(rid) and m["status"] in ("fail", "pending") and not is_deferred(m, defer):
                     probs.append(f"customer requirement {', '.join(linked[rid])} ({rid}): {m['method']} did not pass ({m['status']})")
+        for rid in (trace.get("change") or {}).get("stale") or []:   # brief 344: text or proof list changed since the baseline, evidence did not
+            if linked.get(rid):
+                probs.append(f"customer requirement {', '.join(linked[rid])} ({rid}): the requirement changed since the baseline but its tests and proofs did not; "
+                             f"re-run the evidence for {rid}, or restore the text the customer agreed")
     return {"ok": not probs, "applies": True, "problems": probs, "hardware": hardware, "note": note, **({"stage": stage} if stage is not None else {})}
 
 

@@ -142,6 +142,8 @@ NOT_RUNNING_THE_AGENT = {
     "flow/managed_placed.py": "import check and placement evidence of a managed project's placed-and-routed block (brief 102, stage 2); no model, no tools",
     "flow/prepare.py": "writes a build directory's Tcl; reads the managed-project manifest only to check build coverage (brief 102)",
     "flow/gendocs.py": "writes or checks the three documents of a design folder from its records (brief 267); no model, no tools",
+    "flow/gate_replay.py": "brief 342: replays the stage gate, router and customer gate over saved run evidence; no model, no tools, no simulation",
+    "results/gate_replay/build_corpus.py": "brief 342: writes the gate-replay corpus manifest from kept run folders; no model, no tools",
     "site/export.py": "site build", "site/build.py": "site build", "agent/tests/test_mcp.py": "a test module",
 }
 GATED_NAMES = ("require_or_exit", "require", "_gate")

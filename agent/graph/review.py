@@ -225,9 +225,27 @@ def vcd_svg(vcd: Path, signals: int = 8, max_t: int | None = None) -> str:
             f'{nb} of them buses shown as hex values.</p>')
 
 
+def not_judged_html(rows: list[dict[str, str]] | None) -> str:
+    """Brief 352: the checks this run was not judged on, by name; empty for a Vivado run."""
+    if not rows:
+        return ""
+    return ("<h3>Not judged on this board</h3><p>This board is built by Quartus. The checks below exist for a Vivado board and were <strong>not judged</strong> here, "
+            "so a pass on this page covers less than a Vivado pass.</p>" + _table([[r["check"], r["why"]] for r in rows], ["check", "why it was not judged"]))
+
+
 def constraints_html(design: Path, board_dir: Path) -> str:
     """design.xdc in full, and each pin traced to the board inventory (boards/<board>/inventory.yaml)."""
     xdc = _read(design / "design.xdc")
+    sdc = "" if xdc else _read(design / "design.sdc")
+    if sdc:                                                    # brief 352: a Quartus board: the pins come from the fitter's assignments, by port name
+        from flow.quartus.project import assigned_pins
+        try:
+            rows = [[p, v["pin"], f"pin list port {v['port']} ({v['iostandard']})", f"bank {v.get('bank', '?')}, {v['group']}"] for p, v in assigned_pins(design).items()]
+        except (SystemExit, OSError, ValueError, KeyError) as e:
+            rows = []
+            sdc += f"\n# (the pin table could not be made: {e})"
+        return (f'<div class="code">{_e(sdc)}</div><h3>Pins assigned from the board\'s pin list by port name</h3>'
+                + (_table(rows, ["port", "pin", "board pin list", "bank and group"]) if rows else '<p class="mut">No pins: the top module is not written yet.</p>'))
     if not xdc:
         return '<p class="mut">No design.xdc yet.</p>'
     inv = _yaml(board_dir / "inventory.yaml")
@@ -352,15 +370,18 @@ def write_page(design: Path, n: int, stage: str, info: dict[str, Any]) -> Path:
         sec.append("<h2>Timing, utilisation, power</h2>" + _table([
             ["WNS / TNS (ns)", f"{t.get('wns_ns', '-')} / {t.get('tns_ns', '-')}"],
             ["WHS / THS (ns)", f"{t.get('whs_ns', '-')} / {t.get('ths_ns', '-')}"],
+            ["logic elements / FF", f"{u.get('le', '-')} of {u.get('le_available', '-')} / {u.get('ff', '-')}"] if gates.get("vendor") == "quartus" else
             ["LUT / FF", f"{u.get('lut', '-')} of {u.get('lut_available', '-')} / {u.get('ff', '-')} of {u.get('ff_available', '-')}"],
             ["BRAM / DSP", f"{u.get('bram_tile', '-')} / {u.get('dsp', '-')}"],
             ["power total (W)", f"{p.get('total_w', '-')} (confidence {p.get('confidence', '-')})"],
             ["junction (C)", f"{env.get('junction_c', '-')} at {env.get('ambient_c', '-')} C ambient"]]))
-        sec.append('<p class="mut">From build/base/gates.json (flow/gates.py on the Vivado reports).</p>')
+        sec.append('<p class="mut">From build/base/gates.json (' + ("flow/quartus/gates.py on the Quartus reports" if gates.get("vendor") == "quartus" else "flow/gates.py on the Vivado reports") + ").</p>")
     used = info.get("used") or {}
     sec.append("<h2>Budget</h2>" + _table([[k, used.get(k, "-"), (info.get("limits") or {}).get(k, "-")]
                                            for k in ("turns", "seconds", "usd")], ["", "used", "limit"]))
     sec.append("<h2>Models by role</h2>" + roles_html(info.get("role_models"), info.get("role_usage")))
+    if info.get("not_judged"):                      # brief 352
+        sec.append(not_judged_html(info["not_judged"]))
     if info.get("bitstream"):                       # brief 329 (E): a hardware approval is bound to these hashes and used once
         sec.append("<h2>Bitstream the approval is bound to</h2>"
                    + _table([[k, Markup(f"<code>{_e(v)}</code>")] for k, v in sorted(info["bitstream"].items())], ["file", "SHA-256"])

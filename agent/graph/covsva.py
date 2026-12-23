@@ -81,7 +81,7 @@ def coverage_gate(rt: Any, ev: dict[str, Any], d: Any, detail: list[str]) -> dic
     def ask_tests(brief: str, n: int) -> dict[str, Any]:
         before = len(rt.budget_notes)
         try:
-            written = R.run_role(rt, "tests", R.PROMPTS["tests"].format(**fmt) + R.repair_note("tests", [brief]) + R.tests_checklist(rt, 2, True) + R.gap_note(rt.cfg, 2) + conv_tests,
+            written = R.run_role(rt, "tests", R.role_prompt("tests", rt.cfg.board).format(**fmt) + R.repair_note("tests", [brief]) + R.tests_checklist(rt, 2, True) + R.gap_note(rt.cfg, 2) + conv_tests,
                                  R.role_allowed("tests", 2), True)
         except R.BudgetExceeded as e:
             if str(e).startswith("run "):                  # the real run limit stops the run, as everywhere else
@@ -113,6 +113,7 @@ def coverage_gate(rt: Any, ev: dict[str, Any], d: Any, detail: list[str]) -> dic
                           spent=lambda: float(rt.meter.run.get("tokens", 0)))
     if state["wrote"] and not state["halt"]:               # the tests changed: the Icarus cross-check of stage 2 must pass them too
         ev["simulate"] = R.simulate_gate(rt.session, d)
+        R.note_cross_check(rt, ev, detail)
     ev["verif"] = _verif(rt)
     ev["coverage_loop"] = summary
     R.log_routing_event(rt, "coverage_loop", **{k: v for k, v in summary.items() if k != "schema"})

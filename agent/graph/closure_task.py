@@ -115,14 +115,17 @@ def acceptance_g1(task: Path, case: str, sim: str = "icarus"):
     def g1(rtl: Path) -> dict:
         n["i"] += 1
         r = run_task.run(task, rtl, sim, tag=f"closure_{case}_{n['i']}")
-        detail = r.get("error") or ""
+        grade = run_task.grade_of(r)
+        detail = r.get("design_fault") or r.get("error") or ""
+        if grade == "not graded":                     # the bench never ran: say so, so it is not read as a failing test (brief 356)
+            detail = f"NOT GRADED, not a failing test: {r.get('reason') or detail}"
         if not r["pass"] and r.get("log"):
             try:
                 log = Path(r["log"]).read_text(errors="replace")
                 detail += "\n" + "\n".join(l for l in log.splitlines() if "FAIL" in l or "Error" in l or "assert" in l.lower())[-2000:]
             except OSError:
                 pass
-        return {"pass": r["pass"], "tests": r["tests"], "detail": detail.strip()}
+        return {"pass": r["pass"], "grade": grade, "tests": r["tests"], "detail": detail.strip()}
     return g1
 
 

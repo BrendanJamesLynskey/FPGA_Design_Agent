@@ -223,6 +223,12 @@ def block(name, d):
         import why_page
         import separation_page
         return why_page.body(d["why"]["content"], separation_page.summary(d["separation"]))
+    if name == "stand_home":
+        import stand_page
+        return stand_page.home(d["stand"]["content"])
+    if name == "stand_results":
+        import stand_page
+        return stand_page.results(d["stand"]["content"])
     if name == "changes_body":
         import changes_page
         return changes_page.body(d["changes"]["content"])
@@ -531,7 +537,7 @@ def build(outdir: Path, d, check_numbers=True):
     js = (SRC / "app.js").read_text()
     # the showcase projects' own text never enters the number check (it would vouch for its own numbers); the showcase
     # pages are checked against the shared data plus each project's resolved values and hero data
-    shared = {k: v for k, v in d.items() if k not in ("tasks", "showcase", "story", "verification", "traceability", "why", "verified", "changes")}
+    shared = {k: v for k, v in d.items() if k not in ("tasks", "showcase", "story", "verification", "traceability", "why", "verified", "changes", "stand")}
     sc_values = {P["id"]: {"values": P["values"], "hero": P["hero"]["data"]}
                  for P in d.get("showcase", {}).get("projects", []) if P["status"] == "published"}
     if "catalogue" in d:
@@ -550,6 +556,7 @@ def build(outdir: Path, d, check_numbers=True):
                             else {"shared": shared, "traceability": d["traceability"]["check"]} if fname == "traceability.html"
                             else {"shared": shared, "why": d["why"]["check"]} if fname == "why.html"
                             else {"shared": shared, "changes": d["changes"]["check"]} if fname == "changes.html"
+                            else {"shared": shared, "stand": d["stand"]["check"]} if fname in ("index.html", "results.html") and "stand" in d
                             else {"shared": shared, "verified": d["verified"]["check"]} if fname == "verified.html" else shared)
     if "catalogue" in d:
         order = task_order(d)
@@ -589,7 +596,7 @@ def build(outdir: Path, d, check_numbers=True):
         allow = allow_tokens()
         cache = {}
         for fname, page in pages.items():
-            key = fname if fname.startswith(("problems/", "showcase/", "blockdesign/")) or fname in ("showcase.html", "story.html", "verification.html", "traceability.html", "why.html", "verified.html", "changes.html") else "_shared"
+            key = fname if fname.startswith(("problems/", "showcase/", "blockdesign/")) or fname in ("showcase.html", "story.html", "verification.html", "traceability.html", "why.html", "verified.html", "changes.html") or (fname in ("index.html", "results.html") and "stand" in d) else "_shared"
             if key not in cache:
                 cache[key] = data_tokens(page_data[fname]) | allow
             ok = cache[key]

@@ -1,0 +1,67 @@
+run_vivado: build cache: fresh
+run_vivado: preflight ok (16629 MiB available, no other Vivado)
+{"build_id": "f8d77d22", "outputs": {"bit": {"file": "t1_bcd_updown_top.bit", "sha256": "1537c101ecc77b218080c1cd2b627020f9be958f8156e409cc8b6814b0bd8263", "usr_access": "F8D77D22"}}, "problems": []}
+run_vivado: runs/20261221-130449-aafd/t1_bcd_updown_r1 base: exit 0, 213.1 s, Vivado peak RSS 2963 MiB, scope peak 2428 MiB (anon 2319 MiB, swap 0 MiB; cap 6G hit 0 times, OOM kills 0)
+gates: t1_bcd_updown_top (base): PASS  WNS 0.915 ns, TNS 0.0, WHS 0.131 ns, THS 0.0; LUT 606, FF 406, BRAM 0, DSP 0
+  rtl: pass
+    ok   rtl_methodology_no_critical
+  post_synth: pass
+    ok   post_synth_no_unconstrained_endpoints
+    ok   post_synth_methodology_no_critical
+    ok   post_synth_drc_clean
+    ok   post_synth_cdc_no_critical
+    ok   post_synth_cdc_structure_clean
+    ok   post_synth_exceptions_clean
+    ok   post_synth_io_constraints_clean
+    ok   post_synth_resets_clean
+    ok   post_synth_resources_in_range
+  post_place: pass
+    ok   post_place_hold
+  post_route: pass
+    ok   setup
+    ok   hold
+    ok   pulse_width
+    ok   no_unconstrained_endpoints
+    ok   drc_clean
+    ok   methodology_no_critical
+    ok   cdc_no_critical
+    ok   power_junction_ok
+    ok   post_route_bus_skew_met
+    ok   exceptions_clean
+    ok   io_timing_clean
+  bitstream: pass
+    ok   bitstream_present
+run_vivado: build cache: resume_synth
+run_vivado: preflight ok (16718 MiB available, no other Vivado)
+run_vivado: runs/20261221-130449-aafd/t1_bcd_updown_r1 ila: exit 1, 130.7 s, Vivado peak RSS 2460 MiB, scope peak 2163 MiB (anon 1973 MiB, swap 0 MiB; cap 6G hit 0 times, OOM kills 0)
+"foreach sl [lrange $port 1 end] {
+            lassign $sl name pattern width offset
+            set nets [probe_nets $pattern $width]
+            # ev..."
+    ("foreach" body line 2)
+    invoked from within
+"foreach port $ila_ports {
+        foreach sl [lrange $port 1 end] {
+            lassign $sl name pattern width offset
+            set nets [probe_nets..."
+    (procedure "insert_ila_ip" line 23)
+    invoked from within
+"insert_ila_ip   $probes_tcl $out "
+    ("ip" arm line 1)
+    invoked from within
+"switch -- $mode {
+        core    { insert_ila_core $probes_tcl $out }
+        ip      { insert_ila_ip   $probes_tcl $out }
+        default { error "d..."
+    (procedure "insert_ila" line 3)
+    invoked from within
+"insert_ila $probes_tcl $out"
+    invoked from within
+"if {$ila} {
+    source $flow_dir/debug.tcl
+    insert_ila $probes_tcl $out
+    stage ila_inserted
+}"
+    (file "/home/brendan/Claude_sandbox/_worktrees/350-ila/flow/build.tcl" line 272)
+INFO: [Common 17-206] Exiting Vivado at Mon Dec 21 20:23:00 2026...
+run_vivado: Vivado failed for runs/20261221-130449-aafd/t1_bcd_updown_r1 (ila), exit 1; see /home/brendan/Claude_sandbox/_worktrees/350-ila/runs/20261221-130449-aafd/t1_bcd_updown_r1/build/ila/vivado.log

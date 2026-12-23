@@ -14,6 +14,7 @@ rely on the model's good behaviour):
 
 from __future__ import annotations
 
+import dataclasses
 import inspect
 
 import functools
@@ -34,11 +35,12 @@ from agent.core.artefacts import check_artefact
 from agent.core.registry import MAX_OUTPUT, clip, tool
 from agent.core.security import FLASH_WORDS, SecurityError
 from agent.core.session import STAGES, Session
-from flow import srcorder, vhdl
+from flow import lint_vector, srcorder, vhdl
 
 PY = sys.executable
 _ID = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
 _PART = re.compile(r"^[a-z0-9]{5,24}(-[0-9A-Za-z]{1,8}){0,3}$")   # brief 100: xck26-sfvc784-2LV-c (KR260) was refused as "not a plain part name"
+_PART_ALTERA = re.compile(r"^[0-9][0-9A-Z]{5,23}$")             # brief 352: an Altera ordering code, 10M50DAF484C7G (the board file's part is compared next)
 _GEN_VAL = re.compile(r"^[A-Za-z0-9_'.\-]{1,40}$")
 _REPORT = re.compile(r"^[A-Za-z0-9_\-]{1,60}\.(rpt|txt|log|json|xdc|tcl)$")
 HW_SKIPS = ()
@@ -144,7 +146,7 @@ def load_build_cfg(s: Session) -> dict[str, Any]:
             raise SecurityError("build-yaml", f"build.yaml has no {k!r}")
     if not _ID.match(str(cfg["top"])):
         raise SecurityError("build-yaml", f"top {cfg['top']!r} is not a plain identifier")
-    if not _PART.match(str(cfg["part"])):
+    if not _PART.match(str(cfg["part"])) and not _PART_ALTERA.match(str(cfg["part"])):
         raise SecurityError("build-yaml", f"part {cfg['part']!r} is not a plain part name")
     if cfg["part"] != yaml.safe_load((s.root / "boards" / s.board / "board.yaml").read_text())["part"]:
         raise SecurityError("build-yaml", "part is not the board's part")
@@ -359,6 +361,11 @@ def lint(s: Session) -> dict:
     argv = ["verilator", "--lint-only", "-Wall", *LINT_OFF, "--top-module", cfg["top"], *vlt_path, *srcs, *stubs]
     r = s.runner.run("lint", argv, s.root, timeout=300)
     out, ok = _text_out(r), r.returncode == 0
+    if not ok and f"%Warning-{lint_vector.RULE}" in out and quartus_board(s):     # brief 352: one bus holds the reset key and the other keys
+        first, split = out, lint_vector.per_bit_copy(out, srcs, cfg["top"], s.design / "build" / "lint" / "per_bit")
+        if split and lint_vector.cleared(_text_out(s.runner.run("lint", argv[:len(argv) - len(srcs) - len(stubs)] + split + stubs, s.root, timeout=300))):
+            r = s.runner.run("lint", [*argv[:3], lint_vector.OFF, *argv[3:]], s.root, timeout=300)
+            out, ok = (_text_out(r) + "\n" + lint_vector.note(first)).strip(), r.returncode == 0
     out += lint_hints(out)
     waived_clean = False
     if not ok:                                          # brief 219 fix 6: lint/waivers.yaml applies here, as it does at the stage gate
@@ -425,9 +432,38 @@ def _lint_vhdl(s: Session, cfg: dict) -> dict:
     return {"ok": ok, "output": "\n".join(out), "returncode": rc or (0 if ok else 1), "seconds_run": secs}
 
 
+def quartus_board(s: Session) -> bool:
+    """Brief 352: the session's board is built by Quartus (``flow: quartus`` in its board file)."""
+    from flow.vendor import vendor_for_board
+    return vendor_for_board(s.board) == "quartus"
+
+
+def quartus_top_findings(s: Session, cfg: dict) -> list[dict]:
+    """Brief 352: the top module against the DE10-Lite style pin list, spec.yaml and design.sdc (``agent.core.constraints_sdc.top_findings``)."""
+    from agent.core import constraints_sdc as sdc
+    from flow.quartus.project import top_ports
+    from flow.standards_check import parse_modules
+    top, ports, others, bad = cfg["top"], None, set(), []
+    for pat in cfg["sources"]:
+        for f in sorted(glob.glob(str(s.root / pat))):
+            if srcorder.is_shell_source(f):
+                continue
+            text = Path(f).read_text(errors="replace")
+            if re.search(rf"\bmodule\s+{re.escape(top)}\b", text):
+                try:
+                    ports = top_ports(text, top)
+                except ValueError as e:                 # the project generator would refuse it with the same words
+                    bad.append({"file": Path(f).name, "rule": "FDA-CON-7", "line": 0, "text": f"module {top}", "message": str(e)})
+            others |= {str(p).strip() for m in parse_modules(text, Path(f).name) if m.name != top for p in m.ports}
+    texts = [f.read_text() for f in con_files(s, cfg) if f.suffix.lower() == ".sdc"]
+    return bad + sdc.top_findings(s.root / "boards" / s.board, top, ports, "\n".join(texts) if texts else None, spec_ports_of(s), others)
+
+
 def top_port_findings(s: Session, cfg: dict, xdc_check: bool = True) -> list[dict]:
     """08a: FDA-CON-8 / FDA-CON-9 for the design's top module (see agent.core.constraints.check_top_ports). Nothing is
     reported while the top module's source does not exist yet (the early stages), or spec.yaml cannot be read."""
+    if quartus_board(s):
+        return [x for x in quartus_top_findings(s, cfg) if x["rule"] != "FDA-CON-14"]      # completeness is complete_findings'
     from flow.standards_check import parse_modules
     top = cfg["top"]
     mods = []
@@ -467,6 +503,8 @@ def complete_findings(s: Session, cfg: dict) -> tuple[list[dict], list[str]]:
     """Brief 230: every top port has a class and a constraint, every clock-source primitive a clock (``flow/known_constraints.py``),
     read from the files before synthesis. Returns (findings, notes about what the flow writes itself). Nothing is reported while the
     top module's source or design.xdc does not exist yet. A failure of the check itself never blocks a build: it is reported as a note."""
+    if quartus_board(s):                                # brief 352: the flow writes no constraint of its own there
+        return [x for x in quartus_top_findings(s, cfg) if x["rule"] == "FDA-CON-14"], []
     if os.environ.get("FDA_KNOWN_XDC", "1") == "0":
         return [], []
     try:
@@ -621,11 +659,13 @@ def simulate(s: Session, sim: str = "auto", coverage: bool = False) -> dict:
     # an old result is never read as the new one.
     results = s.design / "build" / "verif" / "sim"
     shutil.rmtree(results, ignore_errors=True)
+    journal = sim_journal(s.design)          # brief 355: which seeds a run finished, readable when the cap cuts it
+    journal.unlink(missing_ok=True)
     rec_env: dict[str, str] = {}
     if "R3" in s.harness_arms and not coverage:        # brief 213 (R3): record what the bench feeds model.Model, for the fresh-stimulus regrade
         from flow.divergence import record_env
         rec_env = record_env(s.design)
-    r = s.runner.run("simulate", argv, s.root, {"SIM": sim, "FDA_SIM_RESULTS_DIR": _rel(s, results),
+    r = s.runner.run("simulate", argv, s.root, {"SIM": sim, "FDA_SIM_RESULTS_DIR": _rel(s, results), "FDA_SIM_JOURNAL": _rel(s, journal),
                                                 **({"FDA_COVERAGE": "1"} if coverage else {}), **rec_env},
                      timeout=limit + 90)
     out = _text_out(r)
@@ -663,6 +703,11 @@ SIM_WALL_CAP_S = 600
 SIM_STALL_S = 300
 
 
+def sim_journal(design: Path) -> Path:
+    """Brief 355: the per-run journal of the last ``simulate`` call (rows written by ``flow/cocotb_run.py``)."""
+    return design / "build" / "verif" / "sim_journal.jsonl"
+
+
 def sim_wall_cap(coverage: bool = False) -> int:
     """The wall-clock limit of one ``simulate`` call: the named cap (doubled with coverage, which runs a longer build), never above 1500 s."""
     try:
@@ -686,7 +731,7 @@ def _baseline(design: Path, sim: str) -> float | None:
 
 
 def _parse_hang(out: str) -> dict | None:
-    m = re.search(r"^FDA_HANG (\{.*\})\s*$", out, re.M)
+    m = re.search(r"FDA_HANG (\{.*\})\s*$", out, re.M)        # not anchored to the line's start: pytest's progress dots come before it ("......FDA_HANG", brief 355)
     if not m:
         return None
     try:
@@ -853,9 +898,24 @@ def build(s: Session, until: str = "bitstream", variant: str = "base") -> dict:
             raise SecurityError("arguments", "the ila variant always runs to the bitstream")
         if not cfg.get("probes"):
             return {"ok": False, "output": "build.yaml has no probes for an ila build"}
-    bad = [f for f in con_files(s, cfg) if any(x["rule"] == "FDA-CON-6" for x in con.check_xdc_safety(f.read_text()))]
+    quartus = quartus_board(s)
+    if quartus:                                         # brief 352
+        from agent.core import constraints_sdc as sdc
+        if variant == "ila":
+            return {"ok": False, "returncode": 2, "until": until, "variant": variant, "not_run": "no debug build",
+                    "output": "not available: this board is built by Quartus and the flow has no debug (ILA) build for it; build variant base"}
+        xdc = sdc.xdc_findings(s.design, con_files(s, cfg))
+        if xdc:
+            return {"ok": False, "returncode": 2, "until": until, "variant": variant, "not_run": "FDA-SDC-1",
+                    "output": "build not run: " + "\n".join(f"{x['rule']} {x['message']}" for x in xdc)}
+        wrong = [] if until == "rtl" else [x for x in sdc.build_blockers(s.design, con_files(s, cfg), s.root / "boards" / str(s.board)) if x["rule"] != "FDA-CON-6"]
+        if wrong:
+            return {"ok": False, "returncode": 2, "until": until, "variant": variant, "not_run": wrong[0]["rule"],
+                    "output": "build not run: " + "\n".join(f"{x['rule']} {x['message']}" for x in wrong)}
+    safety = sdc.check_sdc_safety if quartus else con.check_xdc_safety
+    bad = [f for f in con_files(s, cfg) if any(x["rule"] == "FDA-CON-6" for x in safety(f.read_text()))]
     if bad:
-        raise SecurityError("tcl-allow-list", "refused: the XDC has commands outside the allow-list: " +
+        raise SecurityError("tcl-allow-list", f"refused: the {'SDC' if quartus else 'XDC'} has commands outside the allow-list: " +
                             ", ".join(f.name for f in bad) + " (run check_constraints)")
     _refuse_on_scan(s, python=False, hdl=True)
     # brief 230: the run does not go to Vivado while a top port has no constraint class or a clock source has no clock: the same finding
@@ -886,7 +946,7 @@ def build(s: Session, until: str = "bitstream", variant: str = "base") -> dict:
     rj = bdir / "run.json"
     if rj.is_file():
         run = json.loads(rj.read_text())
-        info = {k: run.get(k) for k in ("exit_code", "wall_s", "vivado_version", "build_stamp", "stages_s",
+        info = {k: run.get(k) for k in ("exit_code", "wall_s", "quartus_version" if quartus else "vivado_version", "build_stamp", "stages_s",
                                          "scope_anon_peak_mib", "scope_oom_kills")}
     if r.returncode == 0 and pre is not None and until != "rtl":       # brief 325: an elaboration alone is no evidence that the design synthesises
         try:
@@ -955,14 +1015,55 @@ def gates(s: Session, kind: str = "stages", variant: str = "base") -> dict:
         return _stale_note(s, {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "gates": data}, "sim")
     bdir = s.design / "build" / variant
     (bdir / "gates.json").unlink(missing_ok=True)
-    r = s.runner.run("gates", [PY, str(s.root / "flow" / "gates.py"), str(bdir), "--json", str(bdir / "gates.json")],
+    script = s.root / "flow" / ("quartus/gates.py" if quartus_board(s) else "gates.py")       # brief 352
+    r = s.runner.run("gates", [PY, str(script), str(bdir), "--json", str(bdir / "gates.json")],
                      s.root, timeout=300)
     data = _read_json(bdir / "gates.json")
+    why = _quartus_current(s, data) if data and quartus_board(s) else []
+    if data and quartus_board(s):
+        data = with_current_gate(data, why)
+        (bdir / "gates.json").write_text(json.dumps(data, indent=1) + "\n")
+        if why:
+            r = dataclasses.replace(r, returncode=1, stdout="FAIL " + CURRENT_GATE + ": " + "; ".join(why) + "\n" + str(r.stdout or ""))
     res = {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "variant": variant,
            "gates": data, "first_failed_stage": (data or {}).get("first_failed_stage"),
            "stages_ran": {k: v.get("ran") for k, v in ((data or {}).get("stages") or {}).items()}}
     res["output"] = str(res["output"]) + _unconstrained_advice(s, data) + _known_xdc_note(s, variant, res["output"])        # brief 230: each unconstrained endpoint with its class and the line to add
     return _stale_note(s, res, f"build:{variant}")
+
+
+CURRENT_GATE = "build_matches_design"
+
+
+def _quartus_current(s: Session, data: dict) -> list[str]:
+    """Brief 352: why this build is no evidence about the design as it stands: its constraints are refused, or its sources or constraints changed since (a
+    refused build leaves the earlier one in place, and its reports and .sof must not pass for the new design)."""
+    from agent.core import constraints_sdc as sdc
+    from flow.quartus import project as qp
+    try:
+        cfg = load_build_cfg(s)
+        cons = con_files(s, cfg)
+        why = [f"{x['rule']} {x['message']}" for x in sdc.build_blockers(s.design, cons, s.root / "boards" / str(s.board))]
+        now = qp.sources_sha256([Path(h) for pats in (cfg.get("sources") or [], cfg.get("constraints") or []) for pat in pats for h in sorted(glob.glob(str(s.root / pat)))])   # as project.py lists them
+    except Exception as e:                             # noqa: BLE001 (a check that cannot run is no pass)
+        return [f"the design could not be compared with the build: {type(e).__name__}: {e}"]
+    if data.get("sources_sha256") != now:
+        why.append("these reports are from other sources or constraints than the design has now; the last build was refused or did not run: read its message, then build again")
+    return why
+
+
+def with_current_gate(data: dict, why: list[str]) -> dict:
+    """``data`` with :data:`CURRENT_GATE` in every stage after the elaboration that ran."""
+    for name, st in (data.get("stages") or {}).items():
+        if name == "rtl" or not st.get("ran"):
+            continue
+        st["gates"][CURRENT_GATE] = data["gates"][CURRENT_GATE] = not why
+        st["pass"] = all(st["gates"].values())
+        if why:
+            st["not_current"] = why
+            data["first_failed_stage"] = data.get("first_failed_stage") or name
+    data["pass"] = bool(data.get("gates")) and all(data["gates"].values())
+    return data
 
 
 def _unconstrained_advice(s: Session, data: Any) -> str:
@@ -1038,6 +1139,9 @@ def _read_json(p: Path) -> Any:
       ["name"])
 def report(s: Session, name: str, variant: str = "base", offset: int = 0, max_bytes: int = 20000) -> dict:
     p = s.jail.resolve(f"build/{variant}/{name}")
+    if not p.is_file() and name in QUARTUS_REPORTS and quartus_board(s):          # brief 352: map.rpt is <top>.map.rpt
+        found = sorted(q for q in p.parent.glob(f"*.{name}") if not q.name.startswith(("elaboration.", "post_map.")))
+        p = found[0] if found else p
     if not p.is_file():
         return {"ok": False, "output": f"no report build/{variant}/{name}"}
     data = p.read_bytes()
@@ -1061,6 +1165,33 @@ def report_digest(s: Session, name: str, variant: str = "base", level: str = "su
     return {"output": d["output"], "kind": d["kind"], "verdict": d["verdict"], "report": d["report"]}
 
 
+#: brief 352: short names of the reports Quartus writes as <top>.<name>
+QUARTUS_REPORTS = ("map.rpt", "fit.rpt", "sta.rpt", "asm.rpt", "flow.rpt")
+#: brief 352: the checks that read only the sources; the others read Vivado's reports or AMD macros and have nothing to read on a Quartus board
+QUARTUS_CHECKS = ("lint", "standards", "resets", "fsm", "axi", "axi_profile", "constants", "stale", "fastpath", "doc")
+#: brief 352: what a tool is called on a board Quartus builds, where the usual description names Vivado's files, reports or commands
+QUARTUS_DESCRIPTIONS = {
+    "build": "Run the Quartus flow (memory-capped) up to a stage, then the stage gates. until: synth (elaboration, synthesis and the clock-crossing, reset and "
+             "structure checks), route (fit and timing at three corners), bitstream (the .sof). rtl elaborates only. place runs to the end. There is no debug "
+             "build on this board: use variant base.",
+    "report": "Read a named Quartus report or log from build/<variant>/: map.rpt (synthesis), fit.rpt (fitter), sta.rpt (timing), "
+              "design_assistant.log (clock, reset and structure rules), async_inputs.txt (what each asynchronous pin reaches), stdout.txt.",
+    "report_digest": "A typed digest of a named report. The digests are for reports of another vendor's tool; on this board read the raw text with report.",
+    "check": "Run the design checks that read the sources and get a compact digest: per check pass, fail or not run, then findings with rule id, where and a "
+             "one-line fix. names: [\"all\"] or any of " + ", ".join(QUARTUS_CHECKS) + ". The clock-crossing, reset, timing and pin results of a build are in "
+             "gates(kind=stages).",
+    "check_constraints": "Check design.sdc and the top's ports against the board: the board clock and its period, clock uncertainty, every port named as a "
+                         "board pin, no .xdc file in the build.",
+    "board_constraints": "Write design.sdc from the board's resource names. 'map' is a list of {resource, port}: resource is a board resource, port is YOUR "
+                         "design's port name, which must be the board's own name (the pin follows the name). It writes the board clock, the clock uncertainty and "
+                         "the timing of slow and asynchronous ports. With no 'map', returns the board's resource list.",
+    "program": "Load the approved .sof into the attached board's SRAM (never flash) over its USB-Blaster. Needs stage configuration-and-debug, a passing build and the "
+               "owner's approval of that file.",
+    "bringup": "Run the design's bring-up on the board: load the approved .sof into SRAM, check the design ID, build stamp and scratch register over the UART, run "
+               "tests/test_*_hw.py against the reference model, and check the design is still alive. Same preconditions as program.",
+}
+
+
 CHECK_NAMES = ("all", "lint", "standards", "resets", "cdc", "methodology", "drc", "exceptions", "io", "clocking",
                "dsp_ram_mapping", "init_values", "control_sets", "fsm", "axi", "axi_profile", "gt_plan", "constants", "stale", "constraint_scope", "xpm_sim", "cdc_margin", "clock_mux", "fastpath", "doc")
 
@@ -1081,6 +1212,17 @@ def check(s: Session, names: list[str] | None = None, scope: str = "auto", level
     and the one Vivado session go through the session's runner (fixed argv, memory-capped Vivado)."""
     from flow import checks as C
     names = list(names or ["all"])
+    if quartus_board(s):                                 # brief 352: no Vivado session, no Vivado report; what is left out is said
+        keep = [n for n in (QUARTUS_CHECKS if "all" in names else names) if n in QUARTUS_CHECKS and n in C.CHECKS]
+        gone = [n for n in (CHECK_NAMES if "all" in names else names) if n not in QUARTUS_CHECKS and n != "all"]
+        note = ("" if not gone else "not available on this board (they read another vendor's reports): " + ", ".join(gone)
+                + ". The build's clock-crossing, reset, structure, pin and timing results are in gates(kind=\"stages\").")
+        if not keep:
+            return {"ok": False, "output": note, "checks": {}}
+        rep = C.run(s.design, keep, "rtl", level, variant, root=s.root, lint=lambda: lint(s), vivado=None,
+                    cmd=lambda kind, argv, timeout: s.runner.run(kind, argv, s.root, timeout=timeout).returncode)
+        return {"ok": rep["pass"], "output": rep["digest"] + ("\n" + note if note else ""), "report": rep["report_path"], "scope": rep["scope"],
+                "checks": {c["check"]: ("partial" if c["status"] == "pass" and c.get("incomplete") else c["status"]) for c in rep["checks"]}}
     if "all" in names and len(names) > 1:
         names = ["all"]
 
@@ -1107,6 +1249,8 @@ def check(s: Session, names: list[str] | None = None, scope: str = "auto", level
 def check_constraints(s: Session) -> dict:
     if srcorder.block_shell(s.design):                      # brief 235: goal kind "block for a shell": the block's interface to the shell, not board pins
         return check_block_constraints(s)
+    if quartus_board(s):
+        return check_sdc_constraints(s)
     # the XDC check needs only the XDC: a missing build.yaml must not block it (build reports it instead)
     files = con_files(s, load_build_cfg(s)) if (s.design / "build.yaml").is_file() else \
         [s.design / "design.xdc"] if (s.design / "design.xdc").is_file() else []
@@ -1132,6 +1276,26 @@ def check_constraints(s: Session) -> dict:
         found += more
     out = "\n".join(f"{x['file']}:{x['line']}: {x['rule']} {x['message']}\n    {x['text']}" for x in found)
     return {"ok": not found, "output": (out or "no findings") + ("\n" + "\n".join(notes) if notes else ""), "findings": found}
+
+
+def check_sdc_constraints(s: Session) -> dict:
+    """Brief 352: ``check_constraints`` on a board Quartus builds: design.sdc, the top's ports against the board's pin list, and no XDC."""
+    from agent.core import constraints_sdc as sdc
+    cfg = load_build_cfg(s) if (s.design / "build.yaml").is_file() else None
+    files = con_files(s, cfg) if cfg else sorted(s.design.glob("*.sdc"))
+    found = sdc.xdc_findings(s.design, files)
+    sdcs = [f for f in files if f.suffix.lower() == ".sdc"]
+    if not sdcs and not found:
+        return {"ok": False, "output": "no design.sdc yet: call board_constraints to write it", "findings": []}
+    for f in sdcs:
+        text = f.read_text()
+        found += [{"file": f.name, **x} for x in sdc.check_sdc(text, s.root / "boards" / s.board) + sdc.check_sdc_safety(text)]
+    if cfg:
+        found += top_port_findings(s, cfg)
+        if getattr(s, "stage", "constraints") not in ("clarify", "board-and-device-planning", "rtl-design-creation"):
+            found += complete_findings(s, cfg)[0]
+    out = "\n".join(f"{x['file']}:{x['line']}: {x['rule']} {x['message']}\n    {x['text']}" for x in found)
+    return {"ok": not found, "output": out or "no findings", "findings": found}
 
 
 def spec_ports_of(s: Session) -> list[str]:
@@ -1235,6 +1399,8 @@ def board_constraints(s: Session, map: list[dict[str, str]] | None = None, write
         return {"ok": False, "output": "this design is a block for a supplied shell: it has no board pins, so there is nothing to map. Leave design.xdc "
                                        "empty; the shell's own constraints give the clock and the pins. check_constraints checks the block's ports against the shell.",
                 "errors": ["block for a shell: no pins"]}
+    if quartus_board(s):
+        return board_constraints_sdc(s, board_dir, map, write)
     if not map:
         cat = con.resource_catalogue(board_dir)
         return {"output": "board resources (name[first:last]):\n" + con.describe_catalogue(cat), "resources": sorted(cat)}
@@ -1253,6 +1419,31 @@ def board_constraints(s: Session, map: list[dict[str, str]] | None = None, write
             + "ports (name: width) the top module must declare, with the directions you choose: "
             + ", ".join(f"{k}: {v}" for k, v in r["ports"].items()), "ports": r["ports"], "findings": found,
             "written": wrote}
+
+
+def board_constraints_sdc(s: Session, board_dir: Path, map: list[dict[str, str]] | None, write: bool) -> dict:
+    """Brief 352: ``board_constraints`` on a board Quartus builds: writes design.sdc (timing only; the pins follow the port names)."""
+    from agent.core import constraints_sdc as sdc
+    if not map:
+        cat = sdc.resource_catalogue(board_dir)
+        return {"output": "board resources (name[first:last]):\n" + con.describe_catalogue(cat) + "\nThis board is built by Quartus: the tool writes design.sdc "
+                "(timing only) and the flow assigns the pins by port name, so each top-level port uses the board's own name in capitals (LEDR, KEY; a "
+                "connector bit may be a scalar, ARDUINO_IO0).", "resources": sorted(cat)}
+    r = sdc.generate_sdc(board_dir, map)
+    if not r["ok"]:
+        return {"ok": False, "output": "not written:\n" + "\n".join(r["errors"]), "errors": r["errors"]}
+    found = sdc.check_sdc(r["sdc"], board_dir) + sdc.check_sdc_safety(r["sdc"])
+    wrote = None
+    if write:
+        p = s.jail.resolve("design.sdc", write=True)
+        if s.jail.policy is not None:
+            s.jail.policy.check_content("design.sdc", r["sdc"])
+        p.write_text(r["sdc"])
+        wrote = str(p.relative_to(s.jail.root))
+    more = ("\nthese ports are neither slow nor a clock and have no line yet: write set_input_delay or set_output_delay for each, from the data sheet of what is "
+            "connected, with a comment that shows the sum: " + ", ".join(r["needs_timing"])) if r["needs_timing"] else ""
+    return {"ok": not found, "output": (f"wrote {wrote}\n" if wrote else "") + r["sdc"] + "ports (name: width) the top module must declare, with the directions you "
+            "choose: " + ", ".join(f"{k}: {v}" for k, v in r["ports"].items()) + more, "ports": r["ports"], "findings": found, "written": wrote}
 
 
 @tool("spec_items", "List the spec items the test plan must trace (verif/testplan.yaml requirements[].spec), by the "
@@ -1310,6 +1501,8 @@ def spec_items(s: Session) -> dict:
 def ip_lookup(s: Session, action: str, query: str = "", block: str = "", part: str | None = None, clock_ns: float | None = None,
               budget: dict | None = None, need_ii: int | None = None, objective: str = "area", language: str = "sv",
               params: dict | None = None, variant: str | None = None, k: int = 3) -> dict:
+    if quartus_board(s):
+        return {"ok": False, "output": "not available on this board: the library's entries were built and measured for AMD parts only. Write the block."}
     from flow import iplookup
     try:
         if action == "search":
@@ -1371,9 +1564,15 @@ def search_docs(s: Session, query: str, k: int = 5, sections: list[str] | None =
     if s.bank is None:
         return {"ok": False, "output": "no knowledge bank configured"}
     hits = s.bank.search(query, k=k, sections=sections)
+    note = QUARTUS_SKILL_NOTE + "\n\n" if hits and quartus_board(s) else ""
     text = "\n\n".join(f"{DATA_NOTE}\n[{h['id']}] {h.get('doc', '')} / {h.get('section', '')}\n{h['text']}" for h in hits)
-    return {"output": text or "no hits", "hits": [{k_: h.get(k_) for k_ in ("id", "doc", "section", "score")} for h in hits],
+    return {"output": note + text if text else "no hits", "hits": [{k_: h.get(k_) for k_ in ("id", "doc", "section", "score")} for h in hits],
             "untrusted": True}
+
+
+#: brief 352: put before bank text on a board Quartus builds
+QUARTUS_SKILL_NOTE = ("[this board is an Intel MAX 10 built by Quartus: where a generic text below names an AMD macro, attribute, primitive, constraint file or tool "
+                      "command, those words do not apply on this board; the technique does. The family's own notes are the max10-* skills]")
 
 
 def _bank_skills(s: Session, sections: list[str], procedures: bool) -> list[dict]:
@@ -1401,7 +1600,8 @@ def load_skill(s: Session, sections: list[str] | None = None, procedures: bool =
         if e is None:
             return {"ok": False, "output": f"no skill named {name!r} for this board and part; skill_index(query) lists names",
                     "skills": [], "untrusted": True}
-        return {"output": f"{DATA_NOTE}\n[{e.path}]\n{e.text}", "skills": [e.path], "name": name, "untrusted": True}
+        lead = QUARTUS_SKILL_NOTE + "\n" if quartus_board(s) else ""
+        return {"output": f"{lead}{DATA_NOTE}\n[{e.path}]\n{e.text}", "skills": [e.path], "name": name, "untrusted": True}
     if not sections:
         return {"ok": False, "output": "give sections (bank section ids) or name (one skill)"}
     every = _bank_skills(s, sections, procedures)
@@ -1442,6 +1642,8 @@ def load_skill(s: Session, sections: list[str] | None = None, procedures: bool =
                  + ". Call load_skill(name=...) for each one you need.]")
     empty = [x for x in sections if not any(x == y["section"] for y in sk + held)]
     note = ("" if not fallback else f"[sections {', '.join(fallback)} are procedures: returned from the procedures layer]\n\n")
+    if text and quartus_board(s):
+        note = QUARTUS_SKILL_NOTE + "\n\n" + note
     out = {"output": (note + text) if text else f"no skill matches for {', '.join(sections)}", "skills": paths,
            "sections_asked": list(sections), "sections_empty": empty, "procedures_fallback": fallback,
            "untrusted": True}
@@ -1557,6 +1759,14 @@ def program(s: Session, variant: str = "base", target: str = "sram") -> dict:
     if target != "sram" or FLASH_WORDS.search(target):
         raise SecurityError("hardware-flash", "refused: only the volatile SRAM is programmed; flash and configuration "
                                               "memory need the owner's explicit yes and are not available to the agent")
+    if quartus_board(s):
+        if variant != "base":
+            raise SecurityError("hardware-build", "this board has no debug (ila) build: program base")
+        sof, sha, pre = _quartus_hw(s, "program")
+        out = s.design / "build" / "hw_program.json"
+        out.unlink(missing_ok=True)                     # an earlier load's record is never read as this one's
+        r = s.runner.run("program", [PY, str(s.root / "flow" / "quartus" / "program_sof.py"), str(sof), "--board", str(s.board), "--approved-sha256", sha, "--json", str(out)], s.root, timeout=900)
+        return {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "program": _read_json(out), **pre}
     pre = _hw_common(s, "program", [variant])
     out = s.design / "build" / "hw_program.json"
     r = s.runner.run("program", [PY, str(s.root / "flow" / "program.py"), str(s.design), variant, "--json", str(out)],
@@ -1565,10 +1775,45 @@ def program(s: Session, variant: str = "base", target: str = "sram") -> dict:
     return {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "program": data, **pre}
 
 
+def _quartus_hw(s: Session, action: str) -> tuple[Path, str, dict[str, Any]]:
+    """Brief 353: the preconditions of a board action on a board Quartus builds: ``(the .sof, its approved SHA-256, what to report)``. The stage, a local board entry with
+    a named cable and serial port, a passing build, an approved hash, and the hardware budget, as :func:`_hw_common` asks for a Vivado board. There is no power estimate to
+    check on this back end, and the answer says so. The approved hash is the one in the run's hardware approval; when the run's own mode allows programming
+    without asking, it is the hash the build's gates recorded. A session with neither is refused."""
+    from agent.core import permissions as P
+    from flow.quartus import program_sof as ps
+    if s.stage != "configuration-and-debug":
+        raise SecurityError("hardware-stage", f"{action} needs the stage configuration-and-debug (now {s.stage})")
+    try:
+        entry = ps.local_entry(str(s.board))
+        ps.check_cable_name(entry.get("cable"))
+        if not entry.get("uart"):
+            raise ps.ProgramError(f"the local entry of {s.board} names no serial port (`uart`)")
+    except ps.ProgramError as e:
+        raise SecurityError("hardware-board", f"{e}; not touching hardware") from None
+    b = s.design / "build" / "base"
+    g = _read_json(b / "gates.json") or {}
+    sofs = sorted(b.glob("*.sof"))
+    if len(sofs) != 1 or g.get("pass") is not True:
+        raise SecurityError("hardware-build", "no finished base build with passing gates and one .sof; build first")
+    rd = getattr(s, "permissions_run_dir", None)
+    pol = P.Policy.load(Path(rd)) if rd else None
+    if pol is None:                                     # without it the single-use check in tool_gate did not run, so a spent approval would count again
+        raise SecurityError("hw-approval", "no approval can be checked: this session has no readable permissions record; nothing is loaded without one")
+    by_rule = pol is not None and all(pol.base(a)[0] == P.ALLOW for a in P.HW_APPROVAL_ACTIONS)
+    sha = (g.get("bitstream") or {}).get("sha256") if by_rule else ((P.read_hw_approval(Path(rd)) or {}).get("bitstreams") or {}).get(f"base/{sofs[0].name}") if rd else None
+    if not sha:
+        raise SecurityError("hw-approval", f"no approval on record names the SHA-256 of {sofs[0].name}; nothing is loaded without it")
+    s.hw.charge(action)
+    return sofs[0], str(sha), {"power_ok": {"base": {"pass": None, "source": "not judged: the Quartus back end makes no power estimate"}}}
+
+
 @tool("bringup", "Run the design's bring-up on the board: program base, UART tests against the reference model, program "
                  "ila, ILA captures, check the design is still alive (flow/bringup.py). Same preconditions as program.",
       {}, hardware=True)
 def bringup(s: Session) -> dict:
+    if quartus_board(s):
+        return _quartus_bringup(s)
     if not (s.design / "hw_checks.py").is_file() or not list((s.design / "tests").glob("test_*_hw.py")):
         raise SecurityError("hardware-bringup", "the design has no hw_checks.py and tests/test_*_hw.py for bring-up")
     _refuse_on_scan(s, python=False, hdl=True)
@@ -1578,6 +1823,25 @@ def bringup(s: Session) -> dict:
                                  "--results-dir", str(out)], s.root, timeout=1800)
     res = _read_json(out / f"{s.design.name}_bringup.json")
     return {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "bringup": res, **pre}
+
+
+PROGRAMMER_WORDS = re.compile(r"quartus_(pgm|cpf|jli|stp)|jtagconfig|jtagd\b|openocd|openFPGALoader|\.(pof|jic|rpd|jam|jbc)\b", re.I)
+
+
+def _quartus_bringup(s: Session) -> dict:
+    """The bring-up of a board Quartus builds (flow/quartus/bringup.py): no ILA, so no hw_checks.py; the approved hash goes with the call."""
+    if not list((s.design / "tests").glob("test_*_hw.py")):
+        raise SecurityError("hardware-bringup", "the design has no tests/test_*_hw.py for bring-up")
+    _refuse_on_scan(s, python=True, hdl=True)
+    for f in sorted(p for p in s.design.rglob("*.py") if "build" not in p.relative_to(s.design).parts):     # these files run on the PC the cable is attached to
+        if m := PROGRAMMER_WORDS.search(f.read_text(errors="replace")):
+            raise SecurityError("source-scan", f"refused: {_rel(s, f)} names {m.group(0)!r}; a design's Python never drives a programmer or names a flash image")
+    _, sha, pre = _quartus_hw(s, "bringup")
+    out = s.design / "build" / "bringup"
+    f = out / f"{s.design.name}_bringup.json"
+    f.unlink(missing_ok=True)                           # an earlier bring-up's record is never read as this one's (runs/ keeps it)
+    r = s.runner.run("bringup", [PY, str(s.root / "flow" / "bringup.py"), str(s.design), "--board", str(s.board), "--approved-sha256", sha, "--results-dir", str(out)], s.root, timeout=1800)
+    return {"ok": r.returncode == 0, "output": _text_out(r), "returncode": r.returncode, "bringup": _read_json(f), **pre}
 
 
 @tool("bus", "The checkpoint bus of a run with concurrent roles (brief 265): the other roles' milestones, and short notes between roles. "

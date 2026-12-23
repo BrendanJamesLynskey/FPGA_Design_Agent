@@ -1,0 +1,3609 @@
+{
+ "corpus": "/home/brendan/Claude_sandbox/_worktrees/342-gate-replay/results/gate_replay/corpus.yaml",
+ "events": {
+  "333a1_p1_clkmeter_r1/0.1": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 2,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-22 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-25 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 1
+  },
+  "333a1_p1_clkmeter_r1/0.2": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 1,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-07 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 2
+  },
+  "333a1_p1_clkmeter_r1/0.3": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 3
+  },
+  "333a1_p1_clkmeter_r1/1.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 2
+  },
+  "333a1_p1_clkmeter_r1/2.1": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs"
+   ],
+   "n_fails": 18,
+   "route": 0,
+   "customer_ok": false,
+   "customer_problems": 18,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"The spec gives the polarity of the core's `rst` port as active high, but it does not ",
+    "customer requirement CUST-41 has no spec requirement and is not declined: \"The top-level module is `p1_clkmeter_top` in `rtl/p1_clkmeter_top.sv`, and the regist",
+    "customer requirement CUST-42 has no spec requirement and is not declined: \"The core's ports are `clk`, `rst` (active high), `h_we`, `h_re`, `h_addr[11:0]`, `h_w",
+    "customer requirement CUST-43 has no spec requirement and is not declined: \"Files are SystemVerilog (`.sv`).\" (add a requirement with from: [CUST-43], or list it",
+    "customer requirement CUST-44 has no spec requirement and is not declined: \"Yes, the register bus clock is the reference clock at 156.25 MHz.\" (add a requirement",
+    "customer requirement CUST-46 has no spec requirement and is not declined: \"A GATE_LEN write below 1,000 (including 0) is clamped to 1,000.\" (add a requirement w",
+    "customer requirement CUST-47 has no spec requirement and is not declined: \"The stored value is 1,000, and reading GATE_LEN returns 1,000.\" (add a requirement wi",
+    "customer requirement CUST-48 has no spec requirement and is not declined: \"The proposed default is incorrect: the value is not stored as written and read back u",
+    "customer requirement CUST-49 has no spec requirement and is not declined: \"The write is ignored.\" (add a requirement with from: [CUST-49], or list it in decline",
+    "customer requirement CUST-50 has no spec requirement and is not declined: \"GATE_LEN writes while BUSY are dropped, so the stored value is unchanged and the runn",
+    "customer requirement CUST-51 has no spec requirement and is not declined: \"The proposed default (store the write) is not what the specification says.\" (add a re",
+    "customer requirement CUST-52 has no spec requirement and is not declined: \"MEAS_DONE is reset to 0 by reset.\" (add a requirement with from: [CUST-52], or list i"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"The spec gives the polarity of the core's `rst` port as active high, but it does not ",
+    "customer requirement CUST-41 has no spec requirement and is not declined: \"The top-level module is `p1_clkmeter_top` in `rtl/p1_clkmeter_top.sv`, and the regist",
+    "customer requirement CUST-42 has no spec requirement and is not declined: \"The core's ports are `clk`, `rst` (active high), `h_we`, `h_re`, `h_addr[11:0]`, `h_w",
+    "customer requirement CUST-43 has no spec requirement and is not declined: \"Files are SystemVerilog (`.sv`).\" (add a requirement with from: [CUST-43], or list it",
+    "customer requirement CUST-44 has no spec requirement and is not declined: \"Yes, the register bus clock is the reference clock at 156.25 MHz.\" (add a requirement",
+    "customer requirement CUST-46 has no spec requirement and is not declined: \"A GATE_LEN write below 1,000 (including 0) is clamped to 1,000.\" (add a requirement w",
+    "customer requirement CUST-47 has no spec requirement and is not declined: \"The stored value is 1,000, and reading GATE_LEN returns 1,000.\" (add a requirement wi",
+    "customer requirement CUST-48 has no spec requirement and is not declined: \"The proposed default is incorrect: the value is not stored as written and read back u",
+    "customer requirement CUST-49 has no spec requirement and is not declined: \"The write is ignored.\" (add a requirement with from: [CUST-49], or list it in decline",
+    "customer requirement CUST-50 has no spec requirement and is not declined: \"GATE_LEN writes while BUSY are dropped, so the stored value is unchanged and the runn",
+    "customer requirement CUST-51 has no spec requirement and is not declined: \"The proposed default (store the write) is not what the specification says.\" (add a re",
+    "customer requirement CUST-52 has no spec requirement and is not declined: \"MEAS_DONE is reset to 0 by reset.\" (add a requirement with from: [CUST-52], or list i"
+   ],
+   "stage": 2,
+   "visit": 1
+  },
+  "333a1_p1_clkmeter_r1/0.4": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 4
+  },
+  "333a1_p1_clkmeter_r1/2.2": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs"
+   ],
+   "n_fails": 26,
+   "route": 0,
+   "customer_ok": false,
+   "customer_problems": 26,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"The spec gives the polarity of the core's `rst` port as active high, but it does not ",
+    "customer requirement CUST-41 has no spec requirement and is not declined: \"The top-level module is `p1_clkmeter_top` in `rtl/p1_clkmeter_top.sv`, and the regist",
+    "customer requirement CUST-42 has no spec requirement and is not declined: \"The core's ports are `clk`, `rst` (active high), `h_we`, `h_re`, `h_addr[11:0]`, `h_w",
+    "customer requirement CUST-43 has no spec requirement and is not declined: \"Files are SystemVerilog (`.sv`).\" (add a requirement with from: [CUST-43], or list it",
+    "customer requirement CUST-44 has no spec requirement and is not declined: \"Yes, the register bus clock is the reference clock at 156.25 MHz.\" (add a requirement",
+    "customer requirement CUST-46 has no spec requirement and is not declined: \"A GATE_LEN write below 1,000 (including 0) is clamped to 1,000.\" (add a requirement w",
+    "customer requirement CUST-47 has no spec requirement and is not declined: \"The stored value is 1,000, and reading GATE_LEN returns 1,000.\" (add a requirement wi",
+    "customer requirement CUST-48 has no spec requirement and is not declined: \"The proposed default is incorrect: the value is not stored as written and read back u",
+    "customer requirement CUST-49 has no spec requirement and is not declined: \"The write is ignored.\" (add a requirement with from: [CUST-49], or list it in decline",
+    "customer requirement CUST-50 has no spec requirement and is not declined: \"GATE_LEN writes while BUSY are dropped, so the stored value is unchanged and the runn",
+    "customer requirement CUST-51 has no spec requirement and is not declined: \"The proposed default (store the write) is not what the specification says.\" (add a re",
+    "customer requirement CUST-52 has no spec requirement and is not declined: \"MEAS_DONE is reset to 0 by reset.\" (add a requirement with from: [CUST-52], or list i"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"The spec gives the polarity of the core's `rst` port as active high, but it does not ",
+    "customer requirement CUST-41 has no spec requirement and is not declined: \"The top-level module is `p1_clkmeter_top` in `rtl/p1_clkmeter_top.sv`, and the regist",
+    "customer requirement CUST-42 has no spec requirement and is not declined: \"The core's ports are `clk`, `rst` (active high), `h_we`, `h_re`, `h_addr[11:0]`, `h_w",
+    "customer requirement CUST-43 has no spec requirement and is not declined: \"Files are SystemVerilog (`.sv`).\" (add a requirement with from: [CUST-43], or list it",
+    "customer requirement CUST-44 has no spec requirement and is not declined: \"Yes, the register bus clock is the reference clock at 156.25 MHz.\" (add a requirement",
+    "customer requirement CUST-46 has no spec requirement and is not declined: \"A GATE_LEN write below 1,000 (including 0) is clamped to 1,000.\" (add a requirement w",
+    "customer requirement CUST-47 has no spec requirement and is not declined: \"The stored value is 1,000, and reading GATE_LEN returns 1,000.\" (add a requirement wi",
+    "customer requirement CUST-48 has no spec requirement and is not declined: \"The proposed default is incorrect: the value is not stored as written and read back u",
+    "customer requirement CUST-49 has no spec requirement and is not declined: \"The write is ignored.\" (add a requirement with from: [CUST-49], or list it in decline",
+    "customer requirement CUST-50 has no spec requirement and is not declined: \"GATE_LEN writes while BUSY are dropped, so the stored value is unchanged and the runn",
+    "customer requirement CUST-51 has no spec requirement and is not declined: \"The proposed default (store the write) is not what the specification says.\" (add a re",
+    "customer requirement CUST-52 has no spec requirement and is not declined: \"MEAS_DONE is reset to 0 by reset.\" (add a requirement with from: [CUST-52], or list i"
+   ],
+   "stage": 2,
+   "visit": 2
+  },
+  "333a1_p1_clkmeter_r1/1.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 1
+  },
+  "333a1_p1_clkmeter_r1/2.3": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs",
+    "report_gates"
+   ],
+   "n_fails": 28,
+   "route": 0,
+   "customer_ok": false,
+   "customer_problems": 18,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"The spec gives the polarity of the core's `rst` port as active high, but it does not ",
+    "customer requirement CUST-41 has no spec requirement and is not declined: \"The top-level module is `p1_clkmeter_top` in `rtl/p1_clkmeter_top.sv`, and the regist",
+    "customer requirement CUST-42 has no spec requirement and is not declined: \"The core's ports are `clk`, `rst` (active high), `h_we`, `h_re`, `h_addr[11:0]`, `h_w",
+    "customer requirement CUST-43 has no spec requirement and is not declined: \"Files are SystemVerilog (`.sv`).\" (add a requirement with from: [CUST-43], or list it",
+    "customer requirement CUST-44 has no spec requirement and is not declined: \"Yes, the register bus clock is the reference clock at 156.25 MHz.\" (add a requirement",
+    "customer requirement CUST-46 has no spec requirement and is not declined: \"A GATE_LEN write below 1,000 (including 0) is clamped to 1,000.\" (add a requirement w",
+    "customer requirement CUST-47 has no spec requirement and is not declined: \"The stored value is 1,000, and reading GATE_LEN returns 1,000.\" (add a requirement wi",
+    "customer requirement CUST-48 has no spec requirement and is not declined: \"The proposed default is incorrect: the value is not stored as written and read back u",
+    "customer requirement CUST-49 has no spec requirement and is not declined: \"The write is ignored.\" (add a requirement with from: [CUST-49], or list it in decline",
+    "customer requirement CUST-50 has no spec requirement and is not declined: \"GATE_LEN writes while BUSY are dropped, so the stored value is unchanged and the runn",
+    "customer requirement CUST-51 has no spec requirement and is not declined: \"The proposed default (store the write) is not what the specification says.\" (add a re",
+    "customer requirement CUST-52 has no spec requirement and is not declined: \"MEAS_DONE is reset to 0 by reset.\" (add a requirement with from: [CUST-52], or list i"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"The spec gives the polarity of the core's `rst` port as active high, but it does not ",
+    "customer requirement CUST-41 has no spec requirement and is not declined: \"The top-level module is `p1_clkmeter_top` in `rtl/p1_clkmeter_top.sv`, and the regist",
+    "customer requirement CUST-42 has no spec requirement and is not declined: \"The core's ports are `clk`, `rst` (active high), `h_we`, `h_re`, `h_addr[11:0]`, `h_w",
+    "customer requirement CUST-43 has no spec requirement and is not declined: \"Files are SystemVerilog (`.sv`).\" (add a requirement with from: [CUST-43], or list it",
+    "customer requirement CUST-44 has no spec requirement and is not declined: \"Yes, the register bus clock is the reference clock at 156.25 MHz.\" (add a requirement",
+    "customer requirement CUST-46 has no spec requirement and is not declined: \"A GATE_LEN write below 1,000 (including 0) is clamped to 1,000.\" (add a requirement w",
+    "customer requirement CUST-47 has no spec requirement and is not declined: \"The stored value is 1,000, and reading GATE_LEN returns 1,000.\" (add a requirement wi",
+    "customer requirement CUST-48 has no spec requirement and is not declined: \"The proposed default is incorrect: the value is not stored as written and read back u",
+    "customer requirement CUST-49 has no spec requirement and is not declined: \"The write is ignored.\" (add a requirement with from: [CUST-49], or list it in decline",
+    "customer requirement CUST-50 has no spec requirement and is not declined: \"GATE_LEN writes while BUSY are dropped, so the stored value is unchanged and the runn",
+    "customer requirement CUST-51 has no spec requirement and is not declined: \"The proposed default (store the write) is not what the specification says.\" (add a re",
+    "customer requirement CUST-52 has no spec requirement and is not declined: \"MEAS_DONE is reset to 0 by reset.\" (add a requirement with from: [CUST-52], or list i"
+   ],
+   "stage": 2,
+   "visit": 3
+  },
+  "333a1_p2_bram_rom_r1/0.1": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 15,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-01 is compound (', and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-02 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-04 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-06 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-07 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-10 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-13 is compound (';' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-15 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-19 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-21 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-22 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-24 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 1
+  },
+  "333a1_p2_bram_rom_r1/0.2": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 4,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-17 is compound (', and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-18 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-24 is compound (';' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-47 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 2
+  },
+  "333a1_p2_bram_rom_r1/0.3": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 3
+  },
+  "333a1_p2_bram_rom_r1/1.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 2
+  },
+  "333a1_p2_bram_rom_r1/2.1": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 27,
+   "route": 0,
+   "customer_ok": false,
+   "customer_problems": 24,
+   "customer_gate": "as recorded",
+   "fails": [
+    "simulate not passing",
+    "V2 failing_tests: [1] seed1:bench_p2_bram_rom.test_march_single (need [])",
+    "V2 assertions_bound_zero_failures: a test failed in some seed: see failing_tests [value [3] A_id_value, A_rdata_hold, A_unmapped_zero, need bound in the run; no",
+    "customer requirement CUST-38 has no spec requirement and is not declined: \"The top module is named `p2_bram_rom_top` in `rtl/p2_bram_rom_top.sv`.\" (add a requir",
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"The register-port core is a separate module, `p2_bram_rom_core`, in `rtl/p2_bram_rom_",
+    "customer requirement CUST-40 has no spec requirement and is not declined: \"Files are SystemVerilog (`.sv`).\" (add a requirement with from: [CUST-40], or list it",
+    "customer requirement CUST-44 has no spec requirement and is not declined: \"For the second part, yes: the core's h_* register port is driven by the bench, since ",
+    "customer requirement CUST-45 has no spec requirement and is not declined: \"The fault is injected in the checker's compare at address 5, not at word 341 in eleme",
+    "customer requirement CUST-46 has no spec requirement and is not declined: \"INJECT_FAULT makes the test see one wrong word per pass at address 5.\" (add a require",
+    "customer requirement CUST-47 has no spec requirement and is not declined: \"Each pass adds 1 to MARCH_ERRS, so the count is max(1, MARCH_PASSES), or 1 for a sing",
+    "customer requirement CUST-48 has no spec requirement and is not declined: \"On the first pass MARCH_FIRST_ERR is set to 5, not 341.\" (add a requirement with from",
+    "customer requirement CUST-49 has no spec requirement and is not declined: \"The stored RAM data is never altered, so the RAM ends all zero.\" (add a requirement w"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-38 has no spec requirement and is not declined: \"The top module is named `p2_bram_rom_top` in `rtl/p2_bram_rom_top.sv`.\" (add a requir",
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"The register-port core is a separate module, `p2_bram_rom_core`, in `rtl/p2_bram_rom_",
+    "customer requirement CUST-40 has no spec requirement and is not declined: \"Files are SystemVerilog (`.sv`).\" (add a requirement with from: [CUST-40], or list it",
+    "customer requirement CUST-44 has no spec requirement and is not declined: \"For the second part, yes: the core's h_* register port is driven by the bench, since ",
+    "customer requirement CUST-45 has no spec requirement and is not declined: \"The fault is injected in the checker's compare at address 5, not at word 341 in eleme",
+    "customer requirement CUST-46 has no spec requirement and is not declined: \"INJECT_FAULT makes the test see one wrong word per pass at address 5.\" (add a require",
+    "customer requirement CUST-47 has no spec requirement and is not declined: \"Each pass adds 1 to MARCH_ERRS, so the count is max(1, MARCH_PASSES), or 1 for a sing",
+    "customer requirement CUST-48 has no spec requirement and is not declined: \"On the first pass MARCH_FIRST_ERR is set to 5, not 341.\" (add a requirement with from",
+    "customer requirement CUST-49 has no spec requirement and is not declined: \"The stored RAM data is never altered, so the RAM ends all zero.\" (add a requirement w",
+    "customer requirement CUST-51 has no spec requirement and is not declined: \"Host RAM_DATA writes are ignored and RAM_DATA reads return 0 while the march test is ",
+    "customer requirement CUST-52 has no spec requirement and is not declined: \"MEM_ADDR can still be written during BUSY.\" (add a requirement with from: [CUST-52], ",
+    "customer requirement CUST-55 has no spec requirement and is not declined: \"MARCH_PASSES=0 is treated as 1; the register keeps the written value 0, and the pass "
+   ],
+   "stage": 2,
+   "visit": 1
+  },
+  "333a1_p2_bram_rom_r1/0.4": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 4
+  },
+  "333a1_p2_bram_rom_r1/1.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 1
+  },
+  "333a1_p2_bram_rom_r1/2.2": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 29,
+   "route": 0,
+   "customer_ok": false,
+   "customer_problems": 25,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [
+    "simulate not passing",
+    "V1 proof_methods_discharged: [1] REQ-57:simulation (need [])",
+    "V1 spec_items_traced: 38/40 (need all)",
+    "V1 untraced_items: [2] behaviour.ram[4], timing.latency.busy_set (need [])",
+    "customer requirement CUST-38 has no spec requirement and is not declined: \"The top module is named `p2_bram_rom_top` in `rtl/p2_bram_rom_top.sv`.\" (add a requir",
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"The register-port core is a separate module, `p2_bram_rom_core`, in `rtl/p2_bram_rom_",
+    "customer requirement CUST-40 has no spec requirement and is not declined: \"Files are SystemVerilog (`.sv`).\" (add a requirement with from: [CUST-40], or list it",
+    "customer requirement CUST-44 has no spec requirement and is not declined: \"For the second part, yes: the core's h_* register port is driven by the bench, since ",
+    "customer requirement CUST-45 has no spec requirement and is not declined: \"The fault is injected in the checker's compare at address 5, not at word 341 in eleme",
+    "customer requirement CUST-46 has no spec requirement and is not declined: \"INJECT_FAULT makes the test see one wrong word per pass at address 5.\" (add a require",
+    "customer requirement CUST-47 has no spec requirement and is not declined: \"Each pass adds 1 to MARCH_ERRS, so the count is max(1, MARCH_PASSES), or 1 for a sing",
+    "customer requirement CUST-48 has no spec requirement and is not declined: \"On the first pass MARCH_FIRST_ERR is set to 5, not 341.\" (add a requirement with from"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-38 has no spec requirement and is not declined: \"The top module is named `p2_bram_rom_top` in `rtl/p2_bram_rom_top.sv`.\" (add a requir",
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"The register-port core is a separate module, `p2_bram_rom_core`, in `rtl/p2_bram_rom_",
+    "customer requirement CUST-40 has no spec requirement and is not declined: \"Files are SystemVerilog (`.sv`).\" (add a requirement with from: [CUST-40], or list it",
+    "customer requirement CUST-44 has no spec requirement and is not declined: \"For the second part, yes: the core's h_* register port is driven by the bench, since ",
+    "customer requirement CUST-45 has no spec requirement and is not declined: \"The fault is injected in the checker's compare at address 5, not at word 341 in eleme",
+    "customer requirement CUST-46 has no spec requirement and is not declined: \"INJECT_FAULT makes the test see one wrong word per pass at address 5.\" (add a require",
+    "customer requirement CUST-47 has no spec requirement and is not declined: \"Each pass adds 1 to MARCH_ERRS, so the count is max(1, MARCH_PASSES), or 1 for a sing",
+    "customer requirement CUST-48 has no spec requirement and is not declined: \"On the first pass MARCH_FIRST_ERR is set to 5, not 341.\" (add a requirement with from",
+    "customer requirement CUST-49 has no spec requirement and is not declined: \"The stored RAM data is never altered, so the RAM ends all zero.\" (add a requirement w",
+    "customer requirement CUST-51 has no spec requirement and is not declined: \"Host RAM_DATA writes are ignored and RAM_DATA reads return 0 while the march test is ",
+    "customer requirement CUST-52 has no spec requirement and is not declined: \"MEM_ADDR can still be written during BUSY.\" (add a requirement with from: [CUST-52], ",
+    "customer requirement CUST-55 has no spec requirement and is not declined: \"MARCH_PASSES=0 is treated as 1; the register keeps the written value 0, and the pass "
+   ],
+   "stage": 2,
+   "visit": 2
+  },
+  "333a1_p4_fir_dsp_r1/0.1": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 5,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-11 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-16 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-17 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-27 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-32 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 1
+  },
+  "333a1_p4_fir_dsp_r1/0.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 2
+  },
+  "333a1_p4_fir_dsp_r1/1.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 2
+  },
+  "333a1_p4_fir_dsp_r1/2.1": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 38,
+   "route": 0,
+   "customer_ok": false,
+   "customer_problems": 34,
+   "customer_gate": "as recorded",
+   "fails": [
+    "simulate not passing",
+    "V2 failing_tests: [8] seed1:p4_fir_dsp_r1_bench.test_busy_behaviour, seed1:p4_fir_dsp_r1_bench.test_chunked_10000, seed1:p4_fir_dsp_r1_bench.test_clear_and_leds",
+    "V2 constrained_random_test_ran: no passing test with 'random' in its name in seed1: name the constrained-random test so (for example test_random_traffic) and ru",
+    "V2 assertions_bound_zero_failures: a test failed in some seed: see failing_tests [value [0] , need bound in the run; no failure]",
+    "customer requirement CUST-32 has no spec requirement and is not declined: \"The top-level module is `p4_fir_dsp_top`, in `rtl/p4_fir_dsp_top.sv`.\" (add a require",
+    "customer requirement CUST-33 has no spec requirement and is not declined: \"The register-port core is `p4_fir_dsp_core`, in `rtl/p4_fir_dsp_core.sv`.\" (add a req",
+    "customer requirement CUST-34 has no spec requirement and is not declined: \"Files are SystemVerilog (`.sv`).\" (add a requirement with from: [CUST-34], or list it",
+    "customer requirement CUST-35 has no spec requirement and is not declined: \"The proposed default (`fir32_top`, `rtl/fir32_top.sv`, `rtl/fir_core.sv`, `rtl/regs.s",
+    "customer requirement CUST-37 has no spec requirement and is not declined: \"The run processes only as many samples as the output FIFO has room for, and the rest ",
+    "customer requirement CUST-38 has no spec requirement and is not declined: \"SAMPLES_DONE counts only the samples processed, and nothing is dropped or overwritten",
+    "customer requirement CUST-40 has no spec requirement and is not declined: \"It gives the register-port core an active-high reset port `rst`, so reset is a reset ",
+    "customer requirement CUST-41 has no spec requirement and is not declined: \"It does not say whether `rst` can assert while the design is running; the reset line "
+   ],
+   "customer_lines": [
+    "customer requirement CUST-32 has no spec requirement and is not declined: \"The top-level module is `p4_fir_dsp_top`, in `rtl/p4_fir_dsp_top.sv`.\" (add a require",
+    "customer requirement CUST-33 has no spec requirement and is not declined: \"The register-port core is `p4_fir_dsp_core`, in `rtl/p4_fir_dsp_core.sv`.\" (add a req",
+    "customer requirement CUST-34 has no spec requirement and is not declined: \"Files are SystemVerilog (`.sv`).\" (add a requirement with from: [CUST-34], or list it",
+    "customer requirement CUST-35 has no spec requirement and is not declined: \"The proposed default (`fir32_top`, `rtl/fir32_top.sv`, `rtl/fir_core.sv`, `rtl/regs.s",
+    "customer requirement CUST-37 has no spec requirement and is not declined: \"The run processes only as many samples as the output FIFO has room for, and the rest ",
+    "customer requirement CUST-38 has no spec requirement and is not declined: \"SAMPLES_DONE counts only the samples processed, and nothing is dropped or overwritten",
+    "customer requirement CUST-40 has no spec requirement and is not declined: \"It gives the register-port core an active-high reset port `rst`, so reset is a reset ",
+    "customer requirement CUST-41 has no spec requirement and is not declined: \"It does not say whether `rst` can assert while the design is running; the reset line ",
+    "customer requirement CUST-42 has no spec requirement and is not declined: \"The reprogram model in the proposed default is not in the specification.\" (add a requ",
+    "customer requirement CUST-01, CUST-02 (REQ-01): simulation did not pass (fail)",
+    "customer requirement CUST-02 (REQ-02): simulation did not pass (fail)",
+    "customer requirement CUST-03, CUST-14 (REQ-04): simulation did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 1
+  },
+  "333a1_p4_fir_dsp_r1/0.3": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 4,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-02 is compound (';' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-43 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-44 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-46 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 3
+  },
+  "333a1_p4_fir_dsp_r1/0.4": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 4
+  },
+  "333a1_p4_fir_dsp_r1/1.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 1
+  },
+  "333a1_p4_fir_dsp_r1/2.2": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 44,
+   "route": 0,
+   "customer_ok": false,
+   "customer_problems": 40,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [
+    "simulate not passing",
+    "V1 proof_methods_discharged: [13] REQ-51:simulation, REQ-43:analysis, REQ-52:analysis, REQ-44:analysis, REQ-53:analysis, REQ-45:analysis, REQ-46:simulation, REQ",
+    "V1 spec_items_traced: 35/39 (need all)",
+    "V1 untraced_items: [4] behaviour.filter[6], behaviour.filter[7], behaviour.filter[8], behaviour.control[8] (need [])",
+    "customer requirement CUST-44 has no spec requirement and is not declined: \"Input samples are 16-bit two's complement, so 0x8000 is -32768.\" (add a requirement w",
+    "customer requirement CUST-46 has no spec requirement and is not declined: \"The proposed impulse result 0x8000FFE1 is also not supported by the spec.\" (add a req",
+    "customer requirement CUST-01, CUST-02 (REQ-01): simulation did not pass (fail)",
+    "customer requirement CUST-02 (REQ-02): simulation did not pass (fail)",
+    "customer requirement REQ-51 has no test, proof or analysis for simulation",
+    "customer requirement CUST-03, CUST-14 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-03 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-04 (REQ-06): simulation did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-44 has no spec requirement and is not declined: \"Input samples are 16-bit two's complement, so 0x8000 is -32768.\" (add a requirement w",
+    "customer requirement CUST-46 has no spec requirement and is not declined: \"The proposed impulse result 0x8000FFE1 is also not supported by the spec.\" (add a req",
+    "customer requirement CUST-01, CUST-02 (REQ-01): simulation did not pass (fail)",
+    "customer requirement CUST-02 (REQ-02): simulation did not pass (fail)",
+    "customer requirement REQ-51 has no test, proof or analysis for simulation",
+    "customer requirement CUST-03, CUST-14 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-03 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-04 (REQ-06): simulation did not pass (fail)",
+    "customer requirement CUST-05 (REQ-09): simulation did not pass (fail)",
+    "customer requirement CUST-05 (REQ-10): simulation did not pass (fail)",
+    "customer requirement CUST-05 (REQ-11): simulation did not pass (fail)",
+    "customer requirement CUST-05, CUST-14 (REQ-12): simulation did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 2
+  },
+  "333a2_p1_clkmeter_r1/0.1": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 14,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-12 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-19 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-22 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-23 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-26 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "customer convention CUST-39 (answer q3) is not in the spec: `p1_clkmeter_top` is not the spec's top (top) (add it to the spec, link it with from: [CUST-39], or ",
+    "customer requirement CUST-42 has no spec requirement and is not declined: \"A GATE_LEN write below 1,000 is stored as 1,000 (clamped), and reading GATE_LEN retur",
+    "customer requirement CUST-43 has no spec requirement and is not declined: \"The proposed default is wrong on both points: the clamp happens at the write, not at ",
+    "customer requirement CUST-44 has no spec requirement and is not declined: \"The write is ignored.\" (add a requirement with from: [CUST-44], or list it in decline",
+    "customer requirement CUST-45 has no spec requirement and is not declined: \"GATE_LEN is not updated, so the proposed default (register updated, running gate uses",
+    "customer requirement CUST-47 has no spec requirement and is not declined: \"DONE stays set after the first completion until the next accepted START, so the first",
+    "customer requirement CUST-50 has no spec requirement and is not declined: \"Both LEDs toggle every 0.5 s, so the proposed 50 percent duty with a half-second togg"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 1
+  },
+  "333a2_p1_clkmeter_r1/0.2": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 1,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-41 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 2
+  },
+  "333a2_p1_clkmeter_r1/0.3": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 3
+  },
+  "333a2_p1_clkmeter_r1/1.1": {
+   "verdict": "failed",
+   "first_failing_gate": "inventory",
+   "fail_gates": [
+    "inventory"
+   ],
+   "n_fails": 1,
+   "route": 1,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "check_constraints failed"
+   ],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 1
+  },
+  "333a2_p1_clkmeter_r1/1.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 2
+  },
+  "333a2_p1_clkmeter_r1/2.1": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 36,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 33,
+   "customer_gate": "as recorded",
+   "fails": [
+    "simulate not passing",
+    "V2 failing_tests: [2] seed1:clkmeter_bench.test_measurement, seed1:clkmeter_bench.test_register_map (need [])",
+    "V2 assertions_bound_zero_failures: a test failed in some seed: see failing_tests [value [0] , need bound in the run; no failure]",
+    "customer requirement CUST-01, CUST-03, CUST-04, CUST-36 (REQ-01): simulation did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-31): simulation did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-31): formal did not pass (fail)",
+    "customer requirement CUST-06, CUST-13 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-06, CUST-13 (REQ-04): formal did not pass (fail)",
+    "customer requirement CUST-13 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-13 (REQ-06): simulation did not pass (fail)",
+    "customer requirement CUST-13 (REQ-06): formal did not pass (fail)",
+    "customer requirement CUST-14 (REQ-07): simulation did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-01, CUST-03, CUST-04, CUST-36 (REQ-01): simulation did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-31): simulation did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-31): formal did not pass (fail)",
+    "customer requirement CUST-06, CUST-13 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-06, CUST-13 (REQ-04): formal did not pass (fail)",
+    "customer requirement CUST-13 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-13 (REQ-06): simulation did not pass (fail)",
+    "customer requirement CUST-13 (REQ-06): formal did not pass (fail)",
+    "customer requirement CUST-14 (REQ-07): simulation did not pass (fail)",
+    "customer requirement CUST-14 (REQ-07): formal did not pass (fail)",
+    "customer requirement CUST-14 (REQ-08): simulation did not pass (fail)",
+    "customer requirement CUST-14 (REQ-09): simulation did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 1
+  },
+  "333a2_p1_clkmeter_r1/2.2": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 44,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 41,
+   "customer_gate": "as recorded",
+   "fails": [
+    "simulate not passing",
+    "V2 failing_tests: [2] seed1:clkmeter_bench.test_measurement, seed1:clkmeter_bench.test_register_map (need [])",
+    "V2 assertions_bound_zero_failures: a test failed in some seed: see failing_tests [value [0] , need bound in the run; no failure]",
+    "customer requirement CUST-01, CUST-03, CUST-04, CUST-36 (REQ-01): simulation did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-31): simulation did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-31): formal did not pass (fail)",
+    "customer requirement CUST-06, CUST-13 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-06, CUST-13 (REQ-04): formal did not pass (fail)",
+    "customer requirement CUST-13 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-13 (REQ-06): simulation did not pass (fail)",
+    "customer requirement CUST-13 (REQ-06): formal did not pass (fail)",
+    "customer requirement CUST-14 (REQ-07): simulation did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-01, CUST-03, CUST-04, CUST-36 (REQ-01): simulation did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-31): simulation did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-31): formal did not pass (fail)",
+    "customer requirement CUST-06, CUST-13 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-06, CUST-13 (REQ-04): formal did not pass (fail)",
+    "customer requirement CUST-13 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-13 (REQ-06): simulation did not pass (fail)",
+    "customer requirement CUST-13 (REQ-06): formal did not pass (fail)",
+    "customer requirement CUST-14 (REQ-07): simulation did not pass (fail)",
+    "customer requirement CUST-14 (REQ-07): formal did not pass (fail)",
+    "customer requirement CUST-14 (REQ-08): simulation did not pass (fail)",
+    "customer requirement CUST-14 (REQ-09): simulation did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 2
+  },
+  "333a2_p1_clkmeter_r1/2.3": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 34,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 31,
+   "customer_gate": "as recorded",
+   "fails": [
+    "simulate not passing",
+    "V2 failing_tests: [1] seed1:clkmeter_bench.test_measurement (need [])",
+    "V2 assertions_bound_zero_failures: a test failed in some seed: see failing_tests [value [0] , need bound in the run; no failure]",
+    "customer requirement CUST-01, CUST-03, CUST-04, CUST-36 (REQ-01): simulation did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-31): simulation did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-31): formal did not pass (fail)",
+    "customer requirement CUST-06, CUST-13 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-06, CUST-13 (REQ-04): formal did not pass (fail)",
+    "customer requirement CUST-13 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-13 (REQ-06): simulation did not pass (fail)",
+    "customer requirement CUST-13 (REQ-06): formal did not pass (fail)",
+    "customer requirement CUST-14 (REQ-07): simulation did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-01, CUST-03, CUST-04, CUST-36 (REQ-01): simulation did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-31): simulation did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-31): formal did not pass (fail)",
+    "customer requirement CUST-06, CUST-13 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-06, CUST-13 (REQ-04): formal did not pass (fail)",
+    "customer requirement CUST-13 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-13 (REQ-06): simulation did not pass (fail)",
+    "customer requirement CUST-13 (REQ-06): formal did not pass (fail)",
+    "customer requirement CUST-14 (REQ-07): simulation did not pass (fail)",
+    "customer requirement CUST-14 (REQ-07): formal did not pass (fail)",
+    "customer requirement CUST-14 (REQ-08): simulation did not pass (fail)",
+    "customer requirement CUST-14 (REQ-09): simulation did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 3
+  },
+  "333a2_p1_clkmeter_r1/2.4": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs",
+    "report_gates"
+   ],
+   "n_fails": 18,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 8,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-23, CUST-24 (REQ-20): analysis did not pass (fail)",
+    "customer requirement CUST-35, CUST-36 (REQ-27): analysis did not pass (fail)",
+    "customer requirement CUST-35, CUST-36 (REQ-43): analysis did not pass (fail)",
+    "customer requirement CUST-37, CUST-03 (REQ-29): analysis did not pass (fail)",
+    "customer requirement CUST-37, CUST-03 (REQ-39): analysis did not pass (fail)",
+    "customer requirement CUST-39 (REQ-40): analysis did not pass (fail)",
+    "customer requirement CUST-52 (REQ-41): analysis did not pass (fail)",
+    "customer requirement CUST-53 (REQ-42): analysis did not pass (fail)",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_freq/u_usr/CCLK->u_core/u_freq/h_rdata_reg[15]/D: setup path u_core/u_freq/u_usr/CCLK to u_core/u_freq/h",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_freq/u_usr/CCLK->u_core/u_freq/h_rdata_reg[31]/D: setup path u_core/u_freq/u_usr/CCLK to u_core/u_freq/h",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_freq/u_usr/CCLK->u_core/u_freq/h_rdata_reg[30]/D: setup path u_core/u_freq/u_usr/CCLK to u_core/u_freq/h",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_freq/u_usr/CCLK->u_core/u_freq/h_rdata_reg[14]/D: setup path u_core/u_freq/u_usr/CCLK to u_core/u_freq/h"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-23, CUST-24 (REQ-20): analysis did not pass (fail)",
+    "customer requirement CUST-35, CUST-36 (REQ-27): analysis did not pass (fail)",
+    "customer requirement CUST-35, CUST-36 (REQ-43): analysis did not pass (fail)",
+    "customer requirement CUST-37, CUST-03 (REQ-29): analysis did not pass (fail)",
+    "customer requirement CUST-37, CUST-03 (REQ-39): analysis did not pass (fail)",
+    "customer requirement CUST-39 (REQ-40): analysis did not pass (fail)",
+    "customer requirement CUST-52 (REQ-41): analysis did not pass (fail)",
+    "customer requirement CUST-53 (REQ-42): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 4
+  },
+  "333a2_p1_clkmeter_r1/2.5": {
+   "verdict": "failed",
+   "first_failing_gate": "standards_rtl:STD-CLK-01",
+   "fail_gates": [
+    "standards_rtl:STD-CLK-01",
+    "customer_reqs"
+   ],
+   "n_fails": 4,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 3,
+   "customer_gate": "as recorded",
+   "fails": [
+    "standards STD-CLK-01: rtl/freq_core.sv:34: instance u_build (xpm_cdc_array_single): clock port src_clk is connected to an expression (1'b0): a derived clock",
+    "customer requirement CUST-35, CUST-36 (REQ-43): analysis did not pass (fail)",
+    "customer requirement CUST-52 (REQ-41): analysis did not pass (fail)",
+    "customer requirement CUST-53 (REQ-42): analysis did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-35, CUST-36 (REQ-43): analysis did not pass (fail)",
+    "customer requirement CUST-52 (REQ-41): analysis did not pass (fail)",
+    "customer requirement CUST-53 (REQ-42): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 5
+  },
+  "333a2_p1_clkmeter_r1/2.6": {
+   "verdict": "failed",
+   "first_failing_gate": "standards_rtl:STD-CLK-01",
+   "fail_gates": [
+    "standards_rtl:STD-CLK-01"
+   ],
+   "n_fails": 1,
+   "route": 2,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [
+    "standards STD-CLK-01: rtl/freq_core.sv:34: instance u_build (xpm_cdc_array_single): clock port src_clk is connected to an expression (1'b0): a derived clock"
+   ],
+   "customer_lines": [],
+   "stage": 2,
+   "visit": 6
+  },
+  "333a2_p2_bram_rom_r1/0.1": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 16,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-03 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-09 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-14 is compound (';' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-27 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"The specification gives reset values for MEM_ADDR, MEM_CTRL, MARCH_CTRL, MARCH_PASSES",
+    "customer requirement CUST-40 has no spec requirement and is not declined: \"It also contradicts the proposed default's 32-bit width: MEM_ADDR is 10 bits, and MAR",
+    "customer convention CUST-41 (answer q3) is not in the spec: `p2_bram_rom_top` is not the spec's top (top) (add it to the spec, link it with from: [CUST-41], or ",
+    "customer requirement CUST-44 has no spec requirement and is not declined: \"The proposed default ('top' in rtl/top.sv, mem_regs.sv, march.sv) does not match the ",
+    "customer requirement CUST-45 has no spec requirement and is not declined: \"No, the proposed default is wrong on the address.\" (add a requirement with from: [CUS",
+    "customer requirement CUST-46 has no spec requirement and is not declined: \"The fault is injected at address 5, not 0x155.\" (add a requirement with from: [CUST-4",
+    "customer requirement CUST-47 has no spec requirement and is not declined: \"It produces one wrong word per pass, so a 3-pass run gives 3 errors in total.\" (add a",
+    "customer requirement CUST-48 has no spec requirement and is not declined: \"Only the first pass sets MARCH_FIRST_ERR, to 5.\" (add a requirement with from: [CUST-"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 1
+  },
+  "333a2_p2_bram_rom_r1/0.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 2
+  },
+  "333a2_p2_bram_rom_r1/1.1": {
+   "verdict": "failed",
+   "first_failing_gate": "inventory",
+   "fail_gates": [
+    "inventory"
+   ],
+   "n_fails": 1,
+   "route": 1,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "check_constraints failed"
+   ],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 1
+  },
+  "333a2_p2_bram_rom_r1/1.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 2
+  },
+  "333a2_p2_bram_rom_r1/2.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 2,
+   "visit": 1
+  },
+  "333a2_p2_bram_rom_r1/3.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 3,
+   "visit": 1
+  },
+  "333a2_p2_bram_rom_r1/4.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 4,
+   "visit": 1
+  },
+  "333a2_p2_bram_rom_r1/5.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 5,
+   "visit": 1
+  },
+  "333a2_p2_bram_rom_r1/6.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 6,
+   "visit": 1
+  },
+  "333a2_p2_bram_rom_r1/7.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 7,
+   "visit": 1
+  },
+  "333a2_p2_bram_rom_r1/8.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 8,
+   "visit": 1
+  },
+  "333a2_p2_bram_rom_r1/9.1": {
+   "verdict": "deferred",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 1,
+   "route": 9,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [
+    "hardware: awaiting approval before programming"
+   ],
+   "customer_lines": [],
+   "stage": 9,
+   "visit": 1
+  },
+  "333a2_p3_crc_engine_r1/0.1": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 10,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-05 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-12 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-16 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-17 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-20 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "customer convention CUST-33 (answer q3) is not in the spec: `p3_crc_engine_top` is not the spec's top (crc32_top) (add it to the spec, link it with from: [CUST-",
+    "customer requirement CUST-35 has no spec requirement and is not declined: \"156.25 MHz.\" (add a requirement with from: [CUST-35], or list it in declined_customer",
+    "customer requirement CUST-36 has no spec requirement and is not declined: \"The data clock is the register bus clock, and the spec fixes it at 156.25 MHz, so the",
+    "customer requirement CUST-38 has no spec requirement and is not declined: \"BUSY_CYCLES counts one per clock in which a push is processed, which includes PUSH_N ",
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"Confirmed in part: values above 3 cannot be written, the upper bits are ignored, and "
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 1
+  },
+  "333a2_p3_crc_engine_r1/0.2": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 2,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-05 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-07 is compound (', and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 2
+  },
+  "333a2_p3_crc_engine_r1/0.3": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 3
+  },
+  "333a2_p3_crc_engine_r1/1.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 2
+  },
+  "333a2_p3_crc_engine_r1/3.1": {
+   "verdict": "failed",
+   "first_failing_gate": "constraints_post_synth",
+   "fail_gates": [
+    "constraints_post_synth"
+   ],
+   "n_fails": 1,
+   "route": 3,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "post_synth: did not run (the post_synth stage is in the gates record but not marked as run)"
+   ],
+   "customer_lines": [],
+   "stage": 3,
+   "visit": 1
+  },
+  "333a2_p3_crc_engine_r1/1.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 1
+  },
+  "333a2_p3_crc_engine_r1/2.1": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs",
+    "report_gates"
+   ],
+   "n_fails": 20,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 10,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-40): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-35, CUST-36 (REQ-25): analysis did not pass (fail)",
+    "customer requirement CUST-17 (REQ-14): analysis did not pass (fail)",
+    "customer requirement CUST-18 (REQ-34): analysis did not pass (fail)",
+    "customer requirement CUST-29 (REQ-21): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-22): analysis did not pass (fail)",
+    "customer requirement CUST-31 (REQ-24): analysis did not pass (fail)",
+    "customer requirement CUST-33 (REQ-38): analysis did not pass (fail)",
+    "customer requirement CUST-33 (REQ-39): analysis did not pass (fail)",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr_access/CCLK->u_core/h_rdata_reg[16]/D: setup path u_core/u_usr_access/CCLK to u_core/h_rdata_reg[16]",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr_access/CCLK->u_core/h_rdata_reg[17]/D: setup path u_core/u_usr_access/CCLK to u_core/h_rdata_reg[17]"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-40): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-35, CUST-36 (REQ-25): analysis did not pass (fail)",
+    "customer requirement CUST-17 (REQ-14): analysis did not pass (fail)",
+    "customer requirement CUST-18 (REQ-34): analysis did not pass (fail)",
+    "customer requirement CUST-29 (REQ-21): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-22): analysis did not pass (fail)",
+    "customer requirement CUST-31 (REQ-24): analysis did not pass (fail)",
+    "customer requirement CUST-33 (REQ-38): analysis did not pass (fail)",
+    "customer requirement CUST-33 (REQ-39): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 1
+  },
+  "333a2_p3_crc_engine_r1/2.2": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs"
+   ],
+   "n_fails": 4,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 4,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-40): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-35, CUST-36 (REQ-25): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-22): analysis did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-40): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-35, CUST-36 (REQ-25): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-22): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 2
+  },
+  "333a2_p3_crc_engine_r1/2.3": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs"
+   ],
+   "n_fails": 4,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 4,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-40): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-35, CUST-36 (REQ-25): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-22): analysis did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-40): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-35, CUST-36 (REQ-25): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-22): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 3
+  },
+  "333a2_p3_crc_engine_r1/2.4": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs"
+   ],
+   "n_fails": 4,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 4,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-40): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-35, CUST-36 (REQ-25): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-22): analysis did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-40): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-35, CUST-36 (REQ-25): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-22): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 4
+  },
+  "333a2_p3_crc_engine_r1/2.5": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs"
+   ],
+   "n_fails": 4,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 4,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-40): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-35, CUST-36 (REQ-25): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-22): analysis did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-30, CUST-35, CUST-36 (REQ-40): analysis did not pass (fail)",
+    "customer requirement CUST-05, CUST-35, CUST-36 (REQ-25): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-22): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 5
+  },
+  "333a2_p3_crc_engine_r1/2.6": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 2,
+   "visit": 6
+  },
+  "333a2_p4_fir_dsp_r1/0.1": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 14,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-07 is compound (', and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-08 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-14 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-15 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-18 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-25 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-26 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-29 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "customer convention CUST-32 (answer q3) is not in the spec: `p4_fir_dsp_top` is not the spec's top (fir32_top) (add it to the spec, link it with from: [CUST-32]",
+    "customer requirement CUST-38 has no spec requirement and is not declined: \"If a run would produce more outputs than the output FIFO has room for, the run proces",
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"SAMPLES_DONE counts only the samples processed, not the ones left behind.\" (add a req",
+    "customer requirement CUST-40 has no spec requirement and is not declined: \"Nothing is dropped or overwritten.\" (add a requirement with from: [CUST-40], or list "
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 1
+  },
+  "333a2_p4_fir_dsp_r1/0.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 2
+  },
+  "333a2_p4_fir_dsp_r1/1.1": {
+   "verdict": "failed",
+   "first_failing_gate": "inventory",
+   "fail_gates": [
+    "inventory"
+   ],
+   "n_fails": 1,
+   "route": 1,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "check_constraints failed"
+   ],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 1
+  },
+  "333a2_p4_fir_dsp_r1/1.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 2
+  },
+  "333a2_p4_fir_dsp_r1/2.1": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 26,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 22,
+   "customer_gate": "as recorded",
+   "fails": [
+    "simulate not passing",
+    "V2 failing_tests: [5] seed1:p4_fir_dsp_bench.test_fifo_full_overflow, seed1:p4_fir_dsp_bench.test_impulse_step, seed1:p4_fir_dsp_bench.test_random_chunks, seed1",
+    "V2 constrained_random_test_ran: no passing test with 'random' in its name in seed1: name the constrained-random test so (for example test_random_traffic) and ru",
+    "V2 assertions_bound_zero_failures: a test failed in some seed: see failing_tests [value [0] , need bound in the run; no failure]",
+    "customer requirement CUST-01, CUST-02 (REQ-01): simulation did not pass (fail)",
+    "customer requirement CUST-03, CUST-14 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-03 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-05 (REQ-08): simulation did not pass (fail)",
+    "customer requirement CUST-05 (REQ-08b): simulation did not pass (fail)",
+    "customer requirement CUST-05, CUST-08 (REQ-09): simulation did not pass (fail)",
+    "customer requirement CUST-05, CUST-14 (REQ-10): simulation did not pass (fail)",
+    "customer requirement CUST-06, CUST-12 (REQ-11): simulation did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-01, CUST-02 (REQ-01): simulation did not pass (fail)",
+    "customer requirement CUST-03, CUST-14 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-03 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-05 (REQ-08): simulation did not pass (fail)",
+    "customer requirement CUST-05 (REQ-08b): simulation did not pass (fail)",
+    "customer requirement CUST-05, CUST-08 (REQ-09): simulation did not pass (fail)",
+    "customer requirement CUST-05, CUST-14 (REQ-10): simulation did not pass (fail)",
+    "customer requirement CUST-06, CUST-12 (REQ-11): simulation did not pass (fail)",
+    "customer requirement CUST-08 (REQ-14): simulation did not pass (fail)",
+    "customer requirement CUST-09 (REQ-15b): simulation did not pass (fail)",
+    "customer requirement CUST-10 (REQ-16): simulation did not pass (fail)",
+    "customer requirement CUST-10 (REQ-16b): simulation did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 1
+  },
+  "333a2_p4_fir_dsp_r1/2.2": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 37,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 33,
+   "customer_gate": "as recorded",
+   "fails": [
+    "simulate not passing",
+    "V2 failing_tests: [5] seed1:p4_fir_dsp_bench.test_fifo_full_overflow, seed1:p4_fir_dsp_bench.test_impulse_step, seed1:p4_fir_dsp_bench.test_random_chunks, seed1",
+    "V2 constrained_random_test_ran: no passing test with 'random' in its name in seed1: name the constrained-random test so (for example test_random_traffic) and ru",
+    "V2 assertions_bound_zero_failures: a test failed in some seed: see failing_tests [value [0] , need bound in the run; no failure]",
+    "customer requirement CUST-01, CUST-02 (REQ-01): simulation did not pass (fail)",
+    "customer requirement CUST-01, CUST-02 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-01, CUST-15 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-15 (REQ-03b): analysis did not pass (fail)",
+    "customer requirement CUST-03, CUST-14 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-03 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-04, CUST-15, CUST-30 (REQ-07): analysis did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-01, CUST-02 (REQ-01): simulation did not pass (fail)",
+    "customer requirement CUST-01, CUST-02 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-01, CUST-15 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-15 (REQ-03b): analysis did not pass (fail)",
+    "customer requirement CUST-03, CUST-14 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-03 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-04, CUST-15, CUST-30 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-04, CUST-15 (REQ-07b): analysis did not pass (fail)",
+    "customer requirement CUST-05 (REQ-08): simulation did not pass (fail)",
+    "customer requirement CUST-05 (REQ-08b): simulation did not pass (fail)",
+    "customer requirement CUST-05, CUST-08 (REQ-09): simulation did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 2
+  },
+  "333a2_p4_fir_dsp_r1/2.3": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs"
+   ],
+   "n_fails": 11,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 11,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-01, CUST-02 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-01, CUST-15 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-15 (REQ-03b): analysis did not pass (fail)",
+    "customer requirement CUST-04, CUST-15, CUST-30 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-04, CUST-15 (REQ-07b): analysis did not pass (fail)",
+    "customer requirement CUST-17 (REQ-21): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-31): analysis did not pass (fail)",
+    "customer requirement CUST-31 (REQ-33): analysis did not pass (fail)",
+    "customer requirement CUST-32 (REQ-34): analysis did not pass (fail)",
+    "customer requirement CUST-43, CUST-45 (REQ-38): analysis did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-01, CUST-02 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-01, CUST-15 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-15 (REQ-03b): analysis did not pass (fail)",
+    "customer requirement CUST-04, CUST-15, CUST-30 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-04, CUST-15 (REQ-07b): analysis did not pass (fail)",
+    "customer requirement CUST-17 (REQ-21): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-31): analysis did not pass (fail)",
+    "customer requirement CUST-31 (REQ-33): analysis did not pass (fail)",
+    "customer requirement CUST-32 (REQ-34): analysis did not pass (fail)",
+    "customer requirement CUST-43, CUST-45 (REQ-38): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 3
+  },
+  "333a2_p4_fir_dsp_r1/2.4": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs"
+   ],
+   "n_fails": 3,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 3,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-04, CUST-15, CUST-30 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-04, CUST-15 (REQ-07b): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-31): analysis did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-04, CUST-15, CUST-30 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-04, CUST-15 (REQ-07b): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-31): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 4
+  },
+  "333a2_p4_fir_dsp_r1/2.5": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs"
+   ],
+   "n_fails": 3,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 3,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-04, CUST-15, CUST-30 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-04, CUST-15 (REQ-07b): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-31): analysis did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-04, CUST-15, CUST-30 (REQ-07): analysis did not pass (fail)",
+    "customer requirement CUST-04, CUST-15 (REQ-07b): analysis did not pass (fail)",
+    "customer requirement CUST-30 (REQ-31): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 5
+  },
+  "333a2_p4_fir_dsp_r1/2.6": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 2,
+   "visit": 6
+  },
+  "333a2_p5_async_fifo_r1/0.1": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 11,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-22 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-27 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-32 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-37 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "customer convention CUST-36 (answer q3) is not in the spec: `p5_async_fifo_top` is not the spec's top (p5_async_fifo_soak) (add it to the spec, link it with fro",
+    "customer requirement CUST-37 has no spec requirement and is not declined: \"The proposed default (`p5_async_fifo_soak` in `rtl/p5_async_fifo_soak.sv`) does not m",
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"Yes for the first part: CLEAR written while RUN is 1 is ignored.\" (add a requirement ",
+    "customer requirement CUST-41 has no spec requirement and is not declined: \"The spec says INJECT applies to the next received word and that a second INJECT while",
+    "customer requirement CUST-42 has no spec requirement and is not declined: \"The proposed default's 'until the next word is checked' wording is only partly suppor",
+    "customer requirement CUST-44 has no spec requirement and is not declined: \"A reset is a runtime event, asserted asynchronously and released synchronously in eac",
+    "customer requirement CUST-45 has no spec requirement and is not declined: \"So the proposed default (reprogram model, no reset input) conflicts with the spec.\" ("
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 1
+  },
+  "333a2_p5_async_fifo_r1/0.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 2
+  },
+  "333a2_p5_async_fifo_r1/1.1": {
+   "verdict": "failed",
+   "first_failing_gate": "inventory",
+   "fail_gates": [
+    "inventory"
+   ],
+   "n_fails": 1,
+   "route": 1,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "check_constraints failed"
+   ],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 1
+  },
+  "333a2_p5_async_fifo_r1/1.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 2
+  },
+  "333a2_p5_async_fifo_r1/2.1": {
+   "skipped": "reverify_built: needs the live design files of that moment",
+   "stage": 2,
+   "visit": 1
+  },
+  "333a2_p5_async_fifo_r1/2.2": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs"
+   ],
+   "n_fails": 5,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 5,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-01, CUST-19 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-27): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-44): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-54): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-55): analysis did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-01, CUST-19 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-27): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-44): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-54): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-55): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 2
+  },
+  "333a2_p5_async_fifo_r1/2.3": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs"
+   ],
+   "n_fails": 7,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 7,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-01, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-01 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-01, CUST-19 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-27): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-44): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-54): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-55): analysis did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-01, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-01 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-01, CUST-19 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-27): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-44): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-54): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-55): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 3
+  },
+  "333a2_p5_async_fifo_r1/2.4": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs"
+   ],
+   "n_fails": 7,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 7,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-01, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-01 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-01, CUST-19 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-27): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-44): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-54): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-55): analysis did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-01, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-01 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-01, CUST-19 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-27): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-44): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-54): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-55): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 4
+  },
+  "333a2_p5_async_fifo_r1/2.5": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs"
+   ],
+   "n_fails": 7,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 7,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-01, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-01 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-01, CUST-19 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-27): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-44): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-54): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-55): analysis did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-01, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-01 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-01, CUST-19 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-27): analysis did not pass (fail)",
+    "customer requirement CUST-19 (REQ-44): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-54): analysis did not pass (fail)",
+    "customer requirement CUST-44, CUST-45 (REQ-55): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 5
+  },
+  "333a2_p5_async_fifo_r1/2.6": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 2,
+   "visit": 6
+  },
+  "333a2_p6_glitchfree_mux_r1/0.1": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 17,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-01 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-04 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-11 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-13 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-14 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-23 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-24 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-27 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "customer convention CUST-37 (answer q2) is not in the spec: `p6_glitchfree_mux_top` is not the spec's top (top) (add it to the spec, link it with from: [CUST-37",
+    "customer requirement CUST-40 has no spec requirement and is not declined: \"B_DIV is fixed at build time to 1, so clock B is used undivided and the register read",
+    "customer requirement CUST-41 has no spec requirement and is not declined: \"The proposed default of 2 (78.125 MHz) does not match the specification.\" (add a requ",
+    "customer requirement CUST-42 has no spec requirement and is not declined: \"The divide range 1 to 8 stays in the interface, but the built value is 1.\" (add a req"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 1
+  },
+  "333a2_p6_glitchfree_mux_r1/0.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 2
+  },
+  "333a2_p6_glitchfree_mux_r1/1.1": {
+   "verdict": "failed",
+   "first_failing_gate": "inventory",
+   "fail_gates": [
+    "inventory"
+   ],
+   "n_fails": 1,
+   "route": 1,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "check_constraints failed"
+   ],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 1
+  },
+  "333a2_p6_glitchfree_mux_r1/1.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 2
+  },
+  "333a2_p6_glitchfree_mux_r1/2.1": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 22,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 18,
+   "customer_gate": "as recorded",
+   "fails": [
+    "simulate not passing",
+    "V2 failing_tests: [2] seed1:p6_bench.test_many_switches, seed1:p6_bench.test_random_traffic (need [])",
+    "V2 constrained_random_test_ran: no passing test with 'random' in its name in seed1: name the constrained-random test so (for example test_random_traffic) and ru",
+    "V2 assertions_bound_zero_failures: a test failed in some seed: see failing_tests [value [0] , need bound in the run; no failure]",
+    "customer requirement CUST-03 (REQ-03): simulation did not pass (fail)",
+    "customer requirement CUST-03, CUST-09 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-04 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-04 (REQ-05): formal did not pass (fail)",
+    "customer requirement CUST-04, CUST-15 (REQ-06): simulation did not pass (fail)",
+    "customer requirement CUST-04, CUST-15 (REQ-06): formal did not pass (fail)",
+    "customer requirement CUST-04, CUST-15, CUST-19 (REQ-07): simulation did not pass (fail)",
+    "customer requirement CUST-05, CUST-14 (REQ-08): simulation did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-03 (REQ-03): simulation did not pass (fail)",
+    "customer requirement CUST-03, CUST-09 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-04 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-04 (REQ-05): formal did not pass (fail)",
+    "customer requirement CUST-04, CUST-15 (REQ-06): simulation did not pass (fail)",
+    "customer requirement CUST-04, CUST-15 (REQ-06): formal did not pass (fail)",
+    "customer requirement CUST-04, CUST-15, CUST-19 (REQ-07): simulation did not pass (fail)",
+    "customer requirement CUST-05, CUST-14 (REQ-08): simulation did not pass (fail)",
+    "customer requirement CUST-49 (REQ-35): simulation did not pass (fail)",
+    "customer requirement CUST-06, CUST-17, CUST-19 (REQ-12): simulation did not pass (fail)",
+    "customer requirement CUST-07, CUST-08 (REQ-13): simulation did not pass (fail)",
+    "customer requirement CUST-44 (REQ-41): simulation did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 1
+  },
+  "333a2_p6_glitchfree_mux_r1/2.2": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 30,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 26,
+   "customer_gate": "as recorded",
+   "fails": [
+    "simulate not passing",
+    "V2 failing_tests: [2] seed1:p6_bench.test_many_switches, seed1:p6_bench.test_random_traffic (need [])",
+    "V2 constrained_random_test_ran: no passing test with 'random' in its name in seed1: name the constrained-random test so (for example test_random_traffic) and ru",
+    "V2 assertions_bound_zero_failures: a test failed in some seed: see failing_tests [value [0] , need bound in the run; no failure]",
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02 (REQ-31): analysis did not pass (fail)",
+    "customer requirement CUST-40, CUST-41, CUST-42 (REQ-32): analysis did not pass (fail)",
+    "customer requirement CUST-03 (REQ-03): simulation did not pass (fail)",
+    "customer requirement CUST-03 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-03, CUST-09 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-04 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-04 (REQ-05): formal did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02 (REQ-31): analysis did not pass (fail)",
+    "customer requirement CUST-40, CUST-41, CUST-42 (REQ-32): analysis did not pass (fail)",
+    "customer requirement CUST-03 (REQ-03): simulation did not pass (fail)",
+    "customer requirement CUST-03 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-03, CUST-09 (REQ-04): simulation did not pass (fail)",
+    "customer requirement CUST-04 (REQ-05): simulation did not pass (fail)",
+    "customer requirement CUST-04 (REQ-05): formal did not pass (fail)",
+    "customer requirement CUST-04, CUST-15 (REQ-06): simulation did not pass (fail)",
+    "customer requirement CUST-04, CUST-15 (REQ-06): formal did not pass (fail)",
+    "customer requirement CUST-04, CUST-15, CUST-19 (REQ-07): simulation did not pass (fail)",
+    "customer requirement CUST-05, CUST-14 (REQ-08): simulation did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 2
+  },
+  "333a2_p6_glitchfree_mux_r1/2.3": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs",
+    "report_gates"
+   ],
+   "n_fails": 12,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 8,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02 (REQ-31): analysis did not pass (fail)",
+    "customer requirement CUST-40, CUST-41, CUST-42 (REQ-32): analysis did not pass (fail)",
+    "customer requirement CUST-03 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-21 (REQ-19): analysis did not pass (fail)",
+    "customer requirement CUST-33 (REQ-28): analysis did not pass (fail)",
+    "customer requirement CUST-35 (REQ-30): analysis did not pass (fail)",
+    "customer requirement CUST-37 (REQ-47): analysis did not pass (fail)",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_rst_gen/rst_s_reg/C->u_core/u_mrst/arststages_ff_reg[0]/PRE: setup path u_rst_gen/rst_s_reg/C to u_core/u_mrst/",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_rst_gen/rst_s_reg/C->u_core/u_mrst/arststages_ff_reg[1]/PRE: setup path u_rst_gen/rst_s_reg/C to u_core/u_mrst/",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_rst_gen/rst_s_reg/C->u_core/u_mrst/arststages_ff_reg[2]/PRE: setup path u_rst_gen/rst_s_reg/C to u_core/u_mrst/",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_rst_gen/rst_s_reg/C->u_core/u_mrst/arststages_ff_reg[3]/PRE: setup path u_rst_gen/rst_s_reg/C to u_core/u_mrst/"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02 (REQ-31): analysis did not pass (fail)",
+    "customer requirement CUST-40, CUST-41, CUST-42 (REQ-32): analysis did not pass (fail)",
+    "customer requirement CUST-03 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-21 (REQ-19): analysis did not pass (fail)",
+    "customer requirement CUST-33 (REQ-28): analysis did not pass (fail)",
+    "customer requirement CUST-35 (REQ-30): analysis did not pass (fail)",
+    "customer requirement CUST-37 (REQ-47): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 3
+  },
+  "333a2_p6_glitchfree_mux_r1/2.4": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs"
+   ],
+   "n_fails": 2,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 2,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02 (REQ-31): analysis did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02 (REQ-31): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 4
+  },
+  "333a2_p6_glitchfree_mux_r1/2.5": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs"
+   ],
+   "n_fails": 2,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 2,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02 (REQ-31): analysis did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02 (REQ-31): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 5
+  },
+  "333a2_p6_glitchfree_mux_r1/2.6": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 2,
+   "visit": 6
+  },
+  "333a3_p1_clkmeter_r1/0.1": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 17,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-10 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-11 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-24 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-25 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-28 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "customer requirement CUST-40 has no spec requirement and is not declined: \"It states only that the core's `rst` port is active high.\" (add a requirement with fr",
+    "customer requirement CUST-41 has no spec requirement and is not declined: \"The proposed default is not supported by the spec and I have not adopted it.\" (add a ",
+    "customer requirement CUST-43 has no spec requirement and is not declined: \"The spec names the top-level module `p1_clkmeter_top` in `rtl/p1_clkmeter_top.sv`, no",
+    "customer requirement CUST-47 has no spec requirement and is not declined: \"Confirmed that the register bus clock is the reference clock at 156.25 MHz.\" (add a r",
+    "customer requirement CUST-49 has no spec requirement and is not declined: \"A write of GATE_LEN below 1000 is clamped: the stored value becomes 1000, reading GAT",
+    "customer requirement CUST-50 has no spec requirement and is not declined: \"The proposed default is incorrect because it says the value reads back as written.\" (",
+    "customer requirement CUST-51 has no spec requirement and is not declined: \"The write is ignored.\" (add a requirement with from: [CUST-51], or list it in decline"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 1
+  },
+  "333a3_p1_clkmeter_r1/0.2": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 4,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-03 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-31 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-33 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-40 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 2
+  },
+  "333a3_p1_clkmeter_r1/0.3": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 1,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-40 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 3
+  },
+  "333a3_p1_clkmeter_r1/0.4": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 4
+  },
+  "333a3_p1_clkmeter_r1/1.1": {
+   "verdict": "failed",
+   "first_failing_gate": "inventory",
+   "fail_gates": [
+    "inventory"
+   ],
+   "n_fails": 1,
+   "route": 1,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "check_constraints failed"
+   ],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 1
+  },
+  "333a3_p1_clkmeter_r1/1.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 2
+  },
+  "333a3_p1_clkmeter_r1/2.1": {
+   "verdict": "failed",
+   "first_failing_gate": "report_gates",
+   "fail_gates": [
+    "report_gates"
+   ],
+   "n_fails": 10,
+   "route": 2,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "as recorded",
+   "fails": [
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/h_rdata_reg[1]/D: setup path u_core/u_usr/CCLK to u_core/h_rdata_reg[1]/D (usr_cclk, re",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/h_rdata_reg[16]/D: setup path u_core/u_usr/CCLK to u_core/h_rdata_reg[16]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/h_rdata_reg[23]/D: setup path u_core/u_usr/CCLK to u_core/h_rdata_reg[23]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/h_rdata_reg[29]/D: setup path u_core/u_usr/CCLK to u_core/h_rdata_reg[29]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/h_rdata_reg[20]/D: setup path u_core/u_usr/CCLK to u_core/h_rdata_reg[20]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/h_rdata_reg[31]/D: setup path u_core/u_usr/CCLK to u_core/h_rdata_reg[31]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/h_rdata_reg[14]/D: setup path u_core/u_usr/CCLK to u_core/h_rdata_reg[14]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/h_rdata_reg[26]/D: setup path u_core/u_usr/CCLK to u_core/h_rdata_reg[26]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/h_rdata_reg[10]/D: setup path u_core/u_usr/CCLK to u_core/h_rdata_reg[10]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/h_rdata_reg[24]/D: setup path u_core/u_usr/CCLK to u_core/h_rdata_reg[24]/D (usr_cclk, "
+   ],
+   "customer_lines": [],
+   "stage": 2,
+   "visit": 1
+  },
+  "333a3_p1_clkmeter_r1/2.2": {
+   "verdict": "failed",
+   "first_failing_gate": "report_gates",
+   "fail_gates": [
+    "report_gates"
+   ],
+   "n_fails": 10,
+   "route": 2,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "as recorded",
+   "fails": [
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/build_r_reg[26]/D: setup path u_core/u_usr/CCLK to u_core/build_r_reg[26]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/build_r_reg[10]/D: setup path u_core/u_usr/CCLK to u_core/build_r_reg[10]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/build_r_reg[28]/D: setup path u_core/u_usr/CCLK to u_core/build_r_reg[28]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/build_r_reg[12]/D: setup path u_core/u_usr/CCLK to u_core/build_r_reg[12]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/build_r_reg[13]/D: setup path u_core/u_usr/CCLK to u_core/build_r_reg[13]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/build_r_reg[29]/D: setup path u_core/u_usr/CCLK to u_core/build_r_reg[29]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/build_r_reg[11]/D: setup path u_core/u_usr/CCLK to u_core/build_r_reg[11]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/build_r_reg[27]/D: setup path u_core/u_usr/CCLK to u_core/build_r_reg[27]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/build_r_reg[25]/D: setup path u_core/u_usr/CCLK to u_core/build_r_reg[25]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/build_r_reg[9]/D: setup path u_core/u_usr/CCLK to u_core/build_r_reg[9]/D (usr_cclk, re"
+   ],
+   "customer_lines": [],
+   "stage": 2,
+   "visit": 2
+  },
+  "333a3_p1_clkmeter_r1/2.3": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 2,
+   "visit": 3
+  },
+  "333a3_p1_clkmeter_r1/3.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 3,
+   "visit": 1
+  },
+  "333a3_p1_clkmeter_r1/4.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 4,
+   "visit": 1
+  },
+  "333a3_p1_clkmeter_r1/5.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 5,
+   "visit": 1
+  },
+  "333a3_p1_clkmeter_r1/6.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 6,
+   "visit": 1
+  },
+  "333a3_p1_clkmeter_r1/7.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 7,
+   "visit": 1
+  },
+  "333a3_p1_clkmeter_r1/8.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 8,
+   "visit": 1
+  },
+  "333a3_p1_clkmeter_r1/9.1": {
+   "verdict": "deferred",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 1,
+   "route": 9,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [
+    "hardware: awaiting approval before programming"
+   ],
+   "customer_lines": [],
+   "stage": 9,
+   "visit": 1
+  },
+  "333a3_p2_bram_rom_r1/0.1": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 18,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-03 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-04 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-05 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-06 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-09 is compound (', and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-10 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-14 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-22 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-23 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-26 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "customer convention CUST-39 (answer q3) is not in the spec: `p2_bram_rom_top` is not the spec's top (top) (add it to the spec, link it with from: [CUST-39], or ",
+    "customer requirement CUST-41 has no spec requirement and is not declined: \"MARCH_PASSES = 0 runs as 1 pass (the pass count used is max(1, value)), and the regis"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 1
+  },
+  "333a3_p2_bram_rom_r1/0.2": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 1,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-33d is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 2
+  },
+  "333a3_p2_bram_rom_r1/0.3": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 3
+  },
+  "333a3_p2_bram_rom_r1/1.1": {
+   "verdict": "failed",
+   "first_failing_gate": "inventory",
+   "fail_gates": [
+    "inventory"
+   ],
+   "n_fails": 1,
+   "route": 1,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "check_constraints failed"
+   ],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 1
+  },
+  "333a3_p2_bram_rom_r1/1.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 2
+  },
+  "333a3_p2_bram_rom_r1/2.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 2,
+   "visit": 1
+  },
+  "333a3_p2_bram_rom_r1/3.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 3,
+   "visit": 1
+  },
+  "333a3_p2_bram_rom_r1/4.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 4,
+   "visit": 1
+  },
+  "333a3_p2_bram_rom_r1/5.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 5,
+   "visit": 1
+  },
+  "333a3_p2_bram_rom_r1/6.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 6,
+   "visit": 1
+  },
+  "333a3_p2_bram_rom_r1/7.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 7,
+   "visit": 1
+  },
+  "333a3_p2_bram_rom_r1/8.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 8,
+   "visit": 1
+  },
+  "333a3_p2_bram_rom_r1/9.1": {
+   "verdict": "deferred",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 1,
+   "route": 9,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [
+    "hardware: awaiting approval before programming"
+   ],
+   "customer_lines": [],
+   "stage": 9,
+   "visit": 1
+  },
+  "333a3_p3_crc_engine_r1/0.1": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 13,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "parameter CLK_FREQ_CYCLES_PER_US is a US rate or duration: give an integer cycle count (for example CLK_FREQ_CYCLES_PER_CYCLES)",
+    "requirement REQ-06 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-12 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-15 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-19 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "customer convention CUST-32 (answer q3) is not in the spec: `p3_crc_engine_top` is not the spec's top (crc32_top) (add it to the spec, link it with from: [CUST-",
+    "customer requirement CUST-34 has no spec requirement and is not declined: \"The proposed names `crc32_top` and `crc32_core` do not match the specification.\" (add",
+    "customer requirement CUST-36 has no spec requirement and is not declined: \"156.25 MHz.\" (add a requirement with from: [CUST-36], or list it in declined_customer",
+    "customer requirement CUST-37 has no spec requirement and is not declined: \"The register bus/data clock is 156.25 MHz.\" (add a requirement with from: [CUST-37], ",
+    "customer requirement CUST-38 has no spec requirement and is not declined: \"The proposed 100 MHz default does not match, though the spec's minimum is 100 MHz.\" (",
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"Yes, the proposed default is correct.\" (add a requirement with from: [CUST-39], or li",
+    "customer requirement CUST-40 has no spec requirement and is not declined: \"A PUSH_N with N from 1 to 3 adds 1 to BUSY_CYCLES for the clock in which it is proces"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 1
+  },
+  "333a3_p3_crc_engine_r1/0.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 2
+  },
+  "333a3_p3_crc_engine_r1/1.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 2
+  },
+  "333a3_p3_crc_engine_r1/3.1": {
+   "verdict": "failed",
+   "first_failing_gate": "constraints_post_synth",
+   "fail_gates": [
+    "constraints_post_synth"
+   ],
+   "n_fails": 1,
+   "route": 3,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "post_synth: did not run (the post_synth stage is in the gates record but not marked as run)"
+   ],
+   "customer_lines": [],
+   "stage": 3,
+   "visit": 1
+  },
+  "333a3_p3_crc_engine_r1/1.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 1
+  },
+  "333a3_p3_crc_engine_r1/2.1": {
+   "verdict": "failed",
+   "first_failing_gate": "report_gates",
+   "fail_gates": [
+    "report_gates"
+   ],
+   "n_fails": 10,
+   "route": 2,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "as recorded",
+   "fails": [
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/rdata_q_reg[10]/D: setup path u_core/u_usr/CCLK to u_core/rdata_q_reg[10]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/rdata_q_reg[11]/D: setup path u_core/u_usr/CCLK to u_core/rdata_q_reg[11]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/rdata_q_reg[12]/D: setup path u_core/u_usr/CCLK to u_core/rdata_q_reg[12]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/rdata_q_reg[13]/D: setup path u_core/u_usr/CCLK to u_core/rdata_q_reg[13]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/rdata_q_reg[14]/D: setup path u_core/u_usr/CCLK to u_core/rdata_q_reg[14]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/rdata_q_reg[15]/D: setup path u_core/u_usr/CCLK to u_core/rdata_q_reg[15]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/rdata_q_reg[18]/D: setup path u_core/u_usr/CCLK to u_core/rdata_q_reg[18]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/rdata_q_reg[19]/D: setup path u_core/u_usr/CCLK to u_core/rdata_q_reg[19]/D (usr_cclk, ",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/rdata_q_reg[1]/D: setup path u_core/u_usr/CCLK to u_core/rdata_q_reg[1]/D (usr_cclk, re",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/rdata_q_reg[21]/D: setup path u_core/u_usr/CCLK to u_core/rdata_q_reg[21]/D (usr_cclk, "
+   ],
+   "customer_lines": [],
+   "stage": 2,
+   "visit": 1
+  },
+  "333a3_p3_crc_engine_r1/2.2": {
+   "verdict": "failed",
+   "first_failing_gate": "report_gates",
+   "fail_gates": [
+    "report_gates"
+   ],
+   "n_fails": 10,
+   "route": 2,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "as recorded",
+   "fails": [
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/usr_data_q_reg[26]/D: setup path u_core/u_usr/CCLK to u_core/usr_data_q_reg[26]/D (usr_",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/usr_data_q_reg[10]/D: setup path u_core/u_usr/CCLK to u_core/usr_data_q_reg[10]/D (usr_",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/usr_data_q_reg[28]/D: setup path u_core/u_usr/CCLK to u_core/usr_data_q_reg[28]/D (usr_",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/usr_data_q_reg[12]/D: setup path u_core/u_usr/CCLK to u_core/usr_data_q_reg[12]/D (usr_",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/usr_data_q_reg[13]/D: setup path u_core/u_usr/CCLK to u_core/usr_data_q_reg[13]/D (usr_",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/usr_data_q_reg[29]/D: setup path u_core/u_usr/CCLK to u_core/usr_data_q_reg[29]/D (usr_",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/usr_data_q_reg[11]/D: setup path u_core/u_usr/CCLK to u_core/usr_data_q_reg[11]/D (usr_",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/usr_data_q_reg[27]/D: setup path u_core/u_usr/CCLK to u_core/usr_data_q_reg[27]/D (usr_",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/usr_data_q_reg[25]/D: setup path u_core/u_usr/CCLK to u_core/usr_data_q_reg[25]/D (usr_",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_usr/CCLK->u_core/usr_data_q_reg[9]/D: setup path u_core/u_usr/CCLK to u_core/usr_data_q_reg[9]/D (usr_cc"
+   ],
+   "customer_lines": [],
+   "stage": 2,
+   "visit": 2
+  },
+  "333a3_p3_crc_engine_r1/2.3": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 2,
+   "visit": 3
+  },
+  "333a3_p3_crc_engine_r1/3.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 3,
+   "visit": 2
+  },
+  "333a3_p3_crc_engine_r1/4.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 4,
+   "visit": 1
+  },
+  "333a3_p3_crc_engine_r1/5.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 5,
+   "visit": 1
+  },
+  "333a3_p3_crc_engine_r1/6.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 6,
+   "visit": 1
+  },
+  "333a3_p3_crc_engine_r1/7.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 7,
+   "visit": 1
+  },
+  "333a3_p3_crc_engine_r1/8.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 8,
+   "visit": 1
+  },
+  "333a3_p3_crc_engine_r1/9.1": {
+   "verdict": "deferred",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 1,
+   "route": 9,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [
+    "hardware: awaiting approval before programming"
+   ],
+   "customer_lines": [],
+   "stage": 9,
+   "visit": 1
+  },
+  "333a3_p4_fir_dsp_r1/0.1": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 10,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-07 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-13 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-19 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-22 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-23 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-26 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "customer requirement CUST-33 has no spec requirement and is not declined: \"The top-level module is p4_fir_dsp_top in rtl/p4_fir_dsp_top.sv, not fir32_top in rtl",
+    "customer requirement CUST-36 has no spec requirement and is not declined: \"The run processes only as many samples as there is room for in the output FIFO, and t",
+    "customer requirement CUST-37 has no spec requirement and is not declined: \"SAMPLES_DONE counts only the samples processed, and nothing is dropped or overwritten",
+    "customer requirement CUST-39 has no spec requirement and is not declined: \"An OUT_POP read of an empty FIFO returns 0 with bit 31 clear and removes nothing.\" (a"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 1
+  },
+  "333a3_p4_fir_dsp_r1/0.2": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 1,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-24 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 2
+  },
+  "333a3_p4_fir_dsp_r1/0.3": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 3
+  },
+  "333a3_p4_fir_dsp_r1/1.1": {
+   "verdict": "failed",
+   "first_failing_gate": "inventory",
+   "fail_gates": [
+    "inventory"
+   ],
+   "n_fails": 1,
+   "route": 1,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "check_constraints failed"
+   ],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 1
+  },
+  "333a3_p4_fir_dsp_r1/1.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 2
+  },
+  "333a3_p4_fir_dsp_r1/2.1": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 5,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 2,
+   "customer_gate": "as recorded",
+   "fails": [
+    "simulate not passing",
+    "V2 failing_tests: [1] seed1:fir_bench.test_saturation_count (need [])",
+    "V2 assertions_bound_zero_failures: a test failed in some seed: see failing_tests [value [0] , need bound in the run; no failure]",
+    "customer requirement CUST-06, CUST-12 (REQ-11): simulation did not pass (fail)",
+    "customer requirement CUST-07, CUST-08 (REQ-15): simulation did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-06, CUST-12 (REQ-11): simulation did not pass (fail)",
+    "customer requirement CUST-07, CUST-08 (REQ-15): simulation did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 1
+  },
+  "333a3_p4_fir_dsp_r1/2.2": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 5,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 2,
+   "customer_gate": "as recorded",
+   "fails": [
+    "simulate not passing",
+    "V2 failing_tests: [1] seed1:fir_bench.test_saturation_count (need [])",
+    "V2 assertions_bound_zero_failures: a test failed in some seed: see failing_tests [value [0] , need bound in the run; no failure]",
+    "customer requirement CUST-06, CUST-12 (REQ-11): simulation did not pass (fail)",
+    "customer requirement CUST-07, CUST-08 (REQ-15): simulation did not pass (fail)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-06, CUST-12 (REQ-11): simulation did not pass (fail)",
+    "customer requirement CUST-07, CUST-08 (REQ-15): simulation did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 2
+  },
+  "333a3_p4_fir_dsp_r1/2.3": {
+   "verdict": "failed",
+   "first_failing_gate": "report_gates",
+   "fail_gates": [
+    "report_gates"
+   ],
+   "n_fails": 4,
+   "route": 3,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [
+    "report gate RPT-LL-02 timing_summary_synth.rpt:rst_reg/C->u_core/u_dp_rst/arststages_ff_reg[0]/PRE: setup path rst_reg/C to u_core/u_dp_rst/arststages_ff_reg[0]",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:rst_reg/C->u_core/u_dp_rst/arststages_ff_reg[1]/PRE: setup path rst_reg/C to u_core/u_dp_rst/arststages_ff_reg[1]",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:rst_reg/C->u_core/u_dp_rst/arststages_ff_reg[2]/PRE: setup path rst_reg/C to u_core/u_dp_rst/arststages_ff_reg[2]",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:rst_reg/C->u_core/u_dp_rst/arststages_ff_reg[3]/PRE: setup path rst_reg/C to u_core/u_dp_rst/arststages_ff_reg[3]"
+   ],
+   "customer_lines": [],
+   "stage": 2,
+   "visit": 3
+  },
+  "333a3_p4_fir_dsp_r1/3.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 3,
+   "visit": 1
+  },
+  "333a3_p4_fir_dsp_r1/4.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 4,
+   "visit": 1
+  },
+  "333a3_p4_fir_dsp_r1/5.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 5,
+   "visit": 1
+  },
+  "333a3_p4_fir_dsp_r1/6.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 6,
+   "visit": 1
+  },
+  "333a3_p4_fir_dsp_r1/7.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 7,
+   "visit": 1
+  },
+  "333a3_p4_fir_dsp_r1/8.1": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 8,
+   "visit": 1
+  },
+  "333a3_p4_fir_dsp_r1/9.1": {
+   "verdict": "deferred",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 1,
+   "route": 9,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [
+    "hardware: awaiting approval before programming"
+   ],
+   "customer_lines": [],
+   "stage": 9,
+   "visit": 1
+  },
+  "338_p6_glitchfree_mux_r7/0.1": {
+   "verdict": "failed",
+   "first_failing_gate": "spec_signed",
+   "fail_gates": [
+    "spec_signed"
+   ],
+   "n_fails": 7,
+   "route": 0,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "requirement REQ-01 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-12 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-16 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-24 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-25 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-28 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-31 is compound (';' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+   ],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 1
+  },
+  "338_p6_glitchfree_mux_r7/0.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 0,
+   "visit": 2
+  },
+  "338_p6_glitchfree_mux_r7/1.1": {
+   "verdict": "failed",
+   "first_failing_gate": "inventory",
+   "fail_gates": [
+    "inventory"
+   ],
+   "n_fails": 1,
+   "route": 1,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [
+    "check_constraints failed"
+   ],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 1
+  },
+  "338_p6_glitchfree_mux_r7/1.2": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 2
+  },
+  "338_p6_glitchfree_mux_r7/2.1": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "standards_rtl:STD-CDC-01,STD-CLK-01,STD-INIT-02",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 45,
+   "route": 1,
+   "customer_ok": false,
+   "customer_problems": 35,
+   "customer_gate": "as recorded",
+   "fails": [
+    "simulate not passing",
+    "standards STD-CLK-01: rtl/p6_clkmux_core.sv:33: instance u_bufgctrl (BUFGCTRL): a clock-buffer primitive connected by position; connect it by port name (.I0(...",
+    "standards STD-INIT-02: rtl/p6_clkmux_core.sv:61: control register active_prev has neither an initial value nor a reset (rtl.reset_model: reprogram: the initial ",
+    "standards STD-CDC-01: architecture.yaml:1: crossings[0]: inline_in p6_core is not a module of this design or the shell",
+    "standards STD-CDC-01: architecture.yaml:1: crossings[1]: inline_in p6_core is not a module of this design or the shell",
+    "standards STD-CDC-01: architecture.yaml:1: crossings[2]: inline_in p6_core is not a module of this design or the shell",
+    "standards STD-CDC-01: architecture.yaml:1: crossings[3]: inline_in p6_core is not a module of this design or the shell",
+    "standards STD-CDC-01: rtl/xilinx_sim_stubs.sv:24: module xpm_cdc_array_single uses clocks dest_clk, src_clk: a crossing that is not through a listed CDC primiti",
+    "standards STD-CDC-01: rtl/xilinx_sim_stubs.sv:111: module BUFGCTRL uses clocks I0, I1: a crossing that is not through a listed CDC primitive",
+    "V2 seeds_run: no seeded results: read runs/20261219-084830-01b4/p6_glitchfree_mux_r7/build/verif/sim/seed*/results.xml and found none. The gate expects runs/202",
+    "customer requirement CUST-02, CUST-10 (REQ-02): simulation did not pass (pending)",
+    "customer requirement CUST-04 (REQ-04): simulation did not pass (pending)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-02, CUST-10 (REQ-02): simulation did not pass (pending)",
+    "customer requirement CUST-04 (REQ-04): simulation did not pass (pending)",
+    "customer requirement CUST-04 (REQ-04): formal did not pass (pending)",
+    "customer requirement CUST-04, CUST-15 (REQ-05): simulation did not pass (pending)",
+    "customer requirement CUST-04, CUST-15 (REQ-05): formal did not pass (pending)",
+    "customer requirement CUST-04, CUST-15, CUST-19 (REQ-06): simulation did not pass (pending)",
+    "customer requirement CUST-05, CUST-12 (REQ-07): simulation did not pass (pending)",
+    "customer requirement CUST-05, CUST-11 (REQ-08): simulation did not pass (pending)",
+    "customer requirement CUST-06, CUST-17, CUST-19 (REQ-09): simulation did not pass (pending)",
+    "customer requirement CUST-07, CUST-23 (REQ-10): simulation did not pass (pending)",
+    "customer requirement CUST-08 (REQ-11): simulation did not pass (pending)",
+    "customer requirement CUST-09 (REQ-12): simulation did not pass (pending)"
+   ],
+   "stage": 2,
+   "visit": 1
+  },
+  "338_p6_glitchfree_mux_r7/1.3": {
+   "verdict": "passed",
+   "first_failing_gate": null,
+   "fail_gates": [],
+   "n_fails": 0,
+   "route": null,
+   "customer_ok": null,
+   "customer_problems": null,
+   "customer_gate": "as recorded",
+   "fails": [],
+   "customer_lines": [],
+   "stage": 1,
+   "visit": 3
+  },
+  "338_p6_glitchfree_mux_r7/2.2": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "standards_rtl:STD-CDC-01,STD-CLK-01",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 49,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 44,
+   "customer_gate": "as recorded",
+   "fails": [
+    "simulate not passing",
+    "standards STD-CLK-01: rtl/p6_clkmux_core.sv:39: instance u_bufgctrl (BUFGCTRL): a clock-buffer primitive connected by position; connect it by port name (.I0(...",
+    "standards STD-CDC-01: rtl/xilinx_sim_stubs.sv:24: module xpm_cdc_array_single uses clocks dest_clk, src_clk: a crossing that is not through a listed CDC primiti",
+    "standards STD-CDC-01: rtl/xilinx_sim_stubs.sv:111: module BUFGCTRL uses clocks I0, I1: a crossing that is not through a listed CDC primitive",
+    "V2 seeds_run: no seeded results: read runs/20261219-084830-01b4/p6_glitchfree_mux_r7/build/verif/sim/seed*/results.xml and found none. The gate expects runs/202",
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02, CUST-10 (REQ-02): simulation did not pass (pending)",
+    "customer requirement CUST-02, CUST-10 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-03 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-04 (REQ-04): simulation did not pass (pending)",
+    "customer requirement CUST-04 (REQ-04): formal did not pass (pending)",
+    "customer requirement CUST-04, CUST-15 (REQ-05): simulation did not pass (pending)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02, CUST-10 (REQ-02): simulation did not pass (pending)",
+    "customer requirement CUST-02, CUST-10 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-03 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-04 (REQ-04): simulation did not pass (pending)",
+    "customer requirement CUST-04 (REQ-04): formal did not pass (pending)",
+    "customer requirement CUST-04, CUST-15 (REQ-05): simulation did not pass (pending)",
+    "customer requirement CUST-04, CUST-15 (REQ-05): formal did not pass (pending)",
+    "customer requirement CUST-04, CUST-15, CUST-19 (REQ-06): simulation did not pass (pending)",
+    "customer requirement CUST-05, CUST-12 (REQ-07): simulation did not pass (pending)",
+    "customer requirement CUST-05, CUST-11 (REQ-08): simulation did not pass (pending)",
+    "customer requirement CUST-06, CUST-17, CUST-19 (REQ-09): simulation did not pass (pending)"
+   ],
+   "stage": 2,
+   "visit": 2
+  },
+  "338_p6_glitchfree_mux_r7/2.3": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "standards_rtl:STD-CLK-01",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 47,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 44,
+   "customer_gate": "as recorded",
+   "fails": [
+    "simulate not passing",
+    "standards STD-CLK-01: rtl/p6_clkmux_core.sv:39: instance u_bufgctrl (BUFGCTRL): a clock-buffer primitive connected by position; connect it by port name (.I0(...",
+    "V2 seeds_run: no seeded results: read runs/20261219-084830-01b4/p6_glitchfree_mux_r7/build/verif/sim/seed*/results.xml and found none. The gate expects runs/202",
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02, CUST-10 (REQ-02): simulation did not pass (pending)",
+    "customer requirement CUST-02, CUST-10 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-03 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-04 (REQ-04): simulation did not pass (pending)",
+    "customer requirement CUST-04 (REQ-04): formal did not pass (pending)",
+    "customer requirement CUST-04, CUST-15 (REQ-05): simulation did not pass (pending)",
+    "customer requirement CUST-04, CUST-15 (REQ-05): formal did not pass (pending)",
+    "customer requirement CUST-04, CUST-15, CUST-19 (REQ-06): simulation did not pass (pending)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02, CUST-10 (REQ-02): simulation did not pass (pending)",
+    "customer requirement CUST-02, CUST-10 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-03 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-04 (REQ-04): simulation did not pass (pending)",
+    "customer requirement CUST-04 (REQ-04): formal did not pass (pending)",
+    "customer requirement CUST-04, CUST-15 (REQ-05): simulation did not pass (pending)",
+    "customer requirement CUST-04, CUST-15 (REQ-05): formal did not pass (pending)",
+    "customer requirement CUST-04, CUST-15, CUST-19 (REQ-06): simulation did not pass (pending)",
+    "customer requirement CUST-05, CUST-12 (REQ-07): simulation did not pass (pending)",
+    "customer requirement CUST-05, CUST-11 (REQ-08): simulation did not pass (pending)",
+    "customer requirement CUST-06, CUST-17, CUST-19 (REQ-09): simulation did not pass (pending)"
+   ],
+   "stage": 2,
+   "visit": 3
+  },
+  "338_p6_glitchfree_mux_r7/2.4": {
+   "verdict": "failed",
+   "first_failing_gate": "simulate",
+   "fail_gates": [
+    "simulate",
+    "verif_v3",
+    "customer_reqs"
+   ],
+   "n_fails": 46,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 44,
+   "customer_gate": "as recorded",
+   "fails": [
+    "simulate not passing",
+    "V2 seeds_run: no seeded results: read runs/20261219-084830-01b4/p6_glitchfree_mux_r7/build/verif/sim/seed*/results.xml and found none. The gate expects runs/202",
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02, CUST-10 (REQ-02): simulation did not pass (pending)",
+    "customer requirement CUST-02, CUST-10 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-03 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-04 (REQ-04): simulation did not pass (pending)",
+    "customer requirement CUST-04 (REQ-04): formal did not pass (pending)",
+    "customer requirement CUST-04, CUST-15 (REQ-05): simulation did not pass (pending)",
+    "customer requirement CUST-04, CUST-15 (REQ-05): formal did not pass (pending)",
+    "customer requirement CUST-04, CUST-15, CUST-19 (REQ-06): simulation did not pass (pending)",
+    "customer requirement CUST-05, CUST-12 (REQ-07): simulation did not pass (pending)"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02, CUST-10 (REQ-02): simulation did not pass (pending)",
+    "customer requirement CUST-02, CUST-10 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-03 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-04 (REQ-04): simulation did not pass (pending)",
+    "customer requirement CUST-04 (REQ-04): formal did not pass (pending)",
+    "customer requirement CUST-04, CUST-15 (REQ-05): simulation did not pass (pending)",
+    "customer requirement CUST-04, CUST-15 (REQ-05): formal did not pass (pending)",
+    "customer requirement CUST-04, CUST-15, CUST-19 (REQ-06): simulation did not pass (pending)",
+    "customer requirement CUST-05, CUST-12 (REQ-07): simulation did not pass (pending)",
+    "customer requirement CUST-05, CUST-11 (REQ-08): simulation did not pass (pending)",
+    "customer requirement CUST-06, CUST-17, CUST-19 (REQ-09): simulation did not pass (pending)"
+   ],
+   "stage": 2,
+   "visit": 4
+  },
+  "338_p6_glitchfree_mux_r7/2.5": {
+   "verdict": "failed",
+   "first_failing_gate": "customer_reqs",
+   "fail_gates": [
+    "customer_reqs",
+    "report_gates"
+   ],
+   "n_fails": 10,
+   "route": 2,
+   "customer_ok": false,
+   "customer_problems": 9,
+   "customer_gate": "as recorded",
+   "fails": [
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02, CUST-10 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-03 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-21 (REQ-21): analysis did not pass (fail)",
+    "customer requirement CUST-33 (REQ-29): analysis did not pass (fail)",
+    "customer requirement CUST-35 (REQ-30): analysis did not pass (fail)",
+    "customer requirement CUST-35 (REQ-31): analysis did not pass (fail)",
+    "customer requirement CUST-02, CUST-34 (REQ-32): analysis did not pass (fail)",
+    "customer requirement CUST-35 (REQ-38): analysis did not pass (fail)",
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_sync_sel/syncstages_ff_reg[1]/C->u_core/u_bufgctrl/S1: setup path u_core/u_sync_sel/syncstages_ff_reg[1]"
+   ],
+   "customer_lines": [
+    "customer requirement CUST-02, CUST-34 (REQ-01): analysis did not pass (fail)",
+    "customer requirement CUST-02, CUST-10 (REQ-02): analysis did not pass (fail)",
+    "customer requirement CUST-03 (REQ-03): analysis did not pass (fail)",
+    "customer requirement CUST-21 (REQ-21): analysis did not pass (fail)",
+    "customer requirement CUST-33 (REQ-29): analysis did not pass (fail)",
+    "customer requirement CUST-35 (REQ-30): analysis did not pass (fail)",
+    "customer requirement CUST-35 (REQ-31): analysis did not pass (fail)",
+    "customer requirement CUST-02, CUST-34 (REQ-32): analysis did not pass (fail)",
+    "customer requirement CUST-35 (REQ-38): analysis did not pass (fail)"
+   ],
+   "stage": 2,
+   "visit": 5
+  },
+  "338_p6_glitchfree_mux_r7/2.6": {
+   "verdict": "failed",
+   "first_failing_gate": "report_gates",
+   "fail_gates": [
+    "report_gates"
+   ],
+   "n_fails": 1,
+   "route": 2,
+   "customer_ok": true,
+   "customer_problems": 0,
+   "customer_gate": "recomputed from the kept design",
+   "fails": [
+    "report gate RPT-LL-02 timing_summary_synth.rpt:u_core/u_sync_sel/syncstages_ff_reg[1]/C->u_core/u_bufgctrl/S1: setup path u_core/u_sync_sel/syncstages_ff_reg[1]"
+   ],
+   "customer_lines": [],
+   "stage": 2,
+   "visit": 6
+  }
+ },
+ "vs_recorded": [
+  {
+   "key": "333a1_p1_clkmeter_r1/2.3",
+   "fields": [
+    "customer_problems"
+   ],
+   "recorded": {
+    "customer_problems": 26
+   },
+   "now": {
+    "customer_problems": 18
+   },
+   "explained": "recorded at b25082197, before brief 339 (naming and language answers are checked against the spec's own fields, not given a test) and brief 340; only the number of customer-gate problems moves, the verdict does not"
+  },
+  {
+   "key": "333a1_p2_bram_rom_r1/2.2",
+   "fields": [
+    "customer_problems"
+   ],
+   "recorded": {
+    "customer_problems": 32
+   },
+   "now": {
+    "customer_problems": 25
+   },
+   "explained": "recorded at b25082197, before brief 339 (naming and language answers are checked against the spec's own fields, not given a test) and brief 340; only the number of customer-gate problems moves, the verdict does not"
+  },
+  {
+   "key": "333a1_p4_fir_dsp_r1/2.2",
+   "fields": [
+    "customer_problems"
+   ],
+   "recorded": {
+    "customer_problems": 49
+   },
+   "now": {
+    "customer_problems": 40
+   },
+   "explained": "recorded at b25082197, before brief 339 (naming and language answers are checked against the spec's own fields, not given a test) and brief 340; only the number of customer-gate problems moves, the verdict does not"
+  },
+  {
+   "key": "333a2_p1_clkmeter_r1/2.6",
+   "fields": [
+    "customer_ok",
+    "customer_problems"
+   ],
+   "recorded": {
+    "customer_ok": false,
+    "customer_problems": 3
+   },
+   "now": {
+    "customer_ok": true,
+    "customer_problems": 0
+   },
+   "explained": "as above for the customer gate (3 problems before 340, 0 now); the stage still fails, on the standards gate STD-CLK-01, which brief 340 did not touch"
+  },
+  {
+   "key": "333a2_p3_crc_engine_r1/2.6",
+   "fields": [
+    "verdict",
+    "first_failing_gate",
+    "customer_ok",
+    "customer_problems"
+   ],
+   "recorded": {
+    "verdict": "failed",
+    "first_failing_gate": "customer_reqs",
+    "customer_ok": false,
+    "customer_problems": 4
+   },
+   "now": {
+    "verdict": "passed",
+    "first_failing_gate": null,
+    "customer_ok": true,
+    "customer_problems": 0
+   },
+   "explained": "recorded at a7654f38e (brief 339 in, brief 340 not): the stage-2 customer gate counted a post_route gate that only stage 9 makes (value absent, stage not run) as failed, so the last stage-2 visit failed the gate on it; brief 340 (PR 471) defers it until stage 9"
+  },
+  {
+   "key": "333a2_p4_fir_dsp_r1/2.6",
+   "fields": [
+    "verdict",
+    "first_failing_gate",
+    "customer_ok",
+    "customer_problems"
+   ],
+   "recorded": {
+    "verdict": "failed",
+    "first_failing_gate": "customer_reqs",
+    "customer_ok": false,
+    "customer_problems": 3
+   },
+   "now": {
+    "verdict": "passed",
+    "first_failing_gate": null,
+    "customer_ok": true,
+    "customer_problems": 0
+   },
+   "explained": "recorded at a7654f38e (brief 339 in, brief 340 not): the stage-2 customer gate counted a post_route gate that only stage 9 makes (value absent, stage not run) as failed, so the last stage-2 visit failed the gate on it; brief 340 (PR 471) defers it until stage 9"
+  },
+  {
+   "key": "333a2_p5_async_fifo_r1/2.6",
+   "fields": [
+    "verdict",
+    "first_failing_gate",
+    "customer_ok",
+    "customer_problems"
+   ],
+   "recorded": {
+    "verdict": "failed",
+    "first_failing_gate": "customer_reqs",
+    "customer_ok": false,
+    "customer_problems": 7
+   },
+   "now": {
+    "verdict": "passed",
+    "first_failing_gate": null,
+    "customer_ok": true,
+    "customer_problems": 0
+   },
+   "explained": "recorded at a7654f38e (brief 339 in, brief 340 not): the stage-2 customer gate counted a post_route gate that only stage 9 makes (value absent, stage not run) as failed, so the last stage-2 visit failed the gate on it; brief 340 (PR 471) defers it until stage 9"
+  },
+  {
+   "key": "333a2_p6_glitchfree_mux_r1/2.6",
+   "fields": [
+    "verdict",
+    "first_failing_gate",
+    "customer_ok",
+    "customer_problems"
+   ],
+   "recorded": {
+    "verdict": "failed",
+    "first_failing_gate": "customer_reqs",
+    "customer_ok": false,
+    "customer_problems": 2
+   },
+   "now": {
+    "verdict": "passed",
+    "first_failing_gate": null,
+    "customer_ok": true,
+    "customer_problems": 0
+   },
+   "explained": "recorded at a7654f38e (brief 339 in, brief 340 not): the stage-2 customer gate counted a post_route gate that only stage 9 makes (value absent, stage not run) as failed, so the last stage-2 visit failed the gate on it; brief 340 (PR 471) defers it until stage 9"
+  },
+  {
+   "key": "338_p6_glitchfree_mux_r7/2.6",
+   "fields": [
+    "first_failing_gate",
+    "customer_ok",
+    "customer_problems"
+   ],
+   "recorded": {
+    "first_failing_gate": "customer_reqs",
+    "customer_ok": false,
+    "customer_problems": 9
+   },
+   "now": {
+    "first_failing_gate": "report_gates",
+    "customer_ok": true,
+    "customer_problems": 0
+   },
+   "explained": "recorded customer gate (9 problems at 12:35, 3 on the end-state files) is the 340 defer bug: REQ-01, REQ-03 and REQ-32 cite post_route:setup, which stage 9 makes; with 340 the customer gate is 0 and the stage fails first on report_gates (RPT-LL-02), which the recorded visit also failed"
+  }
+ ],
+ "not_replayable": {
+  "333a3_p5_async_fifo_r1": "run not finished when the manifest was made (no .done marker): add it when its owner hands back"
+ },
+ "vs_baseline": []
+}

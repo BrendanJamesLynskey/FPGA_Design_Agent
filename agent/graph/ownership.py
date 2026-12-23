@@ -25,11 +25,30 @@ WHO = ("owner", "agent", "auto")
 IGNORED = ("BUILD_NOTE.md", "REQUIREMENTS_REPORT.md", "REQUIREMENTS_NEEDED.md")      # files the harness writes itself (brief 210)
 
 
-def hand_edits(design: Path, last_manifest: dict[str, str]) -> list[str]:
-    """Files added, removed or changed since the agent's last snapshot, outside the files the review itself writes."""
+HARNESS_WRITES = "paused_record_files.json"
+
+
+def save_harness_writes(run_dir: Path, before: dict[str, str], after: dict[str, str]) -> None:
+    """Brief 348: the files the harness itself wrote while the run was paused (the paused-run record's DOC step writes README, AGENT.md, handover.yaml, docs/),
+    with the hash it left each at (None: it removed it). The review's resume must not read them as the owner's hand edits: it did, turned the owner's
+    approval into "asked for changes", and the board was never offered (333-rate, 21 Dec)."""
+    rows = {p: after.get(p) for p in sorted(set(before) | set(after)) if before.get(p) != after.get(p)}
+    (run_dir / HARNESS_WRITES).write_text(json.dumps(rows, indent=1))
+
+
+def load_harness_writes(run_dir: Path) -> dict[str, str | None]:
+    try:
+        return json.loads((run_dir / HARNESS_WRITES).read_text())
+    except (OSError, ValueError):
+        return {}
+
+
+def hand_edits(design: Path, last_manifest: dict[str, str], harness: dict[str, str | None] | None = None) -> list[str]:
+    """Files added, removed or changed since the agent's last snapshot, outside the files the review itself writes. ``harness``: files the harness wrote
+    during the pause, with their hash: a file still at that hash is not a hand edit (a later change to it still is)."""
     now = manifest(design)
     paths = sorted(p for p in set(now) | set(last_manifest) if now.get(p) != last_manifest.get(p))
-    return [p for p in paths if p not in IGNORED and not p.startswith("build/")]
+    return [p for p in paths if p not in IGNORED and not p.startswith("build/") and not (harness and p in harness and now.get(p) == harness[p])]
 
 
 def load(design: Path) -> list[dict[str, Any]]:

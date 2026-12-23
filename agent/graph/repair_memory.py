@@ -29,9 +29,9 @@ PROVENANCE = "agent-repair"
 MAX_INJECT = 3
 DIFF_LINES = 30                 # lines of unified diff kept per record
 DIFF_CHARS = 1800
-SNAP_FILES = ("model.py", "build.yaml", "design.xdc", "architecture.yaml", "spec.yaml")
+SNAP_FILES = ("model.py", "build.yaml", "design.xdc", "design.sdc", "architecture.yaml", "spec.yaml")
 SNAP_DIRS = ("rtl", "tests", "verif", "lint")
-TEXT_SUFFIX = (".sv", ".v", ".vh", ".svh", ".vhd", ".vhdl", ".py", ".yaml", ".yml", ".xdc", ".vlt", ".md", ".json", ".txt", "")
+TEXT_SUFFIX = (".sv", ".v", ".vh", ".svh", ".vhd", ".vhdl", ".py", ".yaml", ".yml", ".xdc", ".sdc", ".vlt", ".md", ".json", ".txt", "")
 GATE_ROLE = {"lint": "rtl", "standards": "rtl", "constants": "rtl", "report_gates": "rtl", "simulate": "rtl", "contract": "model", "verif": "tests"}
 
 _PATHNUM = re.compile(r"(?:[\w./-]+/)?[\w.-]+\.(?:sv|v|vh|svh|vhd|py|yaml|xdc|md|tcl|vlt)(?::\d+(?::\d+)?)?:?")
@@ -109,6 +109,8 @@ def sim_keys(sim: dict[str, Any]) -> list[dict[str, str]]:
     ff = sim.get("first_failure") or {}
     if fc.get("kind") == "sim_stop":
         return [_key("simulate", "SIM-STOP", fc.get("class") or "stop", fc.get("message") or "")]
+    if sim.get("kind") == "time_limit":                    # brief 355: the cross-check ran out of time; nothing disagreed
+        return [_key("simulate", "SIM-TIME-LIMIT", "cap", str(sim.get("text") or ""))]
     from agent.graph.repair import classify_sim
     _role, kind = classify_sim(ff, str(sim.get("text") or "")) if (ff or sim.get("text")) else ("rtl", "mismatch")
     msgs = [*ff.get("cause", []), *ff.get("message", [])]

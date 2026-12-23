@@ -58,6 +58,19 @@ STATUS). Errors return data 0.
    while the shell is still sending a response are discarded.
 5. Every error above is counted in STATUS.
 
+## Parameters
+
+`fpga_shell`'s parameters belong to the shell. The top module declares them only to pass them on, and a design never uses one for its own behaviour: benches make the first two small so that
+the link runs fast, and that must not alter what the design does. Declare a separate parameter for any limit of the design (rule `STD-SHELL-01`).
+
+| Parameter | What it is for |
+|---|---|
+| `CLKS_PER_BIT` | clocks per bit of this serial link |
+| `TIMEOUT_CYCLES` | the wait after which the serial link gives up on a half-received frame (rule 2 above) |
+| `DESIGN_ID` | the value the DESIGN_ID register reads |
+| `BUILD_STAMP` | the value the BUILD_STAMP register reads; the flow sets it for each build |
+| `SIM_BUILD_ID` | the value the BUILD_ID register reads in simulation |
+
 ## Registers
 
 | ADDR | Name | Access | Value |

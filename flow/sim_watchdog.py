@@ -10,6 +10,8 @@ time, whether simulation time was still advancing, and the log's tail; it then e
 
 Brief 340: ``--stall S`` also stops the command when the newest simulation time in the log has not changed for S seconds of wall time (counted from
 the first time the log shows one, so a long build is not a stall); the line's ``reason`` is ``stalled`` then and ``cap`` when the limit passed.
+Brief 355: the line also says how long the simulation time had been unchanged (``quiet_s``), the longest such silence the run had come out of before
+(``longest_quiet_s``), and the cocotb tests that had already failed in the log that was cut (``failed``, ``failed_text``).
 ``--progress FILE`` is the heartbeat: every sample that shows a new simulation time rewrites FILE with the time, the running test and the wall seconds. Standard library only: it runs
 inside the sandbox image, which mounts ``flow/`` read-only.
 """
@@ -27,6 +29,8 @@ import sys
 import time
 
 _TIME = re.compile(r"^\s*([0-9]+(?:\.[0-9]+)?)(fs|ps|ns|us|ms|s)\s+(?:DEBUG|INFO|WARNING|ERROR|CRITICAL)\b")
+_ANSI = re.compile(r"\x1b\[[0-9;]*m")
+_FAILED = re.compile(r"cocotb\.regression\s+(\S+)\s+failed\b(?! as expected)")
 _RUNNING = re.compile(r"cocotb\.regression\s+running\s+(\S+)\s+\((\d+)/(\d+)\)")
 _NS = {"fs": 1e-6, "ps": 1e-3, "ns": 1.0, "us": 1e3, "ms": 1e6, "s": 1e9}
 
@@ -44,6 +48,14 @@ def parse_sim_log(text: str) -> dict:
     return {"test": test, "sim_time_ns": last_ns, "tail": "\n".join(text.splitlines()[-12:])}
 
 
+def failed_tests(text: str, limit: int = 3000) -> tuple[list[str], str]:
+    """Brief 355: the cocotb tests that had already failed in a log cut before its end (cocotb reports a failure when the test ends, the run's exit code comes only at
+    the end of the simulation), and the log lines of the first one."""
+    lines = _ANSI.sub("", text).splitlines()
+    hits = [(i, m.group(1)) for i, l in enumerate(lines) for m in [_FAILED.search(l)] if m]
+    return [t for _, t in hits], ("\n".join(lines[hits[0][0]:hits[0][0] + 30])[:limit] if hits else "")
+
+
 def newest_log(root: str) -> str | None:
     logs = glob.glob(os.path.join(root, "build", "**", "sim.log"), recursive=True)
     return max(logs, key=os.path.getmtime) if logs else None
@@ -55,7 +67,8 @@ def sample(root: str) -> dict:
         return {"test": None, "sim_time_ns": None, "tail": "", "log": None}
     try:
         with open(f, errors="replace") as fh:
-            return {**parse_sim_log(fh.read()), "log": f}
+            text = fh.read()
+            return {**parse_sim_log(text), "log": f, "text": text}
     except OSError:
         return {"test": None, "sim_time_ns": None, "tail": "", "log": f}
 
@@ -74,7 +87,7 @@ def main(argv: list[str] | None = None) -> int:
         cmd = [sys.executable, *cmd[1:]]               # the host's interpreter path means nothing inside the sandbox
     proc = subprocess.Popen(cmd, start_new_session=True)
     t0, history = time.monotonic(), []
-    last_ns, last_change, reason = None, None, "cap"
+    last_ns, last_change, reason, longest_quiet = None, None, "cap", 0.0
     while True:
         try:
             return proc.wait(timeout=a.heartbeat)
@@ -84,6 +97,8 @@ def main(argv: list[str] | None = None) -> int:
         smp = sample(a.root)
         history.append((now, smp.get("sim_time_ns")))
         if smp.get("sim_time_ns") is not None and smp["sim_time_ns"] != last_ns:
+            if last_change is not None:
+                longest_quiet = max(longest_quiet, now - last_change)
             last_ns, last_change = smp["sim_time_ns"], now
             if a.progress:
                 try:
@@ -105,8 +120,10 @@ def main(argv: list[str] | None = None) -> int:
     except ProcessLookupError:
         pass
     proc.wait()
-    print("FDA_HANG " + json.dumps({"limit_s": a.limit, "reason": reason, "wall_s": round(time.monotonic() - t0, 1), "test": snap["test"], "sim_time_ns": snap["sim_time_ns"],
-                                    "sim_time_advancing": advancing, "tail": snap["tail"]}), flush=True)
+    failed, failed_text = failed_tests(snap.get("text") or "")
+    print("\nFDA_HANG " + json.dumps({"limit_s": a.limit, "reason": reason, "wall_s": round(time.monotonic() - t0, 1), "test": snap["test"], "sim_time_ns": snap["sim_time_ns"],
+                                    "sim_time_advancing": advancing, "quiet_s": None if last_change is None else round(now - last_change, 1),
+                                    "longest_quiet_s": round(longest_quiet, 1), "failed": failed, "failed_text": failed_text, "tail": snap["tail"]}), flush=True)
     return 124
 
 

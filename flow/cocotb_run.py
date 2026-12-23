@@ -7,6 +7,9 @@ Every RTL test in the repo goes through :func:`run`, so CI and a local
 from __future__ import annotations
 
 import copy
+import functools
+import inspect
+import json
 import os
 import re
 import shutil
@@ -132,9 +135,40 @@ class LockstepDone(BaseException):
     build (top level, sources, parameters); the harness bench ran instead of the design's tests and nothing else in the entry may run."""
 
 
+def _journal(event: str, unit: dict, **kw: object) -> None:
+    f = os.environ.get("FDA_SIM_JOURNAL")
+    if f:
+        p = Path(f) if Path(f).is_absolute() else ROOT / f
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("a") as fh:
+            fh.write(json.dumps({"event": event, "unit": unit, **kw}) + "\n")
+
+
+def journalled(fn):
+    """Brief 355: with ``$FDA_SIM_JOURNAL`` set (by the agent's ``simulate`` tool) each simulator run writes one row when it starts and one when it ends, with its seed
+    and whether it passed, so a run that a time limit cuts still says what it had finished (agent/core/cross_check.py). Unset, nothing changes."""
+    sig = inspect.signature(fn)
+
+    @functools.wraps(fn)
+    def wrapper(*a, **k):
+        b = sig.bind(*a, **k)
+        b.apply_defaults()
+        unit = {x: b.arguments[x] for x in ("name", "test_module", "testcase", "seed")}
+        _journal("start", unit)
+        ok = False
+        try:
+            res = fn(*a, **k)
+            ok = True
+            return res
+        finally:
+            _journal("end", unit, ok=ok)
+    return wrapper
+
+
 SIM_ROOT = Path(os.environ.get("FDA_SIM_BUILD_ROOT") or ROOT / "build" / "sim")   # concurrent runs of one test (brief 88) set their own
 
 
+@journalled
 def run(name: str, toplevel: str, sources: list[Path], test_module: str, test_dir: Path,
         parameters: dict[str, object] | None = None, testcase: str | list[str] | None = None,
         seed: int | None = None, build_root: Path | None = None, extra_env: dict[str, str] | None = None,
