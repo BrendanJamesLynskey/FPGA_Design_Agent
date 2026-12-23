@@ -2,8 +2,8 @@
 
 A design can ask the flow for a MicroBlaze V system and give it a program. The system is a component the maintainers own
 ([flow/softcpu](../flow/softcpu)): a design chooses and parameterises it and writes no block-design Tcl, so no design-written Tcl
-runs in Vivado. Built and simulated for `xc7a100tcsg324-1` (Nexys A7-100T) with Vivado 2026.1; nothing here has been run on a board,
-and the repository's agent does not use these keys yet.
+runs in Vivado. Built and simulated for `xc7a100tcsg324-1` (Nexys A7-100T) with Vivado 2026.1; nothing here has been run on a board.
+The agent can use these keys ([In the agent](#in-the-agent)); no live model has been run on such a task.
 
 ## build.yaml
 
@@ -76,6 +76,51 @@ and of the memory image. `build/<variant>/<top>.bit` holds the program; `<top>.n
 
 A change of a C file, the linker script or a `soc:` parameter changes the build stamp, so an earlier build is not reused; only a
 parameter or component change synthesises the processor again.
+
+## In the agent
+
+Brief 337B2. No existing design changes: everything below starts only for a design with `soc:` in build.yaml, and the Designer only hears about it
+in a run started with `--soc on` (which needs the private prompts `graph/run/soc_note` and `graph/run/prompt_firmware` in the prompts pin).
+
+| Step | Who | What |
+|---|---|---|
+| Stage 1 and 2 | Designer | writes `soc:`, `firmware:` and the top; never `fw/` |
+| Stage 2, after the Designer | code | writes `build/soc/interface.md` and `fda_soc.h` from `soc:` |
+| Stage 2 | Firmware writer (the Designer's model) | reads the specification, the architecture and the sheet; writes `fw/` only; tool `compile_firmware` |
+| Every `simulate` | code | compiles the program again, builds the design with the behavioural model; a program that does not compile fails the simulation |
+| A failed comparison | code | runs the maintainers' known-good program on the same RTL to decide who repairs |
+
+`compile_firmware` returns the compiler's errors, the size against the memory and the three image checks. The compiler runs in the sandbox image
+with only the design (read-only), the output directory and the compiler mounted; without docker it does not run (`FDA_FW_HOST=1` overrides this for a
+maintainer). Before that, a source may include only a plain header name, may not use `.incbin` or `.include`, and a linker script may name no file.
+
+A program is stale when its files or a `soc:` parameter differ from those of the last compile. The simulation compiles every time and the flow's build
+compiles from the sources, so no stale program reaches a bitstream.
+
+### The behavioural model
+
+[fda_mbv_model.sv](../flow/softcpu/model/fda_mbv_model.sv) is our own RV32IM model with the block RAM, GPIO, UART Lite, timer and interrupt
+controller, written from their public descriptions. It runs in Icarus, Verilator and xsim, so the agent's own cocotb testbench works on it unchanged.
+The vendor's behavioural simulation of the block design is not a faster choice: 337A measured it at about 47 clocks/s against about 1,200 for the
+synthesised netlist. Measurements of the model are in [results/337b2](../results/337b2/README.md).
+
+It **cannot** show:
+
+* instruction timing: every instruction takes 3 clocks, so a program that only just keeps up may pass on the model and fail on the hardware;
+* bus, interrupt and reset timing, or metastability;
+* a fault in the block design itself (baud clock, parity, an interrupt not wired): the component is the maintainers' and the model replaces it;
+* any register or mode of the vendor's blocks that it does not implement (capture, PWM and cascade modes of the timer; vectored or nested
+  interrupts; debug);
+* what a netlist shows: synthesis mismatches and timing.
+
+A pass on the model is not a pass of the grader, which simulates the synthesised netlist.
+
+### Program or hardware?
+
+When a simulation comparison fails, [selftest](../flow/softcpu/selftest) (a polling program that sets a pattern on the outputs, sends `ST`, echoes
+a byte, and checks the reset button) runs on the design's own RTL, driven by the board's port names. If it fails the Designer repairs, if it passes
+the firmware writer does. It cannot see a fault in anything it does not use (a value the top feeds `gpio_i`, the timer, the interrupts), and it
+assumes bit i of `gpio_o` drives bit i of `LED`.
 
 ## Limits
 

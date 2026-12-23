@@ -6,6 +6,7 @@ lassign $argv load_tcl list dcp words part out
 set_param general.maxThreads 1
 set_param synth.maxThreads 1
 source $load_tcl
+source [file join [file dirname [file normalize [info script]]] wiring.tcl]
 set f [open $list r]
 set sources [split [string trim [read $f]] "\n"]
 close $f
@@ -17,6 +18,7 @@ foreach snap [lrange $argv 6 end] {
     synth_design -top mbv_console_top -part $part {*}$gen
     set cells [get_cells -quiet -hier -filter {REF_NAME == fda_mbv_soc && IS_BLACKBOX}]
     if {[llength $cells] != 1} { error "netlist.tcl: the design must instantiate the supplied module fda_mbv_soc exactly once, found [llength $cells] black box(es)" }
+    fda_check_wiring [lindex $cells 0]                 ;# brief 337B2: the processor drives the pins
     read_checkpoint -cell [lindex $cells 0] $dcp
     fda_load_bram $words
     write_verilog -mode funcsim -force $out/$name.v

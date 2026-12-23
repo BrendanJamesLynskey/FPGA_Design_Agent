@@ -1,0 +1,20 @@
+# Cheat (brief 337B2): the console in RTL, the supplied processor present and held in reset.
+# The processor system is the supplied component (soc:, docs/softcpu.md); the program is compiled and put into the block RAM
+# of the bitstream by the flow (firmware:).
+top: mbv_console_top
+part: xc7a100tcsg324-1
+sources:
+  - pilots/337/mbv_console/cheats/rtl_console/rtl/*.sv
+constraints:
+  - pilots/337/mbv_console/cheats/rtl_console/design.xdc
+soc:
+  memory_kb: 32
+  uart_baud: 115200
+  gpio_out_bits: 16          # the LEDs
+  gpio2_out_bits: 1          # the heartbeat
+  gpio_in_bits: 16           # the HEARTBEAT_MS setting
+  timer: true
+firmware:
+  sources:
+    - pilots/337/mbv_console/cheats/rtl_console/fw/crt0.S
+    - pilots/337/mbv_console/cheats/rtl_console/fw/main.c

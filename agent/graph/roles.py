@@ -67,6 +67,20 @@ ROLE_TOOLS = {"clarify": {"read_file", "write_file", "list_files", "search_docs"
               "rtl": None}                                      # None: whatever the stage allows
 
 
+#: brief 337B2: the firmware writer of a design with a supplied soft processor (build.yaml ``soc:``). Kept out of ROLES and ROLE_TOOLS (their hashes are in
+#: the request golden, and no other design has this role). It reads the requirements, the architecture and the generated interface sheet; it writes its program.
+EXTRA_ROLES: dict[str, dict[str, tuple[str, ...]]] = {
+    "firmware": {"read": ("spec.yaml", "ARCHITECTURE.md", "build.yaml", "build/soc/interface.md", "build/soc/fda_soc.h", "fw/*", GAP_REPORT),
+                 "write": ("fw/*", GAP_REPORT)},
+}
+EXTRA_ROLE_TOOLS = {"firmware": {"read_file", "write_file", "list_files"}}
+
+
+def tools_of(role: str):
+    """The tool names a role may call at all (None: whatever the stage allows)."""
+    return EXTRA_ROLE_TOOLS[role] if role in EXTRA_ROLE_TOOLS else ROLE_TOOLS[role]
+
+
 #: what the Verifier may read of ``@shell/`` (read-only): the frame protocol and the host classes it must import
 TESTS_SHELL_VIEW = ("PROTOCOL.md", "host/protocol.py", "host/fpga_shell.py")
 
@@ -74,7 +88,7 @@ TESTS_SHELL_VIEW = ("PROTOCOL.md", "host/protocol.py", "host/fpga_shell.py")
 class RoleJail(PathJail):
     def __init__(self, base: PathJail, role: str):
         super().__init__(base.root, base.write_deny, base.shell_root if role in ("rtl", "tests") else None)
-        self.role, self.rules = role, ROLES[role]
+        self.role, self.rules = role, EXTRA_ROLES.get(role) or ROLES[role]
         self.policy = base.policy                              # brief 102: a narrowed jail keeps the project's ownership and scope
         if role == "tests":     # brief 05g: the test shell's protocol and host classes (what the hw tests import), not its RTL
             self.READ_ONLY_ENTRIES = TESTS_SHELL_VIEW
@@ -162,7 +176,8 @@ def role_inputs(s: Session, role: str, previous: bool = False) -> dict[str, str]
     the role's own earlier output, which it edits: ``model.py`` for the Modeller, ``tests/`` and ``verif/``
     for the Verifier. Never anything the role may not read."""
     want = {"clarify": ["spec.md", "spec.yaml"], "model": ["spec.yaml"], "tests": ["spec.yaml", "model.py"],
-            "rtl": ["spec.yaml", "ARCHITECTURE.md"]}[role]
+            "rtl": ["spec.yaml", "ARCHITECTURE.md"],
+            "firmware": ["spec.yaml", "ARCHITECTURE.md", "build.yaml", "build/soc/interface.md", "build/soc/fda_soc.h"]}[role]
     j = RoleJail(s.jail, role)
     if role == "tests" and s.stage == "configuration-and-debug":      # stage 9: the bring-up files (probe names, guide)
         want = want + ["probes.yaml", "BRINGUP.md", "hw_checks.py"] + sorted(
@@ -173,6 +188,8 @@ def role_inputs(s: Session, role: str, previous: bool = False) -> dict[str, str]
         want = want + sorted(str(p.relative_to(s.design)) for d in ("tests", "verif")
                              for p in (s.design / d).rglob("*") if p.is_file() and "__pycache__" not in p.parts
                              and p.name != "__init__.py" and p.stat().st_size < 60_000)
+    if previous and role == "firmware":
+        want = want + sorted(str(p.relative_to(s.design)) for p in (s.design / "fw").rglob("*") if p.is_file() and p.stat().st_size < 60_000)
     if role == "tests" and (s.design / "verif" / "checkers" / "v_macros.svh").is_file():
         want = want + ["verif/checkers/v_macros.svh"]       # 05i: the macros the tests role declares assertions with
     out = {}
