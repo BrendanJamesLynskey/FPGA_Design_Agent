@@ -27,6 +27,6 @@ module t1_elevator_fsm_top #(
         .win_addr(win_addr), .win_wr(win_wr), .win_rd(win_rd), .win_wdata(win_wdata), .win_rdata(win_rdata));
 
     elevator_fsm #(.FLOOR_CYCLES(FLOOR_CYCLES), .DOOR_CYCLES(DOOR_CYCLES)) u_lift (
-        .clk(clk), .rst(rst), .sw_async(SW[3:0]), .led(LED),
+        .clk(clk), .rst(rst), .sw_async(SW[4:1]), .led(LED),
         .win_addr(win_addr), .win_wr(win_wr), .win_rd(win_rd), .win_wdata(win_wdata), .win_rdata(win_rdata));
 endmodule

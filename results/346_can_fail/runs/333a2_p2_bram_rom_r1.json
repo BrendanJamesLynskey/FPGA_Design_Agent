@@ -1,0 +1,882 @@
+{
+ "schema": "fpga-design-agent/can-fail/v1",
+ "design": "p2_bram_rom_r1",
+ "design_sha256": "41bc902bf28425835b96212d68023e91e7f48713abc4891636dbbf07c2de652f",
+ "ran": true,
+ "note": "",
+ "requirements": {
+  "REQ-23": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-31": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-34": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-35": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-37": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-47": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-48": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-10": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (march_ctrl, start, march, test)",
+   "tests": [
+    "p2_bram_rom_bench.test_march_clean",
+    "p2_bram_rom_bench.test_march_restart"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-11": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (march_ctrl, start)",
+   "tests": [
+    "p2_bram_rom_bench.test_register_fields",
+    "p2_bram_rom_bench.test_march_clean"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-30": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names ()",
+   "tests": [
+    "p2_bram_rom_bench.test_reset_values",
+    "p2_bram_rom_bench.test_ro_and_unmapped"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-03": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_ram_rw_autoinc",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 125,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p2_bram_rom_core_L161_dropped_action_49",
+    "file": "p2_bram_rom_core.sv",
+    "line": 161,
+    "change": "`if (h_ram_wr && autoinc) mem_addr <= mem_addr + 10'd1;` became `if (h_ram_wr && autoinc) mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_ram_rw_autoinc"
+  },
+  "REQ-38": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_ram_rw_autoinc",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 125,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p2_bram_rom_core_L161_dropped_action_49",
+    "file": "p2_bram_rom_core.sv",
+    "line": 161,
+    "change": "`if (h_ram_wr && autoinc) mem_addr <= mem_addr + 10'd1;` became `if (h_ram_wr && autoinc) mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_ram_rw_autoinc"
+  },
+  "REQ-04": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_rom_contents",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 42,
+   "focus_mutants": 2,
+   "mutant": {
+    "name": "p2_bram_rom_core_L160_dropped_action_28",
+    "file": "p2_bram_rom_core.sv",
+    "line": 160,
+    "change": "`mem_addr <= mem_addr + 10'd1;` became `mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_rom_contents"
+  },
+  "REQ-05": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_ram_init",
+    "p2_bram_rom_bench.test_ram_rw_autoinc",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 66,
+   "focus_mutants": 2,
+   "mutant": {
+    "name": "p2_bram_rom_core_L160_dropped_action_28",
+    "file": "p2_bram_rom_core.sv",
+    "line": 160,
+    "change": "`mem_addr <= mem_addr + 10'd1;` became `mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_ram_rw_autoinc"
+  },
+  "REQ-06": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_rom_contents",
+    "p2_bram_rom_bench.test_ram_rw_autoinc",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 68,
+   "focus_mutants": 2,
+   "mutant": {
+    "name": "p2_bram_rom_core_L160_dropped_action_28",
+    "file": "p2_bram_rom_core.sv",
+    "line": 160,
+    "change": "`mem_addr <= mem_addr + 10'd1;` became `mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_ram_rw_autoinc"
+  },
+  "REQ-08": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_ram_rw_autoinc",
+    "p2_bram_rom_bench.test_register_fields",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 40,
+   "focus_mutants": 2,
+   "mutant": {
+    "name": "p2_bram_rom_core_L160_dropped_action_28",
+    "file": "p2_bram_rom_core.sv",
+    "line": 160,
+    "change": "`mem_addr <= mem_addr + 10'd1;` became `mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_ram_rw_autoinc"
+  },
+  "REQ-19": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "p2_bram_rom_bench.test_march_clean",
+    "p2_bram_rom_bench.test_march_fault"
+   ],
+   "relevant_mutants": 121,
+   "focus_mutants": 2,
+   "mutant": {
+    "name": "p2_bram_rom_core_L174_dropped_action_43",
+    "file": "p2_bram_rom_core.sv",
+    "line": 174,
+    "change": "`errs        <= 32'h0;` became `errs        <= errs;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-19 (\"MARCH_FIRST_ERR holds the address of the first wrong word, and 0xFFFFFFFF if none.\"): its linked test(s) test_march_clean, test_march_fault all pass with p2_bram_rom_core.sv line 174 changed: `errs        <= 32'h0;` became `errs        <= errs;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-19."
+  },
+  "REQ-43": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_fault"
+   ],
+   "relevant_mutants": 115,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p2_bram_rom_core_L169_dropped_action_34",
+    "file": "p2_bram_rom_core.sv",
+    "line": 169,
+    "change": "`inject <= h_wdata[1];` became `inject <= inject;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_fault"
+  },
+  "REQ-24": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "p2_bram_rom_bench.test_reset_values",
+    "p2_bram_rom_bench.test_bus_timing"
+   ],
+   "relevant_mutants": 121,
+   "focus_mutants": 3,
+   "mutant": {
+    "name": "p2_bram_rom_core_L160_dropped_action_28",
+    "file": "p2_bram_rom_core.sv",
+    "line": 160,
+    "change": "`mem_addr <= mem_addr + 10'd1;` became `mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-24 (\"The register port uses clk, rst, h_we, h_re, h_addr[11:0], h_wdata[31:0] and h_rdata[31:0].\"): its linked test(s) test_reset_values, test_bus_timing all pass with p2_bram_rom_core.sv line 160 changed: `mem_addr <= mem_addr + 10'd1;` became `mem_addr <= mem_addr;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-24."
+  },
+  "REQ-51": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "p2_bram_rom_bench.test_march_busy_access"
+   ],
+   "relevant_mutants": 139,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p2_bram_rom_core_L160_dropped_action_28",
+    "file": "p2_bram_rom_core.sv",
+    "line": 160,
+    "change": "`mem_addr <= mem_addr + 10'd1;` became `mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-51 (\"While BUSY, a write to MEM_ADDR updates MEM_ADDR.\"): its linked test(s) test_march_busy_access all pass with p2_bram_rom_core.sv line 160 changed: `mem_addr <= mem_addr + 10'd1;` became `mem_addr <= mem_addr;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-51."
+  },
+  "REQ-54": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_rom_contents",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 42,
+   "focus_mutants": 2,
+   "mutant": {
+    "name": "p2_bram_rom_core_L160_dropped_action_28",
+    "file": "p2_bram_rom_core.sv",
+    "line": 160,
+    "change": "`mem_addr <= mem_addr + 10'd1;` became `mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_rom_contents"
+  },
+  "REQ-01": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_rom_contents"
+   ],
+   "relevant_mutants": 5,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L102_dropped_action_17",
+    "file": "p2_bram_rom_core.sv",
+    "line": 102,
+    "change": "`rom_q <= rom[mem_addr];` became `rom_q <= rom_q;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_rom_contents"
+  },
+  "REQ-07": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_ram_rw_autoinc",
+    "p2_bram_rom_bench.test_register_fields",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 20,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L160_dropped_action_28",
+    "file": "p2_bram_rom_core.sv",
+    "line": 160,
+    "change": "`mem_addr <= mem_addr + 10'd1;` became `mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_ram_rw_autoinc"
+  },
+  "REQ-09": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_rom_contents",
+    "p2_bram_rom_bench.test_ro_and_unmapped",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 3,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L102_dropped_action_17",
+    "file": "p2_bram_rom_core.sv",
+    "line": 102,
+    "change": "`rom_q <= rom[mem_addr];` became `rom_q <= rom_q;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_ro_and_unmapped"
+  },
+  "REQ-12": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_register_fields",
+    "p2_bram_rom_bench.test_march_clean",
+    "p2_bram_rom_bench.test_march_fault",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 16,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L169_dropped_action_34",
+    "file": "p2_bram_rom_core.sv",
+    "line": 169,
+    "change": "`inject <= h_wdata[1];` became `inject <= inject;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_register_fields"
+  },
+  "REQ-15": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_clean",
+    "p2_bram_rom_bench.test_march_restart",
+    "p2_bram_rom_bench.test_march_busy_access"
+   ],
+   "relevant_mutants": 129,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L174_dropped_action_43",
+    "file": "p2_bram_rom_core.sv",
+    "line": 174,
+    "change": "`errs        <= 32'h0;` became `errs        <= errs;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_restart"
+  },
+  "REQ-16": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_clean",
+    "p2_bram_rom_bench.test_march_restart"
+   ],
+   "relevant_mutants": 51,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L173_dropped_action_43",
+    "file": "p2_bram_rom_core.sv",
+    "line": 173,
+    "change": "`passes_done <= 16'h0;` became `passes_done <= passes_done;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_restart"
+  },
+  "REQ-27": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_bus_timing",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 19,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L160_dropped_action_28",
+    "file": "p2_bram_rom_core.sv",
+    "line": 160,
+    "change": "`mem_addr <= mem_addr + 10'd1;` became `mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_random_traffic"
+  },
+  "REQ-29": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_ro_and_unmapped",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 108,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L161_dropped_action_49",
+    "file": "p2_bram_rom_core.sv",
+    "line": 161,
+    "change": "`if (h_ram_wr && autoinc) mem_addr <= mem_addr + 10'd1;` became `if (h_ram_wr && autoinc) mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_random_traffic"
+  },
+  "REQ-32": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_register_fields",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 8,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L165_dropped_action_43",
+    "file": "p2_bram_rom_core.sv",
+    "line": 165,
+    "change": "`12'h008: scratch    <= h_wdata;` became `12'h008: scratch    <= scratch;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_register_fields"
+  },
+  "REQ-36": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_sfp_led_pins"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L226_bit1_to_0_28",
+    "file": "p2_bram_rom_core.sv",
+    "line": 226,
+    "change": "`assign sfp_tx_disable = 1'b1;` became `assign sfp_tx_disable = 1'b0;`",
+    "why": "constant 1'b1 replaced by 1'b0"
+   },
+   "killed_by": "p2_bram_rom_bench.test_sfp_led_pins"
+  },
+  "REQ-39": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_ro_and_unmapped",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 3,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L102_dropped_action_17",
+    "file": "p2_bram_rom_core.sv",
+    "line": 102,
+    "change": "`rom_q <= rom[mem_addr];` became `rom_q <= rom_q;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_ro_and_unmapped"
+  },
+  "REQ-40": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_clean",
+    "p2_bram_rom_bench.test_march_restart"
+   ],
+   "relevant_mutants": 19,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L174_dropped_action_43",
+    "file": "p2_bram_rom_core.sv",
+    "line": 174,
+    "change": "`errs        <= 32'h0;` became `errs        <= errs;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_restart"
+  },
+  "REQ-41": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_clean",
+    "p2_bram_rom_bench.test_march_restart"
+   ],
+   "relevant_mutants": 19,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L174_dropped_action_43",
+    "file": "p2_bram_rom_core.sv",
+    "line": 174,
+    "change": "`errs        <= 32'h0;` became `errs        <= errs;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_restart"
+  },
+  "REQ-44": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_fault"
+   ],
+   "relevant_mutants": 35,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L169_dropped_action_34",
+    "file": "p2_bram_rom_core.sv",
+    "line": 169,
+    "change": "`inject <= h_wdata[1];` became `inject <= inject;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_fault"
+  },
+  "REQ-45": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_bus_timing",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 28,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L160_dropped_action_28",
+    "file": "p2_bram_rom_core.sv",
+    "line": 160,
+    "change": "`mem_addr <= mem_addr + 10'd1;` became `mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_random_traffic"
+  },
+  "REQ-14": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_clean",
+    "p2_bram_rom_bench.test_march_fault"
+   ],
+   "relevant_mutants": 4,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L95_ternary_swap_29",
+    "file": "p2_bram_rom_core.sv",
+    "line": 95,
+    "change": "`assign ram_we   = busy ? (m_run && m_we) : h_ram_wr;` became `assign ram_we   = busy ? h_ram_wr : (m_run && m_we);`",
+    "why": "the two arms of a ?: swapped"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_fault"
+  },
+  "REQ-17": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_clean",
+    "p2_bram_rom_bench.test_march_fault"
+   ],
+   "relevant_mutants": 29,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L176_dropped_action_43",
+    "file": "p2_bram_rom_core.sv",
+    "line": 176,
+    "change": "`target      <= (passes_reg == 16'h0) ? 16'd1 : passes_reg;` became `target      <= target;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_fault"
+  },
+  "REQ-18": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_clean",
+    "p2_bram_rom_bench.test_march_fault",
+    "p2_bram_rom_bench.test_march_busy_access"
+   ],
+   "relevant_mutants": 19,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L196_dropped_action_56",
+    "file": "p2_bram_rom_core.sv",
+    "line": 196,
+    "change": "`if (first_err == ALL1) first_err <= {22'h0, c_addr};` became `if (first_err == ALL1) first_err <= first_err;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_fault"
+  },
+  "REQ-21": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_fault"
+   ],
+   "relevant_mutants": 39,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L196_dropped_action_56",
+    "file": "p2_bram_rom_core.sv",
+    "line": 196,
+    "change": "`if (first_err == ALL1) first_err <= {22'h0, c_addr};` became `if (first_err == ALL1) first_err <= first_err;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_fault"
+  },
+  "REQ-22": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_clean",
+    "p2_bram_rom_bench.test_march_fault"
+   ],
+   "relevant_mutants": 34,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L196_dropped_action_56",
+    "file": "p2_bram_rom_core.sv",
+    "line": 196,
+    "change": "`if (first_err == ALL1) first_err <= {22'h0, c_addr};` became `if (first_err == ALL1) first_err <= first_err;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_fault"
+  },
+  "REQ-42": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_clean"
+   ],
+   "relevant_mutants": 32,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L95_ternary_swap_29",
+    "file": "p2_bram_rom_core.sv",
+    "line": 95,
+    "change": "`assign ram_we   = busy ? (m_run && m_we) : h_ram_wr;` became `assign ram_we   = busy ? h_ram_wr : (m_run && m_we);`",
+    "why": "the two arms of a ?: swapped"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_clean"
+  },
+  "REQ-49": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_busy_access"
+   ],
+   "relevant_mutants": 133,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L95_ternary_swap_29",
+    "file": "p2_bram_rom_core.sv",
+    "line": 95,
+    "change": "`assign ram_we   = busy ? (m_run && m_we) : h_ram_wr;` became `assign ram_we   = busy ? h_ram_wr : (m_run && m_we);`",
+    "why": "the two arms of a ?: swapped"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_busy_access"
+  },
+  "REQ-50": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_busy_access"
+   ],
+   "relevant_mutants": 133,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L95_ternary_swap_29",
+    "file": "p2_bram_rom_core.sv",
+    "line": 95,
+    "change": "`assign ram_we   = busy ? (m_run && m_we) : h_ram_wr;` became `assign ram_we   = busy ? h_ram_wr : (m_run && m_we);`",
+    "why": "the two arms of a ?: swapped"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_busy_access"
+  },
+  "REQ-52": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_passes_zero"
+   ],
+   "relevant_mutants": 33,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L95_ternary_swap_29",
+    "file": "p2_bram_rom_core.sv",
+    "line": 95,
+    "change": "`assign ram_we   = busy ? (m_run && m_we) : h_ram_wr;` became `assign ram_we   = busy ? h_ram_wr : (m_run && m_we);`",
+    "why": "the two arms of a ?: swapped"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_passes_zero"
+  },
+  "REQ-13": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_register_fields",
+    "p2_bram_rom_bench.test_march_passes_zero",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 29,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L183_dropped_action_43",
+    "file": "p2_bram_rom_core.sv",
+    "line": 183,
+    "change": "`12'h024: passes_reg <= h_wdata[15:0];` became `12'h024: passes_reg <= passes_reg;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_register_fields"
+  },
+  "REQ-25": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_register_fields",
+    "p2_bram_rom_bench.test_ro_and_unmapped",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 108,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L183_dropped_action_43",
+    "file": "p2_bram_rom_core.sv",
+    "line": 183,
+    "change": "`12'h024: passes_reg <= h_wdata[15:0];` became `12'h024: passes_reg <= passes_reg;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_register_fields"
+  },
+  "REQ-26": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_bus_timing",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 54,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L183_dropped_action_43",
+    "file": "p2_bram_rom_core.sv",
+    "line": 183,
+    "change": "`12'h024: passes_reg <= h_wdata[15:0];` became `12'h024: passes_reg <= passes_reg;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_random_traffic"
+  },
+  "REQ-28": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_ro_and_unmapped",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 108,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L183_dropped_action_43",
+    "file": "p2_bram_rom_core.sv",
+    "line": 183,
+    "change": "`12'h024: passes_reg <= h_wdata[15:0];` became `12'h024: passes_reg <= passes_reg;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_random_traffic"
+  },
+  "REQ-53": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_register_fields",
+    "p2_bram_rom_bench.test_march_passes_zero",
+    "p2_bram_rom_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 29,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L183_dropped_action_43",
+    "file": "p2_bram_rom_core.sv",
+    "line": 183,
+    "change": "`12'h024: passes_reg <= h_wdata[15:0];` became `12'h024: passes_reg <= passes_reg;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p2_bram_rom_bench.test_register_fields"
+  },
+  "REQ-33": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_reset_values"
+   ],
+   "relevant_mutants": 8,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L132_const_plus1_27",
+    "file": "p2_bram_rom_core.sv",
+    "line": 132,
+    "change": "`scratch     <= 32'h0;` became `scratch     <= 32'h1;`",
+    "why": "constant 32'h0 changed to 32'h1"
+   },
+   "killed_by": "p2_bram_rom_bench.test_reset_values"
+  },
+  "REQ-02": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_ram_init"
+   ],
+   "relevant_mutants": 32,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L96_ternary_swap_29",
+    "file": "p2_bram_rom_core.sv",
+    "line": 96,
+    "change": "`assign ram_a    = busy ? m_addr : mem_addr;` became `assign ram_a    = busy ? mem_addr : m_addr;`",
+    "why": "the two arms of a ?: swapped"
+   },
+   "killed_by": "p2_bram_rom_bench.test_ram_init"
+  },
+  "REQ-20": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_march_clean"
+   ],
+   "relevant_mutants": 39,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p2_bram_rom_core_L95_ternary_swap_29",
+    "file": "p2_bram_rom_core.sv",
+    "line": 95,
+    "change": "`assign ram_we   = busy ? (m_run && m_we) : h_ram_wr;` became `assign ram_we   = busy ? h_ram_wr : (m_run && m_we);`",
+    "why": "the two arms of a ?: swapped"
+   },
+   "killed_by": "p2_bram_rom_bench.test_march_clean"
+  },
+  "REQ-46": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p2_bram_rom_bench.test_reset_values"
+   ],
+   "relevant_mutants": 68,
+   "focus_mutants": 0
+  }
+ },
+ "problems": [
+  "requirement REQ-19 (\"MARCH_FIRST_ERR holds the address of the first wrong word, and 0xFFFFFFFF if none.\"): its linked test(s) test_march_clean, test_march_fault all pass with p2_bram_rom_core.sv line 174 changed: `errs        <= 32'h0;` became `errs        <= errs;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-19.",
+  "requirement REQ-24 (\"The register port uses clk, rst, h_we, h_re, h_addr[11:0], h_wdata[31:0] and h_rdata[31:0].\"): its linked test(s) test_reset_values, test_bus_timing all pass with p2_bram_rom_core.sv line 160 changed: `mem_addr <= mem_addr + 10'd1;` became `mem_addr <= mem_addr;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-24.",
+  "requirement REQ-51 (\"While BUSY, a write to MEM_ADDR updates MEM_ADDR.\"): its linked test(s) test_march_busy_access all pass with p2_bram_rom_core.sv line 160 changed: `mem_addr <= mem_addr + 10'd1;` became `mem_addr <= mem_addr;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-51."
+ ],
+ "budget": {
+  "max_mutants": 120,
+  "wall_s": 600
+ },
+ "mutants": {
+  "made": 283,
+  "dropped_action": 61,
+  "simulated": 32,
+  "simulator_runs": 117
+ },
+ "files": [
+  "p2_bram_rom_core.sv"
+ ],
+ "alone_unsafe": [],
+ "counts": {
+  "can_fail": 40,
+  "cannot_fail": 3,
+  "undecided": 4,
+  "not_applicable": 7
+ },
+ "wall_seconds": 601.1
+}

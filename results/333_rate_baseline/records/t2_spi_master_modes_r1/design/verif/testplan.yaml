@@ -1,0 +1,496 @@
+schema: fpga-design-agent/testplan/v0
+design: t2_spi_master_modes_r1
+spec: runs/20261222-142330-a6a7/t2_spi_master_modes_r1/spec.yaml
+model: runs/20261222-142330-a6a7/t2_spi_master_modes_r1/model.py
+bench:
+  modules: [spi_bench]
+  dir: runs/20261222-142330-a6a7/t2_spi_master_modes_r1/tests
+checkers: runs/20261222-142330-a6a7/t2_spi_master_modes_r1/verif/checkers
+formal_dir: runs/20261222-142330-a6a7/t2_spi_master_modes_r1/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 90
+  toggle_pct: 70
+  mutation_score_pct: 70
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+
+requirements:
+- id: REQ-01
+  spec: []
+  tests: [spi_bench.test_top_ports]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-02
+  spec: []
+  tests: [spi_bench.test_top_ports]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-03
+  spec: []
+  tests: [spi_bench.test_top_ports]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-04
+  spec: []
+  tests: [spi_bench.test_top_ports]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-05
+  spec: []
+  tests: [spi_bench.test_top_ports]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-06
+  spec: ["behaviour.chip_select[0]"]
+  tests: [spi_bench.test_modes_w8, spi_bench.test_modes_w16, spi_bench.test_reset_values_and_map, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-07
+  spec: []
+  tests: [spi_bench.test_modes_w8, spi_bench.test_modes_w16, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-08
+  spec: ["behaviour.loopback[1]"]
+  tests: [spi_bench.test_miso_and_loopback, spi_bench.test_modes_w8, spi_bench.test_modes_w16, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-09
+  spec: []
+  tests: [spi_bench.test_modes_w8, spi_bench.test_modes_w16, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-10
+  spec: ["behaviour.modes[0]", "registers.map.CTRL"]
+  tests: [spi_bench.test_modes_w8, spi_bench.test_modes_w16, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-52
+  spec: ["behaviour.modes[3]"]
+  tests: [spi_bench.test_modes_w8, spi_bench.test_modes_w16, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-11
+  spec: []
+  tests: [spi_bench.test_modes_w8, spi_bench.test_modes_w16]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-12
+  spec: ["behaviour.modes[1]", "behaviour.modes[2]"]
+  tests: [spi_bench.test_modes_w8, spi_bench.test_modes_w16, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-53
+  spec: []
+  tests: [spi_bench.test_modes_w8, spi_bench.test_modes_w16, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-13
+  spec: ["behaviour.frame[3]"]
+  tests: [spi_bench.test_modes_w8, spi_bench.test_modes_w16, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-14
+  spec: []
+  tests: [spi_bench.test_modes_w8, spi_bench.test_modes_w16, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-15
+  spec: ["behaviour.frame[1]"]
+  tests: [spi_bench.test_modes_w8, spi_bench.test_config_latched_at_start, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-16
+  spec: ["timing.latency.frame_length"]
+  tests: [spi_bench.test_modes_w16, spi_bench.test_config_latched_at_start, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-17
+  spec: ["behaviour.frame[2]"]
+  tests: [spi_bench.test_modes_w8]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-18
+  spec: ["behaviour.frame[4]"]
+  tests: [spi_bench.test_modes_w8]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-19
+  spec: ["behaviour.sclk[0]", "behaviour.sclk[3]"]
+  tests: [spi_bench.test_sclk_div_timing, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-20
+  spec: ["behaviour.sclk[1]"]
+  tests: [spi_bench.test_div_register]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-54
+  spec: []
+  tests: [spi_bench.test_div_register]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-21
+  spec: []
+  tests: [spi_bench.test_div_register]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-22
+  spec: []
+  tests: [spi_bench.test_sclk_div_timing]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-23
+  spec: ["behaviour.sclk[2]"]
+  tests: [spi_bench.test_reset_values_and_map, spi_bench.test_div_register]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-24
+  spec: []
+  tests: [spi_bench.test_sclk_div_timing]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-25
+  spec: ["behaviour.chip_select[2]"]
+  tests: [spi_bench.test_sclk_div_timing, spi_bench.test_modes_w8, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-26
+  spec: ["behaviour.chip_select[3]"]
+  tests: [spi_bench.test_cs_hold_chain, spi_bench.test_cs_hold_not_latched]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-27
+  spec: ["behaviour.chip_select[5]", "timing.latency.cs_hold_clear"]
+  tests: [spi_bench.test_cs_hold_clear_idle, spi_bench.test_cs_hold_chain]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-28
+  spec: ["behaviour.chip_select[1]", "timing.latency.cs_setup", "timing.latency.tx_write_to_cs_low"]
+  tests: [spi_bench.test_sclk_div_timing, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-29
+  spec: ["timing.latency.cs_hold"]
+  tests: [spi_bench.test_sclk_div_timing, spi_bench.test_random_traffic]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-30
+  spec: ["behaviour.chip_select[4]"]
+  tests: [spi_bench.test_cs_hold_not_latched]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-31
+  spec: ["behaviour.frame[5]"]
+  tests: [spi_bench.test_config_latched_at_start]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-55
+  spec: []
+  tests: [spi_bench.test_config_latched_at_start]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-32
+  spec: ["behaviour.frame[6]"]
+  tests: [spi_bench.test_config_latched_at_start]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-33
+  spec: ["behaviour.frame[0]"]
+  tests: [spi_bench.test_modes_w8, spi_bench.test_modes_w16, spi_bench.test_status_flags]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-34
+  spec: ["registers.map.RXDATA"]
+  tests: [spi_bench.test_modes_w8, spi_bench.test_modes_w16]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-35
+  spec: ["behaviour.status[0]"]
+  tests: [spi_bench.test_status_flags]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-36
+  spec: ["behaviour.status[1]"]
+  tests: [spi_bench.test_status_flags, spi_bench.test_modes_w8]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-37
+  spec: ["behaviour.status[2]"]
+  tests: [spi_bench.test_status_flags]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-38
+  spec: ["behaviour.status[3]"]
+  tests: [spi_bench.test_status_flags, spi_bench.test_modes_w8]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-39
+  spec: ["behaviour.loopback[0]"]
+  tests: [spi_bench.test_miso_and_loopback, spi_bench.test_sclk_div_timing]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-40
+  spec: []
+  tests: [spi_bench.test_miso_and_loopback, spi_bench.test_modes_w8]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-41
+  spec: ["behaviour.shell[0]"]
+  tests: [spi_bench.test_reset_values_and_map]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-42
+  spec: ["behaviour.shell[2]"]
+  tests: [spi_bench.test_reset_values_and_map, spi_bench.test_top_ports]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-43
+  spec: ["registers.map.CTRL", "registers.map.DIV", "registers.map.TXDATA", "registers.map.RXDATA"]
+  tests: [spi_bench.test_reset_values_and_map, spi_bench.test_div_register]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-44
+  spec: ["behaviour.shell[1]", "registers.unmapped"]
+  tests: [spi_bench.test_reset_values_and_map]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-56
+  spec: []
+  tests: [spi_bench.test_reset_values_and_map]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-45
+  spec: ["reset"]
+  tests: [spi_bench.test_reset_async]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-46
+  spec: ["behaviour.reset[0]"]
+  tests: [spi_bench.test_reset_async]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-47
+  spec: []
+  tests: [spi_bench.test_reset_async]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-48
+  spec: ["behaviour.reset[1]"]
+  tests: [spi_bench.test_reset_async, spi_bench.test_reset_values_and_map]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-49
+  spec: []
+  tests: [spi_bench.test_reset_async]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-50
+  spec: []
+  tests: [spi_bench.test_reset_async]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+- id: REQ-51
+  spec: []
+  tests: [spi_bench.test_top_ports]
+  assertions: []
+  cover_props: []
+  bins: []
+  formal: []
+
+proof:
+- {requirement: REQ-01, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-02, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-03, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-04, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-05, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-06, method: simulation, artefact: spi_bench.test_modes_w8}
+- {requirement: REQ-06, method: hardware, artefact: uart_tests}
+- {requirement: REQ-07, method: simulation, artefact: spi_bench.test_modes_w8}
+- {requirement: REQ-07, method: hardware, artefact: uart_tests}
+- {requirement: REQ-08, method: simulation, artefact: spi_bench.test_miso_and_loopback}
+- {requirement: REQ-08, method: hardware, artefact: uart_tests}
+- {requirement: REQ-09, method: simulation, artefact: spi_bench.test_modes_w8}
+- {requirement: REQ-09, method: hardware, artefact: uart_tests}
+- {requirement: REQ-10, method: simulation, artefact: spi_bench.test_modes_w8}
+- {requirement: REQ-52, method: simulation, artefact: spi_bench.test_modes_w8}
+- {requirement: REQ-11, method: simulation, artefact: spi_bench.test_modes_w8}
+- {requirement: REQ-12, method: simulation, artefact: spi_bench.test_modes_w8}
+- {requirement: REQ-53, method: simulation, artefact: spi_bench.test_modes_w8}
+- {requirement: REQ-13, method: simulation, artefact: spi_bench.test_modes_w8}
+- {requirement: REQ-14, method: simulation, artefact: spi_bench.test_modes_w8}
+- {requirement: REQ-15, method: simulation, artefact: spi_bench.test_modes_w8}
+- {requirement: REQ-16, method: simulation, artefact: spi_bench.test_modes_w16}
+- {requirement: REQ-17, method: simulation, artefact: spi_bench.test_modes_w8}
+- {requirement: REQ-18, method: simulation, artefact: spi_bench.test_modes_w8}
+- {requirement: REQ-19, method: simulation, artefact: spi_bench.test_sclk_div_timing}
+- {requirement: REQ-20, method: simulation, artefact: spi_bench.test_div_register}
+- {requirement: REQ-54, method: simulation, artefact: spi_bench.test_div_register}
+- {requirement: REQ-21, method: simulation, artefact: spi_bench.test_div_register}
+- {requirement: REQ-22, method: simulation, artefact: spi_bench.test_sclk_div_timing}
+- {requirement: REQ-23, method: simulation, artefact: spi_bench.test_reset_values_and_map}
+- {requirement: REQ-23, method: hardware, artefact: uart_tests}
+- {requirement: REQ-24, method: simulation, artefact: spi_bench.test_sclk_div_timing}
+- {requirement: REQ-24, method: hardware, artefact: uart_tests}
+- {requirement: REQ-25, method: simulation, artefact: spi_bench.test_sclk_div_timing}
+- {requirement: REQ-26, method: simulation, artefact: spi_bench.test_cs_hold_chain}
+- {requirement: REQ-27, method: simulation, artefact: spi_bench.test_cs_hold_clear_idle}
+- {requirement: REQ-28, method: simulation, artefact: spi_bench.test_sclk_div_timing}
+- {requirement: REQ-29, method: simulation, artefact: spi_bench.test_sclk_div_timing}
+- {requirement: REQ-30, method: simulation, artefact: spi_bench.test_cs_hold_not_latched}
+- {requirement: REQ-31, method: simulation, artefact: spi_bench.test_config_latched_at_start}
+- {requirement: REQ-55, method: simulation, artefact: spi_bench.test_config_latched_at_start}
+- {requirement: REQ-32, method: simulation, artefact: spi_bench.test_config_latched_at_start}
+- {requirement: REQ-33, method: simulation, artefact: spi_bench.test_modes_w8}
+- {requirement: REQ-34, method: simulation, artefact: spi_bench.test_modes_w8}
+- {requirement: REQ-34, method: hardware, artefact: uart_tests}
+- {requirement: REQ-35, method: simulation, artefact: spi_bench.test_status_flags}
+- {requirement: REQ-36, method: simulation, artefact: spi_bench.test_status_flags}
+- {requirement: REQ-37, method: simulation, artefact: spi_bench.test_status_flags}
+- {requirement: REQ-38, method: simulation, artefact: spi_bench.test_status_flags}
+- {requirement: REQ-39, method: simulation, artefact: spi_bench.test_miso_and_loopback}
+- {requirement: REQ-39, method: hardware, artefact: uart_tests}
+- {requirement: REQ-40, method: simulation, artefact: spi_bench.test_miso_and_loopback}
+- {requirement: REQ-41, method: simulation, artefact: spi_bench.test_reset_values_and_map}
+- {requirement: REQ-41, method: hardware, artefact: uart_tests}
+- {requirement: REQ-42, method: simulation, artefact: spi_bench.test_reset_values_and_map}
+- {requirement: REQ-42, method: hardware, artefact: uart_tests}
+- {requirement: REQ-43, method: simulation, artefact: spi_bench.test_reset_values_and_map}
+- {requirement: REQ-44, method: simulation, artefact: spi_bench.test_reset_values_and_map}
+- {requirement: REQ-56, method: simulation, artefact: spi_bench.test_reset_values_and_map}
+- {requirement: REQ-45, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-45, method: hardware, artefact: uart_tests}
+- {requirement: REQ-46, method: simulation, artefact: spi_bench.test_reset_async}
+- {requirement: REQ-47, method: simulation, artefact: spi_bench.test_reset_async}
+- {requirement: REQ-47, method: analysis, artefact: "post_route:setup"}
+- {requirement: REQ-48, method: simulation, artefact: spi_bench.test_reset_async}
+- {requirement: REQ-49, method: simulation, artefact: spi_bench.test_reset_async}
+- {requirement: REQ-50, method: simulation, artefact: spi_bench.test_reset_async}
+- {requirement: REQ-51, method: analysis, artefact: "post_route:setup"}
+
+replan:
+- {requirement: REQ-19, method: formal, replaced_by: simulation, artefact: spi_bench.test_sclk_div_timing, why: "SymbiYosys is not installed here, so the half-period property is checked in simulation against the model and by edge spacing."}
+- {requirement: REQ-20, method: formal, replaced_by: simulation, artefact: spi_bench.test_div_register, why: "SymbiYosys is not installed here, so the DIV write-of-0 rule is checked by directed simulation."}
+- {requirement: REQ-54, method: formal, replaced_by: simulation, artefact: spi_bench.test_div_register, why: "SymbiYosys is not installed here, so the DIV write-of-1 rule is checked by directed simulation."}
+- {requirement: REQ-27, method: formal, replaced_by: simulation, artefact: spi_bench.test_cs_hold_clear_idle, why: "SymbiYosys is not installed here, so the 2-clock CS release is measured in simulation."}
+- {requirement: REQ-32, method: formal, replaced_by: simulation, artefact: spi_bench.test_config_latched_at_start, why: "SymbiYosys is not installed here, so frame isolation from CTRL and DIV writes is checked in simulation."}
+- {requirement: REQ-35, method: formal, replaced_by: simulation, artefact: spi_bench.test_status_flags, why: "SymbiYosys is not installed here, so BUSY is checked mid-frame and after the frame in simulation."}
+- {requirement: REQ-46, method: formal, replaced_by: simulation, artefact: spi_bench.test_reset_async, why: "SymbiYosys is not installed here, so the immediate reset effect is checked in simulation between clock edges."}
+- {requirement: REQ-48, method: formal, replaced_by: simulation, artefact: spi_bench.test_reset_async, why: "SymbiYosys is not installed here, so register reset values are read back in simulation."}
+- {requirement: REQ-49, method: formal, replaced_by: simulation, artefact: spi_bench.test_reset_async, why: "SymbiYosys is not installed here, so reset aborting a frame is checked in simulation."}
+- {requirement: REQ-50, method: formal, replaced_by: simulation, artefact: spi_bench.test_reset_async, why: "SymbiYosys is not installed here, so the reset levels of JB1, JB2 and JB4 are checked in simulation."}

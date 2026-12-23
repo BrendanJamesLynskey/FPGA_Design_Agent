@@ -1,0 +1,329 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want to prove that block RAM contents survive configuration exactly, and that the memory itself is sound.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-02",
+   "text": "A ROM of 1,024 words of 32 bits, filled from `data/rom_init.hex` (one hex word per line) when the FPGA is configured (read the file with `$readmemh`).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "A RAM of 1,024 words of 32 bits. Its power-up contents must be defined: word *i* holds 0xC0DE0000 + *i* straight after configuration, before anyone writes to it.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "The host reads and writes both memories one word at a time through an address register, with an optional auto-increment.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "A memory test that runs on the chip by itself, so it runs at full speed: the classic **March C-** over the whole RAM, with all-zero and all-one words as the backgrounds,",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-06",
+   "text": "for a number of passes I choose.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-07",
+   "text": "It counts the words that read back wrong, and remembers the address of the first one.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "A control bit injects a fault on purpose (the test then expects a wrong value at one address each pass), so I can see the test notices errors.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-09",
+   "text": "Registers (from 0x010):",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "0x010 MEM_ADDR RW word address, 10 bits",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "0x014 ROM_DATA RO the ROM word at MEM_ADDR; with AUTOINC, a read then adds 1 to MEM_ADDR (wraps at 1,024)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "0x018 RAM_DATA RW read or write the RAM word at MEM_ADDR; with AUTOINC, each access then adds 1 to MEM_ADDR",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "0x01C MEM_CTRL RW bit 0 AUTOINC",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "0x020 MARCH_CTRL RW bit 0 START (self-clearing; clears the counters), bit 1 INJECT_FAULT",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "0x024 MARCH_PASSES RW number of passes, 1 to 65,535",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "0x028 MARCH_STATUS RO bit 0 BUSY, bit 1 DONE, bits 31:16 passes completed",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "0x02C MARCH_ERRS RO words that read wrong, since START",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "0x030 MARCH_FIRST_ERR RO address of the first wrong word, 0xFFFFFFFF if none",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "**How I check it:** straight after programming, before any write, the script reads all 1,024 ROM words and all 1,024 RAM words and compares them with the file and with 0xC0DE0000 + *i*.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "Then it writes and reads back some patterns, runs the March test for 200 passes with no fault (zero errors expected), and runs it for 3 passes with the fault injected (errors expected).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "Afterwards the RAM must hold all zeros, which is where March C- leaves it.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "There is no UART on this board.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-23",
+   "text": "I reach the design from the PC over the JTAG cable, through the register bus module in `data/jtag_bus.sv` (the one we already use on this board; please use it unchanged).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "It gives the design a simple register port in the clock domain of the `clk` you give it (a free-running clock; hold `rst` for a few clocks at start): `h_we` and `h_re` pulses, `h_addr[11:0]` (byte addresses), `h_wdata[31:0]` and `h_rdata[31:0]`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-25",
+   "text": "All registers are 32 bits on 4-byte steps.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "A write takes effect the clock after `h_we`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "After `h_re`, `h_rdata` must show the addressed register within 2 clocks and hold it.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-28",
+   "text": "Unmapped addresses read 0 and ignore writes.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-29",
+   "text": "The module contains Xilinx primitives, so the simulation need not include it: test the register port directly.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-30",
+   "text": "Registers every one of my designs has:",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-31",
+   "text": "0x000 ID RO the design ID given below",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-32",
+   "text": "0x004 BUILD RO the bitstream's USR_ACCESS word (the USR_ACCESSE2 primitive); I check it against the build record before every test",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-33",
+   "text": "0x008 SCRATCH RW 32 bits, reads back what was written, resets to 0",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-34",
+   "text": "The board is the Kria KR260 (K26).",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-35",
+   "text": "The two user LEDs are `led[1:0]`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-36",
+   "text": "The 25 MHz clock is the C3 pin.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-37",
+   "text": "If the design drives the SFP+ `sfp_tx_disable` pin, it holds it at 1 (laser off) at all times, and it uses no GT transceiver channel, at most the GT reference clock buffer.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-38",
+   "text": "The top-level module is `p2_bram_rom_top` in `rtl/p2_bram_rom_top.sv`, so the proposed default (`p2_rom_ram_march` in `rtl/p2_rom_ram_march.sv`) does not match.",
+   "source": "answer q1",
+   "kind": "convention"
+  },
+  {
+   "id": "CUST-39",
+   "text": "The core is a separate module `p2_bram_rom_core` in `rtl/p2_bram_rom_core.sv`, and files are SystemVerilog (`.sv`).",
+   "source": "answer q1",
+   "kind": "convention"
+  },
+  {
+   "id": "CUST-40",
+   "text": "The specification does not mention `data/jtag_bus.sv`, so whether it is used unchanged is not specified.",
+   "source": "answer q1",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-41",
+   "text": "Yes, the proposed default matches the specification.",
+   "source": "answer q4",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-42",
+   "text": "While the march test is BUSY, host writes to RAM_DATA are ignored and host reads return 0, because the test owns the RAM.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-43",
+   "text": "MEM_ADDR can still be written during this time.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-44",
+   "text": "INJECT_FAULT corrupts address 5, seen as one wrong word per pass in the checker's compare.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-45",
+   "text": "The specification does not say which wrong value is seen, so the proposed 0x155 address and inverted-value default is not supported.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-46",
+   "text": "The count is one error per pass, and only the first pass sets MARCH_FIRST_ERR, to 5.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-47",
+   "text": "Partly specified.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-48",
+   "text": "For MARCH_FIRST_ERR, the spec says START clears it to 0xFFFFFFFF, and an injected error on the first pass sets it to 5.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-49",
+   "text": "It does not say whether later passes leave it alone, so 'first error since START' is not confirmed.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-50",
+   "text": "For the address, MEM_ADDR is 10 bits, a write's upper bits are ignored, and they read back as 0, so the value is zero-extended to 32 bits on read.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-51",
+   "text": "yes, the data at the MEM_ADDR before the increment",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-52",
+   "text": "Not specified as a reprogram.",
+   "source": "answer q9",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-53",
+   "text": "The specification gives the design an active-high `rst` input on `p2_bram_rom_core`, and it describes a bus reset that restores register values while the RAM contents are kept.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-54",
+   "text": "The proposed default of no reset input and reprogram-only reset is therefore not supported by the specification.",
+   "source": "answer q9",
+   "kind": "requirement"
+  }
+ ]
+}

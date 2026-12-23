@@ -1,0 +1,147 @@
+schema: fpga-design-agent/testplan/v0
+design: p2_bram_rom_r1
+spec: runs/20261220-211743-3276/p2_bram_rom_r1/spec.yaml
+model: model.py
+bench:
+  modules: [bench_p2_bram_rom]
+  dir: runs/20261220-211743-3276/p2_bram_rom_r1/tests
+checkers: runs/20261220-211743-3276/p2_bram_rom_r1/verif/checkers
+formal_dir: runs/20261220-211743-3276/p2_bram_rom_r1/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 90
+  toggle_pct: 70
+  mutation_score_pct: 60
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+requirements:
+  - id: T-ROM
+    spec: ["behaviour.rom[0]", "behaviour.rom[1]", "registers.map.ROM_DATA"]
+    tests: [bench_p2_bram_rom.test_rom]
+  - id: T-RAM
+    spec: ["behaviour.ram[0]", "behaviour.ram[1]", "registers.map.RAM_DATA"]
+    tests: [bench_p2_bram_rom.test_ram]
+  - id: T-RAMBUSY
+    spec: ["behaviour.ram[2]"]
+    tests: [bench_p2_bram_rom.test_ram_access_while_busy]
+  - id: T-ADDR
+    spec: ["behaviour.address[0]", "behaviour.address[1]", "registers.map.MEM_ADDR", "registers.map.MEM_CTRL"]
+    tests: [bench_p2_bram_rom.test_rom, bench_p2_bram_rom.test_ram]
+  - id: T-MARCH
+    spec: ["behaviour.march[0]", "behaviour.march[2]", "behaviour.march[3]", "behaviour.march[4]", "behaviour.march[6]",
+           "registers.map.MARCH_CTRL", "registers.map.MARCH_PASSES", "registers.map.MARCH_STATUS",
+           "registers.map.MARCH_ERRS", "registers.map.MARCH_FIRST_ERR", "behaviour.leds[0]"]
+    tests: [bench_p2_bram_rom.test_march_clean, bench_p2_bram_rom.test_passes_zero, bench_p2_bram_rom.test_reset_values]
+  - id: T-START-BUSY
+    spec: ["behaviour.march[1]"]
+    tests: [bench_p2_bram_rom.test_start_while_busy]
+  - id: T-INJECT
+    spec: ["behaviour.march[5]"]
+    tests: [bench_p2_bram_rom.test_march_inject_fault]
+  - id: T-BUS
+    spec: ["behaviour.bus[0]", "behaviour.bus[1]", "behaviour.bus[2]", "timing.latency.write", "timing.latency.read", "timing.latency.memory_read"]
+    tests: [bench_p2_bram_rom.test_scratch_and_bus_timing, bench_p2_bram_rom.test_random_traffic]
+  - id: T-UNMAPPED
+    spec: ["behaviour.bus[3]", "registers.unmapped"]
+    tests: [bench_p2_bram_rom.test_unmapped_and_ro]
+  - id: T-COMMON
+    spec: ["behaviour.common[0]", "registers.map.ID", "registers.map.BUILD", "registers.map.SCRATCH", "reset"]
+    tests: [bench_p2_bram_rom.test_reset_values, bench_p2_bram_rom.test_scratch_and_bus_timing]
+  - id: T-PINS
+    spec: ["behaviour.pins[0]"]
+    tests: [bench_p2_bram_rom.test_reset_values]
+
+proof:
+  - {requirement: REQ-01, method: simulation, artefact: bench_p2_bram_rom.test_rom}
+  - {requirement: REQ-01, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-02, method: simulation, artefact: bench_p2_bram_rom.test_ram}
+  - {requirement: REQ-02, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-03, method: simulation, artefact: bench_p2_bram_rom.test_rom}
+  - {requirement: REQ-03b, method: simulation, artefact: bench_p2_bram_rom.test_rom}
+  - {requirement: REQ-04, method: simulation, artefact: bench_p2_bram_rom.test_rom}
+  - {requirement: REQ-04b, method: simulation, artefact: bench_p2_bram_rom.test_rom}
+  - {requirement: REQ-04b, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-05, method: simulation, artefact: bench_p2_bram_rom.test_rom}
+  - {requirement: REQ-05b, method: simulation, artefact: bench_p2_bram_rom.test_rom}
+  - {requirement: REQ-06, method: simulation, artefact: bench_p2_bram_rom.test_ram}
+  - {requirement: REQ-06, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-06b, method: simulation, artefact: bench_p2_bram_rom.test_ram}
+  - {requirement: REQ-06b, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-07, method: simulation, artefact: bench_p2_bram_rom.test_ram}
+  - {requirement: REQ-08, method: simulation, artefact: bench_p2_bram_rom.test_ram}
+  - {requirement: REQ-09, method: simulation, artefact: bench_p2_bram_rom.test_march_clean}
+  - {requirement: REQ-09b, method: simulation, artefact: bench_p2_bram_rom.test_march_clean}
+  - {requirement: REQ-09c, method: simulation, artefact: bench_p2_bram_rom.test_march_inject_fault}
+  - {requirement: REQ-10, method: simulation, artefact: bench_p2_bram_rom.test_march_inject_fault}
+  - {requirement: REQ-10b, method: simulation, artefact: bench_p2_bram_rom.test_march_inject_fault}
+  - {requirement: REQ-10b, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-11, method: simulation, artefact: bench_p2_bram_rom.test_march_clean}
+  - {requirement: REQ-11b, method: simulation, artefact: bench_p2_bram_rom.test_passes_zero}
+  - {requirement: REQ-11c, method: simulation, artefact: bench_p2_bram_rom.test_start_while_busy}
+  - {requirement: REQ-12, method: simulation, artefact: bench_p2_bram_rom.test_march_clean}
+  - {requirement: REQ-12, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-12b, method: simulation, artefact: bench_p2_bram_rom.test_march_clean}
+  - {requirement: REQ-12b, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-12c, method: simulation, artefact: bench_p2_bram_rom.test_march_clean}
+  - {requirement: REQ-12c, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-13, method: simulation, artefact: bench_p2_bram_rom.test_march_inject_fault}
+  - {requirement: REQ-13, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-14, method: simulation, artefact: bench_p2_bram_rom.test_march_inject_fault}
+  - {requirement: REQ-14, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-14b, method: simulation, artefact: bench_p2_bram_rom.test_march_clean}
+  - {requirement: REQ-14b, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-15, method: simulation, artefact: bench_p2_bram_rom.test_march_clean}
+  - {requirement: REQ-15, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-15b, method: simulation, artefact: bench_p2_bram_rom.test_march_clean}
+  - {requirement: REQ-15b, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-16, method: simulation, artefact: bench_p2_bram_rom.test_march_inject_fault}
+  - {requirement: REQ-16, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-17, method: simulation, artefact: bench_p2_bram_rom.test_march_clean}
+  - {requirement: REQ-17, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-18, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-19, method: simulation, artefact: bench_p2_bram_rom.test_scratch_and_bus_timing}
+  - {requirement: REQ-20, method: simulation, artefact: bench_p2_bram_rom.test_unmapped_and_ro}
+  - {requirement: REQ-21, method: simulation, artefact: bench_p2_bram_rom.test_scratch_and_bus_timing}
+  - {requirement: REQ-22, method: simulation, artefact: bench_p2_bram_rom.test_scratch_and_bus_timing}
+  - {requirement: REQ-22b, method: simulation, artefact: bench_p2_bram_rom.test_scratch_and_bus_timing}
+  - {requirement: REQ-23, method: simulation, artefact: bench_p2_bram_rom.test_unmapped_and_ro}
+  - {requirement: REQ-23b, method: simulation, artefact: bench_p2_bram_rom.test_unmapped_and_ro}
+  - {requirement: REQ-24, method: simulation, artefact: bench_p2_bram_rom.test_reset_values}
+  - {requirement: REQ-24, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-25, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-26, method: simulation, artefact: bench_p2_bram_rom.test_scratch_and_bus_timing}
+  - {requirement: REQ-26, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-26b, method: simulation, artefact: bench_p2_bram_rom.test_reset_values}
+  - {requirement: REQ-26b, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-27, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-27, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-28, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-29, method: simulation, artefact: bench_p2_bram_rom.test_reset_values}
+  - {requirement: REQ-29, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-30, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-31, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-32, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-32b, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-33, method: simulation, artefact: bench_p2_bram_rom.test_march_inject_fault}
+  - {requirement: REQ-33b, method: simulation, artefact: bench_p2_bram_rom.test_march_inject_fault}
+  - {requirement: REQ-33b, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-33c, method: simulation, artefact: bench_p2_bram_rom.test_march_inject_fault}
+  - {requirement: REQ-33c, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-33d, method: simulation, artefact: bench_p2_bram_rom.test_march_inject_fault}
+  - {requirement: REQ-33e, method: simulation, artefact: bench_p2_bram_rom.test_march_inject_fault}
+  - {requirement: REQ-34, method: simulation, artefact: bench_p2_bram_rom.test_ram_access_while_busy}
+  - {requirement: REQ-34b, method: simulation, artefact: bench_p2_bram_rom.test_ram_access_while_busy}
+
+replan:
+  - {requirement: REQ-05, method: formal, replaced_by: simulation, artefact: bench_p2_bram_rom.test_rom, why: "SymbiYosys is not installed so the autoincrement is checked by the exhaustive 1024-word simulation read against the model."}
+  - {requirement: REQ-05b, method: formal, replaced_by: simulation, artefact: bench_p2_bram_rom.test_rom, why: "SymbiYosys is not installed so the 1023 to 0 wrap is checked in simulation."}
+  - {requirement: REQ-11c, method: formal, replaced_by: simulation, artefact: bench_p2_bram_rom.test_start_while_busy, why: "SymbiYosys is not installed so START while BUSY is checked in simulation."}
+  - {requirement: REQ-21, method: formal, replaced_by: simulation, artefact: bench_p2_bram_rom.test_scratch_and_bus_timing, why: "SymbiYosys is not installed so the write latency is checked in simulation."}
+  - {requirement: REQ-22, method: formal, replaced_by: simulation, artefact: bench_p2_bram_rom.test_scratch_and_bus_timing, why: "SymbiYosys is not installed so the read latency is checked in simulation."}
+  - {requirement: REQ-22b, method: formal, replaced_by: simulation, artefact: bench_p2_bram_rom.test_scratch_and_bus_timing, why: "SymbiYosys is not installed so the read hold is checked in simulation."}
+  - {requirement: REQ-23, method: formal, replaced_by: simulation, artefact: bench_p2_bram_rom.test_unmapped_and_ro, why: "SymbiYosys is not installed so unmapped reads are checked in simulation."}
+  - {requirement: REQ-23b, method: formal, replaced_by: simulation, artefact: bench_p2_bram_rom.test_unmapped_and_ro, why: "SymbiYosys is not installed so unmapped writes are checked in simulation."}

@@ -1,0 +1,1436 @@
+{
+  "design": "t2_spi_master_modes_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "spi_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "43/43",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 90,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 75,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat) [testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-06:hardware=pending",
+            "REQ-07:hardware=pending",
+            "REQ-08:hardware=pending",
+            "REQ-09:hardware=pending",
+            "REQ-23:hardware=pending",
+            "REQ-24:hardware=pending",
+            "REQ-34:hardware=pending",
+            "REQ-39:hardware=pending",
+            "REQ-41:hardware=pending",
+            "REQ-42:hardware=pending",
+            "REQ-45:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "The top module is named t2_spi_master_modes_top.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "The top module exposes the ports CLK100MHZ, CPU_RESETN, UART_TXD_IN, UART_RXD_OUT, JB1, JB2, JB3, JB4.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "The top module has the parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "CLKS_PER_BIT is 868.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "TIMEOUT_CYCLES is 100000.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "JB1 drives chip select, active low.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w8",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "JB1 drives chip select, active low.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "JB2 drives MOSI.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w8",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "JB2 drives MOSI.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "JB3 is the MISO input.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_miso_and_loopback",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "JB3 is the MISO input.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "JB4 drives SCLK.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w8",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "JB4 drives SCLK.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "CPOL is selectable in CTRL bit [0].",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w8",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-52",
+      "text": "CPHA is selectable in CTRL bit [1].",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w8",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "In each of the four SPI modes JB4 idles at the CPOL level.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w8",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "In each of the four SPI modes MISO is sampled on the edge defined by CPHA.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w8",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-53",
+      "text": "In each of the four SPI modes MOSI is changed on the edge defined by CPHA.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w8",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "Frames are sent MSB first when CTRL.LSB is 0.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w8",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "Frames are sent LSB first when CTRL.LSB is 1.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w8",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "A frame is 8 clocked bits when CTRL.W16 is 0.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w8",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "A frame is 16 clocked bits when CTRL.W16 is 1.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w16",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "For 8-bit frames TXDATA bits [7:0] are sent.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w8",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "For 8-bit frames RXDATA holds the received frame right-aligned with bits [15:8] equal to 0.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w8",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "The SCLK half period equals the DIV value in CLK100MHZ cycles.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_sclk_div_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "The SCLK half period equals the DIV value in CLK100MHZ cycles.",
+      "method": "formal",
+      "artefact": "spi_bench.test_sclk_div_timing",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the half-period property is checked in simulation against the model and by edge spacing.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "A write of 0 to DIV is ignored entirely, so DIV keeps its old value.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_div_register",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "A write of 0 to DIV is ignored entirely, so DIV keeps its old value.",
+      "method": "formal",
+      "artefact": "spi_bench.test_div_register",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the DIV write-of-0 rule is checked by directed simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-54",
+      "text": "A write of 1 to DIV is ignored entirely, so DIV keeps its old value.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_div_register",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-54",
+      "text": "A write of 1 to DIV is ignored entirely, so DIV keeps its old value.",
+      "method": "formal",
+      "artefact": "spi_bench.test_div_register",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the DIV write-of-1 rule is checked by directed simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "A write of 2 to DIV is accepted.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_div_register",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "With DIV at 2 the SCLK half period is 2 CLK100MHZ cycles.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_sclk_div_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "After reset DIV reads 50.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_reset_values_and_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "After reset DIV reads 50.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "With DIV at 50 the SCLK period is 100 CLK100MHZ cycles (1 MHz).",
+      "method": "simulation",
+      "artefact": "spi_bench.test_sclk_div_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "With DIV at 50 the SCLK period is 100 CLK100MHZ cycles (1 MHz).",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "With CS_HOLD at 0 JB1 is low for exactly one frame and high after it.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_sclk_div_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "With CS_HOLD at 1 JB1 stays low between consecutive frames.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_cs_hold_chain",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "Clearing CS_HOLD to 0 while no frame is in progress sets JB1 high within 2 clocks of the CTRL write.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_cs_hold_clear_idle",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "Clearing CS_HOLD to 0 while no frame is in progress sets JB1 high within 2 clocks of the CTRL write.",
+      "method": "formal",
+      "artefact": "spi_bench.test_cs_hold_clear_idle",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the 2-clock CS release is measured in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "CS setup is DIV clocks from JB1 falling to the first SCLK edge.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_sclk_div_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "CS hold is DIV clocks from the last SCLK edge to JB1 rising.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_sclk_div_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "CS_HOLD is not latched at frame start.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_cs_hold_not_latched",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "CTRL (except CS_HOLD) is taken when a frame starts.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_config_latched_at_start",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-55",
+      "text": "DIV is taken when a frame starts.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_config_latched_at_start",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "Changing CTRL or DIV during a frame does not affect that frame.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_config_latched_at_start",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "Changing CTRL or DIV during a frame does not affect that frame.",
+      "method": "formal",
+      "artefact": "spi_bench.test_config_latched_at_start",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so frame isolation from CTRL and DIV writes is checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "A write to TXDATA while BUSY is 0 starts a frame.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w8",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "RXDATA holds the received frame after the frame ends.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_modes_w8",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "RXDATA holds the received frame after the frame ends.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "STATUS bit 0 (BUSY) is 1 during a frame and 0 otherwise.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_status_flags",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "STATUS bit 0 (BUSY) is 1 during a frame and 0 otherwise.",
+      "method": "formal",
+      "artefact": "spi_bench.test_status_flags",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so BUSY is checked mid-frame and after the frame in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "STATUS bit 1 (DONE) is set at the end of a frame.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_status_flags",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "Writing 1 to STATUS bit 1 clears DONE.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_status_flags",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "STATUS bit 2 (CS_ACTIVE) is 1 while JB1 is low.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_status_flags",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-39",
+      "text": "With CTRL.LOOP at 1 the received frame equals the transmitted frame.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_miso_and_loopback",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-39",
+      "text": "With CTRL.LOOP at 1 the received frame equals the transmitted frame.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-40",
+      "text": "With CTRL.LOOP at 0 the received bits come from the JB3 pin.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_miso_and_loopback",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-41",
+      "text": "All registers are accessible only through the test shell over the USB-UART.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_reset_values_and_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-41",
+      "text": "All registers are accessible only through the test shell over the USB-UART.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-42",
+      "text": "The design ID reads as the ASCII string SPIM.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_reset_values_and_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-42",
+      "text": "The design ID reads as the ASCII string SPIM.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-43",
+      "text": "The register map has CTRL at 0x00, DIV at 0x01, TXDATA at 0x02, RXDATA at 0x03, STATUS at 0x04 with the reset values and bit fields given in the answered register map.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_reset_values_and_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-44",
+      "text": "Offsets 0x05 to 0x7F read 0.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_reset_values_and_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-56",
+      "text": "Writes to offsets 0x05 to 0x7F change no register.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_reset_values_and_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-45",
+      "text": "CPU_RESETN is active low on pin C12.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-45",
+      "text": "CPU_RESETN is active low on pin C12.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-46",
+      "text": "Asserting CPU_RESETN takes effect immediately without waiting for a CLK100MHZ edge.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_reset_async",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-46",
+      "text": "Asserting CPU_RESETN takes effect immediately without waiting for a CLK100MHZ edge.",
+      "method": "formal",
+      "artefact": "spi_bench.test_reset_async",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the immediate reset effect is checked in simulation between clock edges.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-47",
+      "text": "CPU_RESETN release is synchronised to CLK100MHZ.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_reset_async",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-47",
+      "text": "CPU_RESETN release is synchronised to CLK100MHZ.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-48",
+      "text": "On reset every register returns to its reset value.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_reset_async",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-48",
+      "text": "On reset every register returns to its reset value.",
+      "method": "formal",
+      "artefact": "spi_bench.test_reset_async",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so register reset values are read back in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-49",
+      "text": "On reset no frame is in progress.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_reset_async",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-49",
+      "text": "On reset no frame is in progress.",
+      "method": "formal",
+      "artefact": "spi_bench.test_reset_async",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so reset aborting a frame is checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-50",
+      "text": "On reset JB1 is high, JB4 is low, and JB2 is low.",
+      "method": "simulation",
+      "artefact": "spi_bench.test_reset_async",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-50",
+      "text": "On reset JB1 is high, JB4 is low, and JB2 is low.",
+      "method": "formal",
+      "artefact": "spi_bench.test_reset_async",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the reset levels of JB1, JB2 and JB4 are checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-51",
+      "text": "The design meets timing at 100 MHz with no negative slack.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_top_ports"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_top_ports"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_top_ports"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_top_ports"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_top_ports"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.chip_select[0]"
+        ],
+        "tests": [
+          "spi_bench.test_modes_w8",
+          "spi_bench.test_modes_w16",
+          "spi_bench.test_reset_values_and_map",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_modes_w8",
+          "spi_bench.test_modes_w16",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.loopback[1]"
+        ],
+        "tests": [
+          "spi_bench.test_miso_and_loopback",
+          "spi_bench.test_modes_w8",
+          "spi_bench.test_modes_w16",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_modes_w8",
+          "spi_bench.test_modes_w16",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.modes[0]",
+          "registers.map.CTRL"
+        ],
+        "tests": [
+          "spi_bench.test_modes_w8",
+          "spi_bench.test_modes_w16",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-52",
+        "spec": [
+          "behaviour.modes[3]"
+        ],
+        "tests": [
+          "spi_bench.test_modes_w8",
+          "spi_bench.test_modes_w16",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_modes_w8",
+          "spi_bench.test_modes_w16"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "behaviour.modes[1]",
+          "behaviour.modes[2]"
+        ],
+        "tests": [
+          "spi_bench.test_modes_w8",
+          "spi_bench.test_modes_w16",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-53",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_modes_w8",
+          "spi_bench.test_modes_w16",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.frame[3]"
+        ],
+        "tests": [
+          "spi_bench.test_modes_w8",
+          "spi_bench.test_modes_w16",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_modes_w8",
+          "spi_bench.test_modes_w16",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "behaviour.frame[1]"
+        ],
+        "tests": [
+          "spi_bench.test_modes_w8",
+          "spi_bench.test_config_latched_at_start",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "timing.latency.frame_length"
+        ],
+        "tests": [
+          "spi_bench.test_modes_w16",
+          "spi_bench.test_config_latched_at_start",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "behaviour.frame[2]"
+        ],
+        "tests": [
+          "spi_bench.test_modes_w8"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "behaviour.frame[4]"
+        ],
+        "tests": [
+          "spi_bench.test_modes_w8"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "behaviour.sclk[0]",
+          "behaviour.sclk[3]"
+        ],
+        "tests": [
+          "spi_bench.test_sclk_div_timing",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "behaviour.sclk[1]"
+        ],
+        "tests": [
+          "spi_bench.test_div_register"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-54",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_div_register"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_div_register"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_sclk_div_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.sclk[2]"
+        ],
+        "tests": [
+          "spi_bench.test_reset_values_and_map",
+          "spi_bench.test_div_register"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_sclk_div_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [
+          "behaviour.chip_select[2]"
+        ],
+        "tests": [
+          "spi_bench.test_sclk_div_timing",
+          "spi_bench.test_modes_w8",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "behaviour.chip_select[3]"
+        ],
+        "tests": [
+          "spi_bench.test_cs_hold_chain",
+          "spi_bench.test_cs_hold_not_latched"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [
+          "behaviour.chip_select[5]",
+          "timing.latency.cs_hold_clear"
+        ],
+        "tests": [
+          "spi_bench.test_cs_hold_clear_idle",
+          "spi_bench.test_cs_hold_chain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "behaviour.chip_select[1]",
+          "timing.latency.cs_setup",
+          "timing.latency.tx_write_to_cs_low"
+        ],
+        "tests": [
+          "spi_bench.test_sclk_div_timing",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [
+          "timing.latency.cs_hold"
+        ],
+        "tests": [
+          "spi_bench.test_sclk_div_timing",
+          "spi_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "behaviour.chip_select[4]"
+        ],
+        "tests": [
+          "spi_bench.test_cs_hold_not_latched"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [
+          "behaviour.frame[5]"
+        ],
+        "tests": [
+          "spi_bench.test_config_latched_at_start"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-55",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_config_latched_at_start"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [
+          "behaviour.frame[6]"
+        ],
+        "tests": [
+          "spi_bench.test_config_latched_at_start"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-33",
+        "spec": [
+          "behaviour.frame[0]"
+        ],
+        "tests": [
+          "spi_bench.test_modes_w8",
+          "spi_bench.test_modes_w16",
+          "spi_bench.test_status_flags"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-34",
+        "spec": [
+          "registers.map.RXDATA"
+        ],
+        "tests": [
+          "spi_bench.test_modes_w8",
+          "spi_bench.test_modes_w16"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-35",
+        "spec": [
+          "behaviour.status[0]"
+        ],
+        "tests": [
+          "spi_bench.test_status_flags"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-36",
+        "spec": [
+          "behaviour.status[1]"
+        ],
+        "tests": [
+          "spi_bench.test_status_flags",
+          "spi_bench.test_modes_w8"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-37",
+        "spec": [
+          "behaviour.status[2]"
+        ],
+        "tests": [
+          "spi_bench.test_status_flags"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-38",
+        "spec": [
+          "behaviour.status[3]"
+        ],
+        "tests": [
+          "spi_bench.test_status_flags",
+          "spi_bench.test_modes_w8"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-39",
+        "spec": [
+          "behaviour.loopback[0]"
+        ],
+        "tests": [
+          "spi_bench.test_miso_and_loopback",
+          "spi_bench.test_sclk_div_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-40",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_miso_and_loopback",
+          "spi_bench.test_modes_w8"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-41",
+        "spec": [
+          "behaviour.shell[0]"
+        ],
+        "tests": [
+          "spi_bench.test_reset_values_and_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-42",
+        "spec": [
+          "behaviour.shell[2]"
+        ],
+        "tests": [
+          "spi_bench.test_reset_values_and_map",
+          "spi_bench.test_top_ports"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-43",
+        "spec": [
+          "registers.map.CTRL",
+          "registers.map.DIV",
+          "registers.map.TXDATA",
+          "registers.map.RXDATA"
+        ],
+        "tests": [
+          "spi_bench.test_reset_values_and_map",
+          "spi_bench.test_div_register"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-44",
+        "spec": [
+          "behaviour.shell[1]",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "spi_bench.test_reset_values_and_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-56",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_reset_values_and_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-45",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "spi_bench.test_reset_async"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-46",
+        "spec": [
+          "behaviour.reset[0]"
+        ],
+        "tests": [
+          "spi_bench.test_reset_async"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-47",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_reset_async"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-48",
+        "spec": [
+          "behaviour.reset[1]"
+        ],
+        "tests": [
+          "spi_bench.test_reset_async",
+          "spi_bench.test_reset_values_and_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-49",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_reset_async"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-50",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_reset_async"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-51",
+        "spec": [],
+        "tests": [
+          "spi_bench.test_top_ports"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

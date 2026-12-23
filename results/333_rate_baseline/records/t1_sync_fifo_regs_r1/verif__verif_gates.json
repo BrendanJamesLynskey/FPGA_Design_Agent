@@ -1,0 +1,1037 @@
+{
+  "design": "t1_sync_fifo_regs_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "test_fifo_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "27/27",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 95,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-14:hardware=pending",
+            "REQ-21:hardware=pending",
+            "REQ-22:hardware=pending",
+            "REQ-23:hardware=pending",
+            "REQ-24:hardware=pending",
+            "REQ-25:hardware=pending",
+            "REQ-26:hardware=pending",
+            "REQ-28:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "The FIFO stores 16 entries of 8 bits.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "The FIFO stores 16 entries of 8 bits.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so the bench fills and drains all 16 entries against the model instead): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "A write to PUSH on a non-full FIFO appends the byte at the tail.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "A write to PUSH on a non-full FIFO appends the byte at the tail.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so byte order and contents are compared with the model in simulation): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "A write to PUSH on a non-full FIFO raises LEVEL by 1.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "A write to PUSH on a non-full FIFO raises LEVEL by 1.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so LEVEL after each push is compared with the model): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "A read of POP on a non-empty FIFO returns the head byte.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "A read of POP on a non-empty FIFO returns the head byte.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so every POP value is compared with the model): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "A read of POP on a non-empty FIFO lowers LEVEL by 1.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "A read of POP on a non-empty FIFO lowers LEVEL by 1.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so LEVEL after pops is compared with the model): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "A read of HEAD returns the head byte at offset 0x02.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "A read of HEAD leaves LEVEL unchanged.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_underflow_and_head_empty",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "A read of HEAD on an empty FIFO returns 0.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_underflow_and_head_empty",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "A read of HEAD on an empty FIFO leaves UNDERFLOW unchanged.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_underflow_and_head_empty",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "A read of HEAD on an empty FIFO leaves UNDERFLOW unchanged.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_underflow_and_head_empty",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so HEAD on empty is checked not to set UNDERFLOW in simulation): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "A read of LEVEL at offset 0x03 returns the number of stored bytes, 0 to 16.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "A read of LEVEL at offset 0x03 returns the number of stored bytes, 0 to 16.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so LEVEL reads 0 to 16 are compared with the model): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "EMPTY is 1 exactly when LEVEL is 0.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_smoke_reset_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "EMPTY is 1 exactly when LEVEL is 0.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_smoke_reset_values",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so EMPTY is compared with the model at every FLAGS read): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "FULL is 1 exactly when LEVEL is 16.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "FULL is 1 exactly when LEVEL is 16.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so FULL is compared with the model at every FLAGS read): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "ALMOST_FULL is 1 exactly when LEVEL >= AF_THRESH.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_af_thresh_sweep",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "AF_THRESH is written over the shell and read back with the written value in bits [4:0].",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_af_thresh_sweep",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "AF_THRESH is written over the shell and read back with the written value in bits [4:0].",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "A write to PUSH while FULL discards the byte and leaves LEVEL at 16.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_overflow_and_clear",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "A write to PUSH while FULL discards the byte and leaves LEVEL at 16.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_overflow_and_clear",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so a push on a full FIFO is checked in simulation): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "A read of POP while EMPTY returns 0.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_underflow_and_head_empty",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "A write to PUSH while FULL sets OVERFLOW, which stays 1 until cleared.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_overflow_and_clear",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "A write to PUSH while FULL sets OVERFLOW, which stays 1 until cleared.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_overflow_and_clear",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so OVERFLOW stickiness is checked in simulation): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "A read of POP while EMPTY sets UNDERFLOW, which stays 1 until cleared.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_underflow_and_head_empty",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "A read of POP while EMPTY sets UNDERFLOW, which stays 1 until cleared.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_underflow_and_head_empty",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so UNDERFLOW stickiness is checked in simulation): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "Writing 1 to FLAGS bit 8 clears only OVERFLOW.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_overflow_and_clear",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "Writing 1 to FLAGS bit 9 clears only UNDERFLOW.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_underflow_and_head_empty",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "LED[k] is 1 exactly when LEVEL is greater than k, for k 0 to 15.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_fifo_order_fill_drain",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "LED[k] is 1 exactly when LEVEL is greater than k, for k 0 to 15.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "CPU_RESETN low sets LEVEL to 0.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_reset_midstate",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "CPU_RESETN low sets LEVEL to 0.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_reset_midstate",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so reset of LEVEL is checked in simulation): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "CPU_RESETN low sets LEVEL to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "CPU_RESETN low clears OVERFLOW to 0.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_reset_midstate",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "CPU_RESETN low clears OVERFLOW to 0.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_reset_midstate",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so reset of OVERFLOW is checked in simulation): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "CPU_RESETN low clears OVERFLOW to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "CPU_RESETN low clears UNDERFLOW to 0.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_reset_midstate",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "CPU_RESETN low clears UNDERFLOW to 0.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_reset_midstate",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so reset of UNDERFLOW is checked in simulation): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "CPU_RESETN low clears UNDERFLOW to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "CPU_RESETN low sets AF_THRESH to 12.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_reset_midstate",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "CPU_RESETN low sets AF_THRESH to 12.",
+      "method": "formal",
+      "artefact": "test_fifo_bench.test_reset_midstate",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed so reset of AF_THRESH to 12 is checked in simulation): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "CPU_RESETN low sets AF_THRESH to 12.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "The shell UART runs at 115200 baud.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_uart_baud_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "The shell UART runs at 115200 baud.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "CLKS_PER_BIT is 868 on the 100 MHz clock.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_uart_baud_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "CLKS_PER_BIT is 868 on the 100 MHz clock.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "The design ID is the string FIFO.",
+      "method": "simulation",
+      "artefact": "test_fifo_bench.test_smoke_reset_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "The design ID is the string FIFO.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "The top module is named t1_sync_fifo_regs_top.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "CLKS_PER_BIT is a top-level parameter.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "TIMEOUT_CYCLES is a top-level parameter with value 100000.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "BUILD_STAMP is a top-level parameter.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "Top-level port names match the board master XDC.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "The design meets timing at 100 MHz with worst slack at or above 0 ns.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.fifo[0]"
+        ],
+        "tests": [
+          "test_fifo_bench.test_fifo_order_fill_drain",
+          "test_fifo_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.fifo[1]",
+          "registers.map.PUSH"
+        ],
+        "tests": [
+          "test_fifo_bench.test_fifo_order_fill_drain",
+          "test_fifo_bench.test_overflow_and_clear"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "timing.latency.push_to_level"
+        ],
+        "tests": [
+          "test_fifo_bench.test_fifo_order_fill_drain",
+          "test_fifo_bench.test_window_unmapped_and_ro_writes"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.fifo[2]",
+          "registers.map.POP",
+          "timing.latency.pop_data"
+        ],
+        "tests": [
+          "test_fifo_bench.test_fifo_order_fill_drain",
+          "test_fifo_bench.test_overflow_and_clear"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_fifo_order_fill_drain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.fifo[3]",
+          "registers.map.HEAD"
+        ],
+        "tests": [
+          "test_fifo_bench.test_fifo_order_fill_drain",
+          "test_fifo_bench.test_smoke_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_underflow_and_head_empty",
+          "test_fifo_bench.test_fifo_order_fill_drain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_underflow_and_head_empty"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_underflow_and_head_empty"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.fifo[4]",
+          "registers.map.LEVEL",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "test_fifo_bench.test_fifo_order_fill_drain",
+          "test_fifo_bench.test_window_unmapped_and_ro_writes"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.flags[0]"
+        ],
+        "tests": [
+          "test_fifo_bench.test_smoke_reset_values",
+          "test_fifo_bench.test_fifo_order_fill_drain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "behaviour.flags[1]"
+        ],
+        "tests": [
+          "test_fifo_bench.test_fifo_order_fill_drain",
+          "test_fifo_bench.test_af_thresh_sweep"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.flags[2]"
+        ],
+        "tests": [
+          "test_fifo_bench.test_af_thresh_sweep"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "behaviour.flags[3]",
+          "registers.map.AF_THRESH"
+        ],
+        "tests": [
+          "test_fifo_bench.test_af_thresh_sweep"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "behaviour.errors[0]"
+        ],
+        "tests": [
+          "test_fifo_bench.test_overflow_and_clear"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_underflow_and_head_empty"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "registers.map.FLAGS"
+        ],
+        "tests": [
+          "test_fifo_bench.test_overflow_and_clear"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "behaviour.errors[1]"
+        ],
+        "tests": [
+          "test_fifo_bench.test_underflow_and_head_empty"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "behaviour.errors[2]"
+        ],
+        "tests": [
+          "test_fifo_bench.test_overflow_and_clear"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_overflow_and_clear",
+          "test_fifo_bench.test_underflow_and_head_empty"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "behaviour.leds[0]",
+          "timing.latency.led_update"
+        ],
+        "tests": [
+          "test_fifo_bench.test_fifo_order_fill_drain",
+          "test_fifo_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "behaviour.reset[0]",
+          "reset"
+        ],
+        "tests": [
+          "test_fifo_bench.test_reset_midstate",
+          "test_fifo_bench.test_smoke_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_reset_midstate"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_reset_midstate"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_reset_midstate",
+          "test_fifo_bench.test_af_thresh_sweep"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "behaviour.shell[0]"
+        ],
+        "tests": [
+          "test_fifo_bench.test_uart_baud_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_uart_baud_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "behaviour.shell[1]"
+        ],
+        "tests": [
+          "test_fifo_bench.test_smoke_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_top_ports_present"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_top_ports_present"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_top_ports_present"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_top_ports_present"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-33",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_top_ports_present"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-34",
+        "spec": [],
+        "tests": [
+          "test_fifo_bench.test_top_ports_present"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

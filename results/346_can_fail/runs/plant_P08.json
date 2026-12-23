@@ -1,0 +1,751 @@
+{
+ "schema": "fpga-design-agent/can-fail/v1",
+ "design": "p5_async_fifo_r1",
+ "design_sha256": "b397bccf49ab7e04dda654a3de055299a04d22e3bbd53fdcf38b5685be621d58",
+ "ran": true,
+ "note": "",
+ "requirements": {
+  "REQ-01": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-23": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-24": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-25": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-26": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-33": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-35": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-36": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-38": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-39": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-40": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-44": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-50": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-18": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (overflow, snapshot)",
+   "tests": [
+    "p5_async_fifo_bench.test_unmapped_and_ro",
+    "p5_async_fifo_bench.test_run_vs_model"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-19": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (underflow, snapshot)",
+   "tests": [
+    "p5_async_fifo_bench.test_unmapped_and_ro",
+    "p5_async_fifo_bench.test_run_vs_model"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-22": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (snapshot)",
+   "tests": [
+    "p5_async_fifo_bench.test_unmapped_and_ro",
+    "p5_async_fifo_bench.test_snapshot_any_write"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-28": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (all, wide, byte, step)",
+   "tests": [
+    "p5_async_fifo_bench.test_bus_scratch_latency"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-32": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names ()",
+   "tests": [
+    "p5_async_fifo_bench.test_reset_and_id",
+    "p5_async_fifo_bench.test_bus_scratch_latency"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-43": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (snapshot, latche)",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_snapshot_any_write"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-48": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (asynchronou, assert, synchronou, release, domain)",
+   "tests": [
+    "p5_async_fifo_bench.test_reset_midrun"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-49": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (core, active, high, port)",
+   "tests": [
+    "p5_async_fifo_bench.test_reset_and_id",
+    "p5_async_fifo_bench.test_reset_midrun"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-05": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "p5_async_fifo_bench.test_reset_and_id",
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 124,
+   "focus_mutants": 2,
+   "mutant": {
+    "name": "p5_async_fifo_core_L193_dropped_action_27",
+    "file": "p5_async_fifo_core.sv",
+    "line": 193,
+    "change": "`s_stall <= shadow_stall;` became `s_stall <= s_stall;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-05 (\"The design keeps counters WORDS_W, WORDS_R, DATA_ERRS, OVERFLOWS, UNDERFLOWS, STALL_W, OCC_MAX.\"): its linked test(s) test_reset_and_id, test_run_vs_model, test_random_traffic all pass with p5_async_fifo_core.sv line 193 changed: `s_stall <= shadow_stall;` became `s_stall <= s_stall;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-05."
+  },
+  "REQ-06": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (p5_async_fifo_core_L133_dropped_action_53: undecided)",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_slow_read_fill",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 73,
+   "focus_mutants": 2
+  },
+  "REQ-07": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (p5_async_fifo_rd_L92_dropped_action_82: undecided)",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_slow_read_fill",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 79,
+   "focus_mutants": 1
+  },
+  "REQ-09": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_slow_read_fill"
+   ],
+   "relevant_mutants": 35,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p5_async_fifo_core_L125_dropped_action_44",
+    "file": "p5_async_fifo_core.sv",
+    "line": 125,
+    "change": "`if (run_q && full) stall_cnt <= stall_cnt + 32'd1;` became `if (run_q && full) stall_cnt <= stall_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_async_fifo_bench.test_slow_read_fill"
+  },
+  "REQ-14": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "p5_async_fifo_bench.test_clear",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 92,
+   "focus_mutants": 6,
+   "mutant": {
+    "name": "p5_async_fifo_core_L120_dropped_action_25",
+    "file": "p5_async_fifo_core.sv",
+    "line": 120,
+    "change": "`ww_cnt    <= '0;` became `ww_cnt    <= ww_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-14 (\"CLEAR written while RUN is 0 resets all seven counters to 0.\"): its linked test(s) test_clear, test_random_traffic all pass with p5_async_fifo_core.sv line 120 changed: `ww_cnt    <= '0;` became `ww_cnt    <= ww_cnt;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-14."
+  },
+  "REQ-57": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "p5_async_fifo_bench.test_clear",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 92,
+   "focus_mutants": 6,
+   "mutant": {
+    "name": "p5_async_fifo_core_L120_dropped_action_25",
+    "file": "p5_async_fifo_core.sv",
+    "line": 120,
+    "change": "`ww_cnt    <= '0;` became `ww_cnt    <= ww_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-57 (\"CLEAR written while RUN is 1 changes no counter.\"): its linked test(s) test_clear, test_random_traffic all pass with p5_async_fifo_core.sv line 120 changed: `ww_cnt    <= '0;` became `ww_cnt    <= ww_cnt;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-57."
+  },
+  "REQ-20": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_slow_read_fill"
+   ],
+   "relevant_mutants": 35,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p5_async_fifo_core_L125_dropped_action_44",
+    "file": "p5_async_fifo_core.sv",
+    "line": 125,
+    "change": "`if (run_q && full) stall_cnt <= stall_cnt + 32'd1;` became `if (run_q && full) stall_cnt <= stall_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_async_fifo_bench.test_slow_read_fill"
+  },
+  "REQ-27": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "p5_async_fifo_bench.test_bus_scratch_latency"
+   ],
+   "relevant_mutants": 46,
+   "focus_mutants": 12,
+   "mutant": {
+    "name": "p5_async_fifo_core_L231_dropped_action_36",
+    "file": "p5_async_fifo_core.sv",
+    "line": 231,
+    "change": "`A_CTRL:  h_rdata <= {30'd0, slow_q, run_q};` became `A_CTRL:  h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-27 (\"The register port uses h_we, h_re, h_addr[11:0], h_wdata[31:0], h_rdata[31:0] in the clock domain of clk.\"): its linked test(s) test_bus_scratch_latency all pass with p5_async_fifo_core.sv line 231 changed: `A_CTRL:  h_rdata <= {30'd0, slow_q, run_q};` became `A_CTRL:  h_rdata <= h_rdata;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-27."
+  },
+  "REQ-30": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "p5_async_fifo_bench.test_bus_scratch_latency"
+   ],
+   "relevant_mutants": 17,
+   "focus_mutants": 12,
+   "mutant": {
+    "name": "p5_async_fifo_core_L231_dropped_action_36",
+    "file": "p5_async_fifo_core.sv",
+    "line": 231,
+    "change": "`A_CTRL:  h_rdata <= {30'd0, slow_q, run_q};` became `A_CTRL:  h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-30 (\"h_rdata shows the addressed register within 2 clocks of h_re.\"): its linked test(s) test_bus_scratch_latency all pass with p5_async_fifo_core.sv line 231 changed: `A_CTRL:  h_rdata <= {30'd0, slow_q, run_q};` became `A_CTRL:  h_rdata <= h_rdata;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-30."
+  },
+  "REQ-02": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_slow_read_fill"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L154_and_to_or_32",
+    "file": "p5_async_fifo_core.sv",
+    "line": 154,
+    "change": "`.snap_req(snap_dest_req && snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));` became `.snap_req(snap_dest_req || snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));`",
+    "why": "'&&' replaced by '||'"
+   },
+   "killed_by": "p5_async_fifo_bench.test_run_vs_model"
+  },
+  "REQ-03": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_led_toggle",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 43,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L154_and_to_or_32",
+    "file": "p5_async_fifo_core.sv",
+    "line": 154,
+    "change": "`.snap_req(snap_dest_req && snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));` became `.snap_req(snap_dest_req || snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));`",
+    "why": "'&&' replaced by '||'"
+   },
+   "killed_by": "p5_async_fifo_bench.test_run_vs_model"
+  },
+  "REQ-04": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 44,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L154_and_to_or_32",
+    "file": "p5_async_fifo_core.sv",
+    "line": 154,
+    "change": "`.snap_req(snap_dest_req && snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));` became `.snap_req(snap_dest_req || snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));`",
+    "why": "'&&' replaced by '||'"
+   },
+   "killed_by": "p5_async_fifo_bench.test_run_vs_model"
+  },
+  "REQ-08": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_slow_read_fill",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L154_and_to_or_32",
+    "file": "p5_async_fifo_core.sv",
+    "line": 154,
+    "change": "`.snap_req(snap_dest_req && snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));` became `.snap_req(snap_dest_req || snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));`",
+    "why": "'&&' replaced by '||'"
+   },
+   "killed_by": "p5_async_fifo_bench.test_random_traffic"
+  },
+  "REQ-10": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_inject",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 44,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L154_and_to_or_32",
+    "file": "p5_async_fifo_core.sv",
+    "line": 154,
+    "change": "`.snap_req(snap_dest_req && snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));` became `.snap_req(snap_dest_req || snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));`",
+    "why": "'&&' replaced by '||'"
+   },
+   "killed_by": "p5_async_fifo_bench.test_inject"
+  },
+  "REQ-13": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_ctrl_bits",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 76,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L154_and_to_or_32",
+    "file": "p5_async_fifo_core.sv",
+    "line": 154,
+    "change": "`.snap_req(snap_dest_req && snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));` became `.snap_req(snap_dest_req || snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));`",
+    "why": "'&&' replaced by '||'"
+   },
+   "killed_by": "p5_async_fifo_bench.test_ctrl_bits"
+  },
+  "REQ-21": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_slow_read_fill"
+   ],
+   "relevant_mutants": 9,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L154_and_to_or_32",
+    "file": "p5_async_fifo_core.sv",
+    "line": 154,
+    "change": "`.snap_req(snap_dest_req && snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));` became `.snap_req(snap_dest_req || snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));`",
+    "why": "'&&' replaced by '||'"
+   },
+   "killed_by": "p5_async_fifo_bench.test_run_vs_model"
+  },
+  "REQ-31": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_reset_and_id",
+    "p5_async_fifo_bench.test_unmapped_and_ro",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 32,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L202_dropped_action_36",
+    "file": "p5_async_fifo_core.sv",
+    "line": 202,
+    "change": "`shadow_w     <= ww_cnt;` became `shadow_w     <= shadow_w;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_async_fifo_bench.test_unmapped_and_ro"
+  },
+  "REQ-34": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_bus_scratch_latency",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 10,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L230_dropped_action_36",
+    "file": "p5_async_fifo_core.sv",
+    "line": 230,
+    "change": "`A_SCR:   h_rdata <= scratch;` became `A_SCR:   h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_async_fifo_bench.test_bus_scratch_latency"
+  },
+  "REQ-37": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_reset_and_id"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L30_bit1_to_0_28",
+    "file": "p5_async_fifo_core.sv",
+    "line": 30,
+    "change": "`assign sfp_tx_disable = 1'b1;` became `assign sfp_tx_disable = 1'b0;`",
+    "why": "constant 1'b1 replaced by 1'b0"
+   },
+   "killed_by": "p5_async_fifo_bench.test_reset_and_id"
+  },
+  "REQ-42": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_ctrl_bits",
+    "p5_async_fifo_bench.test_inject"
+   ],
+   "relevant_mutants": 16,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L154_and_to_or_32",
+    "file": "p5_async_fifo_core.sv",
+    "line": 154,
+    "change": "`.snap_req(snap_dest_req && snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));` became `.snap_req(snap_dest_req || snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));`",
+    "why": "'&&' replaced by '||'"
+   },
+   "killed_by": "p5_async_fifo_bench.test_ctrl_bits"
+  },
+  "REQ-46": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_unmapped_and_ro",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 32,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L202_dropped_action_36",
+    "file": "p5_async_fifo_core.sv",
+    "line": 202,
+    "change": "`shadow_w     <= ww_cnt;` became `shadow_w     <= shadow_w;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_async_fifo_bench.test_unmapped_and_ro"
+  },
+  "REQ-53": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_inject"
+   ],
+   "relevant_mutants": 13,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L154_and_to_or_32",
+    "file": "p5_async_fifo_core.sv",
+    "line": 154,
+    "change": "`.snap_req(snap_dest_req && snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));` became `.snap_req(snap_dest_req || snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));`",
+    "why": "'&&' replaced by '||'"
+   },
+   "killed_by": "p5_async_fifo_bench.test_inject"
+  },
+  "REQ-55": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_inject"
+   ],
+   "relevant_mutants": 7,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L154_and_to_or_32",
+    "file": "p5_async_fifo_core.sv",
+    "line": 154,
+    "change": "`.snap_req(snap_dest_req && snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));` became `.snap_req(snap_dest_req || snap_dest_val), .snap_rcv(cap_rcv), .snap_send(cap_send), .snap_cap(cap_g));`",
+    "why": "'&&' replaced by '||'"
+   },
+   "killed_by": "p5_async_fifo_bench.test_inject"
+  },
+  "REQ-15": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_snapshot_any_write"
+   ],
+   "relevant_mutants": 11,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_rd_L97_ne_to_eq_32",
+    "file": "p5_async_fifo_rd.sv",
+    "line": 97,
+    "change": "`if (word_in != rword) err_cnt <= err_cnt + 1'b1;` became `if (word_in == rword) err_cnt <= err_cnt + 1'b1;`",
+    "why": "'!=' replaced by '=='"
+   },
+   "killed_by": "p5_async_fifo_bench.test_run_vs_model"
+  },
+  "REQ-16": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model"
+   ],
+   "relevant_mutants": 11,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_rd_L97_ne_to_eq_32",
+    "file": "p5_async_fifo_rd.sv",
+    "line": 97,
+    "change": "`if (word_in != rword) err_cnt <= err_cnt + 1'b1;` became `if (word_in == rword) err_cnt <= err_cnt + 1'b1;`",
+    "why": "'!=' replaced by '=='"
+   },
+   "killed_by": "p5_async_fifo_bench.test_run_vs_model"
+  },
+  "REQ-17": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_inject"
+   ],
+   "relevant_mutants": 37,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_rd_L97_ne_to_eq_32",
+    "file": "p5_async_fifo_rd.sv",
+    "line": 97,
+    "change": "`if (word_in != rword) err_cnt <= err_cnt + 1'b1;` became `if (word_in == rword) err_cnt <= err_cnt + 1'b1;`",
+    "why": "'!=' replaced by '=='"
+   },
+   "killed_by": "p5_async_fifo_bench.test_run_vs_model"
+  },
+  "REQ-51": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_slow_read_fill"
+   ],
+   "relevant_mutants": 8,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L130_dropped_action_70",
+    "file": "p5_async_fifo_core.sv",
+    "line": 130,
+    "change": "`if ({{(32-PW){1'b0}}, occ_next} > occ_max) occ_max <= {{(32-PW){1'b0}}, occ_next};` became `if ({{(32-PW){1'b0}}, occ_next} > occ_max) occ_max <= occ_max;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_async_fifo_bench.test_run_vs_model"
+  },
+  "REQ-52": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_slow_read_fill"
+   ],
+   "relevant_mutants": 8,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L130_dropped_action_70",
+    "file": "p5_async_fifo_core.sv",
+    "line": 130,
+    "change": "`if ({{(32-PW){1'b0}}, occ_next} > occ_max) occ_max <= {{(32-PW){1'b0}}, occ_next};` became `if ({{(32-PW){1'b0}}, occ_next} > occ_max) occ_max <= occ_max;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_async_fifo_bench.test_slow_read_fill"
+  },
+  "REQ-54": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_inject"
+   ],
+   "relevant_mutants": 113,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p5_async_fifo_core_L66_dropped_action_43",
+    "file": "p5_async_fifo_core.sv",
+    "line": 66,
+    "change": "`if (h_wdata[3]) inj_cnt <= inj_cnt + 4'd1;` became `if (h_wdata[3]) inj_cnt <= inj_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_async_fifo_bench.test_inject"
+  },
+  "REQ-11": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_random_traffic",
+    "p5_async_fifo_bench.test_snapshot_any_write"
+   ],
+   "relevant_mutants": 70,
+   "focus_mutants": 0
+  },
+  "REQ-12": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_counter_width"
+   ],
+   "relevant_mutants": 70,
+   "focus_mutants": 0
+  },
+  "REQ-29": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_bus_scratch_latency"
+   ],
+   "relevant_mutants": 29,
+   "focus_mutants": 0
+  },
+  "REQ-41": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_ctrl_bits"
+   ],
+   "relevant_mutants": 9,
+   "focus_mutants": 0
+  },
+  "REQ-45": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_bus_scratch_latency"
+   ],
+   "relevant_mutants": 15,
+   "focus_mutants": 0
+  },
+  "REQ-47": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_reset_and_id",
+    "p5_async_fifo_bench.test_reset_midrun"
+   ],
+   "relevant_mutants": 5,
+   "focus_mutants": 0
+  },
+  "REQ-56": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_clear"
+   ],
+   "relevant_mutants": 48,
+   "focus_mutants": 0
+  }
+ },
+ "problems": [
+  "requirement REQ-05 (\"The design keeps counters WORDS_W, WORDS_R, DATA_ERRS, OVERFLOWS, UNDERFLOWS, STALL_W, OCC_MAX.\"): its linked test(s) test_reset_and_id, test_run_vs_model, test_random_traffic all pass with p5_async_fifo_core.sv line 193 changed: `s_stall <= shadow_stall;` became `s_stall <= s_stall;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-05.",
+  "requirement REQ-14 (\"CLEAR written while RUN is 0 resets all seven counters to 0.\"): its linked test(s) test_clear, test_random_traffic all pass with p5_async_fifo_core.sv line 120 changed: `ww_cnt    <= '0;` became `ww_cnt    <= ww_cnt;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-14.",
+  "requirement REQ-57 (\"CLEAR written while RUN is 1 changes no counter.\"): its linked test(s) test_clear, test_random_traffic all pass with p5_async_fifo_core.sv line 120 changed: `ww_cnt    <= '0;` became `ww_cnt    <= ww_cnt;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-57.",
+  "requirement REQ-27 (\"The register port uses h_we, h_re, h_addr[11:0], h_wdata[31:0], h_rdata[31:0] in the clock domain of clk.\"): its linked test(s) test_bus_scratch_latency all pass with p5_async_fifo_core.sv line 231 changed: `A_CTRL:  h_rdata <= {30'd0, slow_q, run_q};` became `A_CTRL:  h_rdata <= h_rdata;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-27.",
+  "requirement REQ-30 (\"h_rdata shows the addressed register within 2 clocks of h_re.\"): its linked test(s) test_bus_scratch_latency all pass with p5_async_fifo_core.sv line 231 changed: `A_CTRL:  h_rdata <= {30'd0, slow_q, run_q};` became `A_CTRL:  h_rdata <= h_rdata;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-30."
+ ],
+ "budget": {
+  "max_mutants": 120,
+  "wall_s": 600
+ },
+ "mutants": {
+  "made": 282,
+  "dropped_action": 120,
+  "simulated": 18,
+  "simulator_runs": 75
+ },
+ "files": [
+  "p5_async_fifo_core.sv",
+  "p5_async_fifo_rd.sv",
+  "p5_fifo_mem.sv",
+  "p5_prbs31_word.sv"
+ ],
+ "alone_unsafe": [],
+ "counts": {
+  "can_fail": 22,
+  "cannot_fail": 5,
+  "undecided": 17,
+  "not_applicable": 13
+ },
+ "wall_seconds": 604.6
+}

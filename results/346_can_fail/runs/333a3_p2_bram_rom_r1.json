@@ -1,0 +1,635 @@
+{
+ "schema": "fpga-design-agent/can-fail/v1",
+ "design": "p2_bram_rom_r1",
+ "design_sha256": "41df8673888d35cd670a937794c4886b1df49d6edfbcc548fed8337ab9c0503d",
+ "ran": true,
+ "note": "",
+ "requirements": {
+  "REQ-18": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-25": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-27": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-28": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-30": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-31": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-32": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-32b": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-24": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names ()",
+   "tests": [
+    "bench_p2_bram_rom.test_reset_values"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-04b": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_rom"
+   ],
+   "relevant_mutants": 54,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p2_bram_rom_core_L155_dropped_action_49",
+    "file": "p2_bram_rom_core.sv",
+    "line": 155,
+    "change": "`if (autoinc) mem_addr <= mem_addr + 10'd1;` became `if (autoinc) mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "bench_p2_bram_rom.test_rom"
+  },
+  "REQ-05": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_rom",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 58,
+   "focus_mutants": 3,
+   "mutant": {
+    "name": "p2_bram_rom_core_L131_dropped_action_64",
+    "file": "p2_bram_rom_core.sv",
+    "line": 131,
+    "change": "`A_RAM:    if (!busy && autoinc) mem_addr <= mem_addr + 10'd1;` became `A_RAM:    if (!busy && autoinc) mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "bench_p2_bram_rom.test_random_traffic"
+  },
+  "REQ-05b": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_rom",
+    "bench_p2_bram_rom.test_ram",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 37,
+   "focus_mutants": 3,
+   "mutant": {
+    "name": "p2_bram_rom_core_L131_dropped_action_64",
+    "file": "p2_bram_rom_core.sv",
+    "line": 131,
+    "change": "`A_RAM:    if (!busy && autoinc) mem_addr <= mem_addr + 10'd1;` became `A_RAM:    if (!busy && autoinc) mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "bench_p2_bram_rom.test_ram"
+  },
+  "REQ-07": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_ram",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 78,
+   "focus_mutants": 3,
+   "mutant": {
+    "name": "p2_bram_rom_core_L131_dropped_action_64",
+    "file": "p2_bram_rom_core.sv",
+    "line": 131,
+    "change": "`A_RAM:    if (!busy && autoinc) mem_addr <= mem_addr + 10'd1;` became `A_RAM:    if (!busy && autoinc) mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "bench_p2_bram_rom.test_ram"
+  },
+  "REQ-08": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_reset_values",
+    "bench_p2_bram_rom.test_ram",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 37,
+   "focus_mutants": 3,
+   "mutant": {
+    "name": "p2_bram_rom_core_L131_dropped_action_64",
+    "file": "p2_bram_rom_core.sv",
+    "line": 131,
+    "change": "`A_RAM:    if (!busy && autoinc) mem_addr <= mem_addr + 10'd1;` became `A_RAM:    if (!busy && autoinc) mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "bench_p2_bram_rom.test_ram"
+  },
+  "REQ-09c": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_march_inject_fault",
+    "bench_p2_bram_rom.test_start_while_busy"
+   ],
+   "relevant_mutants": 124,
+   "focus_mutants": 3,
+   "mutant": {
+    "name": "p2_bram_rom_core_L137_dropped_action_64",
+    "file": "p2_bram_rom_core.sv",
+    "line": 137,
+    "change": "`busy <= 1'b1; done <= 1'b0; errs <= 32'd0; first_err <= 32'hFFFFFFFF;` became `busy <= 1'b1; done <= 1'b0; errs <= errs; first_err <= 32'hFFFFFFFF;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "bench_p2_bram_rom.test_march_inject_fault"
+  },
+  "REQ-10": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (p2_bram_rom_core_L140_dropped_action_83: undecided)",
+   "tests": [
+    "bench_p2_bram_rom.test_march_inject_fault"
+   ],
+   "relevant_mutants": 69,
+   "focus_mutants": 1
+  },
+  "REQ-12": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "bench_p2_bram_rom.test_reset_values",
+    "bench_p2_bram_rom.test_march_clean"
+   ],
+   "relevant_mutants": 163,
+   "focus_mutants": 4,
+   "mutant": {
+    "name": "p2_bram_rom_core_L138_dropped_action_43",
+    "file": "p2_bram_rom_core.sv",
+    "line": 138,
+    "change": "`passes_done <= 16'd0;` became `passes_done <= passes_done;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-12 (\"MARCH_STATUS at 0x028 bit 0 is BUSY.\"): its linked test(s) test_reset_values, test_march_clean all pass with p2_bram_rom_core.sv line 138 changed: `passes_done <= 16'd0;` became `passes_done <= passes_done;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-12."
+  },
+  "REQ-12b": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "bench_p2_bram_rom.test_reset_values",
+    "bench_p2_bram_rom.test_march_clean"
+   ],
+   "relevant_mutants": 163,
+   "focus_mutants": 4,
+   "mutant": {
+    "name": "p2_bram_rom_core_L178_dropped_action_75",
+    "file": "p2_bram_rom_core.sv",
+    "line": 178,
+    "change": "`phase <= 3'd0; bg <= 1'b0; idx <= 10'd0; fault_done <= 1'b0;` became `phase <= 3'd0; bg <= 1'b0; idx <= 10'd0; fault_done <= fault_done;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-12b (\"MARCH_STATUS bit 1 is DONE.\"): its linked test(s) test_reset_values, test_march_clean all pass with p2_bram_rom_core.sv line 178 changed: `phase <= 3'd0; bg <= 1'b0; idx <= 10'd0; fault_done <= 1'b0;` became `phase <= 3'd0; bg <= 1'b0; idx <= 10'd0; fault_done <= fault_done;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-12b."
+  },
+  "REQ-12c": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (p2_bram_rom_core_L137_dropped_action_50: undecided)",
+   "tests": [
+    "bench_p2_bram_rom.test_reset_values",
+    "bench_p2_bram_rom.test_march_clean"
+   ],
+   "relevant_mutants": 168,
+   "focus_mutants": 4
+  },
+  "REQ-14": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_march_inject_fault",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 167,
+   "focus_mutants": 3,
+   "mutant": {
+    "name": "p2_bram_rom_core_L135_dropped_action_34",
+    "file": "p2_bram_rom_core.sv",
+    "line": 135,
+    "change": "`inject <= h_wdata[1];` became `inject <= inject;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "bench_p2_bram_rom.test_march_inject_fault"
+  },
+  "REQ-15": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (p2_bram_rom_core_L140_dropped_action_83: undecided)",
+   "tests": [
+    "bench_p2_bram_rom.test_march_clean"
+   ],
+   "relevant_mutants": 112,
+   "focus_mutants": 1
+  },
+  "REQ-15b": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (p2_bram_rom_core_L140_dropped_action_83: undecided)",
+   "tests": [
+    "bench_p2_bram_rom.test_march_clean"
+   ],
+   "relevant_mutants": 101,
+   "focus_mutants": 1
+  },
+  "REQ-16": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (p2_bram_rom_core_L140_dropped_action_83: undecided)",
+   "tests": [
+    "bench_p2_bram_rom.test_march_inject_fault"
+   ],
+   "relevant_mutants": 112,
+   "focus_mutants": 1
+  },
+  "REQ-19": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "bench_p2_bram_rom.test_reset_values",
+    "bench_p2_bram_rom.test_scratch_and_bus_timing"
+   ],
+   "relevant_mutants": 126,
+   "focus_mutants": 16,
+   "mutant": {
+    "name": "p2_bram_rom_core_L55_dropped_action_37",
+    "file": "p2_bram_rom_core.sv",
+    "line": 55,
+    "change": "`if (ram_we) ram[ram_addr] <= {epoch, ram_din};` became `if (ram_we) ram[ram_addr] <= ram[ram_addr];`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-19 (\"The register port uses h_we, h_re, h_addr[11:0], h_wdata[31:0] and h_rdata[31:0] in the clk domain.\"): its linked test(s) test_reset_values, test_scratch_and_bus_timing all pass with p2_bram_rom_core.sv line 55 changed: `if (ram_we) ram[ram_addr] <= {epoch, ram_din};` became `if (ram_we) ram[ram_addr] <= ram[ram_addr];` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-19."
+  },
+  "REQ-22": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (p2_bram_rom_core_L167_dropped_action_41: undecided)",
+   "tests": [
+    "bench_p2_bram_rom.test_scratch_and_bus_timing",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 40,
+   "focus_mutants": 11
+  },
+  "REQ-33": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (p2_bram_rom_core_L140_dropped_action_83: undecided)",
+   "tests": [
+    "bench_p2_bram_rom.test_march_inject_fault"
+   ],
+   "relevant_mutants": 134,
+   "focus_mutants": 1
+  },
+  "REQ-33b": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (p2_bram_rom_core_L140_dropped_action_83: undecided)",
+   "tests": [
+    "bench_p2_bram_rom.test_march_inject_fault"
+   ],
+   "relevant_mutants": 180,
+   "focus_mutants": 4
+  },
+  "REQ-33c": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (p2_bram_rom_core_L140_dropped_action_83: undecided)",
+   "tests": [
+    "bench_p2_bram_rom.test_march_inject_fault"
+   ],
+   "relevant_mutants": 112,
+   "focus_mutants": 1
+  },
+  "REQ-34": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "bench_p2_bram_rom.test_ram_access_while_busy"
+   ],
+   "relevant_mutants": 177,
+   "focus_mutants": 3,
+   "mutant": {
+    "name": "p2_bram_rom_core_L131_dropped_action_64",
+    "file": "p2_bram_rom_core.sv",
+    "line": 131,
+    "change": "`A_RAM:    if (!busy && autoinc) mem_addr <= mem_addr + 10'd1;` became `A_RAM:    if (!busy && autoinc) mem_addr <= mem_addr;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-34 (\"RAM_DATA writes are ignored while BUSY=1.\"): its linked test(s) test_ram_access_while_busy all pass with p2_bram_rom_core.sv line 131 changed: `A_RAM:    if (!busy && autoinc) mem_addr <= mem_addr + 10'd1;` became `A_RAM:    if (!busy && autoinc) mem_addr <= mem_addr;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-34."
+  },
+  "REQ-34b": {
+   "verdict": "undecided",
+   "reason": "budget ended",
+   "tests": [
+    "bench_p2_bram_rom.test_ram_access_while_busy"
+   ],
+   "relevant_mutants": 177,
+   "focus_mutants": 3
+  },
+  "REQ-01": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_rom",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 24,
+   "focus_mutants": 0
+  },
+  "REQ-02": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_ram",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 68,
+   "focus_mutants": 0
+  },
+  "REQ-03": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_reset_values",
+    "bench_p2_bram_rom.test_rom",
+    "bench_p2_bram_rom.test_ram",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 33,
+   "focus_mutants": 0
+  },
+  "REQ-03b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_rom",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 33,
+   "focus_mutants": 0
+  },
+  "REQ-04": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_rom",
+    "bench_p2_bram_rom.test_unmapped_and_ro"
+   ],
+   "relevant_mutants": 26,
+   "focus_mutants": 0
+  },
+  "REQ-06": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_ram",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 74,
+   "focus_mutants": 0
+  },
+  "REQ-06b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_ram",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 74,
+   "focus_mutants": 0
+  },
+  "REQ-09": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_march_clean",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 56,
+   "focus_mutants": 0
+  },
+  "REQ-09b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_reset_values",
+    "bench_p2_bram_rom.test_march_clean"
+   ],
+   "relevant_mutants": 56,
+   "focus_mutants": 0
+  },
+  "REQ-10b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_march_inject_fault"
+   ],
+   "relevant_mutants": 43,
+   "focus_mutants": 0
+  },
+  "REQ-11": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_reset_values",
+    "bench_p2_bram_rom.test_march_clean",
+    "bench_p2_bram_rom.test_passes_zero",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 100,
+   "focus_mutants": 0
+  },
+  "REQ-11b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_passes_zero",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 100,
+   "focus_mutants": 0
+  },
+  "REQ-11c": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_start_while_busy"
+   ],
+   "relevant_mutants": 129,
+   "focus_mutants": 0
+  },
+  "REQ-13": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_reset_values",
+    "bench_p2_bram_rom.test_march_clean",
+    "bench_p2_bram_rom.test_march_inject_fault",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 99,
+   "focus_mutants": 0
+  },
+  "REQ-14b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_reset_values",
+    "bench_p2_bram_rom.test_march_clean"
+   ],
+   "relevant_mutants": 99,
+   "focus_mutants": 0
+  },
+  "REQ-17": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_march_clean",
+    "bench_p2_bram_rom.test_march_inject_fault",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 105,
+   "focus_mutants": 0
+  },
+  "REQ-20": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_reset_values",
+    "bench_p2_bram_rom.test_scratch_and_bus_timing",
+    "bench_p2_bram_rom.test_unmapped_and_ro"
+   ],
+   "relevant_mutants": 121,
+   "focus_mutants": 0
+  },
+  "REQ-21": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_scratch_and_bus_timing",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 43,
+   "focus_mutants": 0
+  },
+  "REQ-22b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_scratch_and_bus_timing"
+   ],
+   "relevant_mutants": 21,
+   "focus_mutants": 0
+  },
+  "REQ-23": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_unmapped_and_ro",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 121,
+   "focus_mutants": 0
+  },
+  "REQ-23b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_unmapped_and_ro"
+   ],
+   "relevant_mutants": 121,
+   "focus_mutants": 0
+  },
+  "REQ-26": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_scratch_and_bus_timing",
+    "bench_p2_bram_rom.test_random_traffic"
+   ],
+   "relevant_mutants": 14,
+   "focus_mutants": 0
+  },
+  "REQ-26b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_reset_values"
+   ],
+   "relevant_mutants": 14,
+   "focus_mutants": 0
+  },
+  "REQ-29": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_reset_values"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 0
+  },
+  "REQ-33d": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_march_inject_fault"
+   ],
+   "relevant_mutants": 27,
+   "focus_mutants": 0
+  },
+  "REQ-33e": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "bench_p2_bram_rom.test_march_inject_fault"
+   ],
+   "relevant_mutants": 95,
+   "focus_mutants": 0
+  }
+ },
+ "problems": [
+  "requirement REQ-12 (\"MARCH_STATUS at 0x028 bit 0 is BUSY.\"): its linked test(s) test_reset_values, test_march_clean all pass with p2_bram_rom_core.sv line 138 changed: `passes_done <= 16'd0;` became `passes_done <= passes_done;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-12.",
+  "requirement REQ-12b (\"MARCH_STATUS bit 1 is DONE.\"): its linked test(s) test_reset_values, test_march_clean all pass with p2_bram_rom_core.sv line 178 changed: `phase <= 3'd0; bg <= 1'b0; idx <= 10'd0; fault_done <= 1'b0;` became `phase <= 3'd0; bg <= 1'b0; idx <= 10'd0; fault_done <= fault_done;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-12b.",
+  "requirement REQ-19 (\"The register port uses h_we, h_re, h_addr[11:0], h_wdata[31:0] and h_rdata[31:0] in the clk domain.\"): its linked test(s) test_reset_values, test_scratch_and_bus_timing all pass with p2_bram_rom_core.sv line 55 changed: `if (ram_we) ram[ram_addr] <= {epoch, ram_din};` became `if (ram_we) ram[ram_addr] <= ram[ram_addr];` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-19.",
+  "requirement REQ-34 (\"RAM_DATA writes are ignored while BUSY=1.\"): its linked test(s) test_ram_access_while_busy all pass with p2_bram_rom_core.sv line 131 changed: `A_RAM:    if (!busy && autoinc) mem_addr <= mem_addr + 10'd1;` became `A_RAM:    if (!busy && autoinc) mem_addr <= mem_addr;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-34."
+ ],
+ "budget": {
+  "max_mutants": 120,
+  "wall_s": 600
+ },
+ "mutants": {
+  "made": 293,
+  "dropped_action": 78,
+  "simulated": 25,
+  "simulator_runs": 80
+ },
+ "files": [
+  "p2_bram_rom_core.sv"
+ ],
+ "alone_unsafe": [],
+ "counts": {
+  "can_fail": 7,
+  "cannot_fail": 4,
+  "undecided": 37,
+  "not_applicable": 8
+ },
+ "wall_seconds": 622.3
+}

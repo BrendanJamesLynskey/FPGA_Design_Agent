@@ -1,0 +1,1831 @@
+{
+ "run": "results/333_rate_baseline/records/t1_pattern_sequencer_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "The show is up to sixteen steps. Each step is a 16-bit LED pattern and how long to show it, in milliseconds, up",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:5: - The show is up to sixteen steps. Each step is a 16-bit LED pattern and how long to show it, in milliseconds, up"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:1: // LED pattern sequencer, Nexys A7-100T. One clock domain (CLK100MHZ).",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "always begins at the first step.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:8: always begins at the first step."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:63: // Entry bits [31:24] are not stored (they read 0). The term below is always true; it only",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "BTNC pauses and resumes the show (it bounces, so debounce it).",
+   "items": [
+    {
+     "text": "BTNC",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:33: - name: BTNC"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:8: //  * BTNC passes through one source register (SRC_INPUT_REG) before the synchroniser, so the",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "CPU_RESETN resets everything.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:19: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "Over the test shell (USB-UART, 115200 baud) I can write the steps, set the length and the mode, start and stop,",
+   "items": [
+    {
+     "text": "115200",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:85: - The test shell is a USB-UART at 115200 baud, 8N1, CLKS_PER_BIT clocks per bit,"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/test_t1_pattern_sequencer_r1_hw.py:120: def test_start_stop_running(board):",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "and read which step is playing, whether it is running, paused or finished, and how many times it has gone round.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:13: and read which step is playing, whether it is running, paused or finished, and how many times it has gone round."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:3: //  * LED keeps the last pattern after DONE (model); a CTRL write with RUN=1 while running or paused",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "The design ID is \"PSEQ\".",
+   "items": [
+    {
+     "text": "PSEQ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:87: - The shell reads ID as the ASCII string PSEQ."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/pseq_bench.py:301: r = await env.shell_rd(0x00)   # design ID \"PSEQ\", MSB first",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t1_pattern_sequencer_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (debounce time in clocks) and `TICK_CYCLES` (clocks per millisecond, the unit of step durations) as top-level parameters.",
+   "items": [
+    {
+     "text": "t1_pattern_sequencer_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DEBOUNCE_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TICK_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t1_pattern_sequencer_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:11: module t1_pattern_sequencer_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT LENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a write of 0 or 17..31 is ignored INDEX: offset 0x02, RO, reset 0: [3:0] the entry playing (or the last one, when DONE or stopped) STATUS: offset 0x03, RO, reset 0: [0] RUN, [1] PAUSED, [2] DONE LOOPS: offset 0x04, RO, reset 0: [15:0] passes completed ENTRY0: offset 0x10, RW, reset 0: [15:0] PATTERN, [23:16] DUR of entry 0; entries 1..15 at 0x11..0x1F likewise; [31:24] read 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x05-0x0F and 0x20-0x7F read 0; writes to them and to RO registers are ignored",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RUN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ONESHOT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LENGTH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "INDEX",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STATUS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PAUSED",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LOOPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PATTERN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "DUR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x10",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x11",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x1F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x05",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x0F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x20",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:427: answer: 'CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:61: - A CTRL write with RUN = 1 while idle sets INDEX to 0 and starts playback with"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:3: //  * LED keeps the last pattern after DONE (model); a CTRL write with RUN=1 while running or paused",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q2",
+   "text": "Reset is active-low on CPU_RESETN (polarity active_low), an asynchronous button that is synchronised and takes effect on the clock.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "active_low",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is active-low on CPU_RESETN (polarity active_low), an asynchronous button that is synchronised and takes effect on the clock. It sets RUN, PAUSED and "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:452: answer: 'Reset is active-low on CPU_RESETN (polarity active_low), an asynchronous"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:19: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q2",
+   "text": "It sets RUN, PAUSED and DONE to 0, ONESHOT to 0, LENGTH to 4, INDEX to 0, LOOPS to 0 and LED to 0.",
+   "items": [
+    {
+     "text": "RUN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PAUSED",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ONESHOT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LENGTH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "INDEX",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LOOPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:427: answer: 'CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:59: - While RUN is 1 and PAUSED is 0, LED shows the PATTERN of the current entry for"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:3: //  * LED keeps the last pattern after DONE (model); a CTRL write with RUN=1 while running or paused",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q2",
+   "text": "The sixteen entries are not changed by reset.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is active-low on CPU_RESETN (polarity active_low), an asynchronous button that is synchronised and takes effect on the clock. It sets RUN, PAUSED and "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:455: The sixteen entries are not changed by reset. The proposed default is wrong: LENGTH"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:83: - Reset does not change the sixteen entries, which power up 0."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/pseq_bench.py:33: MODEL = model_mod.Model(**PARAMS)   # persists over the tests: entries survive reset, like the RTL",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q2",
+   "text": "The proposed default is wrong: LENGTH resets to 4, not 1, and the entries are not set to 1 (they power up 0 and reset leaves them alone).",
+   "items": [
+    {
+     "text": "LENGTH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:430: LENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a write of 0 or"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: scope: stops playback, clears ONESHOT, LOOPS, INDEX, LED, sets LENGTH to 4, leaves"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/pseq_bench.py:347: assert (await env.rd(1)) == 16, f\"LENGTH write {bad} was not ignored\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q3",
+   "text": "The top module name is t1_pattern_sequencer_top, as the proposed default says.",
+   "items": [
+    {
+     "text": "t1_pattern_sequencer_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Partly. The top module name is t1_pattern_sequencer_top, as the proposed default says. The specification does not give any file name or path (such as rtl/t1"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:463: answer: Partly. The top module name is t1_pattern_sequencer_top, as the proposed"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t1_pattern_sequencer_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:11: module t1_pattern_sequencer_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q3",
+   "text": "The specification does not give any file name or path (such as rtl/t1_pattern_sequencer_top.v), so that part is not specified.",
+   "items": [
+    {
+     "text": "t1_pattern_sequencer_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Partly. The top module name is t1_pattern_sequencer_top, as the proposed default says. The specification does not give any file name or path (such as rtl/t1"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:463: answer: Partly. The top module name is t1_pattern_sequencer_top, as the proposed"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t1_pattern_sequencer_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:11: module t1_pattern_sequencer_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q4",
+   "text": "The maximum step duration is 256 ticks, which is 256 ms at the board's TICK_CYCLES of 100000 (1 ms per tick).",
+   "items": [
+    {
+     "text": "TICK_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "100000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "256 ms",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1 ms",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: The maximum step duration is 256 ticks, which is 256 ms at the board's TICK_CYCLES of 100000 (1 ms per tick). DUR = 0 encodes 256 ticks, so the 8-bit field "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:471: answer: The maximum step duration is 256 ticks, which is 256 ms at the board's TICK_CYCLES"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:22: TICK_CYCLES: 100000"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:16: parameter int          TICK_CYCLES     = 100000",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q4",
+   "text": "DUR = 0 encodes 256 ticks, so the 8-bit field does not cap the maximum at 255.",
+   "items": [
+    {
+     "text": "DUR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:440: ENTRY0: offset 0x10, RW, reset 0: [15:0] PATTERN, [23:16] DUR of entry 0; entries"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:52: DUR in ticks (1 tick is 1 ms, TICK_CYCLES clocks)."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/pseq_bench.py:417: for (v, d), s in zip(exp, segs[:8]):     # step_advance: durations are DUR * TICK_CYCLES",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q4",
+   "text": "The proposed default of 255 ms is incorrect.",
+   "items": [
+    {
+     "text": "255 ms",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: The maximum step duration is 256 ticks, which is 256 ms at the board's TICK_CYCLES of 100000 (1 ms per tick). DUR = 0 encodes 256 ticks, so the 8-bit field "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:473: not cap the maximum at 255. The proposed default of 255 ms is incorrect."
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:52: DUR in ticks (1 tick is 1 ms, TICK_CYCLES clocks)."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:190: default: rd_val = 32'h0;",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q5",
+   "text": "TIMEOUT_CYCLES is 100000 (the board value), not the proposed 1000000.",
+   "items": [
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "100000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: TIMEOUT_CYCLES is 100000 (the board value), not the proposed 1000000. BUILD_STAMP is not specified, so its default cannot be confirmed."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:478: - question: What do TIMEOUT_CYCLES and BUILD_STAMP default to?"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:19: TIMEOUT_CYCLES: 100000"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:13: parameter int          TIMEOUT_CYCLES  = 100000,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q5",
+   "text": "BUILD_STAMP is not specified, so its default cannot be confirmed.",
+   "items": [
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: TIMEOUT_CYCLES is 100000 (the board value), not the proposed 1000000. BUILD_STAMP is not specified, so its default cannot be confirmed."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:478: - question: What do TIMEOUT_CYCLES and BUILD_STAMP default to?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:20: BUILD_STAMP: 0"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:14: parameter logic [31:0] BUILD_STAMP     = 32'h0,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q6",
+   "text": "In one-shot mode, LOOPS does increment: at the end of the last entry it is incremented by 1, and then playback stops with DONE = 1.",
+   "items": [
+    {
+     "text": "LOOPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:438: LOOPS: offset 0x04, RO, reset 0: [15:0] passes completed"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: scope: stops playback, clears ONESHOT, LOOPS, INDEX, LED, sets LENGTH to 4, leaves"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/pseq_bench.py:411: assert loops >= 2, f\"LOOPS {loops}\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A14",
+   "source": "answer",
+   "question": "q6",
+   "text": "The specification does not say LOOPS is cleared on START.",
+   "items": [
+    {
+     "text": "LOOPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:438: LOOPS: offset 0x04, RO, reset 0: [15:0] passes completed"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: scope: stops playback, clears ONESHOT, LOOPS, INDEX, LED, sets LENGTH to 4, leaves"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/pseq_bench.py:411: assert loops >= 2, f\"LOOPS {loops}\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A15",
+   "source": "answer",
+   "question": "q6",
+   "text": "It only gives LOOPS a reset value of 0, so the proposed 'cleared on START' default is not supported.",
+   "items": [
+    {
+     "text": "LOOPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:438: LOOPS: offset 0x04, RO, reset 0: [15:0] passes completed"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: scope: stops playback, clears ONESHOT, LOOPS, INDEX, LED, sets LENGTH to 4, leaves"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/pseq_bench.py:411: assert loops >= 2, f\"LOOPS {loops}\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A16",
+   "source": "answer",
+   "question": "q7",
+   "text": "A changed LENGTH takes effect at the next entry end, not mid-entry, because LENGTH is read at each entry end.",
+   "items": [
+    {
+     "text": "LENGTH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:430: LENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a write of 0 or"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: scope: stops playback, clears ONESHOT, LOOPS, INDEX, LED, sets LENGTH to 4, leaves"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/pseq_bench.py:347: assert (await env.rd(1)) == 16, f\"LENGTH write {bad} was not ignored\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A17",
+   "source": "answer",
+   "question": "q7",
+   "text": "The spec does not say that the show goes to step 0 when the current index is beyond the new LENGTH.",
+   "items": [
+    {
+     "text": "LENGTH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:430: LENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a write of 0 or"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: scope: stops playback, clears ONESHOT, LOOPS, INDEX, LED, sets LENGTH to 4, leaves"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/pseq_bench.py:347: assert (await env.rd(1)) == 16, f\"LENGTH write {bad} was not ignored\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A18",
+   "source": "answer",
+   "question": "q7",
+   "text": "It also does not define a MODE register; the only mode-like control is ONESHOT in CTRL, and the spec does not say when a ONESHOT write applies while running.",
+   "items": [
+    {
+     "text": "MODE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "ONESHOT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: Partly specified. A changed LENGTH takes effect at the next entry end, not mid-entry, because LENGTH is read at each entry end. The spec does not say that t"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:494: - question: What happens to a running show when LENGTH or MODE is written?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:148: - text: There is no MODE register, ONESHOT in CTRL is the mode"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:3: //  * LED keeps the last pattern after DONE (model); a CTRL write with RUN=1 while running or paused",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A19",
+   "source": "answer",
+   "question": "q8",
+   "text": "START (a CTRL write with RUN = 1) while running does not restart the show from step 0.",
+   "items": [
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RUN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: Not fully specified. In one-shot mode, LOOPS does increment: at the end of the last entry it is incremented by 1, and then playback stops with DONE = 1. The"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:488: 1. The specification does not say LOOPS is cleared on START. It only gives LOOPS"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:66: - LOOPS is not cleared on START, it is cleared only by reset."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:157: if (!run) begin            // START from idle or done",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A20",
+   "source": "answer",
+   "question": "q8",
+   "text": "It only updates ONESHOT, and the spec's LED rule counts paused as running, so this also applies while paused; the spec does not say START while paused clears the pause.",
+   "items": [
+    {
+     "text": "ONESHOT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:427: answer: 'CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: scope: stops playback, clears ONESHOT, LOOPS, INDEX, LED, sets LENGTH to 4, leaves"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:4: //    only updates ONESHOT and leaves the pause.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A21",
+   "source": "answer",
+   "question": "q8",
+   "text": "STOP (a CTRL write with RUN = 0) does clear the pause, since it sets RUN = PAUSED = DONE = 0 and the LEDs go dark.",
+   "items": [
+    {
+     "text": "STOP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RUN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PAUSED",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: No. START (a CTRL write with RUN = 1) while running does not restart the show from step 0. It only updates ONESHOT, and the spec's LED rule counts paused as"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:504: - question: Does START while running or paused restart the show, and does STOP while"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:65: - A CTRL write with RUN = 0 (STOP) sets RUN, PAUSED and DONE to 0 and LED to 0."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:166: end else begin                 // STOP",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A22",
+   "source": "answer",
+   "question": "q8",
+   "text": "The spec does not say whether STOP resets INDEX or the entry timing, so the proposed 'returns to idle' wording goes beyond it.",
+   "items": [
+    {
+     "text": "STOP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "INDEX",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: No. START (a CTRL write with RUN = 1) while running does not restart the show from step 0. It only updates ONESHOT, and the spec's LED rule counts paused as"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:504: - question: Does START while running or paused restart the show, and does STOP while"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:65: - A CTRL write with RUN = 0 (STOP) sets RUN, PAUSED and DONE to 0 and LED to 0."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:166: end else begin                 // STOP",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A23",
+   "source": "answer",
+   "question": "q8",
+   "text": "The proposed 'START restarts from step 0 unpaused' is contradicted for the running case.",
+   "items": [
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: Not fully specified. In one-shot mode, LOOPS does increment: at the end of the last entry it is incremented by 1, and then playback stops with DONE = 1. The"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:488: 1. The specification does not say LOOPS is cleared on START. It only gives LOOPS"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:66: - LOOPS is not cleared on START, it is cleared only by reset."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:157: if (!run) begin            // START from idle or done",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A24",
+   "source": "answer",
+   "question": "q9",
+   "text": "The spec defines a reset input: CPU_RESETN, an active-low, asynchronous, synchronised board button.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Reset is active-low on CPU_RESETN (polarity active_low), an asynchronous button that is synchronised and takes effect on the clock. It sets RUN, PAUSED and "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:452: answer: 'Reset is active-low on CPU_RESETN (polarity active_low), an asynchronous"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:19: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A25",
+   "source": "answer",
+   "question": "q9",
+   "text": "Reset stops playback (RUN, PAUSED, DONE = 0), sets ONESHOT = 0, LENGTH = 4, INDEX = 0, LOOPS = 0 and LED = 0, and does not change the sixteen entries, which power up 0.",
+   "items": [
+    {
+     "text": "RUN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PAUSED",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ONESHOT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LENGTH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "INDEX",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LOOPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:427: answer: 'CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:59: - While RUN is 1 and PAUSED is 0, LED shows the PATTERN of the current entry for"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:3: //  * LED keeps the last pattern after DONE (model); a CTRL write with RUN=1 while running or paused",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A26",
+   "source": "answer",
+   "question": "q9",
+   "text": "The spec does not describe reset as FPGA reprogramming, so the 'reprogram' model does not apply.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q9: Neither option as proposed. The spec defines a reset input: CPU_RESETN, an active-low, asynchronous, synchronised board button. Reset stops playback (RUN, P"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:525: not describe reset as FPGA reprogramming, so the ''reprogram'' model does not"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "verif/testplan.yaml:156: spec: [\"reset\"]"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/pseq_bench.py:11: Readings chosen (spec ambiguities): LED holds the last pattern after DONE (model); a CTRL write with RUN=1 while",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  }
+ ],
+ "not_elicited": []
+}

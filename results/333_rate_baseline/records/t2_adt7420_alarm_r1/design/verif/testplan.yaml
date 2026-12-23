@@ -1,0 +1,224 @@
+schema: fpga-design-agent/testplan/v0
+design: t2_adt7420_alarm_r1
+spec: runs/20261222-064415-03fa/t2_adt7420_alarm_r1/spec.yaml
+model: runs/20261222-064415-03fa/t2_adt7420_alarm_r1/model.py
+bench:
+  modules: [bench_adt7420]
+  dir: runs/20261222-064415-03fa/t2_adt7420_alarm_r1/tests
+checkers: runs/20261222-064415-03fa/t2_adt7420_alarm_r1/verif/checkers
+formal_dir: runs/20261222-064415-03fa/t2_adt7420_alarm_r1/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 85
+  toggle_pct: 60
+  mutation_score_pct: 60
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+
+requirements:
+  - id: REQ-01
+    spec: ["behaviour.configure[1]"]
+    tests: [bench_adt7420.test_configure_sequence]
+  - id: REQ-02
+    spec: ["behaviour.configure[0]", "behaviour.configure[1]", "timing.latency.configure_to_busy"]
+    tests: [bench_adt7420.test_configure_sequence]
+  - id: REQ-03
+    spec: ["behaviour.configure[2]", "registers.map.THIGH"]
+    tests: [bench_adt7420.test_configure_sequence]
+  - id: REQ-04
+    spec: ["behaviour.configure[5]", "behaviour.reading[0]"]
+    tests: [bench_adt7420.test_configure_sequence, bench_adt7420.test_periodic_reads_and_extremes,
+            bench_adt7420.test_nack_handling, bench_adt7420.test_config_nack]
+  - id: REQ-05
+    spec: ["behaviour.reading[0]", "behaviour.reading[1]", "registers.map.TEMP"]
+    tests: [bench_adt7420.test_periodic_reads_and_extremes, bench_adt7420.test_random_traffic]
+  - id: REQ-06
+    spec: ["behaviour.reading[1]", "registers.map.MAX"]
+    tests: [bench_adt7420.test_periodic_reads_and_extremes, bench_adt7420.test_random_traffic]
+  - id: REQ-07
+    spec: ["behaviour.reading[1]", "registers.map.MIN"]
+    tests: [bench_adt7420.test_periodic_reads_and_extremes, bench_adt7420.test_random_traffic]
+  - id: REQ-08
+    spec: ["behaviour.reading[1]", "registers.map.SAMPLES"]
+    tests: [bench_adt7420.test_periodic_reads_and_extremes, bench_adt7420.test_random_traffic]
+  - id: REQ-09
+    spec: ["behaviour.configure[3]"]
+    tests: [bench_adt7420.test_configure_sequence, bench_adt7420.test_periodic_reads_and_extremes]
+  - id: REQ-10
+    spec: ["behaviour.configure[3]"]
+    tests: [bench_adt7420.test_configure_sequence, bench_adt7420.test_periodic_reads_and_extremes]
+  - id: REQ-11
+    spec: ["behaviour.configure[4]"]
+    tests: [bench_adt7420.test_periodic_reads_and_extremes]
+  - id: REQ-12
+    spec: ["behaviour.alarm[0]", "registers.map.STATUS"]
+    tests: [bench_adt7420.test_alarm_led_status]
+    assertions: [A_led_follows_low]
+    cover_props: [C_alarm_active]
+  - id: REQ-13
+    spec: ["behaviour.alarm[0]"]
+    tests: [bench_adt7420.test_alarm_led_status]
+    assertions: [A_led_follows_high]
+    cover_props: [C_alarm_idle]
+  - id: REQ-14
+    spec: ["behaviour.alarm[1]", "behaviour.alarm[2]", "timing.latency.alarm_to_led"]
+    tests: [bench_adt7420.test_alarm_led_status, bench_adt7420.test_random_traffic]
+    assertions: [A_led_upper_zero, A_led_follows_low, A_led_follows_high]
+  - id: REQ-15
+    spec: ["behaviour.i2c[3]", "behaviour.i2c[4]"]
+    tests: [bench_adt7420.test_nack_handling, bench_adt7420.test_config_nack, bench_adt7420.test_random_traffic]
+  - id: REQ-16
+    spec: ["behaviour.i2c[3]"]
+    tests: [bench_adt7420.test_nack_handling, bench_adt7420.test_config_nack]
+  - id: REQ-17
+    spec: ["behaviour.i2c[3]"]
+    tests: [bench_adt7420.test_nack_handling, bench_adt7420.test_random_traffic]
+  - id: REQ-18
+    spec: ["behaviour.i2c[3]"]
+    tests: [bench_adt7420.test_nack_handling, bench_adt7420.test_random_traffic]
+  - id: REQ-19
+    spec: ["behaviour.i2c[0]"]
+    tests: [bench_adt7420.test_configure_sequence, bench_adt7420.test_nack_handling, bench_adt7420.test_clock_stretch]
+  - id: REQ-20
+    spec: ["behaviour.i2c[0]"]
+    tests: [bench_adt7420.test_configure_sequence, bench_adt7420.test_nack_handling, bench_adt7420.test_clock_stretch]
+  - id: REQ-21
+    spec: ["behaviour.i2c[1]", "behaviour.i2c[2]"]
+    tests: [bench_adt7420.test_clock_stretch]
+  - id: REQ-22
+    spec: ["behaviour.i2c[2]"]
+    tests: [bench_adt7420.test_configure_sequence, bench_adt7420.test_clock_stretch]
+  - id: REQ-23
+    spec: ["behaviour.shell[0]"]
+    tests: [bench_adt7420.test_reset_defaults_and_id]
+  - id: REQ-24
+    spec: []
+    tests: [bench_adt7420.test_params_override]
+  - id: REQ-25
+    spec: []
+    tests: [bench_adt7420.test_params_override]
+  - id: REQ-26
+    spec: []
+    tests: [bench_adt7420.test_params_override]
+  - id: REQ-27
+    spec: ["registers.map.CTRL", "registers.map.STATUS", "registers.map.THIGH", "registers.map.TLOW",
+           "registers.map.TEMP", "registers.map.MAX", "registers.map.MIN", "registers.map.SAMPLES"]
+    tests: [bench_adt7420.test_reset_defaults_and_id, bench_adt7420.test_rw_registers_and_ctrl,
+            bench_adt7420.test_unmapped_and_ro_writes, bench_adt7420.test_configure_sequence,
+            bench_adt7420.test_random_traffic]
+  - id: REQ-28
+    spec: ["behaviour.reset[0]", "reset"]
+    tests: [bench_adt7420.test_reset_defaults_and_id, bench_adt7420.test_reset_behaviour]
+  - id: REQ-29
+    spec: ["behaviour.reset[0]"]
+    tests: [bench_adt7420.test_reset_behaviour]
+  - id: REQ-30
+    spec: ["behaviour.reset[1]"]
+    tests: [bench_adt7420.test_reset_defaults_and_id, bench_adt7420.test_reset_behaviour]
+    assertions: [A_led_reset]
+  - id: REQ-31
+    spec: ["behaviour.reset[1]"]
+    tests: [bench_adt7420.test_reset_behaviour]
+  - id: REQ-32
+    spec: ["behaviour.reset[1]"]
+    tests: [bench_adt7420.test_reset_defaults_and_id, bench_adt7420.test_reset_behaviour]
+  - id: REQ-33
+    spec: []
+    tests: [bench_adt7420.test_params_override]
+  - id: REQ-34
+    spec: []
+    tests: [bench_adt7420.test_params_override]
+  - id: REQ-35
+    spec: ["behaviour.i2c[5]"]
+    tests: [bench_adt7420.test_params_override]
+  - id: REQ-36
+    spec: ["behaviour.shell[1]", "registers.unmapped"]
+    tests: [bench_adt7420.test_unmapped_and_ro_writes, bench_adt7420.test_random_traffic]
+  - id: REQ-37
+    spec: ["behaviour.shell[1]", "registers.unmapped"]
+    tests: [bench_adt7420.test_unmapped_and_ro_writes, bench_adt7420.test_random_traffic]
+  - id: REQ-38
+    spec: ["behaviour.shell[1]"]
+    tests: [bench_adt7420.test_unmapped_and_ro_writes, bench_adt7420.test_periodic_reads_and_extremes,
+            bench_adt7420.test_random_traffic]
+  - id: REQ-39
+    spec: ["behaviour.reset[0]"]
+    tests: [bench_adt7420.test_reset_behaviour]
+  - id: REQ-40
+    spec: ["behaviour.configure[2]", "registers.map.TLOW"]
+    tests: [bench_adt7420.test_configure_sequence]
+
+proof:
+  - {requirement: REQ-01, method: simulation, artefact: bench_adt7420.test_configure_sequence}
+  - {requirement: REQ-01, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-02, method: simulation, artefact: bench_adt7420.test_configure_sequence}
+  - {requirement: REQ-03, method: simulation, artefact: bench_adt7420.test_configure_sequence}
+  - {requirement: REQ-03, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-04, method: simulation, artefact: bench_adt7420.test_periodic_reads_and_extremes}
+  - {requirement: REQ-05, method: simulation, artefact: bench_adt7420.test_periodic_reads_and_extremes}
+  - {requirement: REQ-05, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-06, method: simulation, artefact: bench_adt7420.test_periodic_reads_and_extremes}
+  - {requirement: REQ-07, method: simulation, artefact: bench_adt7420.test_periodic_reads_and_extremes}
+  - {requirement: REQ-08, method: simulation, artefact: bench_adt7420.test_periodic_reads_and_extremes}
+  - {requirement: REQ-09, method: simulation, artefact: bench_adt7420.test_periodic_reads_and_extremes}
+  - {requirement: REQ-10, method: simulation, artefact: bench_adt7420.test_periodic_reads_and_extremes}
+  - {requirement: REQ-11, method: simulation, artefact: bench_adt7420.test_periodic_reads_and_extremes}
+  - {requirement: REQ-12, method: simulation, artefact: bench_adt7420.test_alarm_led_status}
+  - {requirement: REQ-12, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-13, method: simulation, artefact: bench_adt7420.test_alarm_led_status}
+  - {requirement: REQ-13, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-14, method: simulation, artefact: bench_adt7420.test_alarm_led_status}
+  - {requirement: REQ-14, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-15, method: simulation, artefact: bench_adt7420.test_nack_handling}
+  - {requirement: REQ-16, method: simulation, artefact: bench_adt7420.test_nack_handling}
+  - {requirement: REQ-17, method: simulation, artefact: bench_adt7420.test_nack_handling}
+  - {requirement: REQ-18, method: simulation, artefact: bench_adt7420.test_nack_handling}
+  - {requirement: REQ-19, method: simulation, artefact: bench_adt7420.test_clock_stretch}
+  - {requirement: REQ-20, method: simulation, artefact: bench_adt7420.test_clock_stretch}
+  - {requirement: REQ-21, method: simulation, artefact: bench_adt7420.test_clock_stretch}
+  - {requirement: REQ-22, method: simulation, artefact: bench_adt7420.test_configure_sequence}
+  - {requirement: REQ-22, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-23, method: simulation, artefact: bench_adt7420.test_reset_defaults_and_id}
+  - {requirement: REQ-23, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-24, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-25, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-26, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-27, method: simulation, artefact: bench_adt7420.test_reset_defaults_and_id}
+  - {requirement: REQ-27, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-28, method: simulation, artefact: bench_adt7420.test_reset_behaviour}
+  - {requirement: REQ-28, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-29, method: simulation, artefact: bench_adt7420.test_reset_behaviour}
+  - {requirement: REQ-30, method: simulation, artefact: bench_adt7420.test_reset_behaviour}
+  - {requirement: REQ-31, method: simulation, artefact: bench_adt7420.test_reset_behaviour}
+  - {requirement: REQ-32, method: simulation, artefact: bench_adt7420.test_reset_behaviour}
+  - {requirement: REQ-33, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-34, method: simulation, artefact: bench_adt7420.test_params_override}
+  - {requirement: REQ-35, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-36, method: simulation, artefact: bench_adt7420.test_unmapped_and_ro_writes}
+  - {requirement: REQ-36, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-37, method: simulation, artefact: bench_adt7420.test_unmapped_and_ro_writes}
+  - {requirement: REQ-37, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-38, method: simulation, artefact: bench_adt7420.test_unmapped_and_ro_writes}
+  - {requirement: REQ-39, method: simulation, artefact: bench_adt7420.test_reset_behaviour}
+  - {requirement: REQ-40, method: simulation, artefact: bench_adt7420.test_configure_sequence}
+  - {requirement: REQ-40, method: hardware, artefact: ila_captures}
+
+replan:
+  - {requirement: REQ-19, method: formal, replaced_by: simulation, artefact: bench_adt7420.test_clock_stretch,
+     why: "SymbiYosys is not installed here, so the open-drain SCL claim is checked in the cocotb bench (X on the resolved bus flags drive-high or contention)."}
+  - {requirement: REQ-20, method: formal, replaced_by: simulation, artefact: bench_adt7420.test_nack_handling,
+     why: "SymbiYosys is not installed here, so the open-drain SDA claim is checked in the cocotb bench (X on the resolved bus flags drive-high or contention)."}
+  - {requirement: REQ-29, method: formal, replaced_by: simulation, artefact: bench_adt7420.test_reset_behaviour,
+     why: "No formal tool is available; a reset pulse containing no clock edge in the bench shows the asynchronous assert."}
+  - {requirement: REQ-30, method: formal, replaced_by: simulation, artefact: bench_adt7420.test_reset_behaviour,
+     why: "No formal tool is available; the bench reads every register after a mid-transfer reset and the A_led_reset assertion runs in Verilator."}
+  - {requirement: REQ-31, method: formal, replaced_by: simulation, artefact: bench_adt7420.test_reset_behaviour,
+     why: "No formal tool is available; the bench checks SCL and SDA are released at once when CPU_RESETN falls mid-transfer."}
+  - {requirement: REQ-32, method: formal, replaced_by: simulation, artefact: bench_adt7420.test_reset_defaults_and_id,
+     why: "No formal tool is available; the bench holds an idle-bus check for a full read period after reset."}
+  - {requirement: REQ-39, method: formal, replaced_by: simulation, artefact: bench_adt7420.test_reset_behaviour,
+     why: "No formal tool is available; the bench releases CPU_RESETN between clock edges and checks the design recovers cleanly."}

@@ -1,0 +1,679 @@
+{
+ "schema": "fpga-design-agent/can-fail/v1",
+ "design": "p1_clkmeter_r1",
+ "design_sha256": "30e86380acbed1bdae6397b04ff26fc487db76b6d1885a39c25f151bb493e8af",
+ "ran": true,
+ "note": "",
+ "requirements": {
+  "REQ-12": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-13": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-20": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-27": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-30": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-38": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-39": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-40": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-44": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-45": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-06": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (ctrl)",
+   "tests": [
+    "clkmeter_bench.test_reset_values",
+    "clkmeter_bench.test_measure_basic"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-26": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names ()",
+   "tests": [
+    "clkmeter_bench.test_reset_values"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-37": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (core, port, active, high)",
+   "tests": [
+    "clkmeter_bench.test_reset_mid_run"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-01": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_measure_basic",
+    "clkmeter_bench.test_meas_done_multi"
+   ],
+   "relevant_mutants": 89,
+   "focus_mutants": 3,
+   "mutant": {
+    "name": "p1_clkmeter_core_L83_dropped_action_60",
+    "file": "p1_clkmeter_core.sv",
+    "line": 83,
+    "change": "`if (gate_cnt == latched - 32'd1) gate_en <= 1'b0;` became `if (gate_cnt == latched - 32'd1) gate_en <= gate_en;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_measure_basic"
+  },
+  "REQ-31": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_busy_ignore",
+    "clkmeter_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 36,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p1_clkmeter_core_L101_dropped_action_47",
+    "file": "p1_clkmeter_core.sv",
+    "line": 101,
+    "change": "`if (!busy) gate_len <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `if (!busy) gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_busy_ignore"
+  },
+  "REQ-42": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_busy_ignore"
+   ],
+   "relevant_mutants": 58,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p1_clkmeter_core_L83_dropped_action_60",
+    "file": "p1_clkmeter_core.sv",
+    "line": 83,
+    "change": "`if (gate_cnt == latched - 32'd1) gate_en <= 1'b0;` became `if (gate_cnt == latched - 32'd1) gate_en <= gate_en;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_busy_ignore"
+  },
+  "REQ-07": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_measure_basic"
+   ],
+   "relevant_mutants": 89,
+   "focus_mutants": 3,
+   "mutant": {
+    "name": "p1_clkmeter_core_L83_dropped_action_60",
+    "file": "p1_clkmeter_core.sv",
+    "line": 83,
+    "change": "`if (gate_cnt == latched - 32'd1) gate_en <= 1'b0;` became `if (gate_cnt == latched - 32'd1) gate_en <= gate_en;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_measure_basic"
+  },
+  "REQ-32": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_measure_basic",
+    "clkmeter_bench.test_meas_done_multi"
+   ],
+   "relevant_mutants": 100,
+   "focus_mutants": 5,
+   "mutant": {
+    "name": "p1_clkmeter_core_L83_dropped_action_60",
+    "file": "p1_clkmeter_core.sv",
+    "line": 83,
+    "change": "`if (gate_cnt == latched - 32'd1) gate_en <= 1'b0;` became `if (gate_cnt == latched - 32'd1) gate_en <= gate_en;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_measure_basic"
+  },
+  "REQ-21": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_regport_timing"
+   ],
+   "relevant_mutants": 47,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p1_clkmeter_core_L79_dropped_action_33",
+    "file": "p1_clkmeter_core.sv",
+    "line": 79,
+    "change": "`if (h_re) h_rdata <= rd_mux;` became `if (h_re) h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_regport_timing"
+  },
+  "REQ-24": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_regport_timing",
+    "clkmeter_bench.test_measure_basic",
+    "clkmeter_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 3,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p1_clkmeter_core_L79_dropped_action_33",
+    "file": "p1_clkmeter_core.sv",
+    "line": 79,
+    "change": "`if (h_re) h_rdata <= rd_mux;` became `if (h_re) h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_regport_timing"
+  },
+  "REQ-34": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_regport_timing"
+   ],
+   "relevant_mutants": 3,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p1_clkmeter_core_L79_dropped_action_33",
+    "file": "p1_clkmeter_core.sv",
+    "line": 79,
+    "change": "`if (h_re) h_rdata <= rd_mux;` became `if (h_re) h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_regport_timing"
+  },
+  "REQ-02": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_reset_values",
+    "clkmeter_bench.test_reset_mid_run"
+   ],
+   "relevant_mutants": 8,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L101_dropped_action_47",
+    "file": "p1_clkmeter_core.sv",
+    "line": 101,
+    "change": "`if (!busy) gate_len <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `if (!busy) gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_reset_mid_run"
+  },
+  "REQ-03": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_gate_len_clamp",
+    "clkmeter_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 8,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L101_dropped_action_47",
+    "file": "p1_clkmeter_core.sv",
+    "line": 101,
+    "change": "`if (!busy) gate_len <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `if (!busy) gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_gate_len_clamp"
+  },
+  "REQ-04": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_measure_basic",
+    "clkmeter_bench.test_busy_ignore"
+   ],
+   "relevant_mutants": 33,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L101_dropped_action_47",
+    "file": "p1_clkmeter_core.sv",
+    "line": 101,
+    "change": "`if (!busy) gate_len <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `if (!busy) gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_busy_ignore"
+  },
+  "REQ-05": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_busy_ignore",
+    "clkmeter_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 33,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L101_dropped_action_47",
+    "file": "p1_clkmeter_core.sv",
+    "line": 101,
+    "change": "`if (!busy) gate_len <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `if (!busy) gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_busy_ignore"
+  },
+  "REQ-08": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_gate_len_clamp",
+    "clkmeter_bench.test_measure_basic",
+    "clkmeter_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 56,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L101_dropped_action_47",
+    "file": "p1_clkmeter_core.sv",
+    "line": 101,
+    "change": "`if (!busy) gate_len <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `if (!busy) gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_gate_len_clamp"
+  },
+  "REQ-09": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_measure_basic",
+    "clkmeter_bench.test_meas_done_multi"
+   ],
+   "relevant_mutants": 33,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L101_dropped_action_47",
+    "file": "p1_clkmeter_core.sv",
+    "line": 101,
+    "change": "`if (!busy) gate_len <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `if (!busy) gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_measure_basic"
+  },
+  "REQ-10": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_measure_basic",
+    "clkmeter_bench.test_meas_done_multi"
+   ],
+   "relevant_mutants": 17,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L90_dropped_action_29",
+    "file": "p1_clkmeter_core.sv",
+    "line": 90,
+    "change": "`meas_done <= meas_done + 32'd1;` became `meas_done <= meas_done;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_measure_basic"
+  },
+  "REQ-11": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_meas_done_multi"
+   ],
+   "relevant_mutants": 8,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L90_dropped_action_29",
+    "file": "p1_clkmeter_core.sv",
+    "line": 90,
+    "change": "`meas_done <= meas_done + 32'd1;` became `meas_done <= meas_done;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_meas_done_multi"
+  },
+  "REQ-14": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_gate_len_clamp",
+    "clkmeter_bench.test_meas_done_multi",
+    "clkmeter_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 56,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L101_dropped_action_47",
+    "file": "p1_clkmeter_core.sv",
+    "line": 101,
+    "change": "`if (!busy) gate_len <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `if (!busy) gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_gate_len_clamp"
+  },
+  "REQ-15": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_led_blink"
+   ],
+   "relevant_mutants": 13,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L104_dropped_action_34",
+    "file": "p1_clkmeter_core.sv",
+    "line": 104,
+    "change": "`led_en <= h_wdata[1];` became `led_en <= led_en;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_led_blink"
+  },
+  "REQ-16": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_led_blink"
+   ],
+   "relevant_mutants": 13,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L104_dropped_action_34",
+    "file": "p1_clkmeter_core.sv",
+    "line": 104,
+    "change": "`led_en <= h_wdata[1];` became `led_en <= led_en;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_led_blink"
+  },
+  "REQ-17": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_led_blink"
+   ],
+   "relevant_mutants": 12,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L104_dropped_action_34",
+    "file": "p1_clkmeter_core.sv",
+    "line": 104,
+    "change": "`led_en <= h_wdata[1];` became `led_en <= led_en;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_led_blink"
+  },
+  "REQ-18": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_reset_values",
+    "clkmeter_bench.test_led_blink",
+    "clkmeter_bench.test_reset_mid_run"
+   ],
+   "relevant_mutants": 12,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L104_dropped_action_34",
+    "file": "p1_clkmeter_core.sv",
+    "line": 104,
+    "change": "`led_en <= h_wdata[1];` became `led_en <= led_en;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_led_blink"
+  },
+  "REQ-19": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_reset_values",
+    "clkmeter_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 44,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L101_dropped_action_47",
+    "file": "p1_clkmeter_core.sv",
+    "line": 101,
+    "change": "`if (!busy) gate_len <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `if (!busy) gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_random_traffic"
+  },
+  "REQ-23": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_regport_timing",
+    "clkmeter_bench.test_measure_basic",
+    "clkmeter_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 23,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L101_dropped_action_47",
+    "file": "p1_clkmeter_core.sv",
+    "line": 101,
+    "change": "`if (!busy) gate_len <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `if (!busy) gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_random_traffic"
+  },
+  "REQ-25": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_unmapped_access",
+    "clkmeter_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 44,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L101_dropped_action_47",
+    "file": "p1_clkmeter_core.sv",
+    "line": 101,
+    "change": "`if (!busy) gate_len <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `if (!busy) gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_unmapped_access"
+  },
+  "REQ-28": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_regport_timing",
+    "clkmeter_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 7,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L98_dropped_action_40",
+    "file": "p1_clkmeter_core.sv",
+    "line": 98,
+    "change": "`12'h008: scratch <= h_wdata;` became `12'h008: scratch <= scratch;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_regport_timing"
+  },
+  "REQ-29": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_reset_values",
+    "clkmeter_bench.test_led_blink"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L24_bit1_to_0_28",
+    "file": "p1_clkmeter_core.sv",
+    "line": 24,
+    "change": "`assign sfp_tx_disable = 1'b1;` became `assign sfp_tx_disable = 1'b0;`",
+    "why": "constant 1'b1 replaced by 1'b0"
+   },
+   "killed_by": "clkmeter_bench.test_reset_values"
+  },
+  "REQ-33": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_reset_values",
+    "clkmeter_bench.test_reset_mid_run"
+   ],
+   "relevant_mutants": 8,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L90_dropped_action_29",
+    "file": "p1_clkmeter_core.sv",
+    "line": 90,
+    "change": "`meas_done <= meas_done + 32'd1;` became `meas_done <= meas_done;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_reset_mid_run"
+  },
+  "REQ-35": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_unmapped_access",
+    "clkmeter_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 44,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L98_dropped_action_40",
+    "file": "p1_clkmeter_core.sv",
+    "line": 98,
+    "change": "`12'h008: scratch <= h_wdata;` became `12'h008: scratch <= scratch;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_unmapped_access"
+  },
+  "REQ-41": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_gate_len_clamp"
+   ],
+   "relevant_mutants": 57,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L90_dropped_action_29",
+    "file": "p1_clkmeter_core.sv",
+    "line": 90,
+    "change": "`meas_done <= meas_done + 32'd1;` became `meas_done <= meas_done;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_gate_len_clamp"
+  },
+  "REQ-43": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_meas_done_multi"
+   ],
+   "relevant_mutants": 8,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L90_dropped_action_29",
+    "file": "p1_clkmeter_core.sv",
+    "line": 90,
+    "change": "`meas_done <= meas_done + 32'd1;` became `meas_done <= meas_done;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_meas_done_multi"
+  },
+  "REQ-22": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_regport_timing"
+   ],
+   "relevant_mutants": 44,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L98_dropped_action_40",
+    "file": "p1_clkmeter_core.sv",
+    "line": 98,
+    "change": "`12'h008: scratch <= h_wdata;` became `12'h008: scratch <= scratch;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_regport_timing"
+  },
+  "REQ-36": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "clkmeter_bench.test_reset_values",
+    "clkmeter_bench.test_reset_mid_run"
+   ],
+   "relevant_mutants": 7,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p1_clkmeter_core_L62_dropped_action_25",
+    "file": "p1_clkmeter_core.sv",
+    "line": 62,
+    "change": "`scratch   <= 32'd0;` became `scratch   <= scratch;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "clkmeter_bench.test_reset_values"
+  }
+ },
+ "problems": [],
+ "budget": {
+  "max_mutants": 120,
+  "wall_s": 600
+ },
+ "mutants": {
+  "made": 148,
+  "dropped_action": 43,
+  "simulated": 11,
+  "simulator_runs": 39
+ },
+ "files": [
+  "p1_clkmeter_core.sv"
+ ],
+ "alone_unsafe": [],
+ "counts": {
+  "can_fail": 32,
+  "cannot_fail": 0,
+  "undecided": 3,
+  "not_applicable": 10
+ },
+ "wall_seconds": 156.3
+}

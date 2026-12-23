@@ -1,0 +1,148 @@
+schema: fpga-design-agent/testplan/v0
+design: p6_glitchfree_mux_r1
+spec: runs/20261221-023535-e162/p6_glitchfree_mux_r1/spec.yaml
+model: runs/20261221-023535-e162/p6_glitchfree_mux_r1/model.py
+bench:
+  modules: [p6_mux_bench]
+  dir: runs/20261221-023535-e162/p6_glitchfree_mux_r1/tests
+checkers: runs/20261221-023535-e162/p6_glitchfree_mux_r1/verif/checkers
+formal_dir: runs/20261221-023535-e162/p6_glitchfree_mux_r1/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 90
+  toggle_pct: 70
+  mutation_score_pct: 70
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+
+requirements:
+  - id: V-BUS
+    spec: ["behaviour.bus[0]", "behaviour.bus[1]", "behaviour.bus[2]", "timing.latency.read", "timing.latency.write", "registers.unmapped"]
+    tests: [p6_mux_bench.test_bus_timing, p6_mux_bench.test_unmapped, p6_mux_bench.test_scratch_and_ro]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: V-REGS
+    spec: ["registers.map.ID", "registers.map.BUILD", "registers.map.SCRATCH", "registers.map.SEL", "registers.map.STATUS", "registers.map.B_DIV", "registers.map.GATE_LEN", "registers.map.FREQ_CTRL", "registers.map.FREQ_STATUS", "registers.map.FREQ_COUNT", "registers.map.MUX_ERRS", "registers.map.MUX_COUNT", "registers.map.SWITCH_COUNT", "registers.map.SNAPSHOT", "reset"]
+    tests: [p6_mux_bench.test_a_reset_values, p6_mux_bench.test_scratch_and_ro]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: V-MUX
+    spec: ["behaviour.mux[0]", "behaviour.mux[1]", "behaviour.mux[2]", "behaviour.mux[3]", "timing.latency.switch", "behaviour.leds[0]"]
+    tests: [p6_mux_bench.test_switch_basic, p6_mux_bench.test_switch_queue, p6_mux_bench.test_random_switches]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: V-MUXED
+    spec: ["behaviour.muxed_domain[0]", "behaviour.muxed_domain[1]", "behaviour.muxed_domain[2]", "behaviour.muxed_domain[3]"]
+    tests: [p6_mux_bench.test_mux_counter_snapshot, p6_mux_bench.test_random_switches]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: V-FREQ
+    spec: ["behaviour.freq[0]", "behaviour.freq[1]"]
+    tests: [p6_mux_bench.test_freq_measure, p6_mux_bench.test_freq_start_busy]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+  - id: V-SFP
+    spec: ["behaviour.sfp[0]"]
+    tests: [p6_mux_bench.test_a_reset_values]
+    assertions: []
+    cover_props: []
+    bins: []
+    formal: []
+
+proof:
+  - {requirement: REQ-01, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-01, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-02, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-02, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-03, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-03, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-04, method: simulation, artefact: p6_mux_bench.test_switch_basic}
+  - {requirement: REQ-04, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-05, method: simulation, artefact: p6_mux_bench.test_switch_basic}
+  - {requirement: REQ-05, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-06, method: simulation, artefact: p6_mux_bench.test_switch_basic}
+  - {requirement: REQ-07, method: simulation, artefact: p6_mux_bench.test_a_reset_values}
+  - {requirement: REQ-07, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-08, method: simulation, artefact: p6_mux_bench.test_mux_counter_snapshot}
+  - {requirement: REQ-09, method: simulation, artefact: p6_mux_bench.test_random_switches}
+  - {requirement: REQ-10, method: simulation, artefact: p6_mux_bench.test_random_switches}
+  - {requirement: REQ-10, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-11, method: simulation, artefact: p6_mux_bench.test_freq_measure}
+  - {requirement: REQ-12, method: simulation, artefact: p6_mux_bench.test_scratch_and_ro}
+  - {requirement: REQ-13, method: simulation, artefact: p6_mux_bench.test_freq_measure}
+  - {requirement: REQ-14, method: simulation, artefact: p6_mux_bench.test_freq_measure}
+  - {requirement: REQ-14, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-15, method: simulation, artefact: p6_mux_bench.test_switch_basic}
+  - {requirement: REQ-15, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-16, method: simulation, artefact: p6_mux_bench.test_mux_counter_snapshot}
+  - {requirement: REQ-17, method: simulation, artefact: p6_mux_bench.test_a_reset_values}
+  - {requirement: REQ-18, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-19, method: simulation, artefact: p6_mux_bench.test_bus_timing}
+  - {requirement: REQ-20, method: simulation, artefact: p6_mux_bench.test_bus_timing}
+  - {requirement: REQ-21, method: simulation, artefact: p6_mux_bench.test_bus_timing}
+  - {requirement: REQ-22, method: simulation, artefact: p6_mux_bench.test_unmapped}
+  - {requirement: REQ-23, method: simulation, artefact: p6_mux_bench.test_a_reset_values}
+  - {requirement: REQ-23, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-24, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-25, method: simulation, artefact: p6_mux_bench.test_scratch_and_ro}
+  - {requirement: REQ-25, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-26, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-26, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-27, method: simulation, artefact: p6_mux_bench.test_a_reset_values}
+  - {requirement: REQ-27, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-28, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-29, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-30, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-31, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-32, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-32, method: simulation, artefact: p6_mux_bench.test_a_reset_values}
+  - {requirement: REQ-33, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-33, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-34, method: simulation, artefact: p6_mux_bench.test_a_reset_values}
+  - {requirement: REQ-34, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-35, method: simulation, artefact: p6_mux_bench.test_switch_queue}
+  - {requirement: REQ-36, method: simulation, artefact: p6_mux_bench.test_switch_queue}
+  - {requirement: REQ-37, method: simulation, artefact: p6_mux_bench.test_switch_queue}
+  - {requirement: REQ-38, method: simulation, artefact: p6_mux_bench.test_switch_queue}
+  - {requirement: REQ-39, method: simulation, artefact: p6_mux_bench.test_switch_basic}
+  - {requirement: REQ-40, method: simulation, artefact: p6_mux_bench.test_a_reset_values}
+  - {requirement: REQ-40, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-41, method: simulation, artefact: p6_mux_bench.test_a_reset_values}
+  - {requirement: REQ-42, method: simulation, artefact: p6_mux_bench.test_a_reset_values}
+  - {requirement: REQ-43, method: simulation, artefact: p6_mux_bench.test_a_reset_values}
+  - {requirement: REQ-44, method: simulation, artefact: p6_mux_bench.test_freq_start_busy}
+  - {requirement: REQ-45, method: simulation, artefact: p6_mux_bench.test_freq_start_busy}
+  - {requirement: REQ-46, method: simulation, artefact: p6_mux_bench.test_mux_counter_snapshot}
+  - {requirement: REQ-47, method: simulation, artefact: p6_mux_bench.test_mux_counter_snapshot}
+  - {requirement: REQ-48, method: simulation, artefact: p6_mux_bench.test_mux_counter_snapshot}
+  - {requirement: REQ-49, method: simulation, artefact: p6_mux_bench.test_freq_measure}
+  - {requirement: REQ-50, method: simulation, artefact: p6_mux_bench.test_freq_measure}
+  - {requirement: REQ-51, method: simulation, artefact: p6_mux_bench.test_random_switches}
+  - {requirement: REQ-51, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-52, method: simulation, artefact: p6_mux_bench.test_unmapped}
+  - {requirement: REQ-53, method: simulation, artefact: p6_mux_bench.test_bus_timing}
+
+replan:
+  - {requirement: REQ-20, method: formal, replaced_by: simulation, artefact: p6_mux_bench.test_bus_timing, why: "SymbiYosys is not installed, so the write-latency property is checked by the directed bus-timing test."}
+  - {requirement: REQ-21, method: formal, replaced_by: simulation, artefact: p6_mux_bench.test_bus_timing, why: "SymbiYosys is not installed, so the read-latency property is checked by the directed bus-timing test."}
+  - {requirement: REQ-22, method: formal, replaced_by: simulation, artefact: p6_mux_bench.test_unmapped, why: "SymbiYosys is not installed, so unmapped reads are checked by simulation over several addresses."}
+  - {requirement: REQ-35, method: formal, replaced_by: simulation, artefact: p6_mux_bench.test_switch_queue, why: "SymbiYosys is not installed, so SEL queueing is checked by a directed sweep over every clock of the switch window."}
+  - {requirement: REQ-36, method: formal, replaced_by: simulation, artefact: p6_mux_bench.test_switch_queue, why: "SymbiYosys is not installed, so last-write-wins is checked by directed multi-write sequences."}
+  - {requirement: REQ-38, method: formal, replaced_by: simulation, artefact: p6_mux_bench.test_switch_queue, why: "SymbiYosys is not installed, so non-abort of a switch is checked by simulation."}
+  - {requirement: REQ-44, method: formal, replaced_by: simulation, artefact: p6_mux_bench.test_freq_start_busy, why: "SymbiYosys is not installed, so START-while-BUSY is checked by simulation."}
+  - {requirement: REQ-52, method: formal, replaced_by: simulation, artefact: p6_mux_bench.test_unmapped, why: "SymbiYosys is not installed, so ignored unmapped writes are checked by simulation."}
+  - {requirement: REQ-53, method: formal, replaced_by: simulation, artefact: p6_mux_bench.test_bus_timing, why: "SymbiYosys is not installed, so h_rdata hold is checked by simulation."}

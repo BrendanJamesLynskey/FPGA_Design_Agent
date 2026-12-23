@@ -9,6 +9,7 @@ module t1_debounce_bank_top #(
     input  logic        CLK100MHZ,
     input  logic        CPU_RESETN,
     input  logic [15:0] SW,
+    input  logic        BTNC,
     output logic [15:0] LED,
     input  logic        UART_TXD_IN,
     output logic        UART_RXD_OUT
@@ -26,6 +27,6 @@ module t1_debounce_bank_top #(
         .win_addr(win_addr), .win_wr(win_wr), .win_rd(win_rd), .win_wdata(win_wdata), .win_rdata(win_rdata));
 
     debounce_bank #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) u_bank (
-        .clk(clk), .rst(rst), .sw_async(SW), .led(LED),
+        .clk(clk), .rst(rst), .sw_async({SW[15:1], BTNC}), .led(LED),
         .win_addr(win_addr), .win_wr(win_wr), .win_rd(win_rd), .win_wdata(win_wdata), .win_rdata(win_rdata));
 endmodule

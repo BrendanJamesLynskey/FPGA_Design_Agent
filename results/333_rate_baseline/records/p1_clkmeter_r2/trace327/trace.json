@@ -1,0 +1,2825 @@
+{
+ "run": "results/333_rate_baseline/records/p1_clkmeter_r2",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "I want to know what frequency the 25 MHz clock on pin C3 really runs at.",
+   "items": [
+    {
+     "text": "25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: 'P1: clock frequency meter (C3 25 MHz clock measured against the 156.25 MHz"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:2: // clk (refclk, 156.25 MHz) is the bus clock and the gate ruler; clk25_c3 (25 MHz) is the measured clock.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "The board also has a 156.25 MHz reference clock for the SFP+ cage (the GT reference clock, MGTREFCLK0 of the SFP quad).",
+   "items": [
+    {
+     "text": "156.25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: 'P1: clock frequency meter (C3 25 MHz clock measured against the 156.25 MHz"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:2: // clk (refclk, 156.25 MHz) is the bus clock and the gate ruler; clk25_c3 (25 MHz) is the measured clock.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "I trust its frequency more, so use it as the ruler: count the rising edges of the C3 clock over a gate that is a fixed number of cycles of the 156.25 MHz clock.",
+   "items": [
+    {
+     "text": "156.25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: 'P1: clock frequency meter (C3 25 MHz clock measured against the 156.25 MHz"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:2: // clk (refclk, 156.25 MHz) is the bus clock and the gate ruler; clk25_c3 (25 MHz) is the measured clock.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "The default gate is 156,250,000 cycles (one second).",
+   "items": [
+    {
+     "text": "156,250,000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:173: gate_default: 156,250,000 refclk cycles = 1 s at 156.25 MHz"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:11: parameter int unsigned GATE_LEN_DEFAULT = 156250000,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "The gate length is set by a register (default one second, minimum 1,000 cycles). Writing the start bit runs one measurement.",
+   "items": [
+    {
+     "text": "1,000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:174: gate_min: 1,000 refclk cycles = 6.4 us"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:12: parameter int unsigned GATE_LEN_MIN = 1000,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "When it is done I read how many C3 edges were counted, and how many reference cycles the gate actually lasted (it must equal the gate length I asked for).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:10: - When it is done I read how many C3 edges were counted, and how many reference cycles the gate actually lasted (it must equal the gate length I asked for)."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p1_clkmeter_core.sv:2: // clk (refclk, 156.25 MHz) is the bus clock and the gate ruler; clk25_c3 (25 MHz) is the measured clock.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "LED 0 blinks at about 1 Hz from the C3 clock, LED 1 at about 1 Hz from the reference clock, so I can see both clocks are alive. A control bit turns both LEDs off, and",
+   "items": [
+    {
+     "text": "1 Hz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:12: - LED 0 blinks at about 1 Hz from the C3 clock, LED 1 at about 1 Hz from the reference clock, so I can see both clocks are alive. A control bit turns both LEDs "
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/p1_clkmeter_bench.py:529: # test only checks that the toplevel core has the register port, the 2-bit led and the c3 clock.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "they are off after reset until I turn them on.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:13: they are off after reset until I turn them on."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/p1_clkmeter_bench.py:277: for _ in range(300):                        # LEDs 0 after reset until LED_EN is written 1",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "Registers (from 0x010):",
+   "items": [
+    {
+     "text": "0x010",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:337: text: The register map has GATE_LEN at 0x010, CTRL at 0x014, STATUS at 0x018, COUNT"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_top.sv:2: // a 16-cycle power-up counter makes rst (reset model reprogram, no reset pin); jtag_bus and the core.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R10",
+   "source": "request",
+   "question": null,
+   "text": "0x010 GATE_LEN RW gate length in reference-clock cycles, default 156,250,000",
+   "items": [
+    {
+     "text": "GATE_LEN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x010",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "156,250,000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:32: GATE_LEN_DEFAULT: 156250000"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:5: //  * a GATE_LEN or START write in the clock right after a START write sees BUSY = 1 and is ignored (strict reading).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R11",
+   "source": "request",
+   "question": null,
+   "text": "0x014 CTRL RW bit 0 START (self-clearing; ignored while busy), bit 1 LED_EN (default 0)",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LED_EN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x014",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:100: - A write of CTRL bit 0 = 1 while not BUSY clears DONE, sets BUSY and starts one"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:6: //  * a CTRL write while BUSY still updates LED_EN; only the START bit is ignored.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R12",
+   "source": "request",
+   "question": null,
+   "text": "0x018 STATUS RO bit 0 BUSY, bit 1 DONE (cleared by START, set when the result registers are valid)",
+   "items": [
+    {
+     "text": "STATUS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x018",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:152: name: STATUS"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p1_clkmeter_bench.py:200: assert v == 1, \"STATUS %#x while waiting for done\" % v",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R13",
+   "source": "request",
+   "question": null,
+   "text": "0x01C COUNT RO C3 rising edges counted in the last completed gate",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01C",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:107: - At the end of the gate COUNT and GATE_ACTUAL are stored, MEAS_DONE increments"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:7: //  * COUNT is the difference of the synchronised c3 edge counter at gate end and at START (both delayed by the",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R14",
+   "source": "request",
+   "question": null,
+   "text": "0x020 GATE_ACTUAL RO reference cycles in the last completed gate",
+   "items": [
+    {
+     "text": "GATE_ACTUAL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x020",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:107: - At the end of the gate COUNT and GATE_ACTUAL are stored, MEAS_DONE increments"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p1_clkmeter_bench.py:208: assert ga == g, \"GATE_ACTUAL %d != GATE_LEN at START %d\" % (ga, g)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R15",
+   "source": "request",
+   "question": null,
+   "text": "0x024 MEAS_DONE RO number of completed measurements since configuration",
+   "items": [
+    {
+     "text": "MEAS_DONE",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x024",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:107: - At the end of the gate COUNT and GATE_ACTUAL are stored, MEAS_DONE increments"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p1_clkmeter_bench.py:210: assert md == (prev_md + 1) & MASK, \"MEAS_DONE %d after %d\" % (md, prev_md)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R16",
+   "source": "request",
+   "question": null,
+   "text": "**How I check it:** the script runs five one-second measurements and a few shorter ones with other gate lengths, and computes the frequency as COUNT x 156.25 MHz / GATE_ACTUAL.",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "GATE_ACTUAL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "156.25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:107: - At the end of the gate COUNT and GATE_ACTUAL are stored, MEAS_DONE increments"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:7: //  * COUNT is the difference of the synchronised c3 edge counter at gate end and at START (both delayed by the",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R17",
+   "source": "request",
+   "question": null,
+   "text": "I expect 25 MHz within 100 ppm (the two oscillators are both only crystals).",
+   "items": [
+    {
+     "text": "25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "100 ppm",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: 'P1: clock frequency meter (C3 25 MHz clock measured against the 156.25 MHz"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p1_clkmeter_core.sv:2: // clk (refclk, 156.25 MHz) is the bus clock and the gate ruler; clk25_c3 (25 MHz) is the measured clock.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R18",
+   "source": "request",
+   "question": null,
+   "text": "I also check GATE_ACTUAL equals the gate I set, and that the five readings agree with each other closely.",
+   "items": [
+    {
+     "text": "GATE_ACTUAL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:107: - At the end of the gate COUNT and GATE_ACTUAL are stored, MEAS_DONE increments"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p1_clkmeter_bench.py:208: assert ga == g, \"GATE_ACTUAL %d != GATE_LEN at START %d\" % (ga, g)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R19",
+   "source": "request",
+   "question": null,
+   "text": "The reading is for the board file, so it matters.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:27: COUNT x 156.25 MHz / GATE_ACTUAL. I expect 25 MHz within 100 ppm (the two oscillators are both only crystals). I also check GATE_ACTUAL equals the gate I set, a"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p1_clkmeter_core.sv:5: //  * a GATE_LEN or START write in the clock right after a START write sees BUSY = 1 and is ignored (strict reading).",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R20",
+   "source": "request",
+   "question": null,
+   "text": "There is no UART on this board.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:31: There is no UART on this board. I reach the design from the PC over the JTAG cable, through the register bus module in"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p1_clkmeter_top.sv:1: // p1_clkmeter_top: thin board top. IBUFDS_GTE4 + BUFG_GT give refclk (bus clock, gate ruler); BUFG for C3;",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R21",
+   "source": "request",
+   "question": null,
+   "text": "I reach the design from the PC over the JTAG cable, through the register bus module in `data/jtag_bus.sv` (the one we already use on this board; please use it unchanged).",
+   "items": [
+    {
+     "text": "jtag_bus",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:13: and BUFG_GT. Register bus clock (clk of jtag_bus), gate ruler and LED 1 source"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_top.sv:2: // a 16-cycle power-up counter makes rst (reset model reprogram, no reset pin); jtag_bus and the core.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R22",
+   "source": "request",
+   "question": null,
+   "text": "It gives the design a simple register port in the clock domain of the `clk` you give it (a free-running clock; hold `rst` for a few clocks at start): `h_we` and `h_re` pulses, `h_addr[11:0]` (byte addresses), `h_wdata[31:0]` and `h_rdata[31:0]`.",
+   "items": [
+    {
+     "text": "clk",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "rst",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_we",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_re",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_addr",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_wdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_rdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:13: and BUFG_GT. Register bus clock (clk of jtag_bus), gate ruler and LED 1 source"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:2: // clk (refclk, 156.25 MHz) is the bus clock and the gate ruler; clk25_c3 (25 MHz) is the measured clock.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R23",
+   "source": "request",
+   "question": null,
+   "text": "All registers are 32 bits on 4-byte steps.",
+   "items": [
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:93: - Unmapped addresses read 0 and ignore writes. Registers are 32 bits on 4-byte steps"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:22: input  logic [31:0] h_wdata,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R24",
+   "source": "request",
+   "question": null,
+   "text": "A write takes effect the clock after `h_we`.",
+   "items": [
+    {
+     "text": "h_we",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:67: - name: h_we"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:19: input  logic        h_we,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R25",
+   "source": "request",
+   "question": null,
+   "text": "After `h_re`, `h_rdata` must show the addressed register within 2 clocks and hold it.",
+   "items": [
+    {
+     "text": "h_re",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_rdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "2 clocks",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:71: - name: h_re"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:20: input  logic        h_re,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R26",
+   "source": "request",
+   "question": null,
+   "text": "Unmapped addresses read 0 and ignore writes.",
+   "items": [
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignore",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:93: - Unmapped addresses read 0 and ignore writes. Registers are 32 bits on 4-byte steps"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p1_clkmeter_bench.py:42: UNMAPPED = [0x00C, 0x028, 0x02C, 0x030, 0x0FC, 0x100, 0x400, 0x7FC, 0x800, 0xFFC]",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R27",
+   "source": "request",
+   "question": null,
+   "text": "0x000 ID RO the design ID given below",
+   "items": [
+    {
+     "text": "0x000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:96: - ID (0x000) reads 0x20910001."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:13: parameter int unsigned LED0_HALF_PERIOD_CYCLES = 12500000,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R28",
+   "source": "request",
+   "question": null,
+   "text": "0x004 BUILD RO the bitstream's USR_ACCESS word (the USR_ACCESSE2 primitive); I check it against the build record before every test",
+   "items": [
+    {
+     "text": "BUILD",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "USR_ACCESS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "USR_ACCESSE2",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x004",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:97: - BUILD (0x004) reads the USR_ACCESS word from USR_ACCESSE2."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:57: // ---------------- BUILD word ----------------",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R29",
+   "source": "request",
+   "question": null,
+   "text": "0x008 SCRATCH RW 32 bits, reads back what was written, resets to 0",
+   "items": [
+    {
+     "text": "SCRATCH",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "0x008",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:98: - SCRATCH (0x008) is RW 32 bits and resets to 0."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p1_clkmeter_core.sv:72: logic [31:0] scratch;",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R30",
+   "source": "request",
+   "question": null,
+   "text": "The board is the Kria KR260 (K26).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:47: The board is the Kria KR260 (K26). The two user LEDs are `led[1:0]`. The 25 MHz clock is the C3 pin. If the design drives the SFP+"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "design.xdc:2: ## (kr260-pins.xdc). Pins and I/O standards are the board's; do not edit pin numbers.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R31",
+   "source": "request",
+   "question": null,
+   "text": "The two user LEDs are `led[1:0]`.",
+   "items": [
+    {
+     "text": "led",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:51: - name: led"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:24: output logic [1:0]  led,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R32",
+   "source": "request",
+   "question": null,
+   "text": "The 25 MHz clock is the C3 pin.",
+   "items": [
+    {
+     "text": "25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: 'P1: clock frequency meter (C3 25 MHz clock measured against the 156.25 MHz"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:2: // clk (refclk, 156.25 MHz) is the bus clock and the gate ruler; clk25_c3 (25 MHz) is the measured clock.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R33",
+   "source": "request",
+   "question": null,
+   "text": "If the design drives the SFP+ `sfp_tx_disable` pin, it holds it at 1 (laser off) at all times, and it uses no GT transceiver channel, at most the GT reference clock buffer.",
+   "items": [
+    {
+     "text": "sfp_tx_disable",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:55: - name: sfp_tx_disable"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:25: output logic        sfp_tx_disable",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "Reset values: every register resets to 0 except GATE_LEN (156,250,000) and ID, and STATUS.BUSY, STATUS.DONE, COUNT, GATE_ACTUAL and MEAS_DONE are 0 after reset.",
+   "items": [
+    {
+     "text": "GATE_LEN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "GATE_ACTUAL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MEAS_DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STATUS.BUSY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "STATUS.DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "156,250,000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: Only partly specified. Reset values: every register resets to 0 except GATE_LEN (156,250,000) and ID, and STATUS.BUSY, STATUS.DONE, COUNT, GATE_ACTUAL and M"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:547: every register (ID 0x000, BUILD 0x004, SCRATCH 0x008, GATE_LEN 0x010, CTRL 0x014,"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:32: GATE_LEN_DEFAULT: 156250000"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p1_clkmeter_core.sv:5: //  * a GATE_LEN or START write in the clock right after a START write sees BUSY = 1 and is ignored (strict reading).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q1",
+   "text": "Widths: COUNT is 32 bits and MEAS_DONE wraps at 32 bits.",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MEAS_DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: Only partly specified. Reset values: every register resets to 0 except GATE_LEN (156,250,000) and ID, and STATUS.BUSY, STATUS.DONE, COUNT, GATE_ACTUAL and M"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:548: STATUS 0x018, COUNT 0x01C, GATE_ACTUAL 0x020, MEAS_DONE 0x024).'"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:107: - At the end of the gate COUNT and GATE_ACTUAL are stored, MEAS_DONE increments"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:7: //  * COUNT is the difference of the synchronised c3 edge counter at gate end and at START (both delayed by the",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q1",
+   "text": "Offsets are not specified, and the widths and access type of the other registers are not specified beyond read-only registers ignoring writes. registers.map is not part of this specification, so the proposed default cannot be confirmed from it.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: Only partly specified. Reset values: every register resets to 0 except GATE_LEN (156,250,000) and ID, and STATUS.BUSY, STATUS.DONE, COUNT, GATE_ACTUAL and M"
+    },
+    "summary": {
+     "status": "lost",
+     "evidence": "spec.yaml:553: registers are not specified beyond read-only registers ignoring writes. registers.map"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "verif/testplan.yaml:233: - {requirement: REQ-34, method: formal, replaced_by: simulation, artefact: p1_clkmeter_bench.test_register_access, why: \"SymbiYosys is not installed here, so ig"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p1_clkmeter_core.sv:63: // through a two-flop array synchroniser (static level, so per-bit skew cannot matter), then a plain register.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q3",
+   "text": "Top module: `p1_clkmeter_top`, in `rtl/p1_clkmeter_top.sv`.",
+   "items": [
+    {
+     "text": "p1_clkmeter_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Top module: `p1_clkmeter_top`, in `rtl/p1_clkmeter_top.sv`. Register-port core: `p1_clkmeter_core`, in `rtl/p1_clkmeter_core.sv`. Files are SystemVerilog (`"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:569: answer: 'Top module: `p1_clkmeter_top`, in `rtl/p1_clkmeter_top.sv`. Register-port"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:6: top: p1_clkmeter_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_top.sv:1: // p1_clkmeter_top: thin board top. IBUFDS_GTE4 + BUFG_GT give refclk (bus clock, gate ruler); BUFG for C3;",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q3",
+   "text": "Register-port core: `p1_clkmeter_core`, in `rtl/p1_clkmeter_core.sv`.",
+   "items": [
+    {
+     "text": "p1_clkmeter_core",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Top module: `p1_clkmeter_top`, in `rtl/p1_clkmeter_top.sv`. Register-port core: `p1_clkmeter_core`, in `rtl/p1_clkmeter_core.sv`. Files are SystemVerilog (`"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:570: core: `p1_clkmeter_core`, in `rtl/p1_clkmeter_core.sv`. Files are SystemVerilog"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:9: core: rtl/p1_clkmeter_core.sv"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:1: // p1_clkmeter_core: register core of the clock frequency meter.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q3",
+   "text": "Files are SystemVerilog (`.sv`).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Top module: `p1_clkmeter_top`, in `rtl/p1_clkmeter_top.sv`. Register-port core: `p1_clkmeter_core`, in `rtl/p1_clkmeter_core.sv`. Files are SystemVerilog (`"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:570: core: `p1_clkmeter_core`, in `rtl/p1_clkmeter_core.sv`. Files are SystemVerilog"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:7: files:"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/test_p1_clkmeter_r2_rtl.py:15: sources = sorted((DESIGN / \"rtl\").glob(\"*.sv\"))",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q3",
+   "text": "The proposed default (`freq_meter_top`, `rtl/freq_meter_top.sv`, `rtl/freq_meter.sv`, `data/jtag_bus.sv`) does not match the specification.",
+   "items": [
+    {
+     "text": "freq_meter_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    },
+    {
+     "text": "freq_meter",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "jtag_bus",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Top module: `p1_clkmeter_top`, in `rtl/p1_clkmeter_top.sv`. Register-port core: `p1_clkmeter_core`, in `rtl/p1_clkmeter_core.sv`. Files are SystemVerilog (`"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:571: (`.sv`). The proposed default (`freq_meter_top`, `rtl/freq_meter_top.sv`, `rtl/freq_meter.sv`,"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:1: name: p1_freq_meter"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p1_clkmeter_top.sv:2: // a 16-cycle power-up counter makes rst (reset model reprogram, no reset pin); jtag_bus and the core.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q3",
+   "text": "The specification does not mention `data/jtag_bus.sv` or any JTAG bus module.",
+   "items": [
+    {
+     "text": "jtag_bus",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Top module: `p1_clkmeter_top`, in `rtl/p1_clkmeter_top.sv`. Register-port core: `p1_clkmeter_core`, in `rtl/p1_clkmeter_core.sv`. Files are SystemVerilog (`"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:572: `data/jtag_bus.sv`) does not match the specification. The specification does not"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:13: and BUFG_GT. Register bus clock (clk of jtag_bus), gate ruler and LED 1 source"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_top.sv:2: // a 16-cycle power-up counter makes rst (reset model reprogram, no reset pin); jtag_bus and the core.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q5",
+   "text": "A write of GATE_LEN below 1,000 is stored as 1,000 (clamped), and reading GATE_LEN back returns 1,000.",
+   "items": [
+    {
+     "text": "GATE_LEN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1,000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "clamped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: Only partly specified. Reset values: every register resets to 0 except GATE_LEN (156,250,000) and ID, and STATUS.BUSY, STATUS.DONE, COUNT, GATE_ACTUAL and M"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:547: every register (ID 0x000, BUILD 0x004, SCRATCH 0x008, GATE_LEN 0x010, CTRL 0x014,"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:32: GATE_LEN_DEFAULT: 156250000"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:5: //  * a GATE_LEN or START write in the clock right after a START write sees BUSY = 1 and is ignored (strict reading).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q5",
+   "text": "The clamp happens at the write, not at START.",
+   "items": [
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "clamp",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: A write of GATE_LEN below 1,000 is stored as 1,000 (clamped), and reading GATE_LEN back returns 1,000. The clamp happens at the write, not at START. The spe"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:587: GATE_LEN back returns 1,000. The clamp happens at the write, not at START. The"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:101: gate. A START written while BUSY is ignored and does not restart the gate."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:5: //  * a GATE_LEN or START write in the clock right after a START write sees BUSY = 1 and is ignored (strict reading).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q5",
+   "text": "The spec does not say that GATE_ACTUAL reads 1000, so the proposed default's claims about START timing and GATE_ACTUAL are not confirmed.",
+   "items": [
+    {
+     "text": "GATE_ACTUAL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: Only partly specified. Reset values: every register resets to 0 except GATE_LEN (156,250,000) and ID, and STATUS.BUSY, STATUS.DONE, COUNT, GATE_ACTUAL and M"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:548: STATUS 0x018, COUNT 0x01C, GATE_ACTUAL 0x020, MEAS_DONE 0x024).'"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:107: - At the end of the gate COUNT and GATE_ACTUAL are stored, MEAS_DONE increments"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p1_clkmeter_bench.py:208: assert ga == g, \"GATE_ACTUAL %d != GATE_LEN at START %d\" % (ga, g)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q6",
+   "text": "Yes for START and for GATE_LEN, but not in the way the proposed default says.",
+   "items": [
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "GATE_LEN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: A write of GATE_LEN below 1,000 is stored as 1,000 (clamped), and reading GATE_LEN back returns 1,000. The clamp happens at the write, not at START. The spe"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:587: GATE_LEN back returns 1,000. The clamp happens at the write, not at START. The"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:101: gate. A START written while BUSY is ignored and does not restart the gate."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:5: //  * a GATE_LEN or START write in the clock right after a START write sees BUSY = 1 and is ignored (strict reading).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q6",
+   "text": "A START write while BUSY is ignored and does not restart the gate.",
+   "items": [
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: A write of GATE_LEN below 1,000 is stored as 1,000 (clamped), and reading GATE_LEN back returns 1,000. The clamp happens at the write, not at START. The spe"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:587: GATE_LEN back returns 1,000. The clamp happens at the write, not at START. The"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:101: gate. A START written while BUSY is ignored and does not restart the gate."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:5: //  * a GATE_LEN or START write in the clock right after a START write sees BUSY = 1 and is ignored (strict reading).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A14",
+   "source": "answer",
+   "question": "q6",
+   "text": "A GATE_LEN write while BUSY is ignored, so it is not stored and does not apply at the next START.",
+   "items": [
+    {
+     "text": "GATE_LEN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: Only partly specified. Reset values: every register resets to 0 except GATE_LEN (156,250,000) and ID, and STATUS.BUSY, STATUS.DONE, COUNT, GATE_ACTUAL and M"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:547: every register (ID 0x000, BUILD 0x004, SCRATCH 0x008, GATE_LEN 0x010, CTRL 0x014,"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:32: GATE_LEN_DEFAULT: 156250000"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:5: //  * a GATE_LEN or START write in the clock right after a START write sees BUSY = 1 and is ignored (strict reading).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A15",
+   "source": "answer",
+   "question": "q6",
+   "text": "The proposed default's claim that the GATE_LEN write is stored is contradicted by the specification.",
+   "items": [
+    {
+     "text": "GATE_LEN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: Only partly specified. Reset values: every register resets to 0 except GATE_LEN (156,250,000) and ID, and STATUS.BUSY, STATUS.DONE, COUNT, GATE_ACTUAL and M"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:547: every register (ID 0x000, BUILD 0x004, SCRATCH 0x008, GATE_LEN 0x010, CTRL 0x014,"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:32: GATE_LEN_DEFAULT: 156250000"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:5: //  * a GATE_LEN or START write in the clock right after a START write sees BUSY = 1 and is ignored (strict reading).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A16",
+   "source": "answer",
+   "question": "q7",
+   "text": "Before the first measurement, COUNT, GATE_ACTUAL, and STATUS.DONE all read 0, because the spec sets them to 0 at reset.",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "GATE_ACTUAL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STATUS.DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: Only partly specified. Reset values: every register resets to 0 except GATE_LEN (156,250,000) and ID, and STATUS.BUSY, STATUS.DONE, COUNT, GATE_ACTUAL and M"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:548: STATUS 0x018, COUNT 0x01C, GATE_ACTUAL 0x020, MEAS_DONE 0x024).'"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:107: - At the end of the gate COUNT and GATE_ACTUAL are stored, MEAS_DONE increments"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p1_clkmeter_core.sv:7: //  * COUNT is the difference of the synchronised c3 edge counter at gate end and at START (both delayed by the",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A17",
+   "source": "answer",
+   "question": "q7",
+   "text": "MEAS_DONE also reads 0 after reset.",
+   "items": [
+    {
+     "text": "MEAS_DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: Only partly specified. Reset values: every register resets to 0 except GATE_LEN (156,250,000) and ID, and STATUS.BUSY, STATUS.DONE, COUNT, GATE_ACTUAL and M"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:548: STATUS 0x018, COUNT 0x01C, GATE_ACTUAL 0x020, MEAS_DONE 0x024).'"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:107: - At the end of the gate COUNT and GATE_ACTUAL are stored, MEAS_DONE increments"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p1_clkmeter_bench.py:210: assert md == (prev_md + 1) & MASK, \"MEAS_DONE %d after %d\" % (md, prev_md)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A18",
+   "source": "answer",
+   "question": "q7",
+   "text": "The spec says nothing about MEAS_DONE clearing at any other time.",
+   "items": [
+    {
+     "text": "MEAS_DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: Only partly specified. Reset values: every register resets to 0 except GATE_LEN (156,250,000) and ID, and STATUS.BUSY, STATUS.DONE, COUNT, GATE_ACTUAL and M"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:548: STATUS 0x018, COUNT 0x01C, GATE_ACTUAL 0x020, MEAS_DONE 0x024).'"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:107: - At the end of the gate COUNT and GATE_ACTUAL are stored, MEAS_DONE increments"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p1_clkmeter_bench.py:210: assert md == (prev_md + 1) & MASK, \"MEAS_DONE %d after %d\" % (md, prev_md)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A19",
+   "source": "answer",
+   "question": "q7",
+   "text": "It only says MEAS_DONE increments on every completed measurement and wraps at 32 bits.",
+   "items": [
+    {
+     "text": "MEAS_DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: Only partly specified. Reset values: every register resets to 0 except GATE_LEN (156,250,000) and ID, and STATUS.BUSY, STATUS.DONE, COUNT, GATE_ACTUAL and M"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:548: STATUS 0x018, COUNT 0x01C, GATE_ACTUAL 0x020, MEAS_DONE 0x024).'"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:107: - At the end of the gate COUNT and GATE_ACTUAL are stored, MEAS_DONE increments"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/p1_clkmeter_bench.py:210: assert md == (prev_md + 1) & MASK, \"MEAS_DONE %d after %d\" % (md, prev_md)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A20",
+   "source": "answer",
+   "question": "q7",
+   "text": "So 'resets only at reset' is not stated in the spec and is not confirmed by it.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: Before the first measurement, COUNT, GATE_ACTUAL, and STATUS.DONE all read 0, because the spec sets them to 0 at reset. MEAS_DONE also reads 0 after reset. "
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:612: only at reset' is not stated in the spec and is not confirmed by it."
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:118: - Both LEDs are 0 when LED_EN = 0 and after reset (LED_EN resets to 0)."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p1_clkmeter_core.sv:3: // Reset model reprogram: control registers have a synchronous rst (held by the top's power-up counter).",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A21",
+   "source": "answer",
+   "question": "q9",
+   "text": "The spec only says that COUNT may differ by plus or minus 1 edge from the true count.",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: Only partly specified. Reset values: every register resets to 0 except GATE_LEN (156,250,000) and ID, and STATUS.BUSY, STATUS.DONE, COUNT, GATE_ACTUAL and M"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:548: STATUS 0x018, COUNT 0x01C, GATE_ACTUAL 0x020, MEAS_DONE 0x024).'"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:107: - At the end of the gate COUNT and GATE_ACTUAL are stored, MEAS_DONE increments"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:7: //  * COUNT is the difference of the synchronised c3 edge counter at gate end and at START (both delayed by the",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A22",
+   "source": "answer",
+   "question": "q9",
+   "text": "It says nothing about agreement across five one-second gates, so the proposed 2-count spread is not a requirement.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q9: Accuracy for the five readings: not specified. The spec only says that COUNT may differ by plus or minus 1 edge from the true count. It says nothing about a"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:628: about agreement across five one-second gates, so the proposed 2-count spread is"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:529: reason: The customer states that agreement across five one-second gates is not a"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p1_clkmeter_core.sv:8: //    same synchroniser latency), so it is within +-1 edge of the true count.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A23",
+   "source": "answer",
+   "question": "q9",
+   "text": "LED duty: the spec gives only the toggle interval (every 12,500,000 C3 cycles for LED 0 and every 78,125,000 reference cycles for LED 1), not the words '50 percent duty'.",
+   "items": [
+    {
+     "text": "12,500,000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "78,125,000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q9: Accuracy for the five readings: not specified. The spec only says that COUNT may differ by plus or minus 1 edge from the true count. It says nothing about a"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:629: not a requirement. LED duty: the spec gives only the toggle interval (every 12,500,000"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:34: LED0_HALF_PERIOD_CYCLES: 12500000"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p1_clkmeter_core.sv:13: parameter int unsigned LED0_HALF_PERIOD_CYCLES = 12500000,",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A24",
+   "source": "answer",
+   "question": "q9",
+   "text": "Equal toggle intervals imply a 50 percent duty cycle, but the spec does not state it directly.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q9: Accuracy for the five readings: not specified. The spec only says that COUNT may differ by plus or minus 1 edge from the true count. It says nothing about a"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:631: words ''50 percent duty''. Equal toggle intervals imply a 50 percent duty cycle,"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:177: register_write: takes effect 1 refclk cycle after h_we"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p1_clkmeter_core.sv:4: // Readings chosen where the spec allows two:",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A25",
+   "source": "answer",
+   "question": "q11",
+   "text": "refclk and c3clk are asynchronous.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q11: refclk and c3clk are asynchronous. The C3 clock crossing is a documented asynchronous crossing, synchronised with a two-flop synchroniser into the referenc"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:655: answer: refclk and c3clk are asynchronous. The C3 clock crossing is a documented"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:20: relation: refclk and c3clk are asynchronous, crossing by a two-flop synchroniser"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p1_clkmeter_core.sv:48: // c3clk -> refclk crossings (architecture.yaml): Gray-coded counter, two-flop; slow LED 0 level, two-flop",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A26",
+   "source": "answer",
+   "question": "q11",
+   "text": "The C3 clock crossing is a documented asynchronous crossing, synchronised with a two-flop synchroniser into the reference clock domain.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q11: refclk and c3clk are asynchronous. The C3 clock crossing is a documented asynchronous crossing, synchronised with a two-flop synchroniser into the referenc"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:656: asynchronous crossing, synchronised with a two-flop synchroniser into the reference"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:522: text: The C3 clock crossing into the refclk domain uses a two-flop synchroniser."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p1_clkmeter_core.sv:63: // through a two-flop array synchroniser (static level, so per-bit skew cannot matter), then a plain register.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A27",
+   "source": "answer",
+   "question": "q11",
+   "text": "The specification does not describe any related (common MMCM/PLL) or exclusive (clock-mux) relationship between them.",
+   "items": [
+    {
+     "text": "MMCM",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    },
+    {
+     "text": "PLL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q11: refclk and c3clk are asynchronous. The C3 clock crossing is a documented asynchronous crossing, synchronised with a two-flop synchroniser into the referenc"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:653: For each pair say asynchronous (no common source), related (outputs of one MMCM"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:2: title: 'P1: clock frequency meter (C3 25 MHz clock measured against the 156.25 MHz"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p1_clkmeter_core.sv:1: // p1_clkmeter_core: register core of the clock frequency meter.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A28",
+   "source": "answer",
+   "question": "q11",
+   "text": "No other clock pairs are specified.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q11: refclk and c3clk are asynchronous. The C3 clock crossing is a documented asynchronous crossing, synchronised with a two-flop synchroniser into the referenc"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:658: or exclusive (clock-mux) relationship between them. No other clock pairs are specified."
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:2: title: 'P1: clock frequency meter (C3 25 MHz clock measured against the 156.25 MHz"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p1_clkmeter_core.sv:1: // p1_clkmeter_core: register core of the clock frequency meter.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  }
+ ],
+ "not_elicited": [
+  {
+   "text": "START written while BUSY is ignored and does not restart the gate. START written when GATE_LEN has been set returns BUSY=1 within 2 register-clock cycles and DONE=0 at once."
+  },
+  {
+   "text": "DONE is set when the last reference cycle of the gate has been counted and COUNT and GATE_ACTUAL hold the final results in the same clock; DONE stays set until the next accepted START."
+  },
+  {
+   "text": "COUNT is the number of rising edges of the 25 MHz C3 clock seen in the gate, counted after a two-flop synchroniser into the reference clock domain; plus or minus 1 edge is accepted. COUNT is 32 bits and does not saturate (it cannot overflow with the permitted gate lengths)."
+  },
+  {
+   "text": "sfp_tx_disable is driven 1 from reset on, always. No GT transceiver channel is used. The design must meet timing at 156.25 MHz with no unconstrained clock crossing; the C3 clock crossing is a documented asynchronous crossing."
+  },
+  {
+   "text": "Names and files: the top-level module is named `p1_clkmeter_top` in `rtl/p1_clkmeter_top.sv`; the register-port core (the logic behind the `h_*` port, with no vendor primitive) is a separate module named `p1_clkmeter_core` in `rtl/p1_clkmeter_core.sv`, with ports `clk`, `rst` (active high), `h_we`, `h_re`, `h_addr[11:0]`, `h_wdata[31:0]`, `h_rdata[31:0]` and the design's own signals. Files are SystemVerilog (`.sv`). The bench drives the core."
+  }
+ ]
+}

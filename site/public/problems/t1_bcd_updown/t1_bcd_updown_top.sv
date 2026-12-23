@@ -33,7 +33,7 @@ module t1_bcd_updown_top #(
         .win_addr(win_addr), .win_wr(win_wr), .win_rd(win_rd), .win_wdata(win_wdata), .win_rdata(win_rdata));
 
     bcd_updown #(.DEBOUNCE_CYCLES(DEBOUNCE_CYCLES)) u_ctr (
-        .clk(clk), .rst(rst), .btn_up(BTNU), .btn_down(BTND), .sw_async(SW[1:0]),
+        .clk(clk), .rst(rst), .btn_up(BTNU), .btn_down(BTND), .sw_async(SW[2:1]),
         .led(LED), .seg_lit(seg_lit), .blank(blank),
         .win_addr(win_addr), .win_wr(win_wr), .win_rd(win_rd), .win_wdata(win_wdata), .win_rdata(win_rdata));
 

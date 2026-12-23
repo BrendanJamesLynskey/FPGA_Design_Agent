@@ -1,0 +1,13 @@
+schema: fpga-design-agent/testplan/v0
+design: p11_two_digit
+spec: spec.yaml
+bench:
+  modules: [p11_bench]
+  dir: tests
+checkers: verif/checkers
+formal_dir: verif/formal
+requirements:
+  - id: REQ-01
+    tests: [p11_bench.test_counts_in_hex]
+  - id: REQ-02
+    tests: [p11_bench.test_points_dark]

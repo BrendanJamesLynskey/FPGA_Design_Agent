@@ -75,6 +75,13 @@ undecided and `max_timed_out` timed-out mutants (and, when the floor has `worst_
 the seed. No real testplan binds a floor yet: which requirement carries one, and at what number, is the planner's and the human's decision (a floor is a
 specification of how thorough verification must be).
 
+## Per requirement: can this test fail (brief 346, not a gate)
+
+`python3 -m flow.can_fail <design directory>` asks of each customer-linked simulation requirement whether a test linked to it notices a mutant on the names the
+requirement mentions, the dropped-action mutant (`x <= x;`) first. It uses this page's generator and equivalence filter. Its rules are in
+[DESIGN.md](../results/346_can_fail/DESIGN.md). Measured over twelve kept designs it left too many requirements undecided and raised false alarms, so no gate
+reads it: [the results](../results/346_can_fail/README.md).
+
 ## Records
 
 See [results/143b_mutation/README.md](../results/143b_mutation/README.md) for the four records (b96 `rate_match_gp`, b119 `tcp_fast`, two arith

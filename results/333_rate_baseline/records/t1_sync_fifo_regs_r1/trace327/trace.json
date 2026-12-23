@@ -1,0 +1,1220 @@
+{
+ "run": "results/333_rate_baseline/records/t1_sync_fifo_regs_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "I want a small FIFO on the Nexys A7-100T that I can exercise entirely from the test shell: 16 entries of 8 bits.",
+   "items": [
+    {
+     "text": "8 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:48: - Storage is 16 entries of 8 bits, first in first out."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/sync_fifo.sv:4: parameter int WIDTH = 8",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "Writing a byte to a push register adds it at the tail. Reading a pop register returns the byte at the head and",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:5: - Writing a byte to a push register adds it at the tail. Reading a pop register returns the byte at the head and"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/sync_fifo.sv:27: // push while full is dropped and flagged even if a pop coincides (spec reading)",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "Flags: empty, full, and an almost-full flag whose threshold I can set over the shell.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:7: - Flags: empty, full, and an almost-full flag whose threshold I can set over the shell."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_sync_fifo_regs_top.sv:85: 7'd4:    win_rdata <= {hi_zero[21:0] , unf, ovf, 5'd0, almost_full, full, empty};",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "Pushing into a full FIFO loses the byte; popping an empty FIFO returns 0. Both mistakes must be remembered in",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:8: - Pushing into a full FIFO loses the byte; popping an empty FIFO returns 0. Both mistakes must be remembered in"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/sync_fifo.sv:11: output logic [WIDTH-1:0] head,       // head byte, 0 when empty",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "sticky error flags until I clear them, each on its own.",
+   "items": [
+    {
+     "text": "error",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:59: errors:"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "design.xdc:28: # delay declares each port timed. The xpm_cdc_single on UART_TXD_IN carries its own setup+hold false path to its",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "CPU_RESETN empties the FIFO and clears every flag.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:13: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_sync_fifo_regs_top.sv:7: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "The shell runs at 115200 baud on the USB-UART. The design ID is \"FIFO\".",
+   "items": [
+    {
+     "text": "115200",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:72: - The test shell runs on UART_TXD_IN and UART_RXD_OUT at 115200 baud, 8N1, with"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/test_fifo_bench.py:22: DESIGN_ID = 0x4649464F  # \"FIFO\", MSB first",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t1_sync_fifo_regs_top`, ports named as in the board's master XDC, and the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters as top-level parameters.",
+   "items": [
+    {
+     "text": "t1_sync_fifo_regs_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t1_sync_fifo_regs_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_sync_fifo_regs_top.sv:1: module t1_sync_fifo_regs_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "There are no other time constants.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.md:15: `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters as top-level parameters. There are no other time"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/test_fifo_bench.py:254: await env.wr(FLAGS, 0x100)  # other flag untouched",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "PUSH: offset 0x00, WO, reset 0: a write pushes wdata[7:0]; reads 0 POP: offset 0x01, RO, reset 0: [7:0] head byte, removed by the read (0 when empty, sets UNDERFLOW); writes ignored HEAD: offset 0x02, RO, reset 0: [7:0] head byte, not removed (0 when empty) LEVEL: offset 0x03, RO, reset 0: [4:0] bytes stored 0..16 FLAGS: offset 0x04, RW, reset 1: [0] EMPTY, [1] FULL, [2] ALMOST_FULL (read-only); [8] OVERFLOW, [9] UNDERFLOW (sticky, write 1 to clear); other bits 0 AF_THRESH: offset 0x05, RW, reset 12: [4:0] almost-full threshold 0..31 (0 = always set, 17..31 = never); [31:5] read 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x06-0x7F read 0; writes to them and to RO registers are ignored",
+   "items": [
+    {
+     "text": "PUSH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "POP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "UNDERFLOW",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "HEAD",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LEVEL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "FLAGS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "EMPTY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "FULL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "ALMOST_FULL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "OVERFLOW",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "AF_THRESH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x05",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x06",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "verbatim"
+    },
+    {
+     "text": "underflow",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "overflow",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: PUSH: offset 0x00, WO, reset 0: a write pushes wdata[7:0]; reads 0\nPOP: offset 0x01, RO, reset 0: [7:0] head byte, removed by the read (0 when empty, sets U"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:391: answer: 'PUSH: offset 0x00, WO, reset 0: a write pushes wdata[7:0]; reads 0"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:49: - A write to PUSH adds the written byte at the tail when the FIFO is not full."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/test_fifo_bench.py:26: PUSH, POP, HEAD, LEVEL, FLAGS, AF = range(6)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q3",
+   "text": "CPU_RESETN resets AF_THRESH to 12.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "AF_THRESH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Yes. CPU_RESETN resets AF_THRESH to 12."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:417: default_reason: The request makes it settable but gives no initial value; CPU_RESETN"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:13: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_sync_fifo_regs_top.sv:7: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q5",
+   "text": "TIMEOUT_CYCLES is 100000, not 1000000, so the proposed default is wrong.",
+   "items": [
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: TIMEOUT_CYCLES is 100000, not 1000000, so the proposed default is wrong. BUILD_STAMP is not specified."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:433: - question: What are the values of TIMEOUT_CYCLES and BUILD_STAMP?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:21: TIMEOUT_CYCLES: 100000"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_sync_fifo_regs_top.sv:3: parameter int          TIMEOUT_CYCLES = 100000,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q5",
+   "text": "BUILD_STAMP is not specified.",
+   "items": [
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: TIMEOUT_CYCLES is 100000, not 1000000, so the proposed default is wrong. BUILD_STAMP is not specified."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:433: - question: What are the values of TIMEOUT_CYCLES and BUILD_STAMP?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:22: BUILD_STAMP: 0"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_sync_fifo_regs_top.sv:4: parameter logic [31:0] BUILD_STAMP    = 32'h0",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q6",
+   "text": "ALMOST_FULL = (LEVEL >= AF_THRESH), so the flag asserts at LEVEL >= AF_THRESH, not strictly greater than.",
+   "items": [
+    {
+     "text": "ALMOST_FULL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "LEVEL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "AF_THRESH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: PUSH: offset 0x00, WO, reset 0: a write pushes wdata[7:0]; reads 0\nPOP: offset 0x01, RO, reset 0: [7:0] head byte, removed by the read (0 when empty, sets U"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:400: FLAGS: offset 0x04, RW, reset 1: [0] EMPTY, [1] FULL, [2] ALMOST_FULL (read-only);"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:57: - ALMOST_FULL is 1 when LEVEL >= AF_THRESH."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_sync_fifo_regs_top.sv:49: logic       almost_full;",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q6",
+   "text": "The proposed default COUNT >= AF_THRESH matches this.",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    },
+    {
+     "text": "AF_THRESH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: ALMOST_FULL = (LEVEL >= AF_THRESH), so the flag asserts at LEVEL >= AF_THRESH, not strictly greater than. The proposed default COUNT >= AF_THRESH matches th"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:440: - question: Is the almost-full flag asserted at COUNT >= AF_THRESH or COUNT > AF_THRESH?"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:17: effect: empties the FIFO (LEVEL = 0), clears OVERFLOW and UNDERFLOW, sets AF_THRESH"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_sync_fifo_regs_top.sv:48: logic [4:0] af_thresh;",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q8",
+   "text": "Not specified for PEEK: the spec defines no PEEK register or read.",
+   "items": [
+    {
+     "text": "PEEK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: Not specified for PEEK: the spec defines no PEEK register or read. The non-removing read is HEAD (offset 0x02), and a HEAD read of an empty FIFO returns 0 a"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:455: - question: Does PEEK of an empty FIFO set UNDERFLOW_ERR?"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "verif/testplan.yaml:3: spec: runs/20261222-054258-4f07/t1_sync_fifo_regs_r1/spec.yaml"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/sync_fifo.sv:27: // push while full is dropped and flagged even if a pop coincides (spec reading)",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q8",
+   "text": "The non-removing read is HEAD (offset 0x02), and a HEAD read of an empty FIFO returns 0 and does not set UNDERFLOW.",
+   "items": [
+    {
+     "text": "HEAD",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "UNDERFLOW",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "underflow",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: PUSH: offset 0x00, WO, reset 0: a write pushes wdata[7:0]; reads 0\nPOP: offset 0x01, RO, reset 0: [7:0] head byte, removed by the read (0 when empty, sets U"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:396: HEAD: offset 0x02, RO, reset 0: [7:0] head byte, not removed (0 when empty)"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:51: - A read of HEAD returns the head byte and does not remove it; HEAD of an empty"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/test_fifo_bench.py:26: PUSH, POP, HEAD, LEVEL, FLAGS, AF = range(6)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q8",
+   "text": "The flag is named UNDERFLOW, not UNDERFLOW_ERR.",
+   "items": [
+    {
+     "text": "UNDERFLOW",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "UNDERFLOW_ERR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    },
+    {
+     "text": "underflow",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: PUSH: offset 0x00, WO, reset 0: a write pushes wdata[7:0]; reads 0\nPOP: offset 0x01, RO, reset 0: [7:0] head byte, removed by the read (0 when empty, sets U"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:394: sets UNDERFLOW); writes ignored"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:17: effect: empties the FIFO (LEVEL = 0), clears OVERFLOW and UNDERFLOW, sets AF_THRESH"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/test_fifo_bench.py:218: assert await env.rd(POP) == 0  # sets UNDERFLOW",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q9",
+   "text": "All 16 LEDs (LED[15:0]) form a thermometer: LED[k] = 1 for k < LEVEL, so LEVEL = 16 lights all sixteen and LEVEL = 0 lights none.",
+   "items": [
+    {
+     "text": "LEVEL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: PUSH: offset 0x00, WO, reset 0: a write pushes wdata[7:0]; reads 0\nPOP: offset 0x01, RO, reset 0: [7:0] head byte, removed by the read (0 when empty, sets U"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:398: LEVEL: offset 0x03, RO, reset 0: [4:0] bytes stored 0..16"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:17: effect: empties the FIFO (LEVEL = 0), clears OVERFLOW and UNDERFLOW, sets AF_THRESH"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_sync_fifo_regs_top.sv:92: // LED[k] = LEVEL > k, registered; forced to 0 while reset is asserted (reading:",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q9",
+   "text": "There is no PWM.",
+   "items": [
+    {
+     "text": "PWM",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q9: Yes. All 16 LEDs (LED[15:0]) form a thermometer: LED[k] = 1 for k < LEVEL, so LEVEL = 16 lights all sixteen and LEVEL = 0 lights none. There is no PWM. The "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:465: so LEVEL = 16 lights all sixteen and LEVEL = 0 lights none. There is no PWM. The"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:67: 16 all 16 LEDs are on; at LEVEL 0 none; no PWM."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q9",
+   "text": "The spec names this quantity LEVEL, not COUNT, but the mapping is the same as your proposed default, LED[k] on when LEVEL > k.",
+   "items": [
+    {
+     "text": "LEVEL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: PUSH: offset 0x00, WO, reset 0: a write pushes wdata[7:0]; reads 0\nPOP: offset 0x01, RO, reset 0: [7:0] head byte, removed by the read (0 when empty, sets U"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:398: LEVEL: offset 0x03, RO, reset 0: [4:0] bytes stored 0..16"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:17: effect: empties the FIFO (LEVEL = 0), clears OVERFLOW and UNDERFLOW, sets AF_THRESH"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_sync_fifo_regs_top.sv:92: // LED[k] = LEVEL > k, registered; forced to 0 while reset is asserted (reading:",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q10",
+   "text": "The spec defines a reset input, CPU_RESETN (active low, asynchronous, synchronised), which restarts the running design: the FIFO empties (LEVEL = 0), OVERFLOW and UNDERFLOW clear to 0, and AF_THRESH returns to 12.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LEVEL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "OVERFLOW",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "UNDERFLOW",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "AF_THRESH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "overflow",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "underflow",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: Yes. CPU_RESETN resets AF_THRESH to 12."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:417: default_reason: The request makes it settable but gives no initial value; CPU_RESETN"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:13: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_sync_fifo_regs_top.sv:7: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A14",
+   "source": "answer",
+   "question": "q10",
+   "text": "The spec does not mention reprogramming as a reset model, so the proposed default (reset: {model: reprogram}, no reset input) conflicts with it.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q10: Not reprogram. The spec defines a reset input, CPU_RESETN (active low, asynchronous, synchronised), which restarts the running design: the FIFO empties (LE"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:478: spec does not mention reprogramming as a reset model, so the proposed default"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "verif/testplan.yaml:176: - {requirement: REQ-11, method: formal, replaced_by: simulation, artefact: test_fifo_bench.test_smoke_reset_values, why: SymbiYosys is not installed so EMPTY is"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/test_fifo_bench.py:4: Reading chosen for the one open point: shell accesses are serialised (spec assumption), so a",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  }
+ ],
+ "not_elicited": []
+}

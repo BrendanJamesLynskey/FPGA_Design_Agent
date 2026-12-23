@@ -1,0 +1,140 @@
+schema: fpga-design-agent/testplan/v0
+design: p5_async_fifo_r1
+spec: runs/20261219-155034-b5af/p5_async_fifo_r1/spec.yaml
+model: model.py
+bench:
+  modules: [p5_bench]
+  dir: runs/20261219-155034-b5af/p5_async_fifo_r1/tests
+checkers: runs/20261219-155034-b5af/p5_async_fifo_r1/verif/checkers
+formal_dir: runs/20261219-155034-b5af/p5_async_fifo_r1/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 90
+  toggle_pct: 70
+  mutation_score_pct: 80
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+
+requirements:
+  - id: TP-01
+    spec: ["registers.map.ID", "registers.map.BUILD", "registers.map.SCRATCH", "reset"]
+    tests: ["p5_bench.test_smoke_reset_values", "p5_bench.test_reset_event"]
+  - id: TP-02
+    spec: ["behaviour.bus[0]", "behaviour.bus[1]", "behaviour.bus[2]", "timing.latency.register_write", "timing.latency.register_read"]
+    tests: ["p5_bench.test_bus_timing"]
+  - id: TP-03
+    spec: ["behaviour.bus[3]", "registers.unmapped"]
+    tests: ["p5_bench.test_unmapped_and_ro_writes", "p5_bench.test_random_traffic"]
+  - id: TP-04
+    spec: ["registers.map.CTRL"]
+    tests: ["p5_bench.test_ctrl_bits"]
+  - id: TP-05
+    spec: ["behaviour.reset[0]"]
+    tests: ["p5_bench.test_reset_event"]
+  - id: TP-06
+    spec: ["behaviour.writer[0]", "behaviour.writer[1]", "behaviour.writer[2]", "registers.map.WORDS_W", "registers.map.STALL_W", "registers.map.OVERFLOWS"]
+    tests: ["p5_bench.test_run_fast", "p5_bench.test_slow_read_fill"]
+  - id: TP-07
+    spec: ["behaviour.reader[0]", "behaviour.reader[1]", "behaviour.reader[2]", "behaviour.reader[3]", "registers.map.WORDS_R", "registers.map.DATA_ERRS", "registers.map.UNDERFLOWS"]
+    tests: ["p5_bench.test_run_fast", "p5_bench.test_slow_read_fill", "p5_bench.test_random_traffic"]
+  - id: TP-08
+    spec: ["behaviour.inject[0]", "behaviour.inject[1]", "behaviour.inject[2]"]
+    tests: ["p5_bench.test_inject"]
+  - id: TP-09
+    spec: ["behaviour.inject[3]", "behaviour.clear[0]"]
+    tests: ["p5_bench.test_clear", "p5_bench.test_reset_event"]
+  - id: TP-10
+    spec: ["behaviour.snapshot[0]", "registers.map.SNAPSHOT", "timing.latency.snapshot_to_visible"]
+    tests: ["p5_bench.test_snapshot"]
+  - id: TP-11
+    spec: ["behaviour.snapshot[1]"]
+    tests: ["p5_bench.test_counter_wrap"]
+  - id: TP-12
+    spec: ["behaviour.occupancy[0]", "registers.map.OCC_MAX"]
+    tests: ["p5_bench.test_slow_read_fill", "p5_bench.test_run_fast"]
+  - id: TP-13
+    spec: ["behaviour.leds[0]", "behaviour.sfp[0]"]
+    tests: ["p5_bench.test_sfp_and_led", "p5_bench.test_clear"]
+
+proof:
+  - {requirement: REQ-01, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-02, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-02, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-03, method: analysis, artefact: "post_route:cdc"}
+  - {requirement: REQ-04, method: simulation, artefact: p5_bench.test_slow_read_fill}
+  - {requirement: REQ-04, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-05, method: simulation, artefact: p5_bench.test_run_fast}
+  - {requirement: REQ-06, method: simulation, artefact: p5_bench.test_run_fast}
+  - {requirement: REQ-07, method: simulation, artefact: p5_bench.test_run_fast}
+  - {requirement: REQ-08, method: simulation, artefact: p5_bench.test_run_fast}
+  - {requirement: REQ-08, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-09, method: simulation, artefact: p5_bench.test_run_fast}
+  - {requirement: REQ-10, method: simulation, artefact: p5_bench.test_run_fast}
+  - {requirement: REQ-11, method: simulation, artefact: p5_bench.test_inject}
+  - {requirement: REQ-12, method: simulation, artefact: p5_bench.test_run_fast}
+  - {requirement: REQ-12, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-13, method: simulation, artefact: p5_bench.test_run_fast}
+  - {requirement: REQ-13, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-14, method: simulation, artefact: p5_bench.test_slow_read_fill}
+  - {requirement: REQ-15, method: simulation, artefact: p5_bench.test_slow_read_fill}
+  - {requirement: REQ-16, method: simulation, artefact: p5_bench.test_slow_read_fill}
+  - {requirement: REQ-17, method: simulation, artefact: p5_bench.test_slow_read_fill}
+  - {requirement: REQ-17, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-18, method: simulation, artefact: p5_bench.test_inject}
+  - {requirement: REQ-18, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-19, method: simulation, artefact: p5_bench.test_snapshot}
+  - {requirement: REQ-19, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-20, method: simulation, artefact: p5_bench.test_counter_wrap}
+  - {requirement: REQ-21, method: simulation, artefact: p5_bench.test_unmapped_and_ro_writes}
+  - {requirement: REQ-22, method: simulation, artefact: p5_bench.test_ctrl_bits}
+  - {requirement: REQ-41, method: simulation, artefact: p5_bench.test_ctrl_bits}
+  - {requirement: REQ-42, method: simulation, artefact: p5_bench.test_ctrl_bits}
+  - {requirement: REQ-43, method: simulation, artefact: p5_bench.test_ctrl_bits}
+  - {requirement: REQ-23, method: simulation, artefact: p5_bench.test_clear}
+  - {requirement: REQ-24, method: simulation, artefact: p5_bench.test_inject}
+  - {requirement: REQ-25, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-26, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-27, method: analysis, artefact: "post_route:cdc"}
+  - {requirement: REQ-44, method: analysis, artefact: "post_route:cdc"}
+  - {requirement: REQ-28, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-29, method: simulation, artefact: p5_bench.test_bus_timing}
+  - {requirement: REQ-30, method: simulation, artefact: p5_bench.test_unmapped_and_ro_writes}
+  - {requirement: REQ-31, method: simulation, artefact: p5_bench.test_bus_timing}
+  - {requirement: REQ-32, method: simulation, artefact: p5_bench.test_bus_timing}
+  - {requirement: REQ-45, method: simulation, artefact: p5_bench.test_bus_timing}
+  - {requirement: REQ-33, method: simulation, artefact: p5_bench.test_unmapped_and_ro_writes}
+  - {requirement: REQ-34, method: simulation, artefact: p5_bench.test_unmapped_and_ro_writes}
+  - {requirement: REQ-35, method: simulation, artefact: p5_bench.test_smoke_reset_values}
+  - {requirement: REQ-35, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-36, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-37, method: simulation, artefact: p5_bench.test_smoke_reset_values}
+  - {requirement: REQ-37, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-46, method: simulation, artefact: p5_bench.test_smoke_reset_values}
+  - {requirement: REQ-38, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-39, method: simulation, artefact: p5_bench.test_sfp_and_led}
+  - {requirement: REQ-39, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-40, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-47, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-48, method: simulation, artefact: p5_bench.test_clear}
+  - {requirement: REQ-49, method: simulation, artefact: p5_bench.test_inject}
+  - {requirement: REQ-50, method: simulation, artefact: p5_bench.test_inject}
+  - {requirement: REQ-51, method: simulation, artefact: p5_bench.test_clear}
+  - {requirement: REQ-52, method: simulation, artefact: p5_bench.test_reset_event}
+  - {requirement: REQ-53, method: simulation, artefact: p5_bench.test_inject}
+  - {requirement: REQ-54, method: simulation, artefact: p5_bench.test_reset_event}
+  - {requirement: REQ-54, method: analysis, artefact: "post_route:cdc"}
+  - {requirement: REQ-55, method: simulation, artefact: p5_bench.test_reset_event}
+  - {requirement: REQ-55, method: analysis, artefact: "post_route:cdc"}
+
+replan:
+  - {requirement: REQ-12, method: formal, replaced_by: simulation, artefact: p5_bench.test_random_traffic, why: "SymbiYosys is not installed here, so the overflow-never property is checked by constrained-random simulation with ovf and unf asserted 0 at every snapshot."}
+  - {requirement: REQ-13, method: formal, replaced_by: simulation, artefact: p5_bench.test_random_traffic, why: "SymbiYosys is not installed here, so the underflow-never property is checked by constrained-random simulation with unf asserted 0 at every snapshot."}
+  - {requirement: REQ-20, method: formal, replaced_by: simulation, artefact: p5_bench.test_counter_wrap, why: "SymbiYosys is not installed here, so wrap at the counter width is checked by simulating past the wrap with COUNTER_WIDTH=16."}
+  - {requirement: REQ-31, method: formal, replaced_by: simulation, artefact: p5_bench.test_bus_timing, why: "SymbiYosys is not installed here, so the one-clock write effect is checked in simulation."}
+  - {requirement: REQ-32, method: formal, replaced_by: simulation, artefact: p5_bench.test_bus_timing, why: "SymbiYosys is not installed here, so the two-clock read latency is checked in simulation."}
+  - {requirement: REQ-45, method: formal, replaced_by: simulation, artefact: p5_bench.test_bus_timing, why: "SymbiYosys is not installed here, so the read-data hold is checked in simulation."}
+  - {requirement: REQ-39, method: formal, replaced_by: simulation, artefact: p5_bench.test_sfp_and_led, why: "SymbiYosys is not installed here, so sfp_tx_disable is checked high in every clock of every simulation test."}

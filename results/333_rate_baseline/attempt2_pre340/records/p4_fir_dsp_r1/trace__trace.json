@@ -1,0 +1,2579 @@
+{
+ "schema": "fpga-design-agent/trace/v1",
+ "design": "p4_fir_dsp_r1",
+ "generated": "2026-12-19T16:32:52Z",
+ "note": "DO-254-style evidence: a record of what was verified and how; not a claim of compliance with any standard.",
+ "defer": [
+  "hardware",
+  "coverage"
+ ],
+ "inputs": {
+  "source": "manifest",
+  "path": "runs/20261219-151944-1d50/p4_fir_dsp_r1/build/base/manifest.json",
+  "inputs": {
+   "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/fir_engine.sv": "37c177b52ffb9abbc6b6164f1fbba10fa2383781188d63016c67107fb80294cd",
+   "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/p4_fir_dsp_core.sv": "c485b24a3abfd506935f0d653781d85f2d30b34da29b5d1409902b430a38680e",
+   "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/p4_fir_dsp_top.sv": "d5297966f491a7a0260676b4fa07fc4167c6c5bba3e513b54d4e822583364c4f",
+   "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/xilinx_sim_stubs.sv": "c71b817bdfaef40bb2f52dfe62926fdfb75466140afa97dcceafebf044a2cbec",
+   "runs/20261219-151944-1d50/p4_fir_dsp_r1/data/jtag_bus.sv": "5a6042e567c4e7f2ca34bb01810459650f56f1bb3850434b427f2e4e6edd40b1",
+   "runs/20261219-151944-1d50/p4_fir_dsp_r1/design.xdc": "aabdd83a2f9e0fba47c095b3be3f48df5b06c54253821054d765b8110f06ba68",
+   "runs/20261219-151944-1d50/p4_fir_dsp_r1/data/coeffs.hex": "d4dca14665c5f091ac6612d6c9e8049c884d7d3dc97e32b54533df89fb250b91",
+   "runs/20261219-151944-1d50/p4_fir_dsp_r1/build.yaml": "0e6b32a064feec6ec8e4c09a0d5cafa48c7c70de25907eca27a7db554c184015",
+   "flow/build.tcl": "50c2a522315256503c9e02f786e023b031d1cf44eec6abd6df8a8268044c070d",
+   "flow/xpm_cdc.tcl": "a7c61631883111892c60656a13ba499a81a0de91a8cf878e85fd50f40afdd5f4",
+   "flow/checks/vivado_checks.tcl": "b597cd87e26296336dcbf2dc686956e6d05048a5771d438576550b3524e80604",
+   "flow/cdc_paths.tcl": "ed96818775ea69428ad033f30b1758098efe3c4a03b3ef230d45a437124b5bc9",
+   "flow/mcp_paths.tcl": "5e9fc71305b667e408afe8f1748522e2c3a0e022daebdb9e53a5c636372be8c1",
+   "flow/io_paths.tcl": "d071501fd49e4de7118afe2f59c466bc6621932e93dd408e212b40900ad4df0e",
+   "flow/iob_paths.tcl": "50e9b6f0b82d8e6c3623dd91700cafea70dee098d33dd100dbe31f67840ad998",
+   "flow/result_hash.tcl": "b4b3f0a27564484176019800445c33c33e9ede1f1f0004d2b0c8e96a7b2b1fbe",
+   "flow/placement_id.tcl": "ed4163217bdbfc4ba34e5f2d8d316baec63479f5873f2e3209804f7b71d8d462",
+   "flow/security.tcl": "37ac3e09ae1e88d380962e8d7dc8cc70eac7f46311ca8fb7f3895383535e0fb4",
+   "flow/dsp_cells.tcl": "f2677fbe691cdbdd7c0a38ffbe4f29d9c33e995ec208a5f05eba8f54309dad38",
+   "flow/power_levers.tcl": "12022f8c38e554b1dabe992a53f95908b85a1c02b0a13dd38cab08afa018f40b",
+   "flow/debug.tcl": "1c9d12e51b5f302630a1cf211912b8bb7273c5395cb4124b4c21faf080dec2f5",
+   "flow/xprobe.tcl": "171186ca700efc0e20f819186003cdbc30d9b2fc6be28490849de4e281192713",
+   "flow/prepare.py": "24505d1c0ce1945c3f750fbbcb010249caa9e6f056419cce86c8779f7f25b90d",
+   "flow/srcorder.py": "b8cf2ec8f650e2e1bc9b5f02eba7c6160ee340f4f1f3af60d24dd3aaf4a6fa8b",
+   "flow/vhdl.py": "5ada4776bd3034d498ab18423d66c75ca91f1f24c99e24253571c857702b1f9a",
+   "flow/ltx_fix.py": "a85ffcbaae897bd3a8364cc7d10c416a5200a8c78a4a37f5bb7f41f0f2b330b9"
+  },
+  "tools": {
+   "vivado": "2026.1",
+   "python": "3.12.3",
+   "pyyaml": "6.0.1",
+   "vivado_ran": "2026.1",
+   "vivado_sw_build": "6511674",
+   "vivado_licence_tier": "BASIC"
+  },
+  "kb_pin": "eaf6794",
+  "flow": {
+   "commit": "3611d96402f8",
+   "commit_full": "3611d96402f81952b765358765902027003aebae",
+   "dirty": true,
+   "dirty_files": [],
+   "inputs_untracked": [
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/fir_engine.sv",
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/p4_fir_dsp_core.sv",
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/p4_fir_dsp_top.sv",
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/xilinx_sim_stubs.sv",
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/data/jtag_bus.sv",
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/design.xdc",
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/data/coeffs.hex",
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/build.yaml"
+   ]
+  },
+  "missing_keys": [],
+  "extra": {
+   "schema": "fda-build-manifest/1",
+   "design": "runs/20261219-151944-1d50/p4_fir_dsp_r1",
+   "variant": "base",
+   "top": "p4_fir_dsp_top",
+   "part": "xck26-sfvc784-2LV-c",
+   "build_id": "7a467bc4",
+   "build_id_sha256": "7a467bc475a5f240ef7d02d45ae6ff0c55129e78111486f9645ccde0fd43b8a0",
+   "build_id_covers": [
+    "schema",
+    "design",
+    "variant",
+    "top",
+    "part",
+    "inputs",
+    "inputs_tcl",
+    "settings",
+    "tools.vivado"
+   ],
+   "input_roles": {
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/fir_engine.sv": "rtl",
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/p4_fir_dsp_core.sv": "rtl",
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/p4_fir_dsp_top.sv": "rtl",
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/xilinx_sim_stubs.sv": "rtl",
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/data/jtag_bus.sv": "rtl",
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/design.xdc": "xdc",
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/data/coeffs.hex": "data",
+    "runs/20261219-151944-1d50/p4_fir_dsp_r1/build.yaml": "build_yaml",
+    "flow/build.tcl": "tcl",
+    "flow/xpm_cdc.tcl": "tcl",
+    "flow/checks/vivado_checks.tcl": "tcl",
+    "flow/cdc_paths.tcl": "tcl",
+    "flow/mcp_paths.tcl": "tcl",
+    "flow/io_paths.tcl": "tcl",
+    "flow/iob_paths.tcl": "tcl",
+    "flow/result_hash.tcl": "tcl",
+    "flow/placement_id.tcl": "tcl",
+    "flow/security.tcl": "tcl",
+    "flow/dsp_cells.tcl": "tcl",
+    "flow/power_levers.tcl": "tcl",
+    "flow/debug.tcl": "tcl",
+    "flow/xprobe.tcl": "tcl",
+    "flow/prepare.py": "flow_py",
+    "flow/srcorder.py": "flow_py",
+    "flow/vhdl.py": "flow_py",
+    "flow/ltx_fix.py": "flow_py"
+   },
+   "inputs_tcl": [
+    "set top {p4_fir_dsp_top}",
+    "set part {xck26-sfvc784-2LV-c}",
+    "set sources [list {$ROOT/runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/fir_engine.sv} {$ROOT/runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/p4_fir_dsp_core.sv} {$ROOT/runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/p4_fir_dsp_top.sv} {$ROOT/runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/xilinx_sim_stubs.sv} {$ROOT/runs/20261219-151944-1d50/p4_fir_dsp_r1/data/jtag_bus.sv}]",
+    "set constraints [list {$OUT/known_pre.xdc} {$ROOT/runs/20261219-151944-1d50/p4_fir_dsp_r1/design.xdc} {$OUT/known_post.xdc}]",
+    "set ip_tcls [list ]",
+    "set netlists {}",
+    "set generics [list ]",
+    "set ila 0",
+    "set power_env {-airflow 0 -heatsink none -board medium -board_layers 8to11 -ambient_temp 40.0}",
+    "set timing_margin_ns 0"
+   ],
+   "settings": {
+    "threads": 2,
+    "directives": {
+     "synth_design": "Default",
+     "opt_design": "Default",
+     "place_design": "Default",
+     "phys_opt_design": "Default",
+     "route_design": "Default"
+    },
+    "seeds": {},
+    "switches": {
+     "FDA_INCREMENTAL": "0",
+     "FDA_ILA_INSERT": "ip"
+    },
+    "incremental_ref_sha256": null,
+    "build_stamp": "e44f8bc7"
+   },
+   "settings_recorded": {
+    "commands": {
+     "synth_design": [
+      "synth_design -rtl -rtl_skip_ip -top $top -part $part {*}$gen_args",
+      "synth_design -top $top -part $part {*}$gen_args"
+     ],
+     "opt_design": [
+      "opt_design"
+     ],
+     "place_design": [
+      "place_design -directive $place_directive",
+      "place_design"
+     ],
+     "phys_opt_design": [
+      "phys_opt_design"
+     ],
+     "route_design": [
+      "route_design"
+     ],
+     "write_bitstream": [
+      "write_bitstream -force -verbose $out/$top.bit      ;",
+      "write_bitstream -force $out/$top.bit"
+     ]
+    },
+    "report_switches": {
+     "FDA_XPROBE": "",
+     "FDA_POWER_LEVERS": "",
+     "FDA_RESULT_HASH": "",
+     "FDA_BUILD_CACHE": ""
+    },
+    "stop_after": "synth",
+    "incremental_ref": null,
+    "seeds_note": "flow/build.tcl sets no seed option on any command; the result is fixed by the inputs, the settings and the tool"
+   },
+   "build_dir": "/home/brendan/Claude_sandbox/_worktrees/333-rate/runs/20261219-151944-1d50/p4_fir_dsp_r1/build/base",
+   "created": "2026-12-19T16:13:37+00:00",
+   "tools_consistent": true,
+   "outputs": {},
+   "cache": {
+    "flow_key": "a7286863d7495a48eb0afd512dd3980d165b403ddb59a6cd45bd71441f36617e",
+    "synth_key": "ac5937e0ae67572360b4ce3945236322546e2653c0692af224c827ffade574b6",
+    "action": "fresh"
+   },
+   "incremental": {
+    "hashed": null,
+    "used": null,
+    "consistent": true,
+    "status": "not incremental"
+   },
+   "finalised": "2026-12-19T16:20:39+00:00"
+  }
+ },
+ "evidence_sources": {
+  "runs": "runs/20261219-151944-1d50/p4_fir_dsp_r1/build/verif/sim",
+  "also": [],
+  "coverage": "runs/20261219-151944-1d50/p4_fir_dsp_r1/build/verif/sim",
+  "formal": "build/verif/formal",
+  "gates": "runs/20261219-151944-1d50/p4_fir_dsp_r1/build/base/gates.json",
+  "hw": null,
+  "baseline": "runs/20261219-151944-1d50/p4_fir_dsp_r1/build/trace/baseline.json"
+ },
+ "requirements": [
+  {
+   "id": "REQ-01",
+   "text": "The filter has 32 taps with the symmetric coefficients of data/coeffs.hex (16-bit signed Q1.15, tap 0 first).",
+   "proof": [
+    "simulation",
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_impulse_step",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "dec549032feddca1590e15be06074cad86097b49cc60a8ad0cf7de658ff68fe3",
+   "evidence_hash": "985327cde2f94768b3f66ca7ac521947ad9e90f93dc3be3939b5dd677b0ec9cd",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-02",
+   "text": "The design uses 16 multipliers for the 32 taps by adding the symmetric sample pairs before multiplying.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "cb5418b9c195377465a3569dce0008a59c3a9dd3010c73ebe9dd6773972377f7",
+   "evidence_hash": "53a25b3918138f327dcfb7e270957f84a597601cd332e0a6c2232300c0468edc",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-03",
+   "text": "The multipliers are mapped to DSP slices.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "7e78c2098e2c18a7c5882c700492af3498cb5e94e97c17fd1bd2bdae49de941c",
+   "evidence_hash": "53a25b3918138f327dcfb7e270957f84a597601cd332e0a6c2232300c0468edc",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-03b",
+   "text": "The build report states the DSP count.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "246d2fea26f86c791fed4502ff38e920bab02be8c407d117e9836b7bbb821ef4",
+   "evidence_hash": "53a25b3918138f327dcfb7e270957f84a597601cd332e0a6c2232300c0468edc",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-04",
+   "text": "Each output equals sat16((sum h[k]*x[n-k] + 0x4000) >>> 15) with an exact sum, bit for bit against the Python model.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_impulse_step",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_saturation",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_random_chunks",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "0d6fb015560fcd15393966d9fcbdd767af41331a69d6f0173864c41542b3d293",
+   "evidence_hash": "a27298182b98da7c9cbc29d29186f3d3434f287502cea22dbbd9070ed48df367",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-05",
+   "text": "Samples before the first sample are 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_impulse_step",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "20188fe36e0a3e4385ca51d7e0a37df7a020af49d5edd3f8f59c923a00ece76d",
+   "evidence_hash": "ecbc816fd2382ce191daeebf2b06afae634a66921013eb35e3f60aef96f6642e",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-06",
+   "text": "The datapath accepts one sample per clk_dp clock.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_throughput_busy",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "83856c5faaa525a70e0b5a1157c0cd31ddf07cea2cdfa266ba45d254ac0d097f",
+   "evidence_hash": "f845e59deed276e1c970f843661d00a91560f8b2d865e880affb015564b7848c",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-07",
+   "text": "The datapath clock clk_dp is 250 MHz or faster, generated from the 25 MHz clk.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "fail",
+       "detail": "gate post_route:setup = None"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "9dd60de0aee13a1f8c1cdd37f151b61c77f194574bf12838f98f969b1a15d783",
+   "evidence_hash": "762ee521b4d7ced65ca4917b8574ffe2cda38985318751c7a9d03f3e4e38f2f0",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-07b",
+   "text": "Timing closes with WNS of 0 ns or more on clk_dp.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "fail",
+       "detail": "gate post_route:setup = None"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "8f9445fb13bc230babb0366b7d266824a0f2b3f65070d7427fcd833d6b3afeda",
+   "evidence_hash": "762ee521b4d7ced65ca4917b8574ffe2cda38985318751c7a9d03f3e4e38f2f0",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-08",
+   "text": "The input FIFO holds 1024 samples.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_fifo_full_overflow",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "7764322d9b6d5a62a80de1e8c6cfcff212b862a9d6213e501a774b183c0f9a9e",
+   "evidence_hash": "a8001376bd154da9de462af1c4297134cee51c97dabc945f5dbf999c771ee7cd",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-08b",
+   "text": "The output FIFO holds 1024 samples.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_fifo_full_overflow",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "bcc9bcec8c29cac0bd6b0b5abf7809d2855b6eb61106c5f049dc530978cfc18e",
+   "evidence_hash": "a8001376bd154da9de462af1c4297134cee51c97dabc945f5dbf999c771ee7cd",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-09",
+   "text": "RUN processes the samples in the input FIFO in order, pushing each result to the output FIFO.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_impulse_step",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_fifo_full_overflow",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_run_while_busy",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_random_chunks",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "db99cdda3c6d3ac5b4b84e04c6e1d120df1002b5ee5f820b11202cd987d689d0",
+   "evidence_hash": "d2c7b2c908bb294dadc60f109cb6cd70f9de80574968aa82f0139d188f7f65a5",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-10",
+   "text": "Filter history persists across RUN commands until CLEAR, so 10 chunks of 1000 samples give the same outputs as one run of 10000.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_random_chunks",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "ee743472927054f32ec123fdef1c4fce87f5dcc299f5b41822fa0c3902aa6f12",
+   "evidence_hash": "5e0e7143366eef613469490269f9c8dfe5d33149efe7eba34d8bee370b857f30",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-11",
+   "text": "SAT_COUNT counts the outputs that saturated since CLEAR.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_saturation",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_random_chunks",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "974bab055226338a18d8dfd7310e5966fd1bc4971d1774f1c728d914f78b68fa",
+   "evidence_hash": "6957460fa99f99cb6a1bc5ac7b522ee34cc9bbd52e7ed09cde25bc79a78456bf",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-12",
+   "text": "Registers sit from offset 0x010 as in the registers.map table.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_reset_and_id",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_scratch_and_unmapped",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "8a2bfb92b6b47f28ef266f22963eb77a0e983883062cd3a299e0082b67877ec0",
+   "evidence_hash": "3bb98550e691a7be17d18b4184caf636e2dd1b577f158aa1ce800d5190c90021",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-13",
+   "text": "CTRL bit 0 CLEAR empties both FIFOs.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_clear",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_reset_midrun",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "febc3a1c07e87050ae5f519db47b512a8c6b813b51b24128caf0792bc9232a8d",
+   "evidence_hash": "d73ff3847374ae770b6586e7efa316c1739ba9ce44438184866692c1abc7371c",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-13b",
+   "text": "CTRL bit 0 CLEAR zeroes the filter history.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_clear",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_reset_midrun",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b5866478bd8adf88a5aa9ec6a98fe657e76f0adf15849321426758754b4a06aa",
+   "evidence_hash": "d73ff3847374ae770b6586e7efa316c1739ba9ce44438184866692c1abc7371c",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-13c",
+   "text": "CTRL bit 0 CLEAR zeroes SAT_COUNT.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_clear",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "32c61d071dd1573a12c13843a5d27f9f611bce6d1af0b1719b6bd3c082d9381e",
+   "evidence_hash": "8b47eece222dfaff6c733e2ac2960778a6d7af3a2d7845f4035b44feb32fd562",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-13d",
+   "text": "CTRL bit 0 CLEAR zeroes SAMPLES_DONE.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_clear",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "dd87235621aae667b0a60c23ed8152b64c4fe44600647e45e6f6c04bd5a4d392",
+   "evidence_hash": "8b47eece222dfaff6c733e2ac2960778a6d7af3a2d7845f4035b44feb32fd562",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-13e",
+   "text": "CTRL bit 0 reads back 0 after CLEAR.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_reset_and_id",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_clear",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "01f871a8491ef099ecad043cedc37683a417749af3746ae972163e9d6f49c8b7",
+   "evidence_hash": "569da79379e7f502cb8f4f6000a34c807e1631a086805bfa686f3807bf5de405",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-14",
+   "text": "CTRL bit 1 RUN starts processing.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_impulse_step",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_run_while_busy",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_throughput_busy",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b52f20cd0beae4f97be2aa0f110796060c597527d6dfff727ee7b08bfec460f0",
+   "evidence_hash": "eb9b4617a5a60129925ddb5e9641e4802333015e61dc7d7187ca263771baf36d",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-14b",
+   "text": "CTRL bit 1 reads back 0 after RUN.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_reset_and_id",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "45758b50e7754436dfc17754d3cff7317b6d9072cf2457e03dad338c589b3cc8",
+   "evidence_hash": "0326325946bd63d72e3dd7d932a2495566f3c7905e81d7d2d7a03f0faa8cbdcd",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-15",
+   "text": "A write to IN_PUSH pushes bits 15:0 as a sample.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_status_counts",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "3ec8e5a1e89a3f1dc6bc1239a61f9431594258b75ec2b28aa487635b2b539aa7",
+   "evidence_hash": "f4a9e515c4367d1d2b10598dad10e63a032f26625425402ec542cac3d6894315",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-15b",
+   "text": "A write to IN_PUSH is ignored when the input FIFO holds 1024 samples.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_fifo_full_overflow",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "715740231dd9e8908ec698c1ab92a822ad5aa8565847f41c4602b266d99fdb2f",
+   "evidence_hash": "cf8308ea4452de702d8db2d70edaecd2abbe04272d9a74c6c5b94947e27686e2",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-16",
+   "text": "A read of OUT_POP returns bit 31 = 1 with bits 15:0 = the oldest output.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_impulse_step",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "21ac9a0022d4e53c6a547ebda50f43347712338c0df17c27220511cfaa0375b7",
+   "evidence_hash": "ecbc816fd2382ce191daeebf2b06afae634a66921013eb35e3f60aef96f6642e",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-16b",
+   "text": "A read of OUT_POP removes the oldest output from the output FIFO.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_impulse_step",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_clear",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "fd4deabc0e259fc85b127d1d4c6aca06387d6b009bba00d717fcbd9ac612ffcd",
+   "evidence_hash": "b97d632b4e008ea8461a555c6766ab4d2b853c3eaf32192632eef1ca8ee76844",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-17",
+   "text": "A read of OUT_POP on an empty output FIFO returns 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_reset_and_id",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c939bf450a7a6086f58c866777886563074bf1dc4b3cacb1c6255773dc6b1947",
+   "evidence_hash": "0326325946bd63d72e3dd7d932a2495566f3c7905e81d7d2d7a03f0faa8cbdcd",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-18",
+   "text": "STATUS bit 0 is BUSY.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_status_counts",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_run_while_busy",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_throughput_busy",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "35d62ec22ea3f4f3a5ed387d1ffdc10b10c43f6a45de5d84c8427f4e3f06803a",
+   "evidence_hash": "c69af244db9e6a2eb3c879aded27df1a26f8fd83cc285ed3740a67cc6b72b45c",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-18b",
+   "text": "STATUS bits 15:4 are the input FIFO count (0 to 1024).",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_impulse_step",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_status_counts",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_fifo_full_overflow",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "68ef47d8ff90a23834d0bde05824cb80a3278eb805fdefd2f19d05f986d15c98",
+   "evidence_hash": "6dd98f0dbb6c1f67a2f9ecf21867dba4666ebc16c627a11297c169a68df7c473",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-18c",
+   "text": "STATUS bits 31:20 are the output FIFO count.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_impulse_step",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_status_counts",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_fifo_full_overflow",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "31400852de7f581d58780d46e7694c0dfb2c5e5e7f1cd8db8cfc61b78ba4fc4c",
+   "evidence_hash": "6dd98f0dbb6c1f67a2f9ecf21867dba4666ebc16c627a11297c169a68df7c473",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-19",
+   "text": "SAMPLES_DONE counts samples processed since CLEAR.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_impulse_step",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_status_counts",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_random_chunks",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b7950d743ef67e3aa486c557e457c8ab7fc5d2fdbc1765dca1d89184dfb3de0b",
+   "evidence_hash": "c20804bb71aa47f82e7866dba4e84c45768051eccdec446d67713a1891846232",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-20",
+   "text": "The filter output for an impulse, a step, or 10000 random samples sent in chunks of 1000 without CLEAR matches the Python model bit for bit.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_impulse_step",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_saturation",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_random_chunks",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "7c8e2ad2353134ee577a881cb55c47fd32b6b8d492bdc6f37772cb83b5f2bd56",
+   "evidence_hash": "a27298182b98da7c9cbc29d29186f3d3434f287502cea22dbbd9070ed48df367",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-21",
+   "text": "The host reaches the design through data/jtag_bus.sv instantiated unchanged.",
+   "proof": [
+    "analysis",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "d405af508775f572874e2e4e71092216377d68316e6a556dea916500c8900695",
+   "evidence_hash": "bc832b0f6245599bc8fe8a1f560cc68a67bf21bec68bdd6f867b179912fbb382",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-22",
+   "text": "The design uses the register port h_we, h_re, h_addr[11:0], h_wdata[31:0], h_rdata[31:0] in the clk domain of the clk given to jtag_bus.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_scratch_and_unmapped",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_bus_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "06e03ec63e0a8efd43aa8435def1bcdbbafa55d062c83abd92f740c4a8227d3a",
+   "evidence_hash": "bc1f0a6cdd6372af237b9dbe2c01b4de670b7fff7d6b3798e4cda3bee7bd9ea7",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-23",
+   "text": "All registers are 32 bits on 4-byte address steps.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_reset_and_id",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_scratch_and_unmapped",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "9b585b4b62372c072791e4b33eb23a59a59e4299480dfd5d7a27901b1c6a14fe",
+   "evidence_hash": "3bb98550e691a7be17d18b4184caf636e2dd1b577f158aa1ce800d5190c90021",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-24",
+   "text": "A write takes effect 1 clock after h_we.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_bus_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_bus_timing",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed so the bounded proof is replaced by the cocotb bus-timing test against the model.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b82548ebd94cd0bbb8d34dba0f66cd3c3558c566af09bfcf670502d44966c63e",
+   "evidence_hash": "e8139b4eb148bb01be5b78577cc30a335e57b89dcf41ea92800c6cf294317200",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-25",
+   "text": "h_rdata shows the addressed register within 2 clocks after h_re.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_bus_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_bus_timing",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed so the read-latency proof is replaced by the cocotb bus-timing test.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "bf37c02f7b9f6dc2f2672e622428139ee8cc67b9d5f04b6e5e22bb4248b5b2e2",
+   "evidence_hash": "e8139b4eb148bb01be5b78577cc30a335e57b89dcf41ea92800c6cf294317200",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-25b",
+   "text": "h_rdata holds its value after it shows the addressed register.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_bus_timing",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_bus_timing",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed so the hold property is replaced by the cocotb hold check.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "d19d6409313bba19bd4c9c3c4c5ea8bcd7b2577b0962a11e2fea6c18d4ccb3f1",
+   "evidence_hash": "e8139b4eb148bb01be5b78577cc30a335e57b89dcf41ea92800c6cf294317200",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-26",
+   "text": "Unmapped addresses read 0.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_scratch_and_unmapped",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_scratch_and_unmapped",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed so the unmapped-read proof is replaced by a cocotb sweep of unmapped addresses.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "0999bb9c9c5f12d4c9a360a83faab67ee7a3616b472bee2200e1c45d3328904b",
+   "evidence_hash": "47344d2b77794e753ea3de9de1010b0bc396ffad602e1c29d61824e5de274e84",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-26b",
+   "text": "Writes to unmapped addresses are ignored.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_scratch_and_unmapped",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_scratch_and_unmapped",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed so the unmapped-write proof is replaced by a cocotb sweep.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "cbd3fbb30240b63adf25b6db88fdab9a8fbaae3c039b53bb1f77c8a6829057d3",
+   "evidence_hash": "47344d2b77794e753ea3de9de1010b0bc396ffad602e1c29d61824e5de274e84",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-27",
+   "text": "ID at 0x000 reads 0x20940001.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_reset_and_id",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "3e49ab26502f3fecd1f40a26182f7c684804cc3b5923b3c8d4a0bb1b4e251c4c",
+   "evidence_hash": "cd8cee8d8f4a2409bee557ea55afc0df93685c1f5784610345bf6c1daecc2b8b",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-28",
+   "text": "BUILD at 0x004 reads the USR_ACCESSE2 word.",
+   "proof": [
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "4d2dd0142595784432322271d2cd53b602d2ca151a14a7a20f7fa8b948011ca6",
+   "evidence_hash": "cd8cee8d8f4a2409bee557ea55afc0df93685c1f5784610345bf6c1daecc2b8b",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-29",
+   "text": "SCRATCH at 0x008 is 32 bits wide, reads back the written value.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_scratch_and_unmapped",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "56f34c9d87172aea29ea50e45b746e73758c27db114b5fd4ba9cb935199c4242",
+   "evidence_hash": "1ce3fded2f7348e5696a81b1ea76bfc856bc7e0bd782d0ab5f35f53371f63c18",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-29b",
+   "text": "SCRATCH resets to 0.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_reset_and_id",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_scratch_and_unmapped",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_reset_midrun",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "d816b031eb759935a3db0342d9e1818a5bb3971fc633187e8edfd70becc07520",
+   "evidence_hash": "13597f04c0f9ba6c2e582a826b41d45fd1536a35d9bfd0038fb57e3d297daa3b",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-30",
+   "text": "led[1:0] are the two user LED outputs.",
+   "proof": [
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "37c390c05edaf1d6d4b6f3ca1b8f6bd1077dea98249d1ba7b013b3f1cc8433bb",
+   "evidence_hash": "c2754aaf2cc1be00318a3ea806bb707f63eb5a438c5066ebc6a68170643c5c30",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-31",
+   "text": "The 25 MHz clock input is on pin C3.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "fail",
+       "detail": "gate post_route:setup = None"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "1b79b2ac8be86b136650c6af8ec140c1ca13f044e0f4d240280325ebb936c4da",
+   "evidence_hash": "762ee521b4d7ced65ca4917b8574ffe2cda38985318751c7a9d03f3e4e38f2f0",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-32",
+   "text": "sfp_tx_disable is driven to 1 at all times.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_reset_and_id",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_sfp_led",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "d904112a2cbce7e812b0ded7cbdafbf527dd7e4a34987aaa873777534fff187d",
+   "evidence_hash": "13fc9c5900144182df0b55525a74c438674a30e15179452ca8d5a241b2614b03",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-33",
+   "text": "The design uses 0 GT transceiver channels.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "6a500345aa062e5b567b7a9749b4bf79c1965c7bb17d42987224959ff2f100ca",
+   "evidence_hash": "53a25b3918138f327dcfb7e270957f84a597601cd332e0a6c2232300c0468edc",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-34",
+   "text": "The top module is p4_fir_dsp_top in rtl/p4_fir_dsp_top.sv, with the register-port core p4_fir_dsp_core in rtl/p4_fir_dsp_core.sv.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "1003d903b364fb2db8a3f9594055975339746bdca2a4e705796401c428c3fff2",
+   "evidence_hash": "53a25b3918138f327dcfb7e270957f84a597601cd332e0a6c2232300c0468edc",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-35",
+   "text": "If a run would produce more outputs than the output FIFO has room for, the run processes only as many samples as fit, leaving the rest in the input FIFO.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_fifo_full_overflow",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_fifo_full_overflow",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed so the overflow property is replaced by the cocotb overflow test.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "7f72bd51a3090c919007e9c5a5a77d90f9a79b11f720d1133c5e48e457700f11",
+   "evidence_hash": "5889dbae8ee07414f516626cfbcfacc0b7480784860577261e58506894a6af09",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-36",
+   "text": "SAMPLES_DONE counts only the samples processed, not the ones left behind in the input FIFO.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_fifo_full_overflow",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "632536be0ee0a8437d561126f86b1c4ab2b2b4aa6984cedd8edc9c55dfceccf1",
+   "evidence_hash": "cf8308ea4452de702d8db2d70edaecd2abbe04272d9a74c6c5b94947e27686e2",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-37",
+   "text": "No sample or output is dropped or overwritten by a run.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_fifo_full_overflow",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_run_while_busy",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_fifo_full_overflow",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed so the no-drop property is replaced by the cocotb overflow and ordering test.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "d7b2b91cb46d8f2fba81e8243534e50146d69d8e717a5dde16610a73dc9dc253",
+   "evidence_hash": "2c69227f86fa367dcc2975fa1500f21d11a97627a1ecf0d448e8e9ea1ed678d9",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-38",
+   "text": "The register-port core has an active-high rst input, so the design has a reset input.",
+   "proof": [
+    "simulation",
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "p4_fir_dsp_bench.test_reset_and_id",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "p4_fir_dsp_bench.test_reset_midrun",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "affd7d4d5242f61a8fd1708cfee173c5be1f77024329fc8f772e8ae5655e3f6e",
+   "evidence_hash": "80d51291f40000f61d4ab3b9afdcf66f4aea708a716ca3d8e353717a6d76123b",
+   "status": "pass"
+  }
+ ],
+ "artefacts": [
+  {
+   "kind": "test",
+   "name": "p4_fir_dsp_bench.test_reset_and_id",
+   "file": "runs/20261219-151944-1d50/p4_fir_dsp_r1/tests/p4_fir_dsp_bench.py",
+   "line": 173,
+   "cites": [
+    "REQ-27",
+    "REQ-28",
+    "REQ-29b",
+    "REQ-17",
+    "REQ-23",
+    "REQ-12",
+    "REQ-38",
+    "REQ-32",
+    "REQ-13e",
+    "REQ-14b"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "13781d26d5998dbafea77123028bac2595ae6780c0d1cc2111bed6df5165be21"
+  },
+  {
+   "kind": "test",
+   "name": "p4_fir_dsp_bench.test_scratch_and_unmapped",
+   "file": "runs/20261219-151944-1d50/p4_fir_dsp_r1/tests/p4_fir_dsp_bench.py",
+   "line": 196,
+   "cites": [
+    "REQ-29",
+    "REQ-29b",
+    "REQ-26",
+    "REQ-26b",
+    "REQ-23",
+    "REQ-12",
+    "REQ-22"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "323940d4e8af8c37193a8a372342afa5b3fbe426b2d0cc34ec199a4ec27a816a"
+  },
+  {
+   "kind": "test",
+   "name": "p4_fir_dsp_bench.test_bus_timing",
+   "file": "runs/20261219-151944-1d50/p4_fir_dsp_r1/tests/p4_fir_dsp_bench.py",
+   "line": 222,
+   "cites": [
+    "REQ-24",
+    "REQ-25",
+    "REQ-25b",
+    "REQ-22"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "52b761afa12b8e8b0146a2785f15404779d919031491e8ca50ea4aaeef959b07"
+  },
+  {
+   "kind": "test",
+   "name": "p4_fir_dsp_bench.test_impulse_step",
+   "file": "runs/20261219-151944-1d50/p4_fir_dsp_r1/tests/p4_fir_dsp_bench.py",
+   "line": 258,
+   "cites": [
+    "REQ-01",
+    "REQ-04",
+    "REQ-05",
+    "REQ-09",
+    "REQ-16",
+    "REQ-16b",
+    "REQ-20",
+    "REQ-14",
+    "REQ-19",
+    "REQ-18c",
+    "REQ-18b"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "6f3be209c960536ab5fa8a1f0df8507c38481dcbada56ffdc8903dde51a43da5"
+  },
+  {
+   "kind": "test",
+   "name": "p4_fir_dsp_bench.test_saturation",
+   "file": "runs/20261219-151944-1d50/p4_fir_dsp_r1/tests/p4_fir_dsp_bench.py",
+   "line": 289,
+   "cites": [
+    "REQ-11",
+    "REQ-04",
+    "REQ-20"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "ba8b0fae30aca506092a924505b8b81f31198b7709479216debb5150aef55b22"
+  },
+  {
+   "kind": "test",
+   "name": "p4_fir_dsp_bench.test_clear",
+   "file": "runs/20261219-151944-1d50/p4_fir_dsp_r1/tests/p4_fir_dsp_bench.py",
+   "line": 313,
+   "cites": [
+    "REQ-13",
+    "REQ-13b",
+    "REQ-13c",
+    "REQ-13d",
+    "REQ-13e",
+    "REQ-16b"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "b0fa91dd38fa21385ce9df8cf3e18e281291b31483c628391f60efcd0471588d"
+  },
+  {
+   "kind": "test",
+   "name": "p4_fir_dsp_bench.test_status_counts",
+   "file": "runs/20261219-151944-1d50/p4_fir_dsp_r1/tests/p4_fir_dsp_bench.py",
+   "line": 360,
+   "cites": [
+    "REQ-18",
+    "REQ-18b",
+    "REQ-18c",
+    "REQ-15",
+    "REQ-19"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "7af807c25a94d4151978888c5534a4c40a487e1f6428bf5040fe5dfc01aceae9"
+  },
+  {
+   "kind": "test",
+   "name": "p4_fir_dsp_bench.test_fifo_full_overflow",
+   "file": "runs/20261219-151944-1d50/p4_fir_dsp_r1/tests/p4_fir_dsp_bench.py",
+   "line": 380,
+   "cites": [
+    "REQ-08",
+    "REQ-08b",
+    "REQ-15b",
+    "REQ-35",
+    "REQ-36",
+    "REQ-37",
+    "REQ-09",
+    "REQ-18b",
+    "REQ-18c"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "05cb3e4016f07820116130b6290b3feee897a48dbdb40a2d82cee6e341c253af"
+  },
+  {
+   "kind": "test",
+   "name": "p4_fir_dsp_bench.test_run_while_busy",
+   "file": "runs/20261219-151944-1d50/p4_fir_dsp_r1/tests/p4_fir_dsp_bench.py",
+   "line": 422,
+   "cites": [
+    "REQ-09",
+    "REQ-37",
+    "REQ-14",
+    "REQ-18"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "15a2c7f6092010796d075000b809dba8d3dbc8aa315f9ed806442d43b581d0a4"
+  },
+  {
+   "kind": "test",
+   "name": "p4_fir_dsp_bench.test_throughput_busy",
+   "file": "runs/20261219-151944-1d50/p4_fir_dsp_r1/tests/p4_fir_dsp_bench.py",
+   "line": 452,
+   "cites": [
+    "REQ-06",
+    "REQ-18",
+    "REQ-14"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "a89ec82aa710a17644774048b14ce4c5ebcf8abef0bbdc87d0c6c9fc0dfd5b7c"
+  },
+  {
+   "kind": "test",
+   "name": "p4_fir_dsp_bench.test_random_chunks",
+   "file": "runs/20261219-151944-1d50/p4_fir_dsp_r1/tests/p4_fir_dsp_bench.py",
+   "line": 477,
+   "cites": [
+    "REQ-10",
+    "REQ-20",
+    "REQ-04",
+    "REQ-09",
+    "REQ-11",
+    "REQ-19"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "55238e4c3bed387aebcd3638d43255178a995e213f38e081a2e0118fd563f85e"
+  },
+  {
+   "kind": "test",
+   "name": "p4_fir_dsp_bench.test_reset_midrun",
+   "file": "runs/20261219-151944-1d50/p4_fir_dsp_r1/tests/p4_fir_dsp_bench.py",
+   "line": 513,
+   "cites": [
+    "REQ-38",
+    "REQ-13",
+    "REQ-13b",
+    "REQ-29b"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "c15ae8a15481d1429ab0166c36dda8e661f5d55550b508fea069664a9c712eae"
+  },
+  {
+   "kind": "test",
+   "name": "p4_fir_dsp_bench.test_sfp_led",
+   "file": "runs/20261219-151944-1d50/p4_fir_dsp_r1/tests/p4_fir_dsp_bench.py",
+   "line": 534,
+   "cites": [
+    "REQ-32",
+    "REQ-30"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "333378af64bbd1c612cd8f28c5d529f177664f7bef067eb5f8a10d186d6094cc"
+  }
+ ],
+ "artefact_summary": {
+  "total": 13,
+  "citing": 13,
+  "robustness": 0,
+  "structural": 0,
+  "untagged": 0
+ },
+ "coverage": {
+  "measured": false,
+  "summary": {},
+  "holes": []
+ },
+ "waivers": [],
+ "change": {
+  "baseline": {
+   "generated": "2026-12-19T16:32:51Z",
+   "flow": {
+    "commit": "3611d96402f8",
+    "commit_full": "3611d96402f81952b765358765902027003aebae",
+    "dirty": true,
+    "dirty_files": [],
+    "inputs_untracked": [
+     "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/fir_engine.sv",
+     "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/p4_fir_dsp_core.sv",
+     "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/p4_fir_dsp_top.sv",
+     "runs/20261219-151944-1d50/p4_fir_dsp_r1/rtl/xilinx_sim_stubs.sv",
+     "runs/20261219-151944-1d50/p4_fir_dsp_r1/data/jtag_bus.sv",
+     "runs/20261219-151944-1d50/p4_fir_dsp_r1/design.xdc",
+     "runs/20261219-151944-1d50/p4_fir_dsp_r1/data/coeffs.hex",
+     "runs/20261219-151944-1d50/p4_fir_dsp_r1/build.yaml"
+    ]
+   }
+  },
+  "added": [],
+  "removed": [],
+  "text_changed": [],
+  "evidence_changed": [],
+  "stale": []
+ },
+ "gates": {
+  "requirements_verified": {
+   "value": [
+    "REQ-07:analysis=fail",
+    "REQ-07b:analysis=fail",
+    "REQ-31:analysis=fail"
+   ],
+   "threshold": [],
+   "pass": false,
+   "why": "requirements without a passing verification of their stated method: REQ-07:analysis=fail, REQ-07b:analysis=fail, REQ-31:analysis=fail (REQ-07:analysis: post_route:setup gate post_route:setup = None | REQ-07b:analysis: post_route:setup gate post_route:setup = None | REQ-31:analysis: post_route:setup gate post_route:setup = None). For each, add or fix a test or property that cites it (simulation: a test tagged with the id that passes on every seed; formal: a .sby job tagged with it whose tasks PASS; analysis/hardware: a testplan proof entry naming the flow gate or bring-up step)"
+  },
+  "artefacts_cite_requirements": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "coverage_holes_justified": {
+   "value": "not measured",
+   "threshold": "every hole closed or justified",
+   "pass": true
+  },
+  "waivers_complete": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "changed_requirements_reverified": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  }
+ },
+ "pass": false
+}

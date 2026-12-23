@@ -1,0 +1,1242 @@
+{
+  "design": "p1_clkmeter_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "clkmeter_bench",
+            "structure_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "33/33",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 95,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-01:hardware=pending",
+            "REQ-10:hardware=pending",
+            "REQ-11:hardware=pending",
+            "REQ-13:hardware=pending",
+            "REQ-14:hardware=pending",
+            "REQ-15:hardware=pending",
+            "REQ-16:hardware=pending",
+            "REQ-24:hardware=pending",
+            "REQ-25:hardware=pending",
+            "REQ-26:hardware=pending",
+            "REQ-43:analysis=fail",
+            "REQ-28:hardware=pending",
+            "REQ-41:analysis=fail",
+            "REQ-42:analysis=fail"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "The design counts rising edges of the c3_clk pin clock over a gate of GATE_LEN cycles of the 156.25 MHz reference clock.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "The design counts rising edges of the c3_clk pin clock over a gate of GATE_LEN cycles of the 156.25 MHz reference clock.",
+      "method": "hardware",
+      "artefact": "freq_meter:count_25mhz",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "GATE_LEN resets to 156250000.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_reset_and_id",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "A GATE_LEN write below 1000 is stored as 1000 at the write.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_gate_len_clamp",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "Reading GATE_LEN after a write below 1000 returns 1000.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_gate_len_clamp",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "A GATE_LEN write while STATUS.BUSY is 1 is ignored.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "A GATE_LEN write while STATUS.BUSY is 1 is ignored.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the directed and random bench ignores GATE_LEN writes while BUSY and compares with the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "Writing 1 to CTRL bit 0 while STATUS.BUSY is 0 runs exactly one measurement.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "Writing 1 to CTRL bit 0 while STATUS.BUSY is 0 runs exactly one measurement.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench checks one MEAS_DONE increment per START against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "CTRL bit 0 reads 0 after the write.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "Writing 1 to CTRL bit 0 while STATUS.BUSY is 1 does not alter the running measurement.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "Writing 1 to CTRL bit 0 while STATUS.BUSY is 1 does not alter the running measurement.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench issues START inside the gate and checks the running measurement is unchanged.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "STATUS.BUSY is 1 from START until the result registers are valid.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "STATUS.BUSY is 1 from START until the result registers are valid.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench polls STATUS every clock of the gate.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "START clears STATUS.DONE.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "STATUS.DONE is set in the same clock as the new COUNT value.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "STATUS.DONE is set in the same clock as the new COUNT value.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench checks DONE and COUNT together after completion.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "STATUS.DONE is set in the same clock as the new GATE_ACTUAL value.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "STATUS.DONE is set in the same clock as the new GATE_ACTUAL value.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench checks DONE and GATE_ACTUAL together.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "STATUS.DONE stays 1 after a completion until the next accepted START.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "STATUS.DONE stays 1 after a completion until the next accepted START.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench checks DONE holds for 200 clocks after completion.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "COUNT holds the c3_clk rising edges counted in the last completed gate.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "COUNT holds the c3_clk rising edges counted in the last completed gate.",
+      "method": "hardware",
+      "artefact": "freq_meter:count_25mhz",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "GATE_ACTUAL equals the GATE_LEN latched at START.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "GATE_ACTUAL equals the GATE_LEN latched at START.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench compares GATE_ACTUAL with the latched GATE_LEN for several lengths.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "GATE_ACTUAL equals the GATE_LEN latched at START.",
+      "method": "hardware",
+      "artefact": "freq_meter:gate_actual",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "MEAS_DONE increments by 1 per completed measurement.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "MEAS_DONE increments by 1 per completed measurement.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench compares MEAS_DONE with the model after every measurement.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "MEAS_DONE resets to 0.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_reset_and_id",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "COUNT x 156.25 MHz / GATE_ACTUAL lies within 100 ppm of 25 MHz for gates of at least 1,000,000 cycles.",
+      "method": "hardware",
+      "artefact": "freq_meter:accuracy_100ppm",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "Five consecutive one-second measurements give COUNT values that differ by at most 3 edges.",
+      "method": "hardware",
+      "artefact": "freq_meter:repeatability_5x",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "led[0] toggles every 12500000 c3_clk cycles when CTRL.LED_EN is 1.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_leds",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "led[0] toggles every 12500000 c3_clk cycles when CTRL.LED_EN is 1.",
+      "method": "hardware",
+      "artefact": "freq_meter:led_blink",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "led[1] toggles every 78125000 ref_clk cycles when CTRL.LED_EN is 1.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_leds",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "led[1] toggles every 78125000 ref_clk cycles when CTRL.LED_EN is 1.",
+      "method": "hardware",
+      "artefact": "freq_meter:led_blink",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "Both LEDs are 0 whenever CTRL.LED_EN is 0.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_leds",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "Both LEDs are 0 whenever CTRL.LED_EN is 0.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_leds",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench checks both LEDs are 0 on every clock while LED_EN is 0.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "CTRL.LED_EN resets to 0.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_reset_and_id",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "The register offsets are 0x010 GATE_LEN, 0x014 CTRL, 0x018 STATUS, 0x01C COUNT, 0x020 GATE_ACTUAL, 0x024 MEAS_DONE.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "Every register is 32 bits wide on 4-byte steps.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "data/jtag_bus.sv is instantiated unchanged with the design clk and rst.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "A write takes effect 1 clock after h_we.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_write_read_latency",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "A write takes effect 1 clock after h_we.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_write_read_latency",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench reads back one clock after h_we.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "h_rdata shows the addressed register within 2 clocks of h_re.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_write_read_latency",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "h_rdata shows the addressed register within 2 clocks of h_re.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_write_read_latency",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench samples h_rdata 2 clocks after h_re.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "h_rdata holds the value read until the next h_re.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_write_read_latency",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "h_rdata holds the value read until the next h_re.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_write_read_latency",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench re-samples h_rdata after changing h_addr.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "An unmapped address reads 0.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "An unmapped address reads 0.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_register_map",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench reads unmapped addresses.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "A write to an unmapped address changes no register.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "A write to an unmapped address changes no register.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_register_map",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench writes unmapped addresses and re-reads every register.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "Register ID at 0x000 reads 0x20910001.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_reset_and_id",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "Register ID at 0x000 reads 0x20910001.",
+      "method": "hardware",
+      "artefact": "freq_meter:id_read",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "Register BUILD at 0x004 reads the USR_ACCESSE2 DATA word.",
+      "method": "hardware",
+      "artefact": "freq_meter:build_read",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "Register SCRATCH at 0x008 reads back the 32-bit value written.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "Register SCRATCH at 0x008 reads back the 32-bit value written.",
+      "method": "hardware",
+      "artefact": "freq_meter:scratch_rw",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "Register SCRATCH resets to 0.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_reset_and_id",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "The output port led is 2 bits wide, led[1:0].",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-43",
+      "text": "The 25 MHz clock input is on pin C3.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "fail",
+      "detail": "gate post_route:setup = None"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "sfp_tx_disable is 1 at all times.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_reset_and_id",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "sfp_tx_disable is 1 at all times.",
+      "method": "formal",
+      "artefact": "clkmeter_bench.test_reset_and_id",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; a monitor checks sfp_tx_disable on every clock.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "sfp_tx_disable is 1 at all times.",
+      "method": "hardware",
+      "artefact": "freq_meter:sfp_tx_disable",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "The design uses 0 GT transceiver channels.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-39",
+      "text": "The design uses at most 1 GT reference clock buffer.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-40",
+      "text": "The top-level module is named p1_clkmeter_top in rtl/p1_clkmeter_top.sv.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-41",
+      "text": "The clock pair ref_clk / c3_clk is declared asynchronous.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "fail",
+      "detail": "gate post_route:setup = None"
+    },
+    {
+      "requirement": "REQ-42",
+      "text": "The c3_clk to ref_clk crossing uses a two-flop synchroniser.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "fail",
+      "detail": "gate post_route:setup = None"
+    },
+    {
+      "requirement": "REQ-42",
+      "text": "The c3_clk to ref_clk crossing uses a two-flop synchroniser.",
+      "method": "simulation",
+      "artefact": "clkmeter_bench.test_measurement",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.measurement[0]",
+          "behaviour.measurement[2]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement",
+          "clkmeter_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "registers.map.GATE_LEN",
+          "reset"
+        ],
+        "tests": [
+          "clkmeter_bench.test_reset_and_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.measurement[6]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_gate_len_clamp",
+          "clkmeter_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "behaviour.measurement[6]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_gate_len_clamp"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [
+          "behaviour.measurement[7]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement",
+          "clkmeter_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.measurement[0]",
+          "timing.latency.start_to_busy"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement",
+          "clkmeter_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.measurement[1]",
+          "registers.map.CTRL"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement",
+          "clkmeter_bench.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.measurement[1]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement",
+          "clkmeter_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.measurement[0]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.measurement[3]",
+          "timing.latency.gate_end_to_done"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [
+          "behaviour.measurement[3]",
+          "registers.map.GATE_ACTUAL"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-33",
+        "spec": [
+          "behaviour.measurement[4]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "registers.map.COUNT"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.measurement[5]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "registers.map.MEAS_DONE"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement",
+          "clkmeter_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-34",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "clkmeter_bench.test_reset_and_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.measurement[2]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "behaviour.measurement[2]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "behaviour.leds[0]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_leds"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "behaviour.leds[1]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_leds"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "behaviour.leds[2]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_leds",
+          "clkmeter_bench.test_reset_and_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "clkmeter_bench.test_reset_and_id",
+          "clkmeter_bench.test_leds"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "registers.map.CTRL",
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "clkmeter_bench.test_register_map",
+          "clkmeter_bench.test_gate_len_clamp"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-35",
+        "spec": [
+          "behaviour.bus[1]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "behaviour.bus[0]"
+        ],
+        "tests": [
+          "structure_bench.test_structure_sources"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "behaviour.bus[2]",
+          "timing.latency.write"
+        ],
+        "tests": [
+          "clkmeter_bench.test_write_read_latency"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "behaviour.bus[3]",
+          "timing.latency.read"
+        ],
+        "tests": [
+          "clkmeter_bench.test_write_read_latency",
+          "clkmeter_bench.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-36",
+        "spec": [
+          "behaviour.bus[3]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_write_read_latency",
+          "clkmeter_bench.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.bus[4]",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "clkmeter_bench.test_register_map",
+          "clkmeter_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-37",
+        "spec": [
+          "behaviour.bus[4]",
+          "behaviour.bus[5]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_register_map",
+          "clkmeter_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "registers.map.ID"
+        ],
+        "tests": [
+          "clkmeter_bench.test_reset_and_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [
+          "registers.map.BUILD"
+        ],
+        "tests": [
+          "clkmeter_bench.test_reset_and_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "registers.map.SCRATCH"
+        ],
+        "tests": [
+          "clkmeter_bench.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-38",
+        "spec": [
+          "registers.map.SCRATCH"
+        ],
+        "tests": [
+          "clkmeter_bench.test_reset_and_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [
+          "behaviour.leds[2]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_leds"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-43",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "structure_bench.test_structure_sources"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "behaviour.sfp[0]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_reset_and_id",
+          "clkmeter_bench.test_measurement"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [
+          "behaviour.sfp[0]"
+        ],
+        "tests": [
+          "structure_bench.test_structure_sources"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-39",
+        "spec": [
+          "behaviour.sfp[0]"
+        ],
+        "tests": [
+          "structure_bench.test_structure_sources"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-40",
+        "spec": [
+          "behaviour.bus[0]"
+        ],
+        "tests": [
+          "structure_bench.test_structure_sources"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-41",
+        "spec": [
+          "behaviour.measurement[2]"
+        ],
+        "tests": [
+          "structure_bench.test_structure_sources"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-42",
+        "spec": [
+          "behaviour.measurement[2]"
+        ],
+        "tests": [
+          "clkmeter_bench.test_measurement"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

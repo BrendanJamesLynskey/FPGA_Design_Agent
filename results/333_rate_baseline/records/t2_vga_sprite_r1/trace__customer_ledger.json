@@ -1,0 +1,179 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want one small sprite on a VGA monitor from the Nexys A7-100T, at the ordinary 640 x 480, 60 Hz mode (25 MHz pixel rate made from the 100 MHz clock with an enable, no clocking wizard; standard timing and sync polarity for that mode).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-02",
+   "text": "The sprite is 16 x 16 pixels, one bit per pixel: 1 draws the sprite colour, 0 lets the background show",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "through.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-04",
+   "text": "I load its 16 rows from the test shell.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-05",
+   "text": "I can set its position (X, Y of its top-left corner), the sprite colour and the background colour (12-bit RGB),",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "and switch it off.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-07",
+   "text": "Optional bounce mode: once per frame it moves one pixel horizontally and one vertically, and turns round when it",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-08",
+   "text": "reaches an edge of the screen, like the old screen savers.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-09",
+   "text": "It must behave sensibly if I put it partly or completely off the screen.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "Outside the visible area the colour outputs are black. A frame counter would help me check it runs.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "Design ID \"SPRT\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "Test hooks: top module `t2_vga_sprite_top`, ports named as in the board's master XDC (`VGA_R`, `VGA_G`, `VGA_B`, `VGA_HS`, `VGA_VS`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "The video timing is fixed (no parameters).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "ROW0: offset 0x00, RW, reset 0: [15:0] top row of the sprite, bit 15 = leftmost pixel; [31:16] read 0.",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "ROW1-ROW15 at 0x01-0x0F the same, in order X: offset 0x10, RW, reset 0: [9:0] left column; [31:10] read 0 Y: offset 0x11, RW, reset 0: [9:0] top line; [31:10] read 0 SPRITE_COLOR: offset 0x12, RW, reset 4095: [11:0] RGB 4:4:4 (R [11:8]) BG_COLOR: offset 0x13, RW, reset 0: [11:0] RGB 4:4:4 CTRL: offset 0x14, RW, reset 1: [0] EN (sprite shown), [1] BOUNCE, [2] DX_NEG (moving left), [3] DY_NEG (moving up); the bounce logic updates [3:2]; [31:4] read 0 FRAME: offset 0x15, RO, reset 0: [31:0] completed frames shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x16-0x7F read 0; writes to them and to FRAME are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "No.",
+   "source": "answer q2",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-17",
+   "text": "The specification says reset is asynchronous and active low: CPU_RESETN is an asynchronous button, synchronised, that asserts at once and releases on the clock.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "The proposed default's 'synchronous' is not what the spec states.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "CLKS_PER_BIT = 868 (the spec's parameter value).",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "TIMEOUT_CYCLES is 100000, not 1000000.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "BUILD_STAMP is not specified.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-22",
+   "text": "Yes.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-23",
+   "text": "Under the bounce rule, a sprite with X >= 624 (or Y >= 464) is always moved toward the visible area.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "If DX_NEG = 0 it is reversed and X decreases by 1 per frame.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-25",
+   "text": "If DX_NEG = 1 it keeps decreasing by 1 per frame, since the reversal only happens at X = 0.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "The same applies vertically with Y and DY_NEG.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "The spec does not use the phrase 'towards the visible area'; this follows from the rule.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-28",
+   "text": "FRAME, a 32-bit read-only register at offset 0x15 (reset 0) that holds the number of completed frames.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-29",
+   "text": "The proposed name FRAME_COUNT is not the spec's name; the register is called FRAME.",
+   "source": "answer q7",
+   "kind": "requirement"
+  }
+ ]
+}

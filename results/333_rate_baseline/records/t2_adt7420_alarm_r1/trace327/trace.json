@@ -1,0 +1,1519 @@
+{
+ "run": "results/333_rate_baseline/records/t2_adt7420_alarm_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "Using the Nexys A7-100T's ADT7420 temperature sensor (I2C on TMP_SCL / TMP_SDA, address 0x4B), I want a temperature monitor with a hardware alarm.",
+   "items": [
+    {
+     "text": "TMP_SCL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TMP_SDA",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x4B",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:32: - name: TMP_SCL"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_adt7420_alarm_top.sv:11: inout  wire         TMP_SCL,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "On a configure command, set the sensor to its high-resolution 16-bit mode with the interrupt pin in comparator",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:6: - On a configure command, set the sensor to its high-resolution 16-bit mode with the interrupt pin in comparator"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "design.xdc:3: set_property -dict { PACKAGE_PIN E3   IOSTANDARD LVCMOS33 } [get_ports { CLK100MHZ }];  # CLK100MHZ",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "mode, active low, and load its high and low limits from two registers I write beforehand (raw sensor format).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:7: mode, active low, and load its high and low limits from two registers I write beforehand (raw sensor format)."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t2_adt7420_alarm_top.sv:18: // ---- reset: asserts at once, releases on the clock; active high inside --------------------",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "After that, read the temperature regularly (a parameter gives the period in clocks) and keep the raw 16-bit",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:8: - After that, read the temperature regularly (a parameter gives the period in clocks) and keep the raw 16-bit"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/bench_adt7420.py:428: \"\"\"Return just after a periodic read has finished: the next one is about PERIOD-1600 clocks away.\"\"\"",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "reading, the highest and lowest readings since configuring, and a count of readings.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:9: reading, the highest and lowest readings since configuring, and a count of readings."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/bench_adt7420.py:528: # independent oracle from the readings the slave actually delivered since the last configure",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "The alarm is the sensor's own TMP_INT pin: show it in a status bit and on LED0.",
+   "items": [
+    {
+     "text": "TMP_INT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:40: - name: TMP_INT"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_adt7420_alarm_top.sv:13: input  logic        TMP_INT,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "The usual open-drain care on the bus; the sensor may stretch the clock. SCL speed from a parameter giving a",
+   "items": [
+    {
+     "text": "SCL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:32: - name: TMP_SCL"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/adt_i2c.sv:23: output logic        scl_low,     // 1 = pull SCL low, 0 = release",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "quarter of the SCL period in clocks (100 kHz on the board).",
+   "items": [
+    {
+     "text": "SCL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "100 kHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:32: - name: TMP_SCL"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/adt_i2c.sv:23: output logic        scl_low,     // 1 = pull SCL low, 0 = release",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "Through the test shell; design ID \"TALM\".",
+   "items": [
+    {
+     "text": "TALM",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:94: version 1.0), the design ID reads \"TALM\"."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/test_t2_adt7420_alarm_r1_hw.py:46: def test_design_id_and_stamp(board):",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R10",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t2_adt7420_alarm_top`, ports named as in the board's master XDC (`TMP_SCL`, `TMP_SDA`, `TMP_INT`, `LED`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `QUARTER` (a quarter of the SCL period, in clocks) and `PERIOD_CYCLES` (clocks between temperature readings) as top-level parameters.",
+   "items": [
+    {
+     "text": "t2_adt7420_alarm_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TMP_SCL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TMP_SDA",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TMP_INT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LED",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLK100MHZ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "QUARTER",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PERIOD_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SCL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t2_adt7420_alarm_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_adt7420_alarm_top.sv:1: // t2_adt7420_alarm_top: ADT7420 temperature alarm. Test shell window registers, I2C master, alarm LED.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "CTRL: offset 0x00, WO, reset 0: [0] write 1 to configure; reads return 0 STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] CONFIGURED, [2] VALID, [3] NACK, [4] ALARM; [31:5] 0 THIGH: offset 0x02, RW, reset 8192: [15:0] T_HIGH in the sensor's 16-bit format (0x2000 = 64 C); [31:16] read 0 TLOW: offset 0x03, RW, reset 1280: [15:0] T_LOW (0x0500 = 10 C); [31:16] read 0 TEMP: offset 0x04, RO, reset 0: [15:0] last raw reading (16-bit mode - two's complement, 1/128 C); [31:16] 0 MAX: offset 0x05, RO, reset 0: [15:0] highest reading since configure MIN: offset 0x06, RO, reset 0: [15:0] lowest reading since configure SAMPLES: offset 0x07, RO, reset 0: [31:0] readings since configure shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x08-0x7F read 0; writes to them and to RO registers are ignored",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STATUS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CONFIGURED",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "VALID",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "NACK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ALARM",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "THIGH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "T_HIGH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "TLOW",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "T_LOW",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "TEMP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MAX",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MIN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SAMPLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x2000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x0500",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x05",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x06",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x07",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x08",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "8192",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1280",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, WO, reset 0: [0] write 1 to configure; reads return 0\nSTATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] CONFIGURED, [2] VALID, [3] NACK, [4"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:456: answer: 'CTRL: offset 0x00, WO, reset 0: [0] write 1 to configure; reads return"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:58: - A write of 1 to CTRL bit 0 starts a configure sequence."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/bench_adt7420.py:621: assert v == 0, \"CTRL reads return 0\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q2",
+   "text": "The spec says CPU_RESETN is active low and is an asynchronous button, synchronised: it asserts at once and releases on the clock.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Not as proposed. The spec says CPU_RESETN is active low and is an asynchronous button, synchronised: it asserts at once and releases on the clock. It is not"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:485: answer: 'Not as proposed. The spec says CPU_RESETN is active low and is an asynchronous"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_adt7420_alarm_top.sv:10: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q2",
+   "text": "It is not purely synchronous.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Not as proposed. The spec says CPU_RESETN is active low and is an asynchronous button, synchronised: it asserts at once and releases on the clock. It is not"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:487: purely synchronous. Reset sets registers to their reset values, gives no I2C traffic"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:14: synchronous: false"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q2",
+   "text": "Reset sets registers to their reset values, gives no I2C traffic until a configure command, and releases both lines.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Not as proposed. The spec says CPU_RESETN is active low and is an asynchronous button, synchronised: it asserts at once and releases on the clock. It is not"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:487: purely synchronous. Reset sets registers to their reset values, gives no I2C traffic"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:90: - Reset sets registers to their reset values, releases TMP_SCL and TMP_SDA, and"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/bench_adt7420.py:604: assert env.rs.log == [] and env.ms.log == [], \"I2C traffic after reset without configure\"",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q2",
+   "text": "The spec does not say the design 'returns unconfigured' in those words, but the no-traffic-until-configure effect implies it.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Not as proposed. The spec says CPU_RESETN is active low and is an asynchronous button, synchronised: it asserts at once and releases on the clock. It is not"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:489: design ''returns unconfigured'' in those words, but the no-traffic-until-configure"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:91: gives no I2C traffic until a configure command."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/adt_i2c.sv:4: // Readings chosen where the spec allows two: a NACK in any configure transfer aborts the whole configure",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q4",
+   "text": "The spec gives CLKS_PER_BIT = 868, TIMEOUT_CYCLES = 100000, QUARTER = 250, and PERIOD_CYCLES = 25000000.",
+   "items": [
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "QUARTER",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PERIOD_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "25000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: Not as proposed. The spec gives CLKS_PER_BIT = 868, TIMEOUT_CYCLES = 100000, QUARTER = 250, and PERIOD_CYCLES = 25000000. The proposed TIMEOUT_CYCLES (10000"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:501: - question: What are the default values of CLKS_PER_BIT, TIMEOUT_CYCLES, QUARTER and"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:18: CLKS_PER_BIT: 868"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_adt7420_alarm_top.sv:3: parameter int          CLKS_PER_BIT   = 868,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q4",
+   "text": "The proposed TIMEOUT_CYCLES (100000000) and PERIOD_CYCLES (10000000) do not match.",
+   "items": [
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PERIOD_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "100000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    },
+    {
+     "text": "10000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: Not as proposed. The spec gives CLKS_PER_BIT = 868, TIMEOUT_CYCLES = 100000, QUARTER = 250, and PERIOD_CYCLES = 25000000. The proposed TIMEOUT_CYCLES (10000"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:501: - question: What are the default values of CLKS_PER_BIT, TIMEOUT_CYCLES, QUARTER and"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:19: TIMEOUT_CYCLES: 100000"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/adt_i2c.sv:14: parameter int TIMEOUT_CYCLES = 100000",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q4",
+   "text": "The spec gives these as board values, and the bench shrinks the time constants.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: Not as proposed. The spec gives CLKS_PER_BIT = 868, TIMEOUT_CYCLES = 100000, QUARTER = 250, and PERIOD_CYCLES = 25000000. The proposed TIMEOUT_CYCLES (10000"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:505: and PERIOD_CYCLES (10000000) do not match. The spec gives these as board values,"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:166: reason: The customer gives the values as board values."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/bench_adt7420.py:10: the first new reading, are not fixed by the spec: the bench ignores those bits then.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q5",
+   "text": "Not 0x8000/0x7FFF.",
+   "items": [
+    {
+     "text": "0x8000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7FFF",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: Not 0x8000/0x7FFF. The spec says configure clears MAX and MIN to 0 (reset value 0). The first reading after a configure then sets both MAX and MIN to that r"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:513: answer: Not 0x8000/0x7FFF. The spec says configure clears MAX and MIN to 0 (reset"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:232: text: Configure clears MAX to 0 and MIN to 0, not 0x8000 or 0x7FFF."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/bench_adt7420.py:49: return v - 0x10000 if v & 0x8000 else v",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q5",
+   "text": "The spec says configure clears MAX and MIN to 0 (reset value 0).",
+   "items": [
+    {
+     "text": "MAX",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MIN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, WO, reset 0: [0] write 1 to configure; reads return 0\nSTATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] CONFIGURED, [2] VALID, [3] NACK, [4"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:471: MAX: offset 0x05, RO, reset 0: [15:0] highest reading since configure"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:65: - Configure clears MAX, MIN and SAMPLES to 0."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/bench_adt7420.py:699: assert v == 0xF000, f\"first reading must set MAX to the reading, got {v:#x}\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q5",
+   "text": "The first reading after a configure then sets both MAX and MIN to that reading.",
+   "items": [
+    {
+     "text": "MAX",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MIN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, WO, reset 0: [0] write 1 to configure; reads return 0\nSTATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] CONFIGURED, [2] VALID, [3] NACK, [4"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:471: MAX: offset 0x05, RO, reset 0: [15:0] highest reading since configure"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:65: - Configure clears MAX, MIN and SAMPLES to 0."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/bench_adt7420.py:699: assert v == 0xF000, f\"first reading must set MAX to the reading, got {v:#x}\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q5",
+   "text": "The proposed signed-extreme defaults are not in the spec.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: Not 0x8000/0x7FFF. The spec says configure clears MAX and MIN to 0 (reset value 0). The first reading after a configure then sets both MAX and MIN to that r"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:515: reading. The proposed signed-extreme defaults are not in the spec."
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:71: - After each successful read TEMP is updated, MAX and MIN are updated by signed"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/adt_i2c.sv:4: // Readings chosen where the spec allows two: a NACK in any configure transfer aborts the whole configure",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q6",
+   "text": "A NACK aborts only the current reading: the master sends STOP after the NACKed byte, sets the sticky NACK flag, and discards the reading.",
+   "items": [
+    {
+     "text": "NACK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STOP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, WO, reset 0: [0] write 1 to configure; reads return 0\nSTATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] CONFIGURED, [2] VALID, [3] NACK, [4"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:459: STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] CONFIGURED, [2] VALID, [3] NACK,"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:84: after the NACKed byte, sets the sticky STATUS NACK bit (bit 3), and discards the"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/adt_i2c.sv:4: // Readings chosen where the spec allows two: a NACK in any configure transfer aborts the whole configure",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A14",
+   "source": "answer",
+   "question": "q6",
+   "text": "Polling is not stopped, and the next reading starts PERIOD_CYCLES after the previous one started.",
+   "items": [
+    {
+     "text": "PERIOD_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: Not as proposed. The spec gives CLKS_PER_BIT = 868, TIMEOUT_CYCLES = 100000, QUARTER = 250, and PERIOD_CYCLES = 25000000. The proposed TIMEOUT_CYCLES (10000"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:502: PERIOD_CYCLES?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:22: PERIOD_CYCLES: 25000000"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/adt_i2c.sv:6: // The first periodic read starts PERIOD_CYCLES after the configure sequence began its final STOP slot",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A15",
+   "source": "answer",
+   "question": "q7",
+   "text": "MAX and MIN are compared as signed 16-bit values.",
+   "items": [
+    {
+     "text": "MAX",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MIN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, WO, reset 0: [0] write 1 to configure; reads return 0\nSTATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] CONFIGURED, [2] VALID, [3] NACK, [4"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:471: MAX: offset 0x05, RO, reset 0: [15:0] highest reading since configure"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:65: - Configure clears MAX, MIN and SAMPLES to 0."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/bench_adt7420.py:699: assert v == 0xF000, f\"first reading must set MAX to the reading, got {v:#x}\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A16",
+   "source": "answer",
+   "question": "q7",
+   "text": "The spec does not mention a CT pin, so whether it matters is not specified.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: Signed: yes. MAX and MIN are compared as signed 16-bit values. The spec does not mention a CT pin, so whether it matters is not specified. The proposed defa"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:531: does not mention a CT pin, so whether it matters is not specified. The proposed"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:87: - The CT pin is not used (unconfirmed, see open_questions)."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/bench_adt7420.py:986: # and the unused CT pin (REQ-26, REQ-33, REQ-35) are proven by analysis, this test is their smoke run.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A17",
+   "source": "answer",
+   "question": "q7",
+   "text": "The proposed default of 'CT pin is unused' is not confirmed by the spec.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: Signed: yes. MAX and MIN are compared as signed 16-bit values. The spec does not mention a CT pin, so whether it matters is not specified. The proposed defa"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:532: default of ''CT pin is unused'' is not confirmed by the spec.'"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:87: - The CT pin is not used (unconfirmed, see open_questions)."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/bench_adt7420.py:986: # and the unused CT pin (REQ-26, REQ-33, REQ-35) are proven by analysis, this test is their smoke run.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A18",
+   "source": "answer",
+   "question": "q8",
+   "text": "The spec does not say whether a reset is a reprogram of the FPGA or a restart of the running design, and it does not mention a reset model.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: not specified. The spec does not say whether a reset is a reprogram of the FPGA or a restart of the running design, and it does not mention a reset model. I"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:541: the FPGA or a restart of the running design, and it does not mention a reset model."
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "verif/testplan.yaml:1: schema: fpga-design-agent/testplan/v0"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/bench_adt7420.py:2: shell driver, and the reference model (model.py) running in lock step with its own slave copy.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A19",
+   "source": "answer",
+   "question": "q8",
+   "text": "It does define a reset input, so the premise that the design has no reset input is contradicted: CPU_RESETN is an active-low, asynchronous, synchronised reset that returns registers to reset values and releases both I2C lines.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Not as proposed. The spec says CPU_RESETN is active low and is an asynchronous button, synchronised: it asserts at once and releases on the clock. It is not"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:485: answer: 'Not as proposed. The spec says CPU_RESETN is active low and is an asynchronous"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_adt7420_alarm_top.sv:10: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  }
+ ],
+ "not_elicited": []
+}

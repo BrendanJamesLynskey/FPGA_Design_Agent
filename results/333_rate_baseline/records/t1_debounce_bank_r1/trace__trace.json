@@ -1,0 +1,1568 @@
+{
+ "schema": "fpga-design-agent/trace/v1",
+ "design": "t1_debounce_bank_r1",
+ "generated": "2026-12-21T15:25:57Z",
+ "note": "DO-254-style evidence: a record of what was verified and how; not a claim of compliance with any standard.",
+ "defer": [
+  "hardware",
+  "coverage",
+  "awaiting"
+ ],
+ "inputs": {
+  "source": "manifest",
+  "path": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/build/base/manifest.json",
+  "inputs": {
+   "shell/rtl/fpga_shell.sv": "d41c96ec3750ca81768d297197058bd75e7dfeb4586d0a2316d6a650f368173d",
+   "shell/rtl/reset_sync.sv": "1beca829ea724f3a4eb1e7cf3688d8e0f26706c8f89810730672306ba66e0815",
+   "shell/rtl/shell_core.sv": "11ccc8679db31bdf10965dd87e50152536fd8c5945707aebcdf16946e8d58abf",
+   "shell/rtl/sync2.sv": "9103308bbb71cd224d958c434bddd7b3bd2647d49cc8e718df0c6acba49509ba",
+   "shell/rtl/uart_rx.sv": "df36889737e1714453c29b4efb1134e3bed54be50be3f31b18d51e929711df49",
+   "shell/rtl/uart_tx.sv": "ccc19a6bd09120d11b9258452eb93a9a0f8fd5852fd4badacce549ef6e38b358",
+   "runs/20261221-141825-3ba8/t1_debounce_bank_r1/rtl/debounce_ch.sv": "ac08b3402caaa4c7ab4dd5175acce4f7da87d4a5a2ebdf9de8160c6b60b46a93",
+   "runs/20261221-141825-3ba8/t1_debounce_bank_r1/rtl/t1_debounce_bank_top.sv": "7384239e61fbc47f3fc1d1ba6335ba7c4ee8e630b7dc7ad8d37b6ad5d05a155e",
+   "runs/20261221-141825-3ba8/t1_debounce_bank_r1/rtl/xilinx_sim_stubs.sv": "84374dad6a72afca4f861a515768f5282ffc033c21cb5c52855aef46be894e72",
+   "runs/20261221-141825-3ba8/t1_debounce_bank_r1/design.xdc": "cdda26c12931c1f8df75f6578d62e7ff5f9bfe2b93e531d32bc59ba5d5c054d6",
+   "runs/20261221-141825-3ba8/t1_debounce_bank_r1/build.yaml": "b127cb52fc4312aadc1402581996fd80f5acda86234340e499e797d5a5517847",
+   "flow/build.tcl": "50c2a522315256503c9e02f786e023b031d1cf44eec6abd6df8a8268044c070d",
+   "flow/xpm_cdc.tcl": "a7c61631883111892c60656a13ba499a81a0de91a8cf878e85fd50f40afdd5f4",
+   "flow/checks/vivado_checks.tcl": "b597cd87e26296336dcbf2dc686956e6d05048a5771d438576550b3524e80604",
+   "flow/cdc_paths.tcl": "ed96818775ea69428ad033f30b1758098efe3c4a03b3ef230d45a437124b5bc9",
+   "flow/mcp_paths.tcl": "5e9fc71305b667e408afe8f1748522e2c3a0e022daebdb9e53a5c636372be8c1",
+   "flow/io_paths.tcl": "d071501fd49e4de7118afe2f59c466bc6621932e93dd408e212b40900ad4df0e",
+   "flow/iob_paths.tcl": "50e9b6f0b82d8e6c3623dd91700cafea70dee098d33dd100dbe31f67840ad998",
+   "flow/result_hash.tcl": "b4b3f0a27564484176019800445c33c33e9ede1f1f0004d2b0c8e96a7b2b1fbe",
+   "flow/placement_id.tcl": "ed4163217bdbfc4ba34e5f2d8d316baec63479f5873f2e3209804f7b71d8d462",
+   "flow/security.tcl": "37ac3e09ae1e88d380962e8d7dc8cc70eac7f46311ca8fb7f3895383535e0fb4",
+   "flow/dsp_cells.tcl": "f2677fbe691cdbdd7c0a38ffbe4f29d9c33e995ec208a5f05eba8f54309dad38",
+   "flow/power_levers.tcl": "12022f8c38e554b1dabe992a53f95908b85a1c02b0a13dd38cab08afa018f40b",
+   "flow/debug.tcl": "1c9d12e51b5f302630a1cf211912b8bb7273c5395cb4124b4c21faf080dec2f5",
+   "flow/xprobe.tcl": "171186ca700efc0e20f819186003cdbc30d9b2fc6be28490849de4e281192713",
+   "flow/prepare.py": "24505d1c0ce1945c3f750fbbcb010249caa9e6f056419cce86c8779f7f25b90d",
+   "flow/srcorder.py": "b8cf2ec8f650e2e1bc9b5f02eba7c6160ee340f4f1f3af60d24dd3aaf4a6fa8b",
+   "flow/vhdl.py": "5ada4776bd3034d498ab18423d66c75ca91f1f24c99e24253571c857702b1f9a",
+   "flow/ltx_fix.py": "a85ffcbaae897bd3a8364cc7d10c416a5200a8c78a4a37f5bb7f41f0f2b330b9"
+  },
+  "tools": {
+   "vivado": "2026.1",
+   "python": "3.12.3",
+   "pyyaml": "6.0.1",
+   "vivado_ran": "2026.1",
+   "vivado_sw_build": "6511674",
+   "vivado_licence_tier": "BASIC"
+  },
+  "kb_pin": "eaf6794",
+  "flow": {
+   "commit": "faad89981ced",
+   "commit_full": "faad89981ced73d0d76ce3ab23a5d6e35a12ffa0",
+   "dirty": true,
+   "dirty_files": [],
+   "inputs_untracked": [
+    "runs/20261221-141825-3ba8/t1_debounce_bank_r1/rtl/debounce_ch.sv",
+    "runs/20261221-141825-3ba8/t1_debounce_bank_r1/rtl/t1_debounce_bank_top.sv",
+    "runs/20261221-141825-3ba8/t1_debounce_bank_r1/rtl/xilinx_sim_stubs.sv",
+    "runs/20261221-141825-3ba8/t1_debounce_bank_r1/design.xdc",
+    "runs/20261221-141825-3ba8/t1_debounce_bank_r1/build.yaml"
+   ]
+  },
+  "missing_keys": [],
+  "extra": {
+   "schema": "fda-build-manifest/1",
+   "design": "runs/20261221-141825-3ba8/t1_debounce_bank_r1",
+   "variant": "base",
+   "top": "t1_debounce_bank_top",
+   "part": "xc7a100tcsg324-1",
+   "build_id": "4ad26304",
+   "build_id_sha256": "4ad26304f9e0361e0171380e799d206aee9709f1cfafac981c722ae5cd5f1bc1",
+   "build_id_covers": [
+    "schema",
+    "design",
+    "variant",
+    "top",
+    "part",
+    "inputs",
+    "inputs_tcl",
+    "settings",
+    "tools.vivado"
+   ],
+   "input_roles": {
+    "shell/rtl/fpga_shell.sv": "rtl",
+    "shell/rtl/reset_sync.sv": "rtl",
+    "shell/rtl/shell_core.sv": "rtl",
+    "shell/rtl/sync2.sv": "rtl",
+    "shell/rtl/uart_rx.sv": "rtl",
+    "shell/rtl/uart_tx.sv": "rtl",
+    "runs/20261221-141825-3ba8/t1_debounce_bank_r1/rtl/debounce_ch.sv": "rtl",
+    "runs/20261221-141825-3ba8/t1_debounce_bank_r1/rtl/t1_debounce_bank_top.sv": "rtl",
+    "runs/20261221-141825-3ba8/t1_debounce_bank_r1/rtl/xilinx_sim_stubs.sv": "rtl",
+    "runs/20261221-141825-3ba8/t1_debounce_bank_r1/design.xdc": "xdc",
+    "runs/20261221-141825-3ba8/t1_debounce_bank_r1/build.yaml": "build_yaml",
+    "flow/build.tcl": "tcl",
+    "flow/xpm_cdc.tcl": "tcl",
+    "flow/checks/vivado_checks.tcl": "tcl",
+    "flow/cdc_paths.tcl": "tcl",
+    "flow/mcp_paths.tcl": "tcl",
+    "flow/io_paths.tcl": "tcl",
+    "flow/iob_paths.tcl": "tcl",
+    "flow/result_hash.tcl": "tcl",
+    "flow/placement_id.tcl": "tcl",
+    "flow/security.tcl": "tcl",
+    "flow/dsp_cells.tcl": "tcl",
+    "flow/power_levers.tcl": "tcl",
+    "flow/debug.tcl": "tcl",
+    "flow/xprobe.tcl": "tcl",
+    "flow/prepare.py": "flow_py",
+    "flow/srcorder.py": "flow_py",
+    "flow/vhdl.py": "flow_py",
+    "flow/ltx_fix.py": "flow_py"
+   },
+   "inputs_tcl": [
+    "set top {t1_debounce_bank_top}",
+    "set part {xc7a100tcsg324-1}",
+    "set sources [list {$ROOT/shell/rtl/fpga_shell.sv} {$ROOT/shell/rtl/reset_sync.sv} {$ROOT/shell/rtl/shell_core.sv} {$ROOT/shell/rtl/sync2.sv} {$ROOT/shell/rtl/uart_rx.sv} {$ROOT/shell/rtl/uart_tx.sv} {$ROOT/runs/20261221-141825-3ba8/t1_debounce_bank_r1/rtl/debounce_ch.sv} {$ROOT/runs/20261221-141825-3ba8/t1_debounce_bank_r1/rtl/t1_debounce_bank_top.sv} {$ROOT/runs/20261221-141825-3ba8/t1_debounce_bank_r1/rtl/xilinx_sim_stubs.sv}]",
+    "set constraints [list {$ROOT/runs/20261221-141825-3ba8/t1_debounce_bank_r1/design.xdc} {$OUT/known_post.xdc}]",
+    "set ip_tcls [list ]",
+    "set netlists {}",
+    "set generics [list {BUILD_STAMP=32'h41e6b3a7}]",
+    "set ila 0",
+    "set power_env {-airflow 0 -heatsink none -board small -board_layers 4to7 -ambient_temp 40.0}",
+    "set timing_margin_ns 0"
+   ],
+   "settings": {
+    "threads": 2,
+    "directives": {
+     "synth_design": "Default",
+     "opt_design": "Default",
+     "place_design": "Default",
+     "phys_opt_design": "Default",
+     "route_design": "Default"
+    },
+    "seeds": {},
+    "switches": {
+     "FDA_INCREMENTAL": "0",
+     "FDA_ILA_INSERT": "ip"
+    },
+    "incremental_ref_sha256": null,
+    "build_stamp": "41e6b3a7"
+   },
+   "settings_recorded": {
+    "commands": {
+     "synth_design": [
+      "synth_design -rtl -rtl_skip_ip -top $top -part $part {*}$gen_args",
+      "synth_design -top $top -part $part {*}$gen_args"
+     ],
+     "opt_design": [
+      "opt_design"
+     ],
+     "place_design": [
+      "place_design -directive $place_directive",
+      "place_design"
+     ],
+     "phys_opt_design": [
+      "phys_opt_design"
+     ],
+     "route_design": [
+      "route_design"
+     ],
+     "write_bitstream": [
+      "write_bitstream -force -verbose $out/$top.bit      ;",
+      "write_bitstream -force $out/$top.bit"
+     ]
+    },
+    "report_switches": {
+     "FDA_XPROBE": "",
+     "FDA_POWER_LEVERS": "",
+     "FDA_RESULT_HASH": "",
+     "FDA_BUILD_CACHE": ""
+    },
+    "stop_after": "synth",
+    "incremental_ref": null,
+    "seeds_note": "flow/build.tcl sets no seed option on any command; the result is fixed by the inputs, the settings and the tool"
+   },
+   "build_dir": "/home/brendan/Claude_sandbox/_worktrees/333-rate3/runs/20261221-141825-3ba8/t1_debounce_bank_r1/build/base",
+   "created": "2026-12-21T15:24:01+00:00",
+   "tools_consistent": true,
+   "outputs": {},
+   "cache": {
+    "flow_key": "d42a14338ae7ff805ddcd713e256d29be59a8988b56068874e783bf38d13a8f4",
+    "synth_key": "cc1d98f9480e9d025f2a9908df947a6c958daf91759b3a2314a6b687e50003ae",
+    "action": "fresh"
+   },
+   "incremental": {
+    "hashed": null,
+    "used": null,
+    "consistent": true,
+    "status": "not incremental"
+   },
+   "finalised": "2026-12-21T15:25:27+00:00"
+  }
+ },
+ "evidence_sources": {
+  "runs": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/build/verif/sim",
+  "also": [],
+  "coverage": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/build/verif/sim",
+  "formal": "build/verif/formal",
+  "gates": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/build/base/gates.json",
+  "hw": null,
+  "baseline": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/build/trace/baseline.json"
+ },
+ "requirements": [
+  {
+   "id": "REQ-01",
+   "text": "The design has 16 inputs numbered 0 to 15.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_input_mapping",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "93337e3078cd356ce088d6dd37ab9f0ed30512ce3b8f8893bb8289b1a7b533ac",
+   "evidence_hash": "27fec96548b4f4c11c9b66afb6ba663bbe3dd5df8e2d2243a67fc4b53362f003",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-02",
+   "text": "Input 0 is BTNC.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_input_mapping",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "cbbfca780f2b9fc1de3a9e7bf258282cc26e2976a49bde90aa6f11eee606bc71",
+   "evidence_hash": "27fec96548b4f4c11c9b66afb6ba663bbe3dd5df8e2d2243a67fc4b53362f003",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-03",
+   "text": "Input k is SW[k] for k 1 to 15.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_input_mapping",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "1afc41d2faa72f8bcbdfdf70719f95430f6ff3d507e0c578f4c9f03dcc3e2fc0",
+   "evidence_hash": "27fec96548b4f4c11c9b66afb6ba663bbe3dd5df8e2d2243a67fc4b53362f003",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-04",
+   "text": "Each input has its own 2-flop synchroniser.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_latency",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c188c257468af80e89f6bb6751ccde0a7bc0d1bcec9d6f5bea2dd3e24bd5e2ce",
+   "evidence_hash": "8a271a93a54db128bc552d5726f980dcc08dbee8169637e53b794bd2e04f48b7",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-05",
+   "text": "Each input has its own debounce counter.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_independence",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "f9cbc58e0acdc6fac01ab058c395f959d6765fa592f7b2198ff01080e95dc09b",
+   "evidence_hash": "a25f91ffdb4a649db241dcb0dc95ea545dcaca0afd8db7f210cd02c5c9fa4247",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-06",
+   "text": "A clean level changes only after the synchronised input has held the new level for DEBOUNCE_CYCLES consecutive clocks.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_latency",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_debounce_boundary",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_random_activity",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_debounce_boundary",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed here, so the bounded proof is replaced by directed boundary tests (D-1 versus D clocks, both directions) plus cycle-exact comparison with the model.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "ceb3696a802f26e5f96657a66548e53fecac5337a816699ce08e406777d25b1d",
+   "evidence_hash": "4d49dd3357d91db53a6e1810536fb426274ecb652df09141f6657d69245480a8",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-07",
+   "text": "A pulse shorter than DEBOUNCE_CYCLES clocks never changes the clean level, whatever its alignment with other inputs.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_debounce_boundary",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_independence",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_random_activity",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_independence",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed here, so the bounded proof is replaced by short pulses driven against another input at every alignment, with every-clock LED comparison against the model.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "9d967d5ee22a4fc2f2ba5a4a47e73ba87aa791014782487852cd82cbb4cfea8e",
+   "evidence_hash": "426fed297e910703f08e3a52f5fd478938702373cafae998535df91eb6575176",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-08",
+   "text": "Each input has an 8-bit counter COUNT[k] that increments by 1 on each change of its clean level.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_counters_wrap",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_count_clear",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_random_activity",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "bb8d40fcfe973c66b89270d644fd7c27cf23ab0c65b894297c9d37f869112611",
+   "evidence_hash": "e063e268be20290a58364b782bdcfc0ad7ecf0bfe4887e970a2c8eb6673bd987",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-09",
+   "text": "COUNT[k] wraps from 255 to 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_counters_wrap",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c2730b64e521af645928c14124e980508048d1bebea590da77c1ec00d52da963",
+   "evidence_hash": "217cb9f7b543ba4498b14d4723b986ed7c48c1ab8b0930e8f90c0033458a7576",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-10",
+   "text": "EDGES bit k is set by a rising clean edge on input k when RISE_EN bit k is 1.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_edges_select",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_random_activity",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "d113b664826de0b9e0dc1b508a3f28c8c4bb48821d4c4a96a215e33375006249",
+   "evidence_hash": "f65ce117cc14bfaccf7d503260f3603f0c6731e43306207ce4506e054f529064",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-11",
+   "text": "EDGES bit k is set by a falling clean edge on input k when FALL_EN bit k is 1.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_edges_select",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_random_activity",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "a31189519b5946e15afeb299e4bd3ac18973f946c92a650d53be2276d22abc49",
+   "evidence_hash": "f65ce117cc14bfaccf7d503260f3603f0c6731e43306207ce4506e054f529064",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-12",
+   "text": "Writing a 1 to EDGES bit k clears bit k, other bits stay unchanged.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_edges_select",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_random_activity",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_edges_select",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (SymbiYosys is not installed here, so the bounded proof is replaced by directed write-1-to-clear tests that check the other bits stay unchanged.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c3e388802b2a6cc7423a2d5f66ddf3001820b5274a0d3fb93c33c20f687b259c",
+   "evidence_hash": "76aafbf7b544014183d69185c550363d26b97837e76853d4ee02a8cae1c4b260",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-13",
+   "text": "CPU_RESETN low clears the levels to 0, EDGES to 0, every count to 0, RISE_EN to 0xFFFF, FALL_EN to 0x0000.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_reset_defaults",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_reset_mid_activity",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_reset_up_switch",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "ef98c6282bd27fa7daf4a91d732784acb586d1a114cd468f9459fd06168fdc48",
+   "evidence_hash": "e9ed0c185a500dbe998eaac87bf5ca2556181eedf7ed9c9e014c23109ad37f30",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-14",
+   "text": "A switch already up at reset gives a rising edge DEBOUNCE_CYCLES clocks after reset.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_reset_up_switch",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b361f99b720d9d5419d1f25694259f3fb7195f8931d02c64629fd41135e5dcd3",
+   "evidence_hash": "ecddb769c269582f1072af4fb0430550913d9d914b3230430f5a79c27cd361a3",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-15",
+   "text": "The test shell at 115200 baud reads LEVEL, COUNT0..COUNT3 and EDGES.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_shell_regs",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_random_activity",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "f021bd62f5b64fa2678f822724c2954c106e1139ceea0b85dd2b29386d3baf7e",
+   "evidence_hash": "a8ea6b066d3f786210e79bdc6598d2e12f30e3917d1dc0e00ab0dbc88b62779f",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-16",
+   "text": "The test shell clears EDGES bits by writing ones.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_edges_select",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_shell_regs",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "f73940593dd498ea43365cd133c8edba0755defe85bb6a630c6278f0330db90b",
+   "evidence_hash": "0f7a75516657e7db128e1ba4072cce5ce0319b25f98e0d161ae7c5443fff7cb7",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-17",
+   "text": "The test shell writes RISE_EN and FALL_EN.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_edges_select",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_shell_regs",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "fbd6373349cfec81c0ba4afc99fe8f4fed542136a4a9aed80b205d8f064a1d06",
+   "evidence_hash": "0f7a75516657e7db128e1ba4072cce5ce0319b25f98e0d161ae7c5443fff7cb7",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-18",
+   "text": "The design ID reads as the ASCII string DBNK.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_reset_defaults",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_shell_regs",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "8e2cf5d2121bcfc02aa27c9d53c8d5d7d9f809c0861318b47e337b39aa09f880",
+   "evidence_hash": "1e506b41703819a03f6aac8de29e1c1b8b2ff9e751a7c0260f86410bce8a59b3",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-19",
+   "text": "The top module is named t1_debounce_bank_top.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "dfd578c3721560931efaa33c0e00e75ee7f15f91bbdb68d047bef811a19357a8",
+   "evidence_hash": "53a25b3918138f327dcfb7e270957f84a597601cd332e0a6c2232300c0468edc",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-20",
+   "text": "The top module has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, DEBOUNCE_CYCLES.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "53b59bedd64228baa0f6316fc0edf7b3b2e286d6b5487a212934ee2bdc54b60d",
+   "evidence_hash": "53a25b3918138f327dcfb7e270957f84a597601cd332e0a6c2232300c0468edc",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-21",
+   "text": "LED[15:0] show the sixteen clean levels.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_input_mapping",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_latency",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "2b8d5271f156b4d7b0636970dba5e8abcb4345dba3ee278e9346a3f506d7484f",
+   "evidence_hash": "950d767e21a4a290ab93dadafa04e37dbc1611372fd4f0fd3f8e6a2a9c8ce9aa",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-22",
+   "text": "The register map is LEVEL 0x00, EDGES 0x01, RISE_EN 0x02, FALL_EN 0x03, COUNT0 0x04, COUNT1 0x05, COUNT2 0x06, COUNT3 0x07.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_reset_defaults",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_unmapped",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_shell_regs",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "3f2d57e34016be976c369f3007289964f4e84e57744fae54f7340c5be6c9bbe3",
+   "evidence_hash": "5edb8934634098466e60ab4e58990ebbd2ebf28f479beb6a4776bdff2117d942",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-23",
+   "text": "Offsets 0x08-0x7F read 0, writes to them and to LEVEL are ignored.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_unmapped",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "2644108387cf00c6649e709f75548f188d01de3f868670292fe11ea7d89809ce",
+   "evidence_hash": "8cc2ff9410fdddcefa672a3b4b30bf977595f1e8003f513e36d0bfc7baba6b19",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-24",
+   "text": "Any write to COUNT0, COUNT1, COUNT2 or COUNT3 clears its four counters.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "debounce_bank_bench.test_count_clear",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      },
+      {
+       "artefact": "debounce_bank_bench.test_random_activity",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 3 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "6a5dff21bf8d0fc9f1b8818ce1f7de77c326db7730ccd15122677dcbd57f5dc4",
+   "evidence_hash": "59ba20c7d73d4ec959e2371339747ae28f4272f93b3586f798a194f66cf8a604",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-25",
+   "text": "The ports are CLK100MHZ, CPU_RESETN, SW[15:0], BTNC, LED[15:0], UART_TXD_IN, UART_RXD_OUT with the stated directions.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "77717ab302f8af2b68da619cc7e7a425ea254105ef4e0a8ddf358bcd7446c5e6",
+   "evidence_hash": "53a25b3918138f327dcfb7e270957f84a597601cd332e0a6c2232300c0468edc",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-26",
+   "text": "DEBOUNCE_CYCLES defaults to 2000000 clocks.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pass",
+       "detail": "gate post_synth:post_synth_resources_in_range = True"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "7ad47ca52f794f99d6b158782ca71b1e6dcaee7db837e9a556478fead421932d",
+   "evidence_hash": "53a25b3918138f327dcfb7e270957f84a597601cd332e0a6c2232300c0468edc",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-27",
+   "text": "The design meets timing at 100 MHz on CLK100MHZ.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "gate post_route:setup has not run yet (post_route stage not run: no value)",
+       "awaiting": true
+      }
+     ],
+     "awaiting": true
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "102fcd87becf08c5501357a983d2c02b2f05e204e59410ff177704d3d3fd3ddb",
+   "evidence_hash": "717dbce37355a6ba7070494e692ac1ba90260893df81aba919d1351656fea4c1",
+   "status": "pending"
+  }
+ ],
+ "artefacts": [
+  {
+   "kind": "test",
+   "name": "debounce_bank_bench.test_reset_defaults",
+   "file": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/tests/debounce_bank_bench.py",
+   "line": 203,
+   "cites": [
+    "REQ-13",
+    "REQ-18",
+    "REQ-22"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "a4e39542cfca0533ea86c87332b543525bb4f846252110f834671e36df420640"
+  },
+  {
+   "kind": "test",
+   "name": "debounce_bank_bench.test_reset_mid_activity",
+   "file": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/tests/debounce_bank_bench.py",
+   "line": 219,
+   "cites": [
+    "REQ-13"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "27a56580dacc329b40e2e25ac71ca8dca3dc791ad49bb4e52d84ec14c3e94416"
+  },
+  {
+   "kind": "test",
+   "name": "debounce_bank_bench.test_input_mapping",
+   "file": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/tests/debounce_bank_bench.py",
+   "line": 247,
+   "cites": [
+    "REQ-01",
+    "REQ-02",
+    "REQ-03",
+    "REQ-21"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "e613858548b3ae5197718206d51c427f60bc7276cc37aefb2bc1627cdff11559"
+  },
+  {
+   "kind": "test",
+   "name": "debounce_bank_bench.test_latency",
+   "file": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/tests/debounce_bank_bench.py",
+   "line": 276,
+   "cites": [
+    "REQ-04",
+    "REQ-06",
+    "REQ-21"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "3b6ee6ec3d7f87a288aff2c54ea1b13e4ac46b0611ce19e678f919336a4fd209"
+  },
+  {
+   "kind": "test",
+   "name": "debounce_bank_bench.test_debounce_boundary",
+   "file": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/tests/debounce_bank_bench.py",
+   "line": 293,
+   "cites": [
+    "REQ-06",
+    "REQ-07"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "ce70d3920dfa80ffbf3dee319984701067060b6f9b3d442f79aea2b3c8bbe956"
+  },
+  {
+   "kind": "test",
+   "name": "debounce_bank_bench.test_independence",
+   "file": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/tests/debounce_bank_bench.py",
+   "line": 337,
+   "cites": [
+    "REQ-05",
+    "REQ-07"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "2c1217e41b31fcd79077182691dffc4f5f76931c15a04c04d4ffa68672637a0f"
+  },
+  {
+   "kind": "test",
+   "name": "debounce_bank_bench.test_counters_wrap",
+   "file": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/tests/debounce_bank_bench.py",
+   "line": 388,
+   "cites": [
+    "REQ-08",
+    "REQ-09"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "8c4ddb3e33467aa81959c4a2d29fa2889bca167db161930889c324b20dc28bd0"
+  },
+  {
+   "kind": "test",
+   "name": "debounce_bank_bench.test_edges_select",
+   "file": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/tests/debounce_bank_bench.py",
+   "line": 407,
+   "cites": [
+    "REQ-10",
+    "REQ-11",
+    "REQ-12",
+    "REQ-16",
+    "REQ-17"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "09c6a665d22e34538b89aed80229e0ad7e1f78a29aa48950e313e5b244157e26"
+  },
+  {
+   "kind": "test",
+   "name": "debounce_bank_bench.test_count_clear",
+   "file": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/tests/debounce_bank_bench.py",
+   "line": 475,
+   "cites": [
+    "REQ-24",
+    "REQ-08"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "54971a485692d3e0b7d6a811046068a5ddff39d1ff88e276d6faa9d8e7e50299"
+  },
+  {
+   "kind": "test",
+   "name": "debounce_bank_bench.test_unmapped",
+   "file": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/tests/debounce_bank_bench.py",
+   "line": 505,
+   "cites": [
+    "REQ-22",
+    "REQ-23"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "0027a41d80b810cdc9c1b48598d232286b12bb8d5ba1787d891efbcd05ecc2e6"
+  },
+  {
+   "kind": "test",
+   "name": "debounce_bank_bench.test_shell_regs",
+   "file": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/tests/debounce_bank_bench.py",
+   "line": 525,
+   "cites": [
+    "REQ-15",
+    "REQ-16",
+    "REQ-17",
+    "REQ-18",
+    "REQ-22"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "4f3de1cd466ae03bf9653e8740beb7f7753d824ccdae4e40f7a86a414778565b"
+  },
+  {
+   "kind": "test",
+   "name": "debounce_bank_bench.test_reset_up_switch",
+   "file": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/tests/debounce_bank_bench.py",
+   "line": 552,
+   "cites": [
+    "REQ-14",
+    "REQ-13"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "d83c16a9ceb10b07124e440f134faffc639d703a57be1dd45af25240b36b020d"
+  },
+  {
+   "kind": "test",
+   "name": "debounce_bank_bench.test_random_activity",
+   "file": "runs/20261221-141825-3ba8/t1_debounce_bank_r1/tests/debounce_bank_bench.py",
+   "line": 575,
+   "cites": [
+    "REQ-06",
+    "REQ-07",
+    "REQ-08",
+    "REQ-10",
+    "REQ-11",
+    "REQ-12",
+    "REQ-15",
+    "REQ-24"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 3 seed(s)",
+   "source_sha256": "ca99c474e7a5b92fd166cbee87ba3b298631b21db9ec4f59a1d71257bdf721a6"
+  }
+ ],
+ "artefact_summary": {
+  "total": 13,
+  "citing": 13,
+  "robustness": 0,
+  "structural": 0,
+  "untagged": 0
+ },
+ "coverage": {
+  "measured": false,
+  "summary": {},
+  "holes": []
+ },
+ "waivers": [],
+ "change": {
+  "baseline": {
+   "generated": "2026-12-21T15:25:57Z",
+   "flow": {
+    "commit": "faad89981ced",
+    "commit_full": "faad89981ced73d0d76ce3ab23a5d6e35a12ffa0",
+    "dirty": true,
+    "dirty_files": [],
+    "inputs_untracked": [
+     "runs/20261221-141825-3ba8/t1_debounce_bank_r1/rtl/debounce_ch.sv",
+     "runs/20261221-141825-3ba8/t1_debounce_bank_r1/rtl/t1_debounce_bank_top.sv",
+     "runs/20261221-141825-3ba8/t1_debounce_bank_r1/rtl/xilinx_sim_stubs.sv",
+     "runs/20261221-141825-3ba8/t1_debounce_bank_r1/design.xdc",
+     "runs/20261221-141825-3ba8/t1_debounce_bank_r1/build.yaml"
+    ]
+   }
+  },
+  "added": [],
+  "removed": [],
+  "text_changed": [],
+  "evidence_changed": [],
+  "stale": []
+ },
+ "gates": {
+  "requirements_verified": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "artefacts_cite_requirements": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "coverage_holes_justified": {
+   "value": "not measured",
+   "threshold": "every hole closed or justified",
+   "pass": true
+  },
+  "waivers_complete": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "changed_requirements_reverified": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  }
+ },
+ "pass": true
+}

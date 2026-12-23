@@ -38,7 +38,7 @@ from typing import Any, Callable, TypedDict
 
 import yaml
 
-from agent.core.boards import left_to_right_note
+from agent.core.boards import left_to_right_note, widths_note
 from agent.core import Session, dispatch
 from agent.core.runner import ContainerRunner, LocalRunner, container_available
 from agent.core.session import ROOT
@@ -1063,6 +1063,7 @@ def run_role(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (),
     allowed = role_tools(role, n, rt.cfg.verif_level, allowed)
     allowed, prompt = with_skill_routing(rt, allowed, prompt)
     prompt += left_to_right_note(getattr(rt.cfg, "board", None))             # brief 356: here, not at each call, so no role, repair or later stage can miss it
+    prompt += widths_note(getattr(rt.cfg, "board", None))                    # brief 358: the board's port widths, the same way
     if getattr(rt.cfg, "concurrency", "off") == "on" and n == 2 and role in ("model", "tests", "rtl"):
         allowed = tuple(dict.fromkeys([*allowed, "bus"]))       # brief 265: read the others' checkpoints, post a note, wait for one
     if "H9" in rt.cfg.arms and "report" in allowed:          # brief 42 H9: typed digests beside the raw report tool
@@ -1758,6 +1759,7 @@ def node_work(state: State) -> dict:
             run_role(rt, "clarify", PROMPTS["clarify"].format(**fmt) + prompt_note("clarify") + _customer_owed_note(rt)      # brief 339: the customer's statements still owed, with their ids
                          + ("\nGate message: " + state["detail"][:3000] if state.get("detail") else ""),
                          role_allowed("clarify", 0))
+            tell_clarifier_pin_widths(rt, PROMPTS["clarify"].format(**fmt) + prompt_note("clarify"))       # brief 358
         elif n == 2:
             def stage2_one(role: str, reasons: list[str] | None) -> None:
                 repair = reasons is not None
@@ -2393,6 +2395,33 @@ def portable_gate(rt: Runtime) -> dict | None:
     f.parent.mkdir(parents=True, exist_ok=True)
     f.write_text(json.dumps(out, indent=1, sort_keys=True) + "\n")
     return out
+
+
+def pin_width_records(rt: Runtime) -> list[dict]:
+    """Brief 358: the spec.yaml outputs narrower than the board port of the same name (``flow.pin_groups.spec_narrower``); [] without a board, for a block for a
+    shell, or when the check cannot run."""
+    from flow import pin_groups
+    try:
+        if not getattr(rt.cfg, "board", None) or srcorder.block_shell(rt.design):
+            return []
+        return pin_groups.spec_narrower(rt.design, rt.cfg.board)
+    except Exception:                                            # noqa: BLE001
+        return []
+
+
+def tell_clarifier_pin_widths(rt: Runtime, prompt: str) -> None:
+    """Brief 358: once per run, straight after the Clarifier has written spec.yaml, put to it the ports it declared narrower than the board's where that is worth
+    a word. A question, never a gate: keeping a port narrow may be what the customer wants."""
+    from flow import pin_groups
+    told = rt.design / "build" / "pin_widths_told.json"
+    records = pin_width_records(rt)
+    text = pin_groups.clarify_text(records, rt.cfg.board) if records else ""
+    if not text or told.is_file():
+        return
+    run_role(rt, "clarify", prompt + text, role_allowed("clarify", 0))
+    told.parent.mkdir(parents=True, exist_ok=True)
+    told.write_text(json.dumps({"note": text}) + "\n")
+    log_routing_event(rt, "pin_widths_sent_to_clarifier", ports=[f["port"] for f in records])
 
 
 def spec_constants_findings(rt: Runtime) -> list[dict]:
