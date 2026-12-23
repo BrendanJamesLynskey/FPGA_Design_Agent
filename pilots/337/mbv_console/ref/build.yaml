@@ -1,0 +1,10 @@
+# Brief 337A reference design, built by ref/build.sh (which first makes the block design's checkpoint and then runs
+# flow/run_vivado.sh here, so synthesis, place and route and every gate are the flow's own).
+top: mbv_console_top
+part: xc7a100tcsg324-1
+sources:
+  - pilots/337/mbv_console/ref/rtl/*.sv
+constraints:
+  - pilots/337/mbv_console/ref/design.xdc
+netlists:                     # the block design (bd/soc_bd.tcl), synthesised out of context by soc.tcl; made by build.sh
+  - {file: pilots/337/mbv_console/ref/build/soc/soc.dcp, format: checkpoint, cell: u_soc}

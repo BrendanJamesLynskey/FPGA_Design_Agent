@@ -1,0 +1,197 @@
+{
+ "vivado_version": "2026.1",
+ "top": "mbv_console_top",
+ "pass": true,
+ "first_failed_stage": null,
+ "timing": {
+  "wns_ns": 0.944,
+  "tns_ns": 0.0,
+  "tns_failing_endpoints": 0,
+  "tns_total_endpoints": 6256,
+  "whs_ns": 0.116,
+  "ths_ns": 0.0,
+  "ths_failing_endpoints": 0,
+  "ths_total_endpoints": 6256,
+  "wpws_ns": 3.75,
+  "tpws_ns": 0.0,
+  "tpws_failing_endpoints": 0,
+  "tpws_total_endpoints": 2140,
+  "timing_met": true
+ },
+ "check_timing": {
+  "no_clock": 0,
+  "constant_clock": 0,
+  "pulse_width_clock": 0,
+  "unconstrained_internal_endpoints": 0,
+  "no_input_delay": 0,
+  "no_output_delay": 0,
+  "multiple_clock": 0,
+  "generated_clocks": 0,
+  "loops": 0,
+  "partial_input_delay": 0,
+  "partial_output_delay": 0,
+  "latch_loops": 0
+ },
+ "utilization": {
+  "lut": 2383,
+  "lut_available": 63400,
+  "lutram": 101,
+  "lutram_available": 19000,
+  "ff": 1926,
+  "ff_available": 126800,
+  "carry4": 151,
+  "bram_tile": 8,
+  "bram_tile_available": 135,
+  "dsp": 4,
+  "dsp_available": 240,
+  "iob": 21,
+  "iob_available": 210,
+  "bufg": 1,
+  "bufg_available": 32
+ },
+ "drc": {
+  "errors": 0,
+  "critical_warnings": 0,
+  "warnings": 0,
+  "rules": []
+ },
+ "methodology": {
+  "errors": 0,
+  "critical_warnings": 0,
+  "warnings": 20,
+  "rules": [
+   {
+    "rule": "XDCH-2",
+    "severity": "Warning",
+    "description": "Same min and max delay values on IO port",
+    "count": 20
+   }
+  ]
+ },
+ "cdc": {
+  "safely_timed": true,
+  "rules": []
+ },
+ "power": {
+  "total_w": 0.143,
+  "dynamic_w": 0.029,
+  "static_w": 0.114,
+  "confidence": "Medium",
+  "clocks_w": 0.01,
+  "slice_logic_w": 0.007,
+  "signals_w": 0.008,
+  "io_w": 0.001,
+  "core_w": 0.028
+ },
+ "power_environment": {
+  "junction_c": 42.6,
+  "max_ambient_c": 82.4,
+  "theta_ja_c_per_w": 18.2,
+  "ambient_c": 40.0,
+  "airflow_lfm": 0.0,
+  "heatsink": "none",
+  "board": "small (4\"x4\")",
+  "board_layers": "4to7 (4 to 7 Layers)"
+ },
+ "build_stamp": "53875b1d",
+ "sources_sha256": "53875b1d935dd8a239803587332981addc5c8431a4f17037f1a526675c06ff90",
+ "stage_gates": {
+  "rtl": {
+   "rtl_methodology_no_critical": true
+  },
+  "post_synth": {
+   "post_synth_no_unconstrained_endpoints": true,
+   "post_synth_methodology_no_critical": true,
+   "post_synth_drc_clean": true,
+   "post_synth_cdc_no_critical": true,
+   "post_synth_cdc_structure_clean": true,
+   "post_synth_exceptions_clean": true,
+   "post_synth_io_constraints_clean": true,
+   "post_synth_resets_clean": true
+  },
+  "post_place": {
+   "post_place_hold": true
+  },
+  "post_route": {
+   "setup": true,
+   "hold": true,
+   "pulse_width": true,
+   "no_unconstrained_endpoints": true,
+   "drc_clean": true,
+   "methodology_no_critical": true,
+   "cdc_no_critical": true,
+   "power_junction_ok": true,
+   "post_route_bus_skew_met": true,
+   "exceptions_clean": true,
+   "io_timing_clean": true
+  },
+  "bitstream": {
+   "bitstream_present": true
+  }
+ },
+ "what_the_gates_said_about_vendor_ip": {
+  "post_synth_resets_parts": {
+   "source": "not run: module(s) mbv_soc_wrapper carry a blackbox attribute in the source: their bodies are not judged",
+   "amd_methodology": "ran",
+   "amd_drc": "ran",
+   "amd_cdc": "ran",
+   "netlist": "ran",
+   "netlist_clocks": "ran",
+   "polarity": "ran"
+  },
+  "post_synth_cdc_structure_n_crossings": 0,
+  "post_synth_drc": {
+   "errors": 0,
+   "critical_warnings": 0,
+   "warnings": 9,
+   "rules": [
+    {
+     "rule": "DPOP-1",
+     "severity": "Warning",
+     "description": "PREG Output pipelining",
+     "count": 6
+    },
+    {
+     "rule": "DPOP-2",
+     "severity": "Warning",
+     "description": "MREG Output pipelining",
+     "count": 3
+    }
+   ]
+  },
+  "exceptions_post_route": {
+   "status": "pass",
+   "exceptions": 5,
+   "ignored": 6,
+   "waived": 0
+  },
+  "exception_info_rules": [
+   "EXC-IGNORED-XPM-SCOPED"
+  ],
+  "qor_assessment": {
+   "available": false,
+   "reason": "report_qor_assessment needs a licence tier above Basic (Implflow 47-2944); the QoR gate is not judged"
+  }
+ },
+ "run": {
+  "wall_s": 225.2,
+  "vivado_peak_rss_mib": 2824,
+  "stages_s": {
+   "read": 6.4,
+   "elaborate": 21.0,
+   "rtl_reports": 21.5,
+   "synth": 57.2,
+   "synth_reports": 93.8,
+   "opt": 100.3,
+   "place": 116.3,
+   "phys_opt": 117.5,
+   "placement_id_place": 119.5,
+   "place_reports": 119.9,
+   "route": 159.3,
+   "placement_id_route": 165.5,
+   "reports": 177.5,
+   "bitstream": 218.8
+  },
+  "build_id": "1be91b19"
+ }
+}

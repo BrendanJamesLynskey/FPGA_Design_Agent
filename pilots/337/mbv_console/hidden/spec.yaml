@@ -1,0 +1,21 @@
+# Hidden full spec (brief 337A). Answers to the points the customer's spec.md leaves out; the spec oracle would answer an agent's
+# questions from this file only. The tests in tests/ are written from spec.md and this file, before the reference design.
+schema: fpga-design-agent/spec/v0
+name: mbv_console
+title: MicroBlaze V serial console with timer interrupt and LEDs
+source: spec.md
+tier: T4
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: mbv_console_top
+parameters:
+  HEARTBEAT_MS: 500          # the default the customer means by "a slow, visible blink": one toggle every 500 ms
+behaviour:
+  left_out_of_spec_md:
+    - {id: H1, point: the default HEARTBEAT_MS, answer: "500 (the output changes every 500 ms, so it blinks once a second)"}
+    - {id: H2, point: what L accepts, answer: "1 to 4 hex digits, either case; the value is zero-extended to 16 bits. More than 4 digits, any non-hex character or nothing after the space is ERR ARG and the LEDs do not change."}
+    - {id: H3, point: an empty line (CR alone), answer: "no reply"}
+    - {id: H4, point: state after reset, answer: "LED[15:0] = 0 and LED16_G = 0; the first heartbeat change comes HEARTBEAT_MS after release"}
+    - {id: H5, point: "E with no text ('E' or 'E ')", answer: "ERR ARG"}
+    - {id: H6, point: "extra characters after T or S, or no space after L or E ('T 1', 'SX', 'L5', 'Ehi')", answer: "ERR CMD"}
+    - {id: H7, point: a backspace or other control character in a line, answer: "no line editing: it is an ordinary character of the line (so it makes a bad command or argument)"}

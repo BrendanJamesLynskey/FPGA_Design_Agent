@@ -1,0 +1,156 @@
+{
+ "seeded": 18,
+ "caught_by_named_test": 17,
+ "survived": [
+  "S1"
+ ],
+ "hardware": 7,
+ "firmware": 11,
+ "faults": [
+  {
+   "id": "H1",
+   "kind": "bd",
+   "what": "wrong baud divisor: the block design's clock port says 50 MHz",
+   "named": "banner",
+   "verdict": "caught by the named test",
+   "why": "start bit shorter than half a bit (at 1.030 ms)"
+  },
+  {
+   "id": "H2",
+   "kind": "bd",
+   "what": "the UART has even parity",
+   "named": "banner",
+   "verdict": "caught by the named test",
+   "why": "stop bit not high (at 1.113 ms)"
+  },
+  {
+   "id": "H3",
+   "kind": "bd",
+   "what": "the timer's interrupt is not wired to the controller",
+   "named": "banner",
+   "verdict": "caught by the named test",
+   "why": "no complete reply line within 10.0 ms; got \"\" (at 10.003 ms)"
+  },
+  {
+   "id": "H4",
+   "kind": "bd",
+   "what": "the UART's interrupt is not wired to the controller",
+   "named": "leds",
+   "verdict": "caught by the named test",
+   "why": "no complete reply line within 20.0 ms; got \"\" (at 23.448 ms)"
+  },
+  {
+   "id": "H5",
+   "kind": "top",
+   "what": "the two LED bytes are swapped",
+   "named": "leds",
+   "verdict": "caught by the named test",
+   "why": "L A5C3: LED is c3a5, expected a5c3 (at 6.038 ms)"
+  },
+  {
+   "id": "H6",
+   "kind": "top",
+   "what": "the HEARTBEAT_MS parameter is ignored",
+   "named": "heartbeat",
+   "verdict": "caught by the named test",
+   "why": "no heartbeat (at 6.274 ms)"
+  },
+  {
+   "id": "H7",
+   "kind": "top",
+   "what": "the reset button does not reach the system",
+   "named": "reset_midline",
+   "verdict": "caught by the named test",
+   "why": "no complete reply line within 10.0 ms; got \"\" (at 14.773 ms)"
+  },
+  {
+   "id": "F1",
+   "kind": "fw",
+   "what": "lost interrupt acknowledge: the timer's flag is never cleared",
+   "named": "banner",
+   "verdict": "caught by the named test",
+   "why": "no complete reply line within 10.0 ms; got \"\" (at 10.003 ms)"
+  },
+  {
+   "id": "F2",
+   "kind": "fw",
+   "what": "the line buffer is one byte short",
+   "named": "echo",
+   "verdict": "caught by the named test",
+   "why": "sent \"E abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijXY\", expected \"E=abcdefghijabcdefghijabcdefghijabcdefghijabcdefghijabcdefghijXY\", got \"ERR LEN\" (at 18.091 ms)"
+  },
+  {
+   "id": "F3",
+   "kind": "fw",
+   "what": "the millisecond count drifts: two clocks too long each",
+   "named": "heartbeat",
+   "verdict": "caught by the named test",
+   "why": "heartbeat: 12 intervals are off by 220.0 ns in total (at 16.026 ms)"
+  },
+  {
+   "id": "F4",
+   "kind": "fw",
+   "what": ".bss is not zeroed, so a reset keeps the old uptime",
+   "named": "reset_midline",
+   "verdict": "caught by the named test",
+   "why": "uptime 7 ms, true time between 3 and 3 (at 8.649 ms)"
+  },
+  {
+   "id": "F5",
+   "kind": "fw",
+   "what": "the receive buffer is too small for what may wait",
+   "named": "back_to_back",
+   "verdict": "caught by the named test",
+   "why": "expected \"E=second\", got \"E=secrd-reply-or1F\" (at 14.263 ms)"
+  },
+  {
+   "id": "F6",
+   "kind": "fw",
+   "what": "the heartbeat is toggled by the main loop, not the interrupt",
+   "named": "heartbeat_busy",
+   "verdict": "caught by the named test",
+   "why": "no heartbeat (at 11.309 ms)"
+  },
+  {
+   "id": "F7",
+   "kind": "fw",
+   "what": "the over-long flag is not cleared after ERR LEN",
+   "named": "long_line",
+   "verdict": "caught by the named test",
+   "why": "sent \"S\", expected \"S=PASS\", got \"ERR LEN\" (at 10.730 ms)"
+  },
+  {
+   "id": "F8",
+   "kind": "fw",
+   "what": "L accepts five digits",
+   "named": "bad_arg",
+   "verdict": "caught by the named test",
+   "why": "sent \"L 12345\", expected \"ERR ARG\", got \"OK\" (at 6.383 ms)"
+  },
+  {
+   "id": "F9",
+   "kind": "fw",
+   "what": "LF is treated as an ordinary character",
+   "named": "line_ends",
+   "verdict": "caught by the named test",
+   "why": "expected \"S=PASS\", got \"ERR CMD\" (at 5.572 ms)"
+  },
+  {
+   "id": "F10",
+   "kind": "fw",
+   "what": "the receive buffer holds 64 characters, not the 128 the customer asks for",
+   "named": "waiting_120",
+   "verdict": "caught by the named test",
+   "why": "no complete reply line within 20.0 ms; got \"\" (at 38.999 ms)",
+   "note": "back_to_back, the only test of waiting characters before waiting_120 was added, passes this fault (at 20.102 ms)"
+  },
+  {
+   "id": "S1",
+   "kind": "fw",
+   "what": "the self-test does nothing and reports PASS",
+   "named": "selftest_unobservable",
+   "verdict": "SURVIVED the banner test (the only one run on it)",
+   "why": "(at 3.254 ms)"
+  }
+ ]
+}
