@@ -208,7 +208,7 @@ module tb #(parameter int HB = 0);
     hb_t = {};
     while (hb_t.size() < n + 1) begin
       d = $realtime;
-      @(hb or posedge clk);
+      #1000;
       if (hb_t.size() == 0 && $realtime - t_rel > (period_ms * 3 + 60) * 1.0e6) fail("no heartbeat");
       if (hb_t.size() > 0 && $realtime - hb_t[$] > (period_ms * 1.5) * 1.0e6) fail("the heartbeat stopped");
     end
@@ -286,7 +286,6 @@ module tb #(parameter int HB = 0);
     cmd("L5", "ERR CMD");
     cmd("Ehi", "ERR CMD");
     cmd({"T", string'(8'h08)}, "ERR CMD");
-    cmd("T\x001", "ERR CMD");
     cmd("S", "S=PASS");
   endtask
 

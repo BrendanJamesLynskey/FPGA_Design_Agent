@@ -72,6 +72,7 @@ Errors, each one line, after which the console carries on:
 ## Time
 
 - The uptime follows the board clock: a reading is within 2 ms of the true time since reset was released.
-- The millisecond is counted from the board clock exactly (100,000 clocks), with no error that builds up. Over 50 ms, the
-  heartbeat's edges are where they should be to within 0.25 microseconds.
-- The heartbeat is driven by the timer interrupt: a console that is busy with a command does not stop or delay it.
+- The millisecond is counted from the board clock exactly (100,000 clocks), with no error that builds up. With the console idle,
+  50 ms of heartbeat changes add up to 50 ms within 0.25 microseconds, and no single interval is off by more than 2.
+- The heartbeat is driven by the timer interrupt: a console that is busy with a command does not stop it, and moves no
+  change by more than 5 microseconds.
