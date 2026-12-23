@@ -76,7 +76,7 @@ def test_the_names_come_from_the_back_ends_own_mapping():
     assert G.analysis_gates("nexys_a7_100t") is None and G.analysis_gates(None) is None
 
 
-@pytest.mark.parametrize("board, n", [("de10_lite", 17), ("nexys_a7_100t", None)])
+@pytest.mark.parametrize("board, n", [("de10_lite", 21), ("nexys_a7_100t", None)])
 def test_the_names_are_found_when_the_gate_runs_as_a_script(board, n):
     """The gates tool starts ``flow/verif_gates.py`` as a script, with only ``flow/`` on the path."""
     code = f"import verif_gates as G; g = G.analysis_gates({board!r}); print(None if g is None else len(g))"
