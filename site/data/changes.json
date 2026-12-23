@@ -26,7 +26,8 @@
    "2026-12-18",
    "2026-12-19",
    "2026-12-21",
-   "2026-12-22"
+   "2026-12-22",
+   "2026-12-23"
   ],
   "prs": [
    232,
@@ -219,7 +220,8 @@
    492,
    493,
    494,
-   495
+   495,
+   497
   ],
   "values": {
    "at278_cost": 4.0777,
@@ -229,6 +231,8 @@
    "bu_checks": 34,
    "bu_checks_ok": 34,
    "bu_clean_passes": 1,
+   "bw_designs": 130,
+   "bw_pass": 65,
    "cc7_clean": 0,
    "cc7_cut": 0,
    "cc7_n": 5,
@@ -246,7 +250,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 159,
+   "changes_n": 160,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
@@ -3326,11 +3330,38 @@
     "pages": [],
     "pr": 495,
     "title": "The agent's last stage can now be carried out on a board with a second make of FPGA"
+   },
+   {
+    "group": "smaller",
+    "item": "",
+    "pages": [],
+    "pr": 497,
+    "title": "Every role is now told how wide the board's ports are"
    }
   ],
   "smaller": {
    "intro": "Smaller changes that alter what the agent does or what it has shown. Each links to its pull request and, where there is one, its record.",
    "items": [
+    {
+     "evidence": [
+      {
+       "path": "results/358_board_widths/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/358_board_widths/README.md"
+      },
+      {
+       "path": "docs/board_pin_groups.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/board_pin_groups.md"
+      }
+     ],
+     "prs": [
+      {
+       "date": "2026-12-23",
+       "n": 497,
+       "title": "358: board port widths reach every role; pin groups driven in part are checked"
+      }
+     ],
+     "text": "Every role is now told how wide the board's ports are, read from the board's own pin file, and a new check looks for a digit or row of LEDs that the design drives only in part. A specification can give a seven-segment digit seven bits where the board has eight, the eighth being the decimal point, which is then left undriven; no check said so. The check fails a design only where the request or a requirement names a pin that is left out; a row of LEDs used in part is left alone. Before the rule was chosen it was counted over 130 kept designs, 65 of them passing their hidden tests, and in that form it fails none of them; none of the passing ones drives a digit in part, so that says little about digits. No agent run to a bitstream was made with it."
+    },
     {
      "evidence": [
       {
@@ -5524,7 +5555,7 @@
   },
   "text": {
    "how_to_read": "Each change is a drawer. The first line says what changed; the result line says what a record shows and which model produced it; the limits line says what that result cannot tell you. The pull request links go to the change itself; the evidence links go to the committed files that every figure here is read from.",
-   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 159 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
+   "intro": "These are the changes to FPGA Force from 23 November 2026, each with what it does in plain words, what was shown (a headline from a committed record, with the model that did the work), what it does not show, and the evidence. 160 merged pull requests are covered. Nothing here is a held-out score: no held-out evaluation of FPGA Force has been run."
   },
   "values": {
    "at278_cost": 4.0777,
@@ -5534,6 +5565,8 @@
    "bu_checks": 34,
    "bu_checks_ok": 34,
    "bu_clean_passes": 1,
+   "bw_designs": 130,
+   "bw_pass": 65,
    "cc7_clean": 0,
    "cc7_cut": 0,
    "cc7_n": 5,
@@ -5551,7 +5584,7 @@
    "cg_runs": 6,
    "cgf_caught": 8,
    "cgf_was": 6,
-   "changes_n": 159,
+   "changes_n": 160,
    "ck289_d_max": 5.7,
    "ck289_d_med": -3.4,
    "ck289_d_min": -15.5,
