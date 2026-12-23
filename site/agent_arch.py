@@ -109,10 +109,10 @@ TOOL_WORDS = {
     "report": "read a Vivado report", "check": "the check suite: every design check, one digest",
     "gt_plan": "plan a transceiver link", "program": "program the board (harness only)", "bringup": "board tests (harness only)",
 }
-#: brief 42's experimental arms, as variants of the pipeline. No arm has a result yet.
+#: brief 42's experimental arms, as variants of the pipeline. Only the skill router has been tried (results/36_skill_routing).
 ARMS = [
     {"id": "A1", "name": "Skill router", "adds": "a step that shortlists skills before each role, which then loads them on demand",
-     "at": "before work", "status": "not yet measured"},
+     "at": "before work", "status": "tried: no difference shown (three runs an arm), not adopted"},
     {"id": "A2", "name": "Independent spec reviewer", "adds": "a second agent, on another model, that challenges the signed-off spec before any RTL",
      "at": "after the interview", "status": "not yet measured"},
     {"id": "A3", "name": "Best of N", "adds": "several RTL candidates in parallel; the agent's own gates pick one (hidden tests never)",

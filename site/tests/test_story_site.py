@@ -35,7 +35,7 @@ def test_pages_tell_the_story_and_link_the_matrix_from_one_place():
     assert 'id="evm"' in home and "EVIDENCE 2: hardware" in home
     for fn in ("index.html", "worked-example.html", "inspect.html"):
         assert f'href="{worked.TRACE_HREF}"' in pages[fn]
-    assert "Brief 118" in pages["inspect.html"] and "python -m flow inspect" in pages["inspect.html"]
+    assert "python -m flow inspect" in pages["inspect.html"] and "not yet available" not in pages["inspect.html"]
 
 
 def test_a_changed_record_fails_the_export(tmp_path, monkeypatch):

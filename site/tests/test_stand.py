@@ -142,3 +142,15 @@ def test_board_row_reads_the_bringup_record_and_refuses_the_old_wording():
     assert "is **not yet run**" not in (SITE.parent / "results/341_board_bringup/README.md").read_text()
     assert not any(c["contains"] == "is **not yet run**" for c in _y()["claims"])
     assert any(c["id"] == "board_run" for c in _y()["claims"])
+
+
+def test_the_stricter_measure_and_the_scoring_faults_are_shown_with_the_rate():
+    """Brief 370: the own-checks count is never shown without the hidden-test count, its interval and the caveats."""
+    c = stand.build()["content"]
+    s = c["set333"]["summary"]
+    now = c["rows"][0]["now"]
+    for need in (f'{s["r_ok"]} of {s["r_total"]} runs', f'{s["dev_both"]} passed both', "not held-out", "scoring faults"):
+        assert need in now
+    res = (SITE / "public" / "results.html").read_text()
+    assert 'id="set333-both"' in res and "t2_qspi_sfdp" in res and "Two scoring faults" in res
+    assert "in progress" not in res.split('<h2 id="set333">')[0]
