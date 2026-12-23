@@ -338,6 +338,20 @@ module tb #(parameter int HB = 0);
     expect_led(16'h001F, "after back-to-back commands");
   endtask
 
+  // about 120 characters waiting (spec.md: nothing is lost up to 128). Each "X" is 2 characters in and 9 out, so the queue
+  // grows while the errors go out; the two long echoes that follow are the ones a small buffer would damage.
+  task automatic t_waiting_120();
+    string a, b;
+    a = {rep("abcdefghij", 5), "ABCDEFGH"};
+    b = {rep("0123456789", 5), "KLMNOPQR"};
+    boot();
+    send_str({rep("X\015", 20), "E ", a, "\015", "E ", b, "\015"});
+    for (int i = 0; i < 20; i++) expect_line("ERR CMD", 20.0);
+    expect_line({"E=", a}, 20.0);
+    expect_line({"E=", b}, 20.0);
+    expect_silence(1.0);
+  endtask
+
   task automatic t_uptime();
     int a, b, c;
     realtime ta, tc;
@@ -408,6 +422,7 @@ module tb #(parameter int HB = 0);
       "long_line":      t_long_line();
       "line_ends":      t_line_ends();
       "back_to_back":   t_back_to_back();
+      "waiting_120":    t_waiting_120();
       "uptime":         t_uptime();
       "heartbeat":      t_heartbeat();
       "heartbeat_busy": t_heartbeat_busy();

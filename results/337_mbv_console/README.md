@@ -3,8 +3,14 @@
 A first software task for tier T4 ([pilots/337/mbv_console](../../pilots/337/mbv_console/README.md)): the customer specification, black-box tests written before
 the design, a reference design built from source for the Nexys A7-100T, and seeded faults. The agent was not run on it and no board was used.
 
-The reference passes all 14 tests. The first full run also found a fault in the bench: three tests wrote `\r` in SystemVerilog strings, which the language reads as
+The reference passes all 15 tests. The first full run also found a fault in the bench: three tests wrote `\r` in SystemVerilog strings, which the language reads as
 the letter r, so they never sent a carriage return. They were corrected and run again; CI now rejects that escape.
+
+One test, `waiting_120`, was added on review, after the design existed. The specification says nothing is lost while up to 128 characters wait, but `back_to_back`
+passes a design whose buffer holds only 64 (fault F10); `waiting_120` keeps about 120 waiting and fails it.
+
+The grader is safe only for a design we trust. The design folder supplies `sim_build.sh`, which builds the test bench, and a design whose own code printed a
+`RESULT ... PASS` line would be believed. Both must change before an agent's design is graded with it.
 
 ## Measured
 
@@ -13,17 +19,17 @@ the letter r, so they never sent a carriage return. They were corrected and run 
 | Timing at the board clock (routed) | WNS 0.944 ns, WHS 0.116 ns; all gates pass |
 | Resources | 2383 LUT, 1926 FF, 8 block RAM, 4 DSP |
 | Power (vectorless, confidence Medium) | 0.143 W |
-| Reference tests passed | 14 of 14, 184.1 ms of simulated time |
-| Wall time of the grade, 14 tests 4 at once | 10185.5 s |
+| Reference tests passed | 15 of 15, 214.8 ms of simulated time |
+| Wall time of the first 14 tests, 4 at once | 10185.5 s |
 | Wall time of the second run, 3 tests at once | 4307.3 s |
-| Seeded faults that fail their named test | 16 of 17 |
+| Seeded faults that fail their named test | 17 of 18 |
 | Behavioural model in xsim, out of reset | 40 us of simulated time in 83777 ms |
 | Synthesised netlist in xsim, one run | 10 us of simulated time in 756 to 924 ms |
 
 ## Records
 
 * [grade_reference.json](grade_reference.json): every test of the reference, its wall time and simulated time, and which run it was.
-* [faults.json](faults.json): the 17 seeded faults, the test that caught each and what it reported.
+* [faults.json](faults.json): the 18 seeded faults, the test that caught each and what it reported.
 * [build_reference.json](build_reference.json): the gates, timing, utilisation, DRC, CDC, methodology and power of the reference build, and what the gates said
   about the vendor IP.
 * [speed_behavioural.log](speed_behavioural.log), [speed_netlist.log](speed_netlist.log): the wall time of fixed spans of simulated time (the second span of the

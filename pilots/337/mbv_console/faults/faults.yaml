@@ -38,6 +38,8 @@
    old: "len >= 3 && len <= 6", new: "len >= 3 && len <= 7"}
 - {id: F9, kind: fw, file: main.c, expect: line_ends, what: "LF is treated as an ordinary character",
    old: "    if (c == '\\n') continue;\n", new: ""}
+- {id: F10, kind: fw, file: main.c, expect: waiting_120, what: "the receive buffer holds 64 characters, not the 128 the customer asks for",
+   old: "#define RING 256u ", new: "#define RING 64u "}
 # Faults a black-box test may not be able to see; listed so that the gap is measured, not assumed.
 - {id: S1, kind: fw, file: main.c, expect: selftest_unobservable, what: "the self-test does nothing and reports PASS",
    old: "  int passed = self_test();", new: "  int passed = 1;\n  (void)self_test;"}

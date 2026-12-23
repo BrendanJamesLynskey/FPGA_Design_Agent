@@ -11,7 +11,7 @@ this task, and nothing here shows that it can do it.
 |---|---|
 | [spec.md](spec.md) | what the customer asks for: pins, serial format, commands, replies, timing |
 | [hidden/spec.yaml](hidden/spec.yaml) | the points spec.md leaves open (a solver is expected to ask), used by the bench |
-| [tests/tb_mbv.sv](tests/tb_mbv.sv), [tests/grade.py](tests/grade.py) | 14 tests at the top-level pins, one xsim run each, and the script that builds and grades a design |
+| [tests/tb_mbv.sv](tests/tb_mbv.sv), [tests/grade.py](tests/grade.py) | 15 tests at the top-level pins, one xsim run each, and the script that builds and grades a design |
 | [ref/](ref/) | the reference: [bd/soc_bd.tcl](ref/bd/soc_bd.tcl) (block design), [fw/](ref/fw/) (C, start-up code, linker script), [rtl/](ref/rtl/) (board top), [design.xdc](ref/design.xdc), [build.sh](ref/build.sh) |
 | [faults/](faults/) | seeded faults and the script that runs them |
 
@@ -34,7 +34,7 @@ Resources, timing and power of the built design are in [the results](../../../re
 
 ```
 ref/build.sh                                            # firmware, block design synthesis, flow build and gates, BRAM contents: ref/build/mbv_console.bit
-python3 tests/grade.py ref --work /tmp/mbv --jobs 4     # about 3 hours: 14 tests, 184 ms of simulated time
+python3 tests/grade.py ref --work /tmp/mbv --jobs 4     # more than 3 hours: 15 tests, 215 ms of simulated time
 python3 faults/run_faults.py --work /tmp/mbv_faults     # each fault is built and graded
 python3 -m pytest -q .                                  # what CI can run: no Vivado
 ```

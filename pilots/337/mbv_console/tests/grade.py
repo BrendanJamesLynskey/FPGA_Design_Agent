@@ -25,7 +25,8 @@ VIVADO_BIN = Path(os.environ.get("VIVADO_BIN", "/opt/Xilinx/2026.1/Vivado/bin"))
 SNAPSHOTS = {"tb_def": 0, "tb_hb1": 1}     # snapshot -> the testbench generic HB (0: the design's default)
 TESTS = {                                              # test -> snapshot
     "banner": "tb_def", "leds": "tb_def", "leds_digits": "tb_def", "bad_arg": "tb_def", "bad_cmd": "tb_def",
-    "echo": "tb_def", "long_line": "tb_def", "line_ends": "tb_def", "back_to_back": "tb_def", "uptime": "tb_def",
+    "echo": "tb_def", "long_line": "tb_def", "line_ends": "tb_def", "back_to_back": "tb_def", "waiting_120": "tb_def",
+    "uptime": "tb_def",
     "heartbeat": "tb_hb1", "heartbeat_busy": "tb_hb1", "reset_midline": "tb_def", "reset_midreply": "tb_def",
 }
 RESULT = re.compile(r"^RESULT (\S+) (PASS|FAIL)(.*)$", re.M)

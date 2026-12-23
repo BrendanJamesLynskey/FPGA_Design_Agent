@@ -1,11 +1,11 @@
 {
- "seeded": 17,
- "caught_by_named_test": 16,
+ "seeded": 18,
+ "caught_by_named_test": 17,
  "survived": [
   "S1"
  ],
  "hardware": 7,
- "firmware": 10,
+ "firmware": 11,
  "faults": [
   {
    "id": "H1",
@@ -134,6 +134,15 @@
    "named": "line_ends",
    "verdict": "caught by the named test",
    "why": "expected \"S=PASS\", got \"ERR CMD\" (at 5.572 ms)"
+  },
+  {
+   "id": "F10",
+   "kind": "fw",
+   "what": "the receive buffer holds 64 characters, not the 128 the customer asks for",
+   "named": "waiting_120",
+   "verdict": "caught by the named test",
+   "why": "no complete reply line within 20.0 ms; got \"\" (at 38.999 ms)",
+   "note": "back_to_back, the only test of waiting characters before waiting_120 was added, passes this fault (at 20.102 ms)"
   },
   {
    "id": "S1",
