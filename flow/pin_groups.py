@@ -237,6 +237,15 @@ def spec_message(f: dict[str, Any]) -> str:
             f"{why}")
 
 
+def clarify_text(found: list[dict[str, Any]]) -> str:
+    """The note to the Clarifier about :func:`spec_narrower`'s records that are worth one (asked, or a notable pin)."""
+    asked_ones = [f for f in found if f["asked"]]
+    quiet = [f for f in found if not f["asked"] and f["notable"]]
+    out = [f"- {spec_message(f)} Correct the width in spec.yaml." for f in asked_ones]
+    out += [f"- {spec_message(f)} Nothing asks for them: keep the narrower width only if leaving them unconnected is intended." for f in quiet]
+    return "\n\nYOUR spec.yaml AGAINST THE BOARD'S PORT WIDTHS (FDA-CON-20):\n" + "\n".join(out) + "\n" if out else ""
+
+
 def top_message(f: dict[str, Any], quote: list[str]) -> str:
     """What the writer of the RTL is told about one partly driven group."""
     why = f" The request or a requirement names them: \"{_quote(quote)}\"." if quote else ""

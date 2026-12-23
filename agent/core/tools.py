@@ -389,6 +389,7 @@ def lint(s: Session) -> dict:
     if found:
         ok = False
         out += ("\n" if out else "") + "\n".join(f"{x['rule']} {x['message']}" for x in found)
+    out += "".join("\n" + a for a in pin_group_findings(s)[1])        # brief 358: advice does not fail lint
     vrc = 0 if (r.returncode and waived_clean) else r.returncode     # a run whose every finding is waived reports Verilator's rc as 0
     return {"ok": ok, "output": out, "returncode": vrc if vrc else (ic.returncode if ic else 0),
             "seconds_run": r.seconds + (ic.seconds if ic else 0)}
@@ -429,6 +430,7 @@ def _lint_vhdl(s: Session, cfg: dict) -> dict:
     if found:
         ok = False
         out += [f"{x['rule']} {x['message']}" for x in found]
+    out += pin_group_findings(s)[1]
     return {"ok": ok, "output": "\n".join(out), "returncode": rc or (0 if ok else 1), "seconds_run": secs}
 
 
@@ -459,7 +461,24 @@ def quartus_top_findings(s: Session, cfg: dict) -> list[dict]:
     return bad + sdc.top_findings(s.root / "boards" / s.board, top, ports, "\n".join(texts) if texts else None, spec_ports_of(s), others)
 
 
+def pin_group_findings(s: Session) -> tuple[list[dict], list[str]]:
+    """Brief 358: FDA-CON-20, a board pin group the top drives in part (``flow.pin_groups``): the failing findings and the advice lines. A block for a shell has
+    no board pins. A fault in the check is a note, never a failure."""
+    if not s.board or srcorder.block_shell(s.design):
+        return [], []
+    try:
+        from flow import pin_groups
+        return pin_groups.top_findings(s.design, s.board, s.root)
+    except Exception as e:                           # noqa: BLE001
+        return [], [f"(the board pin group check did not run: {type(e).__name__}: {e})"]
+
+
 def top_port_findings(s: Session, cfg: dict, xdc_check: bool = True) -> list[dict]:
+    """08a: FDA-CON-8 / FDA-CON-9 for the design's top module, and brief 358's FDA-CON-20 (:func:`pin_group_findings`)."""
+    return spec_port_findings(s, cfg, xdc_check) + pin_group_findings(s)[0]
+
+
+def spec_port_findings(s: Session, cfg: dict, xdc_check: bool = True) -> list[dict]:
     """08a: FDA-CON-8 / FDA-CON-9 for the design's top module (see agent.core.constraints.check_top_ports). Nothing is
     reported while the top module's source does not exist yet (the early stages), or spec.yaml cannot be read."""
     if quartus_board(s):
@@ -1274,6 +1293,7 @@ def check_constraints(s: Session) -> dict:
         if getattr(s, "stage", "constraints") in ("clarify", "board-and-device-planning", "rtl-design-creation"):
             more = []
         found += more
+        notes += pin_group_findings(s)[1]                # brief 358
     out = "\n".join(f"{x['file']}:{x['line']}: {x['rule']} {x['message']}\n    {x['text']}" for x in found)
     return {"ok": not found, "output": (out or "no findings") + ("\n" + "\n".join(notes) if notes else ""), "findings": found}
 
@@ -1295,7 +1315,8 @@ def check_sdc_constraints(s: Session) -> dict:
         if getattr(s, "stage", "constraints") not in ("clarify", "board-and-device-planning", "rtl-design-creation"):
             found += complete_findings(s, cfg)[0]
     out = "\n".join(f"{x['file']}:{x['line']}: {x['rule']} {x['message']}\n    {x['text']}" for x in found)
-    return {"ok": not found, "output": out or "no findings", "findings": found}
+    advice = pin_group_findings(s)[1] if cfg else []          # brief 358
+    return {"ok": not found, "output": "\n".join([out or "no findings", *advice]), "findings": found}
 
 
 def spec_ports_of(s: Session) -> list[str]:

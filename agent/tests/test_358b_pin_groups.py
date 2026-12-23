@@ -218,5 +218,21 @@ def test_four_leds_costs_no_extra_call(clarify_run) -> None:
 
 def test_the_clarify_exit_gate_fails_on_it(clarify_run) -> None:
     gr, rt, _ = clarify_run(REQUEST, NARROW)
+    full = yaml.safe_load((ROOT / "designs" / "t1_dimmer_counter" / "spec.yaml").read_text())     # a whole valid specification, with the narrow ports
+    full["ports"] = yaml.safe_load(spec_yaml(NARROW))["ports"]
+    full.pop("open_questions", None)
+    (rt.design / "spec.yaml").write_text(yaml.safe_dump(full))
     out = gr._node_gate({"stage": 0, "visits": {"0": 1}, "design": str(rt.design)})
-    assert any("FDA-CON-20" in f for f in out.get("fails") or []), out.get("fails")
+    assert any("FDA-CON-20" in f for f in out.get("fails") or []), str(out)[:6000]
+
+
+# ---- a bit inside a declared width that nothing assigns is lint's to find ---------------------------------------------------------------------------
+
+@pytest.mark.skipif(shutil.which("verilator") is None, reason="Verilator is not installed")
+def test_an_unassigned_bit_of_a_declared_port_is_an_undriven_warning(tmp_path) -> None:
+    """FDA-CON-20 reads declarations and constraints; this is the check that covers the rest (``verilator -Wall``, as the lint tool runs it)."""
+    import subprocess
+    f = tmp_path / "t.sv"
+    f.write_text("module t (output logic [7:0] HEX0);\n  assign HEX0[6:0] = 7'h7f;\nendmodule\n")
+    r = subprocess.run(["verilator", "--lint-only", "-Wall", str(f)], capture_output=True, text=True, timeout=120)
+    assert r.returncode != 0 and "UNDRIVEN" in r.stderr, r.stderr
