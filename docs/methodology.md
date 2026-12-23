@@ -137,7 +137,11 @@ parts that had passed. Now the graph treats a failure as evidence about one arte
 - if the failure signature is unchanged after a repair, the next visit adds the Verifier to a behavioural
   mismatch (the bench may be wrong), and after a second repeat the Modeller, which is told only the NAME of the
   disagreeing test, never RTL or RTL output. The Modeller's blindness to the RTL is unchanged: the Modeller sees the spec
-  and its own model.
+  and its own model;
+- a failed run-time assertion is such a mismatch, not a compile error (brief 359), although Verilator heads it `%Error:` (`%Fatal:` for `$fatal`): the
+  first one goes to the Designer alone and the second equal one adds the Verifier, both told which file and assertion failed when the file is under
+  `tests/` or `verif/`. In Icarus only `$fatal` fails a test. A Verifier that deletes an assertion its test plan still names fails V1; one that
+  weakens it, or deletes it from the plan as well, is not caught by any gate ([results](../results/359_assertion_owner/README.md)).
 
 Other tool rules from the same brief: constraints are generated from board resource names (`board_constraints`),
 never from pin numbers; the tool schemas offer only simulators installed here and only bank section ids that exist;

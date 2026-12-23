@@ -12,6 +12,9 @@ re-breaks parts that passed (Opus run 2), and hands the model no signal about wh
 4. escalates when a repair did not change the failure: the same signature twice adds the Verifier to a
    behavioural mismatch (the bench may be wrong), three times adds the Modeller.
 
+A failed run-time assertion (brief 359) is a behavioural mismatch, not a compile error, although Verilator heads it ``%Error``: the RTL is the first
+suspect, and from the second equal failure the Verifier is asked too, told which file and assertion failed when the file is one of its own.
+
 The Modeller's blindness to the RTL holds: the Modeller is shown its own contract or traceback text, or - on the third
 repeat - only the NAME of the test that disagrees, never RTL, RTL output or the other artefacts.
 
@@ -31,6 +34,13 @@ ROLE_ORDER = ("model", "tests", "rtl")
 SIM_CONSEQUENCES = ("failing_tests", "planned_tests_missing", "constrained_random_test_ran", "assertions_bound_zero_failures")
 _FRAME = re.compile(r'File "([^"]+\.py)", line \d+|^(\S+\.py):\d+:', re.M)
 _HDL_ERR = re.compile(r"\.s?vh?:\d+(:\d+)?:\s*(error|syntax error)|%Error|I give up|Unable to bind|Unknown module type", re.I)
+#: brief 359: a run-time assertion, which Verilator also heads ``%Error`` (``%Fatal`` for ``$fatal``), the ``Verilog $stop`` line that follows it with the
+#: file's full path, and Icarus's ``$fatal`` (the only one of the three that fails an Icarus run)
+_RUN_ASSERT = re.compile(r"^.*%(?:Error|Fatal): ([^\s:]+):(\d+): Assertion failed in ([^\s:]+).*$", re.M)
+_RUN_STOP = re.compile(r"^.*%Error: (\S+?):(\d+): Verilog \$stop.*$", re.M)
+_ICARUS_FATAL = re.compile(r"\bFATAL: (\S+?):(\d+):")
+#: a file under the design's ``tests/`` or ``verif/`` (not an ``rtl/`` directory that merely sits below a folder of that name)
+_BENCH_FILE = re.compile(r"(?:.*/)?((?:tests|verif)(?:/(?!rtl/)[^/]+)+)$")
 _EXC = re.compile(r"\b([A-Za-z_]*(?:Error|Exception|Exit|Interrupt))\b")
 
 
@@ -60,14 +70,43 @@ def verif_failures(v: dict[str, Any] | None, need: str = "V3", limit: int = 80) 
     return out or [f"verification stopped at {st}"]
 
 
+def _failure_text(ff: dict[str, Any], output: str) -> str:
+    return "\n".join([str(ff.get("where") or ""), *ff.get("message", []), *ff.get("cause", []), *ff.get("log_errors", []),
+                      *ff.get("frames", [])]) or output          # outermost frame first, the innermost last
+
+
+def _without_run_time_assertions(text: str) -> str:
+    """``text`` without the lines a failed run-time assertion prints, so that what is left can be searched for a compile error."""
+    at = {(m[1].rsplit("/", 1)[-1], m[2]) for m in _RUN_ASSERT.finditer(text)}
+    text = _RUN_ASSERT.sub("", text)
+    return _RUN_STOP.sub(lambda m: "" if (m[1].rsplit("/", 1)[-1], m[2]) in at else m[0], text)
+
+
+def bench_assertion_note(ff: dict[str, Any] | None, output: str = "") -> str:
+    """Brief 359: one line naming each failed assertion whose file is under ``tests/`` or ``verif/`` (the check itself may be wrong); "" when none is."""
+    text = _failure_text(ff or {}, output) + "\n" + output
+    paths = {(m[1].rsplit("/", 1)[-1], m[2]): m[1] for m in _RUN_STOP.finditer(text)}      # the assertion line gives only the file's name
+    found = [(paths.get((m[1], m[2]), m[1]), m[2], m[3]) for m in _RUN_ASSERT.finditer(text)]
+    found += [(m[1], m[2], "") for m in _ICARUS_FATAL.finditer(text)]
+    named: dict[tuple[str, str], str] = {}
+    for path, line, scope in found:
+        m = _BENCH_FILE.match(path)
+        if m:
+            named.setdefault((m[1], line), f"failed assertion in {m[1]} line {line}" + (f" ({scope})" if scope else ""))
+    return "[in the verification files] " + "; ".join(list(named.values())[:3]) + "\n" if named else ""
+
+
 def classify_sim(ff: dict[str, Any] | None, output: str = "") -> tuple[str, str]:
     """(role, kind) for a failed simulate. kind is ``code`` (an exception or compile error: the owner is certain) or
-    ``mismatch`` (an assertion between the RTL and the model: the RTL is the first suspect)."""
+    ``mismatch`` (an assertion between the RTL and the model, or a failed run-time assertion: the RTL is the first suspect)."""
     ff = ff or {}
-    text = "\n".join([str(ff.get("where") or ""), *ff.get("message", []), *ff.get("cause", []), *ff.get("log_errors", []),
-                      *ff.get("frames", [])]) or output          # outermost frame first, the innermost last
-    if _HDL_ERR.search(text) or _HDL_ERR.search(output[-6000:]):
+    text = _failure_text(ff, output)
+    run_time = bool(_RUN_ASSERT.search(text) or _RUN_ASSERT.search(output[-6000:]))       # brief 359: not a compile error
+    seen = (_without_run_time_assertions(text), _without_run_time_assertions(output[-6000:])) if run_time else (text, output[-6000:])
+    if any(_HDL_ERR.search(x) for x in seen):
         return "rtl", "code"
+    if run_time:
+        return "rtl", "mismatch"
     paths = [a or b for a, b in _FRAME.findall(text + "\n" + (output[-6000:] if not ff.get("frames") else ""))]
     own = [p for p in paths if "site-packages" not in p and "/cocotb" not in p and not p.endswith("cocotb_run.py")
            and not p.endswith("/runner.py")]
@@ -164,7 +203,8 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
         head = (f"first failing test {ff['test']}: " + " | ".join(ff.get("message", [])) + (f" ({ff['where']})" if ff.get("where") else "")
                 + "".join("\n  cause: " + x for x in ff.get("cause", [])[:8])) if ff else ""
         fc = (sim.get("first_check") or {}).get("text")           # brief 213 (R1): the first failing check replaces the raw log tail
-        text = "[simulate] " + head + "\n" + (fc if fc else str(sim.get("text") or "")[-1500:])
+        note = bench_assertion_note(ff, str(sim.get("text") or "")) if kind == "mismatch" else ""      # brief 359: both roles are told
+        text = "[simulate] " + note + head + "\n" + (fc if fc else str(sim.get("text") or "")[-1500:])
         add(role, text, f"sim:{(ff or {}).get('test')}:{'|'.join((ff or {}).get('message', [])[:1])[:120]}")
         if kind == "mismatch":
             mismatch_test, sim_text = (ff or {}).get("test"), text
