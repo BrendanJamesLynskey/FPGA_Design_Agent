@@ -1,0 +1,1068 @@
+{
+ "run": "results/333_rate_baseline/records/t1_elevator_fsm_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "SW[4:1] are the call buttons, one per floor, SW[1] for floor 0 up to SW[4] for floor 3: flicking a switch up calls the lift to that floor. Leaving it up",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:5: - SW[4:1] are the call buttons, one per floor, SW[1] for floor 0 up to SW[4] for floor 3: flicking a switch up calls the lift to that floor. Leaving it up"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/elevator_bench.py:469: await b.tick(sw=1 << 2)       # down and up again: a new call at the floor, door opens",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "It should behave like a real lift: keep going in the same direction while there are calls further on, and only then turn round.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.md:8: open for a fixed time. It should behave like a real lift: keep going in the same direction while there are calls"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/elevator_bench.py:555: # s1: both calls further up, served in order, direction kept",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "LED[3:0] show which floor the lift is at (one LED lit) and LED[15] is lit while the door is open. Also show the",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:10: - LED[3:0] show which floor the lift is at (one LED lit) and LED[15] is lit while the door is open. Also show the"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "verif/checkers/elevator_checker.sv:18: // exactly one floor LED lit",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "LED[14] is lit while the lift is moving between floors.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:11: outstanding calls on LED[7:4]. LED[14] is lit while the lift is moving between floors."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_elevator_fsm_top.sv:181: led_run[14]    = (state == S_MOVING);",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "CPU_RESETN resets everything.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_elevator_fsm_top.sv:14: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "Over the test shell (USB-UART, 115200 baud) I can read the floor, the direction, the outstanding calls, what the",
+   "items": [
+    {
+     "text": "115200",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:79: - Test shell over USB-UART at 115200 baud (CLKS_PER_BIT clocks per bit), design"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_elevator_fsm_top.sv:1: // Four-floor lift controller with the UART test shell.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "lift is doing and how many floors it has travelled, and place calls.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:14: lift is doing and how many floors it has travelled, and place calls. The design ID is \"ELEV\"."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_elevator_fsm_top.sv:1: // Four-floor lift controller with the UART test shell.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "The design ID is \"ELEV\".",
+   "items": [
+    {
+     "text": "ELEV",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:22: DESIGN_ID: ELEV"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/elevator_bench.py:634: assert data == int.from_bytes(b\"ELEV\", \"big\"), f\"DESIGN_ID {data:#010x}\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t1_elevator_fsm_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `FLOOR_CYCLES` (clocks to travel one floor) and `DOOR_CYCLES` (clocks the door stays open) as top-level parameters.",
+   "items": [
+    {
+     "text": "t1_elevator_fsm_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "FLOOR_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DOOR_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t1_elevator_fsm_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_elevator_fsm_top.sv:6: module t1_elevator_fsm_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "FLOOR: offset 0x00, RO, reset 0: [1:0] current floor (the floor last reached while moving) DIR: offset 0x01, RO, reset 0: [0] 0 up, 1 down PENDING: offset 0x02, RW, reset 0: [3:0] outstanding calls; a write of 1 to bit k calls floor k STATE: offset 0x03, RO, reset 0: [1:0] 0 IDLE, 1 MOVING, 2 DOOR MOVES: offset 0x04, RO, reset 0: [15:0] floors travelled, wrapping shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x05-0x7F read 0; writes to them and to RO registers are ignored",
+   "items": [
+    {
+     "text": "FLOOR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DIR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PENDING",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STATE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "IDLE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MOVING",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DOOR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MOVES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x05",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: FLOOR: offset 0x00, RO, reset 0: [1:0] current floor (the floor last reached while moving)\nDIR: offset 0x01, RO, reset 0: [0] 0 up, 1 down\nPENDING: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:376: answer: 'FLOOR: offset 0x00, RO, reset 0: [1:0] current floor (the floor last reached"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:20: FLOOR_CYCLES: 150000000"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_elevator_fsm_top.sv:10: parameter int          FLOOR_CYCLES   = 150000000,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q2",
+   "text": "The reset is CPU_RESETN, active low (polarity: active_low), and kind is an asynchronous button that is synchronised, asserting at once and releasing on the clock.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "active_low",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Yes. The reset is CPU_RESETN, active low (polarity: active_low), and kind is an asynchronous button that is synchronised, asserting at once and releasing on"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:395: - question: Is the reset CPU_RESETN active low and asynchronous?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_elevator_fsm_top.sv:14: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q4",
+   "text": "FLOOR_CYCLES = 150000000 and DOOR_CYCLES = 200000000 (1.5 s a floor and 2 s door open at 100 MHz).",
+   "items": [
+    {
+     "text": "FLOOR_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DOOR_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "150000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "200000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "100 MHz",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: FLOOR_CYCLES = 150000000 and DOOR_CYCLES = 200000000 (1.5 s a floor and 2 s door open at 100 MHz). The proposed default of 100000 and 200000 does not match "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:410: - question: What are the values of FLOOR_CYCLES and DOOR_CYCLES for the hardware build?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:20: FLOOR_CYCLES: 150000000"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_elevator_fsm_top.sv:10: parameter int          FLOOR_CYCLES   = 150000000,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q4",
+   "text": "The proposed default of 100000 and 200000 does not match the spec.",
+   "items": [
+    {
+     "text": "100000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "200000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: FLOOR_CYCLES = 150000000 and DOOR_CYCLES = 200000000 (1.5 s a floor and 2 s door open at 100 MHz). The proposed default of 100000 and 200000 does not match "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:412: 2 s door open at 100 MHz). The proposed default of 100000 and 200000 does not"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:18: TIMEOUT_CYCLES: 1000000"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_elevator_fsm_top.sv:8: parameter int          TIMEOUT_CYCLES = 1000000,",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q6",
+   "text": "While idle, DIR is not changed by the decision rule, so the direction reported stays at its last value.",
+   "items": [
+    {
+     "text": "DIR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: FLOOR: offset 0x00, RO, reset 0: [1:0] current floor (the floor last reached while moving)\nDIR: offset 0x01, RO, reset 0: [0] 0 up, 1 down\nPENDING: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:379: DIR: offset 0x01, RO, reset 0: [0] 0 up, 1 down"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:70: - While idle DIR is not changed by the decision rule; only a reversal changes it."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/elevator_bench.py:561: # s2b: idle keeps DIR",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q6",
+   "text": "After reset it is 0 (up).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: While idle, DIR is not changed by the decision rule, so the direction reported stays at its last value. Only a flip changes it. After reset it is 0 (up). Th"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:429: stays at its last value. Only a flip changes it. After reset it is 0 (up). The"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:126: - text: Direction is up after reset"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/elevator_bench.py:394: assert b.mid_led == 0x0001, f\"LED after async reset {b.mid_led}\"",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q6",
+   "text": "The spec does not use the phrase 'last travel direction', but this follows from the decision rule and the reset value.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: While idle, DIR is not changed by the decision rule, so the direction reported stays at its last value. Only a flip changes it. After reset it is 0 (up). Th"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:430: spec does not use the phrase 'last travel direction', but this follows from the"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:70: - While idle DIR is not changed by the decision rule; only a reversal changes it."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/elevator_bench.py:425: assert seen, \"held switch after reset placed no call (edge detector previous value not 0)\"",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q7",
+   "text": "The spec serves a call on the way when the car reaches that floor: a call sets PENDING[k], and on each arrival while moving the car checks PENDING[FLOOR] and opens the door if it is set.",
+   "items": [
+    {
+     "text": "PENDING",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "FLOOR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: FLOOR: offset 0x00, RO, reset 0: [1:0] current floor (the floor last reached while moving)\nDIR: offset 0x01, RO, reset 0: [0] 0 up, 1 down\nPENDING: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:381: PENDING: offset 0x02, RW, reset 0: [3:0] outstanding calls; a write of 1 to bit"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:64: - On each arrival while moving the car checks PENDING[FLOOR] and opens the door"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_elevator_fsm_top.sv:4: //  * a shell PENDING write and a switch edge in one clock both set (OR);",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q7",
+   "text": "The spec does not define the cutoff in your proposed default (\"has not yet left the previous floor\"), so that condition is not specified.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: Partly. The spec serves a call on the way when the car reaches that floor: a call sets PENDING[k], and on each arrival while moving the car checks PENDING[F"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:441: default (\"has not yet left the previous floor\"), so that condition is not specified."
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:324: text: The FLOOR_CYCLES default is 150000000 clocks."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/elevator_bench.py:577: # s6: a call for the floor just left is served after the car turns round",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q7",
+   "text": "Whether a call for the floor just left is served on this pass is also not specified.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: Partly. The spec serves a call on the way when the car reaches that floor: a call sets PENDING[k], and on each arrival while moving the car checks PENDING[F"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:442: Whether a call for the floor just left is served on this pass is also not specified.'"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:36: note: only SW[4:1] are call buttons (SW[1] floor 0 to SW[4] floor 3); others unused"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/elevator_bench.py:577: # s6: a call for the floor just left is served after the car turns round",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q8",
+   "text": "The spec does not say whether resets are reconfigurations or in-run restarts, so it does not settle the reset model.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: not specified. The spec does not say whether resets are reconfigurations or in-run restarts, so it does not settle the reset model. It does state that the d"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:451: or in-run restarts, so it does not settle the reset model. It does state that"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "verif/testplan.yaml:105: spec: [\"reset\"]"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_elevator_fsm_top.sv:2: // Readings chosen where the spec leaves two (all match model.py):",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q8",
+   "text": "It does state that the design has a reset input, CPU_RESETN (active low, asynchronous, synchronised), so the premise that there is no reset input does not match the spec.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Yes. The reset is CPU_RESETN, active low (polarity: active_low), and kind is an asynchronous button that is synchronised, asserting at once and releasing on"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:395: - question: Is the reset CPU_RESETN active low and asynchronous?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_elevator_fsm_top.sv:14: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q8",
+   "text": "Per the spec, reset sets FLOOR = 0, DIR = up, PENDING = 0, STATE = IDLE, MOVES = 0, and the switch edge detector's previous value to 0.",
+   "items": [
+    {
+     "text": "FLOOR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DIR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PENDING",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STATE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "IDLE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MOVES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: FLOOR: offset 0x00, RO, reset 0: [1:0] current floor (the floor last reached while moving)\nDIR: offset 0x01, RO, reset 0: [0] 0 up, 1 down\nPENDING: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:376: answer: 'FLOOR: offset 0x00, RO, reset 0: [1:0] current floor (the floor last reached"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:20: FLOOR_CYCLES: 150000000"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_elevator_fsm_top.sv:10: parameter int          FLOOR_CYCLES   = 150000000,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  }
+ ],
+ "not_elicited": []
+}

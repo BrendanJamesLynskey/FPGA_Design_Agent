@@ -1,0 +1,1098 @@
+{
+  "design": "t1_lfsr_dice_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "t1_dice_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "28/28",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 95,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-03:hardware=pending",
+            "REQ-05:hardware=pending",
+            "REQ-06:hardware=pending",
+            "REQ-18:hardware=pending",
+            "REQ-19:hardware=pending",
+            "REQ-21:hardware=pending",
+            "REQ-23:hardware=pending",
+            "REQ-24:hardware=pending",
+            "REQ-30:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "The design is a dice on the Nexys A7-100T driven by a 16-bit Galois LFSR.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_lfsr_step_algorithm",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "A BTNC level change shorter than DEBOUNCE_CYCLES clocks causes no roll.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_button_debounce",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Each debounced BTNC press steps the LFSR exactly once.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_button_roll",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Each debounced BTNC press steps the LFSR exactly once.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "Each press rolls (state mod 6) + 1, a value from 1 to 6, using the state after the step.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_button_roll",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "Each press rolls (state mod 6) + 1, a value from 1 to 6, using the state after the step.",
+      "method": "formal",
+      "artefact": "t1_dice_bench.test_zero_state_rule",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the roll formula is checked by directed and random simulation against an independent formula and the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "The ROLL value shows on the rightmost 7-segment digit AN[0].",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_display_digits",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "The ROLL value shows on the rightmost 7-segment digit AN[0].",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "Digits AN[7:1] stay dark.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_display_digits",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "Digits AN[7:1] stay dark.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "Each display digit is lit for 2^REFRESH_BITS clocks.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_display_digits",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "The TAPS register resets to 0xB400 (46080).",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_reset_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "A write to SEED loads the LFSR state with wdata[15:0].",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_seed_write",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "A STEP write of n starts a burst of n = wdata[15:0] LFSR steps, one per clock, from the next clock.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_step_rate_and_readback",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "A STEP burst leaves ROLL, HISTORY and ROLLS unchanged.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_step_burst",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The LFSR state is never 0 after reset, a SEED write or any step.",
+      "method": "formal",
+      "artefact": "t1_dice_bench.test_random_traffic",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so state != 0 is checked on every STATE read of the directed and random tests.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The LFSR state is never 0 after reset, a SEED write or any step.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_random_traffic",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "A SEED write of 0 loads the state 0x0001.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_seed_write",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "A step whose result would be 0 sets the state to 0x0001.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_zero_state_rule",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "A step whose result would be 0 sets the state to 0x0001.",
+      "method": "formal",
+      "artefact": "t1_dice_bench.test_zero_state_rule",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the zero-result step is covered by the directed case 0x2469 with taps 0x1234.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "The behaviour with TAPS = 0 is not specified by the zero-state rule.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "HISTORY holds the last four rolls, newest in bits [3:0].",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_button_roll",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "ROLLS increments by 1 on each button roll.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_rolls_wrap",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "CPU_RESETN low sets STATE and SEED to 0xACE1.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_reset_during_burst",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "CPU_RESETN low sets STATE and SEED to 0xACE1.",
+      "method": "formal",
+      "artefact": "t1_dice_bench.test_reset_values",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the reset values of STATE and SEED are read back by simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "CPU_RESETN low sets STATE and SEED to 0xACE1.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "CPU_RESETN low sets ROLL, HISTORY and ROLLS to 0.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_reset_during_burst",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "CPU_RESETN low sets ROLL, HISTORY and ROLLS to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "CPU_RESETN low clears any STEP burst.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_reset_during_burst",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "CPU_RESETN low darkens the display.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_reset_during_burst",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "CPU_RESETN low darkens the display.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "CPU_RESETN is an active low input, asserted asynchronously and synchronised to CLK100MHZ.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_reset_during_burst",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "CPU_RESETN is an active low input, asserted asynchronously and synchronised to CLK100MHZ.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "The test shell reads STATE, ROLL, HISTORY and ROLLS over USB-UART at 115200 baud.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_button_roll",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "The test shell reads STATE, ROLL, HISTORY and ROLLS over USB-UART at 115200 baud.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "The test shell writes SEED, TAPS and STEP over USB-UART at 115200 baud.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_register_access",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "The test shell writes SEED, TAPS and STEP over USB-UART at 115200 baud.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "The register map has STATE at 0x00, SEED 0x01, TAPS 0x02, ROLL 0x03, HISTORY 0x04, STEP 0x05, ROLLS 0x06 with the access and reset values of the registers section.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_register_access",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "Offsets 0x07 to 0x7F read 0.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_register_access",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "A read of STEP returns the steps left, 0 when idle.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_step_rate_and_readback",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "A SEED write ends any running burst.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_seed_ends_burst",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "A button press during a STEP burst causes no step.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_button_during_burst",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "The design ID reads as the string DICE.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_design_id",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "The design ID reads as the string DICE.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "The top module is named t1_lfsr_dice_top.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "Top-level ports carry the names of the board master XDC.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, DEBOUNCE_CYCLES and REFRESH_BITS are top-level parameters.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "DEBOUNCE_CYCLES defaults to 1000000.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "REFRESH_BITS defaults to 17.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "ROLLS wraps from 65535 to 0 at 16 bits.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_rolls_wrap",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "Writes to offsets 0x07 to 0x7F are ignored.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_register_access",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "Writes to RO registers are ignored.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_register_access",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-39",
+      "text": "A button press during a STEP burst causes no roll.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_button_during_burst",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-40",
+      "text": "A button press during a STEP burst is not held, so no step or roll follows when the burst ends.",
+      "method": "simulation",
+      "artefact": "t1_dice_bench.test_button_during_burst",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.lfsr[0]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_lfsr_step_algorithm",
+          "t1_dice_bench.test_button_roll"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.dice[0]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_button_debounce",
+          "t1_dice_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "timing.latency.roll_after_debounced_press"
+        ],
+        "tests": [
+          "t1_dice_bench.test_button_roll",
+          "t1_dice_bench.test_button_debounce"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.dice[1]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_button_roll",
+          "t1_dice_bench.test_zero_state_rule",
+          "t1_dice_bench.test_display_digits"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.display[0]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_display_digits"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.display[2]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_display_digits",
+          "t1_dice_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.display[1]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_display_digits"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.lfsr[1]",
+          "registers.map.TAPS"
+        ],
+        "tests": [
+          "t1_dice_bench.test_reset_values",
+          "t1_dice_bench.test_lfsr_step_algorithm"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "registers.map.SEED"
+        ],
+        "tests": [
+          "t1_dice_bench.test_seed_write",
+          "t1_dice_bench.test_register_access"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.lfsr[3]",
+          "timing.latency.steps"
+        ],
+        "tests": [
+          "t1_dice_bench.test_step_burst",
+          "t1_dice_bench.test_step_rate_and_readback"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "registers.map.ROLL"
+        ],
+        "tests": [
+          "t1_dice_bench.test_step_burst",
+          "t1_dice_bench.test_lfsr_step_algorithm"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "behaviour.lfsr[4]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_seed_write",
+          "t1_dice_bench.test_zero_state_rule",
+          "t1_dice_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.lfsr[2]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_seed_write"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "registers.map.STATE"
+        ],
+        "tests": [
+          "t1_dice_bench.test_zero_state_rule"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "behaviour.lfsr[5]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_taps_zero_robustness"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "behaviour.dice[2]",
+          "registers.map.HISTORY"
+        ],
+        "tests": [
+          "t1_dice_bench.test_button_roll"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "registers.map.ROLLS"
+        ],
+        "tests": [
+          "t1_dice_bench.test_button_roll",
+          "t1_dice_bench.test_rolls_wrap"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "t1_dice_bench.test_reset_values",
+          "t1_dice_bench.test_reset_during_burst"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "registers.map.SEED"
+        ],
+        "tests": [
+          "t1_dice_bench.test_reset_values",
+          "t1_dice_bench.test_reset_during_burst"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "registers.map.STEP"
+        ],
+        "tests": [
+          "t1_dice_bench.test_reset_during_burst"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "behaviour.display[2]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_reset_values",
+          "t1_dice_bench.test_reset_during_burst"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "t1_dice_bench.test_reset_during_burst"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.shell[0]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_button_roll",
+          "t1_dice_bench.test_reset_values",
+          "t1_dice_bench.test_design_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "behaviour.shell[0]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_register_access"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [
+          "registers.map.STATE",
+          "registers.map.SEED",
+          "registers.map.TAPS",
+          "registers.map.ROLL",
+          "registers.map.HISTORY",
+          "registers.map.STEP",
+          "registers.map.ROLLS"
+        ],
+        "tests": [
+          "t1_dice_bench.test_register_access",
+          "t1_dice_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "t1_dice_bench.test_register_access"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [
+          "registers.map.STEP"
+        ],
+        "tests": [
+          "t1_dice_bench.test_step_rate_and_readback",
+          "t1_dice_bench.test_step_burst"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "behaviour.lfsr[2]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_seed_ends_burst"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [
+          "behaviour.dice[3]",
+          "behaviour.dice[4]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_button_during_burst"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "behaviour.shell[2]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_design_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [
+          "behaviour.shell[0]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [
+          "behaviour.shell[0]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-33",
+        "spec": [
+          "behaviour.shell[0]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-34",
+        "spec": [
+          "behaviour.dice[0]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_button_debounce"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-35",
+        "spec": [
+          "behaviour.display[1]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_display_digits"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-36",
+        "spec": [
+          "behaviour.dice[2]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_rolls_wrap"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-37",
+        "spec": [
+          "behaviour.shell[1]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_register_access"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-38",
+        "spec": [
+          "behaviour.shell[1]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_register_access"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-39",
+        "spec": [
+          "behaviour.dice[3]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_button_during_burst"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-40",
+        "spec": [
+          "behaviour.dice[3]"
+        ],
+        "tests": [
+          "t1_dice_bench.test_button_during_burst"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

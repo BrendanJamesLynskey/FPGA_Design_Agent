@@ -1,14 +1,15 @@
 # Sixteen-switch debounce bank
 
-I want all sixteen slide switches of the Nexys A7-100T cleaned up, each on its own.
+I want sixteen inputs of the Nexys A7-100T cleaned up, each on its own: the fifteen slide switches SW[15:1]
+and the centre button BTNC. Treat BTNC as input 0 and SW[k] as input k, so the inputs are numbered 0 to 15.
 
-- Every switch is synchronised and debounced separately: a switch's clean level only changes once the switch
+- Every input is synchronised and debounced separately: an input's clean level only changes once the input
   has stayed at the new level for the whole debounce time; anything shorter is noise and is ignored completely,
   however it lines up with anything else.
 - LED[15:0] show the sixteen clean levels.
-- For each switch, count how many times its clean level has changed (a small counter per switch is enough).
-- Keep a register of sticky edge flags, one per switch, that I clear by writing ones to it. I want to choose, per
-  switch, whether rising edges, falling edges or both set the flag.
+- For each input, count how many times its clean level has changed (a small counter per switch is enough).
+- Keep a register of sticky edge flags, one per input, that I clear by writing ones to it. I want to choose, per
+  input, whether rising edges, falling edges or both set the flag.
 - CPU_RESETN resets everything.
 - Over the test shell (USB-UART, 115200 baud) I can read the clean levels, the counts and the edge flags, clear
   them, and set the edge selection. The design ID is "DBNK".

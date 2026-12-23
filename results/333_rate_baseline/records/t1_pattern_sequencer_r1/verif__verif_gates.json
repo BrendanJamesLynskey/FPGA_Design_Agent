@@ -1,0 +1,1052 @@
+{
+  "design": "t1_pattern_sequencer_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "pseq_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "31/31",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 90,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 75,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat) [testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet [testplan asked 60%, the floor is 70% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 60%, the floor is 70% (flow/verif_floors.yaml)"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-18:hardware=pending",
+            "REQ-21:hardware=pending",
+            "REQ-23:hardware=pending",
+            "REQ-25:hardware=pending",
+            "REQ-26:hardware=pending",
+            "REQ-27:hardware=pending",
+            "REQ-28:hardware=pending",
+            "REQ-32:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "The sequencer stores 16 entries, each with a 16-bit PATTERN.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_entry_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "Each entry stores an 8-bit DUR counted in ticks of TICK_CYCLES clocks.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_entry_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "DUR = 0 gives a step duration of 256 ticks.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_dur_zero_256",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "Each entry is shown for DUR ticks of TICK_CYCLES clocks.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_playback_loop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "A LENGTH write of 1 to 16 sets the number of entries played.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_length_reg",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "A LENGTH write of 0 or 17 to 31 is ignored.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_length_reg",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "A LENGTH write of 0 or 17 to 31 is ignored.",
+      "method": "formal",
+      "artefact": "pseq_bench.test_length_reg",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the ignored LENGTH writes are checked by directed simulation against the model): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "A changed LENGTH takes effect at the next entry end.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_length_midrun",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "In loop mode the sequence returns to entry 0 after the last entry.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_playback_loop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "In loop mode LOOPS increments by 1 at the end of the last entry.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_playback_loop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "In one-shot mode LOOPS increments by 1 at the end of the last entry.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_oneshot_done_restart",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "In one-shot mode playback stops with DONE = 1 after the last entry.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_oneshot_done_restart",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "A CTRL write with RUN = 1 while idle sets INDEX to 0.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_stop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "A CTRL write with RUN = 1 while idle sets INDEX to 0.",
+      "method": "formal",
+      "artefact": "pseq_bench.test_stop",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so START-from-idle setting INDEX to 0 is checked by directed simulation against the model): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "A CTRL write with RUN = 1 while running does not restart the show from entry 0.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_start_while_running",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "A START does not clear LOOPS.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_oneshot_done_restart",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "A CTRL write with RUN = 0 sets RUN, PAUSED and DONE to 0.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_stop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "A CTRL write with RUN = 0 sets LED to 0.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_stop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "BTNC is accepted only after DEBOUNCE_CYCLES stable clocks.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_pause_debounce",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "BTNC is accepted only after DEBOUNCE_CYCLES stable clocks.",
+      "method": "formal",
+      "artefact": "pseq_bench.test_pause_debounce",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the debounce window is checked by directed simulation with short, bouncing and long presses): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "Each debounced BTNC press toggles PAUSED while RUN is 1 and DONE is 0.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_pause_debounce",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "Each debounced BTNC press toggles PAUSED while RUN is 1 and DONE is 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "A pattern write to the entry being shown changes LED 1 clock after the write is accepted.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_live_edit",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "CPU_RESETN is active-low, asserted asynchronously, released synchronously to CLK100MHZ.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_reset_async_glitch",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "CPU_RESETN is active-low, asserted asynchronously, released synchronously to CLK100MHZ.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "Reset sets RUN, PAUSED and DONE to 0.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "Reset sets RUN, PAUSED and DONE to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "Reset sets ONESHOT to 0, LENGTH to 4, INDEX to 0 and LOOPS to 0.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "Reset sets LED to 0.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "Reset sets LED to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "Reset leaves the sixteen entries unchanged, they power up 0.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "The shell writes ENTRY0 to ENTRY15 PATTERN and DUR over UART at 115200 baud.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_entry_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "The shell writes ENTRY0 to ENTRY15 PATTERN and DUR over UART at 115200 baud.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "The shell writes LENGTH at offset 0x01 and CTRL at offset 0x00 with ONESHOT in bit 1.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_start_while_running",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "The shell writes LENGTH at offset 0x01 and CTRL at offset 0x00 with ONESHOT in bit 1.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "STATUS at offset 0x03 reads RUN in bit 0, PAUSED in bit 1, DONE in bit 2.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_oneshot_done_restart",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "STATUS at offset 0x03 reads RUN in bit 0, PAUSED in bit 1, DONE in bit 2.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "INDEX at offset 0x02 reads the entry playing in bits 3 to 0.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_stop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "INDEX at offset 0x02 reads the entry playing in bits 3 to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "LOOPS at offset 0x04 reads the 16-bit count of passes completed.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_oneshot_done_restart",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "Offsets 0x05-0x0F and 0x20-0x7F read 0.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_unmapped_and_ro",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "A write to an unmapped offset changes no register.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_unmapped_and_ro",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "A write to an RO register changes no register.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_unmapped_and_ro",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "The design ID reads as PSEQ.",
+      "method": "simulation",
+      "artefact": "pseq_bench.test_powerup_and_id",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "The design ID reads as PSEQ.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "The top module is named t1_pattern_sequencer_top.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "The top module has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, DEBOUNCE_CYCLES, TICK_CYCLES.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "TIMEOUT_CYCLES is 100000.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "Port names match the board master XDC.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "The design meets timing at 100 MHz with worst setup slack of 0 ns or more.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.playback[0]"
+        ],
+        "tests": [
+          "pseq_bench.test_powerup_and_id",
+          "pseq_bench.test_entry_rw",
+          "pseq_bench.test_playback_loop",
+          "pseq_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.playback[0]",
+          "registers.map.ENTRY0"
+        ],
+        "tests": [
+          "pseq_bench.test_entry_rw",
+          "pseq_bench.test_playback_loop",
+          "pseq_bench.test_powerup_and_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.playback[1]"
+        ],
+        "tests": [
+          "pseq_bench.test_dur_zero_256"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.playback[4]",
+          "timing.latency.step_advance"
+        ],
+        "tests": [
+          "pseq_bench.test_playback_loop",
+          "pseq_bench.test_dur_zero_256",
+          "pseq_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.playback[2]",
+          "registers.map.LENGTH"
+        ],
+        "tests": [
+          "pseq_bench.test_length_reg",
+          "pseq_bench.test_length_midrun"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.playback[2]"
+        ],
+        "tests": [
+          "pseq_bench.test_length_reg",
+          "pseq_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.playback[3]"
+        ],
+        "tests": [
+          "pseq_bench.test_length_midrun"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.playback[9]"
+        ],
+        "tests": [
+          "pseq_bench.test_playback_loop",
+          "pseq_bench.test_length_midrun"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.playback[9]"
+        ],
+        "tests": [
+          "pseq_bench.test_playback_loop",
+          "pseq_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.playback[10]"
+        ],
+        "tests": [
+          "pseq_bench.test_oneshot_done_restart",
+          "pseq_bench.test_dur_zero_256"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.playback[10]"
+        ],
+        "tests": [
+          "pseq_bench.test_oneshot_done_restart",
+          "pseq_bench.test_dur_zero_256"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "behaviour.playback[5]",
+          "timing.latency.start"
+        ],
+        "tests": [
+          "pseq_bench.test_stop",
+          "pseq_bench.test_playback_loop"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.playback[6]"
+        ],
+        "tests": [
+          "pseq_bench.test_start_while_running"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "behaviour.playback[8]"
+        ],
+        "tests": [
+          "pseq_bench.test_oneshot_done_restart",
+          "pseq_bench.test_start_while_running"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "behaviour.playback[7]"
+        ],
+        "tests": [
+          "pseq_bench.test_stop",
+          "pseq_bench.test_oneshot_done_restart"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "behaviour.playback[7]"
+        ],
+        "tests": [
+          "pseq_bench.test_stop"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "behaviour.pause[0]"
+        ],
+        "tests": [
+          "pseq_bench.test_pause_debounce"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "behaviour.pause[1]",
+          "behaviour.pause[2]"
+        ],
+        "tests": [
+          "pseq_bench.test_pause_debounce",
+          "pseq_bench.test_oneshot_done_restart"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "behaviour.live_edit[0]",
+          "timing.latency.live_edit"
+        ],
+        "tests": [
+          "pseq_bench.test_live_edit"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "pseq_bench.test_reset_async_glitch",
+          "pseq_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "behaviour.reset[0]"
+        ],
+        "tests": [
+          "pseq_bench.test_reset_behaviour",
+          "pseq_bench.test_reset_async_glitch",
+          "pseq_bench.test_powerup_and_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "behaviour.reset[0]"
+        ],
+        "tests": [
+          "pseq_bench.test_reset_behaviour",
+          "pseq_bench.test_powerup_and_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.reset[0]"
+        ],
+        "tests": [
+          "pseq_bench.test_reset_behaviour",
+          "pseq_bench.test_reset_async_glitch",
+          "pseq_bench.test_powerup_and_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "behaviour.reset[1]"
+        ],
+        "tests": [
+          "pseq_bench.test_reset_behaviour",
+          "pseq_bench.test_powerup_and_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [
+          "behaviour.shell[0]",
+          "registers.map.ENTRY0"
+        ],
+        "tests": [
+          "pseq_bench.test_entry_rw",
+          "pseq_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "registers.map.CTRL"
+        ],
+        "tests": [
+          "pseq_bench.test_length_reg",
+          "pseq_bench.test_start_while_running",
+          "pseq_bench.test_oneshot_done_restart"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "pseq_bench.test_oneshot_done_restart",
+          "pseq_bench.test_pause_debounce",
+          "pseq_bench.test_stop"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "registers.map.INDEX"
+        ],
+        "tests": [
+          "pseq_bench.test_stop",
+          "pseq_bench.test_length_midrun",
+          "pseq_bench.test_oneshot_done_restart"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [
+          "registers.map.LOOPS"
+        ],
+        "tests": [
+          "pseq_bench.test_playback_loop",
+          "pseq_bench.test_oneshot_done_restart",
+          "pseq_bench.test_dur_zero_256"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "behaviour.shell[2]",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "pseq_bench.test_unmapped_and_ro",
+          "pseq_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [
+          "behaviour.shell[2]",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "pseq_bench.test_unmapped_and_ro",
+          "pseq_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-38",
+        "spec": [
+          "behaviour.shell[2]"
+        ],
+        "tests": [
+          "pseq_bench.test_unmapped_and_ro",
+          "pseq_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [
+          "behaviour.shell[1]"
+        ],
+        "tests": [
+          "pseq_bench.test_powerup_and_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-33",
+        "spec": [],
+        "tests": [
+          "pseq_bench.test_structural_top_and_ports"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-34",
+        "spec": [],
+        "tests": [
+          "pseq_bench.test_structural_top_and_ports"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-35",
+        "spec": [],
+        "tests": [
+          "pseq_bench.test_structural_top_and_ports"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-36",
+        "spec": [],
+        "tests": [
+          "pseq_bench.test_structural_top_and_ports"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-37",
+        "spec": [],
+        "tests": [
+          "pseq_bench.test_playback_loop"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

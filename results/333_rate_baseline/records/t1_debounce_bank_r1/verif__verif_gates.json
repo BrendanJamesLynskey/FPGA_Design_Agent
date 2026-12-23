@@ -1,0 +1,813 @@
+{
+  "design": "t1_debounce_bank_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "debounce_bank_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "28/28",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 90,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 75,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat) [testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet [testplan asked 60%, the floor is 70% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 60%, the floor is 70% (flow/verif_floors.yaml)"
+        },
+        "cdc_structure_clean": {
+          "value": "missing",
+          "threshold": "no unsafe crossing",
+          "pass": false,
+          "why": "no structural CDC result: build the design through the post-synthesis stage (flow/build.tcl writes cdc_paths_synth.rpt) and pass its gates.json as --gates"
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-01:hardware=pending",
+            "REQ-02:hardware=pending",
+            "REQ-03:hardware=pending",
+            "REQ-13:hardware=pending",
+            "REQ-15:hardware=pending",
+            "REQ-16:hardware=pending",
+            "REQ-17:hardware=pending",
+            "REQ-18:hardware=pending",
+            "REQ-19:analysis=pending",
+            "REQ-20:analysis=pending",
+            "REQ-21:hardware=pending",
+            "REQ-25:analysis=pending",
+            "REQ-26:analysis=pending",
+            "REQ-27:analysis=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "The design has 16 inputs numbered 0 to 15.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_input_mapping",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "The design has 16 inputs numbered 0 to 15.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "Input 0 is BTNC.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_input_mapping",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "Input 0 is BTNC.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Input k is SW[k] for k 1 to 15.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_input_mapping",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Input k is SW[k] for k 1 to 15.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "Each input has its own 2-flop synchroniser.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_latency",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "Each input has its own debounce counter.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_independence",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "A clean level changes only after the synchronised input has held the new level for DEBOUNCE_CYCLES consecutive clocks.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_debounce_boundary",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "A clean level changes only after the synchronised input has held the new level for DEBOUNCE_CYCLES consecutive clocks.",
+      "method": "formal",
+      "artefact": "debounce_bank_bench.test_debounce_boundary",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the bounded proof is replaced by directed boundary tests (D-1 versus D clocks, both directions) plus cycle-exact comparison with the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "A pulse shorter than DEBOUNCE_CYCLES clocks never changes the clean level, whatever its alignment with other inputs.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_independence",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "A pulse shorter than DEBOUNCE_CYCLES clocks never changes the clean level, whatever its alignment with other inputs.",
+      "method": "formal",
+      "artefact": "debounce_bank_bench.test_independence",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the bounded proof is replaced by short pulses driven against another input at every alignment, with every-clock LED comparison against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "Each input has an 8-bit counter COUNT[k] that increments by 1 on each change of its clean level.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_counters_wrap",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "COUNT[k] wraps from 255 to 0.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_counters_wrap",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "EDGES bit k is set by a rising clean edge on input k when RISE_EN bit k is 1.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_edges_select",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "EDGES bit k is set by a falling clean edge on input k when FALL_EN bit k is 1.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_edges_select",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "Writing a 1 to EDGES bit k clears bit k, other bits stay unchanged.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_edges_select",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "Writing a 1 to EDGES bit k clears bit k, other bits stay unchanged.",
+      "method": "formal",
+      "artefact": "debounce_bank_bench.test_edges_select",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the bounded proof is replaced by directed write-1-to-clear tests that check the other bits stay unchanged.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "CPU_RESETN low clears the levels to 0, EDGES to 0, every count to 0, RISE_EN to 0xFFFF, FALL_EN to 0x0000.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_reset_mid_activity",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "CPU_RESETN low clears the levels to 0, EDGES to 0, every count to 0, RISE_EN to 0xFFFF, FALL_EN to 0x0000.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "A switch already up at reset gives a rising edge DEBOUNCE_CYCLES clocks after reset.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_reset_up_switch",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "The test shell at 115200 baud reads LEVEL, COUNT0..COUNT3 and EDGES.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_shell_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "The test shell at 115200 baud reads LEVEL, COUNT0..COUNT3 and EDGES.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "The test shell clears EDGES bits by writing ones.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_edges_select",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "The test shell clears EDGES bits by writing ones.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "The test shell writes RISE_EN and FALL_EN.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_shell_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "The test shell writes RISE_EN and FALL_EN.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "The design ID reads as the ASCII string DBNK.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_shell_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "The design ID reads as the ASCII string DBNK.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "The top module is named t1_debounce_bank_top.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "The top module has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, DEBOUNCE_CYCLES.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "LED[15:0] show the sixteen clean levels.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_input_mapping",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "LED[15:0] show the sixteen clean levels.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "The register map is LEVEL 0x00, EDGES 0x01, RISE_EN 0x02, FALL_EN 0x03, COUNT0 0x04, COUNT1 0x05, COUNT2 0x06, COUNT3 0x07.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_reset_defaults",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "Offsets 0x08-0x7F read 0, writes to them and to LEVEL are ignored.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_unmapped",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "Any write to COUNT0, COUNT1, COUNT2 or COUNT3 clears its four counters.",
+      "method": "simulation",
+      "artefact": "debounce_bank_bench.test_count_clear",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "The ports are CLK100MHZ, CPU_RESETN, SW[15:0], BTNC, LED[15:0], UART_TXD_IN, UART_RXD_OUT with the stated directions.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "DEBOUNCE_CYCLES defaults to 2000000 clocks.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "The design meets timing at 100 MHz on CLK100MHZ.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pending",
+      "detail": "gate post_route:setup has not run yet (post_route stage not run: no value)",
+      "awaiting": true
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.inputs[0]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_input_mapping"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.inputs[0]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_input_mapping"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.inputs[0]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_input_mapping"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.inputs[1]",
+          "timing.latency.synchroniser"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_latency"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.debounce[2]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_independence"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.debounce[0]",
+          "timing.latency.clean_change"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_debounce_boundary",
+          "debounce_bank_bench.test_latency",
+          "debounce_bank_bench.test_random_activity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.debounce[1]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_debounce_boundary",
+          "debounce_bank_bench.test_independence",
+          "debounce_bank_bench.test_random_activity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.counters[0]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_counters_wrap",
+          "debounce_bank_bench.test_count_clear",
+          "debounce_bank_bench.test_random_activity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.counters[0]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_counters_wrap"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.edge_flags[0]",
+          "behaviour.edge_flags[2]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_edges_select",
+          "debounce_bank_bench.test_random_activity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.edge_flags[0]",
+          "behaviour.edge_flags[2]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_edges_select",
+          "debounce_bank_bench.test_random_activity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "behaviour.edge_flags[1]",
+          "timing.latency.flag_set"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_edges_select",
+          "debounce_bank_bench.test_random_activity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_reset_defaults",
+          "debounce_bank_bench.test_reset_mid_activity",
+          "debounce_bank_bench.test_reset_up_switch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "behaviour.debounce[3]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_reset_up_switch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "behaviour.shell[0]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_shell_regs",
+          "debounce_bank_bench.test_random_activity"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "behaviour.shell[0]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_edges_select",
+          "debounce_bank_bench.test_shell_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "behaviour.shell[0]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_edges_select",
+          "debounce_bank_bench.test_shell_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "behaviour.shell[1]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_reset_defaults",
+          "debounce_bank_bench.test_shell_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "behaviour.outputs[0]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_input_mapping",
+          "debounce_bank_bench.test_latency"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "registers.map.LEVEL",
+          "registers.map.EDGES",
+          "registers.map.RISE_EN",
+          "registers.map.FALL_EN",
+          "registers.map.COUNT0",
+          "registers.map.COUNT1",
+          "registers.map.COUNT2",
+          "registers.map.COUNT3"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_reset_defaults",
+          "debounce_bank_bench.test_unmapped",
+          "debounce_bank_bench.test_shell_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.shell[2]",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_unmapped"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "behaviour.counters[1]"
+        ],
+        "tests": [
+          "debounce_bank_bench.test_count_clear",
+          "debounce_bank_bench.test_random_activity"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

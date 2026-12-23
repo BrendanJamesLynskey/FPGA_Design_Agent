@@ -1,0 +1,221 @@
+schema: fpga-design-agent/testplan/v0
+design: p5_async_fifo_r2
+spec: runs/20261221-085230-8308/p5_async_fifo_r2/spec.yaml
+model: runs/20261221-085230-8308/p5_async_fifo_r2/model.py
+bench:
+  modules:
+  - p5_async_fifo_bench
+  dir: runs/20261221-085230-8308/p5_async_fifo_r2/tests
+checkers: runs/20261221-085230-8308/p5_async_fifo_r2/verif/checkers
+formal_dir: runs/20261221-085230-8308/p5_async_fifo_r2/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 90
+  toggle_pct: 70
+  mutation_score_pct: 70
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+
+requirements:
+- id: REQ-04
+  spec: ["behaviour.writer[0]"]
+  tests: [p5_async_fifo_bench.test_fast_reader_run, p5_async_fifo_bench.test_random_traffic]
+- id: REQ-05
+  spec: []
+  tests: [p5_async_fifo_bench.test_fast_reader_run]
+- id: REQ-37
+  spec: []
+  tests: [p5_async_fifo_bench.test_fast_reader_run, p5_async_fifo_bench.test_async_reset]
+- id: REQ-06
+  spec: ["behaviour.reader[0]"]
+  tests: [p5_async_fifo_bench.test_fast_reader_run, p5_async_fifo_bench.test_slow_read_fill]
+- id: REQ-07
+  spec: ["behaviour.reader[1]"]
+  tests: [p5_async_fifo_bench.test_fast_reader_run, p5_async_fifo_bench.test_inject]
+- id: REQ-08
+  spec: ["behaviour.writer[2]"]
+  tests: [p5_async_fifo_bench.test_slow_read_fill, p5_async_fifo_bench.test_random_traffic]
+- id: REQ-09
+  spec: ["behaviour.reader[2]"]
+  tests: [p5_async_fifo_bench.test_fast_reader_run, p5_async_fifo_bench.test_random_traffic]
+- id: REQ-10
+  spec: ["behaviour.writer[1]"]
+  tests: [p5_async_fifo_bench.test_slow_read_fill, p5_async_fifo_bench.test_snapshot_atomic]
+- id: REQ-11
+  spec: ["behaviour.control[1]"]
+  tests: [p5_async_fifo_bench.test_slow_read_fill, p5_async_fifo_bench.test_random_traffic]
+- id: REQ-52
+  spec: []
+  tests: [p5_async_fifo_bench.test_slow_read_fill, p5_async_fifo_bench.test_fast_reader_run]
+- id: REQ-35
+  spec: []
+  tests: [p5_async_fifo_bench.test_slow_read_fill]
+- id: REQ-36
+  spec: []
+  tests: [p5_async_fifo_bench.test_fast_reader_run, p5_async_fifo_bench.test_inject]
+- id: REQ-12
+  spec: ["behaviour.reader[3]"]
+  tests: [p5_async_fifo_bench.test_slow_read_fill]
+- id: REQ-13
+  spec: ["behaviour.reader[4]"]
+  tests: [p5_async_fifo_bench.test_inject, p5_async_fifo_bench.test_random_traffic]
+- id: REQ-20
+  spec: []
+  tests: [p5_async_fifo_bench.test_inject]
+- id: REQ-14
+  spec: ["behaviour.control[2]", "registers.map.SNAPSHOT", "timing.latency.snapshot"]
+  tests: [p5_async_fifo_bench.test_snapshot_atomic]
+- id: REQ-15
+  spec: []
+  tests: [p5_async_fifo_bench.test_counter_wrap]
+- id: REQ-16
+  spec: ["registers.map.WORDS_W", "registers.map.WORDS_R", "registers.map.DATA_ERRS", "registers.map.OVERFLOWS", "registers.map.UNDERFLOWS", "registers.map.STALL_W", "registers.map.OCC_MAX"]
+  tests: [p5_async_fifo_bench.test_fast_reader_run, p5_async_fifo_bench.test_slow_read_fill, p5_async_fifo_bench.test_unmapped_and_ro_writes]
+- id: REQ-17
+  spec: ["registers.map.CTRL"]
+  tests: [p5_async_fifo_bench.test_fast_reader_run, p5_async_fifo_bench.test_clear, p5_async_fifo_bench.test_inject]
+- id: REQ-18
+  spec: []
+  tests: [p5_async_fifo_bench.test_clear]
+- id: REQ-53
+  spec: ["behaviour.control[0]"]
+  tests: [p5_async_fifo_bench.test_clear]
+- id: REQ-19
+  spec: []
+  tests: [p5_async_fifo_bench.test_clear]
+- id: REQ-25
+  spec: []
+  tests: [p5_async_fifo_bench.test_reset_and_identity, p5_async_fifo_bench.test_register_timing]
+- id: REQ-26
+  spec: ["behaviour.register_port[0]", "timing.latency.register_write"]
+  tests: [p5_async_fifo_bench.test_register_timing]
+- id: REQ-27
+  spec: ["timing.latency.register_read"]
+  tests: [p5_async_fifo_bench.test_register_timing]
+- id: REQ-41
+  spec: []
+  tests: [p5_async_fifo_bench.test_register_timing]
+- id: REQ-28
+  spec: ["registers.unmapped"]
+  tests: [p5_async_fifo_bench.test_unmapped_and_ro_writes]
+- id: REQ-42
+  spec: []
+  tests: [p5_async_fifo_bench.test_unmapped_and_ro_writes, p5_async_fifo_bench.test_random_traffic]
+- id: REQ-29
+  spec: ["registers.map.ID"]
+  tests: [p5_async_fifo_bench.test_reset_and_identity]
+- id: REQ-30
+  spec: ["registers.map.BUILD", "behaviour.register_port[1]"]
+  tests: [p5_async_fifo_bench.test_reset_and_identity]
+- id: REQ-31
+  spec: ["registers.map.SCRATCH"]
+  tests: [p5_async_fifo_bench.test_register_timing]
+- id: REQ-43
+  spec: []
+  tests: [p5_async_fifo_bench.test_reset_and_identity, p5_async_fifo_bench.test_async_reset]
+- id: REQ-32
+  spec: ["behaviour.pins[1]"]
+  tests: [p5_async_fifo_bench.test_fast_reader_run, p5_async_fifo_bench.test_inject]
+- id: REQ-33
+  spec: ["behaviour.pins[0]"]
+  tests: [p5_async_fifo_bench.test_reset_and_identity, p5_async_fifo_bench.test_random_traffic]
+- id: REQ-44
+  spec: ["behaviour.reset[0]", "reset"]
+  tests: [p5_async_fifo_bench.test_async_reset]
+- id: REQ-45
+  spec: []
+  tests: [p5_async_fifo_bench.test_async_reset]
+- id: REQ-46
+  spec: ["behaviour.reset[1]"]
+  tests: [p5_async_fifo_bench.test_reset_and_identity, p5_async_fifo_bench.test_async_reset]
+- id: REQ-47
+  spec: []
+  tests: [p5_async_fifo_bench.test_async_reset]
+- id: REQ-48
+  spec: []
+  tests: [p5_async_fifo_bench.test_async_reset, p5_async_fifo_bench.test_clear]
+- id: REQ-50
+  spec: []
+  tests: [p5_async_fifo_bench.test_reset_and_identity, p5_async_fifo_bench.test_async_reset]
+
+proof:
+- {requirement: REQ-01, method: analysis, artefact: "post_route:setup"}
+- {requirement: REQ-02, method: analysis, artefact: "post_route:setup"}
+- {requirement: REQ-03, method: analysis, artefact: "post_route:setup"}
+- {requirement: REQ-23, method: analysis, artefact: "post_route:setup"}
+- {requirement: REQ-39, method: analysis, artefact: "post_route:setup"}
+- {requirement: REQ-40, method: analysis, artefact: "post_route:setup"}
+- {requirement: REQ-24, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-32, method: analysis, artefact: "post_route:setup"}
+- {requirement: REQ-34, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-49, method: analysis, artefact: "post_route:setup"}
+- {requirement: REQ-51, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-35, method: simulation, artefact: p5_async_fifo_bench.test_slow_read_fill}
+- {requirement: REQ-35, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-36, method: simulation, artefact: p5_async_fifo_bench.test_fast_reader_run}
+- {requirement: REQ-36, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-33, method: simulation, artefact: p5_async_fifo_bench.test_reset_and_identity}
+- {requirement: REQ-33, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-45, method: simulation, artefact: p5_async_fifo_bench.test_async_reset}
+- {requirement: REQ-45, method: analysis, artefact: "post_route:setup"}
+- {requirement: REQ-50, method: simulation, artefact: p5_async_fifo_bench.test_reset_and_identity}
+- {requirement: REQ-50, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+- {requirement: REQ-04, method: simulation, artefact: p5_async_fifo_bench.test_fast_reader_run}
+- {requirement: REQ-05, method: simulation, artefact: p5_async_fifo_bench.test_fast_reader_run}
+- {requirement: REQ-37, method: simulation, artefact: p5_async_fifo_bench.test_async_reset}
+- {requirement: REQ-06, method: simulation, artefact: p5_async_fifo_bench.test_fast_reader_run}
+- {requirement: REQ-07, method: simulation, artefact: p5_async_fifo_bench.test_fast_reader_run}
+- {requirement: REQ-10, method: simulation, artefact: p5_async_fifo_bench.test_slow_read_fill}
+- {requirement: REQ-16, method: simulation, artefact: p5_async_fifo_bench.test_fast_reader_run}
+- {requirement: REQ-17, method: simulation, artefact: p5_async_fifo_bench.test_clear}
+- {requirement: REQ-18, method: simulation, artefact: p5_async_fifo_bench.test_clear}
+- {requirement: REQ-53, method: simulation, artefact: p5_async_fifo_bench.test_clear}
+- {requirement: REQ-19, method: simulation, artefact: p5_async_fifo_bench.test_clear}
+- {requirement: REQ-20, method: simulation, artefact: p5_async_fifo_bench.test_inject}
+- {requirement: REQ-25, method: simulation, artefact: p5_async_fifo_bench.test_register_timing}
+- {requirement: REQ-28, method: simulation, artefact: p5_async_fifo_bench.test_unmapped_and_ro_writes}
+- {requirement: REQ-42, method: simulation, artefact: p5_async_fifo_bench.test_unmapped_and_ro_writes}
+- {requirement: REQ-31, method: simulation, artefact: p5_async_fifo_bench.test_register_timing}
+- {requirement: REQ-43, method: simulation, artefact: p5_async_fifo_bench.test_reset_and_identity}
+- {requirement: REQ-47, method: simulation, artefact: p5_async_fifo_bench.test_async_reset}
+- {requirement: REQ-52, method: simulation, artefact: p5_async_fifo_bench.test_slow_read_fill}
+- {requirement: REQ-08, method: simulation, artefact: p5_async_fifo_bench.test_slow_read_fill}
+- {requirement: REQ-08, method: hardware, artefact: "uart_tests:soak_10min"}
+- {requirement: REQ-09, method: simulation, artefact: p5_async_fifo_bench.test_fast_reader_run}
+- {requirement: REQ-09, method: hardware, artefact: "uart_tests:soak_10min"}
+- {requirement: REQ-11, method: simulation, artefact: p5_async_fifo_bench.test_slow_read_fill}
+- {requirement: REQ-12, method: simulation, artefact: p5_async_fifo_bench.test_slow_read_fill}
+- {requirement: REQ-12, method: hardware, artefact: "uart_tests:slow_read"}
+- {requirement: REQ-13, method: simulation, artefact: p5_async_fifo_bench.test_inject}
+- {requirement: REQ-13, method: hardware, artefact: "uart_tests:inject"}
+- {requirement: REQ-14, method: simulation, artefact: p5_async_fifo_bench.test_snapshot_atomic}
+- {requirement: REQ-15, method: simulation, artefact: p5_async_fifo_bench.test_counter_wrap}
+- {requirement: REQ-26, method: simulation, artefact: p5_async_fifo_bench.test_register_timing}
+- {requirement: REQ-27, method: simulation, artefact: p5_async_fifo_bench.test_register_timing}
+- {requirement: REQ-41, method: simulation, artefact: p5_async_fifo_bench.test_register_timing}
+- {requirement: REQ-44, method: simulation, artefact: p5_async_fifo_bench.test_async_reset}
+- {requirement: REQ-46, method: simulation, artefact: p5_async_fifo_bench.test_async_reset}
+- {requirement: REQ-48, method: simulation, artefact: p5_async_fifo_bench.test_async_reset}
+- {requirement: REQ-21, method: hardware, artefact: "uart_tests:soak_10min"}
+- {requirement: REQ-38, method: hardware, artefact: "uart_tests:soak_10min"}
+- {requirement: REQ-22, method: hardware, artefact: "uart_tests:soak_10min"}
+- {requirement: REQ-29, method: simulation, artefact: p5_async_fifo_bench.test_reset_and_identity}
+- {requirement: REQ-29, method: hardware, artefact: "uart_tests:id_build"}
+- {requirement: REQ-30, method: hardware, artefact: "uart_tests:id_build"}
+
+replan:
+- {requirement: REQ-08, method: formal, replaced_by: simulation, artefact: p5_async_fifo_bench.test_slow_read_fill, why: "SymbiYosys is not installed, so the overflow property is checked by simulation with a full FIFO and random traffic."}
+- {requirement: REQ-09, method: formal, replaced_by: simulation, artefact: p5_async_fifo_bench.test_fast_reader_run, why: "SymbiYosys is not installed, so the underflow property is checked by simulation with a mostly empty FIFO."}
+- {requirement: REQ-11, method: formal, replaced_by: simulation, artefact: p5_async_fifo_bench.test_slow_read_fill, why: "SymbiYosys is not installed, so OCC_MAX <= 512 is checked by simulation with the FIFO driven full."}
+- {requirement: REQ-14, method: formal, replaced_by: simulation, artefact: p5_async_fifo_bench.test_snapshot_atomic, why: "SymbiYosys is not installed, so same-clock latching is checked by simulation (WORDS_W + STALL_W equals clocks since RUN in every snapshot)."}
+- {requirement: REQ-15, method: formal, replaced_by: simulation, artefact: p5_async_fifo_bench.test_counter_wrap, why: "SymbiYosys is not installed, so counter wrap is checked by simulation with a preloaded counter where the core exposes it; a 2^32 run is impossible in simulation."}
+- {requirement: REQ-26, method: formal, replaced_by: simulation, artefact: p5_async_fifo_bench.test_register_timing, why: "SymbiYosys is not installed, so the one-clock write effect is checked by simulation."}
+- {requirement: REQ-27, method: formal, replaced_by: simulation, artefact: p5_async_fifo_bench.test_register_timing, why: "SymbiYosys is not installed, so the 2-clock read latency is checked by simulation."}
+- {requirement: REQ-41, method: formal, replaced_by: simulation, artefact: p5_async_fifo_bench.test_register_timing, why: "SymbiYosys is not installed, so the h_rdata hold is checked by simulation."}
+- {requirement: REQ-44, method: formal, replaced_by: simulation, artefact: p5_async_fifo_bench.test_async_reset, why: "SymbiYosys is not installed, so asynchronous reset assert is checked by simulation (LED clears before any clock edge)."}
+- {requirement: REQ-46, method: formal, replaced_by: simulation, artefact: p5_async_fifo_bench.test_async_reset, why: "SymbiYosys is not installed, so the reset values are checked by simulation."}
+- {requirement: REQ-48, method: formal, replaced_by: simulation, artefact: p5_async_fifo_bench.test_async_reset, why: "SymbiYosys is not installed, so the empty FIFO after reset is checked by simulation (no stale words after reset)."}

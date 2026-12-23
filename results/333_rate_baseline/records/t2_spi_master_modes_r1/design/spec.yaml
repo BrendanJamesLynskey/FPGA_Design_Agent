@@ -1,0 +1,716 @@
+name: t2_spi_master_modes
+title: General-purpose SPI master on Pmod JB with test-shell registers
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t2_spi_master_modes_top
+clocks:
+- name: CLK100MHZ
+  frequency_mhz: 100
+  period_ns: 10
+  pin_role: board 100 MHz oscillator
+reset:
+  name: CPU_RESETN
+  pin: C12
+  polarity: active_low
+  asynchronous_assert: true
+  synchronous_release: true
+  note: board CPU RESET button; assertion is immediate (asynchronous), release is
+    synchronised to CLK100MHZ inside the design
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 100000
+  BUILD_STAMP: 0
+  DIV_RESET_CYCLES: 50
+  DIV_MIN_CYCLES: 2
+  DESIGN_ID: SPIM
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: 100 MHz clock
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: CPU reset button (active low)
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: USB-UART receive into FPGA (test shell host to FPGA)
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: USB-UART transmit out of FPGA (test shell FPGA to host)
+- name: JB1
+  direction: output
+  width: 1
+  board_pin_role: Pmod JB pin 1 - chip select (active low)
+- name: JB2
+  direction: output
+  width: 1
+  board_pin_role: Pmod JB pin 2 - MOSI
+- name: JB3
+  direction: input
+  width: 1
+  board_pin_role: Pmod JB pin 3 - MISO
+- name: JB4
+  direction: output
+  width: 1
+  board_pin_role: Pmod JB pin 4 - SCLK
+behaviour:
+  frame:
+  - Writing TXDATA while BUSY is 0 starts one frame.
+  - A frame shifts 8 bits when CTRL.W16 is 0 and 16 bits when CTRL.W16 is 1.
+  - For 8-bit frames TXDATA bits [7:0] are sent.
+  - Bit order is MSB first when CTRL.LSB is 0 and LSB first when CTRL.LSB is 1.
+  - The received bits are captured into RXDATA right-aligned and stay readable after
+    the frame, with [15:8] = 0 for 8-bit frames.
+  - CTRL (except CS_HOLD) and DIV are taken when a frame starts.
+  - Changing CTRL or DIV during a frame does not affect that frame.
+  modes:
+  - CTRL.CPOL selects the SCLK idle level (0 low, 1 high).
+  - CPHA 0 samples MISO on the first SCLK edge and changes MOSI on the second edge.
+  - CPHA 1 changes MOSI on the first SCLK edge and samples MISO on the second edge.
+  - All four combinations of CPOL and CPHA are selectable.
+  sclk:
+  - SCLK half period equals the DIV register value in CLK100MHZ cycles.
+  - A write of a value below 2 to DIV is ignored entirely and DIV keeps its old value.
+  - After reset DIV holds 50, giving a 1 MHz SCLK.
+  - The SCLK rate depends only on DIV.
+  chip_select:
+  - JB1 is high when idle.
+  - CS setup and CS hold are each one half period, which is DIV clocks.
+  - With CS_HOLD at 0 JB1 falls one half period before the first SCLK edge of a frame
+    and rises one half period after the last SCLK edge of that frame.
+  - With CS_HOLD at 1 JB1 stays low after the frame ends and across further frames.
+  - CS_HOLD is not latched at frame start.
+  - Clearing CS_HOLD to 0 while no frame is in progress releases JB1 high within 2
+    clocks of the CTRL write.
+  status:
+  - STATUS (offset 0x04) BUSY is 1 from the start of a frame until the frame has finished.
+  - STATUS DONE is set at the end of each frame.
+  - Writing 1 to STATUS DONE clears it and writing 0 leaves it unchanged.
+  - STATUS CS_ACTIVE is 1 while JB1 is low.
+  loopback:
+  - With CTRL.LOOP set to 1 the internal MISO input is the internal MOSI signal and
+    the JB3 pin is ignored.
+  - With CTRL.LOOP set to 0 the internal MISO input is the JB3 pin.
+  reset:
+  - CPU_RESETN asserts asynchronously and releases synchronously to CLK100MHZ.
+  - On reset every register returns to its reset value, no frame is in progress, JB1
+    is high, JB4 is low, and JB2 is low.
+  shell:
+  - All registers are reached through the test shell over the USB-UART (shell/PROTOCOL.md
+    version 1.0).
+  - Offsets 0x05 to 0x7F read 0 and writes to them are ignored.
+  - The design ID reads as SPIM.
+registers:
+  map:
+  - offset: 0
+    name: CTRL
+    access: RW
+    reset: 0
+    bits: '[0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames),
+      [4] CS_HOLD, [5] LOOP; [31:6] read 0'
+  - offset: 1
+    name: DIV
+    access: RW
+    reset: 50
+    bits: '[15:0] SCLK half period in clocks (>= 2); writes below 2 ignored; [31:16]
+      read 0'
+  - offset: 2
+    name: TXDATA
+    access: RW
+    reset: 0
+    bits: '[15:0] the last accepted frame data; a write while idle starts a frame;
+      [31:16] read 0'
+  - offset: 3
+    name: RXDATA
+    access: RO
+    reset: 0
+    bits: '[15:0] the last received frame, right-aligned ([15:8] = 0 for 8-bit frames);
+      [31:16] 0'
+timing:
+  sclk_half_period: DIV register value in CLK100MHZ cycles (default 50, 1 MHz SCLK)
+  latency:
+    tx_write_to_cs_low: 1 to 2 CLK100MHZ cycles after the TXDATA write (to be confirmed
+      in design)
+    cs_setup: DIV CLK100MHZ cycles from JB1 falling to the first SCLK edge
+    cs_hold: DIV CLK100MHZ cycles from the last SCLK edge to JB1 rising
+    cs_hold_clear: at most 2 CLK100MHZ cycles from the CTRL write clearing CS_HOLD
+      to JB1 high while idle
+    frame_length: WIDTH x 2 x DIV CLK100MHZ cycles of SCLK activity
+resources_expected:
+  luts: under 600
+  ffs: under 600
+  bram: 0
+  dsp: 0
+assumptions:
+- assumption: JB3 is a 3.3 V LVCMOS input and is synchronised with two flip-flops
+    before use.
+  reason: MISO is asynchronous to CLK100MHZ.
+- assumption: A TXDATA write while busy is ignored.
+  reason: The request does not define overlapping starts and ignoring is the safe
+    choice.
+- assumption: Setting DONE and writing 1 to clear on the same cycle leaves DONE set.
+  reason: A new completion must not be lost.
+- assumption: BUILD_STAMP defaults to 0.
+  reason: The customer left BUILD_STAMP unspecified.
+- assumption: No extra gap is inserted between frames when CS_HOLD is set.
+  reason: The customer did not specify a gap length.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: The top module is named t2_spi_master_modes_top.
+  from:
+  - CUST-15
+  - CUST-24
+  proof:
+  - analysis
+- id: REQ-02
+  text: The top module exposes the ports CLK100MHZ, CPU_RESETN, UART_TXD_IN, UART_RXD_OUT,
+    JB1, JB2, JB3, JB4.
+  from:
+  - CUST-15
+  proof:
+  - analysis
+- id: REQ-03
+  text: The top module has the parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP.
+  from:
+  - CUST-15
+  proof:
+  - analysis
+- id: REQ-04
+  text: CLKS_PER_BIT is 868.
+  from:
+  - CUST-26
+  - CUST-28
+  proof:
+  - analysis
+- id: REQ-05
+  text: TIMEOUT_CYCLES is 100000.
+  from:
+  - CUST-26
+  - CUST-28
+  proof:
+  - analysis
+- id: REQ-06
+  text: JB1 drives chip select, active low.
+  from:
+  - CUST-02
+  proof:
+  - simulation
+  - hardware
+- id: REQ-07
+  text: JB2 drives MOSI.
+  from:
+  - CUST-02
+  proof:
+  - simulation
+  - hardware
+- id: REQ-08
+  text: JB3 is the MISO input.
+  from:
+  - CUST-02
+  proof:
+  - simulation
+  - hardware
+- id: REQ-09
+  text: JB4 drives SCLK.
+  from:
+  - CUST-02
+  proof:
+  - simulation
+  - hardware
+- id: REQ-10
+  text: CPOL is selectable in CTRL bit [0].
+  from:
+  - CUST-01
+  - CUST-03
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-52
+  text: CPHA is selectable in CTRL bit [1].
+  from:
+  - CUST-01
+  - CUST-03
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-11
+  text: In each of the four SPI modes JB4 idles at the CPOL level.
+  from:
+  - CUST-03
+  proof:
+  - simulation
+- id: REQ-12
+  text: In each of the four SPI modes MISO is sampled on the edge defined by CPHA.
+  from:
+  - CUST-03
+  proof:
+  - simulation
+- id: REQ-53
+  text: In each of the four SPI modes MOSI is changed on the edge defined by CPHA.
+  from:
+  - CUST-03
+  proof:
+  - simulation
+- id: REQ-13
+  text: Frames are sent MSB first when CTRL.LSB is 0.
+  from:
+  - CUST-03
+  proof:
+  - simulation
+- id: REQ-14
+  text: Frames are sent LSB first when CTRL.LSB is 1.
+  from:
+  - CUST-03
+  proof:
+  - simulation
+- id: REQ-15
+  text: A frame is 8 clocked bits when CTRL.W16 is 0.
+  from:
+  - CUST-04
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-16
+  text: A frame is 16 clocked bits when CTRL.W16 is 1.
+  from:
+  - CUST-04
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-17
+  text: For 8-bit frames TXDATA bits [7:0] are sent.
+  from:
+  - CUST-39
+  - CUST-41
+  proof:
+  - simulation
+- id: REQ-18
+  text: For 8-bit frames RXDATA holds the received frame right-aligned with bits [15:8]
+    equal to 0.
+  from:
+  - CUST-40
+  - CUST-41
+  proof:
+  - simulation
+- id: REQ-19
+  text: The SCLK half period equals the DIV value in CLK100MHZ cycles.
+  from:
+  - CUST-05
+  - CUST-16
+  - CUST-17
+  proof:
+  - simulation
+  - formal
+- id: REQ-20
+  text: A write of 0 to DIV is ignored entirely, so DIV keeps its old value.
+  from:
+  - CUST-05
+  - CUST-06
+  - CUST-29
+  proof:
+  - simulation
+  - formal
+- id: REQ-54
+  text: A write of 1 to DIV is ignored entirely, so DIV keeps its old value.
+  from:
+  - CUST-05
+  - CUST-06
+  - CUST-29
+  proof:
+  - simulation
+  - formal
+- id: REQ-21
+  text: A write of 2 to DIV is accepted.
+  from:
+  - CUST-05
+  - CUST-06
+  proof:
+  - simulation
+- id: REQ-22
+  text: With DIV at 2 the SCLK half period is 2 CLK100MHZ cycles.
+  from:
+  - CUST-05
+  proof:
+  - simulation
+- id: REQ-23
+  text: After reset DIV reads 50.
+  from:
+  - CUST-07
+  - CUST-17
+  proof:
+  - simulation
+  - hardware
+- id: REQ-24
+  text: With DIV at 50 the SCLK period is 100 CLK100MHZ cycles (1 MHz).
+  from:
+  - CUST-07
+  proof:
+  - simulation
+  - hardware
+- id: REQ-25
+  text: With CS_HOLD at 0 JB1 is low for exactly one frame and high after it.
+  from:
+  - CUST-08
+  proof:
+  - simulation
+- id: REQ-26
+  text: With CS_HOLD at 1 JB1 stays low between consecutive frames.
+  from:
+  - CUST-08
+  - CUST-09
+  proof:
+  - simulation
+- id: REQ-27
+  text: Clearing CS_HOLD to 0 while no frame is in progress sets JB1 high within 2
+    clocks of the CTRL write.
+  from:
+  - CUST-09
+  - CUST-43
+  proof:
+  - simulation
+  - formal
+- id: REQ-28
+  text: CS setup is DIV clocks from JB1 falling to the first SCLK edge.
+  from:
+  - CUST-36
+  - CUST-37
+  proof:
+  - simulation
+- id: REQ-29
+  text: CS hold is DIV clocks from the last SCLK edge to JB1 rising.
+  from:
+  - CUST-36
+  - CUST-37
+  proof:
+  - simulation
+- id: REQ-30
+  text: CS_HOLD is not latched at frame start.
+  from:
+  - CUST-34
+  proof:
+  - simulation
+- id: REQ-31
+  text: CTRL (except CS_HOLD) is taken when a frame starts.
+  from:
+  - CUST-33
+  proof:
+  - simulation
+- id: REQ-55
+  text: DIV is taken when a frame starts.
+  from:
+  - CUST-33
+  proof:
+  - simulation
+- id: REQ-32
+  text: Changing CTRL or DIV during a frame does not affect that frame.
+  from:
+  - CUST-32
+  proof:
+  - simulation
+  - formal
+- id: REQ-33
+  text: A write to TXDATA while BUSY is 0 starts a frame.
+  from:
+  - CUST-10
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-34
+  text: RXDATA holds the received frame after the frame ends.
+  from:
+  - CUST-10
+  - CUST-17
+  proof:
+  - simulation
+  - hardware
+- id: REQ-35
+  text: STATUS bit 0 (BUSY) is 1 during a frame and 0 otherwise.
+  from:
+  - CUST-10
+  - CUST-17
+  proof:
+  - simulation
+  - formal
+- id: REQ-36
+  text: STATUS bit 1 (DONE) is set at the end of a frame.
+  from:
+  - CUST-10
+  - CUST-11
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-37
+  text: Writing 1 to STATUS bit 1 clears DONE.
+  from:
+  - CUST-11
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-38
+  text: STATUS bit 2 (CS_ACTIVE) is 1 while JB1 is low.
+  from:
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-39
+  text: With CTRL.LOOP at 1 the received frame equals the transmitted frame.
+  from:
+  - CUST-12
+  - CUST-13
+  proof:
+  - simulation
+  - hardware
+- id: REQ-40
+  text: With CTRL.LOOP at 0 the received bits come from the JB3 pin.
+  from:
+  - CUST-12
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-41
+  text: All registers are accessible only through the test shell over the USB-UART.
+  from:
+  - CUST-14
+  - CUST-17
+  proof:
+  - simulation
+  - hardware
+- id: REQ-42
+  text: The design ID reads as the ASCII string SPIM.
+  from:
+  - CUST-14
+  proof:
+  - simulation
+  - hardware
+- id: REQ-43
+  text: The register map has CTRL at 0x00, DIV at 0x01, TXDATA at 0x02, RXDATA at
+    0x03, STATUS at 0x04 with the reset values and bit fields given in the answered
+    register map.
+  from:
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-44
+  text: Offsets 0x05 to 0x7F read 0.
+  from:
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-56
+  text: Writes to offsets 0x05 to 0x7F change no register.
+  from:
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-45
+  text: CPU_RESETN is active low on pin C12.
+  from:
+  - CUST-18
+  - CUST-21
+  - CUST-45
+  - CUST-46
+  proof:
+  - analysis
+  - hardware
+- id: REQ-46
+  text: Asserting CPU_RESETN takes effect immediately without waiting for a CLK100MHZ
+    edge.
+  from:
+  - CUST-19
+  - CUST-21
+  - CUST-22
+  - CUST-45
+  proof:
+  - simulation
+  - formal
+- id: REQ-47
+  text: CPU_RESETN release is synchronised to CLK100MHZ.
+  from:
+  - CUST-19
+  - CUST-21
+  proof:
+  - simulation
+  - analysis
+- id: REQ-48
+  text: On reset every register returns to its reset value.
+  from:
+  - CUST-20
+  - CUST-45
+  - CUST-46
+  proof:
+  - simulation
+  - formal
+- id: REQ-49
+  text: On reset no frame is in progress.
+  from:
+  - CUST-20
+  proof:
+  - simulation
+  - formal
+- id: REQ-50
+  text: On reset JB1 is high, JB4 is low, and JB2 is low.
+  from:
+  - CUST-20
+  proof:
+  - simulation
+  - formal
+- id: REQ-51
+  text: The design meets timing at 100 MHz with no negative slack.
+  from:
+  - CUST-01
+  proof:
+  - analysis
+declined_customer_requirements: []
+resolved_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register)?
+  answer: 'CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first),
+    [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0
+
+    DIV: offset 0x01, RW, reset 50: [15:0] SCLK half period in clocks (>= 2); writes
+    below 2 ignored; [31:16] read 0
+
+    TXDATA: offset 0x02, RW, reset 0: [15:0] the last accepted frame data; a write
+    while idle starts a frame; [31:16] read 0
+
+    RXDATA: offset 0x03, RO, reset 0: [15:0] the last received frame, right-aligned
+    ([15:8] = 0 for 8-bit frames); [31:16] 0
+
+    STATUS: offset 0x04, RO + W1C, reset 0: [0] BUSY, [1] DONE (sticky, write 1 to
+    clear), [2] CS_ACTIVE (1 while CS_N is low); [31:3] 0
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x05-0x7F read 0; writes to them are ignored'
+  status: answered
+  by: oracle
+  default_reason: The request names registers but gives no offsets.
+  risk: high
+- question: What reset does the design use?
+  answer: Reset is CPU_RESETN (pin C12), active low. It is an asynchronous button
+    input that asserts at once and releases on the clock. Every register returns to
+    its reset value, no frame is in progress, CS_N is high, SCLK is low, and MOSI
+    is low. The proposed default is correct on polarity, pin, and register reset values,
+    but 'synchronised to CLK100MHZ' is only true for release. Assertion is immediate.
+  status: answered
+  by: oracle
+  default_reason: The request names CPU_RESETN but not its polarity handling.
+  risk: high
+- question: Are the top module name and file names fixed?
+  answer: Partly. The top module name is fixed as t2_spi_master_modes_top. The spec
+    does not specify source file names or an rtl/ directory, so the proposed file-naming
+    default is not settled by the specification.
+  status: answered
+  by: oracle
+  default_reason: Only the top name is given.
+  risk: low
+- question: What values do CLKS_PER_BIT, TIMEOUT_CYCLES and BUILD_STAMP take?
+  answer: CLKS_PER_BIT is 868 and TIMEOUT_CYCLES is 100000. BUILD_STAMP is not specified.
+    The proposed TIMEOUT_CYCLES of 100000000 and the 115200 baud label do not appear
+    in the spec.
+  status: answered
+  by: oracle
+  default_reason: Only the names are given.
+  risk: high
+- question: What happens when DIV is written with a value below 2?
+  answer: The write is ignored entirely (DIV keeps its old value). The proposed default
+    matches the spec.
+  status: answered
+  by: oracle
+  default_reason: The request says smaller values are not accepted but not whether
+    to ignore or clamp.
+  risk: high
+- question: Can the mode, width, order and divisor settings change while a frame is
+    running?
+  answer: Yes. Changing CTRL or DIV during a frame does not affect that frame. CTRL
+    (except CS_HOLD) and DIV are taken when a frame starts. CS_HOLD is not latched
+    at frame start. The spec does not say whether such writes are accepted or blocked,
+    so the proposed default's 'accepted' part is not settled by the spec.
+  status: answered
+  by: oracle
+  default_reason: Avoids glitches mid-frame.
+  risk: high
+- question: Is there a gap between frames when hold is set, and how long are the CS
+    setup and hold times?
+  answer: CS setup and hold are each one half period, which is DIV clocks. CS_N falls
+    one half period before the first SCLK edge and rises one half period after the
+    last edge. The spec does not state any gap length between frames when CS_HOLD
+    is set, so the 'no extra gap with hold' part of the proposed default is not specified.
+  status: answered
+  by: oracle
+  default_reason: Parts differ and the request gives no timing.
+  risk: medium
+- question: For 8-bit frames, which bits of TX and RX are used?
+  answer: For 8-bit frames, TXDATA bits [7:0] are sent (TXDATA bits [15:0] are the
+    frame data field, and N = 8 uses bits [N-1:0] = [7:0]). RXDATA holds the received
+    frame right-aligned with [15:8] = 0 for 8-bit frames. The proposed default is
+    consistent with the specification.
+  status: answered
+  by: oracle
+  default_reason: Not stated.
+  risk: medium
+- question: Does clearing hold while idle release chip select immediately?
+  answer: Yes. While no frame is in progress, clearing CTRL.CS_HOLD releases CS_N
+    (JB1) within 2 clocks of the CTRL write.
+  status: answered
+  by: oracle
+  default_reason: The request says release on clearing but gives no delay.
+  risk: medium
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Not reprogram. The spec defines a reset input: CPU_RESETN is an active-low,
+    asynchronous button that returns every register to its reset value while the design
+    keeps running. The design does have a reset input, so the proposed default''s
+    reprogram model does not match the spec.'
+  status: answered
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

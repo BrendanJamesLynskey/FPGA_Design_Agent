@@ -1,0 +1,209 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want a four-digit decimal counter on the Nexys A7-100T.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-02",
+   "text": "BTNU counts up and BTND counts down. Each press moves the count by the step chosen on two",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "switches (SW[1] is the low bit, SW[2] the high bit): SW[2:1] = 00 gives 1, 01 gives 2, 10 gives 5 and 11 gives 10.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "The buttons bounce, so one press must move it exactly once.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "The count runs from 0000 to 9999 and wraps round at both ends (going up past 9999 carries on from the bottom,",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "going down past 0 carries on from the top).",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-07",
+   "text": "I'd like to know how many times it has wrapped; a single byte is plenty, so after 255 that count can go round to zero.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "The right-hand four digits of the 7-segment display show the count in decimal, without leading zeros: 7 shows",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "as a single 7, and zero shows as a single 0.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-10",
+   "text": "The other digits stay dark.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-11",
+   "text": "LED[13:0] show the count in binary.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "CPU_RESETN resets everything to zero.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "Over the test shell (USB-UART, 115200 baud) I can read the count (binary and as BCD digits), set it, read the",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "wrap count, and read the step the switches select.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "The design ID is \"BCDU\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "Test hooks: top module `t1_bcd_updown_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (debounce time in clocks) and `REFRESH_BITS` (each display digit is lit for 2^REFRESH_BITS clocks) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999 sets it, a write of 10000 or more is ignored; [31:14] read 0 BCD: offset 0x01, RO, reset 0: [3:0] units, [7:4] tens, [11:8] hundreds, [15:12] thousands; [31:16] 0 WRAPS: offset 0x02, RW, reset 0: [7:0] wrap count; any write sets it to 0 STEP: offset 0x03, RO, reset None: [3:0] the step SW[2:1] selects (1, 2, 5 or 10) shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x04-0x7F read 0; writes to them and to RO registers are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "Partly settled.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-19",
+   "text": "The top module is t1_bcd_updown_top, and the ports are as listed in the specification.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "The specification does not name source files (rtl/t1_bcd_updown_top.v or otherwise), so the proposed file names are not specified.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-21",
+   "text": "Yes.",
+   "source": "answer q4",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-22",
+   "text": "Each wrap in either direction (an up press with sum >= 10000, or a down press with difference < 0) increments WRAPS by one.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "Ignored: a write of 10000 or more to COUNT is ignored, so the count is left unchanged (the proposed default matches the spec).",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "Not as proposed.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-25",
+   "text": "A shell write to the WRAPS register sets the wrap count to 0 (any write sets it to 0).",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "The spec does not say whether a write to COUNT changes WRAPS, so for COUNT writes the answer is not specified.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-27",
+   "text": "Neither acts: COUNT is unchanged and WRAPS is unchanged.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-28",
+   "text": "The proposed default (both apply, net zero change) does not match the spec.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-29",
+   "text": "No.",
+   "source": "answer q8",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-30",
+   "text": "A press is a 0 -> 1 change of the debounced level; holding a button does not repeat.",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-31",
+   "text": "Neither default applies as proposed.",
+   "source": "answer q9",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-32",
+   "text": "The design has a reset input: CPU_RESETN, an active-low asynchronous button.",
+   "source": "answer q9",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-33",
+   "text": "Pressing it restarts the running design, so it is not a reprogram.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-34",
+   "text": "Its effect returns COUNT, WRAPS and every other register to 0 and debounced levels to 0.",
+   "source": "answer q9",
+   "kind": "requirement"
+  }
+ ]
+}

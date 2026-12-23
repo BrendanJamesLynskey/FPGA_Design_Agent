@@ -1,0 +1,113 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I'd like a small I2C bus scanner on the Nexys A7-100T's sensor bus (TMP_SCL / TMP_SDA), like the \"i2cdetect\" tool, so I can see what answers.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-02",
+   "text": "When I tell it to start, it probes every normal 7-bit address from 0x08 to 0x77 in turn: a write-address probe,",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "check for the ACK, then a STOP, and on to the next.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "The reserved addresses at both ends are left alone, and it must never send a data byte to anything.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "Results: a 128-bit map with one bit per address, how many answered, the lowest address that answered, and busy /",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-06",
+   "text": "done flags.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-07",
+   "text": "A new scan starts from a clean map.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-08",
+   "text": "The LEDs show how many devices answered.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-09",
+   "text": "Open-drain lines with the board's pull-ups (never drive them high); a slave may stretch the clock.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "SCL speed from a parameter giving a quarter of the SCL period in clocks; 100 kHz on the board.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "Through the test shell; design ID \"SCAN\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "Test hooks: top module `t2_i2c_scanner_top`, ports named as in the board's master XDC (`TMP_SCL`, `TMP_SDA`, `LED`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `QUARTER` (a quarter of the SCL period, in clocks) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return 0 STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE; [31:2] 0 COUNT: offset 0x02, RO, reset 0: [7:0] addresses that answered in this scan; [31:8] 0 LOWEST: offset 0x03, RO, reset 255: [7:0] lowest address that answered, 0xFF if none (yet); [31:8] 0 MAP0: offset 0x04, RO, reset 0: bit i = address i answered (addresses 0x00-0x1F) MAP1: offset 0x05, RO, reset 0: bit i = address 0x20 + i answered MAP2: offset 0x06, RO, reset 0: bit i = address 0x40 + i answered MAP3: offset 0x07, RO, reset 0: bit i = address 0x60 + i answered shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x08-0x7F read 0; writes to them and to RO registers are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "LED[15:0] shows COUNT in binary, zero-extended, and is updated along with COUNT.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "The proposed default (count on LED[7:0] with the upper LEDs off) does not match the spec.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "Since COUNT is at most 112, it fits in the lower 7 bits, but the spec drives all 16 LEDs from COUNT.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "LOWEST reads 0xFF when nothing has answered, not 0.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "The proposed default of 0 is not supported by the specification.",
+   "source": "answer q7",
+   "kind": "requirement"
+  }
+ ]
+}

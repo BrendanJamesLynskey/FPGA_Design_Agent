@@ -1,0 +1,2285 @@
+{
+ "schema": "fpga-design-agent/trace/v1",
+ "design": "t2_vga_sprite_r1",
+ "generated": "2026-12-22T18:51:03Z",
+ "note": "DO-254-style evidence: a record of what was verified and how; not a claim of compliance with any standard.",
+ "defer": [
+  "hardware",
+  "coverage",
+  "awaiting"
+ ],
+ "inputs": {
+  "source": "manifest",
+  "path": "runs/20261222-155927-6732/t2_vga_sprite_r1/build/base/manifest.json",
+  "inputs": {
+   "shell/rtl/fpga_shell.sv": "d41c96ec3750ca81768d297197058bd75e7dfeb4586d0a2316d6a650f368173d",
+   "shell/rtl/reset_sync.sv": "1beca829ea724f3a4eb1e7cf3688d8e0f26706c8f89810730672306ba66e0815",
+   "shell/rtl/shell_core.sv": "11ccc8679db31bdf10965dd87e50152536fd8c5945707aebcdf16946e8d58abf",
+   "shell/rtl/sync2.sv": "9103308bbb71cd224d958c434bddd7b3bd2647d49cc8e718df0c6acba49509ba",
+   "shell/rtl/uart_rx.sv": "df36889737e1714453c29b4efb1134e3bed54be50be3f31b18d51e929711df49",
+   "shell/rtl/uart_tx.sv": "ccc19a6bd09120d11b9258452eb93a9a0f8fd5852fd4badacce549ef6e38b358",
+   "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/sprite_bounce.sv": "939756aa73829d13f350a662202f3c1f162713295b9bf4f0e6ce1f7a4b4cbf06",
+   "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/sprite_regs.sv": "18fb5ae55d08e9077ec1474c6ef279b3112b120c8fbe0ae62cddfa3fd75dbe21",
+   "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/sprite_render.sv": "25772a7c93ba5beaa6ad7b605f63e8861566591417c9f3121cc9f31c4bfcbeae",
+   "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/t2_vga_sprite_top.sv": "acd266a4e581a14c5456859fbbdbe06c7ed184f7ae5478b6e47fd9d14a911ab4",
+   "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/vga_timing.sv": "9208237c598a2897298c413849f5d5a0dd47a0e9b465a50be355b66373c929b2",
+   "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/xilinx_sim_stubs.sv": "5648fa1bf1cd7d71e40cd59b4f72b5c5c0eb9c19a1c7a078ed90f34dcba56727",
+   "runs/20261222-155927-6732/t2_vga_sprite_r1/design.xdc": "f44d11593d9c50020c8d1d7b609e95a20cbea1e3cf1608bcabf24aafa74f593a",
+   "runs/20261222-155927-6732/t2_vga_sprite_r1/build.yaml": "2d69190fa2a47eb37234b16a222d91811ca2439fbc91f5dfba515b6d18ae1917",
+   "flow/build.tcl": "2806d1a8276c8e305f4213835c9e821ca630cb3bb6c18bd6e50ccf307329ee4a",
+   "flow/xpm_cdc.tcl": "a7c61631883111892c60656a13ba499a81a0de91a8cf878e85fd50f40afdd5f4",
+   "flow/checks/vivado_checks.tcl": "b597cd87e26296336dcbf2dc686956e6d05048a5771d438576550b3524e80604",
+   "flow/cdc_paths.tcl": "ed96818775ea69428ad033f30b1758098efe3c4a03b3ef230d45a437124b5bc9",
+   "flow/mcp_paths.tcl": "5e9fc71305b667e408afe8f1748522e2c3a0e022daebdb9e53a5c636372be8c1",
+   "flow/io_paths.tcl": "d071501fd49e4de7118afe2f59c466bc6621932e93dd408e212b40900ad4df0e",
+   "flow/iob_paths.tcl": "50e9b6f0b82d8e6c3623dd91700cafea70dee098d33dd100dbe31f67840ad998",
+   "flow/result_hash.tcl": "b4b3f0a27564484176019800445c33c33e9ede1f1f0004d2b0c8e96a7b2b1fbe",
+   "flow/placement_id.tcl": "ed4163217bdbfc4ba34e5f2d8d316baec63479f5873f2e3209804f7b71d8d462",
+   "flow/security.tcl": "37ac3e09ae1e88d380962e8d7dc8cc70eac7f46311ca8fb7f3895383535e0fb4",
+   "flow/dsp_cells.tcl": "f2677fbe691cdbdd7c0a38ffbe4f29d9c33e995ec208a5f05eba8f54309dad38",
+   "flow/power_levers.tcl": "12022f8c38e554b1dabe992a53f95908b85a1c02b0a13dd38cab08afa018f40b",
+   "flow/debug.tcl": "fe62bda49bd96a531701ef93b46e2a3e177eac968f8d3a596a99b40e5b741ba6",
+   "flow/xprobe.tcl": "171186ca700efc0e20f819186003cdbc30d9b2fc6be28490849de4e281192713",
+   "flow/prepare.py": "cf0b60f6e5a302b762e18468b50524915ed066cae8a6e99d33fac076c5234f85",
+   "flow/srcorder.py": "b8cf2ec8f650e2e1bc9b5f02eba7c6160ee340f4f1f3af60d24dd3aaf4a6fa8b",
+   "flow/vhdl.py": "5ada4776bd3034d498ab18423d66c75ca91f1f24c99e24253571c857702b1f9a",
+   "flow/ltx_fix.py": "a85ffcbaae897bd3a8364cc7d10c416a5200a8c78a4a37f5bb7f41f0f2b330b9"
+  },
+  "tools": {
+   "vivado": "2026.1",
+   "python": "3.12.3",
+   "pyyaml": "6.0.1",
+   "vivado_ran": "2026.1",
+   "vivado_sw_build": "6511674",
+   "vivado_licence_tier": "BASIC"
+  },
+  "kb_pin": "eaf6794",
+  "flow": {
+   "commit": "993eec4152b9",
+   "commit_full": "993eec4152b9fe2815ea6a92b4c2f08cb90b0498",
+   "dirty": true,
+   "dirty_files": [],
+   "inputs_untracked": [
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/sprite_bounce.sv",
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/sprite_regs.sv",
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/sprite_render.sv",
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/t2_vga_sprite_top.sv",
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/vga_timing.sv",
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/xilinx_sim_stubs.sv",
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/design.xdc",
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/build.yaml"
+   ]
+  },
+  "missing_keys": [],
+  "extra": {
+   "schema": "fda-build-manifest/1",
+   "design": "runs/20261222-155927-6732/t2_vga_sprite_r1",
+   "variant": "base",
+   "top": "t2_vga_sprite_top",
+   "part": "xc7a100tcsg324-1",
+   "build_id": "339dcfc5",
+   "build_id_sha256": "339dcfc569b00f431de6b0ea0748efaa892b1fd4e61abfb1c49801da84c5d007",
+   "build_id_covers": [
+    "schema",
+    "design",
+    "variant",
+    "top",
+    "part",
+    "inputs",
+    "inputs_tcl",
+    "settings",
+    "tools.vivado"
+   ],
+   "input_roles": {
+    "shell/rtl/fpga_shell.sv": "rtl",
+    "shell/rtl/reset_sync.sv": "rtl",
+    "shell/rtl/shell_core.sv": "rtl",
+    "shell/rtl/sync2.sv": "rtl",
+    "shell/rtl/uart_rx.sv": "rtl",
+    "shell/rtl/uart_tx.sv": "rtl",
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/sprite_bounce.sv": "rtl",
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/sprite_regs.sv": "rtl",
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/sprite_render.sv": "rtl",
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/t2_vga_sprite_top.sv": "rtl",
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/vga_timing.sv": "rtl",
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/xilinx_sim_stubs.sv": "rtl",
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/design.xdc": "xdc",
+    "runs/20261222-155927-6732/t2_vga_sprite_r1/build.yaml": "build_yaml",
+    "flow/build.tcl": "tcl",
+    "flow/xpm_cdc.tcl": "tcl",
+    "flow/checks/vivado_checks.tcl": "tcl",
+    "flow/cdc_paths.tcl": "tcl",
+    "flow/mcp_paths.tcl": "tcl",
+    "flow/io_paths.tcl": "tcl",
+    "flow/iob_paths.tcl": "tcl",
+    "flow/result_hash.tcl": "tcl",
+    "flow/placement_id.tcl": "tcl",
+    "flow/security.tcl": "tcl",
+    "flow/dsp_cells.tcl": "tcl",
+    "flow/power_levers.tcl": "tcl",
+    "flow/debug.tcl": "tcl",
+    "flow/xprobe.tcl": "tcl",
+    "flow/prepare.py": "flow_py",
+    "flow/srcorder.py": "flow_py",
+    "flow/vhdl.py": "flow_py",
+    "flow/ltx_fix.py": "flow_py"
+   },
+   "inputs_tcl": [
+    "set top {t2_vga_sprite_top}",
+    "set part {xc7a100tcsg324-1}",
+    "set sources [list {$ROOT/shell/rtl/fpga_shell.sv} {$ROOT/shell/rtl/reset_sync.sv} {$ROOT/shell/rtl/shell_core.sv} {$ROOT/shell/rtl/sync2.sv} {$ROOT/shell/rtl/uart_rx.sv} {$ROOT/shell/rtl/uart_tx.sv} {$ROOT/runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/sprite_bounce.sv} {$ROOT/runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/sprite_regs.sv} {$ROOT/runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/sprite_render.sv} {$ROOT/runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/t2_vga_sprite_top.sv} {$ROOT/runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/vga_timing.sv} {$ROOT/runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/xilinx_sim_stubs.sv}]",
+    "set constraints [list {$ROOT/runs/20261222-155927-6732/t2_vga_sprite_r1/design.xdc} {$OUT/known_post.xdc}]",
+    "set ip_tcls [list ]",
+    "set netlists {}",
+    "set generics [list {BUILD_STAMP=32'h71c4ad80}]",
+    "set ila 0",
+    "set power_env {-airflow 0 -heatsink none -board small -board_layers 4to7 -ambient_temp 40.0}",
+    "set timing_margin_ns 0"
+   ],
+   "settings": {
+    "threads": 2,
+    "directives": {
+     "synth_design": "Default",
+     "opt_design": "Default",
+     "place_design": "Default",
+     "phys_opt_design": "Default",
+     "route_design": "Default"
+    },
+    "seeds": {},
+    "switches": {
+     "FDA_INCREMENTAL": "0",
+     "FDA_ILA_INSERT": "ip"
+    },
+    "incremental_ref_sha256": null,
+    "build_stamp": "71c4ad80"
+   },
+   "settings_recorded": {
+    "commands": {
+     "synth_design": [
+      "synth_design -rtl -rtl_skip_ip -top $top -part $part {*}$gen_args",
+      "synth_design -top $top -part $part {*}$gen_args"
+     ],
+     "opt_design": [
+      "opt_design"
+     ],
+     "place_design": [
+      "place_design -directive $place_directive",
+      "place_design"
+     ],
+     "phys_opt_design": [
+      "phys_opt_design"
+     ],
+     "route_design": [
+      "route_design"
+     ],
+     "write_bitstream": [
+      "write_bitstream -force -verbose $out/$top.bit      ;",
+      "write_bitstream -force $out/$top.bit"
+     ]
+    },
+    "report_switches": {
+     "FDA_XPROBE": "",
+     "FDA_POWER_LEVERS": "",
+     "FDA_RESULT_HASH": "",
+     "FDA_BUILD_CACHE": ""
+    },
+    "stop_after": "rtl",
+    "incremental_ref": null,
+    "seeds_note": "flow/build.tcl sets no seed option on any command; the result is fixed by the inputs, the settings and the tool"
+   },
+   "build_dir": "/home/brendan/Claude_sandbox/_worktrees/333-rate3/runs/20261222-155927-6732/t2_vga_sprite_r1/build/base",
+   "created": "2026-12-22T16:49:52+00:00",
+   "tools_consistent": true,
+   "outputs": {},
+   "cache": {
+    "flow_key": "92a5a2acf8b9d7e9ed48a322d3ddc3fc8f4dc90948aeb25c7a90f137fe213209",
+    "synth_key": "c7eaf3c1a1d1e272d3e038d9c9010b9e5b0dc5ca9c72bf8e8dd93b6b4e2a423c",
+    "action": "fresh"
+   },
+   "incremental": {
+    "hashed": null,
+    "used": null,
+    "consistent": true,
+    "status": "not incremental"
+   },
+   "finalised": "2026-12-22T16:50:25+00:00"
+  }
+ },
+ "evidence_sources": {
+  "runs": "runs/20261222-155927-6732/t2_vga_sprite_r1/build/verif/sim",
+  "also": [],
+  "coverage": "runs/20261222-155927-6732/t2_vga_sprite_r1/build/verif/sim",
+  "formal": "build/verif/formal",
+  "gates": "runs/20261222-155927-6732/t2_vga_sprite_r1/build/base/gates.json",
+  "hw": null,
+  "baseline": "runs/20261222-155927-6732/t2_vga_sprite_r1/build/trace/baseline.json"
+ },
+ "requirements": [
+  {
+   "id": "REQ-01",
+   "text": "Pixel enable is asserted once every 4 cycles of CLK100MHZ.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c1d38d34b8e91e8580a81e5d357c956c7679ffedc609ce59d45cd6357ff09c94",
+   "evidence_hash": "88098d4b5ff57542da0954d500d05018ffcdb2b021c9ae376a99fbe5970cb283",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-02",
+   "text": "Horizontal timing is 800 pixels per line with 640 visible, 16 front porch, 96 sync, 48 back porch.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "77b74986ee499456928b00db79b5a67c281d0f77961de22d5ca08c9e156c879f",
+   "evidence_hash": "88098d4b5ff57542da0954d500d05018ffcdb2b021c9ae376a99fbe5970cb283",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-03",
+   "text": "Vertical timing is 525 lines per frame with 480 visible, 10 front porch, 2 sync, 33 back porch.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "14e26f78cc62c7fe8bb7157cd61f0f026980b523e2f6d6c5bf5d16d0d07092e8",
+   "evidence_hash": "88098d4b5ff57542da0954d500d05018ffcdb2b021c9ae376a99fbe5970cb283",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-04",
+   "text": "VGA_HS is 0 during horizontal sync, 1 otherwise.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "73c6a46c3bb1c9c2ab3c74bca4439a474063ffd84bf95eb4b5018902edc20f34",
+   "evidence_hash": "88098d4b5ff57542da0954d500d05018ffcdb2b021c9ae376a99fbe5970cb283",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-04b",
+   "text": "VGA_VS is 0 during vertical sync, 1 otherwise.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "5c1bb798420210cab7fb7a841f5d407c2435031dd0519b78e147fda154a39b46",
+   "evidence_hash": "88098d4b5ff57542da0954d500d05018ffcdb2b021c9ae376a99fbe5970cb283",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-05",
+   "text": "No clocking primitive (MMCM or PLL) is instantiated.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+       "awaiting": true
+      }
+     ],
+     "awaiting": true
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "adf40ce96c69f0e38d74ead3c63a01c89cfa263fcf306519755d412c3f425ea1",
+   "evidence_hash": "8142cbda9bbc9197a39c75194bac8b9e368a127108feb8a839215ed926342d48",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-06",
+   "text": "A sprite row bit equal to 1 outputs SPRITE_COLOR.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "3e437e5b9c9c55c261f3438aa130bdb15d6180492c683ed16c3213928a690b6a",
+   "evidence_hash": "fab881fdb1353330067345fe5c0e9289fad0079b9ab031e00db3306fac6c53c4",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-06b",
+   "text": "A sprite row bit equal to 0 outputs BG_COLOR.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "531045794465c293a6186d812d5baa0f4837a2d488996146e9d67e6bd5d825f9",
+   "evidence_hash": "fab881fdb1353330067345fe5c0e9289fad0079b9ab031e00db3306fac6c53c4",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-07",
+   "text": "ROW0 at offset 0x00 to ROW15 at offset 0x0F are RW with reset 0.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "2213d8188ed7dd454c0befee999051c309066a48f1b9e041c30f3bdad6b3f419",
+   "evidence_hash": "5eea017b74345890b1c8dc509ca2c2ccd4037007ad59b16975813f3a0bde0ef8",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-07a",
+   "text": "Bits [31:16] of ROW0 to ROW15 read 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "597067225536cc46208e03f84d1cc5e7fc06676147adea583c55d59a622d7d5f",
+   "evidence_hash": "4a746d338e3d75ae7f799f26d8f4c1e009de0f2e59992244be61c1fd3439b54a",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-07c",
+   "text": "Bit 15 of a row is the leftmost pixel.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "771925539754475bcdd13179ad87a3c99005000de7dfc00ac2ae17a07c1979a7",
+   "evidence_hash": "fab881fdb1353330067345fe5c0e9289fad0079b9ab031e00db3306fac6c53c4",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-07b",
+   "text": "A value written to ROWn reads back unchanged in bits [15:0].",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "1eae36082ec1043c46494985412365dbbc61612ba41a64dd24031ecc1ea60236",
+   "evidence_hash": "5eea017b74345890b1c8dc509ca2c2ccd4037007ad59b16975813f3a0bde0ef8",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-08",
+   "text": "X at offset 0x10 is RW with reset 0 and a 10-bit field [9:0].",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "441af159badb7f7d58e274a373762610dad74cca9daa36d272e47c3c4c09bdfd",
+   "evidence_hash": "64fb79ed9426524e3ae838eebf6d19c92248e5b08e623fc304fd63978cae1368",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-08b",
+   "text": "Y at offset 0x11 is RW with reset 0 and a 10-bit field [9:0].",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "a89de60edf0a78a808e9d0db8452fee2a77ff24048f08269b30da01942ea51f2",
+   "evidence_hash": "64fb79ed9426524e3ae838eebf6d19c92248e5b08e623fc304fd63978cae1368",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-08c",
+   "text": "Bits [31:10] of X read 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "affe50abb3a66f5160d76c8837f5021f78d02151652ffe8a0a6f378c2c596b04",
+   "evidence_hash": "4a746d338e3d75ae7f799f26d8f4c1e009de0f2e59992244be61c1fd3439b54a",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-08d",
+   "text": "Bits [31:10] of Y read 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "1cebe82d7c6ed40b5fcd89d58aed6f92cac7607d17e13e07836772dd67779309",
+   "evidence_hash": "4a746d338e3d75ae7f799f26d8f4c1e009de0f2e59992244be61c1fd3439b54a",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-09",
+   "text": "SPRITE_COLOR at offset 0x12 is RW, 12-bit RGB 4:4:4 with R in [11:8], reset 4095.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "35207ec98d551a7526d185becf4557dc84943606ba825399c05b0f3e1812320f",
+   "evidence_hash": "5eea017b74345890b1c8dc509ca2c2ccd4037007ad59b16975813f3a0bde0ef8",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-09b",
+   "text": "BG_COLOR at offset 0x13 is RW, 12-bit RGB 4:4:4, reset 0.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "7de4bc6b8eac0490e665c60e4ab787bd33bc87ad09ef2dd91e3b1044ac348efb",
+   "evidence_hash": "5eea017b74345890b1c8dc509ca2c2ccd4037007ad59b16975813f3a0bde0ef8",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-09c",
+   "text": "The 12-bit colour drives VGA_R from bits [11:8], VGA_G from bits [7:4], VGA_B from bits [3:0].",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "ca7ecb9ff83a257be0e854f630f4bb6f1d6fdd9e64f67031ce0c65d008ac03a9",
+   "evidence_hash": "1a1cb6fa778ae25fbcfee8d32c5ea95533d198673de3211f97b22d50170fe09c",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-10",
+   "text": "CTRL.EN equal to 0 makes every visible pixel BG_COLOR.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b031dc149edb2837d526962fbc8d885432d70db86c16d3611b320076ecbacc9c",
+   "evidence_hash": "88098d4b5ff57542da0954d500d05018ffcdb2b021c9ae376a99fbe5970cb283",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-10b",
+   "text": "CTRL at offset 0x14 is RW with reset 1, bits [0] EN, [1] BOUNCE, [2] DX_NEG, [3] DY_NEG.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b9d0de2dcc4ef20e5e80c3ff57f0c29b619394f13354597cdfdcdbf72e69a0b1",
+   "evidence_hash": "8f9793595f33066aa0f2cda7fc7a1f815a35153428efcc132f4b31944543053f",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-10c",
+   "text": "Bits [31:4] of CTRL read 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "8f6ba007c7bc9f7a0282a7931213ea55e635bf0b539cce187dcf22512810be5e",
+   "evidence_hash": "4a746d338e3d75ae7f799f26d8f4c1e009de0f2e59992244be61c1fd3439b54a",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-11",
+   "text": "With CTRL.BOUNCE equal to 1 X changes by 1 pixel once per frame.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "cdf743b61c723f6a2ddc678038e6c424e0a7693468e78298b88df59b4d3495e5",
+   "evidence_hash": "fab881fdb1353330067345fe5c0e9289fad0079b9ab031e00db3306fac6c53c4",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-11b",
+   "text": "With CTRL.BOUNCE equal to 1 Y changes by 1 pixel once per frame.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b67e03e697567d980b7b83a4335123bf902fa55776a6b697577ce9c61703f100",
+   "evidence_hash": "fab881fdb1353330067345fe5c0e9289fad0079b9ab031e00db3306fac6c53c4",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-12",
+   "text": "The sprite reverses its horizontal direction when X is 0 or X+16 reaches 640.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (No formal tool is available here; the reversal at X = 0 and X + 16 = 640 is checked by lock-step simulation against the model.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "d9823db97a3cea8860f432c4f1de7dbacb08e1200a47a0c5c396e3f47af05611",
+   "evidence_hash": "44fd3f17c38ff9746e166b741df03c04b6b144d869d7b690e13cc417652d73b4",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-12b",
+   "text": "The sprite reverses its vertical direction when Y is 0 or Y+16 reaches 480.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (No formal tool is available here; the vertical reversal at Y = 0 and Y + 16 = 480 is checked by lock-step simulation.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "fd5a90cc68c60d40e61ea8b76e51438c8f10f733c5ed332e101397ec2cceed4d",
+   "evidence_hash": "44fd3f17c38ff9746e166b741df03c04b6b144d869d7b690e13cc417652d73b4",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-13",
+   "text": "A sprite partly outside the visible area draws only its pixels inside the area.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_sprite_offscreen",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "df2ba65dc5d09acff7da8e313c6ea081c2c88f02057cfbebb775b2cd6ff21278",
+   "evidence_hash": "17e625344c0236c0c41816d9ce0f277cc631a24c3901b61ea8da0272b810f8dd",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-14",
+   "text": "A sprite fully outside the visible area draws no sprite pixel.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_sprite_offscreen",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "9e2c2a0def50677f32fc13305d1dc5222424d908c0bb15fb58caa844ff0fe47a",
+   "evidence_hash": "cf7b3a8e118e7f5084be24152334514915ef8ba75a08f98b1e357596b09a3d20",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-15",
+   "text": "VGA_R, VGA_G and VGA_B are 0 outside the 640 x 480 visible area.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_sprite_offscreen",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (No formal tool is available here; the colour outputs are checked to be 0 outside the visible area at every sample of full frames.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "73271d1913af26368d70bc19178a319e7dfe14cc489d68cdda78e456d442c51b",
+   "evidence_hash": "aa75a3d659b8a4713f3c519f6be63977e06a46e67e730b6aa4a59828ded15c56",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-16",
+   "text": "FRAME increments by 1 per frame at vertical sync start.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_bounce_origin_interior",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "aba86b0591be88908cdc0502981f950588f32b4c22a2a4282e778796de242d03",
+   "evidence_hash": "1a1cb6fa778ae25fbcfee8d32c5ea95533d198673de3211f97b22d50170fe09c",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-16b",
+   "text": "FRAME is a 32-bit read-only register at offset 0x15 with reset 0.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "f9daecf27b9037ad46cab9e43b531d4fa4947a31a4c440081df4518972752e25",
+   "evidence_hash": "364a242dd85f757fe603ad32c6c5f8b60fc339aa560bb04980e9840c5854c08a",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-16d",
+   "text": "A write to FRAME is ignored.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "8bdba36ace9260982508e71ac3b76ee5435fe2d6045abd4a11942687fb711ecc",
+   "evidence_hash": "8f9793595f33066aa0f2cda7fc7a1f815a35153428efcc132f4b31944543053f",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-16c",
+   "text": "Offsets 0x16 to 0x7F read 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "9d62104b1a8a8479329652744b565aee77983a2af67c496b17a1474b4a8d4788",
+   "evidence_hash": "8f9793595f33066aa0f2cda7fc7a1f815a35153428efcc132f4b31944543053f",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-16e",
+   "text": "A write to offsets 0x16 to 0x7F is ignored.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_random_traffic",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "f2b47697df32673a968fb7e45831afbe6b6f83d2fd4b318f63079ac0aa40271d",
+   "evidence_hash": "8f9793595f33066aa0f2cda7fc7a1f815a35153428efcc132f4b31944543053f",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-17",
+   "text": "The design ID is SPRT, ASCII 0x53505254.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_registers",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "5c3e5568cbc4123237e8946e25b5ec66934e06083308c60c4ded55ac6f6f9b05",
+   "evidence_hash": "364a242dd85f757fe603ad32c6c5f8b60fc339aa560bb04980e9840c5854c08a",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-18",
+   "text": "The top module is named t2_vga_sprite_top with ports CLK100MHZ, CPU_RESETN, VGA_R, VGA_G, VGA_B, VGA_HS, VGA_VS, as in the master XDC.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+       "awaiting": true
+      }
+     ],
+     "awaiting": true
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "71a713570f9cff3b39ad2fd3baa4678030bd4c7655de5715cabc80ef101fe999",
+   "evidence_hash": "8142cbda9bbc9197a39c75194bac8b9e368a127108feb8a839215ed926342d48",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-18b",
+   "text": "The top module has the USB-UART pins named as in the master XDC.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+       "awaiting": true
+      }
+     ],
+     "awaiting": true
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b505f12cfecccc57b3a296f0a7e8eef4afd6d7dfb4f94613e0ac8441ffc37a88",
+   "evidence_hash": "a48b3e69e7829e99e82684e9d0634e2a2ccb29e2a7d0936dc9e44166eb897b6d",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-19",
+   "text": "CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP are top-level parameters.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+       "awaiting": true
+      }
+     ],
+     "awaiting": true
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "18d68206580ea11b6a77d8f8d51aaeee3a8000f22addb94733702ac8ebe95037",
+   "evidence_hash": "a48b3e69e7829e99e82684e9d0634e2a2ccb29e2a7d0936dc9e44166eb897b6d",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-19b",
+   "text": "CLKS_PER_BIT is 868.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+       "awaiting": true
+      }
+     ],
+     "awaiting": true
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "039ada2c3963d5104987004e17baaa1d1d1ff2db272731ef95fd3975ad79905c",
+   "evidence_hash": "8142cbda9bbc9197a39c75194bac8b9e368a127108feb8a839215ed926342d48",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-19c",
+   "text": "TIMEOUT_CYCLES is 100000.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+       "awaiting": true
+      }
+     ],
+     "awaiting": true
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "fa6f86c0c36e9eb447cd1735cfbe06deabc0b7aeb4abd9b0b40317fd4d8b594d",
+   "evidence_hash": "8142cbda9bbc9197a39c75194bac8b9e368a127108feb8a839215ed926342d48",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-20",
+   "text": "The design has no video timing parameters.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+       "awaiting": true
+      }
+     ],
+     "awaiting": true
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "15b35ac137159034c9a44825cb6040ecec883c5017930509864672f34fa3929d",
+   "evidence_hash": "8142cbda9bbc9197a39c75194bac8b9e368a127108feb8a839215ed926342d48",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-21",
+   "text": "CPU_RESETN is active low, asynchronous, asserting at once.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_reset_async",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_reset_async",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (No formal tool is available here; asynchronous assertion is checked in simulation by asserting reset between clock edges.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "7ec4022789b87cb1cf4b72fd8d83b02fac3c738161c1bff6f1fc93bb16d51cd8",
+   "evidence_hash": "443e8ddecf9cac3ca752987218871e5557a7c3c902759fa85e2c4f7865f05644",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-21b",
+   "text": "CPU_RESETN is released synchronised to the rising edge of CLK100MHZ.",
+   "proof": [
+    "simulation",
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_reset_async",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      },
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "gate post_route:setup has not run yet (post_route stage not run: no value)",
+       "awaiting": true
+      }
+     ],
+     "awaiting": true
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "fa524d0e56385d2d303f16b14ed199bc2e92129d6699380f8e21097b8ea4face",
+   "evidence_hash": "eb116ed8c91fbe4e710e54f3fe1c5063f6197f2bdd82d60b25333ece2b136d2e",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-22",
+   "text": "In bounce mode a sprite with X >= 624 has X decreasing by 1 per frame.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (No formal tool is available here; X >= 624 decreasing is checked in lock-step simulation.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "5f239af2abd882b4ab618fef0051a36f1d882e1cfd36bd146ab7978106d60f87",
+   "evidence_hash": "f5ac62b9eb09dc5f3c9a2586e8629755920f828c300c4d824878e06be535d45e",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-22b",
+   "text": "In bounce mode with X >= 624 and DX_NEG = 0, DX_NEG is set to 1.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "176d8705572df92a9466310613f37f010df17eaa6b9ac228ff195c7fe7ebffe6",
+   "evidence_hash": "88098d4b5ff57542da0954d500d05018ffcdb2b021c9ae376a99fbe5970cb283",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-22c",
+   "text": "In bounce mode with X >= 624 and DX_NEG = 1, DX_NEG stays 1.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_sprite_offscreen",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "50bfa867c0702a19414f964ce768f970d9b9e2a79d2b93774c2bb70eb05796f0",
+   "evidence_hash": "cf7b3a8e118e7f5084be24152334514915ef8ba75a08f98b1e357596b09a3d20",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-23",
+   "text": "In bounce mode a sprite with Y >= 464 has Y decreasing by 1 per frame.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "replan formal->simulation",
+       "result": "pass",
+       "detail": "re-planned (No formal tool is available here; Y >= 464 decreasing is checked in lock-step simulation.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "95855591092955f235e3cdbf26fc63be4012ca58b57595f4921c605bcba10228",
+   "evidence_hash": "f5ac62b9eb09dc5f3c9a2586e8629755920f828c300c4d824878e06be535d45e",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-23b",
+   "text": "In bounce mode with Y >= 464 and DY_NEG = 0, DY_NEG is set to 1.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_frame_chain",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "096888ceb01a219678acbf7087e168358654bd961cb46885fca5c2eb45cad0e3",
+   "evidence_hash": "88098d4b5ff57542da0954d500d05018ffcdb2b021c9ae376a99fbe5970cb283",
+   "status": "pass"
+  },
+  {
+   "id": "REQ-23c",
+   "text": "In bounce mode with Y >= 464 and DY_NEG = 1, DY_NEG stays 1.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "vga_sprite_bench.test_sprite_offscreen",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 2 seed(s)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "a8dd26bd06df22feb45ed36b2c496aac87ee3ffe3ebfb80dc4711c5af5a98150",
+   "evidence_hash": "cf7b3a8e118e7f5084be24152334514915ef8ba75a08f98b1e357596b09a3d20",
+   "status": "pass"
+  }
+ ],
+ "artefacts": [
+  {
+   "kind": "test",
+   "name": "vga_sprite_bench.test_registers",
+   "file": "runs/20261222-155927-6732/t2_vga_sprite_r1/tests/vga_sprite_bench.py",
+   "line": 287,
+   "cites": [
+    "REQ-07",
+    "REQ-07a",
+    "REQ-07b",
+    "REQ-08",
+    "REQ-08b",
+    "REQ-08c",
+    "REQ-08d",
+    "REQ-09",
+    "REQ-09b",
+    "REQ-10b",
+    "REQ-10c",
+    "REQ-16b",
+    "REQ-16c",
+    "REQ-16d",
+    "REQ-16e",
+    "REQ-17",
+    "REQ-19",
+    "REQ-18b"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 2 seed(s)",
+   "source_sha256": "f46c37655e9a256a4256fdb4d1cf35ac0b1d6ecb0f19f31ce1885485377517ff"
+  },
+  {
+   "kind": "test",
+   "name": "vga_sprite_bench.test_random_traffic",
+   "file": "runs/20261222-155927-6732/t2_vga_sprite_r1/tests/vga_sprite_bench.py",
+   "line": 331,
+   "cites": [
+    "REQ-07",
+    "REQ-07b",
+    "REQ-08",
+    "REQ-08b",
+    "REQ-09",
+    "REQ-09b",
+    "REQ-10b",
+    "REQ-16c",
+    "REQ-16d",
+    "REQ-16e"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 2 seed(s)",
+   "source_sha256": "3e70e12df7e8920a3589388281e9190d052c7ba249c0eb35a737b89d6ed513bf"
+  },
+  {
+   "kind": "test",
+   "name": "vga_sprite_bench.test_reset_async",
+   "file": "runs/20261222-155927-6732/t2_vga_sprite_r1/tests/vga_sprite_bench.py",
+   "line": 349,
+   "cites": [
+    "REQ-21",
+    "REQ-21b"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 2 seed(s)",
+   "source_sha256": "b1ec96228e0830b7049d469299321ec9f5c86bc39a64e3a81eee031e40eef7e4"
+  },
+  {
+   "kind": "test",
+   "name": "vga_sprite_bench.test_frame_chain",
+   "file": "runs/20261222-155927-6732/t2_vga_sprite_r1/tests/vga_sprite_bench.py",
+   "line": 400,
+   "cites": [
+    "REQ-01",
+    "REQ-02",
+    "REQ-03",
+    "REQ-04",
+    "REQ-04b",
+    "REQ-06",
+    "REQ-06b",
+    "REQ-07c",
+    "REQ-09c",
+    "REQ-10",
+    "REQ-11",
+    "REQ-11b",
+    "REQ-12",
+    "REQ-12b",
+    "REQ-13",
+    "REQ-15",
+    "REQ-16",
+    "REQ-22",
+    "REQ-22b",
+    "REQ-23",
+    "REQ-23b",
+    "REQ-21b"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 2 seed(s)",
+   "source_sha256": "44348fb8cad3f689479dfdb1a2d90c60c0ee5e8161caae37e525e7c529135a2e"
+  },
+  {
+   "kind": "test",
+   "name": "vga_sprite_bench.test_bounce_origin_interior",
+   "file": "runs/20261222-155927-6732/t2_vga_sprite_r1/tests/vga_sprite_bench.py",
+   "line": 462,
+   "cites": [
+    "REQ-06",
+    "REQ-06b",
+    "REQ-07c",
+    "REQ-09c",
+    "REQ-11",
+    "REQ-11b",
+    "REQ-12",
+    "REQ-12b",
+    "REQ-16",
+    "REQ-08",
+    "REQ-08b"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 2 seed(s)",
+   "source_sha256": "8fec2149c4506b0c051144cb44ffc918e5ca668ab37b538ef23068d773b12fd3"
+  },
+  {
+   "kind": "test",
+   "name": "vga_sprite_bench.test_sprite_offscreen",
+   "file": "runs/20261222-155927-6732/t2_vga_sprite_r1/tests/vga_sprite_bench.py",
+   "line": 500,
+   "cites": [
+    "REQ-14",
+    "REQ-13",
+    "REQ-22c",
+    "REQ-23c",
+    "REQ-15"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 2 seed(s)",
+   "source_sha256": "5509e282a9c98872f1b731baabac15e4dc99a624d17c724d4e83e856f1a4c846"
+  }
+ ],
+ "artefact_summary": {
+  "total": 6,
+  "citing": 6,
+  "robustness": 0,
+  "structural": 0,
+  "untagged": 0
+ },
+ "coverage": {
+  "measured": false,
+  "summary": {},
+  "holes": []
+ },
+ "waivers": [],
+ "change": {
+  "baseline": {
+   "generated": "2026-12-22T18:51:02Z",
+   "flow": {
+    "commit": "993eec4152b9",
+    "commit_full": "993eec4152b9fe2815ea6a92b4c2f08cb90b0498",
+    "dirty": true,
+    "dirty_files": [],
+    "inputs_untracked": [
+     "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/sprite_bounce.sv",
+     "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/sprite_regs.sv",
+     "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/sprite_render.sv",
+     "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/t2_vga_sprite_top.sv",
+     "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/vga_timing.sv",
+     "runs/20261222-155927-6732/t2_vga_sprite_r1/rtl/xilinx_sim_stubs.sv",
+     "runs/20261222-155927-6732/t2_vga_sprite_r1/design.xdc",
+     "runs/20261222-155927-6732/t2_vga_sprite_r1/build.yaml"
+    ]
+   }
+  },
+  "added": [],
+  "removed": [],
+  "text_changed": [],
+  "evidence_changed": [],
+  "stale": []
+ },
+ "gates": {
+  "requirements_verified": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "artefacts_cite_requirements": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "coverage_holes_justified": {
+   "value": "not measured",
+   "threshold": "every hole closed or justified",
+   "pass": true
+  },
+  "waivers_complete": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "changed_requirements_reverified": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  }
+ },
+ "pass": true
+}

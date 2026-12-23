@@ -1,0 +1,598 @@
+name: t2_adt7420_alarm
+title: Temperature alarm with the on-board ADT7420
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t2_adt7420_alarm_top
+clocks:
+- name: CLK100MHZ
+  freq_mhz: 100
+  period_ns: 10
+  pin_role: board clock
+reset:
+  name: CPU_RESETN
+  polarity: active_low
+  synchronous: false
+  note: asynchronous board button, synchronised to CLK100MHZ inside the design; asserts
+    at once, releases on the clock
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 100000
+  BUILD_STAMP: 0
+  QUARTER: 250
+  PERIOD_CYCLES: 25000000
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: clock
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: reset button, active low
+- name: TMP_SCL
+  direction: inout
+  width: 1
+  board_pin_role: ADT7420 I2C clock, open drain
+- name: TMP_SDA
+  direction: inout
+  width: 1
+  board_pin_role: ADT7420 I2C data, open drain
+- name: TMP_INT
+  direction: input
+  width: 1
+  board_pin_role: ADT7420 INT pin, active low alarm
+- name: LED
+  direction: output
+  width: 16
+  board_pin_role: user LEDs, bit 0 is the alarm
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: USB-UART receive into FPGA (host to FPGA)
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: USB-UART transmit out of FPGA (FPGA to host)
+behaviour:
+  configure:
+  - A write of 1 to CTRL bit 0 starts a configure sequence.
+  - The sequence writes the ADT7420 (7-bit address 0x4B) configuration register 0x03
+    with 0x90 (16-bit resolution, continuous conversion, INT comparator mode, INT
+    active low).
+  - The sequence then writes THIGH (2 bytes, MSB first) to sensor register 0x04 and
+    TLOW (2 bytes, MSB first) to sensor register 0x06, taken raw from the THIGH and
+    TLOW registers.
+  - Configure clears MAX, MIN and SAMPLES to 0.
+  - The first successful reading after a configure sets both MAX and MIN to that reading.
+  - Periodic reads begin only after a configure sequence has completed without error.
+  reading:
+  - Every PERIOD_CYCLES clocks, measured from the start of the previous read, a read
+    of sensor registers 0x00 and 0x01 (2 bytes, MSB first) gives the raw 16-bit TEMP.
+  - After each successful read TEMP is updated, MAX and MIN are updated by signed
+    16-bit compare, SAMPLES increments by 1 and STATUS VALID is set.
+  alarm:
+  - STATUS ALARM bit (bit 4) is the synchronised level of TMP_INT inverted, so 1 means
+    the sensor asserts its active-low alarm.
+  - LED bit 0 equals the STATUS ALARM bit.
+  - LED bits 15 to 1 are 0.
+  i2c:
+  - TMP_SCL and TMP_SDA are open drain, the design only drives 0 or releases the line.
+  - Inputs are synchronised to CLK100MHZ.
+  - Each SCL period is 4*QUARTER clocks, and after releasing SCL the master waits
+    until SCL reads high (clock stretching) before counting the high time.
+  - A missing acknowledge aborts only the current transfer. The master sends STOP
+    after the NACKed byte, sets the sticky STATUS NACK bit (bit 3), and discards the
+    reading. Polling continues.
+  - STATUS NACK stays set until the next configure or reset.
+  - The CT pin is not used (unconfirmed, see open_questions).
+  reset:
+  - CPU_RESETN asserts at once (asynchronous) and releases on CLK100MHZ (synchronised).
+  - Reset sets registers to their reset values, releases TMP_SCL and TMP_SDA, and
+    gives no I2C traffic until a configure command.
+  shell:
+  - All registers are reached through the test shell over USB-UART (shell/PROTOCOL.md
+    version 1.0), the design ID reads "TALM".
+  - Offsets 0x08-0x7F read 0, writes to them and to RO registers are ignored.
+registers:
+  map:
+  - offset: 0
+    name: CTRL
+    access: WO
+    reset: 0
+    bits: '[0] write 1 to configure; reads return 0'
+  - offset: 1
+    name: STATUS
+    access: RO
+    reset: 0
+    bits: '[0] BUSY, [1] CONFIGURED, [2] VALID, [3] NACK, [4] ALARM; [31:5] 0'
+  - offset: 2
+    name: THIGH
+    access: RW
+    reset: 8192
+    bits: '[15:0] T_HIGH in the sensor''s 16-bit format (0x2000 = 64 C); [31:16] read
+      0'
+  - offset: 3
+    name: TLOW
+    access: RW
+    reset: 1280
+    bits: '[15:0] T_LOW (0x0500 = 10 C); [31:16] read 0'
+  - offset: 4
+    name: TEMP
+    access: RO
+    reset: 0
+    bits: '[15:0] last raw reading (16-bit mode - two''s complement, 1/128 C); [31:16]
+      0'
+  - offset: 5
+    name: MAX
+    access: RO
+    reset: 0
+    bits: '[15:0] highest reading since configure'
+  - offset: 6
+    name: MIN
+    access: RO
+    reset: 0
+    bits: '[15:0] lowest reading since configure'
+  - offset: 7
+    name: SAMPLES
+    access: RO
+    reset: 0
+    bits: '[31:0] readings since configure'
+timing:
+  scl_period_clocks: 1000 (4*QUARTER with QUARTER 250, 100 kHz)
+  read_period_clocks: PERIOD_CYCLES (25000000 on the board, 250 ms)
+  latency:
+    alarm_to_led: TMP_INT change reaches LED bit 0 within 3 clocks (2 synchroniser
+      stages plus 1 output register)
+    configure_to_busy: STATUS BUSY is 1 within 2 clocks of the CTRL write
+resources_expected:
+  luts: 600
+  ffs: 700
+  bram: 0
+  dsp: 0
+  note: test shell dominates, the I2C master and compare logic are small
+assumptions:
+- text: Clock is 100 MHz from CLK100MHZ.
+  reason: Nexys A7-100T board oscillator.
+- text: The board has external pull-ups on TMP_SCL and TMP_SDA.
+  reason: Nexys A7 has 4.7k pull-ups on the I2C lines.
+- text: Readings are compared as signed 16-bit two's complement.
+  reason: ADT7420 reports negative temperatures in two's complement.
+- text: Configuration byte 0x90 selects 16-bit, continuous, comparator, INT active
+    low, CT active low, fault queue 1.
+  reason: Matches the ADT7420 datasheet bit layout.
+- text: THIGH and TLOW registers are 16-bit raw sensor format.
+  reason: Request says raw sensor format.
+- text: The bench shrinks QUARTER, PERIOD_CYCLES and TIMEOUT_CYCLES in simulation.
+  reason: The customer gives the values as board values.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: The design talks to the ADT7420 at 7-bit I2C address 0x4B on TMP_SCL and TMP_SDA.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-01
+- id: REQ-02
+  text: A configure command writes 0x90 to sensor register 0x03.
+  proof:
+  - simulation
+  from:
+  - CUST-02
+- id: REQ-03
+  text: A configure command writes THIGH to sensor register 0x04, MSB first, unmodified.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-03
+- id: REQ-04
+  text: A 2-byte read starting at sensor register 0x00 begins every PERIOD_CYCLES
+    clocks after a completed configure.
+  proof:
+  - simulation
+  from:
+  - CUST-04
+  - CUST-28
+- id: REQ-05
+  text: TEMP holds the raw 16-bit value of the latest successful reading.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-04
+  - CUST-05
+- id: REQ-06
+  text: MAX holds the highest signed reading since the last configure.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  - CUST-31
+- id: REQ-07
+  text: MIN holds the lowest signed reading since the last configure.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  - CUST-31
+- id: REQ-08
+  text: SAMPLES increments by 1 for each successful reading.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+- id: REQ-09
+  text: SAMPLES is 0 after configure.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+- id: REQ-10
+  text: Configure clears MAX to 0 and MIN to 0, not 0x8000 or 0x7FFF.
+  proof:
+  - simulation
+  from:
+  - CUST-22
+  - CUST-23
+  - CUST-25
+- id: REQ-11
+  text: The first successful reading after a configure sets MAX and MIN both equal
+    to that reading.
+  proof:
+  - simulation
+  from:
+  - CUST-24
+- id: REQ-12
+  text: The STATUS ALARM bit is 1 when TMP_INT is low.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-06
+- id: REQ-13
+  text: The STATUS ALARM bit is 0 when TMP_INT is high.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-06
+- id: REQ-14
+  text: LED bit 0 equals the STATUS ALARM bit.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-06
+- id: REQ-15
+  text: A missing acknowledge sets the sticky STATUS NACK bit.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+  - CUST-27
+- id: REQ-16
+  text: After a NACKed byte the master sends STOP.
+  proof:
+  - simulation
+  from:
+  - CUST-27
+- id: REQ-17
+  text: A NACK discards the current reading, leaving TEMP, MAX, MIN and SAMPLES unchanged.
+  proof:
+  - simulation
+  from:
+  - CUST-27
+- id: REQ-18
+  text: A NACK does not stop periodic reading.
+  proof:
+  - simulation
+  from:
+  - CUST-28
+- id: REQ-19
+  text: TMP_SCL is only driven low or released, never driven high.
+  proof:
+  - formal
+  - simulation
+  from:
+  - CUST-08
+- id: REQ-20
+  text: TMP_SDA is only driven low or released, never driven high.
+  proof:
+  - formal
+  - simulation
+  from:
+  - CUST-08
+- id: REQ-21
+  text: The master waits for TMP_SCL to read high after releasing it before counting
+    the SCL high time.
+  proof:
+  - simulation
+  from:
+  - CUST-08
+- id: REQ-22
+  text: The SCL period is 4*QUARTER clocks, 1000 clocks when QUARTER is 250.
+  proof:
+  - simulation
+  - analysis
+  from:
+  - CUST-09
+- id: REQ-23
+  text: The ID register reads 0x54414C4D, ASCII TALM, through the test shell.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-10
+- id: REQ-24
+  text: The top module is named t2_adt7420_alarm_top with ports TMP_SCL, TMP_SDA,
+    TMP_INT, LED, CLK100MHZ, CPU_RESETN, UART_TXD_IN, UART_RXD_OUT.
+  proof:
+  - analysis
+  from:
+  - CUST-11
+- id: REQ-25
+  text: The top module has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, QUARTER,
+    PERIOD_CYCLES.
+  proof:
+  - analysis
+  from:
+  - CUST-11
+- id: REQ-26
+  text: The design meets timing at 100 MHz on CLK100MHZ.
+  proof:
+  - analysis
+  from:
+  - CUST-01
+- id: REQ-27
+  text: The registers have the offsets, access and reset values of the register map.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-12
+- id: REQ-28
+  text: CPU_RESETN is active low.
+  proof:
+  - simulation
+  - analysis
+  from:
+  - CUST-14
+  - CUST-36
+- id: REQ-29
+  text: CPU_RESETN asserts asynchronously at once.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-14
+  - CUST-15
+  - CUST-36
+- id: REQ-30
+  text: Reset sets every register to its reset value.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-16
+  - CUST-36
+- id: REQ-31
+  text: Reset releases TMP_SCL and TMP_SDA.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-16
+  - CUST-36
+- id: REQ-32
+  text: After reset there is no I2C traffic until a configure command.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-16
+- id: REQ-33
+  text: The default parameters are CLKS_PER_BIT 868, TIMEOUT_CYCLES 100000, QUARTER
+    250, PERIOD_CYCLES 25000000.
+  proof:
+  - analysis
+  from:
+  - CUST-19
+  - CUST-20
+  - CUST-21
+- id: REQ-34
+  text: QUARTER, PERIOD_CYCLES, TIMEOUT_CYCLES are top-level parameters that the bench
+    overrides at elaboration with smaller positive integers.
+  proof:
+  - simulation
+  from:
+  - CUST-21
+- id: REQ-35
+  text: The CT pin is not used by the design.
+  proof:
+  - analysis
+  from:
+  - CUST-33
+- id: REQ-36
+  text: A write to offsets 0x08-0x7F is ignored.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-12
+- id: REQ-37
+  text: A read of offsets 0x08-0x7F returns 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-12
+- id: REQ-38
+  text: A write to a RO register is ignored.
+  proof:
+  - simulation
+  from:
+  - CUST-12
+- id: REQ-39
+  text: The release of CPU_RESETN is synchronised to CLK100MHZ.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-14
+  - CUST-15
+  - CUST-36
+- id: REQ-40
+  text: A configure command writes TLOW to sensor register 0x06, MSB first, unmodified.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-03
+declined_customer_requirements: []
+resolved_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register)?
+  answer: 'CTRL: offset 0x00, WO, reset 0: [0] write 1 to configure; reads return
+    0
+
+    STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] CONFIGURED, [2] VALID, [3] NACK,
+    [4] ALARM; [31:5] 0
+
+    THIGH: offset 0x02, RW, reset 8192: [15:0] T_HIGH in the sensor''s 16-bit format
+    (0x2000 = 64 C); [31:16] read 0
+
+    TLOW: offset 0x03, RW, reset 1280: [15:0] T_LOW (0x0500 = 10 C); [31:16] read
+    0
+
+    TEMP: offset 0x04, RO, reset 0: [15:0] last raw reading (16-bit mode - two''s
+    complement, 1/128 C); [31:16] 0
+
+    MAX: offset 0x05, RO, reset 0: [15:0] highest reading since configure
+
+    MIN: offset 0x06, RO, reset 0: [15:0] lowest reading since configure
+
+    SAMPLES: offset 0x07, RO, reset 0: [31:0] readings since configure
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x08-0x7F read 0; writes to them and to RO registers are ignored'
+  status: answered
+  by: oracle
+  default_reason: The request names registers but gives no offsets.
+  risk: high
+- question: What is the reset behaviour?
+  answer: 'Not as proposed. The spec says CPU_RESETN is active low and is an asynchronous
+    button, synchronised: it asserts at once and releases on the clock. It is not
+    purely synchronous. Reset sets registers to their reset values, gives no I2C traffic
+    until a configure command, and releases both lines. The spec does not say the
+    design ''returns unconfigured'' in those words, but the no-traffic-until-configure
+    effect implies it.'
+  status: answered
+  by: oracle
+  default_reason: The request does not state it.
+  risk: high
+- question: What are the file names?
+  answer: rtl/t2_adt7420_alarm_top.v with top module t2_adt7420_alarm_top
+  status: defaulted
+  by: oracle
+  default_reason: Only the top module name is given.
+  risk: low
+- question: What are the default values of CLKS_PER_BIT, TIMEOUT_CYCLES, QUARTER and
+    PERIOD_CYCLES?
+  answer: Not as proposed. The spec gives CLKS_PER_BIT = 868, TIMEOUT_CYCLES = 100000,
+    QUARTER = 250, and PERIOD_CYCLES = 25000000. The proposed TIMEOUT_CYCLES (100000000)
+    and PERIOD_CYCLES (10000000) do not match. The spec gives these as board values,
+    and the bench shrinks the time constants.
+  status: answered
+  by: oracle
+  default_reason: Values suit 115200 baud, 100 kHz I2C and a 100 ms reading period
+    at 100 MHz.
+  risk: high
+- question: What are the initial MAXT and MINT values after configure?
+  answer: Not 0x8000/0x7FFF. The spec says configure clears MAX and MIN to 0 (reset
+    value 0). The first reading after a configure then sets both MAX and MIN to that
+    reading. The proposed signed-extreme defaults are not in the spec.
+  status: answered
+  by: oracle
+  default_reason: Request does not say how to start the extremes.
+  risk: medium
+- question: Should a nack stop the periodic reading?
+  answer: 'No. A NACK aborts only the current reading: the master sends STOP after
+    the NACKed byte, sets the sticky NACK flag, and discards the reading. Polling
+    is not stopped, and the next reading starts PERIOD_CYCLES after the previous one
+    started. Your proposed default matches this.'
+  status: answered
+  by: oracle
+  default_reason: The request says only to report failures.
+  risk: high
+- question: Are the temperature readings compared signed, and does the CT pin matter?
+  answer: 'Signed: yes. MAX and MIN are compared as signed 16-bit values. The spec
+    does not mention a CT pin, so whether it matters is not specified. The proposed
+    default of ''CT pin is unused'' is not confirmed by the spec.'
+  status: answered
+  by: oracle
+  default_reason: The request names only TMP_INT as the alarm.
+  risk: high
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'not specified. The spec does not say whether a reset is a reprogram of
+    the FPGA or a restart of the running design, and it does not mention a reset model.
+    It does define a reset input, so the premise that the design has no reset input
+    is contradicted: CPU_RESETN is an active-low, asynchronous, synchronised reset
+    that returns registers to reset values and releases both I2C lines.'
+  status: answered
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+- question: Does the CT pin matter?
+  answer: CT pin is unused
+  status: defaulted
+  by: oracle
+  default_reason: The request names only TMP_INT as the alarm, the customer did not
+    confirm.
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

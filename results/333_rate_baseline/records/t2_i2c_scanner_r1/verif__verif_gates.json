@@ -1,0 +1,974 @@
+{
+  "design": "t2_i2c_scanner_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "i2c_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "31/31",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [
+            "A_bus_known",
+            "A_led_range",
+            "A_led_step"
+          ],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [
+            "C_led_inc",
+            "C_led_nonzero",
+            "C_scl_low",
+            "C_sda_low",
+            "C_start_cond",
+            "C_stop_cond"
+          ],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 90,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 75,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat) [testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-01:hardware=pending",
+            "REQ-12:hardware=pending",
+            "REQ-16:hardware=pending",
+            "REQ-17:hardware=pending",
+            "REQ-17B:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "The design scans the TMP_SCL and TMP_SDA bus of the Nexys A7-100T.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "The design scans the TMP_SCL and TMP_SDA bus of the Nexys A7-100T.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "After a start command the scanner probes every address from 0x08 to 0x77 inclusive in ascending order.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Each probe is START then the address byte with R/W bit 0 then ACK sampling then STOP before the next address.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "An address whose ninth clock shows SDA low sets its map bit.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04B",
+      "text": "An address whose ninth clock shows SDA high leaves its map bit 0.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "Addresses 0x00 to 0x07 are never probed.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "Addresses 0x00 to 0x07 are never probed.",
+      "method": "formal",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the bench checks every probed address on the bus is 0x08..0x77 while slaves answer 0x00-0x07.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05B",
+      "text": "Addresses 0x78 to 0x7F are never probed.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05B",
+      "text": "Addresses 0x78 to 0x7F are never probed.",
+      "method": "formal",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the bench checks that no probe of 0x78..0x7F appears while slaves answer them.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "The scanner sends no byte after the address byte of a probe.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "The scanner sends no byte after the address byte of a probe.",
+      "method": "formal",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the bus monitor counts exactly nine clocks between START and STOP in every probe.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "A 128-bit map holds one bit per address, bit n for address n.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "The COUNT register equals the number of set map bits.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "The LOWEST register holds the lowest address whose map bit is set.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "The busy flag is 1 from the start command until the probe of 0x77 ends.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_start_ignored_when_busy_and_restart",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10B",
+      "text": "The done flag is 1 after the probe of 0x77 ends.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "A start command clears the map and the count before the first probe.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_start_ignored_when_busy_and_restart",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "LED[15:0] shows the COUNT value in binary, zero-extended to 16 bits.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "LED[15:0] shows the COUNT value in binary, zero-extended to 16 bits.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-12B",
+      "text": "LED changes in the same clock cycle as COUNT.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "TMP_SCL is driven low or released, never driven high.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_stretch_and_timeout",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "TMP_SCL is driven low or released, never driven high.",
+      "method": "formal",
+      "artefact": "i2c_bench.test_stretch_and_timeout",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so a drive-high on TMP_SCL is caught as a bus clash (X) against a slave pulling low, plus A_bus_known.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13B",
+      "text": "TMP_SDA is driven low or released, never driven high.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_stretch_and_timeout",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13B",
+      "text": "TMP_SDA is driven low or released, never driven high.",
+      "method": "formal",
+      "artefact": "i2c_bench.test_stretch_and_timeout",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so a drive-high on TMP_SDA is caught as a bus clash (X) against the ACKing slave pulling low.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "The master waits for the TMP_SCL input to read high before counting the SCL high phase.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_stretch_and_timeout",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "Each SCL period is 4*QUARTER clocks of CLK100MHZ when no slave stretches.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "QUARTER is 250 on the board, giving 100 kHz SCL.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "QUARTER is 250 on the board, giving 100 kHz SCL.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "The design is reachable through the test shell.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_smoke_reset_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "The design is reachable through the test shell.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-17B",
+      "text": "The ID register reads 0x5343414E, the ASCII value of SCAN.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_smoke_reset_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17B",
+      "text": "The ID register reads 0x5343414E, the ASCII value of SCAN.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "The top module is named t2_i2c_scanner_top with ports TMP_SCL, TMP_SDA, LED, CLK100MHZ, CPU_RESETN and the USB-UART pins.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "The top module has the parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP and QUARTER.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "CTRL at offset 0x00 is write-only with reset 0.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_smoke_reset_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20B",
+      "text": "A write of 1 to CTRL bit 0 starts a scan.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20C",
+      "text": "A read of CTRL returns 0.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_smoke_reset_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "STATUS at offset 0x01 is read-only with reset 0.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_smoke_reset_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21B",
+      "text": "STATUS bit 0 is BUSY, bit 1 is DONE, bits [31:2] read 0.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "COUNT at offset 0x02 is read-only with reset 0.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_smoke_reset_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22B",
+      "text": "COUNT bits [7:0] hold the number of addresses that answered in this scan, bits [31:8] read 0.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "LOWEST at offset 0x03 is read-only with reset 255.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_smoke_reset_regs",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23B",
+      "text": "LOWEST bits [7:0] hold the lowest address that answered, bits [31:8] read 0.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scan_results_vs_model",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "LOWEST reads 0xFF when no address has answered.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_empty_scan_lowest_ff",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_reset_mid_scan"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.scan[1]",
+          "timing.latency.full_scan"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_random_scan"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.scan[2]",
+          "behaviour.bus[3]"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_stretch_and_timeout",
+          "i2c_bench.test_random_scan"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.scan[3]"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_random_scan"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04B",
+        "spec": [
+          "behaviour.scan[3]"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_empty_scan_lowest_ff"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.scan[5]"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_random_scan"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05B",
+        "spec": [
+          "behaviour.scan[5]"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_random_scan"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.scan[4]"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_random_scan"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.results[0]",
+          "registers.map.MAP0",
+          "registers.map.MAP1",
+          "registers.map.MAP2",
+          "registers.map.MAP3"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_random_scan",
+          "i2c_bench.test_smoke_reset_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.results[1]"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_random_scan"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.results[2]"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_random_scan"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.scan[7]",
+          "timing.latency.start_to_busy"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_start_ignored_when_busy_and_restart"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10B",
+        "spec": [
+          "behaviour.scan[6]"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_start_ignored_when_busy_and_restart"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.scan[0]"
+        ],
+        "tests": [
+          "i2c_bench.test_start_ignored_when_busy_and_restart"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "behaviour.results[3]"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_random_scan"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12B",
+        "spec": [
+          "behaviour.results[3]"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.bus[0]"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_stretch_and_timeout"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13B",
+        "spec": [
+          "behaviour.bus[0]"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_stretch_and_timeout"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "behaviour.bus[1]",
+          "behaviour.scan[8]"
+        ],
+        "tests": [
+          "i2c_bench.test_stretch_and_timeout"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "behaviour.bus[2]",
+          "timing.latency.probe"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model",
+          "i2c_bench.test_stretch_and_timeout"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "behaviour.bus[4]",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "i2c_bench.test_smoke_reset_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17B",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_smoke_reset_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_smoke_reset_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_smoke_reset_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "registers.map.CTRL"
+        ],
+        "tests": [
+          "i2c_bench.test_smoke_reset_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20B",
+        "spec": [
+          "registers.map.CTRL"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20C",
+        "spec": [
+          "registers.map.CTRL"
+        ],
+        "tests": [
+          "i2c_bench.test_smoke_reset_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "i2c_bench.test_smoke_reset_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21B",
+        "spec": [
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "registers.map.COUNT"
+        ],
+        "tests": [
+          "i2c_bench.test_smoke_reset_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22B",
+        "spec": [
+          "registers.map.COUNT"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "registers.map.LOWEST"
+        ],
+        "tests": [
+          "i2c_bench.test_smoke_reset_regs"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23B",
+        "spec": [
+          "registers.map.LOWEST"
+        ],
+        "tests": [
+          "i2c_bench.test_scan_results_vs_model"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_empty_scan_lowest_ff",
+          "i2c_bench.test_smoke_reset_regs"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

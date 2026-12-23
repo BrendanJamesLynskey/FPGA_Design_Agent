@@ -1,0 +1,526 @@
+name: byte_fifo_shell
+title: Byte FIFO behind the test shell
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t1_sync_fifo_regs_top
+design_id: FIFO
+clocks:
+- name: CLK100MHZ
+  frequency_mhz: 100
+  period_ns: 10
+  board_pin_role: system clock
+reset:
+  name: CPU_RESETN
+  polarity: active_low
+  asynchronous: true
+  synchronised: true
+  effect: empties the FIFO (LEVEL = 0), clears OVERFLOW and UNDERFLOW, sets AF_THRESH
+    back to 12
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 100000
+  BUILD_STAMP: 0
+  DEPTH: 16
+  WIDTH: 8
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: system clock 100 MHz (E3)
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: CPU RESET button, active low (C12)
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: USB-UART host to FPGA serial data (C4)
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: USB-UART FPGA to host serial data (D4)
+- name: LED
+  direction: output
+  width: 16
+  board_pin_role: LD0..LD15 user LEDs, fill-level bar graph
+behaviour:
+  fifo:
+  - Storage is 16 entries of 8 bits, first in first out.
+  - A write to PUSH adds the written byte at the tail when the FIFO is not full.
+  - A read of POP returns the head byte and removes it when the FIFO is not empty.
+  - A read of HEAD returns the head byte and does not remove it; HEAD of an empty
+    FIFO returns 0 and does not set UNDERFLOW.
+  - A read of LEVEL returns the number of stored bytes, 0 to 16.
+  flags:
+  - EMPTY is 1 when LEVEL is 0.
+  - FULL is 1 when LEVEL is 16.
+  - ALMOST_FULL is 1 when LEVEL >= AF_THRESH.
+  - AF_THRESH is written over the shell and read back.
+  errors:
+  - A write to PUSH while FULL discards the byte and sets sticky flag OVERFLOW, even
+    if a pop occurs.
+  - A read of POP while EMPTY returns 0 and sets sticky flag UNDERFLOW.
+  - OVERFLOW and UNDERFLOW are cleared each on its own by writing 1 to its bit in
+    FLAGS; a write of 0 changes nothing.
+  leds:
+  - LED[k] is 1 when LEVEL > k, for k 0 to 15, so the bar grows from LED[0]; at LEVEL
+    16 all 16 LEDs are on; at LEVEL 0 none; no PWM.
+  reset:
+  - CPU_RESETN low empties the FIFO, clears OVERFLOW and UNDERFLOW, and sets AF_THRESH
+    to 12.
+  shell:
+  - The test shell runs on UART_TXD_IN and UART_RXD_OUT at 115200 baud, 8N1, with
+    CLKS_PER_BIT clock cycles per bit.
+  - The design ID reported by the shell is FIFO.
+registers:
+  map:
+  - offset: 0
+    name: PUSH
+    access: WO
+    reset: 0
+    bits: a write pushes wdata[7:0]; reads 0
+  - offset: 1
+    name: POP
+    access: RO
+    reset: 0
+    bits: '[7:0] head byte, removed by the read (0 when empty, sets UNDERFLOW); writes
+      ignored'
+  - offset: 2
+    name: HEAD
+    access: RO
+    reset: 0
+    bits: '[7:0] head byte, not removed (0 when empty)'
+  - offset: 3
+    name: LEVEL
+    access: RO
+    reset: 0
+    bits: '[4:0] bytes stored 0..16'
+  - offset: 4
+    name: FLAGS
+    access: RW
+    reset: 1
+    bits: '[0] EMPTY, [1] FULL, [2] ALMOST_FULL (read-only); [8] OVERFLOW, [9] UNDERFLOW
+      (sticky, write 1 to clear); other bits 0'
+  - offset: 5
+    name: AF_THRESH
+    access: RW
+    reset: 12
+    bits: '[4:0] almost-full threshold 0..31 (0 = always set, 17..31 = never); [31:5]
+      read 0'
+timing:
+  clock: CLK100MHZ
+  uart_bit_cycles: 868
+  latency:
+    push_to_level: LEVEL reflects a push 1 clock after the PUSH write is accepted.
+    pop_data: POP data is returned in the same shell read transaction as the pop.
+    led_update: LED reflects LEVEL 1 clock after LEVEL changes.
+resources_expected:
+  luts: under 600
+  ffs: under 600
+  bram: 0
+  dsp: 0
+  note: 16x8 storage fits in distributed RAM or registers.
+assumptions:
+- assumption: System clock is 100 MHz on CLK100MHZ.
+  reason: Nexys A7-100T on-board oscillator.
+- assumption: CLKS_PER_BIT is 868.
+  reason: 100 MHz / 115200 is 868.05, rounded to an integer.
+- assumption: Shell accesses are serialized, so a push and a pop never coincide.
+  reason: The customer answer states the shell issues one access at a time.
+- assumption: Port names follow the board master XDC.
+  reason: Request says ports are named as in the master XDC.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: The FIFO stores 16 entries of 8 bits.
+  from:
+  - CUST-01
+  proof:
+  - simulation
+  - formal
+- id: REQ-02
+  text: A write to PUSH on a non-full FIFO appends the byte at the tail.
+  from:
+  - CUST-02
+  - CUST-13
+  proof:
+  - simulation
+  - formal
+- id: REQ-03
+  text: A write to PUSH on a non-full FIFO raises LEVEL by 1.
+  from:
+  - CUST-02
+  proof:
+  - simulation
+  - formal
+- id: REQ-04
+  text: A read of POP on a non-empty FIFO returns the head byte.
+  from:
+  - CUST-02
+  - CUST-03
+  - CUST-13
+  proof:
+  - simulation
+  - formal
+- id: REQ-05
+  text: A read of POP on a non-empty FIFO lowers LEVEL by 1.
+  from:
+  - CUST-03
+  proof:
+  - simulation
+  - formal
+- id: REQ-06
+  text: A read of HEAD returns the head byte at offset 0x02.
+  from:
+  - CUST-04
+  - CUST-13
+  - CUST-22
+  proof:
+  - simulation
+- id: REQ-07
+  text: A read of HEAD leaves LEVEL unchanged.
+  from:
+  - CUST-04
+  - CUST-22
+  proof:
+  - simulation
+- id: REQ-08
+  text: A read of HEAD on an empty FIFO returns 0.
+  from:
+  - CUST-22
+  proof:
+  - simulation
+- id: REQ-09
+  text: A read of HEAD on an empty FIFO leaves UNDERFLOW unchanged.
+  from:
+  - CUST-22
+  proof:
+  - simulation
+  - formal
+- id: REQ-10
+  text: A read of LEVEL at offset 0x03 returns the number of stored bytes, 0 to 16.
+  from:
+  - CUST-04
+  - CUST-13
+  proof:
+  - simulation
+  - formal
+- id: REQ-11
+  text: EMPTY is 1 exactly when LEVEL is 0.
+  from:
+  - CUST-05
+  proof:
+  - simulation
+  - formal
+- id: REQ-12
+  text: FULL is 1 exactly when LEVEL is 16.
+  from:
+  - CUST-05
+  proof:
+  - simulation
+  - formal
+- id: REQ-13
+  text: ALMOST_FULL is 1 exactly when LEVEL >= AF_THRESH.
+  from:
+  - CUST-05
+  - CUST-19
+  - CUST-20
+  proof:
+  - simulation
+- id: REQ-14
+  text: AF_THRESH is written over the shell and read back with the written value in
+    bits [4:0].
+  from:
+  - CUST-05
+  - CUST-13
+  proof:
+  - simulation
+  - hardware
+- id: REQ-15
+  text: A write to PUSH while FULL discards the byte and leaves LEVEL at 16.
+  from:
+  - CUST-06
+  proof:
+  - simulation
+  - formal
+- id: REQ-16
+  text: A read of POP while EMPTY returns 0.
+  from:
+  - CUST-06
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-17
+  text: A write to PUSH while FULL sets OVERFLOW, which stays 1 until cleared.
+  from:
+  - CUST-06
+  - CUST-07
+  proof:
+  - simulation
+  - formal
+- id: REQ-18
+  text: A read of POP while EMPTY sets UNDERFLOW, which stays 1 until cleared.
+  from:
+  - CUST-06
+  - CUST-07
+  - CUST-23
+  proof:
+  - simulation
+  - formal
+- id: REQ-19
+  text: Writing 1 to FLAGS bit 8 clears only OVERFLOW.
+  from:
+  - CUST-07
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-20
+  text: Writing 1 to FLAGS bit 9 clears only UNDERFLOW.
+  from:
+  - CUST-07
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-21
+  text: LED[k] is 1 exactly when LEVEL is greater than k, for k 0 to 15.
+  from:
+  - CUST-08
+  - CUST-25
+  - CUST-27
+  proof:
+  - simulation
+  - hardware
+- id: REQ-22
+  text: CPU_RESETN low sets LEVEL to 0.
+  from:
+  - CUST-09
+  - CUST-29
+  proof:
+  - simulation
+  - formal
+  - hardware
+- id: REQ-23
+  text: CPU_RESETN low clears OVERFLOW to 0.
+  from:
+  - CUST-09
+  - CUST-29
+  proof:
+  - simulation
+  - formal
+  - hardware
+- id: REQ-24
+  text: CPU_RESETN low clears UNDERFLOW to 0.
+  from:
+  - CUST-09
+  - CUST-29
+  proof:
+  - simulation
+  - formal
+  - hardware
+- id: REQ-25
+  text: CPU_RESETN low sets AF_THRESH to 12.
+  from:
+  - CUST-16
+  - CUST-29
+  proof:
+  - simulation
+  - formal
+  - hardware
+- id: REQ-26
+  text: The shell UART runs at 115200 baud.
+  from:
+  - CUST-10
+  proof:
+  - simulation
+  - hardware
+- id: REQ-27
+  text: CLKS_PER_BIT is 868 on the 100 MHz clock.
+  from:
+  - CUST-10
+  proof:
+  - simulation
+  - analysis
+- id: REQ-28
+  text: The design ID is the string FIFO.
+  from:
+  - CUST-10
+  proof:
+  - simulation
+  - hardware
+- id: REQ-29
+  text: The top module is named t1_sync_fifo_regs_top.
+  from:
+  - CUST-11
+  proof:
+  - analysis
+- id: REQ-30
+  text: CLKS_PER_BIT is a top-level parameter.
+  from:
+  - CUST-11
+  proof:
+  - analysis
+- id: REQ-31
+  text: TIMEOUT_CYCLES is a top-level parameter with value 100000.
+  from:
+  - CUST-11
+  - CUST-17
+  proof:
+  - analysis
+- id: REQ-32
+  text: BUILD_STAMP is a top-level parameter.
+  from:
+  - CUST-11
+  proof:
+  - analysis
+- id: REQ-33
+  text: Top-level port names match the board master XDC.
+  from:
+  - CUST-11
+  proof:
+  - analysis
+- id: REQ-34
+  text: The design meets timing at 100 MHz with worst slack at or above 0 ns.
+  from:
+  - CUST-11
+  proof:
+  - analysis
+declined_customer_requirements: []
+resolved_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register)?
+  answer: 'PUSH: offset 0x00, WO, reset 0: a write pushes wdata[7:0]; reads 0
+
+    POP: offset 0x01, RO, reset 0: [7:0] head byte, removed by the read (0 when empty,
+    sets UNDERFLOW); writes ignored
+
+    HEAD: offset 0x02, RO, reset 0: [7:0] head byte, not removed (0 when empty)
+
+    LEVEL: offset 0x03, RO, reset 0: [4:0] bytes stored 0..16
+
+    FLAGS: offset 0x04, RW, reset 1: [0] EMPTY, [1] FULL, [2] ALMOST_FULL (read-only);
+    [8] OVERFLOW, [9] UNDERFLOW (sticky, write 1 to clear); other bits 0
+
+    AF_THRESH: offset 0x05, RW, reset 12: [4:0] almost-full threshold 0..31 (0 = always
+    set, 17..31 = never); [31:5] read 0
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x06-0x7F read 0; writes to them and to RO registers are ignored'
+  status: answered
+  by: oracle
+  default_reason: The request names registers but gives no offsets.
+  risk: high
+- question: What is the reset value of the almost-full threshold AF_THRESH?
+  answer: '12'
+  status: answered
+  by: oracle
+  default_reason: The request makes it settable but gives no initial value; CPU_RESETN
+    clears every flag.
+  risk: high
+- question: Does CPU_RESETN also restore AF_THRESH to its reset value?
+  answer: Yes. CPU_RESETN resets AF_THRESH to 12.
+  status: answered
+  by: oracle
+  default_reason: The request says reset empties the FIFO and clears every flag; threshold
+    is not a flag.
+  risk: high
+- question: What are the file names?
+  answer: rtl/t1_sync_fifo_regs_top.sv and rtl/sync_fifo.sv.
+  status: defaulted
+  by: oracle
+  default_reason: Only the top module name is given.
+  risk: low
+- question: What are the values of TIMEOUT_CYCLES and BUILD_STAMP?
+  answer: TIMEOUT_CYCLES is 100000, not 1000000, so the proposed default is wrong.
+    BUILD_STAMP is not specified.
+  status: answered
+  by: oracle
+  default_reason: The request names these parameters but gives no values.
+  risk: medium
+- question: Is the almost-full flag asserted at COUNT >= AF_THRESH or COUNT > AF_THRESH?
+  answer: ALMOST_FULL = (LEVEL >= AF_THRESH), so the flag asserts at LEVEL >= AF_THRESH,
+    not strictly greater than. The proposed default COUNT >= AF_THRESH matches this.
+  status: answered
+  by: oracle
+  default_reason: The request does not define the comparison.
+  risk: medium
+- question: What does a simultaneous push and pop at a full or empty FIFO do?
+  answer: At full, the push is lost and OVERFLOW_ERR sets even if a pop occurs; at
+    empty, the pop returns 0 and UNDERFLOW_ERR sets. Shell accesses are serialized,
+    so this cannot occur.
+  status: defaulted
+  by: oracle
+  default_reason: The shell issues one access at a time.
+  risk: medium
+- question: Does PEEK of an empty FIFO set UNDERFLOW_ERR?
+  answer: 'Not specified for PEEK: the spec defines no PEEK register or read. The
+    non-removing read is HEAD (offset 0x02), and a HEAD read of an empty FIFO returns
+    0 and does not set UNDERFLOW. The flag is named UNDERFLOW, not UNDERFLOW_ERR.'
+  status: answered
+  by: oracle
+  default_reason: Only popping an empty FIFO is named as a mistake.
+  risk: medium
+- question: Which LEDs show the bar graph and what is the mapping?
+  answer: 'Yes. All 16 LEDs (LED[15:0]) form a thermometer: LED[k] = 1 for k < LEVEL,
+    so LEVEL = 16 lights all sixteen and LEVEL = 0 lights none. There is no PWM. The
+    spec names this quantity LEVEL, not COUNT, but the mapping is the same as your
+    proposed default, LED[k] on when LEVEL > k.'
+  status: answered
+  by: oracle
+  default_reason: The request says a bar graph from LED[0] without the length.
+  risk: medium
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Not reprogram. The spec defines a reset input, CPU_RESETN (active low,
+    asynchronous, synchronised), which restarts the running design: the FIFO empties
+    (LEVEL = 0), OVERFLOW and UNDERFLOW clear to 0, and AF_THRESH returns to 12. The
+    spec does not mention reprogramming as a reset model, so the proposed default
+    (reset: {model: reprogram}, no reset input) conflicts with it.'
+  status: answered
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []
