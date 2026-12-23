@@ -13,6 +13,7 @@ import argparse
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -44,12 +45,19 @@ def verdict(test: str, text: str) -> tuple[bool, str]:
 def run_test(work: Path, test: str) -> dict:
     d = work / "run" / test
     d.mkdir(parents=True, exist_ok=True)
-    for f in work.iterdir():                              # the snapshots and the memory images, by link
-        if f.name != "run" and (f.name == "xsim.dir" or f.suffix in (".mem", ".coe", ".hex")):
+    for f in work.iterdir():                              # the memory images, by link
+        if f.is_file() and f.suffix in (".mem", ".coe", ".hex"):
             link = d / f.name
             if link.is_symlink() or link.exists():
                 link.unlink()
             link.symlink_to(f.resolve())
+    # each run gets its own copy of its snapshot: xsim writes its script and logs into xsim.dir/<snapshot>, so runs that share
+    # it take each other's plusargs (seen in brief 337A: five concurrent runs all ran the last one's test)
+    snap = d / "xsim.dir" / TESTS[test]
+    shutil.rmtree(d / "xsim.dir", ignore_errors=True)
+    shutil.copytree(work / "xsim.dir" / TESTS[test], snap)
+    if (work / "xsim.dir" / "xsim.ini").is_file():
+        shutil.copy(work / "xsim.dir" / "xsim.ini", d / "xsim.dir")
     t0 = time.time()
     try:
         p = subprocess.run([str(VIVADO_BIN / "xsim"), TESTS[test], "-R", "-testplusarg", f"TEST={test}",

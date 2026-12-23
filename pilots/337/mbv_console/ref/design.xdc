@@ -27,12 +27,6 @@ set_property CFGBVS VCCO [current_design];
 set_property CONFIG_VOLTAGE 3.3 [current_design];
 set_property BITSTREAM.GENERAL.COMPRESS TRUE [current_design];
 
-## CPU_RESETN goes to the block design's proc_sys_reset (synchronised there); UART RX is synchronised in the UART Lite.
-set async_in [get_ports {CPU_RESETN UART_TXD_IN}]
-set_input_delay -clock sys_clk_pin 0.000 $async_in
-set_false_path -from $async_in
-
-## Slow outputs: LEDs, heartbeat and UART TX are registered in their AXI blocks.
-set slow_out [get_ports {LED[*] LED16_G UART_RXD_OUT}]
-set_output_delay -clock sys_clk_pin 0.000 $slow_out
-set_false_path -to $slow_out
+## No timing exceptions for the ports here: CPU_RESETN, UART_TXD_IN, UART_RXD_OUT, LED and LED16_G are in the board file's
+## slow_ports, so the flow writes their false paths and 0 ns delays itself (known_post.xdc). Repeating them here made
+## Vivado report the second copy as totally overridden, which fails the flow's exception gate (EXC-IGNORED).

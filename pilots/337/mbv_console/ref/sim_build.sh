@@ -7,6 +7,7 @@
 # on the build PC, the synthesised netlist about 1,200 (results/337_mbv_console).
 # Step 1 is a Vivado synthesis (about 3 minutes, 3.1 GB): hold a heavy slot when the cache is empty.
 # MBV_FW_DIR, MBV_TOP_SV, MBV_BD_TCL: replacements used by the seeded faults (faults/run_faults.py).
+# MBV_VIVADO_LOCK: a lock file that lets several builds run at once with one Vivado at a time (one heavy slot holds them all).
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 WORK="$(mkdir -p "$1" && cd "$1" && pwd)"
@@ -19,13 +20,13 @@ KEY="$(cat "$BD" "$HERE/soc.tcl" | sha256sum | cut -c1-16)"
 CACHE="${MBV_SOC_CACHE:-$HERE/build/simnet}/$KEY"
 if [ ! -f "$CACHE/done" ]; then
   mkdir -p "$CACHE"
-  (cd "$CACHE" && MBV_BD_TCL="$BD" nice -n 15 "$XB/vivado" -mode batch -nojournal -log syn.log -source "$HERE/soc.tcl" \
+  (cd "$CACHE" && MBV_BD_TCL="$BD" nice -n 15 flock "${MBV_VIVADO_LOCK:-$CACHE/vivado.lock}" "$XB/vivado" -mode batch -nojournal -log syn.log -source "$HERE/soc.tcl" \
      -tclargs "$CACHE" > syn.out 2>&1) || { tail -30 "$CACHE/syn.out"; exit 1; }
   touch "$CACHE/done"
 fi
 bash "$HERE/fw/build_fw.sh" "$WORK/fw" "$FW" > "$WORK/fw_build.log" 2>&1
 cd "$WORK"
-"$XB/vivado" -mode batch -nojournal -log netsim.log -source "$HERE/netsim.tcl" -tclargs "$CACHE/soc.dcp" "$WORK/fw/fw.mem" \
+flock "${MBV_VIVADO_LOCK:-$WORK/vivado.lock}" "$XB/vivado" -mode batch -nojournal -log netsim.log -source "$HERE/netsim.tcl" -tclargs "$CACHE/soc.dcp" "$WORK/fw/fw.mem" \
   "$WORK/soc_funcsim.v" > netsim.out 2>&1 || { tail -20 netsim.out; exit 1; }
 rm -rf xsim.dir
 "$XB/xvlog" soc_funcsim.v "$XB/../data/verilog/src/glbl.v" > xvlog.log 2>&1 || { grep ^ERROR xvlog.log; exit 1; }

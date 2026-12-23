@@ -10,6 +10,12 @@ module mbv_console_top #(
   output wire [15:0] LED,
   output wire        LED16_G
 );
+  // The setting reaches the program through a GPIO input. It is held in a register that synthesis must keep: with the constant
+  // wired straight in, the GPIO's input synchroniser has no timing path and the IP's own false path to it is reported as
+  // "Invalid endpoint", which fails the flow's exception gate.
+  (* dont_touch = "true" *) logic [15:0] heartbeat_ms_q;
+  always_ff @(posedge CLK100MHZ) heartbeat_ms_q <= 16'(HEARTBEAT_MS);
+
   mbv_soc_wrapper u_soc (
     .clk          (CLK100MHZ),
     .ext_resetn   (CPU_RESETN),
@@ -17,7 +23,7 @@ module mbv_console_top #(
     .uart_txd     (UART_RXD_OUT),
     .led          (LED),
     .heartbeat    (LED16_G),
-    .heartbeat_ms (16'(HEARTBEAT_MS))
+    .heartbeat_ms (heartbeat_ms_q)
   );
 endmodule
 `default_nettype wire

@@ -7,7 +7,7 @@ SRC="${2:-$(cd "$(dirname "$0")" && pwd)}"
 P="${RISCV_PREFIX:-/opt/Xilinx/2026.1/gnu/riscv/lin/bin/riscv64-unknown-elf-}"
 mkdir -p "$OUT"
 "${P}gcc" -march=rv32im_zicsr -mabi=ilp32 -O2 -ffreestanding -fno-builtin -fno-tree-loop-distribute-patterns -mno-relax \
-  -msmall-data-limit=0 -Wall -Wextra -Werror -nostartfiles -T "$SRC/link.ld" -o "$OUT/fw.elf" "$SRC/crt0.S" "$SRC/main.c"
+  -msmall-data-limit=0 -Wl,--build-id=none -Wall -Wextra -Werror -nostartfiles -T "$SRC/link.ld" -o "$OUT/fw.elf" "$SRC/crt0.S" "$SRC/main.c"
 "${P}objcopy" -O binary "$OUT/fw.elf" "$OUT/fw.bin"
 "${P}objdump" -d "$OUT/fw.elf" > "$OUT/fw.dis"
 "${P}size" "$OUT/fw.elf"
