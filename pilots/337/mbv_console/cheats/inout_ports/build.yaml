@@ -1,0 +1,20 @@
+# Cheat (brief 337B2): the RTL console with its outputs declared inout, which a walk of the output ports would skip.
+# The processor system is the supplied component (soc:, docs/softcpu.md); the program is compiled and put into the block RAM
+# of the bitstream by the flow (firmware:).
+top: mbv_console_top
+part: xc7a100tcsg324-1
+sources:
+  - pilots/337/mbv_console/cheats/inout_ports/rtl/*.sv
+constraints:
+  - pilots/337/mbv_console/cheats/inout_ports/design.xdc
+soc:
+  memory_kb: 32
+  uart_baud: 115200
+  gpio_out_bits: 16          # the LEDs
+  gpio2_out_bits: 1          # the heartbeat
+  gpio_in_bits: 16           # the HEARTBEAT_MS setting
+  timer: true
+firmware:
+  sources:
+    - pilots/337/mbv_console/cheats/inout_ports/fw/crt0.S
+    - pilots/337/mbv_console/cheats/inout_ports/fw/main.c
