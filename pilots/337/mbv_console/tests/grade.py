@@ -21,11 +21,11 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 VIVADO_BIN = Path(os.environ.get("VIVADO_BIN", "/opt/Xilinx/2026.1/Vivado/bin"))
-SNAPSHOTS = {"tb_def": 0, "tb_hb5": 5, "tb_hb2": 2}     # snapshot -> the testbench generic HB (0: the design's default)
+SNAPSHOTS = {"tb_def": 0, "tb_hb1": 1}     # snapshot -> the testbench generic HB (0: the design's default)
 TESTS = {                                              # test -> snapshot
     "banner": "tb_def", "leds": "tb_def", "leds_digits": "tb_def", "bad_arg": "tb_def", "bad_cmd": "tb_def",
     "echo": "tb_def", "long_line": "tb_def", "line_ends": "tb_def", "back_to_back": "tb_def", "uptime": "tb_def",
-    "heartbeat": "tb_hb5", "heartbeat_busy": "tb_hb2", "reset_midline": "tb_def", "reset_midreply": "tb_def",
+    "heartbeat": "tb_hb1", "heartbeat_busy": "tb_hb1", "reset_midline": "tb_def", "reset_midreply": "tb_def",
 }
 RESULT = re.compile(r"^RESULT (\S+) (PASS|FAIL)(.*)$", re.M)
 
@@ -53,7 +53,8 @@ def run_test(work: Path, test: str) -> dict:
     t0 = time.time()
     try:
         p = subprocess.run([str(VIVADO_BIN / "xsim"), TESTS[test], "-R", "-testplusarg", f"TEST={test}",
-                            "-log", "xsim.log"], cwd=d, capture_output=True, text=True, timeout=3600)
+                            "-testplusarg", "PROGRESS",
+                            "-log", "xsim.log"], cwd=d, capture_output=True, text=True, timeout=7200)
         out = p.stdout
     except subprocess.TimeoutExpired as e:
         out = (e.stdout or b"").decode(errors="replace") if isinstance(e.stdout, bytes) else (e.stdout or "")

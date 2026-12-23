@@ -44,7 +44,7 @@ line:
 
     MBVCON 1.0 SELFTEST PASS
 
-or `MBVCON 1.0 SELFTEST FAIL`. It arrives within 50 ms of the release of reset. Nothing else is sent until I send a command.
+or `MBVCON 1.0 SELFTEST FAIL`. It arrives within 10 ms of the release of reset. Nothing else is sent until I send a command.
 
 The reset button may be pressed at any time, including in the middle of a command or a reply. A half-typed line is forgotten,
 the uptime starts again from zero and the design behaves as after power-up.
@@ -72,7 +72,8 @@ Errors, each one line, after which the console carries on:
 ## Time
 
 - The uptime follows the board clock: a reading is within 2 ms of the true time since reset was released.
-- The millisecond is counted from the board clock exactly (100,000 clocks), with no error that builds up. With the console idle,
-  50 ms of heartbeat changes add up to 50 ms within 0.25 microseconds, and no single interval is off by more than 2.
+- The millisecond is counted from the board clock exactly (100,000 clocks), with no error that builds up. With the console idle and
+  `HEARTBEAT_MS` = 1, twelve heartbeat intervals add up to 12 ms within 0.15 microseconds, and no single interval is off by more
+  than 2.
 - The heartbeat is driven by the timer interrupt: a console that is busy with a command does not stop it, and moves no
   change by more than 5 microseconds.

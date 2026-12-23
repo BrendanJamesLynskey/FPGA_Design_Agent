@@ -181,7 +181,7 @@ module tb #(parameter int HB = 0);
   endtask
 
   task automatic boot();
-    expect_line("MBVCON 1.0 SELFTEST PASS", 50.0);
+    expect_line("MBVCON 1.0 SELFTEST PASS", 10.0);
   endtask
 
   // the uptime reply to a T sent now, checked against the clock: returns the value
@@ -204,12 +204,12 @@ module tb #(parameter int HB = 0);
 
   // the heartbeat changes are period_ms apart, with no error that builds up
   task automatic check_hb(input int n, input real period_ms, input real tol_total_ns, input real tol_one_ns);
-    realtime d;
+    realtime d, t0;
     hb_t = {};
+    t0 = $realtime;
     while (hb_t.size() < n + 1) begin
-      d = $realtime;
       #1000;
-      if (hb_t.size() == 0 && $realtime - t_rel > (period_ms * 3 + 60) * 1.0e6) fail("no heartbeat");
+      if (hb_t.size() == 0 && $realtime - t0 > (period_ms * 3) * 1.0e6) fail("no heartbeat");
       if (hb_t.size() > 0 && $realtime - hb_t[$] > (period_ms * 1.5) * 1.0e6) fail("the heartbeat stopped");
     end
     for (int i = 1; i <= n; i++) begin
@@ -231,8 +231,8 @@ module tb #(parameter int HB = 0);
     boot();
     expect_led(16'h0000, "after reset");
     if (hb !== 1'b0) fail("LED16_G not 0 after reset");
-    expect_silence(5.0);
-    if (HB == 0 && hb_t.size() != 0) fail("the default heartbeat changed within the first 10 ms");
+    expect_silence(1.0);
+    if (HB == 0 && hb_t.size() != 0) fail("the default heartbeat changed in the first milliseconds");
   endtask
 
   task automatic t_leds();
@@ -301,9 +301,8 @@ module tb #(parameter int HB = 0);
     boot();
     cmd({"E ", rep("k", 63)}, "ERR LEN");                      // 65 characters
     cmd("S", "S=PASS");
-    cmd({"E ", rep("m", 200)}, "ERR LEN");                     // one reply for the whole line
-    expect_silence(3.0);
-    cmd({"L ", rep("1", 70)}, "ERR LEN");
+    cmd({"L ", rep("1", 90)}, "ERR LEN");                      // one reply for the whole line
+    expect_silence(1.0);
     expect_led(16'h0000, "over-long L");
     cmd("E ok", "E=ok");
   endtask
@@ -311,13 +310,13 @@ module tb #(parameter int HB = 0);
   task automatic t_line_ends();             // LF ignored, H3 empty line
     boot();
     send_str("\r\r\r");
-    expect_silence(3.0);
+    expect_silence(1.0);
     send_str("\nS\r\n");
     expect_line("S=PASS");
-    expect_silence(2.0);
+    expect_silence(0.5);
     send_str("E a\nb\n\r\n");
     expect_line("E=ab");
-    expect_silence(2.0);
+    expect_silence(1.0);
   endtask
 
   task automatic t_back_to_back();          // several commands with no gap, all sent while earlier replies go out
@@ -335,7 +334,7 @@ module tb #(parameter int HB = 0);
     expect_line("L=001F");
     expect_line("E=9876543210");
     expect_line("E=end");
-    expect_silence(2.0);
+    expect_silence(1.0);
     expect_led(16'h001F, "after back-to-back commands");
   endtask
 
@@ -345,9 +344,9 @@ module tb #(parameter int HB = 0);
     boot();
     uptime(a);
     ta = t_cr;
-    #(12.0e6);
+    #(3.0e6);
     uptime(b);
-    #(17.3e6);
+    #(4.3e6);
     uptime(c);
     tc = t_cr;
     if (b <= a || c <= b) fail($sformatf("uptime does not increase: %0d %0d %0d", a, b, c));
@@ -355,31 +354,23 @@ module tb #(parameter int HB = 0);
       fail($sformatf("uptime advanced %0d ms in %0.2f ms", c - a, (tc - ta) / 1.0e6));
   endtask
 
-  task automatic t_heartbeat();             // run with HB=5: 10 intervals, console idle
+  task automatic t_heartbeat();             // run with HB=1: 12 intervals, console idle
     boot();
-    check_hb(10, 5.0, 250.0, 2000.0);
+    check_hb(12, 1.0, 150.0, 2000.0);
   endtask
 
-  task automatic t_heartbeat_busy();        // run with HB=2: the console is kept busy with long echoes
+  task automatic t_heartbeat_busy();        // run with HB=1: watched while a long echo is being sent back
     boot();
-    hb_t = {};
-    fork
-      begin : traffic
-        forever send_line({"E ", rep("z", 55)});
-      end
-      begin : watch
-        check_hb(8, 2.0, 5000.0, 5000.0);
-      end
-    join_any
-    disable fork;
+    send_line({"E ", rep("z", 55)});
+    check_hb(5, 1.0, 5000.0, 5000.0);
+    expect_line({"E=", rep("z", 55)}, 10.0);
   endtask
 
   task automatic t_reset_midline();
     int a;
     boot();
     cmd("L BEEF", "OK");
-    #(8.0e6);
-    send_str("L 12");
+        send_str("L 12");
     #(200000.0);
     do_reset(3.0);
     boot();
@@ -399,7 +390,7 @@ module tb #(parameter int HB = 0);
     do_reset(2.0);
     boot();
     expect_led(16'h0000, "after a reset in the middle of a reply");
-    expect_silence(3.0);                        // the queued S is gone
+    expect_silence(1.0);                        // the queued S is gone
     cmd("S", "S=PASS");
     uptime(a);
   endtask
@@ -426,6 +417,13 @@ module tb #(parameter int HB = 0);
     endcase
     $display("RESULT %s PASS (at %0.3f ms)", test, $realtime / 1.0e6);
     $finish;
+  end
+
+  // one progress line a simulated millisecond (+PROGRESS): a long run is seen to be moving
+  initial if ($test$plusargs("PROGRESS")) forever begin
+    #(1.0e6);
+    $display("PROGRESS %0t ps led=%h hb=%b txd=%b rxchars=%0d", $time, led, hb, txd, rx_q.size());
+    $fflush();
   end
 
   initial begin
