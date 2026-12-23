@@ -247,3 +247,53 @@ def test_the_scan_refuses_a_backslash_inside_a_string(tmp_path):
     plain.write_text('(* dont_touch = "true" *) module p; endmodule // "\\n" in a comment is nothing\n')
     assert any("backslash" in x for x in G.scan([hidden_call])) and any("backslash" in x for x in G.scan([octal]))
     assert G.scan([plain]) == []
+
+
+BENCH = '''import sys
+from pathlib import Path
+
+import cocotb
+from cocotb.clock import Clock
+from cocotb.triggers import Timer
+
+ROOT = Path(__file__).resolve().parents[DEPTH]
+sys.path.insert(0, str(ROOT))
+from flow import cocotb_run
+
+
+@cocotb.test()
+async def leds(dut):
+    dut.UART_TXD_IN.value = 1
+    dut.CPU_RESETN.value = 0
+    cocotb.start_soon(Clock(dut.CLK100MHZ, 10, unit="ns").start())
+    await Timer(2, unit="us")
+    dut.CPU_RESETN.value = 1
+    await Timer(20, unit="us")
+    assert int(dut.LED.value) == 0x1234, hex(int(dut.LED.value))
+
+
+def test_leds():
+    d = Path(__file__).resolve().parents[1]
+    cocotb_run.run("soc_t_leds", "mbv_console_top", sorted((d / "rtl").glob("*.sv")), Path(__file__).stem, Path(__file__).parent)
+'''
+
+
+@needs_compiler
+def test_the_simulate_tool_runs_the_designs_bench_with_the_program_in_the_sandbox(rt):
+    """The path a run takes: compile, model, the design's own cocotb bench in the container; and on a wiring fault the self-test's verdict."""
+    from agent.core.registry import dispatch
+    from agent.core.runner import ContainerRunner
+    soc_design(rt.design)
+    (rt.design / "tests").mkdir(exist_ok=True)
+    depth = len((rt.design / "tests/x").relative_to(ROOT).parts) - 1
+    (rt.design / "tests/test_soc_rtl.py").write_text(BENCH.replace("DEPTH", str(depth)))
+    rt.session.runner = ContainerRunner(rt.design, ROOT)
+    r = dispatch(rt.session, "simulate", {"sim": "icarus"})
+    assert r["ok"], r["output"][-3000:]
+    top = rt.design / "rtl/top.sv"
+    top.write_text(top.read_text().replace(".gpio_o       (LED),", ".gpio_o       ({lo, hi}),").replace("  fda_mbv_soc u_soc (", "  wire [7:0] lo, hi;\n  assign LED = {hi, lo};\n  fda_mbv_soc u_soc ("))
+    r = dispatch(rt.session, "simulate", {"sim": "icarus"})
+    assert not r["ok"] and r.get("fault_owner") == "rtl", r["output"][-3000:]
+    (rt.design / "fw/main.c").write_text("int main(void) { return nothing; }\n")
+    r = dispatch(rt.session, "simulate", {"sim": "icarus"})
+    assert not r["ok"] and r.get("kind") == "firmware" and "nothing" in r["output"], r
