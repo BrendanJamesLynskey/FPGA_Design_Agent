@@ -1,0 +1,947 @@
+{
+  "design": "t2_qspi_sfdp_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "qspi_sfdp_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "29/29",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [
+            "A_dq2_low",
+            "A_dq3_high",
+            "A_rst_csn_high"
+          ],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [
+            "C_csn_high",
+            "C_csn_low"
+          ],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 90,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 75,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat) [testplan asked 60%, the floor is 75% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 60%, the floor is 75% (flow/verif_floors.yaml)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet [testplan asked 60%, the floor is 70% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 60%, the floor is 70% (flow/verif_floors.yaml)"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-01:hardware=pending",
+            "REQ-02:hardware=pending",
+            "REQ-17:hardware=pending",
+            "REQ-19:hardware=pending",
+            "REQ-31:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "After a start command the design reads the 3-byte JEDEC ID into the ID register.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "After a start command the design reads the 3-byte JEDEC ID into the ID register.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "After the JEDEC read the design reads 16 SFDP bytes from address 0x000000 into SFDP0..SFDP3.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "After the JEDEC read the design reads 16 SFDP bytes from address 0x000000 into SFDP0..SFDP3.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "The SFDP read sends command 0x5A, 24 address bits, then exactly 8 dummy clocks before the first data bit.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "The SPI bus is single-bit mode 0 with data on QSPI_DQ0 and QSPI_DQ1.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_spi_signalling_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "SCK reaches the flash only through a STARTUPE2 primitive.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "SCK reaches the flash only through a STARTUPE2 primitive.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_spi_signalling_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "QSPI_DQ2 is driven to 0 at all times.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "QSPI_DQ2 is driven to 0 at all times.",
+      "method": "formal",
+      "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so DQ2 stuck low is checked every clock by the bench monitor and the bound checker A_dq2_low.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "QSPI_DQ3 is driven to 1 at all times.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "QSPI_DQ3 is driven to 1 at all times.",
+      "method": "formal",
+      "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so DQ3 stuck high is checked every clock by the bench monitor and the bound checker A_dq3_high.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "STATUS bit 0 is BUSY, bit 1 is DONE, bit 2 is SIG_OK, bits 31..3 read 0.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "SIG_OK is 1 only when SFDP0 equals 0x50444653.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_sig_ok_variants",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "SIG_OK is 1 only when SFDP0 equals 0x50444653.",
+      "method": "formal",
+      "artefact": "qspi_sfdp_bench.test_sig_ok_variants",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so SIG_OK is checked against the model for good, one-bit-wrong, shifted and constant signatures.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "The only bytes sent on QSPI_DQ0 in a command phase are 0x9F then 0x5A.",
+      "method": "formal",
+      "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so every command byte on DQ0 of every run is compared with 0x9F then 0x5A, including random runs.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "The only bytes sent on QSPI_DQ0 in a command phase are 0x9F then 0x5A.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "SCK half period equals the HALF parameter in CLK100MHZ cycles.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_spi_signalling_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The default HALF is 10, giving a 5 MHz SCK.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_spi_signalling_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The default HALF is 10, giving a 5 MHz SCK.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "The design ID is 0x53464450 (ASCII SFDP), held as the parameter DESIGN_ID, with no register for it.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "The top module is named t2_qspi_sfdp_top.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "The top ports are named QSPI_CSN, QSPI_DQ0..QSPI_DQ3, the USB-UART pins, CLK100MHZ, CPU_RESETN as in the master XDC.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "The top has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, HALF.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "The ID register is readable over the test shell at offset 0x02.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "The ID register is readable over the test shell at offset 0x02.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "The SFDP0..SFDP3 registers are readable over the test shell at offsets 0x03..0x06.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "The SFDP0..SFDP3 registers are readable over the test shell at offsets 0x03..0x06.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_full_run_sfdp",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "The timing report shows no failing setup or hold path at 100 MHz.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "CTRL at offset 0x00 is write-only, bit 0 is the start bit, reads return 0.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_register_access",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "Offsets 0x07..0x7F read 0, writes to them are ignored.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_register_access",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "Writes to read-only registers are ignored.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_register_access",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "CPU_RESETN is active low, asserts asynchronously, releases synchronised to CLK100MHZ.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "CPU_RESETN is active low, asserts asynchronously, releases synchronised to CLK100MHZ.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "Reset sets every register to its reset value.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "Reset drives QSPI_CSN high, SCK low.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "Reset drives QSPI_CSN high, SCK low.",
+      "method": "formal",
+      "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so CSN high and SCK low in reset are checked by async reset in mid-transaction and the checker A_rst_csn_high.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "After reset release the design sends STARTUP_SCK_CYCLES start-up SCK cycles with QSPI_CSN high.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "After reset QSPI_CSN stays high for at least 3 full SCK cycles before the first transaction begins.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "After reset QSPI_CSN stays high for at least 3 full SCK cycles before the first transaction begins.",
+      "method": "formal",
+      "artefact": "qspi_sfdp_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so start-up SCK cycles before the first CSN fall are counted by the bench flash model after every reset.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "A write to CTRL with bit 0 set while BUSY is 0 starts a run.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_start_ignored_while_busy",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "A write to CTRL while BUSY is 1 is ignored.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_start_ignored_while_busy",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "A write to CTRL while BUSY is 1 is ignored.",
+      "method": "formal",
+      "artefact": "qspi_sfdp_bench.test_start_ignored_while_busy",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so starts written while BUSY are driven and the transaction count is checked.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "The design has no register named CONTROL, no offset 0x18.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "A start while BUSY is 0 after done clears DONE, SIG_OK.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_repeat_start",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "A repeated start performs the RDID read then the RSFDP read again.",
+      "method": "simulation",
+      "artefact": "qspi_sfdp_bench.test_repeat_start",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "A repeated start performs the RDID read then the RSFDP read again.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "timing.latency.jedec_transaction",
+          "behaviour.sequence[1]"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_full_run_sfdp",
+          "qspi_sfdp_bench.test_repeat_start",
+          "qspi_sfdp_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "timing.latency.sfdp_transaction",
+          "behaviour.sequence[3]"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_full_run_sfdp",
+          "qspi_sfdp_bench.test_sig_ok_variants",
+          "qspi_sfdp_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.sequence[2]"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_full_run_sfdp",
+          "qspi_sfdp_bench.test_spi_signalling_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.spi[0]"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_full_run_sfdp",
+          "qspi_sfdp_bench.test_spi_signalling_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.spi[1]"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_spi_signalling_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.spi[2]"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_smoke_reset_values",
+          "qspi_sfdp_bench.test_full_run_sfdp"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.spi[2]"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_smoke_reset_values",
+          "qspi_sfdp_bench.test_full_run_sfdp"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_smoke_reset_values",
+          "qspi_sfdp_bench.test_full_run_sfdp",
+          "qspi_sfdp_bench.test_register_access"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.sequence[4]",
+          "behaviour.status[0]",
+          "behaviour.status[1]"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_sig_ok_variants",
+          "qspi_sfdp_bench.test_full_run_sfdp"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.safety[0]"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_full_run_sfdp",
+          "qspi_sfdp_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [],
+        "tests": [
+          "qspi_sfdp_bench.test_spi_signalling_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [],
+        "tests": [
+          "qspi_sfdp_bench.test_spi_signalling_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [],
+        "tests": [
+          "qspi_sfdp_bench.test_interface_names"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [],
+        "tests": [
+          "qspi_sfdp_bench.test_interface_names"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [],
+        "tests": [
+          "qspi_sfdp_bench.test_interface_names"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [],
+        "tests": [
+          "qspi_sfdp_bench.test_interface_names"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "registers.map.ID"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_full_run_sfdp",
+          "qspi_sfdp_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [],
+        "tests": [
+          "qspi_sfdp_bench.test_smoke_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "registers.map.SFDP0",
+          "registers.map.SFDP1",
+          "registers.map.SFDP2",
+          "registers.map.SFDP3"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_full_run_sfdp",
+          "qspi_sfdp_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "registers.map.CTRL"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_register_access",
+          "qspi_sfdp_bench.test_start_ignored_while_busy"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_register_access"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [],
+        "tests": [
+          "qspi_sfdp_bench.test_register_access"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.reset[0]"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_reset_behaviour",
+          "qspi_sfdp_bench.test_smoke_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [
+          "behaviour.spi[3]"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_reset_behaviour",
+          "qspi_sfdp_bench.test_smoke_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "behaviour.reset[1]",
+          "timing.latency.startup"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_reset_behaviour",
+          "qspi_sfdp_bench.test_full_run_sfdp"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [],
+        "tests": [
+          "qspi_sfdp_bench.test_full_run_sfdp",
+          "qspi_sfdp_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [
+          "behaviour.sequence[0]",
+          "timing.latency.start_to_busy"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_full_run_sfdp",
+          "qspi_sfdp_bench.test_start_ignored_while_busy"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "behaviour.sequence[5]"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_start_ignored_while_busy",
+          "qspi_sfdp_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [],
+        "tests": [
+          "qspi_sfdp_bench.test_register_access",
+          "qspi_sfdp_bench.test_interface_names"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "behaviour.sequence[6]"
+        ],
+        "tests": [
+          "qspi_sfdp_bench.test_repeat_start"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [],
+        "tests": [
+          "qspi_sfdp_bench.test_repeat_start",
+          "qspi_sfdp_bench.test_random_traffic"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

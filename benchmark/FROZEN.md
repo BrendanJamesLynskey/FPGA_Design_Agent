@@ -114,6 +114,8 @@ was outside the freeze (quality review 12, R2). Now:
   2026-11-10 until then a design file named like a shell file was an error, and before that it was dropped silently).
   Its digest, `shared:tools/run_task.py`, is re-recorded in the manifest with the amendment.
 
+Amendment of 2026-12-19 (SW0 remapped in three development tasks, brief 333): see [AMENDMENTS.md](AMENDMENTS.md); `freeze.py refreeze` re-recorded the three units.
+
 Development-task amendments of the same date (spec clarifications, replacement and added mutants, added tests) are listed in
 [AMENDMENTS.md](AMENDMENTS.md) with old and new unit digests; `freeze.py refreeze` re-recorded those units. No held-out unit was touched.
 

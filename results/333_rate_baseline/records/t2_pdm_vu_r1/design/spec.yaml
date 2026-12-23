@@ -1,0 +1,590 @@
+name: t2_pdm_vu
+title: Sound-level meter from the PDM microphone
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t2_pdm_vu_top
+clocks:
+- name: CLK100MHZ
+  freq_mhz: 100
+  period_ns: 10
+  note: single system clock; M_CLK is a divided-down output toggled by a counter,
+    not a clock domain
+reset:
+  name: CPU_RESETN
+  pin: C12
+  polarity: active_low
+  style: asynchronous assertion, synchronous release on CLK100MHZ (button input passed
+    through a synchroniser)
+parameters:
+  CLK_HALF: 20
+  WINDOW: 4096
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 100000000
+  BUILD_STAMP: 0
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: clock 100 MHz
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: reset button C12, active low
+- name: M_CLK
+  direction: output
+  width: 1
+  board_pin_role: PDM microphone clock
+- name: M_DATA
+  direction: input
+  width: 1
+  board_pin_role: PDM microphone data
+- name: M_LRSEL
+  direction: output
+  width: 1
+  board_pin_role: PDM microphone channel select, driven high
+- name: LED
+  direction: output
+  width: 16
+  board_pin_role: LED bar graph
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: USB-UART receive from host (master XDC name)
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: USB-UART transmit to host (master XDC name)
+behaviour:
+  clocking:
+  - M_CLK toggles every CLK_HALF cycles of CLK100MHZ, so its period is 2*CLK_HALF
+    cycles.
+  - M_LRSEL is driven constant 1.
+  sampling:
+  - M_DATA is passed through a two-flop synchroniser before use.
+  - The sample of each M_CLK cycle is the synchronised M_DATA value on the CLK100MHZ
+    cycle at which the design drives M_CLK from 1 to 0 (falling edge of M_CLK).
+  level:
+  - Ones are counted over each block of WINDOW sampled bits.
+  - At the end of a block, ONES holds the count and LEVEL = absolute value of (count
+    - WINDOW/2), range 0 to WINDOW/2.
+  - BLOCKS increments by 1 at the end of each block and wraps at 32 bits.
+  peak:
+  - PEAK is register offset 0x02, read only, and any write to it sets PEAK and the
+    hold timer to 0.
+  - If LEVEL is greater than or equal to PEAK at the end of a block, PEAK is set to
+    LEVEL and the hold timer is reloaded from HOLD.
+  - Otherwise while the hold timer is nonzero it decrements by 1 per block and PEAK
+    is unchanged.
+  - When the hold timer is zero, PEAK decreases by DECAY per block (not below 0).
+  leds:
+  - LED[i] is 1 when 32*LEVEL >= (i+1)*WINDOW for i = 0..15, so all 16 are lit at
+    LEVEL = WINDOW/2.
+  - LED is updated at the end of each block.
+  - LED is all off during reset and before the first block ends.
+  reset:
+  - CPU_RESETN asserts asynchronously and releases on CLK100MHZ.
+  - On reset the registers take their reset values and M_CLK goes low.
+  - The first block after reset starts with the first sample after reset.
+  shell:
+  - Registers are read and written over the test shell USB-UART host interface (shell/PROTOCOL.md
+    version 1.0).
+  - Offsets 0x05-0x7F read 0; writes to them and to RO registers are ignored.
+  - The design ID reads the ASCII value PDMV.
+registers:
+  map:
+  - offset: 0
+    name: CTRL
+    access: RW
+    reset: 264
+    bits: '[7:0] HOLD (blocks), [11:8] DECAY (per block); [31:12] read 0'
+  - offset: 1
+    name: LEVEL
+    access: RO
+    reset: 0
+    bits: '[15:0] level of the last block'
+  - offset: 2
+    name: PEAK
+    access: RO + write clears
+    reset: 0
+    bits: '[15:0] peak; any write sets it (and the hold) to 0'
+  - offset: 3
+    name: ONES
+    access: RO
+    reset: 0
+    bits: '[15:0] ones in the last block'
+  - offset: 4
+    name: BLOCKS
+    access: RO
+    reset: 0
+    bits: '[31:0] blocks completed since reset'
+timing:
+  M_CLK_period_cycles: 2*CLK_HALF CLK100MHZ cycles (40 by default, 2.5 MHz)
+  block_period_cycles: WINDOW*2*CLK_HALF CLK100MHZ cycles (163840 by default at WINDOW
+    4096, about 1.64 ms)
+  latency:
+    level_update: LEVEL, ONES, LED and BLOCKS update within 2 CLK100MHZ cycles after
+      the last bit of a block is sampled
+    reset_release: outputs reach reset values 2 CLK100MHZ cycles after CPU_RESETN
+      is released
+resources_expected:
+  luts: 600
+  ffs: 700
+  bram: 0
+  dsp: 0
+  note: includes the test shell UART and register bridge
+requirements:
+- id: REQ-01
+  text: M_CLK has a half period of CLK_HALF cycles of CLK100MHZ, 20 by default.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-02
+  - CUST-03
+  - CUST-12
+- id: REQ-02
+  text: M_LRSEL is driven to 1 at all times.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-04
+- id: REQ-03
+  text: M_DATA is sampled once per M_CLK period, on the CLK100MHZ cycle at which M_CLK
+    is driven from 1 to 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-04
+  - CUST-21
+  - CUST-22
+- id: REQ-04
+  text: The sampled value is the M_DATA value after a two-flop synchroniser.
+  proof:
+  - simulation
+  from:
+  - CUST-22
+- id: REQ-05
+  text: No ADMP421 or right-channel rule is used to choose the sampling edge.
+  proof:
+  - analysis
+  from:
+  - CUST-23
+- id: REQ-06
+  text: Each block contains exactly WINDOW sampled bits.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-05
+  - CUST-12
+- id: REQ-07
+  text: ONES equals the count of ones in the last completed block.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  - CUST-13
+- id: REQ-08
+  text: LEVEL equals the absolute value of (ONES - WINDOW/2) of the last completed
+    block.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  - CUST-06
+  - CUST-10
+- id: REQ-09
+  text: PEAK is set to LEVEL at the end of a block when LEVEL is greater than or equal
+    to PEAK.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-07
+- id: REQ-10
+  text: PEAK holds for HOLD blocks after the last block that set it.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+  - CUST-08
+  - CUST-25
+- id: REQ-11
+  text: After the hold ends PEAK decreases by DECAY per block down to 0.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+  - CUST-08
+  - CUST-25
+- id: REQ-12
+  text: CTRL bits [7:0] are HOLD in blocks, readable and writable.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-08
+  - CUST-10
+  - CUST-13
+  - CUST-25
+- id: REQ-13
+  text: CTRL bits [11:8] are DECAY per block, readable and writable.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-08
+  - CUST-10
+  - CUST-13
+  - CUST-25
+- id: REQ-14
+  text: CTRL bits [31:12] read 0.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-15
+  text: Any write to PEAK sets PEAK to 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-10
+  - CUST-13
+- id: REQ-16
+  text: Any write to PEAK sets the hold timer to 0.
+  proof:
+  - simulation
+  from:
+  - CUST-10
+  - CUST-13
+- id: REQ-17
+  text: LED[i] is 1 when LEVEL >= (i+1)*WINDOW/32 for each i from 0 to 15.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-01
+  - CUST-09
+  - CUST-27
+  - CUST-29
+- id: REQ-18
+  text: At WINDOW = 4096 the LED threshold step WINDOW/32 is 128 with no rounding.
+  proof:
+  - simulation
+  from:
+  - CUST-30
+- id: REQ-19
+  text: BLOCKS increments by 1 per completed block.
+  proof:
+  - simulation
+  from:
+  - CUST-10
+  - CUST-13
+- id: REQ-20
+  text: Design ID reads 0x50444D56 (ASCII PDMV).
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-11
+- id: REQ-21
+  text: CTRL, LEVEL, PEAK, ONES and BLOCKS are readable over the test shell at offsets
+    0x00, 0x01, 0x02, 0x03 and 0x04.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-01
+  - CUST-10
+  - CUST-13
+- id: REQ-22
+  text: Offsets 0x05-0x7F read 0.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-23
+  text: Writes to RO registers are ignored.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-38
+  text: Writes to offsets 0x05-0x7F are ignored.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-24
+  text: The top module is named t2_pdm_vu_top.
+  proof:
+  - analysis
+  from:
+  - CUST-12
+  - CUST-19
+- id: REQ-25
+  text: The top ports are M_CLK, M_DATA, M_LRSEL, LED, UART_TXD_IN, UART_RXD_OUT,
+    CLK100MHZ, CPU_RESETN.
+  proof:
+  - analysis
+  from:
+  - CUST-12
+- id: REQ-26
+  text: CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, CLK_HALF, WINDOW are top-level
+    parameters.
+  proof:
+  - analysis
+  from:
+  - CUST-12
+- id: REQ-27
+  text: WINDOW is a multiple of 32.
+  proof:
+  - analysis
+  from:
+  - CUST-12
+- id: REQ-28
+  text: CPU_RESETN is active low on pin C12.
+  proof:
+  - analysis
+  - hardware
+  from:
+  - CUST-14
+  - CUST-33
+- id: REQ-29
+  text: CPU_RESETN asserts the internal reset immediately, without waiting for a clock
+    edge.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-15
+  - CUST-33
+- id: REQ-30
+  text: CPU_RESETN release is synchronised to CLK100MHZ.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-15
+  - CUST-33
+- id: REQ-31
+  text: After reset CTRL reads 0x108.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-16
+  - CUST-24
+  - CUST-34
+- id: REQ-32
+  text: After reset HOLD is 8 blocks.
+  proof:
+  - simulation
+  from:
+  - CUST-16
+  - CUST-24
+  - CUST-26
+- id: REQ-39
+  text: After reset DECAY is 1 per block.
+  proof:
+  - simulation
+  from:
+  - CUST-16
+  - CUST-24
+  - CUST-26
+- id: REQ-33
+  text: After reset LEVEL, PEAK, ONES, BLOCKS read 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-16
+  - CUST-34
+- id: REQ-34
+  text: While reset is asserted M_CLK is low.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-17
+  - CUST-34
+- id: REQ-35
+  text: The first block after reset starts with the first sample after reset.
+  proof:
+  - simulation
+  from:
+  - CUST-17
+  - CUST-34
+- id: REQ-36
+  text: The design has a reset input, CPU_RESETN.
+  proof:
+  - analysis
+  from:
+  - CUST-35
+- id: REQ-40
+  text: The design is not restarted by reprogramming the FPGA.
+  proof:
+  - analysis
+  from:
+  - CUST-35
+- id: REQ-37
+  text: Timing closes at 100 MHz with worst negative slack of 0 ns or more.
+  proof:
+  - analysis
+  from:
+  - CUST-01
+declined_customer_requirements: []
+assumptions:
+- text: Default CLK_HALF is 20 and WINDOW is 4096.
+  reason: 20 gives 2.5 MHz from 100 MHz, and the answer names WINDOW = 4096 as the
+    board value.
+- text: HOLD and DECAY are counted in blocks.
+  reason: The customer answer states HOLD in blocks and DECAY per block.
+- text: LED reset value is all off.
+  reason: The customer answer to the LED reset question is all 16 LEDs off.
+- text: UART pin names are UART_TXD_IN and UART_RXD_OUT.
+  reason: These are the names in the Digilent master XDC.
+open_questions: []
+resolved_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register)?
+  answer: 'CTRL: offset 0x00, RW, reset 264: [7:0] HOLD (blocks), [11:8] DECAY (per
+    block); [31:12] read 0
+
+    LEVEL: offset 0x01, RO, reset 0: [15:0] level of the last block
+
+    PEAK: offset 0x02, RO + write clears, reset 0: [15:0] peak; any write sets it
+    (and the hold) to 0
+
+    ONES: offset 0x03, RO, reset 0: [15:0] ones in the last block
+
+    BLOCKS: offset 0x04, RO, reset 0: [31:0] blocks completed since reset
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x05-0x7F read 0; writes to them and to RO registers are ignored'
+  status: answered
+  by: oracle
+  default_reason: The request names registers but gives no offsets.
+  risk: high
+- question: What are the reset values and the reset behaviour?
+  answer: 'Reset is active low on CPU_RESETN (pin C12). It is an asynchronous button
+    input: it asserts immediately and releases on the clock. On reset, registers go
+    to their reset values: CTRL = 0x108 (HOLD = 8, DECAY = 1), and LEVEL, PEAK, ONES
+    and BLOCKS = 0. M_CLK goes low, and the first block starts with the first sample
+    after reset. The spec does not give a reset value for the LED outputs, so the
+    proposed ''LED all off'' is not specified and should not be assumed.'
+  status: answered
+  by: oracle
+  default_reason: The request does not say.
+  risk: high
+- question: Are the top module name t2_pdm_vu_top and the file names fixed?
+  answer: The top module name is fixed as t2_pdm_vu_top. The spec does not fix file
+    names or paths, so rtl/t2_pdm_vu_top.sv is not confirmed by the specification.
+  status: answered
+  by: oracle
+  default_reason: File names are not given.
+  risk: low
+- question: On which M_CLK edge is M_DATA taken with M_LRSEL high?
+  answer: The falling edge of M_CLK. The spec says the sample of each M_CLK cycle
+    is the synchronised M_DATA value on the clock at which the design drives M_CLK
+    from 1 to 0. The proposed default's reference to the ADMP421 and the 'right channel'
+    is not in this spec and is not used.
+  status: answered
+  by: oracle
+  default_reason: The request only says the correct edge for that channel.
+  risk: medium
+- question: What default hold and decay settings and what units?
+  answer: Reset value of CTRL is 0x108, which gives HOLD = 8 blocks ([7:0] = 0x08)
+    and DECAY = 1 per block ([11:8] = 0x1). HOLD is counted in blocks and DECAY is
+    per block. The proposed default of 64 blocks and 4 is not what the specification
+    gives.
+  status: answered
+  by: oracle
+  default_reason: The request says only that they are settable.
+  risk: medium
+- question: Is the bar graph linear and how does it round?
+  answer: 'The spec sets evenly spaced thresholds: LED[i] lights when LEVEL >= (i+1)*WINDOW/32
+    for i = 0..15, so the bar is linear in LEVEL, with all 16 lit at LEVEL = WINDOW/2.
+    The spec gives no separate rounding rule and does not state the floor(level*16/(WINDOW/2))
+    formula, so the proposed default is not confirmed. The only rule is the >= comparison
+    against each threshold. At the board value WINDOW = 4096, WINDOW/32 = 128 is exact,
+    so no rounding arises there. For other WINDOW values, the spec does not say how
+    a non-integer threshold is handled.'
+  status: answered
+  by: oracle
+  default_reason: The request says only all 16 lit at full scale.
+  risk: high
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Not reprogramming. The spec gives the design a reset input: CPU_RESETN,
+    an active-low, asynchronous, synchronised button. Asserting it registers the design
+    to its reset values (M_CLK low, and the first block starts with the first sample
+    after reset). The proposed default, reprogram with no reset input, contradicts
+    this.'
+  status: answered
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+- question: What are the LED outputs while reset is asserted and before the first
+    block ends?
+  answer: All 16 LEDs off.
+  status: defaulted
+  by: oracle
+  default_reason: The customer gave no LED reset value.
+  risk: high
+- question: For a WINDOW where WINDOW/32 is not an integer, how is the LED threshold
+    rounded?
+  answer: Compare 32*LEVEL >= (i+1)*WINDOW so no rounding is applied.
+  status: defaulted
+  by: oracle
+  default_reason: The customer gave only the >= comparison, and WINDOW is a multiple
+    of 32 so the threshold is an integer.
+  risk: medium
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

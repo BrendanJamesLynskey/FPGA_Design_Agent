@@ -1,0 +1,614 @@
+name: vga_sprite
+title: Bouncing 16 x 16 sprite on VGA (640x480@60)
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t2_vga_sprite_top
+clocks:
+- name: CLK100MHZ
+  port: CLK100MHZ
+  freq_mhz: 100
+  note: pixel rate 25 MHz is a clock enable every 4th cycle (PIX_DIV=4), no MMCM
+reset:
+  name: CPU_RESETN
+  port: CPU_RESETN
+  polarity: active_low
+  style: asynchronous button input, synchronised; asserts at once and releases on
+    the rising edge of CLK100MHZ
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 100000
+  BUILD_STAMP: 0
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: clock_100mhz
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: reset_button_active_low
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: usb_uart_rx_to_fpga
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: usb_uart_tx_from_fpga
+- name: VGA_R
+  direction: output
+  width: 4
+  board_pin_role: vga_red
+- name: VGA_G
+  direction: output
+  width: 4
+  board_pin_role: vga_green
+- name: VGA_B
+  direction: output
+  width: 4
+  board_pin_role: vga_blue
+- name: VGA_HS
+  direction: output
+  width: 1
+  board_pin_role: vga_hsync
+- name: VGA_VS
+  direction: output
+  width: 1
+  board_pin_role: vga_vsync
+behaviour:
+  video_timing:
+  - Pixel enable pulses once every 4 cycles of CLK100MHZ (25 MHz).
+  - Horizontal total 800 pixels, visible 640, front porch 16, sync 96, back porch
+    48.
+  - Vertical total 525 lines, visible 480, front porch 10, sync 2, back porch 33.
+  - VGA_HS and VGA_VS are low during sync and high otherwise (negative polarity).
+  - VGA_R, VGA_G and VGA_B are 0 outside the 640 x 480 visible area.
+  sprite:
+  - Sprite is 16 x 16, one bit per pixel, ROW0 is the top row, bit 15 of a row is
+    the leftmost pixel.
+  - A pixel with bit 1 outputs SPRITE_COLOR, a pixel with bit 0 outputs BG_COLOR.
+  - Pixels outside the sprite box output BG_COLOR inside the visible area.
+  - When CTRL.EN is 0 the whole visible area outputs BG_COLOR.
+  - X and Y are signed 11-bit internally, top-left corner; only the part of the box
+    inside the visible area is drawn, with no wrap-around.
+  - A sprite fully off screen draws nothing and does not fault.
+  bounce:
+  - When CTRL.BOUNCE is 1, at the start of each frame (at the vertical sync start)
+    X changes by dX and Y by dY, each of magnitude 1.
+  - dX reverses when X+16 reaches 640 or X reaches 0, dY reverses when Y+16 reaches
+    480 or Y reaches 0.
+  - Reset direction is dX=+1, dY=+1 (DX_NEG=0, DY_NEG=0 in the model; CTRL reset value
+    1 gives EN=1).
+  - A sprite with X >= 624 is always moved toward the visible area. If DX_NEG = 0
+    it is reversed and X decreases by 1 per frame. If DX_NEG = 1 it keeps decreasing
+    by 1 per frame.
+  - The same applies vertically with Y >= 464 and DY_NEG.
+  - A host write of X or Y replaces the position.
+  frame_counter:
+  - FRAME is 32 bits, read-only, and increments by 1 at each frame start (vertical
+    sync start).
+  host:
+  - Registers are accessed from the test shell over the USB-UART at CLKS_PER_BIT (shell/PROTOCOL.md
+    version 1.0).
+registers:
+  map:
+  - offset: 0
+    name: ROW0
+    access: RW
+    reset: 0
+    bits: '[15:0] top row of the sprite, bit 15 = leftmost pixel; [31:16] read 0.
+      ROW1-ROW15 at 0x01-0x0F the same, in order'
+  - offset: 16
+    name: X
+    access: RW
+    reset: 0
+    bits: '[9:0] left column; [31:10] read 0'
+  - offset: 17
+    name: Y
+    access: RW
+    reset: 0
+    bits: '[9:0] top line; [31:10] read 0'
+  - offset: 18
+    name: SPRITE_COLOR
+    access: RW
+    reset: 4095
+    bits: '[11:0] RGB 4:4:4 (R [11:8])'
+  - offset: 19
+    name: BG_COLOR
+    access: RW
+    reset: 0
+    bits: '[11:0] RGB 4:4:4'
+  - offset: 20
+    name: CTRL
+    access: RW
+    reset: 1
+    bits: '[0] EN (sprite shown), [1] BOUNCE, [2] DX_NEG (moving left), [3] DY_NEG
+      (moving up); the bounce logic updates [3:2]; [31:4] read 0'
+  - offset: 21
+    name: FRAME
+    access: RO
+    reset: 0
+    bits: '[31:0] completed frames'
+  unmapped: offsets 0x16-0x7F read 0; writes to them and to FRAME are ignored
+timing:
+  pixel_clock: 25 MHz, enable every 4 cycles of CLK100MHZ
+  frame_rate: 800*525*4 = 1680000 cycles of CLK100MHZ per frame (59.52 Hz)
+  latency:
+    pixel_pipeline: Colour output registered, fixed latency of 1 pixel enable relative
+      to the counters; HS/VS delayed equally.
+    register_write: A written position or colour takes effect on the next frame start.
+resources_expected:
+  luts: < 500
+  ffs: < 500
+  bram: 0
+  dsp: 0
+assumptions:
+- text: Registers are 32 bit wide at consecutive word offsets as given in the register
+    map.
+  reason: The customer's answer fixes the offsets.
+- text: Position takes effect at frame start.
+  reason: Avoids tearing mid-frame.
+- text: Colours are RGB444 mapped directly to the 4-bit VGA DAC.
+  reason: Board has 4 bits per channel.
+- text: Sprite is enabled after reset.
+  reason: CTRL reset value 1 sets EN, so a picture is visible without configuration.
+- text: BUILD_STAMP defaults to 0.
+  reason: The customer did not specify a value.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: Pixel enable is asserted once every 4 cycles of CLK100MHZ.
+  proof:
+  - simulation
+  from:
+  - CUST-01
+- id: REQ-02
+  text: Horizontal timing is 800 pixels per line with 640 visible, 16 front porch,
+    96 sync, 48 back porch.
+  proof:
+  - simulation
+  from:
+  - CUST-01
+- id: REQ-03
+  text: Vertical timing is 525 lines per frame with 480 visible, 10 front porch, 2
+    sync, 33 back porch.
+  proof:
+  - simulation
+  from:
+  - CUST-01
+- id: REQ-04
+  text: VGA_HS is 0 during horizontal sync, 1 otherwise.
+  proof:
+  - simulation
+  from:
+  - CUST-01
+- id: REQ-04b
+  text: VGA_VS is 0 during vertical sync, 1 otherwise.
+  proof:
+  - simulation
+  from:
+  - CUST-01
+- id: REQ-05
+  text: No clocking primitive (MMCM or PLL) is instantiated.
+  proof:
+  - analysis
+  from:
+  - CUST-01
+- id: REQ-06
+  text: A sprite row bit equal to 1 outputs SPRITE_COLOR.
+  proof:
+  - simulation
+  from:
+  - CUST-02
+- id: REQ-06b
+  text: A sprite row bit equal to 0 outputs BG_COLOR.
+  proof:
+  - simulation
+  from:
+  - CUST-02
+- id: REQ-07
+  text: ROW0 at offset 0x00 to ROW15 at offset 0x0F are RW with reset 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-04
+  - CUST-14
+  - CUST-15
+- id: REQ-07a
+  text: Bits [31:16] of ROW0 to ROW15 read 0.
+  proof:
+  - simulation
+  from:
+  - CUST-04
+  - CUST-14
+  - CUST-15
+- id: REQ-07c
+  text: Bit 15 of a row is the leftmost pixel.
+  proof:
+  - simulation
+  from:
+  - CUST-04
+  - CUST-14
+- id: REQ-07b
+  text: A value written to ROWn reads back unchanged in bits [15:0].
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-04
+  - CUST-14
+  - CUST-15
+- id: REQ-08
+  text: X at offset 0x10 is RW with reset 0 and a 10-bit field [9:0].
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-05
+  - CUST-15
+- id: REQ-08b
+  text: Y at offset 0x11 is RW with reset 0 and a 10-bit field [9:0].
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-05
+  - CUST-15
+- id: REQ-08c
+  text: Bits [31:10] of X read 0.
+  proof:
+  - simulation
+  from:
+  - CUST-15
+- id: REQ-08d
+  text: Bits [31:10] of Y read 0.
+  proof:
+  - simulation
+  from:
+  - CUST-15
+- id: REQ-09
+  text: SPRITE_COLOR at offset 0x12 is RW, 12-bit RGB 4:4:4 with R in [11:8], reset
+    4095.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-05
+  - CUST-15
+- id: REQ-09b
+  text: BG_COLOR at offset 0x13 is RW, 12-bit RGB 4:4:4, reset 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-05
+  - CUST-15
+- id: REQ-09c
+  text: The 12-bit colour drives VGA_R from bits [11:8], VGA_G from bits [7:4], VGA_B
+    from bits [3:0].
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-05
+- id: REQ-10
+  text: CTRL.EN equal to 0 makes every visible pixel BG_COLOR.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  - CUST-06
+  - CUST-15
+- id: REQ-10b
+  text: CTRL at offset 0x14 is RW with reset 1, bits [0] EN, [1] BOUNCE, [2] DX_NEG,
+    [3] DY_NEG.
+  proof:
+  - simulation
+  from:
+  - CUST-15
+- id: REQ-10c
+  text: Bits [31:4] of CTRL read 0.
+  proof:
+  - simulation
+  from:
+  - CUST-15
+- id: REQ-11
+  text: With CTRL.BOUNCE equal to 1 X changes by 1 pixel once per frame.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+- id: REQ-11b
+  text: With CTRL.BOUNCE equal to 1 Y changes by 1 pixel once per frame.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+- id: REQ-12
+  text: The sprite reverses its horizontal direction when X is 0 or X+16 reaches 640.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-08
+- id: REQ-12b
+  text: The sprite reverses its vertical direction when Y is 0 or Y+16 reaches 480.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-08
+- id: REQ-13
+  text: A sprite partly outside the visible area draws only its pixels inside the
+    area.
+  proof:
+  - simulation
+  from:
+  - CUST-09
+- id: REQ-14
+  text: A sprite fully outside the visible area draws no sprite pixel.
+  proof:
+  - simulation
+  from:
+  - CUST-09
+- id: REQ-15
+  text: VGA_R, VGA_G and VGA_B are 0 outside the 640 x 480 visible area.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-10
+- id: REQ-16
+  text: FRAME increments by 1 per frame at vertical sync start.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-10
+  - CUST-28
+- id: REQ-16b
+  text: FRAME is a 32-bit read-only register at offset 0x15 with reset 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-28
+  - CUST-29
+  - CUST-15
+- id: REQ-16d
+  text: A write to FRAME is ignored.
+  proof:
+  - simulation
+  from:
+  - CUST-15
+- id: REQ-16c
+  text: Offsets 0x16 to 0x7F read 0.
+  proof:
+  - simulation
+  from:
+  - CUST-15
+- id: REQ-16e
+  text: A write to offsets 0x16 to 0x7F is ignored.
+  proof:
+  - simulation
+  from:
+  - CUST-15
+- id: REQ-17
+  text: The design ID is SPRT, ASCII 0x53505254.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-11
+- id: REQ-18
+  text: The top module is named t2_vga_sprite_top with ports CLK100MHZ, CPU_RESETN,
+    VGA_R, VGA_G, VGA_B, VGA_HS, VGA_VS, as in the master XDC.
+  proof:
+  - analysis
+  from:
+  - CUST-12
+- id: REQ-18b
+  text: The top module has the USB-UART pins named as in the master XDC.
+  proof:
+  - analysis
+  from:
+  - CUST-12
+- id: REQ-19
+  text: CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP are top-level parameters.
+  proof:
+  - analysis
+  from:
+  - CUST-12
+- id: REQ-19b
+  text: CLKS_PER_BIT is 868.
+  proof:
+  - analysis
+  from:
+  - CUST-19
+- id: REQ-19c
+  text: TIMEOUT_CYCLES is 100000.
+  proof:
+  - analysis
+  from:
+  - CUST-20
+- id: REQ-20
+  text: The design has no video timing parameters.
+  proof:
+  - analysis
+  from:
+  - CUST-13
+- id: REQ-21
+  text: CPU_RESETN is active low, asynchronous, asserting at once.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-17
+  - CUST-18
+- id: REQ-21b
+  text: CPU_RESETN is released synchronised to the rising edge of CLK100MHZ.
+  proof:
+  - simulation
+  - analysis
+  from:
+  - CUST-17
+  - CUST-18
+- id: REQ-22
+  text: In bounce mode a sprite with X >= 624 has X decreasing by 1 per frame.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-23
+  - CUST-24
+  - CUST-25
+- id: REQ-22b
+  text: In bounce mode with X >= 624 and DX_NEG = 0, DX_NEG is set to 1.
+  proof:
+  - simulation
+  from:
+  - CUST-23
+  - CUST-24
+- id: REQ-22c
+  text: In bounce mode with X >= 624 and DX_NEG = 1, DX_NEG stays 1.
+  proof:
+  - simulation
+  from:
+  - CUST-23
+  - CUST-25
+- id: REQ-23
+  text: In bounce mode a sprite with Y >= 464 has Y decreasing by 1 per frame.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-23
+  - CUST-26
+- id: REQ-23b
+  text: In bounce mode with Y >= 464 and DY_NEG = 0, DY_NEG is set to 1.
+  proof:
+  - simulation
+  from:
+  - CUST-23
+  - CUST-26
+- id: REQ-23c
+  text: In bounce mode with Y >= 464 and DY_NEG = 1, DY_NEG stays 1.
+  proof:
+  - simulation
+  from:
+  - CUST-23
+  - CUST-26
+declined_customer_requirements: []
+resolved_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register) for the test shell?
+  answer: 'ROW0: offset 0x00, RW, reset 0: [15:0] top row of the sprite, bit 15 =
+    leftmost pixel; [31:16] read 0. ROW1-ROW15 at 0x01-0x0F the same, in order
+
+    X: offset 0x10, RW, reset 0: [9:0] left column; [31:10] read 0
+
+    Y: offset 0x11, RW, reset 0: [9:0] top line; [31:10] read 0
+
+    SPRITE_COLOR: offset 0x12, RW, reset 4095: [11:0] RGB 4:4:4 (R [11:8])
+
+    BG_COLOR: offset 0x13, RW, reset 0: [11:0] RGB 4:4:4
+
+    CTRL: offset 0x14, RW, reset 1: [0] EN (sprite shown), [1] BOUNCE, [2] DX_NEG
+    (moving left), [3] DY_NEG (moving up); the bounce logic updates [3:2]; [31:4]
+    read 0
+
+    FRAME: offset 0x15, RO, reset 0: [31:0] completed frames
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x16-0x7F read 0; writes to them and to FRAME are ignored'
+  status: answered
+  by: oracle
+  default_reason: The request names no offsets.
+  risk: high
+- question: Is reset CPU_RESETN (active low, synchronous)?
+  answer: 'No. The specification says reset is asynchronous and active low: CPU_RESETN
+    is an asynchronous button, synchronised, that asserts at once and releases on
+    the clock. The proposed default''s ''synchronous'' is not what the spec states.'
+  status: answered
+  by: oracle
+  default_reason: Board master XDC names it.
+  risk: high
+- question: Which values for CLKS_PER_BIT, TIMEOUT_CYCLES and BUILD_STAMP?
+  answer: CLKS_PER_BIT = 868 (the spec's parameter value). TIMEOUT_CYCLES is 100000,
+    not 1000000. BUILD_STAMP is not specified.
+  status: answered
+  by: oracle
+  default_reason: 115200 baud at 100 MHz.
+  risk: high
+- question: What does 'sensibly' off screen mean?
+  answer: Clip with no wrap, signed 11-bit position, nothing drawn when fully outside.
+  status: defaulted
+  by: oracle
+  default_reason: Request leaves it open.
+  risk: medium
+- question: In bounce mode, how does a sprite started off screen behave?
+  answer: Yes. Under the bounce rule, a sprite with X >= 624 (or Y >= 464) is always
+    moved toward the visible area. If DX_NEG = 0 it is reversed and X decreases by
+    1 per frame. If DX_NEG = 1 it keeps decreasing by 1 per frame, since the reversal
+    only happens at X = 0. The same applies vertically with Y and DY_NEG. The spec
+    does not use the phrase 'towards the visible area'; this follows from the rule.
+  status: answered
+  by: oracle
+  default_reason: Avoids it moving away forever.
+  risk: medium
+- question: Is the bounce direction visible or settable, and does writing POS in bounce
+    mode take effect?
+  answer: Direction is internal, reset +1/+1, a POS write replaces the position.
+  status: defaulted
+  by: oracle
+  default_reason: Not specified.
+  risk: high
+- question: How is the frame counter reported?
+  answer: FRAME, a 32-bit read-only register at offset 0x15 (reset 0) that holds the
+    number of completed frames. The proposed name FRAME_COUNT is not the spec's name;
+    the register is called FRAME.
+  status: answered
+  by: oracle
+  default_reason: Request says only a counter would help.
+  risk: medium
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

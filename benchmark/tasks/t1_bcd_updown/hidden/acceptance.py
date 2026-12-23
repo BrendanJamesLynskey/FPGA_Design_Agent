@@ -30,7 +30,7 @@ class Env:
         self.m.press(up=btn == "BTNU", down=btn == "BTND")
 
     async def switches(self, v: int) -> None:
-        self.dut.SW.value = v
+        self.dut.SW.value = v << 1      # amended 2026-12-19: the step switches are SW[2:1] (SW0 is not used)
         await self.b.cycles(4)
         self.m.sw = v
 

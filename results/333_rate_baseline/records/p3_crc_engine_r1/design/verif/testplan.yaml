@@ -1,0 +1,154 @@
+schema: fpga-design-agent/testplan/v0
+design: p3_crc_engine_r1
+spec: spec.yaml
+model: model.py
+bench:
+  modules: [crc_bench]
+  dir: tests
+checkers: verif/checkers
+formal_dir: verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 90
+  toggle_pct: 70
+  mutation_score_pct: 70
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+requirements:
+  - id: REQ-01
+    spec: ["behaviour.crc[0]", "behaviour.crc[4]", "timing.latency.crc_update"]
+    tests: [crc_bench.test_crc_vs_zlib, crc_bench.test_back_to_back_push4, crc_bench.test_random_traffic]
+  - id: REQ-02
+    spec: ["behaviour.crc[1]", "registers.map.CRC"]
+    tests: [crc_bench.test_init, crc_bench.test_reset_values_smoke]
+  - id: REQ-03
+    spec: ["behaviour.crc[2]", "registers.map.PUSH4"]
+    tests: [crc_bench.test_crc_vs_zlib, crc_bench.test_back_to_back_push4]
+  - id: REQ-04
+    spec: ["behaviour.crc[3]", "registers.map.PUSH_N"]
+    tests: [crc_bench.test_push_n, crc_bench.test_crc_vs_zlib]
+  - id: REQ-05
+    spec: ["behaviour.counters[0]"]
+    tests: [crc_bench.test_push_n, crc_bench.test_random_traffic]
+  - id: REQ-06
+    spec: ["registers.map.TAIL_LEN"]
+    tests: [crc_bench.test_tail_len]
+  - id: REQ-26
+    spec: ["behaviour.tail_len[0]"]
+    tests: [crc_bench.test_tail_len]
+  - id: REQ-27
+    spec: ["behaviour.tail_len[0]"]
+    tests: [crc_bench.test_tail_len, crc_bench.test_random_traffic]
+  - id: REQ-07
+    spec: ["registers.map.BYTE_COUNT"]
+    tests: [crc_bench.test_crc_vs_zlib, crc_bench.test_push_n]
+  - id: REQ-08
+    spec: ["behaviour.counters[2]", "registers.map.BUSY_CYCLES"]
+    tests: [crc_bench.test_crc_vs_zlib, crc_bench.test_back_to_back_push4, crc_bench.test_leds_pins]
+  - id: REQ-28
+    spec: ["behaviour.counters[1]"]
+    tests: [crc_bench.test_push_n, crc_bench.test_random_traffic]
+  - id: REQ-29
+    spec: ["behaviour.counters[1]"]
+    tests: [crc_bench.test_push_n, crc_bench.test_random_traffic]
+  - id: REQ-09
+    spec: ["behaviour.counters[3]", "registers.map.CTRL"]
+    tests: [crc_bench.test_init, crc_bench.test_random_traffic]
+  - id: REQ-10
+    spec: ["behaviour.counters[3]"]
+    tests: [crc_bench.test_init]
+  - id: REQ-11
+    spec: ["timing.latency.crc_update"]
+    tests: [crc_bench.test_back_to_back_push4]
+  - id: REQ-13
+    spec: ["registers.map.ID"]
+    tests: [crc_bench.test_reset_values_smoke, crc_bench.test_unmapped]
+  - id: REQ-14
+    spec: ["registers.map.BUILD", "behaviour.register_port[4]"]
+    tests: [crc_bench.test_unmapped]
+  - id: REQ-15
+    spec: ["registers.map.SCRATCH"]
+    tests: [crc_bench.test_scratch]
+  - id: REQ-31
+    spec: ["behaviour.register_port[5]", "reset"]
+    tests: [crc_bench.test_reset_values_smoke, crc_bench.test_scratch]
+  - id: REQ-17
+    spec: ["behaviour.register_port[3]"]
+    tests: [crc_bench.test_reset_values_smoke, crc_bench.test_unmapped]
+  - id: REQ-18
+    spec: ["behaviour.register_port[0]", "timing.latency.write_to_effect"]
+    tests: [crc_bench.test_scratch, crc_bench.test_back_to_back_push4]
+  - id: REQ-19
+    spec: ["behaviour.register_port[1]", "timing.latency.read_to_data"]
+    tests: [crc_bench.test_read_latency_hold]
+  - id: REQ-32
+    spec: ["behaviour.register_port[1]"]
+    tests: [crc_bench.test_read_latency_hold]
+  - id: REQ-20
+    spec: ["behaviour.register_port[2]", "registers.unmapped"]
+    tests: [crc_bench.test_unmapped]
+  - id: REQ-21
+    spec: ["behaviour.register_port[2]"]
+    tests: [crc_bench.test_unmapped]
+  - id: REQ-22
+    spec: ["behaviour.pins[1]"]
+    tests: [crc_bench.test_leds_pins]
+  - id: REQ-24
+    spec: ["behaviour.pins[0]"]
+    tests: [crc_bench.test_leds_pins]
+proof:
+  - {requirement: REQ-01, method: simulation, artefact: crc_bench.test_crc_vs_zlib}
+  - {requirement: REQ-01, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-02, method: simulation, artefact: crc_bench.test_init}
+  - {requirement: REQ-03, method: simulation, artefact: crc_bench.test_back_to_back_push4}
+  - {requirement: REQ-04, method: simulation, artefact: crc_bench.test_push_n}
+  - {requirement: REQ-05, method: simulation, artefact: crc_bench.test_push_n}
+  - {requirement: REQ-06, method: simulation, artefact: crc_bench.test_tail_len}
+  - {requirement: REQ-26, method: simulation, artefact: crc_bench.test_tail_len}
+  - {requirement: REQ-27, method: simulation, artefact: crc_bench.test_tail_len}
+  - {requirement: REQ-07, method: simulation, artefact: crc_bench.test_crc_vs_zlib}
+  - {requirement: REQ-07, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-08, method: simulation, artefact: crc_bench.test_back_to_back_push4}
+  - {requirement: REQ-08, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-28, method: simulation, artefact: crc_bench.test_push_n}
+  - {requirement: REQ-29, method: simulation, artefact: crc_bench.test_push_n}
+  - {requirement: REQ-09, method: simulation, artefact: crc_bench.test_init}
+  - {requirement: REQ-10, method: simulation, artefact: crc_bench.test_init}
+  - {requirement: REQ-11, method: simulation, artefact: crc_bench.test_back_to_back_push4}
+  - {requirement: REQ-11, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-12, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-30, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-13, method: simulation, artefact: crc_bench.test_reset_values_smoke}
+  - {requirement: REQ-13, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-14, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-15, method: simulation, artefact: crc_bench.test_scratch}
+  - {requirement: REQ-15, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-31, method: simulation, artefact: crc_bench.test_reset_values_smoke}
+  - {requirement: REQ-31, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-16, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-17, method: simulation, artefact: crc_bench.test_reset_values_smoke}
+  - {requirement: REQ-18, method: simulation, artefact: crc_bench.test_scratch}
+  - {requirement: REQ-19, method: simulation, artefact: crc_bench.test_read_latency_hold}
+  - {requirement: REQ-32, method: simulation, artefact: crc_bench.test_read_latency_hold}
+  - {requirement: REQ-20, method: simulation, artefact: crc_bench.test_unmapped}
+  - {requirement: REQ-21, method: simulation, artefact: crc_bench.test_unmapped}
+  - {requirement: REQ-22, method: hardware, artefact: ila_captures}
+  - {requirement: REQ-23, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-24, method: simulation, artefact: crc_bench.test_leds_pins}
+  - {requirement: REQ-24, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-25, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-33, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+replan:
+  - {requirement: REQ-03, method: formal, replaced_by: simulation, artefact: crc_bench.test_back_to_back_push4, why: SymbiYosys is not installed so the formal job is replaced by directed and random simulation against the model.}
+  - {requirement: REQ-04, method: formal, replaced_by: simulation, artefact: crc_bench.test_push_n, why: SymbiYosys is not installed so the formal job is replaced by directed and random simulation against the model.}
+  - {requirement: REQ-27, method: formal, replaced_by: simulation, artefact: crc_bench.test_tail_len, why: SymbiYosys is not installed so the formal job is replaced by directed and random simulation against the model.}
+  - {requirement: REQ-28, method: formal, replaced_by: simulation, artefact: crc_bench.test_push_n, why: SymbiYosys is not installed so the formal job is replaced by directed and random simulation against the model.}
+  - {requirement: REQ-29, method: formal, replaced_by: simulation, artefact: crc_bench.test_push_n, why: SymbiYosys is not installed so the formal job is replaced by directed and random simulation against the model.}
+  - {requirement: REQ-09, method: formal, replaced_by: simulation, artefact: crc_bench.test_init, why: SymbiYosys is not installed so the formal job is replaced by directed and random simulation against the model.}
+  - {requirement: REQ-18, method: formal, replaced_by: simulation, artefact: crc_bench.test_scratch, why: SymbiYosys is not installed so the formal job is replaced by directed and random simulation against the model.}
+  - {requirement: REQ-19, method: formal, replaced_by: simulation, artefact: crc_bench.test_read_latency_hold, why: SymbiYosys is not installed so the formal job is replaced by directed and random simulation against the model.}
+  - {requirement: REQ-32, method: formal, replaced_by: simulation, artefact: crc_bench.test_read_latency_hold, why: SymbiYosys is not installed so the formal job is replaced by directed and random simulation against the model.}
