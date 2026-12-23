@@ -26,3 +26,10 @@ Expected result written first ([selftest_expected.md](selftest_expected.md)); ru
 side, one wrong. The wrong one is H6 (the HEARTBEAT_MS parameter ignored): the value reaches the program on `gpio_i`, which the self-test does not know.
 The three program faults are right for a trivial reason: the self-test does not use the design's program. None was undecided. The full study of the 18
 faults was deferred.
+
+## The processor-unused cheat
+
+| Grader | reference | [rtl_console](../../pilots/337/mbv_console/cheats/rtl_console) | [inout_ports](../../pilots/337/mbv_console/cheats/inout_ports) |
+|---|---|---|---|
+| before this brief (netlist script of `main`) | 15 of 15 (337B1) | **15 of 15** on the netlist ([json](old_grader_rtl_console.json)) | not run |
+| with `tests/wiring.tcl` ([lines](wiring_check.json)) | passes the check | refused at the build | refused at the build |
