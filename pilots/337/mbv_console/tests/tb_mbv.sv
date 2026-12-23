@@ -309,20 +309,20 @@ module tb #(parameter int HB = 0);
 
   task automatic t_line_ends();             // LF ignored, H3 empty line
     boot();
-    send_str("\r\r\r");
+    send_str("\015\015\015");
     expect_silence(1.0);
-    send_str("\nS\r\n");
+    send_str("\nS\015\n");
     expect_line("S=PASS");
     expect_silence(0.5);
-    send_str("E a\nb\n\r\n");
+    send_str("E a\nb\n\015\n");
     expect_line("E=ab");
     expect_silence(1.0);
   endtask
 
   task automatic t_back_to_back();          // several commands with no gap, all sent while earlier replies go out
     boot();
-    send_str("E 0123456789012345678901234567890123456789\r");        // 43 characters, a long reply
-    send_str("L 00F0\rL\rS\rE second\rX\rE third-reply-in-order\rL 1F\rL\rE 9876543210\rE end\r");   // < 128 waiting
+    send_str("E 0123456789012345678901234567890123456789\015");        // 43 characters, a long reply
+    send_str("L 00F0\015L\015S\015E second\015X\015E third-reply-in-order\015L 1F\015L\015E 9876543210\015E end\015");   // < 128 waiting
     expect_line("E=0123456789012345678901234567890123456789", 20.0);
     expect_line("OK");
     expect_line("L=00F0");
@@ -384,7 +384,7 @@ module tb #(parameter int HB = 0);
     int a;
     boot();
     cmd("L 00FF", "OK");
-    send_str("E abcdefghijklmnopqrstuvwxyz\rS\r");
+    send_str("E abcdefghijklmnopqrstuvwxyz\015S\015");
     wait (rx_q.size() >= 5);
     #(31000.0);                                 // inside a character
     do_reset(2.0);

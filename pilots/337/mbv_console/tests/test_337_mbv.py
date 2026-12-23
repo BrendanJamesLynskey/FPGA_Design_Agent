@@ -63,3 +63,11 @@ def test_the_constraints_use_the_board_masters_pins():
     assert len(used) == 21
     for package_pin, port in used:
         assert master[port] == package_pin, port
+
+
+def test_bench_strings_use_only_standard_escapes():
+    """SystemVerilog has no \\r escape: in a string it is the letter r, so a bench that writes it never sends a CR (brief 337A, found
+    when the reference design failed three tests)."""
+    bench = (HERE / "tb_mbv.sv").read_text()
+    escapes = set(re.findall(r'\\(.)', " ".join(re.findall(r'"(?:[^"\\]|\\.)*"', bench))))
+    assert escapes <= set('ntvfa\\"x01234567'), escapes
