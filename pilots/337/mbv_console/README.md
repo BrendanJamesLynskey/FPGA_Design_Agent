@@ -34,7 +34,7 @@ Resources, timing and power of the built design are in [the results](../../../re
 
 ```
 ref/build.sh                                            # firmware, block design synthesis, flow build and gates, BRAM contents: ref/build/mbv_console.bit
-python3 tests/grade.py ref --work /tmp/mbv --jobs 4     # about 3 minutes of build, then about 75 s of computing per simulated millisecond per test
+python3 tests/grade.py ref --work /tmp/mbv --jobs 4     # about 3 hours: 14 tests, 184 ms of simulated time
 python3 faults/run_faults.py --work /tmp/mbv_faults     # each fault is built and graded
 python3 -m pytest -q .                                  # what CI can run: no Vivado
 ```
@@ -49,6 +49,7 @@ encrypted, so Verilator cannot read it. The bench therefore runs in xsim and not
 
 ## Gaps and next steps
 
+* One simulated millisecond costs about 75 s of computing for a single run and several times that with other runs beside it; the self-test cannot be checked from the pins.
 * Nothing was run on a board.
 * The netlist simulation is functional: no timing checks, no delays.
 * Next: run the program on the board; then brief 337B, the agent on this task, which needs the capabilities listed in the brief 337A report first.
