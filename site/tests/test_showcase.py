@@ -352,9 +352,14 @@ def test_readme_headline_numbers_are_the_data():
     d = build.load_data(None)
     t = " ".join((SITE.parent / "README.md").read_text().split())
     dev, ab = d["dev"], d["board"]["agent_board"]
-    assert f'On {dev["tasks"]} development tasks, {dev["hidden_pass"]} of {dev["runs"]} runs with' in t
+    s = d["stand"]["content"]["set333"]["summary"]
+    assert f'On a fixed set of {s["r_total"]} runs' in t and f'{s["r_ok"]} passed every one of the agent\'s own checks' in t
+    assert f'{s["r_lo"]} to {s["r_hi"]}' in t and f'Of the {s["dev_made"]} development tasks in the set, {s["dev_both"]} passed both' in t
+    assert f'{s["both_lo"]} to {s["both_hi"]}' in t
+    assert t.index("On a fixed set of") < t.index(f'{dev["hidden_pass"]} of {dev["runs"]} runs')        # the newer figure leads
+    assert f'on {dev["tasks"]} development tasks, {dev["hidden_pass"]} of {dev["runs"]} runs with' in t
     assert f'In {dev["escapes"]} more' in t
-    assert f'passed ({ab["uart_passed"]} of {ab["uart_tests"]}) and its logic-analyser captures failed' in t and not ab["pass"]
+    assert f'passed its serial-link tests ({ab["uart_passed"]} of {ab["uart_tests"]}) and failed its logic-analyser captures' in t and not ab["pass"]
 
 
 def test_nl_debug_portfolio_card_sources_resolve():

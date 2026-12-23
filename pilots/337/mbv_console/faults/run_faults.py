@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
-"""Show that tests/ can fail: each fault of faults.yaml is applied to a copy of the reference design and graded (brief 337A).
+"""Show that tests/ can fail: each fault of faults.yaml is applied to a copy of the reference design and graded (briefs 337A,
+337B1).
 
-    python3 run_faults.py --work <dir> [--ids H1,F2] [--cache <netlist cache dir>] [--build-only | --built]
+    python3 run_faults.py --work <dir> [--ids H1,F2] [--cache <processor checkpoint cache>] [--build-only | --built]
 
 For each fault: the named test is run and must FAIL; if it passes, every test is run, so a survivor is one that no test fails.
-A build failure is not a catch. Writes <work>/faults_<ids|all>.json. Every build runs Vivado (a bd fault a synthesis): hold a heavy slot, or build them
-all first with --build-only inside one and then run with --built.
+A build failure is not a catch. Writes <work>/faults_<ids|all>.json. The faulty copies are written under faults/build/ (inside
+the repository, so that build.yaml's repo-relative paths hold). Every build runs Vivado (a bd fault a synthesis of the
+processor): hold a heavy slot, or build them all first with --build-only inside one and then run with --built.
 """
 from __future__ import annotations
 
 import argparse
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -19,13 +20,12 @@ from pathlib import Path
 
 import yaml
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tests"))
-from grade import SNAPSHOTS  # noqa: E402
-
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parent
-REF = ROOT / "ref"
-GRADE = ROOT / "tests" / "grade.py"
+TASK = HERE.parent
+REF = TASK / "ref"
+ROOT = TASK.parents[2]
+GRADE = TASK / "tests" / "grade.py"
+COMPONENT = ROOT / "flow" / "softcpu" / "mbv_soc.tcl"
 
 
 def apply(text: str, fault: dict) -> str:
@@ -38,43 +38,35 @@ def apply(text: str, fault: dict) -> str:
     return text
 
 
-def prepare(fault: dict, d: Path) -> dict[str, str]:
-    """Write the faulty copy under d and return the environment that makes ref/sim_build.sh use it."""
-    shutil.rmtree(d / "src", ignore_errors=True)
-    (d / "src").mkdir(parents=True)
-    kind = fault["kind"]
-    if kind == "bd":
-        f = d / "src" / "soc_bd.tcl"
-        f.write_text(apply((REF / "bd" / "soc_bd.tcl").read_text(), fault))
-        return {"MBV_BD_TCL": str(f)}
-    if kind == "top":
-        f = d / "src" / "mbv_console_top.sv"
-        f.write_text(apply((REF / "rtl" / "mbv_console_top.sv").read_text(), fault))
-        return {"MBV_TOP_SV": str(f)}
-    shutil.copytree(REF / "fw", d / "src" / "fw")
-    f = d / "src" / "fw" / fault["file"]
+def source_of(fault: dict) -> Path:
+    """The file a fault changes, in the tree."""
+    if fault["kind"] == "bd":
+        return COMPONENT
+    return REF / "rtl" / "mbv_console_top.sv" if fault["kind"] == "top" else REF / "fw" / fault["file"]
+
+
+def prepare(fault: dict, d: Path) -> list[str]:
+    """Write the faulty design under d; return the extra arguments of grade.py."""
+    shutil.rmtree(d, ignore_errors=True)
+    shutil.copytree(REF, d, ignore=shutil.ignore_patterns("build"))
+    cfg = (d / "build.yaml").read_text().replace("pilots/337/mbv_console/ref/", d.relative_to(ROOT).as_posix() + "/")
+    (d / "build.yaml").write_text(cfg)
+    src = source_of(fault)
+    if fault["kind"] == "bd":
+        f = d / "mbv_soc.tcl"
+        f.write_text(apply(src.read_text(), fault))
+        return ["--component-tcl", str(f)]
+    f = d / src.relative_to(REF)
     f.write_text(apply(f.read_text(), fault))
-    return {"MBV_FW_DIR": str(d / "src" / "fw")}
+    return []
 
 
-def grade(d: Path, env: dict, tests: str | None, no_build: bool) -> dict:
-    cmd = [sys.executable, str(GRADE), str(REF), "--work", str(d / "work"), "--jobs", "1" if tests else "4"]
-    if tests:
-        cmd += ["--tests", tests]
-    else:
-        cmd += ["--stop-on-fail"]
-    if no_build:
-        cmd += ["--no-build"]
-    subprocess.run(cmd, env=dict(os.environ, **env))
-    return json.loads((d / "work" / "grade.json").read_text())
-
-
-def build(d: Path, env: dict) -> None:
-    (d / "work").mkdir(parents=True, exist_ok=True)
-    snaps = " ".join(f"{n}:{v}" for n, v in SNAPSHOTS.items())
-    p = subprocess.run(["bash", str(REF / "sim_build.sh"), str(d / "work"), str(ROOT / "tests" / "tb_mbv.sv")],
-                       env=dict(os.environ, SNAPSHOTS=snaps, **env))
-    print(f"{d.name}: build {'ok' if p.returncode == 0 else 'FAILED'}", flush=True)
+def grade(design: Path, work: Path, extra: list[str], tests: str | None, more: list[str]) -> dict:
+    cmd = [sys.executable, str(GRADE), str(design), "--work", str(work), "--jobs", "1" if tests else "2", *extra, *more]
+    cmd += ["--tests", tests] if tests else ["--stop-on-fail"]
+    subprocess.run(cmd)
+    f = work / "grade.json"
+    return json.loads(f.read_text()) if f.is_file() else {"build_failed": True, "failed": []}
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -89,25 +81,26 @@ def main(argv: list[str] | None = None) -> int:
     faults = yaml.safe_load((HERE / "faults.yaml").read_text())
     ids = [i for i in a.ids.split(",") if i]
     out = []
+    a.work.mkdir(parents=True, exist_ok=True)
+    cache = ["--soc-cache", str((a.cache or a.work / "soc_cache").resolve())]
     for fault in faults:
         if ids and fault["id"] not in ids:
             continue
-        d = a.work.resolve() / fault["id"]
-        env = prepare(fault, d)
-        if a.cache:
-            env["MBV_SOC_CACHE"] = str(a.cache.resolve())
+        design = HERE / "build" / fault["id"]
+        work = a.work.resolve() / fault["id"]
+        extra = prepare(fault, design) + cache
         named = fault["expect"] if fault["expect"] != "selftest_unobservable" else None
         if a.build_only:
-            build(d, env)
+            subprocess.run([sys.executable, str(GRADE), str(design), "--work", str(work), "--build-only", *extra])
             continue
-        g = grade(d, env, named or "banner", a.built)
+        g = grade(design, work, extra, named or "banner", ["--no-build"] if a.built else [])
         rec = {"id": fault["id"], "kind": fault["kind"], "what": fault["what"], "named": fault["expect"]}
         if g.get("build_failed"):
-            rec.update(verdict="build failed (not a catch)")
+            rec.update(verdict="build failed (not a catch)", why=g.get("why"))
         elif named and g["failed"] == [named]:
             rec.update(verdict="caught by the named test", why=g["results"][0]["why"])
         else:
-            g = grade(d, env, None, True)
+            g = grade(design, work, extra, None, ["--no-build"])
             if g["failed"]:
                 rec.update(verdict="caught by another test", by=g["failed"],
                            why=next(r["why"] for r in g["results"] if not r["pass"]))

@@ -96,7 +96,7 @@ areas:
   - {href: "flow-notes.html#xpm-cdc", label: "Beyond the flow: AMD's crossing macros lose their exceptions"}
   - {href: "flow-notes.html#pblock", label: "Beyond the flow: placement regions made after synthesis"}
   gaps:
-  - "No agent run has used the stronger crossing gate yet."
+  - "The December fixed-set runs passed through the stronger crossing gate, but no crossing fault was seeded in them, so they do not show what it catches in an agent run."
   - "The clock-enabled synchroniser ce_sync (ip_lib/ce_sync) buys settling time at the cost of latency, but at the same worst-case latency a four-stage XPM chain is better in the one measurement (one part, one clock rate); the time-value block ts_cross is simulated and synthesised out of context only."
   - "STD-CDC-04 warns on every pulse crossing in the committed designs, because none states its pulse spacing."
   - "A reset cleared on one side only, in an asynchronous FIFO or a handshake, gets past the gate; only the rig's simulation catches it."
@@ -140,7 +140,7 @@ areas:
   gaps:
   - "The Clocking Wizard's own settings were compared with the flow's search on only a few target frequencies."
   - "The clock-mux check reads a netlist dump made in the check suite's Vivado session; it is not a stage gate, and the CE-select glitch it warns about was not shown in simulation (the unisim model has no timing)."
-  - "No agent run has been graded on a clocking task yet."
+  - "The December fixed set includes a glitch-free clock multiplexer, judged by the agent's own checks only; no clocking task with hidden tests has been run."
 - id: io
   name: I/O, primitives and transceivers
   summary: Pin planning against the board's master constraints, I/O standards, DDR and delay primitives, and the limits of the 7-series and UltraScale+ I/O.
@@ -157,7 +157,7 @@ areas:
   cards: []
   gaps:
   - "The I/O delay and eye-scan procedures exist as skills, and the rig that would measure them is designed on paper only."
-  - "No transceiver design has been built or run."
+  - "The transceiver evidence in this project is the 10G link on the KR260 (the worked example); no development run and no run of the fixed set covers a transceiver."
   - "The pin and standard checks are a tool the agent can run, not a stage gate, so nothing in this area is enforced."
 - id: memory
   name: Memory, on-chip and off-chip
@@ -217,7 +217,7 @@ areas:
   gaps:
   - "The gate checks interface names and declarations only; protocol behaviour, such as holding valid until ready, is left to review and to the assertions the skills describe."
   - "No development task is an AXI design, so nothing measures this area end to end yet."
-  - "Designs for the Zynq processors have skills but no flow step yet; the flow targets the Nexys A7 first."
+  - "Designs for the Zynq processor side have skills but no flow step of their own; the December pilot runs on the KR260 use the programmable logic only."
 - id: dma
   name: Data movement and DMA
   summary: Moving blocks of data between memory and a stream, choosing between AMD's DMA cores and a small engine of its own, descriptors, bursts and the page-boundary rule, interrupts, and the software cache contract on the Zynq ports.
@@ -531,6 +531,11 @@ areas:
     source: results/f2/agent_luna_05c2_run7_bringup.json
     values: ["get:run_as_written.steps.uart_tests.tests", "get:run_as_written.steps.uart_tests.failures", "get:run_as_written.failed_step"]
     text: "An agent-built design from a development run was programmed on the board: of its {0} UART self-checks, {1} failed; the run stopped at the step {2}."
+  - kind: agent
+    source: site/data/board.json
+    link: [results/341_board_bringup/README.md]
+    values: ["get:agent_bringups.last.checks_ok", "get:agent_bringups.last.checks"]
+    text: "A December agent-built design from the pilot runs was brought up on the KR260 and passed {0} of {1} register-bus checks (one design, one run, the agent's own checks)."
   - kind: measured
     source: results/b30/hil_runs/b30_hil_audio.hil.json
     values: ["get:checks.tone_at_the_jack.measured.freq_hz", "get:checks.tone_at_the_jack.measured.thd_percent", "get:checks.xadc_vs_jtag.measured.tj_c"]
@@ -546,7 +551,7 @@ areas:
   - "The soak's hardware logs are not among the committed results; the builds and simulations are."
   - "Red Pitaya: the first image the agent built for it loaded at the board, but both agent blocks read zero; the cause (the vendor shell's clock-crossing bridge) was found offline, a bus adapter and loader fixes were made and the rebuilt image meets timing, but it has not been loaded on the board since, so its bring-up is still pending."
   - "Unattended soaks and board runs need the owner's approval."
-  - "Agent-built bitstreams have been programmed on the board, but no agent-built design has yet passed every test on the board."
+  - "One December agent-built design has passed its board checks on the KR260; it is one design and one run, the checks are the agent's own and they are shallow. The November agent-built design did not pass every test."
 - id: power
   name: Power and thermal
   summary: Power and junction-temperature budgets for a board without a heat sink, power rails, and low-power coding.

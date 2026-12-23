@@ -144,6 +144,8 @@ def index_body(C):
         cards = []
         for r in sorted(by_dom[d], key=lambda r: (r["set"] != "v1", r["id"])):
             res = (f'{r["hidden_passes"]} of {r["runs"]} agent {"run" if r["runs"] == 1 else "runs"} passed' if r["runs"] else "no agent run yet")
+            if r["december"]:
+                res = (res + "; " if r["runs"] else "no November development run; ") + "1 run in the December fixed set"
             cards.append(f'<li class="pcard" data-domain="{d}" data-tier="{E(r["tier"])}" data-board="{E(r["board"])}">'
                          f'<a href="problems/{E(r["id"])}.html"><span class="pt">{E(r["heading"])}</span></a>'
                          f'<span class="pm mono">{E(r["id"])}</span>'
@@ -170,7 +172,7 @@ def index_body(C):
     return f"""<h1>Problems</h1>
 <p class="lede">Every task in the benchmark. Each development task has its own page with the request the agent is given, the hidden spec and tests, a hand-written solution, the planted bugs the tests must catch, its golden model running, and the agent's runs. Held-out tasks are kept private and listed here by id and tier only.</p>
 <div class="facts">
-<div class="fact"><div class="n">{n["dev_pages"]}</div><p>development tasks with a page: {n["v1_dev"]} from benchmark v1, {n["course_dev"]} from the course tier. The agent has been run on {n["with_runs"]} of them so far.</p></div>
+<div class="fact"><div class="n">{n["dev_pages"]}</div><p>development tasks with a page: {n["v1_dev"]} from benchmark v1, {n["course_dev"]} from the course tier. The agent has been run on {n["with_runs"]} of them in the November development runs and on {n["december_runs"]} in the December fixed set.</p></div>
 <div class="fact"><div class="n">{n["held_listed"]}</div><p>held-out tasks, listed by id and tier only. The first held-out evaluation drew {n["held_listed"] + n["moved"]}: these and the {n["moved"]} moved to development after it.</p></div>
 <div class="fact"><div class="n">{n["mutants"]}</div><p>deliberate bugs (mutants) across the development tasks, each one failing the hidden tests.</p></div>
 </div>
@@ -274,7 +276,13 @@ def task_body(T, C, prev, nxt):
                 table(["Record", "Date", "Outcome", "Hidden tests", "Worst slack (ns)", "LUT", "FF", "DSP", "What went wrong"], rows, num=(3, 4, 5, 6, 7)) +
                 '<p class="small muted">Agent-written RTL is not committed per run, so only the reference RTL is shown above.</p>')
     else:
-        runs = "<p>No development run of the agent on this task is committed yet.</p>"
+        runs = "<p>No November development run of the agent on this task is committed.</p>"
+    d = T.get("december")
+    if d:
+        hidden = (f'{d["passed"]} of {d["tests"]} hidden tests passed' if d["tests"] else "the hidden tests were not graded")
+        own = "passed every one of the agent's own checks" if d["own"] else "was recorded as not passing the agent's own checks"
+        runs += (f'<p><span class="tag">Development, not the held-out score</span> December fixed set, one run: it {own}; {hidden} '
+                 f'(<a href="{BLOB}{E(d["path"])}">record</a>; scoring notes on the <a href="../results.html#set333">results page</a>).</p>')
     data = ""
     if T["data_files"]:
         data = ("<p>Handed over with the spec (the agent may read them): " + ", ".join(f'<a href="{BLOB}{E(T["path"])}/data/{E(x)}"><code>{E(x)}</code></a>' for x in T["data_files"]) + ".</p>")

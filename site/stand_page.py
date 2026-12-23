@@ -50,6 +50,8 @@ def results(C: dict) -> str:
     shape = (f'<p class="small muted">The set: {s["n_pilots"]} designs, each run {s["r_repeats"]} times (the pilots), and {s["n_dev"]} benchmark development tasks, each run once: '
              f'{s["r_total"]} runs, on pinned versions of the agent (a flow fault found part-way was fixed and the affected runs were repeated; the report names both versions and lists the superseded runs).</p>')
     out = h + head + shape + f'<p>{e(T["set333_what"])}</p>'
+    if S["state"] == "done":
+        out += f'<p id="set333-both">{e(T["set333_both"])}</p><p>{e(T["set333_faults"])}</p>'
     if S["runs"]:
         out += (f'<details class="rules"><summary>Every recorded run ({len(S["runs"])}): outcome, highest stage, and why a run did not succeed</summary>'
                 + _table(S["runs"]) + '<p class="small muted">Failures are listed with the reason the run record gives. A run that stopped on a limit of the harness, such as the turn budget, counts as a failure like any other.</p></details>')

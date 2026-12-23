@@ -12,6 +12,9 @@ passes a design whose buffer holds only 64 (fault F10); `waiting_120` keeps abou
 The grader is safe only for a design we trust. The design folder supplies `sim_build.sh`, which builds the test bench, and a design whose own code printed a
 `RESULT ... PASS` line would be believed. Both must change before an agent's design is graded with it.
 
+Brief 337B1 has since changed both (the grader builds the design itself), and `ref/build.sh`, used below, is gone: the reference is built by `flow/run_vivado.sh`
+([results/337b1_softcpu](../337b1_softcpu/README.md)). The records here are as made.
+
 ## Measured
 
 | Quantity | Value |

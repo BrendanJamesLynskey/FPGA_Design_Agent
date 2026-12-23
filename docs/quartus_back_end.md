@@ -2,7 +2,8 @@
 
 Brief 351 added a second vendor's flow behind the same build entry point and the same `gates.json` schema as the Vivado flow. It builds
 designs for the Terasic DE10-Lite (MAX 10 `10M50DAF484C7G`) with Quartus Prime Lite 25.1std. Brief 352 made the
-agent's stages follow the board's vendor, so the agent can target this board; the programming and bring-up path is built and tested against a fake programmer and a fake serial port, and no board has been programmed with it yet (brief 353). How well the agent
+agent's stages follow the board's vendor, so the agent can target this board; the programming and bring-up path is built and tested in CI against a fake programmer and a fake serial port (brief 353), and no
+results for this path are published. How well the agent
 does on it is not published (next paragraph), and a pass on this board covers fewer checks than a Vivado pass: see "What a run is not judged on".
 
 **Published figures.** The Quartus Prime licence (section 2.2.8) does not allow anyone to publish or disclose the results of

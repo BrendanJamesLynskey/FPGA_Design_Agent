@@ -51,6 +51,7 @@ is new here.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -583,6 +584,32 @@ def _resets(d: Path, g: dict[str, bool]) -> dict[str, Any] | None:
             "findings": [{k: f[k] for k in ("rule", "code", "where", "message", "fix")} for f in keep[:20]]}
 
 
+def _firmware(d: Path, prep: dict, bit: Path, g: dict[str, bool]) -> dict[str, Any] | None:
+    """Brief 337B1: a design with build.yaml ``firmware:`` must have its program in the delivered bitstream (gate
+    ``bitstream_holds_firmware``). The evidence: the compiled image (fw/firmware.json), and what flow/build.tcl recorded when
+    updatemem wrote it (firmware_embed.txt): the image it read, and the bitstream before and after. The bitstream's contents
+    are not read back."""
+    if not prep.get("firmware"):
+        return None
+    g["bitstream_holds_firmware"] = False
+    try:
+        fw = json.loads((d / "fw" / "firmware.json").read_text())
+        emb = dict(ln.split(" ", 1) for ln in (d / "firmware_embed.txt").read_text().splitlines() if " " in ln)
+        sha = lambda f: hashlib.sha256(f.read_bytes()).hexdigest()
+        problems = []
+        if not (sha(d / "fw" / "fw.mem") == fw["mem_sha256"] == emb.get("mem_sha256")):
+            problems.append("the image updatemem read is not the image compiled for this build")
+        if sha(bit) != emb.get("bit_sha256"):
+            problems.append("the bitstream is not the one updatemem wrote")
+        if emb.get("bit_sha256") == emb.get("bit_without_sha256"):
+            problems.append("updatemem changed nothing: the bitstream holds no program")
+    except (OSError, KeyError, ValueError) as e:
+        return {"error": f"no program was put into the bitstream ({type(e).__name__}: {e})"}
+    g["bitstream_holds_firmware"] = not problems
+    return {"elf_sha256": fw["elf_sha256"], "image_sha256": fw["image_sha256"], "used_bytes": fw["used_bytes"],
+            "memory_bytes": fw["memory_bytes"], "processor": emb.get("proc"), **({"problems": problems} if problems else {})}
+
+
 def _exceptions(d: Path, stage: str, strict: bool, g: dict[str, bool], name: str) -> dict[str, Any] | None:
     """Brief 20: flow/exceptions_check.py for one stage (``synth`` or ``route``) into gate ``name``. A build of this flow
     version (``strict``) that lacks the reports fails it; an older build without them skips it."""
@@ -928,6 +955,9 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         if variant == "ila":
             bit_gates["debug_probes_present"] = ltx.exists() and ltx.stat().st_size > 0
         stages["bitstream"] = {"ran": True, "gates": bit_gates}
+        fwr = _firmware(d, prep, bit, bit_gates)  # brief 337B1: None for a build without build.yaml firmware:
+        if fwr is not None:
+            stages["bitstream"]["firmware"] = fwr
         sec = _security(d, bit_gates)             # brief 196: production_secure, from what Vivado wrote (None for an ordinary build)
         if sec is not None:
             stages["bitstream"]["security"] = sec

@@ -35,17 +35,31 @@ The flow was proven first, by hand on one small design ([T1](designs/t1_dimmer_c
 
 ## What has been measured
 
-On 11 development tasks, 13 of 21 runs with Anthropic's Claude Sonnet (`claude-sonnet-5-5`,
-through Claude Code) passed every hidden test. In 6 more the agent's own checks passed and the hidden tests failed (an
-"escape"), each time because it read the spec differently from the test author; the fixes made since are not yet
-measured ([results](https://fpgaforce.vercel.app/results), from `results/course/*/run_*.json`). The counts above were taken
-before those fixes. The pass rate with the current agent is being measured (brief 333) and is not in this file yet: the site's
-[results page](https://fpgaforce.vercel.app/results) shows the current record. A hand-written
-reference design passes all its tests on the board ([bring-up on hardware](docs/project_details.md#bring-up-on-hardware)). One agent-built
-design, from a short trial run of the Deep Agents harness on the small LED-dimmer design, has been programmed onto the
-board: its serial-link tests passed (3 of 3) and its logic-analyser captures failed
-([record](results/f2/agent_luna_05c2_run7_bringup.json)), so no design the agent built has yet passed every test on the
-board.
+On a fixed set of 34 runs (finished 23 December 2026), 24 passed every one of the agent's own checks
+(70.6 %, 95 % Wilson interval 53.8 to 83.2). Of the 16 development tasks in the set, 5 passed both those checks and the
+benchmark's hidden tests, with timing met and a bitstream (31.2 %, 14.2 to 55.6). The set is six designs run three times
+and sixteen tasks run once; these are development tasks, not held-out ones, and two scoring faults are disclosed
+([record](results/333_rate_baseline/README.md), [results page](https://fpgaforce.vercel.app/results)).
+
+On the board, a hand-written reference design passes all its tests ([bring-up on hardware](docs/project_details.md#bring-up-on-hardware)).
+One agent-built design passed its board checks on the KR260 on 21 December 2026: 34 of 34 register-bus checks. That is
+one design and one run, the checks are the agent's own and shallow, and it was started with the agent's bring-up command
+directly, not through its resume ([record and caveats](results/341_board_bringup/README.md)).
+
+<details>
+<summary>Earlier results, kept as history (November 2026)</summary>
+
+An older, separate set (6 to 9 November 2026): on 11 development tasks, 13 of 21 runs with Anthropic's Claude Sonnet
+(`claude-sonnet-5-5`, through Claude Code) passed every hidden test. In 6 more the agent's own checks passed and the
+hidden tests failed (an "escape"), each time because it read the spec differently from the test author
+([results](https://fpgaforce.vercel.app/results), from `results/course/*/run_*.json`). It uses different tasks and
+measures from the December set, so the two are not comparable.
+
+The first agent-built design programmed onto a board (November, a short trial run of the Deep Agents harness on the small
+LED-dimmer design) passed its serial-link tests (3 of 3) and failed its logic-analyser captures
+([record](results/f2/agent_luna_05c2_run7_bringup.json)).
+
+</details>
 
 ## What is not yet shown
 

@@ -1,17 +1,17 @@
 # Seeded faults in the reference design (brief 337A): each is one text replacement in a copy of one source, and names the test
-# of tests/tb_mbv.sv that must fail. kind: bd (bd/soc_bd.tcl, needs a synthesis), top (rtl/mbv_console_top.sv), fw (fw/main.c or
+# of tests/tb_mbv.sv that must fail. kind: bd (flow/softcpu/mbv_soc.tcl, needs a synthesis), top (rtl/mbv_console_top.sv), fw (fw/main.c or
 # fw/crt0.S). run_faults.py applies them, builds the netlist simulation and runs the named test.
 # Hardware
 - {id: H1, kind: bd, expect: banner, what: "wrong baud divisor: the block design's clock port says 50 MHz",
-   old: "-freq_hz 100000000 clk", new: "-freq_hz 50000000 clk"}
+   old: "-freq_hz $soc_clock_hz clk", new: "-freq_hz 50000000 clk"}
 - {id: H2, kind: bd, expect: banner, what: "the UART has even parity",
    old: "CONFIG.PARITY No_Parity", new: "CONFIG.PARITY Even"}
 - {id: H3, kind: bd, expect: banner, what: "the timer's interrupt is not wired to the controller",
-   old: "connect_bd_net [get_bd_pins timer/interrupt] [get_bd_pins irq_concat/In0]\n", new: ""}
+   old: "    connect_bd_net [get_bd_pins timer/interrupt] [get_bd_pins irq_concat/In0]\n", new: ""}
 - {id: H4, kind: bd, expect: leds, what: "the UART's interrupt is not wired to the controller",
-   old: "connect_bd_net [get_bd_pins uart/interrupt] [get_bd_pins irq_concat/In1]\n", new: ""}
+   old: "connect_bd_net [get_bd_pins uart/interrupt] [get_bd_pins irq_concat/$uart_irq]\n", new: ""}
 - {id: H5, kind: top, expect: leds, what: "the two LED bytes are swapped",
-   old: ".led          (LED),", new: ".led          ({LED[7:0], LED[15:8]}),"}
+   old: ".gpio_o       (LED),", new: ".gpio_o       ({LED[7:0], LED[15:8]}),"}
 - {id: H6, kind: top, expect: heartbeat, what: "the HEARTBEAT_MS parameter is ignored",
    old: "16'(HEARTBEAT_MS)", new: "16'd500"}
 - {id: H7, kind: top, expect: reset_midline, what: "the reset button does not reach the system",
