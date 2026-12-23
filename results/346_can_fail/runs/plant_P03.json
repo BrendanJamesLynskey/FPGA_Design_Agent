@@ -1,0 +1,508 @@
+{
+ "schema": "fpga-design-agent/can-fail/v1",
+ "design": "p3_crc_engine_r1",
+ "design_sha256": "3bb06ec0e3c5a726c14183e136a97bee71863b5246b45e63e280ef52a44aedbc",
+ "ran": true,
+ "note": "",
+ "requirements": {
+  "REQ-12": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-30": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-14": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-16": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-22": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-23": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-25": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-33": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-13": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names ()",
+   "tests": [
+    "crc_bench.test_reset_values_smoke"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-24": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (sfp_tx_disable, all)",
+   "tests": [
+    "crc_bench.test_reset_values_smoke",
+    "crc_bench.test_leds_pins"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-02": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_reset_values_smoke",
+    "crc_bench.test_unmapped",
+    "crc_bench.test_init"
+   ],
+   "relevant_mutants": 36,
+   "focus_mutants": 2,
+   "mutant": {
+    "name": "p3_crc_engine_core_L95_dropped_action_30",
+    "file": "p3_crc_engine_core.sv",
+    "line": 95,
+    "change": "`crc_q      <= 32'hFFFFFFFF;` became `crc_q      <= crc_q;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "crc_bench.test_init"
+  },
+  "REQ-03": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_reset_values_smoke",
+    "crc_bench.test_crc_vs_zlib",
+    "crc_bench.test_back_to_back_push4",
+    "crc_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 32,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p3_crc_engine_core_L100_dropped_action_30",
+    "file": "p3_crc_engine_core.sv",
+    "line": 100,
+    "change": "`byte_count <= byte_count + 32'(push_n);` became `byte_count <= byte_count;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "crc_bench.test_crc_vs_zlib"
+  },
+  "REQ-04": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_crc_vs_zlib",
+    "crc_bench.test_push_n",
+    "crc_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 27,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p3_crc_engine_core_L100_dropped_action_30",
+    "file": "p3_crc_engine_core.sv",
+    "line": 100,
+    "change": "`byte_count <= byte_count + 32'(push_n);` became `byte_count <= byte_count;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "crc_bench.test_crc_vs_zlib"
+  },
+  "REQ-05": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_push_n",
+    "crc_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 44,
+   "focus_mutants": 2,
+   "mutant": {
+    "name": "p3_crc_engine_core_L99_dropped_action_30",
+    "file": "p3_crc_engine_core.sv",
+    "line": 99,
+    "change": "`crc_q      <= crc_step(crc_q, h_wdata, push_n);` became `crc_q      <= crc_q;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "crc_bench.test_random_traffic"
+  },
+  "REQ-07": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_crc_vs_zlib",
+    "crc_bench.test_push_n",
+    "crc_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 17,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p3_crc_engine_core_L96_dropped_action_30",
+    "file": "p3_crc_engine_core.sv",
+    "line": 96,
+    "change": "`byte_count <= 32'h0;` became `byte_count <= byte_count;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "crc_bench.test_crc_vs_zlib"
+  },
+  "REQ-28": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_push_n",
+    "crc_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 28,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p3_crc_engine_core_L101_dropped_action_30",
+    "file": "p3_crc_engine_core.sv",
+    "line": 101,
+    "change": "`busy_cnt   <= busy_cnt + 32'd1;` became `busy_cnt   <= busy_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "crc_bench.test_random_traffic"
+  },
+  "REQ-29": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_push_n",
+    "crc_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 28,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p3_crc_engine_core_L101_dropped_action_30",
+    "file": "p3_crc_engine_core.sv",
+    "line": 101,
+    "change": "`busy_cnt   <= busy_cnt + 32'd1;` became `busy_cnt   <= busy_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "crc_bench.test_random_traffic"
+  },
+  "REQ-09": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_init",
+    "crc_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 51,
+   "focus_mutants": 3,
+   "mutant": {
+    "name": "p3_crc_engine_core_L95_dropped_action_30",
+    "file": "p3_crc_engine_core.sv",
+    "line": 95,
+    "change": "`crc_q      <= 32'hFFFFFFFF;` became `crc_q      <= crc_q;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "crc_bench.test_init"
+  },
+  "REQ-11": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_crc_vs_zlib",
+    "crc_bench.test_back_to_back_push4"
+   ],
+   "relevant_mutants": 45,
+   "focus_mutants": 2,
+   "mutant": {
+    "name": "p3_crc_engine_core_L99_dropped_action_30",
+    "file": "p3_crc_engine_core.sv",
+    "line": 99,
+    "change": "`crc_q      <= crc_step(crc_q, h_wdata, push_n);` became `crc_q      <= crc_q;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "crc_bench.test_crc_vs_zlib"
+  },
+  "REQ-17": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_reset_values_smoke"
+   ],
+   "relevant_mutants": 41,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p3_crc_engine_core_L125_dropped_action_34",
+    "file": "p3_crc_engine_core.sv",
+    "line": 125,
+    "change": "`else if (h_re) rdata_q <= rd_mux;` became `else if (h_re) rdata_q <= rdata_q;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "crc_bench.test_reset_values_smoke"
+  },
+  "REQ-19": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_read_latency_hold",
+    "crc_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 4,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p3_crc_engine_core_L125_dropped_action_34",
+    "file": "p3_crc_engine_core.sv",
+    "line": 125,
+    "change": "`else if (h_re) rdata_q <= rd_mux;` became `else if (h_re) rdata_q <= rdata_q;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "crc_bench.test_read_latency_hold"
+  },
+  "REQ-32": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_read_latency_hold",
+    "crc_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 4,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p3_crc_engine_core_L125_dropped_action_34",
+    "file": "p3_crc_engine_core.sv",
+    "line": 125,
+    "change": "`else if (h_re) rdata_q <= rd_mux;` became `else if (h_re) rdata_q <= rdata_q;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "crc_bench.test_read_latency_hold"
+  },
+  "REQ-01": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_crc_vs_zlib",
+    "crc_bench.test_back_to_back_push4",
+    "crc_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 33,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p3_crc_engine_core_L95_dropped_action_30",
+    "file": "p3_crc_engine_core.sv",
+    "line": 95,
+    "change": "`crc_q      <= 32'hFFFFFFFF;` became `crc_q      <= crc_q;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "crc_bench.test_crc_vs_zlib"
+  },
+  "REQ-06": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_tail_len"
+   ],
+   "relevant_mutants": 9,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p3_crc_engine_core_L114_const_plus1_33",
+    "file": "p3_crc_engine_core.sv",
+    "line": 114,
+    "change": "`A_TAIL:    rd_mux = {30'h0, tail_len};` became `A_TAIL:    rd_mux = {30'h1, tail_len};`",
+    "why": "constant 30'h0 changed to 30'h1"
+   },
+   "killed_by": "crc_bench.test_tail_len"
+  },
+  "REQ-08": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_crc_vs_zlib",
+    "crc_bench.test_back_to_back_push4",
+    "crc_bench.test_leds_pins",
+    "crc_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 19,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p3_crc_engine_core_L97_dropped_action_30",
+    "file": "p3_crc_engine_core.sv",
+    "line": 97,
+    "change": "`busy_cnt   <= 32'h0;` became `busy_cnt   <= busy_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "crc_bench.test_leds_pins"
+  },
+  "REQ-10": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_init"
+   ],
+   "relevant_mutants": 22,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p3_crc_engine_core_L95_dropped_action_30",
+    "file": "p3_crc_engine_core.sv",
+    "line": 95,
+    "change": "`crc_q      <= 32'hFFFFFFFF;` became `crc_q      <= crc_q;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "crc_bench.test_init"
+  },
+  "REQ-15": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_scratch",
+    "crc_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 18,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p3_crc_engine_core_L72_eq_to_ne_41",
+    "file": "p3_crc_engine_core.sv",
+    "line": 72,
+    "change": "`assign sel_scratch = h_we && (h_addr == A_SCRATCH);` became `assign sel_scratch = h_we && (h_addr != A_SCRATCH);`",
+    "why": "'==' replaced by '!='"
+   },
+   "killed_by": "crc_bench.test_scratch"
+  },
+  "REQ-18": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_back_to_back_push4",
+    "crc_bench.test_scratch"
+   ],
+   "relevant_mutants": 10,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p3_crc_engine_core_L72_eq_to_ne_41",
+    "file": "p3_crc_engine_core.sv",
+    "line": 72,
+    "change": "`assign sel_scratch = h_we && (h_addr == A_SCRATCH);` became `assign sel_scratch = h_we && (h_addr != A_SCRATCH);`",
+    "why": "'==' replaced by '!='"
+   },
+   "killed_by": "crc_bench.test_scratch"
+  },
+  "REQ-20": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_unmapped",
+    "crc_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 13,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p3_crc_engine_core_L114_const_plus1_33",
+    "file": "p3_crc_engine_core.sv",
+    "line": 114,
+    "change": "`A_TAIL:    rd_mux = {30'h0, tail_len};` became `A_TAIL:    rd_mux = {30'h1, tail_len};`",
+    "why": "constant 30'h0 changed to 30'h1"
+   },
+   "killed_by": "crc_bench.test_unmapped"
+  },
+  "REQ-21": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_unmapped",
+    "crc_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 13,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p3_crc_engine_core_L114_const_plus1_33",
+    "file": "p3_crc_engine_core.sv",
+    "line": 114,
+    "change": "`A_TAIL:    rd_mux = {30'h0, tail_len};` became `A_TAIL:    rd_mux = {30'h1, tail_len};`",
+    "why": "constant 30'h0 changed to 30'h1"
+   },
+   "killed_by": "crc_bench.test_unmapped"
+  },
+  "REQ-26": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_tail_len"
+   ],
+   "relevant_mutants": 9,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p3_crc_engine_core_L114_const_plus1_33",
+    "file": "p3_crc_engine_core.sv",
+    "line": 114,
+    "change": "`A_TAIL:    rd_mux = {30'h0, tail_len};` became `A_TAIL:    rd_mux = {30'h1, tail_len};`",
+    "why": "constant 30'h0 changed to 30'h1"
+   },
+   "killed_by": "crc_bench.test_tail_len"
+  },
+  "REQ-27": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_tail_len",
+    "crc_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 9,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p3_crc_engine_core_L114_const_plus1_33",
+    "file": "p3_crc_engine_core.sv",
+    "line": 114,
+    "change": "`A_TAIL:    rd_mux = {30'h0, tail_len};` became `A_TAIL:    rd_mux = {30'h1, tail_len};`",
+    "why": "constant 30'h0 changed to 30'h1"
+   },
+   "killed_by": "crc_bench.test_tail_len"
+  },
+  "REQ-31": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "crc_bench.test_reset_values_smoke",
+    "crc_bench.test_scratch"
+   ],
+   "relevant_mutants": 18,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p3_crc_engine_core_L72_eq_to_ne_41",
+    "file": "p3_crc_engine_core.sv",
+    "line": 72,
+    "change": "`assign sel_scratch = h_we && (h_addr == A_SCRATCH);` became `assign sel_scratch = h_we && (h_addr != A_SCRATCH);`",
+    "why": "'==' replaced by '!='"
+   },
+   "killed_by": "crc_bench.test_scratch"
+  }
+ },
+ "problems": [],
+ "budget": {
+  "max_mutants": 120,
+  "wall_s": 600
+ },
+ "mutants": {
+  "made": 91,
+  "dropped_action": 20,
+  "simulated": 9,
+  "simulator_runs": 33
+ },
+ "files": [
+  "p3_crc_engine_core.sv"
+ ],
+ "alone_unsafe": [],
+ "counts": {
+  "can_fail": 23,
+  "cannot_fail": 0,
+  "undecided": 2,
+  "not_applicable": 8
+ },
+ "wall_seconds": 98.4
+}

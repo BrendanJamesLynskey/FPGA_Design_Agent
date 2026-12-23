@@ -1,0 +1,771 @@
+{
+ "schema": "fpga-design-agent/can-fail/v1",
+ "design": "p5_async_fifo_r1",
+ "design_sha256": "4c993081d86c8cd9d58a73859132c6a5d7f5571d929d452f2a553fb92a196cbe",
+ "ran": true,
+ "note": "",
+ "requirements": {
+  "REQ-01": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-02": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-03": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-25": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-26": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-27": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-44": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-28": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-36": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-38": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-40": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-47": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-21": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (follow, map, request, ctrl, snapshot)",
+   "tests": [
+    "p5_bench.test_smoke_reset_values",
+    "p5_bench.test_unmapped_and_ro_writes",
+    "p5_bench.test_ctrl_bits",
+    "p5_bench.test_snapshot",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-42": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (ctrl, clear)",
+   "tests": [
+    "p5_bench.test_ctrl_bits",
+    "p5_bench.test_clear"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-43": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (ctrl, inject)",
+   "tests": [
+    "p5_bench.test_ctrl_bits",
+    "p5_bench.test_inject"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-24": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (inject, self, clear, flipped)",
+   "tests": [
+    "p5_bench.test_inject",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-30": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (all, wide, byte, step)",
+   "tests": [
+    "p5_bench.test_smoke_reset_values",
+    "p5_bench.test_unmapped_and_ro_writes"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-35": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names ()",
+   "tests": [
+    "p5_bench.test_smoke_reset_values"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-49": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (second, inject, pending, ignored)",
+   "tests": [
+    "p5_bench.test_inject",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-51": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (clear, pending, inject)",
+   "tests": [
+    "p5_bench.test_clear"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-52": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (clear, pending, inject)",
+   "tests": [
+    "p5_bench.test_reset_event"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-09": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_run_fast",
+    "p5_bench.test_counter_wrap",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 79,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "prbs_checker_L71_dropped_action_32",
+    "file": "prbs_checker.sv",
+    "line": 71,
+    "change": "`err_cnt  <= err_cnt + 1'b1;` became `err_cnt  <= err_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_random_traffic"
+  },
+  "REQ-10": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_run_fast",
+    "p5_bench.test_counter_wrap",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 79,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "prbs_checker_L71_dropped_action_32",
+    "file": "prbs_checker.sv",
+    "line": 71,
+    "change": "`err_cnt  <= err_cnt + 1'b1;` became `err_cnt  <= err_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_random_traffic"
+  },
+  "REQ-11": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_run_fast",
+    "p5_bench.test_inject",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 97,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "soak_core_L99_dropped_action_69",
+    "file": "soak_core.sv",
+    "line": 99,
+    "change": "`else if ((err_lvl && !quiet_w) || (|ovf_cnt)) led_err <= 1'b1;` became `else if ((err_lvl && !quiet_w) || (|ovf_cnt)) led_err <= led_err;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_inject"
+  },
+  "REQ-12": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (prbs_writer_L38_dropped_action_37: undecided)",
+   "tests": [
+    "p5_bench.test_run_fast",
+    "p5_bench.test_slow_read_fill",
+    "p5_bench.test_snapshot",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 87,
+   "focus_mutants": 3
+  },
+  "REQ-13": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (prbs_writer_L38_dropped_action_37: undecided)",
+   "tests": [
+    "p5_bench.test_run_fast",
+    "p5_bench.test_slow_read_fill",
+    "p5_bench.test_snapshot",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 86,
+   "focus_mutants": 2
+  },
+  "REQ-14": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (prbs_writer_L38_dropped_action_37: undecided)",
+   "tests": [
+    "p5_bench.test_run_fast",
+    "p5_bench.test_slow_read_fill",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 91,
+   "focus_mutants": 3
+  },
+  "REQ-15": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_run_fast",
+    "p5_bench.test_slow_read_fill",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 28,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "prbs_writer_L43_dropped_action_54",
+    "file": "prbs_writer.sv",
+    "line": 43,
+    "change": "`if (CW'(fill_n) > occ_cnt) occ_cnt <= CW'(fill_n);` became `if (CW'(fill_n) > occ_cnt) occ_cnt <= occ_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_run_fast"
+  },
+  "REQ-23": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_ctrl_bits",
+    "p5_bench.test_clear",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 91,
+   "focus_mutants": 2,
+   "mutant": {
+    "name": "soak_core_L109_dropped_action_39",
+    "file": "soak_core.sv",
+    "line": 109,
+    "change": "`clr_cnt <= clr_cnt + 1'b1;` became `clr_cnt <= clr_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_clear"
+  },
+  "REQ-29": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "p5_bench.test_smoke_reset_values",
+    "p5_bench.test_bus_timing"
+   ],
+   "relevant_mutants": 63,
+   "focus_mutants": 12,
+   "mutant": {
+    "name": "soak_core_L136_dropped_action_40",
+    "file": "soak_core.sv",
+    "line": 136,
+    "change": "`12'h010: h_rdata <= {30'd0, slow, run};` became `12'h010: h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-29 (\"The register port is h_we, h_re, h_addr[11:0], h_wdata[31:0] and h_rdata[31:0] in the clock domain of clk.\"): its linked test(s) test_smoke_reset_values, test_bus_timing all pass with soak_core.sv line 136 changed: `12'h010: h_rdata <= {30'd0, slow, run};` became `12'h010: h_rdata <= h_rdata;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-29."
+  },
+  "REQ-32": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "p5_bench.test_bus_timing"
+   ],
+   "relevant_mutants": 36,
+   "focus_mutants": 12,
+   "mutant": {
+    "name": "soak_core_L134_dropped_action_40",
+    "file": "soak_core.sv",
+    "line": 134,
+    "change": "`12'h004: h_rdata <= build_q;` became `12'h004: h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-32 (\"After h_re, h_rdata shows the addressed register within 2 clocks.\"): its linked test(s) test_bus_timing all pass with soak_core.sv line 134 changed: `12'h004: h_rdata <= build_q;` became `12'h004: h_rdata <= h_rdata;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-32."
+  },
+  "REQ-45": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "p5_bench.test_bus_timing"
+   ],
+   "relevant_mutants": 36,
+   "focus_mutants": 12,
+   "mutant": {
+    "name": "soak_core_L134_dropped_action_40",
+    "file": "soak_core.sv",
+    "line": 134,
+    "change": "`12'h004: h_rdata <= build_q;` became `12'h004: h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-45 (\"After h_re, h_rdata holds the addressed register value until the next h_re.\"): its linked test(s) test_bus_timing all pass with soak_core.sv line 134 changed: `12'h004: h_rdata <= build_q;` became `12'h004: h_rdata <= h_rdata;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-45."
+  },
+  "REQ-05": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_run_fast",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 55,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "soak_core_L109_dropped_action_39",
+    "file": "soak_core.sv",
+    "line": 109,
+    "change": "`clr_cnt <= clr_cnt + 1'b1;` became `clr_cnt <= clr_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_run_fast"
+  },
+  "REQ-07": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_run_fast",
+    "p5_bench.test_slow_read_fill",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 46,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "soak_core_L109_dropped_action_39",
+    "file": "soak_core.sv",
+    "line": 109,
+    "change": "`clr_cnt <= clr_cnt + 1'b1;` became `clr_cnt <= clr_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_run_fast"
+  },
+  "REQ-08": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_run_fast",
+    "p5_bench.test_clear"
+   ],
+   "relevant_mutants": 30,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "soak_core_L109_dropped_action_39",
+    "file": "soak_core.sv",
+    "line": 109,
+    "change": "`clr_cnt <= clr_cnt + 1'b1;` became `clr_cnt <= clr_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_run_fast"
+  },
+  "REQ-16": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_slow_read_fill",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 18,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "soak_core_L136_dropped_action_40",
+    "file": "soak_core.sv",
+    "line": 136,
+    "change": "`12'h010: h_rdata <= {30'd0, slow, run};` became `12'h010: h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_random_traffic"
+  },
+  "REQ-18": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_inject",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 39,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "prbs_checker_L71_dropped_action_32",
+    "file": "prbs_checker.sv",
+    "line": 71,
+    "change": "`err_cnt  <= err_cnt + 1'b1;` became `err_cnt  <= err_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_inject"
+  },
+  "REQ-19": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_snapshot",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 72,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "soak_core_L109_dropped_action_39",
+    "file": "soak_core.sv",
+    "line": 109,
+    "change": "`clr_cnt <= clr_cnt + 1'b1;` became `clr_cnt <= clr_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_random_traffic"
+  },
+  "REQ-22": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_ctrl_bits",
+    "p5_bench.test_reset_event",
+    "p5_bench.test_sfp_and_led"
+   ],
+   "relevant_mutants": 26,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "soak_core_L111_dropped_action_58",
+    "file": "soak_core.sv",
+    "line": 111,
+    "change": "`if (h_wdata[3] && run) inj_cnt <= inj_cnt + 1'b1;` became `if (h_wdata[3] && run) inj_cnt <= inj_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_sfp_and_led"
+  },
+  "REQ-33": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_unmapped_and_ro_writes",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 62,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "soak_core_L109_dropped_action_39",
+    "file": "soak_core.sv",
+    "line": 109,
+    "change": "`clr_cnt <= clr_cnt + 1'b1;` became `clr_cnt <= clr_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_random_traffic"
+  },
+  "REQ-34": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_unmapped_and_ro_writes",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 62,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "soak_core_L109_dropped_action_39",
+    "file": "soak_core.sv",
+    "line": 109,
+    "change": "`clr_cnt <= clr_cnt + 1'b1;` became `clr_cnt <= clr_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_random_traffic"
+  },
+  "REQ-37": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_smoke_reset_values",
+    "p5_bench.test_reset_event",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 7,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "soak_core_L135_dropped_action_40",
+    "file": "soak_core.sv",
+    "line": 135,
+    "change": "`12'h008: h_rdata <= scratch;` became `12'h008: h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_smoke_reset_values"
+  },
+  "REQ-39": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_smoke_reset_values",
+    "p5_bench.test_run_fast",
+    "p5_bench.test_reset_event",
+    "p5_bench.test_sfp_and_led"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "soak_core_L152_bit1_to_0_28",
+    "file": "soak_core.sv",
+    "line": 152,
+    "change": "`assign sfp_tx_disable = 1'b1;` became `assign sfp_tx_disable = 1'b0;`",
+    "why": "constant 1'b1 replaced by 1'b0"
+   },
+   "killed_by": "p5_bench.test_smoke_reset_values"
+  },
+  "REQ-41": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_ctrl_bits"
+   ],
+   "relevant_mutants": 18,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "soak_core_L136_dropped_action_40",
+    "file": "soak_core.sv",
+    "line": 136,
+    "change": "`12'h010: h_rdata <= {30'd0, slow, run};` became `12'h010: h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_ctrl_bits"
+  },
+  "REQ-46": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_smoke_reset_values",
+    "p5_bench.test_reset_event"
+   ],
+   "relevant_mutants": 7,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "soak_core_L135_dropped_action_40",
+    "file": "soak_core.sv",
+    "line": 135,
+    "change": "`12'h008: h_rdata <= scratch;` became `12'h008: h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_smoke_reset_values"
+  },
+  "REQ-48": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_clear",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 26,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "soak_core_L109_dropped_action_39",
+    "file": "soak_core.sv",
+    "line": 109,
+    "change": "`clr_cnt <= clr_cnt + 1'b1;` became `clr_cnt <= clr_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_clear"
+  },
+  "REQ-50": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_inject",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 26,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "soak_core_L109_dropped_action_39",
+    "file": "soak_core.sv",
+    "line": 109,
+    "change": "`clr_cnt <= clr_cnt + 1'b1;` became `clr_cnt <= clr_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_inject"
+  },
+  "REQ-53": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_inject",
+    "p5_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 26,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "soak_core_L109_dropped_action_39",
+    "file": "soak_core.sv",
+    "line": 109,
+    "change": "`clr_cnt <= clr_cnt + 1'b1;` became `clr_cnt <= clr_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_inject"
+  },
+  "REQ-06": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_run_fast"
+   ],
+   "relevant_mutants": 4,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "prbs_checker_L68_dropped_action_26",
+    "file": "prbs_checker.sv",
+    "line": 68,
+    "change": "`prbs_q <= prbs_n;` became `prbs_q <= prbs_q;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_run_fast"
+  },
+  "REQ-55": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_reset_event"
+   ],
+   "relevant_mutants": 4,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "async_fifo_L67_plus_to_minus_55",
+    "file": "async_fifo.sv",
+    "line": 67,
+    "change": "`.SIM_LOSSLESS_GRAY_CHK(0), .WIDTH(AW + 1)) u_wptr_cdc (` became `.SIM_LOSSLESS_GRAY_CHK(0), .WIDTH(AW - 1)) u_wptr_cdc (`",
+    "why": "'+' replaced by '-'"
+   },
+   "killed_by": "p5_bench.test_reset_event"
+  },
+  "REQ-04": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_run_fast",
+    "p5_bench.test_slow_read_fill"
+   ],
+   "relevant_mutants": 16,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "prbs_checker_L45_and_to_or_29",
+    "file": "prbs_checker.sv",
+    "line": 45,
+    "change": "`assign fifo_rd  = active && allow && !fifo_empty;` became `assign fifo_rd  = active || allow && !fifo_empty;`",
+    "why": "'&&' replaced by '||'"
+   },
+   "killed_by": "p5_bench.test_run_fast"
+  },
+  "REQ-17": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_slow_read_fill"
+   ],
+   "relevant_mutants": 50,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "prbs_checker_L62_dropped_action_44",
+    "file": "prbs_checker.sv",
+    "line": 62,
+    "change": "`if (active && slow) slow_cnt <= (slow_cnt == DW'(DIV - 1)) ? '0 : slow_cnt + 1'b1;` became `if (active && slow) slow_cnt <= slow_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_bench.test_slow_read_fill"
+  },
+  "REQ-54": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_bench.test_reset_event"
+   ],
+   "relevant_mutants": 20,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "prbs_checker_L45_and_to_or_29",
+    "file": "prbs_checker.sv",
+    "line": 45,
+    "change": "`assign fifo_rd  = active && allow && !fifo_empty;` became `assign fifo_rd  = active || allow && !fifo_empty;`",
+    "why": "'&&' replaced by '||'"
+   },
+   "killed_by": "p5_bench.test_reset_event"
+  },
+  "REQ-20": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_bench.test_snapshot",
+    "p5_bench.test_counter_wrap"
+   ],
+   "relevant_mutants": 72,
+   "focus_mutants": 0
+  },
+  "REQ-31": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_bench.test_bus_timing"
+   ],
+   "relevant_mutants": 27,
+   "focus_mutants": 0
+  }
+ },
+ "problems": [
+  "requirement REQ-29 (\"The register port is h_we, h_re, h_addr[11:0], h_wdata[31:0] and h_rdata[31:0] in the clock domain of clk.\"): its linked test(s) test_smoke_reset_values, test_bus_timing all pass with soak_core.sv line 136 changed: `12'h010: h_rdata <= {30'd0, slow, run};` became `12'h010: h_rdata <= h_rdata;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-29.",
+  "requirement REQ-32 (\"After h_re, h_rdata shows the addressed register within 2 clocks.\"): its linked test(s) test_bus_timing all pass with soak_core.sv line 134 changed: `12'h004: h_rdata <= build_q;` became `12'h004: h_rdata <= h_rdata;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-32.",
+  "requirement REQ-45 (\"After h_re, h_rdata holds the addressed register value until the next h_re.\"): its linked test(s) test_bus_timing all pass with soak_core.sv line 134 changed: `12'h004: h_rdata <= build_q;` became `12'h004: h_rdata <= h_rdata;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-45."
+ ],
+ "budget": {
+  "max_mutants": 120,
+  "wall_s": 600
+ },
+ "mutants": {
+  "made": 245,
+  "dropped_action": 94,
+  "simulated": 22,
+  "simulator_runs": 78
+ },
+ "files": [
+  "async_fifo.sv",
+  "event_cdc.sv",
+  "prbs31_step.sv",
+  "prbs_checker.sv",
+  "prbs_writer.sv",
+  "rst_gen.sv",
+  "snapshot_cdc.sv",
+  "soak_core.sv"
+ ],
+ "alone_unsafe": [],
+ "counts": {
+  "can_fail": 26,
+  "cannot_fail": 3,
+  "undecided": 14,
+  "not_applicable": 12
+ },
+ "wall_seconds": 602.0
+}

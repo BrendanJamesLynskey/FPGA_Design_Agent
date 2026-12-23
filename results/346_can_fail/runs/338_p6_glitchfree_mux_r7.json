@@ -1,0 +1,541 @@
+{
+ "schema": "fpga-design-agent/can-fail/v1",
+ "design": "p6_glitchfree_mux_r7",
+ "design_sha256": "bba5e3f2a20d2f853ea926cacfccea95b680ae29c297d5074ab22841689c34b3",
+ "ran": true,
+ "note": "",
+ "requirements": {
+  "REQ-01": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-03": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-19": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-20": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-21": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-27": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-29": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-31": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-32": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-38": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-02": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (b_div, integer)",
+   "tests": [
+    "test_p6_clkmux_bench.test_reset_values"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-10": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (map, table, offset, byte, step)",
+   "tests": [
+    "test_p6_clkmux_bench.test_reset_values",
+    "test_p6_clkmux_bench.test_scratch_and_rw",
+    "test_p6_clkmux_bench.test_ro_and_unmapped"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-13": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (b_div, divide, applied)",
+   "tests": [
+    "test_p6_clkmux_bench.test_reset_values"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-26": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names ()",
+   "tests": [
+    "test_p6_clkmux_bench.test_reset_values"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-09": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_switch_basic",
+    "test_p6_clkmux_bench.test_random_switches",
+    "test_p6_clkmux_bench.test_random_switch_count_exact",
+    "test_p6_clkmux_bench.test_switch_latency_vs_model"
+   ],
+   "relevant_mutants": 30,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p6_clkmux_core_L96_dropped_action_28",
+    "file": "p6_clkmux_core.sv",
+    "line": 96,
+    "change": "`sw_count <= sw_count + 32'd1;` became `sw_count <= sw_count;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_switch_basic"
+  },
+  "REQ-16": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_freq_gate"
+   ],
+   "relevant_mutants": 30,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p6_clkmux_core_L103_dropped_action_34",
+    "file": "p6_clkmux_core.sv",
+    "line": 103,
+    "change": "`freq_count <= cnt_s - start_cnt;` became `freq_count <= freq_count;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_freq_gate"
+  },
+  "REQ-22": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_reset_values",
+    "test_p6_clkmux_bench.test_scratch_and_rw",
+    "test_p6_clkmux_bench.test_ro_and_unmapped"
+   ],
+   "relevant_mutants": 45,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p6_clkmux_core_L136_dropped_action_29",
+    "file": "p6_clkmux_core.sv",
+    "line": 136,
+    "change": "`if (h_re) h_rdata <= rd_mux;` became `if (h_re) h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_reset_values"
+  },
+  "REQ-24": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_scratch_and_rw"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p6_clkmux_core_L136_dropped_action_29",
+    "file": "p6_clkmux_core.sv",
+    "line": 136,
+    "change": "`if (h_re) h_rdata <= rd_mux;` became `if (h_re) h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_scratch_and_rw"
+  },
+  "REQ-06": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_switch_basic",
+    "test_p6_clkmux_bench.test_random_switches",
+    "test_p6_clkmux_bench.test_random_switch_count_exact"
+   ],
+   "relevant_mutants": 45,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L136_dropped_action_29",
+    "file": "p6_clkmux_core.sv",
+    "line": 136,
+    "change": "`if (h_re) h_rdata <= rd_mux;` became `if (h_re) h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_switch_basic"
+  },
+  "REQ-11": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_reset_values",
+    "test_p6_clkmux_bench.test_switch_basic"
+   ],
+   "relevant_mutants": 21,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L124_const_plus1_12",
+    "file": "p6_clkmux_core.sv",
+    "line": 124,
+    "change": "`12'h014: rd_mux = {30'd0, active_s, switching};` became `12'h15: rd_mux = {30'd0, active_s, switching};`",
+    "why": "constant 12'h014 changed to 12'h15"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_switch_basic"
+  },
+  "REQ-12": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_switch_basic",
+    "test_p6_clkmux_bench.test_switch_latency_vs_model"
+   ],
+   "relevant_mutants": 7,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L124_const_plus1_12",
+    "file": "p6_clkmux_core.sv",
+    "line": 124,
+    "change": "`12'h014: rd_mux = {30'd0, active_s, switching};` became `12'h15: rd_mux = {30'd0, active_s, switching};`",
+    "why": "constant 12'h014 changed to 12'h15"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_switch_latency_vs_model"
+  },
+  "REQ-14": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_scratch_and_rw"
+   ],
+   "relevant_mutants": 7,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L86_dropped_action_41",
+    "file": "p6_clkmux_core.sv",
+    "line": 86,
+    "change": "`12'h01C: gate_len <= h_wdata;` became `12'h01C: gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_scratch_and_rw"
+  },
+  "REQ-15": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_freq_gate"
+   ],
+   "relevant_mutants": 23,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L86_dropped_action_41",
+    "file": "p6_clkmux_core.sv",
+    "line": 86,
+    "change": "`12'h01C: gate_len <= h_wdata;` became `12'h01C: gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_freq_gate"
+  },
+  "REQ-17": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_freq_gate"
+   ],
+   "relevant_mutants": 13,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L86_dropped_action_41",
+    "file": "p6_clkmux_core.sv",
+    "line": 86,
+    "change": "`12'h01C: gate_len <= h_wdata;` became `12'h01C: gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_freq_gate"
+  },
+  "REQ-23": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_scratch_and_rw"
+   ],
+   "relevant_mutants": 17,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L86_dropped_action_41",
+    "file": "p6_clkmux_core.sv",
+    "line": 86,
+    "change": "`12'h01C: gate_len <= h_wdata;` became `12'h01C: gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_scratch_and_rw"
+  },
+  "REQ-28": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_scratch_and_rw"
+   ],
+   "relevant_mutants": 7,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L122_const_plus1_12",
+    "file": "p6_clkmux_core.sv",
+    "line": 122,
+    "change": "`12'h008: rd_mux = scratch;` became `12'h9: rd_mux = scratch;`",
+    "why": "constant 12'h008 changed to 12'h9"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_scratch_and_rw"
+  },
+  "REQ-30": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_sfp_disable_const"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L140_bit1_to_0_28",
+    "file": "p6_clkmux_core.sv",
+    "line": 140,
+    "change": "`assign sfp_tx_disable = 1'b1;` became `assign sfp_tx_disable = 1'b0;`",
+    "why": "constant 1'b1 replaced by 1'b0"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_sfp_disable_const"
+  },
+  "REQ-33": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_switch_basic",
+    "test_p6_clkmux_bench.test_switch_latency_vs_model"
+   ],
+   "relevant_mutants": 29,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L124_const_plus1_12",
+    "file": "p6_clkmux_core.sv",
+    "line": 124,
+    "change": "`12'h014: rd_mux = {30'd0, active_s, switching};` became `12'h15: rd_mux = {30'd0, active_s, switching};`",
+    "why": "constant 12'h014 changed to 12'h15"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_switch_latency_vs_model"
+  },
+  "REQ-34": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_freq_gate"
+   ],
+   "relevant_mutants": 22,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L86_dropped_action_41",
+    "file": "p6_clkmux_core.sv",
+    "line": 86,
+    "change": "`12'h01C: gate_len <= h_wdata;` became `12'h01C: gate_len <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_freq_gate"
+  },
+  "REQ-35": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_scratch_and_rw"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L136_dropped_action_29",
+    "file": "p6_clkmux_core.sv",
+    "line": 136,
+    "change": "`if (h_re) h_rdata <= rd_mux;` became `if (h_re) h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_scratch_and_rw"
+  },
+  "REQ-36": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_ro_and_unmapped"
+   ],
+   "relevant_mutants": 44,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L122_const_plus1_12",
+    "file": "p6_clkmux_core.sv",
+    "line": 122,
+    "change": "`12'h008: rd_mux = scratch;` became `12'h9: rd_mux = scratch;`",
+    "why": "constant 12'h008 changed to 12'h9"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_ro_and_unmapped"
+  },
+  "REQ-04": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_snapshot",
+    "test_p6_clkmux_bench.test_random_switches"
+   ],
+   "relevant_mutants": 43,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L96_dropped_action_28",
+    "file": "p6_clkmux_core.sv",
+    "line": 96,
+    "change": "`sw_count <= sw_count + 32'd1;` became `sw_count <= sw_count;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_random_switches"
+  },
+  "REQ-07": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_freq_gate"
+   ],
+   "relevant_mutants": 42,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L103_dropped_action_34",
+    "file": "p6_clkmux_core.sv",
+    "line": 103,
+    "change": "`freq_count <= cnt_s - start_cnt;` became `freq_count <= freq_count;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_freq_gate"
+  },
+  "REQ-08": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_reset_values"
+   ],
+   "relevant_mutants": 7,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L126_const_plus1_12",
+    "file": "p6_clkmux_core.sv",
+    "line": 126,
+    "change": "`12'h01C: rd_mux = gate_len;` became `12'h1d: rd_mux = gate_len;`",
+    "why": "constant 12'h01C changed to 12'h1d"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_reset_values"
+  },
+  "REQ-18": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_snapshot"
+   ],
+   "relevant_mutants": 22,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L87_dropped_action_42",
+    "file": "p6_clkmux_core.sv",
+    "line": 87,
+    "change": "`12'h038: mux_count <= cnt_s;` became `12'h038: mux_count <= mux_count;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_snapshot"
+  },
+  "REQ-25": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_ro_and_unmapped"
+   ],
+   "relevant_mutants": 44,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L84_dropped_action_41",
+    "file": "p6_clkmux_core.sv",
+    "line": 84,
+    "change": "`12'h008: scratch  <= h_wdata;` became `12'h008: scratch  <= scratch;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_ro_and_unmapped"
+  },
+  "REQ-37": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_reset_values"
+   ],
+   "relevant_mutants": 7,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L69_dropped_action_26",
+    "file": "p6_clkmux_core.sv",
+    "line": 69,
+    "change": "`scratch    <= 32'd0;` became `scratch    <= scratch;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_reset_values"
+  },
+  "REQ-05": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "test_p6_clkmux_bench.test_switch_basic",
+    "test_p6_clkmux_bench.test_snapshot",
+    "test_p6_clkmux_bench.test_random_switches"
+   ],
+   "relevant_mutants": 56,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_clkmux_core_L87_dropped_action_42",
+    "file": "p6_clkmux_core.sv",
+    "line": 87,
+    "change": "`12'h038: mux_count <= cnt_s;` became `12'h038: mux_count <= mux_count;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "test_p6_clkmux_bench.test_snapshot"
+  }
+ },
+ "problems": [],
+ "budget": {
+  "max_mutants": 120,
+  "wall_s": 600
+ },
+ "mutants": {
+  "made": 138,
+  "dropped_action": 32,
+  "simulated": 12,
+  "simulator_runs": 53
+ },
+ "files": [
+  "mux_checker.sv",
+  "p6_clkmux_core.sv"
+ ],
+ "alone_unsafe": [],
+ "counts": {
+  "can_fail": 24,
+  "cannot_fail": 0,
+  "undecided": 4,
+  "not_applicable": 10
+ },
+ "wall_seconds": 183.4
+}

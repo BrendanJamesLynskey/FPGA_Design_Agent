@@ -1,0 +1,573 @@
+{
+ "schema": "fpga-design-agent/can-fail/v1",
+ "design": "p5_async_fifo_r1",
+ "design_sha256": "1c1ea4629fc828f93cfbd14181fccf3d35b34c7ff62e0cfd7edf8331eef99aa2",
+ "ran": true,
+ "note": "",
+ "requirements": {
+  "REQ-01": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-23": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-24": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-25": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-26": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-33": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-35": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-36": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-38": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-39": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-40": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-44": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-50": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-18": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (overflow, snapshot)",
+   "tests": [
+    "p5_async_fifo_bench.test_unmapped_and_ro",
+    "p5_async_fifo_bench.test_run_vs_model"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-19": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (underflow, snapshot)",
+   "tests": [
+    "p5_async_fifo_bench.test_unmapped_and_ro",
+    "p5_async_fifo_bench.test_run_vs_model"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-22": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (snapshot)",
+   "tests": [
+    "p5_async_fifo_bench.test_unmapped_and_ro",
+    "p5_async_fifo_bench.test_snapshot_any_write"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-28": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (all, wide, byte, step)",
+   "tests": [
+    "p5_async_fifo_bench.test_bus_scratch_latency"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-32": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names ()",
+   "tests": [
+    "p5_async_fifo_bench.test_reset_and_id",
+    "p5_async_fifo_bench.test_bus_scratch_latency"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-43": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (snapshot, latche)",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_snapshot_any_write"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-48": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (asynchronou, assert, synchronou, release, domain)",
+   "tests": [
+    "p5_async_fifo_bench.test_reset_midrun"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-49": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (core, active, high, port)",
+   "tests": [
+    "p5_async_fifo_bench.test_reset_and_id",
+    "p5_async_fifo_bench.test_reset_midrun"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-05": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "p5_async_fifo_bench.test_reset_and_id",
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 124,
+   "focus_mutants": 2,
+   "mutant": {
+    "name": "p5_async_fifo_core_L193_dropped_action_27",
+    "file": "p5_async_fifo_core.sv",
+    "line": 193,
+    "change": "`s_stall <= shadow_stall;` became `s_stall <= s_stall;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-05 (\"The design keeps counters WORDS_W, WORDS_R, DATA_ERRS, OVERFLOWS, UNDERFLOWS, STALL_W, OCC_MAX.\"): its linked test(s) test_reset_and_id, test_run_vs_model, test_random_traffic all pass with p5_async_fifo_core.sv line 193 changed: `s_stall <= shadow_stall;` became `s_stall <= s_stall;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-05."
+  },
+  "REQ-06": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (p5_async_fifo_core_L133_dropped_action_53: undecided)",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_slow_read_fill",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 73,
+   "focus_mutants": 2
+  },
+  "REQ-07": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (p5_async_fifo_rd_L92_dropped_action_82: undecided)",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_slow_read_fill",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 79,
+   "focus_mutants": 1
+  },
+  "REQ-09": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_slow_read_fill"
+   ],
+   "relevant_mutants": 35,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p5_async_fifo_core_L125_dropped_action_44",
+    "file": "p5_async_fifo_core.sv",
+    "line": 125,
+    "change": "`if (run_q && full) stall_cnt <= stall_cnt + 32'd1;` became `if (run_q && full) stall_cnt <= stall_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_async_fifo_bench.test_slow_read_fill"
+  },
+  "REQ-14": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "p5_async_fifo_bench.test_clear",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 92,
+   "focus_mutants": 6,
+   "mutant": {
+    "name": "p5_async_fifo_core_L125_dropped_action_44",
+    "file": "p5_async_fifo_core.sv",
+    "line": 125,
+    "change": "`if (run_q && full) stall_cnt <= stall_cnt + 32'd1;` became `if (run_q && full) stall_cnt <= stall_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-14 (\"CLEAR written while RUN is 0 resets all seven counters to 0.\"): its linked test(s) test_clear, test_random_traffic all pass with p5_async_fifo_core.sv line 125 changed: `if (run_q && full) stall_cnt <= stall_cnt + 32'd1;` became `if (run_q && full) stall_cnt <= stall_cnt;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-14."
+  },
+  "REQ-57": {
+   "verdict": "cannot_fail",
+   "reason": "a linked test never notices the dropped action",
+   "tests": [
+    "p5_async_fifo_bench.test_clear",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 92,
+   "focus_mutants": 6,
+   "mutant": {
+    "name": "p5_async_fifo_core_L125_dropped_action_44",
+    "file": "p5_async_fifo_core.sv",
+    "line": 125,
+    "change": "`if (run_q && full) stall_cnt <= stall_cnt + 32'd1;` became `if (run_q && full) stall_cnt <= stall_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "message": "requirement REQ-57 (\"CLEAR written while RUN is 1 changes no counter.\"): its linked test(s) test_clear, test_random_traffic all pass with p5_async_fifo_core.sv line 125 changed: `if (run_q && full) stall_cnt <= stall_cnt + 32'd1;` became `if (run_q && full) stall_cnt <= stall_cnt;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-57."
+  },
+  "REQ-20": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_slow_read_fill"
+   ],
+   "relevant_mutants": 35,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p5_async_fifo_core_L125_dropped_action_44",
+    "file": "p5_async_fifo_core.sv",
+    "line": 125,
+    "change": "`if (run_q && full) stall_cnt <= stall_cnt + 32'd1;` became `if (run_q && full) stall_cnt <= stall_cnt;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p5_async_fifo_bench.test_slow_read_fill"
+  },
+  "REQ-27": {
+   "verdict": "undecided",
+   "reason": "budget ended",
+   "tests": [
+    "p5_async_fifo_bench.test_bus_scratch_latency"
+   ],
+   "relevant_mutants": 46,
+   "focus_mutants": 12
+  },
+  "REQ-30": {
+   "verdict": "undecided",
+   "reason": "budget ended",
+   "tests": [
+    "p5_async_fifo_bench.test_bus_scratch_latency"
+   ],
+   "relevant_mutants": 17,
+   "focus_mutants": 12
+  },
+  "REQ-02": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_slow_read_fill"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 0
+  },
+  "REQ-03": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_led_toggle",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 43,
+   "focus_mutants": 0
+  },
+  "REQ-04": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 44,
+   "focus_mutants": 0
+  },
+  "REQ-08": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_slow_read_fill",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 0
+  },
+  "REQ-10": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_inject",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 44,
+   "focus_mutants": 0
+  },
+  "REQ-11": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_random_traffic",
+    "p5_async_fifo_bench.test_snapshot_any_write"
+   ],
+   "relevant_mutants": 70,
+   "focus_mutants": 0
+  },
+  "REQ-12": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_counter_width"
+   ],
+   "relevant_mutants": 70,
+   "focus_mutants": 0
+  },
+  "REQ-13": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_ctrl_bits",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 76,
+   "focus_mutants": 0
+  },
+  "REQ-15": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_snapshot_any_write"
+   ],
+   "relevant_mutants": 11,
+   "focus_mutants": 0
+  },
+  "REQ-16": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model"
+   ],
+   "relevant_mutants": 11,
+   "focus_mutants": 0
+  },
+  "REQ-17": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_inject"
+   ],
+   "relevant_mutants": 37,
+   "focus_mutants": 0
+  },
+  "REQ-21": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_slow_read_fill"
+   ],
+   "relevant_mutants": 9,
+   "focus_mutants": 0
+  },
+  "REQ-29": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_bus_scratch_latency"
+   ],
+   "relevant_mutants": 29,
+   "focus_mutants": 0
+  },
+  "REQ-31": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_reset_and_id",
+    "p5_async_fifo_bench.test_unmapped_and_ro",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 32,
+   "focus_mutants": 0
+  },
+  "REQ-34": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_bus_scratch_latency",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 10,
+   "focus_mutants": 0
+  },
+  "REQ-37": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_reset_and_id"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 0
+  },
+  "REQ-41": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_ctrl_bits"
+   ],
+   "relevant_mutants": 9,
+   "focus_mutants": 0
+  },
+  "REQ-42": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_ctrl_bits",
+    "p5_async_fifo_bench.test_inject"
+   ],
+   "relevant_mutants": 16,
+   "focus_mutants": 0
+  },
+  "REQ-45": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_bus_scratch_latency"
+   ],
+   "relevant_mutants": 15,
+   "focus_mutants": 0
+  },
+  "REQ-46": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_unmapped_and_ro",
+    "p5_async_fifo_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 32,
+   "focus_mutants": 0
+  },
+  "REQ-47": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_reset_and_id",
+    "p5_async_fifo_bench.test_reset_midrun"
+   ],
+   "relevant_mutants": 5,
+   "focus_mutants": 0
+  },
+  "REQ-51": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_run_vs_model",
+    "p5_async_fifo_bench.test_slow_read_fill"
+   ],
+   "relevant_mutants": 8,
+   "focus_mutants": 0
+  },
+  "REQ-52": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_slow_read_fill"
+   ],
+   "relevant_mutants": 8,
+   "focus_mutants": 0
+  },
+  "REQ-53": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_inject"
+   ],
+   "relevant_mutants": 13,
+   "focus_mutants": 0
+  },
+  "REQ-54": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_inject"
+   ],
+   "relevant_mutants": 113,
+   "focus_mutants": 0
+  },
+  "REQ-55": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_inject"
+   ],
+   "relevant_mutants": 7,
+   "focus_mutants": 0
+  },
+  "REQ-56": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p5_async_fifo_bench.test_clear"
+   ],
+   "relevant_mutants": 48,
+   "focus_mutants": 0
+  }
+ },
+ "problems": [
+  "requirement REQ-05 (\"The design keeps counters WORDS_W, WORDS_R, DATA_ERRS, OVERFLOWS, UNDERFLOWS, STALL_W, OCC_MAX.\"): its linked test(s) test_reset_and_id, test_run_vs_model, test_random_traffic all pass with p5_async_fifo_core.sv line 193 changed: `s_stall <= shadow_stall;` became `s_stall <= s_stall;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-05.",
+  "requirement REQ-14 (\"CLEAR written while RUN is 0 resets all seven counters to 0.\"): its linked test(s) test_clear, test_random_traffic all pass with p5_async_fifo_core.sv line 125 changed: `if (run_q && full) stall_cnt <= stall_cnt + 32'd1;` became `if (run_q && full) stall_cnt <= stall_cnt;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-14.",
+  "requirement REQ-57 (\"CLEAR written while RUN is 1 changes no counter.\"): its linked test(s) test_clear, test_random_traffic all pass with p5_async_fifo_core.sv line 125 changed: `if (run_q && full) stall_cnt <= stall_cnt + 32'd1;` became `if (run_q && full) stall_cnt <= stall_cnt;` (the assignment is dropped (the register holds)). Make one of them fail on that change, or move the req tag to a test that does check REQ-57."
+ ],
+ "budget": {
+  "max_mutants": 120,
+  "wall_s": 600
+ },
+ "mutants": {
+  "made": 282,
+  "dropped_action": 120,
+  "simulated": 9,
+  "simulator_runs": 41
+ },
+ "files": [
+  "p5_async_fifo_core.sv",
+  "p5_async_fifo_rd.sv",
+  "p5_fifo_mem.sv",
+  "p5_prbs31_word.sv"
+ ],
+ "alone_unsafe": [],
+ "counts": {
+  "can_fail": 2,
+  "cannot_fail": 3,
+  "undecided": 39,
+  "not_applicable": 13
+ },
+ "wall_seconds": 625.1
+}

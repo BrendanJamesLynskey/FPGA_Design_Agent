@@ -33,8 +33,18 @@ def verdicts(d: Path, only: list[str]) -> dict:
     return rec["requirements"]
 
 
+@pytest.mark.xfail(strict=True, reason="brief 346, bar missed: the plant moved only the `# req:` tag; the testplan's proof list still names test_init for REQ-02, "
+                                       "and test_init does check it, so REQ-02 can fail")
 def test_p03_tag_moved_to_a_test_that_does_not_check_the_requirement_is_caught(tmp_path):
-    r = verdicts(design(tmp_path, "P03"), ["REQ-02"])["REQ-02"]
+    assert verdicts(design(tmp_path, "P03"), ["REQ-02"])["REQ-02"]["verdict"] == "cannot_fail"
+
+
+def test_p03_with_the_proof_entry_moved_too_is_caught(tmp_path):
+    """Added after the first run, outside the brief's bar: the link moved in both places it is written, so no linked test checks "after INIT"."""
+    d = design(tmp_path, "P03")
+    sub1(d / "verif" / "testplan.yaml", "{requirement: REQ-02, method: simulation, artefact: crc_bench.test_init}",
+         "{requirement: REQ-02, method: simulation, artefact: crc_bench.test_unmapped}")
+    r = verdicts(d, ["REQ-02"])["REQ-02"]
     assert r["verdict"] == "cannot_fail", r
     assert "REQ-02" in r["message"] and "test_unmapped" in r["message"] and "crc_q" in r["message"]
 

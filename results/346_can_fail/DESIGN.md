@@ -31,9 +31,12 @@ address/addr, control/ctrl). A register address constant (`A_CRC`) passes its na
 ## How a linked test is run against a mutant
 
 The design's own pytest entry runs against a copy of the design, with the mutated file swapped in by `$FDA_MUTANT_ORIG` / `$FDA_MUTANT_DIR` (the
-mechanism of `flow/mutate.py`), first seed only. One run of the whole bench gives a result for every test. A linked test that fails there is **run again
-alone** (`COCOTB_TEST_FILTER`) and only the failure alone counts as a kill, so that state left by an earlier test cannot create one. A focus mutant that
-the linked tests miss is also run with them alone. A test that does not pass alone on the unmutated design keeps its shared-run result, and the record says so.
+mechanism of `flow/mutate.py`), first seed only. **Each linked test is run alone** (`COCOTB_TEST_FILTER`), cheapest first, stopping at the first failure,
+so that state left by an earlier test cannot create a kill. A test that does not pass alone on the unmutated design is judged from a run of the whole bench,
+and the record names it. The whole bench is otherwise run on a mutant only to show that the mutant differs from the design.
+
+(Amended before any kept run was measured. The first version ran the whole bench once per mutant and then confirmed a failure alone; one seed of one pilot
+bench takes about 35 s, so the budget would have ended after a few mutants.)
 
 ## Verdicts
 

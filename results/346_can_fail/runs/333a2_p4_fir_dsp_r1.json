@@ -1,0 +1,503 @@
+{
+ "schema": "fpga-design-agent/can-fail/v1",
+ "design": "p4_fir_dsp_r1",
+ "design_sha256": "0670f202cc3de26adc03e51723cd07b3a0f8432b06b655d25901fb05177beccb",
+ "ran": true,
+ "note": "",
+ "requirements": {
+  "REQ-02": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-03": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-03b": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-07": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-07b": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-21": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-28": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-30": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-31": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-33": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-34": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-01": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (filter, tap, symmetric, coefficient, coeff, hex, signed, first)",
+   "tests": [
+    "p4_fir_dsp_bench.test_impulse_step"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-04": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (output, sat16, sum, exact, against, python, model)",
+   "tests": [
+    "p4_fir_dsp_bench.test_impulse_step",
+    "p4_fir_dsp_bench.test_saturation",
+    "p4_fir_dsp_bench.test_random_chunks"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-05": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (sample, first)",
+   "tests": [
+    "p4_fir_dsp_bench.test_impulse_step"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-12": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (sit, offset, map, table)",
+   "tests": [
+    "p4_fir_dsp_bench.test_reset_and_id",
+    "p4_fir_dsp_bench.test_scratch_and_unmapped"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-27": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names ()",
+   "tests": [
+    "p4_fir_dsp_bench.test_reset_and_id"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-38": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (port, core, active, high, input)",
+   "tests": [
+    "p4_fir_dsp_bench.test_reset_and_id",
+    "p4_fir_dsp_bench.test_reset_midrun"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-10": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (p4_fir_dsp_core_L234_dropped_action_30: undecided)",
+   "tests": [
+    "p4_fir_dsp_bench.test_random_chunks"
+   ],
+   "relevant_mutants": 67,
+   "focus_mutants": 1
+  },
+  "REQ-13d": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_clear"
+   ],
+   "relevant_mutants": 48,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p4_fir_dsp_core_L237_dropped_action_30",
+    "file": "p4_fir_dsp_core.sv",
+    "line": 237,
+    "change": "`done_clk   <= 32'd0;` became `done_clk   <= done_clk;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p4_fir_dsp_bench.test_clear"
+  },
+  "REQ-19": {
+   "verdict": "undecided",
+   "reason": "a dropped action the linked tests miss could not be decided (p4_fir_dsp_core_L237_dropped_action_30: budget)",
+   "tests": [
+    "p4_fir_dsp_bench.test_impulse_step",
+    "p4_fir_dsp_bench.test_status_counts",
+    "p4_fir_dsp_bench.test_random_chunks"
+   ],
+   "relevant_mutants": 102,
+   "focus_mutants": 1
+  },
+  "REQ-22": {
+   "verdict": "undecided",
+   "reason": "budget ended",
+   "tests": [
+    "p4_fir_dsp_bench.test_scratch_and_unmapped",
+    "p4_fir_dsp_bench.test_bus_timing"
+   ],
+   "relevant_mutants": 34,
+   "focus_mutants": 1
+  },
+  "REQ-25": {
+   "verdict": "undecided",
+   "reason": "budget ended",
+   "tests": [
+    "p4_fir_dsp_bench.test_bus_timing"
+   ],
+   "relevant_mutants": 13,
+   "focus_mutants": 1
+  },
+  "REQ-06": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_throughput_busy"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 0
+  },
+  "REQ-08": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_fifo_full_overflow"
+   ],
+   "relevant_mutants": 21,
+   "focus_mutants": 0
+  },
+  "REQ-08b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_fifo_full_overflow"
+   ],
+   "relevant_mutants": 21,
+   "focus_mutants": 0
+  },
+  "REQ-09": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_impulse_step",
+    "p4_fir_dsp_bench.test_fifo_full_overflow",
+    "p4_fir_dsp_bench.test_run_while_busy",
+    "p4_fir_dsp_bench.test_random_chunks"
+   ],
+   "relevant_mutants": 65,
+   "focus_mutants": 0
+  },
+  "REQ-11": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_saturation",
+    "p4_fir_dsp_bench.test_random_chunks"
+   ],
+   "relevant_mutants": 97,
+   "focus_mutants": 0
+  },
+  "REQ-13": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_clear",
+    "p4_fir_dsp_bench.test_reset_midrun"
+   ],
+   "relevant_mutants": 57,
+   "focus_mutants": 0
+  },
+  "REQ-13b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_clear",
+    "p4_fir_dsp_bench.test_reset_midrun"
+   ],
+   "relevant_mutants": 36,
+   "focus_mutants": 0
+  },
+  "REQ-13c": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_clear"
+   ],
+   "relevant_mutants": 43,
+   "focus_mutants": 0
+  },
+  "REQ-13e": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_reset_and_id",
+    "p4_fir_dsp_bench.test_clear"
+   ],
+   "relevant_mutants": 36,
+   "focus_mutants": 0
+  },
+  "REQ-14": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_impulse_step",
+    "p4_fir_dsp_bench.test_run_while_busy",
+    "p4_fir_dsp_bench.test_throughput_busy"
+   ],
+   "relevant_mutants": 72,
+   "focus_mutants": 0
+  },
+  "REQ-14b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_reset_and_id"
+   ],
+   "relevant_mutants": 49,
+   "focus_mutants": 0
+  },
+  "REQ-15": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_status_counts"
+   ],
+   "relevant_mutants": 10,
+   "focus_mutants": 0
+  },
+  "REQ-15b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_fifo_full_overflow"
+   ],
+   "relevant_mutants": 25,
+   "focus_mutants": 0
+  },
+  "REQ-16": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_impulse_step"
+   ],
+   "relevant_mutants": 69,
+   "focus_mutants": 0
+  },
+  "REQ-16b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_impulse_step",
+    "p4_fir_dsp_bench.test_clear"
+   ],
+   "relevant_mutants": 78,
+   "focus_mutants": 0
+  },
+  "REQ-17": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_reset_and_id"
+   ],
+   "relevant_mutants": 86,
+   "focus_mutants": 0
+  },
+  "REQ-18": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_status_counts",
+    "p4_fir_dsp_bench.test_run_while_busy",
+    "p4_fir_dsp_bench.test_throughput_busy"
+   ],
+   "relevant_mutants": 62,
+   "focus_mutants": 0
+  },
+  "REQ-18b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_impulse_step",
+    "p4_fir_dsp_bench.test_status_counts",
+    "p4_fir_dsp_bench.test_fifo_full_overflow"
+   ],
+   "relevant_mutants": 76,
+   "focus_mutants": 0
+  },
+  "REQ-18c": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_impulse_step",
+    "p4_fir_dsp_bench.test_status_counts",
+    "p4_fir_dsp_bench.test_fifo_full_overflow"
+   ],
+   "relevant_mutants": 76,
+   "focus_mutants": 0
+  },
+  "REQ-20": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_impulse_step",
+    "p4_fir_dsp_bench.test_saturation",
+    "p4_fir_dsp_bench.test_random_chunks"
+   ],
+   "relevant_mutants": 29,
+   "focus_mutants": 0
+  },
+  "REQ-23": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_reset_and_id",
+    "p4_fir_dsp_bench.test_scratch_and_unmapped"
+   ],
+   "relevant_mutants": 2,
+   "focus_mutants": 0
+  },
+  "REQ-24": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_bus_timing"
+   ],
+   "relevant_mutants": 12,
+   "focus_mutants": 0
+  },
+  "REQ-25b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_bus_timing"
+   ],
+   "relevant_mutants": 3,
+   "focus_mutants": 0
+  },
+  "REQ-26": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_scratch_and_unmapped"
+   ],
+   "relevant_mutants": 2,
+   "focus_mutants": 0
+  },
+  "REQ-26b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_scratch_and_unmapped"
+   ],
+   "relevant_mutants": 2,
+   "focus_mutants": 0
+  },
+  "REQ-29": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_scratch_and_unmapped"
+   ],
+   "relevant_mutants": 9,
+   "focus_mutants": 0
+  },
+  "REQ-29b": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_reset_and_id",
+    "p4_fir_dsp_bench.test_scratch_and_unmapped",
+    "p4_fir_dsp_bench.test_reset_midrun"
+   ],
+   "relevant_mutants": 9,
+   "focus_mutants": 0
+  },
+  "REQ-32": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_reset_and_id",
+    "p4_fir_dsp_bench.test_sfp_led"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 0
+  },
+  "REQ-35": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_fifo_full_overflow"
+   ],
+   "relevant_mutants": 67,
+   "focus_mutants": 0
+  },
+  "REQ-36": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_fifo_full_overflow"
+   ],
+   "relevant_mutants": 81,
+   "focus_mutants": 0
+  },
+  "REQ-37": {
+   "verdict": "undecided",
+   "reason": "budget ended before a linked test failed on a relevant mutant",
+   "tests": [
+    "p4_fir_dsp_bench.test_fifo_full_overflow",
+    "p4_fir_dsp_bench.test_run_while_busy"
+   ],
+   "relevant_mutants": 44,
+   "focus_mutants": 0
+  }
+ },
+ "problems": [],
+ "budget": {
+  "max_mutants": 120,
+  "wall_s": 600
+ },
+ "mutants": {
+  "made": 328,
+  "dropped_action": 91,
+  "simulated": 2,
+  "simulator_runs": 20
+ },
+ "files": [
+  "fir_engine.sv",
+  "p4_fir_dsp_core.sv"
+ ],
+ "alone_unsafe": [],
+ "counts": {
+  "can_fail": 1,
+  "cannot_fail": 0,
+  "undecided": 41,
+  "not_applicable": 11
+ },
+ "wall_seconds": 694.4
+}
