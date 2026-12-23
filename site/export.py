@@ -377,6 +377,19 @@ def task_page(setname, tier, tid, tdir, cat, desc, runs):
     }
 
 
+def december_runs():
+    """task id -> the benchmark task's one run in the December fixed set (brief 333), for the problem pages."""
+    out = {}
+    for p in sorted((ROOT / "results/333_rate_baseline/records").glob("*/run_record.json")):
+        r = jload(p)
+        if r["kind"] != "bench":
+            continue
+        g = r.get("grader") or {}
+        out[r["design"]] = {"own": bool(r.get("primary_success")), "tests": g.get("tests") or 0, "passed": g.get("tests_passed") or 0,
+                            "path": p.relative_to(ROOT).as_posix()}
+    return out
+
+
 def catalogue(runs):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     cy = _yaml(Path(__file__).resolve().parent / "catalogue.yaml")
@@ -425,6 +438,11 @@ def catalogue(runs):
                              "mutants": len(pg["mutants"]), "trace_steps": len(pg["trace"]["x"]) if pg["trace"] else 0})
     held_ids = {h["id"] for h in held}
     assert not held_ids & set(pages), "a held-out task has a page"
+    dec = december_runs()
+    for tid, pg in pages.items():
+        pg["december"] = dec.get(tid)
+    for r in rows:
+        r["december"] = r["id"] in dec
     idx = {
         "domains": cy["domains"], "boards": cy["boards"], "showcase": cy["showcase"], "tasks": rows,
         "held_out": [h for h in held if h["status"] == "held_out"], "moved": [h for h in held if h["status"] == "moved"],
@@ -432,7 +450,7 @@ def catalogue(runs):
         "counts": {"dev_pages": len(pages), "v1_dev": sum(1 for r in rows if r["set"] == "v1"),
                    "course_dev": sum(1 for r in rows if r["set"] == "course"), "v2_dev": sum(1 for r in rows if r["set"] == "v2"),
                    "held_listed": sum(1 for h in held if h["status"] == "held_out"), "moved": sum(1 for h in held if h["status"] == "moved"),
-                   "v2_held_out": sum(c["held_out"] for c in v2cells.values()), "with_runs": sum(1 for r in rows if r["runs"]),
+                   "v2_held_out": sum(c["held_out"] for c in v2cells.values()), "with_runs": sum(1 for r in rows if r["runs"]), "december_runs": sum(1 for r in rows if r["december"]),
                    "mutants": sum(r["mutants"] for r in rows)},
     }
     return idx, pages

@@ -585,7 +585,7 @@
    },
    "figures": [],
    "gaps": [
-    "No agent run has used the stronger crossing gate yet.",
+    "The December fixed-set runs passed through the stronger crossing gate, but no crossing fault was seeded in them, so they do not show what it catches in an agent run.",
     "The clock-enabled synchroniser ce_sync (ip_lib/ce_sync) buys settling time at the cost of latency, but at the same worst-case latency a four-stage XPM chain is better in the one measurement (one part, one clock rate); the time-value block ts_cross is simulated and synthesised out of context only.",
     "STD-CDC-04 warns on every pulse crossing in the committed designs, because none states its pulse spacing.",
     "A reset cleared on one side only, in an asynchronous FIFO or a handshake, gets past the gate; only the rig's simulation catches it.",
@@ -913,7 +913,7 @@
    "gaps": [
     "The Clocking Wizard's own settings were compared with the flow's search on only a few target frequencies.",
     "The clock-mux check reads a netlist dump made in the check suite's Vivado session; it is not a stage gate, and the CE-select glitch it warns about was not shown in simulation (the unisim model has no timing).",
-    "No agent run has been graded on a clocking task yet."
+    "The December fixed set includes a glitch-free clock multiplexer, judged by the agent's own checks only; no clocking task with hidden tests has been run."
    ],
    "id": "clocking",
    "level": "checked",
@@ -1191,7 +1191,7 @@
    "figures": [],
    "gaps": [
     "The I/O delay and eye-scan procedures exist as skills, and the rig that would measure them is designed on paper only.",
-    "No transceiver design has been built or run.",
+    "The transceiver evidence in this project is the 10G link on the KR260 (the worked example); no development run and no run of the fixed set covers a transceiver.",
     "The pin and standard checks are a tool the agent can run, not a stage gate, so nothing in this area is enforced."
    ],
    "id": "io",
@@ -2081,7 +2081,7 @@
    "gaps": [
     "The gate checks interface names and declarations only; protocol behaviour, such as holding valid until ready, is left to review and to the assertions the skills describe.",
     "No development task is an AXI design, so nothing measures this area end to end yet.",
-    "Designs for the Zynq processors have skills but no flow step yet; the flow targets the Nexys A7 first."
+    "Designs for the Zynq processor side have skills but no flow step of their own; the December pilot runs on the KR260 use the programmable logic only."
    ],
    "id": "amba",
    "level": "checked",
@@ -5028,7 +5028,7 @@
    "counts": {
     "checks": 1,
     "enforced": 0,
-    "evidence": 4,
+    "evidence": 5,
     "sections": 5,
     "skills": 6
    },
@@ -5052,6 +5052,16 @@
       }
      ],
      "text": "An agent-built design from a development run was programmed on the board: of its 3 UART self-checks, 0 failed; the run stopped at the step ila_captures."
+    },
+    {
+     "kind": "agent",
+     "sources": [
+      {
+       "path": "results/341_board_bringup/README.md",
+       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/341_board_bringup/README.md"
+      }
+     ],
+     "text": "A December agent-built design from the pilot runs was brought up on the KR260 and passed 34 of 34 register-bus checks (one design, one run, the agent's own checks)."
     },
     {
      "kind": "measured",
@@ -5166,7 +5176,7 @@
     "The soak's hardware logs are not among the committed results; the builds and simulations are.",
     "Red Pitaya: the first image the agent built for it loaded at the board, but both agent blocks read zero; the cause (the vendor shell's clock-crossing bridge) was found offline, a bus adapter and loader fixes were made and the rebuilt image meets timing, but it has not been loaded on the board since, so its bring-up is still pending.",
     "Unattended soaks and board runs need the owner's approval.",
-    "Agent-built bitstreams have been programmed on the board, but no agent-built design has yet passed every test on the board."
+    "One December agent-built design has passed its board checks on the KR260; it is one design and one run, the checks are the agent's own and they are shallow. The November agent-built design did not pass every test."
    ],
    "id": "hil",
    "level": "agent",

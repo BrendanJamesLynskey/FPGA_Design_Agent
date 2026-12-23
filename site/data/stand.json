@@ -180,7 +180,7 @@
     "kind": "Pilot",
     "outcome": "Failed",
     "pause": true,
-    "reason": "paused: awaiting the owner's approval to program the board (stage 9)",
+    "reason": "reached the stage-9 pause, but a stage gate was recorded as failed on the last visit",
     "run": 3,
     "stage": 8,
     "task": "p6_glitchfree_mux"
@@ -190,7 +190,7 @@
     "kind": "Benchmark development task",
     "outcome": "Failed",
     "pause": true,
-    "reason": "paused: awaiting the owner's approval to program the board (stage 9)",
+    "reason": "reached the stage-9 pause, but a stage gate was recorded as failed on the last visit",
     "run": 1,
     "stage": 9,
     "task": "t1_bcd_updown"
@@ -306,7 +306,7 @@
     "task": "t2_pdm_vu"
    },
    {
-    "grader": "0 of 0",
+    "grader": "not graded: the grader's build stopped",
     "kind": "Benchmark development task",
     "outcome": "Reached the stage-9 pause, every gate passing",
     "pause": true,
@@ -347,6 +347,9 @@
    }
   ],
   "summary": {
+   "both_hi": 55.6,
+   "both_lo": 14.2,
+   "dev_both": 5,
    "dev_made": 16,
    "dev_ok": 11,
    "n_dev": 16,
@@ -363,6 +366,8 @@
    "r_total": 34
   },
   "values": {
+   "both_hi": 55.6,
+   "both_lo": 14.2,
    "bu_asked": 200,
    "bu_checks": 34,
    "bu_checks_ok": 34,
@@ -379,9 +384,12 @@
    "cg_plants": 10,
    "cg_runs": 6,
    "cgf_caught": 8,
+   "dev_both": 5,
    "dev_made": 16,
    "dev_ok": 11,
+   "held_first": 14,
    "held_n": 8,
+   "held_v2": 10,
    "n_dev": 16,
    "n_pilots": 6,
    "p6_made": 3,
@@ -397,6 +405,8 @@
    "r_ok": 24,
    "r_repeats": 3,
    "r_total": 34,
+   "sw_pass": 15,
+   "sw_tests": 15,
    "t45_records": 0,
    "uart_passed": 3,
    "uart_tests": 3
@@ -422,7 +432,7 @@
      "href": "results.html#set333",
      "label": "The fixed set, run by run"
     },
-    "now": "24 of 34 runs reached the stage-9 pause with every gate passing (95 percent Wilson interval 53.8 to 83.2 percent); 10 did not. The reasons are on the Results page.",
+    "now": "24 of 34 runs reached the stage-9 pause with every one of the agent's own checks passing (95 percent Wilson interval 53.8 to 83.2 percent); 10 did not. Of the 16 development tasks among them, 5 passed both their own checks and the benchmark's hidden tests, with timing met and a bitstream (14.2 to 55.6 percent). The runs are on 6 designs run 3 times each and 16 tasks run once; these are development tasks, not held-out ones, and two scoring faults are disclosed on the Results page.",
     "requirement": "A request becomes a verified bitstream, reliably"
    },
    {
@@ -444,7 +454,7 @@
     "requirement": "The design is checked against what the customer asked for"
    },
    {
-    "as_of": "21 December 2026",
+    "as_of": "23 December 2026",
     "counts": "Held-out tasks are written down by name in the benchmark's split file and are never used while the agent is tuned. A score is published only when the owner signs it off. Everything on the Results page is from development tasks.",
     "evidence": [
      {
@@ -461,7 +471,7 @@
      "href": "results.html",
      "label": "Results"
     },
-    "now": "No. 8 held-out benchmark tasks are set aside and none has been scored, so there is no held-out result. The first attempt was stopped before any result was analysed.",
+    "now": "No. 14 held-out tasks of the first benchmark and course tier, and 10 of benchmark v2, are set aside and none has been scored, so there is no held-out result. The first attempt was stopped before any result was analysed.",
     "requirement": "Scored on tasks the agent has never seen"
    },
    {
@@ -508,9 +518,13 @@
     "requirement": "Hard designs"
    },
    {
-    "as_of": "21 December 2026",
-    "counts": "Counted as the folders of results/ whose name mentions firmware, a driver, MicroBlaze or the software tiers. A record kept under another name would not be counted, so this is a floor on the work and zero means none was looked for.",
+    "as_of": "23 December 2026",
+    "counts": "Software written by the agent would count here: a recorded agent run that produced firmware, a driver or host code and had it checked. The reference design was built to check the task itself and is not agent output.",
     "evidence": [
+     {
+      "path": "results/337_mbv_console/README.md",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/337_mbv_console/README.md"
+     },
      {
       "path": "docs/status.md",
       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/status.md"
@@ -518,7 +532,7 @@
     ],
     "id": "software",
     "link": null,
-    "now": "Not started in the current programme: 0 records of agent-written firmware or drivers.",
+    "now": "Not yet by the agent. A first software task, a UART console on a MicroBlaze V soft processor, now has its specification, tests, seeded faults and a reference design built from source, which passes 15 of 15 tests in simulation. The agent has not been run on it and no board was used.",
     "requirement": "Software the agent writes: firmware, drivers, host code"
    }
   ],
@@ -708,7 +722,7 @@
      "kind": "Pilot",
      "outcome": "Failed",
      "pause": true,
-     "reason": "paused: awaiting the owner's approval to program the board (stage 9)",
+     "reason": "reached the stage-9 pause, but a stage gate was recorded as failed on the last visit",
      "run": 3,
      "stage": 8,
      "task": "p6_glitchfree_mux"
@@ -718,7 +732,7 @@
      "kind": "Benchmark development task",
      "outcome": "Failed",
      "pause": true,
-     "reason": "paused: awaiting the owner's approval to program the board (stage 9)",
+     "reason": "reached the stage-9 pause, but a stage gate was recorded as failed on the last visit",
      "run": 1,
      "stage": 9,
      "task": "t1_bcd_updown"
@@ -834,7 +848,7 @@
      "task": "t2_pdm_vu"
     },
     {
-     "grader": "0 of 0",
+     "grader": "not graded: the grader's build stopped",
      "kind": "Benchmark development task",
      "outcome": "Reached the stage-9 pause, every gate passing",
      "pause": true,
@@ -880,6 +894,9 @@
    },
    "state": "done",
    "summary": {
+    "both_hi": 55.6,
+    "both_lo": 14.2,
+    "dev_both": 5,
     "dev_made": 16,
     "dev_ok": 11,
     "n_dev": 16,
@@ -898,6 +915,8 @@
    "text": {
     "how_to_read": "The first line of each row is the answer. Open the drawer to see what is counted, how it was measured, and the records.",
     "intro": "The project's own requirements, one row each, with the figure today and where it comes from. Every figure is read from a committed file when the site is built, so a rebuild moves it. Nulls and failures are shown as they are.",
+    "set333_both": "A second, stricter measure for the development tasks was also fixed before the first run: the run's own gates passed, the benchmark's hidden tests passed, timing was met and a bitstream was made. 5 of 16 did (14.2 to 55.6 percent, 95 percent Wilson interval). These are development tasks, not held-out ones, and the pilots are run 3 times each while each benchmark task is run once.",
+    "set333_faults": "Two scoring faults are disclosed, and the counts above are left as they were recorded. One run (t2_qspi_sfdp) was not graded, because the grader and the design each supplied a module of the same name; with the duplicate removed on a copy, its hidden tests pass. One run (t1_bcd_updown) reached the stage-9 pause with its hidden tests passing and is still counted as not successful, because a gate was recorded as failed on its last visit.",
     "set333_intro": "A fixed set of tasks, run the same way each time, so that a later change to the agent can be compared with this one. Every run is a full run: the agent gets a plain-English request, an oracle model plays the customer in the interview, and the run goes as far as it can with no person in the loop.",
     "set333_limit": "The set is small, so a success rate from it has a wide interval, and a change to the agent can only be confirmed if it moves the rate a long way. How small a change the set can detect is not published on this site yet.",
     "set333_none": "No run of the fixed set is recorded on the main branch yet. The runs are being made; their records appear here when they are merged.",
@@ -907,6 +926,8 @@
   "text": {
    "how_to_read": "The first line of each row is the answer. Open the drawer to see what is counted, how it was measured, and the records.",
    "intro": "The project's own requirements, one row each, with the figure today and where it comes from. Every figure is read from a committed file when the site is built, so a rebuild moves it. Nulls and failures are shown as they are.",
+   "set333_both": "A second, stricter measure for the development tasks was also fixed before the first run: the run's own gates passed, the benchmark's hidden tests passed, timing was met and a bitstream was made. 5 of 16 did (14.2 to 55.6 percent, 95 percent Wilson interval). These are development tasks, not held-out ones, and the pilots are run 3 times each while each benchmark task is run once.",
+   "set333_faults": "Two scoring faults are disclosed, and the counts above are left as they were recorded. One run (t2_qspi_sfdp) was not graded, because the grader and the design each supplied a module of the same name; with the duplicate removed on a copy, its hidden tests pass. One run (t1_bcd_updown) reached the stage-9 pause with its hidden tests passing and is still counted as not successful, because a gate was recorded as failed on its last visit.",
    "set333_intro": "A fixed set of tasks, run the same way each time, so that a later change to the agent can be compared with this one. Every run is a full run: the agent gets a plain-English request, an oracle model plays the customer in the interview, and the run goes as far as it can with no person in the loop.",
    "set333_limit": "The set is small, so a success rate from it has a wide interval, and a change to the agent can only be confirmed if it moves the rate a long way. How small a change the set can detect is not published on this site yet.",
    "set333_none": "No run of the fixed set is recorded on the main branch yet. The runs are being made; their records appear here when they are merged.",

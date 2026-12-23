@@ -80,10 +80,17 @@ def read_records(records_dir: Path) -> list[dict]:
             "stage": max(visited) if visited else None, "pause": pause,
             "reason": "" if pause and gates else _reason(r, sd),
             "grader": (r.get("grader") or None) if r["kind"] == "bench" else None,
+            "both": r["kind"] == "bench" and bool(r.get("bench_success")),       # own gates, hidden tests, timing and a bitstream
             "run_date": _run_date(r.get("run_id")),
         })
     out.sort(key=lambda x: (x["kind"] != "pilot", x["design"], x["run"]))
     return out
+
+
+def _grade(g) -> str:
+    if not g or "tests" not in g:
+        return ""
+    return f'{g["tests_passed"]} of {g["tests"]}' if g["tests"] else "not graded: the grader's build stopped"
 
 
 def _run_date(run_id):
@@ -97,6 +104,8 @@ def _links(paths):
 
 
 def _reason(r, sd) -> str:
+    if r.get("reached_stage9_pause") and not r.get("all_stage_gates_pass"):
+        return "reached the stage-9 pause, but a stage gate was recorded as failed on the last visit"
     if sd.get("kind") == "visit_limit":
         gate = (sd.get("gates") or ["?"])[0]
         line = sd.get("failing_line")
@@ -133,9 +142,14 @@ def computed(y, recs, shape) -> dict:
     v["pilots_made"] = sum(r["kind"] == "pilot" for r in recs)
     v["pilots_ok"] = sum(r["success"] for r in recs if r["kind"] == "pilot")
     v["dev_made"] = sum(r["kind"] == "bench" for r in recs)
+    v["dev_both"] = sum(r["both"] for r in recs)
     v["dev_ok"] = sum(r["success"] for r in recs if r["kind"] == "bench")
     if recs and v["r_made"] == v["r_total"]:
         v["r_lo"], v["r_hi"] = wilson(v["r_ok"], v["r_made"])
+    if v["dev_made"]:
+        v["both_lo"], v["both_hi"] = wilson(v["dev_both"], v["dev_made"])
+    else:
+        v["both_lo"], v["both_hi"] = 0, 0
     p6 = [r for r in recs if r["design"].startswith("p6_")]
     v["p6_made"], v["p6_ok"] = len(p6), sum(r["success"] for r in p6)
     v["p6_stage"] = max((r["stage"] for r in p6 if r["stage"] is not None), default=0)
@@ -183,11 +197,12 @@ def build(records_dir: Path | None = None) -> dict:
                      "evidence": _links(r["evidence"]), "link": r.get("link")})
     text = {k: _fill("text " + k, v, vals) for k, v in y["text"].items()}
     set333 = {"state": state, "text": text, "shape": {k: shape[k] for k in ("repeats", "total")}, "n_pilots": len(shape["pilots"]), "n_dev": len(shape["dev"]),
-              "summary": {k: vals[k] for k in ("r_made", "r_ok", "r_fail", "r_total", "pilots_made", "pilots_ok", "dev_made", "dev_ok", "n_pilots", "n_dev", "r_repeats")},
+              "summary": {k: vals[k] for k in ("r_made", "r_ok", "r_fail", "r_total", "pilots_made", "pilots_ok", "dev_made", "dev_ok", "dev_both", "both_lo", "both_hi",
+                                             "n_pilots", "n_dev", "r_repeats")},
               "runs": [{"task": r["design"], "kind": "Pilot" if r["kind"] == "pilot" else "Benchmark development task", "run": r["run"],
                         "outcome": "Reached the stage-9 pause, every gate passing" if r["success"] else "Failed", "stage": r["stage"],
                         "pause": r["pause"], "reason": r["reason"] or "none",
-                        "grader": (f'{r["grader"]["tests_passed"]} of {r["grader"]["tests"]}' if r["grader"] and "tests" in r["grader"] else "")}
+                        "grader": _grade(r["grader"])}
                        for r in recs],
               "as_of": dates_rec[-1] and long_date(dates_rec[-1]) if dates_rec else None,
               "evidence": _links(["results/333_rate_baseline/README.md"])}
