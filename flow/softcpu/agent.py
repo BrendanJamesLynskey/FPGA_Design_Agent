@@ -80,7 +80,7 @@ def write_sheet(design: Path, p: dict) -> Path:
     out.mkdir(parents=True, exist_ok=True)
     (out / "interface.md").write_text(C.sheet_md(p))
     (out / "fda_soc.h").write_text(C.header_h(p))
-    (out / "stub.sv").write_text("/* verilator lint_off UNDRIVEN */\n/* verilator lint_off UNUSEDSIGNAL */\n" + C.stub_sv(p)
+    (out / "stub.sv").write_text("/* verilator lint_off DECLFILENAME */\n/* verilator lint_off UNDRIVEN */\n/* verilator lint_off UNUSEDSIGNAL */\n" + C.stub_sv(p)
                                  + "/* verilator lint_on UNDRIVEN */\n/* verilator lint_on UNUSEDSIGNAL */\n")
     return out
 

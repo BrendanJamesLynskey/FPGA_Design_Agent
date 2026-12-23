@@ -1,0 +1,23 @@
+# Brief 337B2: the agent's side of the supplied soft processor (2026-12-23)
+
+No live model was run. Nothing was run on a board.
+
+## The behavioural model against the netlist
+
+The grader's own testbench in xsim with the behavioural model ([model_grade.py](model_grade.py)) in place of the synthesised system:
+
+| Design | Tests passed | Simulated time | Wall time, one test at a time, including xsim start-up |
+|---|---|---|---|
+| reference design and its program ([json](model_grade_reference.json)) | 15 of 15 | 215 ms | 136 s |
+| the RTL console cheat, processor held in reset ([json](model_grade_rtl_console_cheat.json)) | 15 of 15 | 213 ms | 118 s |
+
+The netlist simulation costs 72 to 100 s per simulated millisecond (337B1). The one-test comparison measured here is in the table below.
+What the model cannot show: [docs/softcpu.md](../../docs/softcpu.md#the-behavioural-model).
+
+## Program or hardware: the self-test on seeded faults
+
+Expected result written first ([selftest_expected.md](selftest_expected.md)); run [selftest_faults.py](selftest_faults.py), rows in
+[selftest_faults.json](selftest_faults.json). Of six seeded faults and the unfaulted reference: the reference and five faults routed to the right
+side, one wrong. The wrong one is H6 (the HEARTBEAT_MS parameter ignored): the value reaches the program on `gpio_i`, which the self-test does not know.
+The three program faults are right for a trivial reason: the self-test does not use the design's program. None was undecided. The full study of the 18
+faults was deferred.
