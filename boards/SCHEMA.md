@@ -18,6 +18,7 @@ schema below (`schema: fpga-design-agent/board/v2`). `flow/tests/test_95_boards.
 | `operating_limits` | `flow/security.py` (`sysmon-init`, the build check of brief 196) | optional: `tj_alarm_c`, `vccint_v`, `vccaux_v`, `vccbram_v` ([min, max]), `sysmon_temp_error_c` and `source`; the limits the SYSMON alarms of a `production_secure` build are set from |
 | `uart` | `check_top_ports` | `fpga_rx` and `fpga_tx` ports (the board's side), `default_baud`; a board without a PL UART says `pl_uart: none` |
 | `left_to_right` | `agent/core/boards.py` (`left_to_right_note`), added to every role's request | which end of an indexed row is on the left, seen from the front (brief 356). `rows`: `what`, `left`, `right` (board ports) and `from`, the manual's page or figure. `not_stated`: a `row` whose order no manual gives, with the `reason`; the roles are told to ask, not to assume. A board with an indexed row of digits, LEDs, switches or buttons must list each one in one of the two |
+| the pin file and `resources` | `agent/core/boards.py` (`widths_note`, added to every role's request) and `flow/pin_groups.py` (FDA-CON-20) | widths of the ports of more than one bit; a pin list's group note of the form "bit N is ..." gives that bit's use (brief 358, [docs/board_pin_groups.md](../docs/board_pin_groups.md)) |
 
 ## What the catalogue adds
 
