@@ -11,7 +11,12 @@ The grader's own testbench in xsim with the behavioural model ([model_grade.py](
 | reference design and its program ([json](model_grade_reference.json)) | 15 of 15 | 215 ms | 136 s |
 | the RTL console cheat, processor held in reset ([json](model_grade_rtl_console_cheat.json)) | 15 of 15 | 213 ms | 118 s |
 
-The netlist simulation costs 72 to 100 s per simulated millisecond (337B1). The one-test comparison measured here is in the table below.
+The same test on both, the reference design, one at a time, on a shared PC (load 4 to 6):
+
+| `banner`, 4.3 simulated ms | Wall time | Per simulated ms |
+|---|---|---|
+| netlist (the grader, xsim) | 396 s | 93 s |
+| behavioural model (the same testbench, xsim) | 6.9 s | 1.6 s including xsim start-up; about 0.6 s over the 15 tests together |
 What the model cannot show: [docs/softcpu.md](../../docs/softcpu.md#the-behavioural-model).
 
 ## Program or hardware: the self-test on seeded faults
