@@ -286,6 +286,44 @@ def security_tcl(cfg: dict, part: str, out: Path) -> list[str]:
 STOP_AFTER = ("rtl", "synth", "place", "route", "bitstream")        # brief 325: "rtl" stops after the elaboration and its methodology report
 
 
+def softcpu_inputs(cfg: dict, design: Path, out: Path) -> dict[str, Any] | None:
+    """Brief 337B1: build.yaml ``soc:`` (the supplied processor system) and ``firmware:`` (its program). No keys, nothing: an
+    ordinary build's inputs.tcl is unchanged. Otherwise writes <out>/soc/ (the black box the design instantiates, the C header
+    and the interface sheet) and <out>/soc.json, which the synthesis (flow/softcpu/synth.py) and the compile
+    (flow/softcpu/firmware.py) steps of flow/run_vivado.sh read. Nothing is compiled or synthesised here."""
+    if "soc" not in cfg and "firmware" not in cfg:
+        return None
+    sys.path.insert(0, str(ROOT))
+    from flow.softcpu import config as C
+    try:
+        from flow import version_pin
+    except ImportError:                 # run as a script: flow/ itself is on sys.path
+        import version_pin              # type: ignore[no-redef]
+    try:
+        p, fw = C.check(cfg, ROOT, cfg["part"])
+    except C.ConfigError as e:
+        raise SystemExit(f"prepare: {e}") from None
+    vivado = os.environ.get("VIVADO") or str(version_pin.vivado_path())
+    cache = Path(os.environ.get("FDA_SOC_CACHE") or design / "build" / "soc_cache").resolve()
+    d = out / "soc"
+    d.mkdir(parents=True, exist_ok=True)
+    stub = d / f"{C.MODULE}.sv"
+    stub.write_text(C.stub_sv(p))
+    (d / "fda_soc.h").write_text(C.header_h(p))
+    (d / "interface.md").write_text(C.sheet_md(p))
+    dcp = cache / C.soc_key(p, cfg["part"], vivado) / "soc.dcp"
+    fw_files = [*fw[0], *([fw[1]] if fw[1] else [])] if fw else []
+    (out / "soc.json").write_text(json.dumps(
+        {"params": p, "part": cfg["part"], "cache": str(cache), "dcp": str(dcp),
+         "firmware": {"sources": [str(s) for s in fw[0]], "linker_script": str(fw[1]) if fw[1] else None} if fw else None},
+        indent=1) + "\n")
+    tcl = [f"set soc_dcp {{{dcp}}}"]
+    if fw:
+        tcl.append(f"set firmware_mem {{{out / 'fw' / 'fw.mem'}}}")
+    comp = [C.HERE / n for n in C.COMPONENT_FILES] + ([C.HERE / "firmware.py"] if fw else [])
+    return {"stub": stub, "params": p, "files": comp + fw_files, "tcl": tcl, "firmware": bool(fw)}
+
+
 def timing_margin(cfg: dict, xdcs: list[Path]) -> float:
     """Brief 20 part B: build.yaml ``timing_margin_ns``, an implementation-only setup margin (UG949 v2025.2 ch. 6
     "Overconstraining the Design", which warns against more than 0.5 ns): flow/build.tcl adds it to every design clock's setup uncertainty for opt, place and
@@ -379,9 +417,14 @@ def main(argv: list[str] | None = None) -> int:
     for n, f in zip(netlists, nl_files):
         if not f.is_file():
             raise SystemExit(f"prepare: netlists entry {n['file']} does not exist")
-    stamp = sources_sha256(srcs + xdcs + data + ip_tcls + nl_files)
     out = a.out.resolve()
     out.mkdir(parents=True, exist_ok=True)
+    soc = softcpu_inputs(cfg, design, out)              # brief 337B1: None for every design without soc:/firmware:
+    soc_files = soc["files"] if soc else []
+    stamp = sources_sha256(srcs + xdcs + data + ip_tcls + nl_files + soc_files)
+    if soc:                                             # the component's parameters are sources too
+        stamp = hashlib.sha256((stamp + json.dumps(soc["params"], sort_keys=True)).encode()).hexdigest()
+        srcs = [soc["stub"], *srcs]
     # the build sources verified copies in the build directory, not the files in the tree (flow/ip_tcl_allow.materialise)
     try:
         ip_copies = ip_tcl_allow.materialise(cfg.get("ip_tcl", []) or [], out, ROOT)
@@ -417,6 +460,8 @@ def main(argv: list[str] | None = None) -> int:
         tcl.append(f"set flow_false_from {tcl_list(fports)}")
     if place_directive(cfg):          # brief 299: only when asked for, so a build without the key has the inputs.tcl it always had
         tcl.append(f"set place_directive {{{place_directive(cfg)}}}")
+    if soc:
+        tcl += soc["tcl"]
     sec = security_tcl(cfg, cfg["part"], out)
     tcl += sec
     if ila:
@@ -425,7 +470,8 @@ def main(argv: list[str] | None = None) -> int:
     (out / "inputs.tcl").write_text("\n".join(tcl) + "\n")
     json.dump({"design": str(design.relative_to(ROOT)), "variant": a.variant, "top": cfg["top"],
                "part": cfg["part"], "sources_sha256": stamp, "build_stamp": stamp[:8],
-               "files": [str(f.relative_to(ROOT)) for f in srcs + xdcs + data + ip_tcls + nl_files],
+               "files": [str(f.relative_to(ROOT)) for f in (srcs[1:] if soc else srcs) + xdcs + data + ip_tcls + nl_files + soc_files],
+               **({"soc": soc["params"], "firmware": soc["firmware"]} if soc else {}),
                "board": board_for(cfg), "timing_margin_ns": timing_margin(cfg, xdcs),
                "place_directive": place_directive(cfg) or None,
                "known_xdc": [f.name for f in (known_pre, known_post) if f]}, sys.stdout)

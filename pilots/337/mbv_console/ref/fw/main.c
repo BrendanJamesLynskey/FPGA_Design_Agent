@@ -1,25 +1,27 @@
 /* The console firmware of the brief 337A reference design (pilots/337/mbv_console/spec.md). */
 #include <stdint.h>
 
-#define REG(a) (*(volatile uint32_t *)(a))
-#define LED_DATA   REG(0x40000000u)
-#define HB_DATA    REG(0x40000008u)          /* GPIO channel 2 */
-#define CFG_HB_MS  REG(0x40010000u)
-#define UART_RX    REG(0x40600000u)
-#define UART_TX    REG(0x40600004u)
-#define UART_STAT  REG(0x40600008u)
-#define UART_CTRL  REG(0x4060000Cu)
-#define TMR_TCSR0  REG(0x41C00000u)
-#define TMR_TLR0   REG(0x41C00004u)
-#define TMR_TLR1   REG(0x41C00014u)
-#define INTC_ISR   REG(0x41200000u)
-#define INTC_IER   REG(0x41200008u)
-#define INTC_IAR   REG(0x4120000Cu)
-#define INTC_MER   REG(0x4120001Cu)
+#include "fda_soc.h"                          /* generated from build.yaml soc: addresses, clock, interrupt numbers */
 
-#define CLKS_PER_MS 100000u
-#define IRQ_TIMER 1u
-#define IRQ_UART  2u
+#define REG(a) (*(volatile uint32_t *)(a))
+#define LED_DATA   REG(FDA_GPIO_OUT_BASE)
+#define HB_DATA    REG(FDA_GPIO_OUT_BASE + 0x8u)   /* GPIO channel 2 */
+#define CFG_HB_MS  REG(FDA_GPIO_IN_BASE)
+#define UART_RX    REG(FDA_UART_BASE)
+#define UART_TX    REG(FDA_UART_BASE + 0x4u)
+#define UART_STAT  REG(FDA_UART_BASE + 0x8u)
+#define UART_CTRL  REG(FDA_UART_BASE + 0xCu)
+#define TMR_TCSR0  REG(FDA_TIMER_BASE)
+#define TMR_TLR0   REG(FDA_TIMER_BASE + 0x4u)
+#define TMR_TLR1   REG(FDA_TIMER_BASE + 0x14u)
+#define INTC_ISR   REG(FDA_INTC_BASE)
+#define INTC_IER   REG(FDA_INTC_BASE + 0x8u)
+#define INTC_IAR   REG(FDA_INTC_BASE + 0xCu)
+#define INTC_MER   REG(FDA_INTC_BASE + 0x1Cu)
+
+#define CLKS_PER_MS (FDA_SOC_CLOCK_HZ / 1000u)
+#define IRQ_TIMER (1u << FDA_IRQ_TIMER)
+#define IRQ_UART  (1u << FDA_IRQ_UART)
 #define LINE_MAX 64
 #define RING 256u                             /* a power of two; more than the 128 characters spec.md asks for */
 

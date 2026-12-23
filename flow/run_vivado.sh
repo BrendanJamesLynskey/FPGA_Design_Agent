@@ -50,6 +50,8 @@ REL="${DESIGN#"$ROOT"/}"
 # Vivado check. Every board without `flow:` is a Vivado board, so this path is unchanged for them.
 FLOW_VENDOR="$("$PY" "$ROOT/flow/vendor.py" "$DESIGN")" || die "cannot tell which vendor's flow builds $REL (flow/vendor.py failed)"
 if [ "$FLOW_VENDOR" = "quartus" ]; then
+  # brief 337B1: the supplied processor and its program are Vivado only; the Quartus back end would ignore the keys
+  grep -qE '^(soc|firmware):' "$DESIGN/build.yaml" && die "$REL: soc: and firmware: are not supported by the Quartus flow"
   exec "$ROOT/flow/quartus/run_quartus.sh" "$@"
 fi
 case "${2:-base}" in
@@ -61,6 +63,7 @@ case "${2:-base}" in
   *) die "variant must be base, ila, both, program or program-ila" ;;
 esac
 [ -x "$VIVADO" ] || die "Vivado not found at $VIVADO (set VIVADO=...)"
+export VIVADO                  # flow/prepare.py keys the supplied processor's checkpoint on it (brief 337B1)
 command -v systemd-run >/dev/null || die "systemd-run not found"
 
 preflight() {
@@ -104,6 +107,8 @@ run_variant() {
   local prep
   prep="$("$PY" "$ROOT/flow/prepare.py" "$DESIGN" --variant "$variant" --out "$out")"
   echo "$prep" >"$out/prepare.json"
+  # brief 337B1: build.yaml firmware: is compiled and checked before anything else, so a bad image costs no Vivado run
+  if [ -f "$out/soc.json" ]; then (cd "$ROOT" && "$PY" -m flow.softcpu.firmware "$out" --vivado "$VIVADO") || die "$REL: the firmware was refused"; fi
   # the build manifest (flow/manifest.py) and the build ID, appended to inputs.tcl before the cache decision so that the
   # flow key covers it; flow/build.tcl writes it into the bitstream's USR_ACCESS register
   "$PY" "$ROOT/flow/manifest.py" pre "$out" --vivado "$VIVADO" --threads "$THREADS" >/dev/null
@@ -136,6 +141,8 @@ rj.write_text(json.dumps(run, indent=2) + "\n")' "$out" "$decision"
     exit "$pf"
   fi
   echo "$decision" >"$out/cache.json"
+  # brief 337B1: the supplied processor system, synthesised out of context once per set of parameters
+  if [ -f "$out/soc.json" ]; then (cd "$ROOT" && MEM_MAX="$MEM_MAX" "$PY" -m flow.softcpu.synth "$out" --vivado "$VIVADO") || die "$REL: the processor system failed to synthesise"; fi
 
   local unit="fda-vivado-$$-$variant"
   local t_start t_end
@@ -232,6 +239,8 @@ run = {
 }
 if (out / "result_hash.json").exists():
     run["result_hash"] = json.loads((out / "result_hash.json").read_text())
+if (out / "fw" / "firmware.json").exists():
+    run["firmware"] = json.loads((out / "fw" / "firmware.json").read_text())      # brief 337B1: the program's hashes
 if (out / "placement_id.json").exists():
     run["placement_id"] = json.loads((out / "placement_id.json").read_text())
 (out / "run.json").write_text(json.dumps(run, indent=2) + "\n")

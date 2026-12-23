@@ -443,6 +443,8 @@ arith/       the arithmetic library (brief 139a, [arith/README.md](arith/README.
              SymbiYosys equivalence, Lean statements, a traced testplan and prepared (not run) out-of-context Vivado builds for Artix-7 and K26
              and (brief 139d) the elementary functions exp2, log2, sincos and atan2/magnitude: table-plus-polynomial and CORDIC variants with measured error bounds
              (briefs 139a, 139e, 148 and 161 add adders, multipliers, floating point and the frequency-domain suite: an FFT with AXI4-Stream wrappers and helpers, block floating point, a 2-parallel FFT and AXI fast convolution: [docs/fft_suite_plan.md](docs/fft_suite_plan.md))
+flow/softcpu/  the supplied soft processor and its program (brief 337B1, [docs/softcpu.md](docs/softcpu.md)): a MicroBlaze V
+             component chosen by build.yaml `soc:`, its interface sheet and C header, and `firmware:` compiled into the bitstream
 flow/blockdesign/  block designs (brief 65A, [docs/blockdesign.md](docs/blockdesign.md)): the YAML format and its schema, the
              validator, connection/clock/reset automation, the address editor (C header), the generator, the viewer and the
              check of the viewer's graph against the synthesised hierarchy; worked example designs/b65a_axil_soc
