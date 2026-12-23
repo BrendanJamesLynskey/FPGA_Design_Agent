@@ -1,0 +1,728 @@
+{
+ "schema": "fpga-design-agent/can-fail/v1",
+ "design": "p6_glitchfree_mux_r1",
+ "design_sha256": "91be304df987ad4f1e95b968c9397d0437c2cff6edf0ac4599693e67c883ba15",
+ "ran": true,
+ "note": "",
+ "requirements": {
+  "REQ-01": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-31": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-17": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-18": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-19": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-26": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-28": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-30": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-47": {
+   "verdict": "not_applicable",
+   "reason": "not proved by simulation",
+   "tests": []
+  },
+  "REQ-16": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (offset, match, request, table)",
+   "tests": [
+    "p6_bench.test_reset_values",
+    "p6_bench.test_register_map",
+    "p6_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-21": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (all, byte, step)",
+   "tests": [
+    "p6_bench.test_register_map",
+    "p6_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-25": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names ()",
+   "tests": [
+    "p6_bench.test_reset_values",
+    "p6_bench.test_register_map"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-36": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_freq_gate"
+   ],
+   "relevant_mutants": 39,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L264_dropped_action_23",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 264,
+    "change": "`gate_en <= 1'b1;` became `gate_en <= gate_en;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_freq_gate"
+  },
+  "REQ-37": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_freq_gate"
+   ],
+   "relevant_mutants": 52,
+   "focus_mutants": 3,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L262_dropped_action_23",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 262,
+    "change": "`busy    <= 1'b1;` became `busy    <= busy;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_freq_gate"
+  },
+  "REQ-11": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_freq_gate"
+   ],
+   "relevant_mutants": 38,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L264_dropped_action_23",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 264,
+    "change": "`gate_en <= 1'b1;` became `gate_en <= gate_en;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_freq_gate"
+  },
+  "REQ-20": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_register_map",
+    "p6_bench.test_bus_timing"
+   ],
+   "relevant_mutants": 53,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L92_dropped_action_29",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 92,
+    "change": "`if (h_re) h_rdata <= rd_val;` became `if (h_re) h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_bus_timing"
+  },
+  "REQ-23": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_bus_timing"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L92_dropped_action_29",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 92,
+    "change": "`if (h_re) h_rdata <= rd_val;` became `if (h_re) h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_bus_timing"
+  },
+  "REQ-44": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_bus_timing"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 1,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L92_dropped_action_29",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 92,
+    "change": "`if (h_re) h_rdata <= rd_val;` became `if (h_re) h_rdata <= h_rdata;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_bus_timing"
+  },
+  "REQ-02": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_reset_values"
+   ],
+   "relevant_mutants": 3,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L79_const_plus1_16",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 79,
+    "change": "`10'd6:   rd_val = {28'd0, B_DIV_V};` became `10'd7:   rd_val = {28'd0, B_DIV_V};`",
+    "why": "constant 10'd6 changed to 10'd7"
+   },
+   "killed_by": "p6_bench.test_reset_values"
+  },
+  "REQ-03": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_sel_switching",
+    "p6_bench.test_many_switches"
+   ],
+   "relevant_mutants": 27,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L100_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 100,
+    "change": "`10'd4:   sel_reg   <= h_wdata[0];` became `10'd4:   sel_reg   <= sel_reg;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_sel_switching"
+  },
+  "REQ-04": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_sel_switching",
+    "p6_bench.test_freq_gate",
+    "p6_bench.test_snapshot_mux_count",
+    "p6_bench.test_many_switches"
+   ],
+   "relevant_mutants": 17,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L100_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 100,
+    "change": "`10'd4:   sel_reg   <= h_wdata[0];` became `10'd4:   sel_reg   <= sel_reg;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_sel_switching"
+  },
+  "REQ-05": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_snapshot_mux_count",
+    "p6_bench.test_many_switches",
+    "p6_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 32,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L82_const_plus1_16",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 82,
+    "change": "`10'd10:  rd_val = freq_count;` became `10'd11:  rd_val = freq_count;`",
+    "why": "constant 10'd10 changed to 10'd11"
+   },
+   "killed_by": "p6_bench.test_many_switches"
+  },
+  "REQ-06": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_many_switches",
+    "p6_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 58,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L82_const_plus1_16",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 82,
+    "change": "`10'd10:  rd_val = freq_count;` became `10'd11:  rd_val = freq_count;`",
+    "why": "constant 10'd10 changed to 10'd11"
+   },
+   "killed_by": "p6_bench.test_many_switches"
+  },
+  "REQ-08": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_freq_gate",
+    "p6_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 34,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L82_const_plus1_16",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 82,
+    "change": "`10'd10:  rd_val = freq_count;` became `10'd11:  rd_val = freq_count;`",
+    "why": "constant 10'd10 changed to 10'd11"
+   },
+   "killed_by": "p6_bench.test_freq_gate"
+  },
+  "REQ-09": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_reset_values",
+    "p6_bench.test_gate_len",
+    "p6_bench.test_freq_gate"
+   ],
+   "relevant_mutants": 11,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L101_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 101,
+    "change": "`10'd7:   gate_len  <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `10'd7:   gate_len  <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_gate_len"
+  },
+  "REQ-10": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_gate_len",
+    "p6_bench.test_freq_gate"
+   ],
+   "relevant_mutants": 11,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L101_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 101,
+    "change": "`10'd7:   gate_len  <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `10'd7:   gate_len  <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_gate_len"
+  },
+  "REQ-12": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_sel_switching",
+    "p6_bench.test_many_switches",
+    "p6_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 49,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L100_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 100,
+    "change": "`10'd4:   sel_reg   <= h_wdata[0];` became `10'd4:   sel_reg   <= sel_reg;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_sel_switching"
+  },
+  "REQ-13": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_sel_switching",
+    "p6_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 16,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L100_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 100,
+    "change": "`10'd4:   sel_reg   <= h_wdata[0];` became `10'd4:   sel_reg   <= sel_reg;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_sel_switching"
+  },
+  "REQ-14": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_sel_switching"
+   ],
+   "relevant_mutants": 5,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L78_const_plus1_16",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 78,
+    "change": "`10'd5:   rd_val = {30'd0, active, switching};` became `10'd6:   rd_val = {30'd0, active, switching};`",
+    "why": "constant 10'd5 changed to 10'd6"
+   },
+   "killed_by": "p6_bench.test_sel_switching"
+  },
+  "REQ-15": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_snapshot_mux_count",
+    "p6_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 32,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L82_const_plus1_16",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 82,
+    "change": "`10'd10:  rd_val = freq_count;` became `10'd11:  rd_val = freq_count;`",
+    "why": "constant 10'd10 changed to 10'd11"
+   },
+   "killed_by": "p6_bench.test_random_traffic"
+  },
+  "REQ-24": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_register_map",
+    "p6_bench.test_bus_timing",
+    "p6_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 52,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L100_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 100,
+    "change": "`10'd4:   sel_reg   <= h_wdata[0];` became `10'd4:   sel_reg   <= sel_reg;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_random_traffic"
+  },
+  "REQ-27": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_register_map",
+    "p6_bench.test_bus_timing",
+    "p6_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 6,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L99_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 99,
+    "change": "`10'd2:   scratch   <= h_wdata;` became `10'd2:   scratch   <= scratch;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_bus_timing"
+  },
+  "REQ-29": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_reset_values"
+   ],
+   "relevant_mutants": 1,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L26_bit1_to_0_28",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 26,
+    "change": "`assign sfp_tx_disable = 1'b1;` became `assign sfp_tx_disable = 1'b0;`",
+    "why": "constant 1'b1 replaced by 1'b0"
+   },
+   "killed_by": "p6_bench.test_reset_values"
+  },
+  "REQ-32": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_reset_values"
+   ],
+   "relevant_mutants": 3,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L79_const_plus1_16",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 79,
+    "change": "`10'd6:   rd_val = {28'd0, B_DIV_V};` became `10'd7:   rd_val = {28'd0, B_DIV_V};`",
+    "why": "constant 10'd6 changed to 10'd7"
+   },
+   "killed_by": "p6_bench.test_reset_values"
+  },
+  "REQ-33": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_reset_values"
+   ],
+   "relevant_mutants": 3,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L79_const_plus1_16",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 79,
+    "change": "`10'd6:   rd_val = {28'd0, B_DIV_V};` became `10'd7:   rd_val = {28'd0, B_DIV_V};`",
+    "why": "constant 10'd6 changed to 10'd7"
+   },
+   "killed_by": "p6_bench.test_reset_values"
+  },
+  "REQ-34": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_sel_switching"
+   ],
+   "relevant_mutants": 17,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L100_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 100,
+    "change": "`10'd4:   sel_reg   <= h_wdata[0];` became `10'd4:   sel_reg   <= sel_reg;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_sel_switching"
+  },
+  "REQ-35": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_gate_len",
+    "p6_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 11,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L101_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 101,
+    "change": "`10'd7:   gate_len  <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `10'd7:   gate_len  <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_gate_len"
+  },
+  "REQ-38": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_freq_gate"
+   ],
+   "relevant_mutants": 52,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L101_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 101,
+    "change": "`10'd7:   gate_len  <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `10'd7:   gate_len  <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_freq_gate"
+  },
+  "REQ-39": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_freq_gate"
+   ],
+   "relevant_mutants": 35,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L101_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 101,
+    "change": "`10'd7:   gate_len  <= (h_wdata < GATE_LEN_MIN) ? GATE_LEN_MIN : h_wdata;` became `10'd7:   gate_len  <= gate_len;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_freq_gate"
+  },
+  "REQ-40": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_reset_values",
+    "p6_bench.test_sel_switching"
+   ],
+   "relevant_mutants": 16,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L100_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 100,
+    "change": "`10'd4:   sel_reg   <= h_wdata[0];` became `10'd4:   sel_reg   <= sel_reg;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_sel_switching"
+  },
+  "REQ-41": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_sel_switching",
+    "p6_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 16,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L100_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 100,
+    "change": "`10'd4:   sel_reg   <= h_wdata[0];` became `10'd4:   sel_reg   <= sel_reg;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_sel_switching"
+  },
+  "REQ-42": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_sel_switching"
+   ],
+   "relevant_mutants": 16,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L100_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 100,
+    "change": "`10'd4:   sel_reg   <= h_wdata[0];` became `10'd4:   sel_reg   <= sel_reg;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_sel_switching"
+  },
+  "REQ-43": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_sel_switching"
+   ],
+   "relevant_mutants": 17,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L100_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 100,
+    "change": "`10'd4:   sel_reg   <= h_wdata[0];` became `10'd4:   sel_reg   <= sel_reg;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_sel_switching"
+  },
+  "REQ-45": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_register_map",
+    "p6_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 52,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L99_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 99,
+    "change": "`10'd2:   scratch   <= h_wdata;` became `10'd2:   scratch   <= scratch;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_register_map"
+  },
+  "REQ-46": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_reset_values",
+    "p6_bench.test_register_map"
+   ],
+   "relevant_mutants": 6,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L99_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 99,
+    "change": "`10'd2:   scratch   <= h_wdata;` became `10'd2:   scratch   <= scratch;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_register_map"
+  },
+  "REQ-22": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_bus_timing"
+   ],
+   "relevant_mutants": 23,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L99_dropped_action_38",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 99,
+    "change": "`10'd2:   scratch   <= h_wdata;` became `10'd2:   scratch   <= scratch;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_bus_timing"
+  },
+  "REQ-07": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p6_bench.test_many_switches",
+    "p6_bench.test_random_traffic"
+   ],
+   "relevant_mutants": 33,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p6_glitchfree_mux_core_L197_dropped_action_23",
+    "file": "p6_glitchfree_mux_core.sv",
+    "line": 197,
+    "change": "`sm_hold <= {errs, cnt[31:0]};` became `sm_hold <= sm_hold;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p6_bench.test_many_switches"
+  }
+ },
+ "problems": [],
+ "budget": {
+  "max_mutants": 120,
+  "wall_s": 600
+ },
+ "mutants": {
+  "made": 203,
+  "dropped_action": 44,
+  "simulated": 16,
+  "simulator_runs": 41
+ },
+ "files": [
+  "p6_glitchfree_mux_core.sv"
+ ],
+ "alone_unsafe": [],
+ "counts": {
+  "can_fail": 35,
+  "cannot_fail": 0,
+  "undecided": 3,
+  "not_applicable": 9
+ },
+ "wall_seconds": 258.4
+}

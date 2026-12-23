@@ -2,9 +2,7 @@
 
 Each fixture (results/343_customer_gate_letthrough/fixtures/plant_Pnn.json) is the customer ledger, the parts of spec.yaml and the parts of the stage-9 traceability matrix
 the gate reads, taken from a real run's design copy after the plant was applied and its simulation re-run (results/343_customer_gate_letthrough/README.md). No simulation
-runs here. The drops the gate catches are passing regression tests. The drops it misses are written as the behaviour we want (the gate fails) and marked ``xfail(strict=True)``:
-they stay green while the gate lets the drop through, and fail the moment a fix catches it, so the marker must then be removed. Brief 343 changes no gate; the proposal for the
-misses is in reports/343_customer_gate_letthrough_report.md."""
+runs here. The drops the gate catches from these fixtures are passing regression tests; P03 and P08 need the design and a simulator (brief 346, test_346_can_fail_rtl.py)."""
 from __future__ import annotations
 
 import json
@@ -49,18 +47,9 @@ def test_planted_drop_is_caught(name, fragment):
     assert any(fragment in p for p in g["problems"]), g["problems"]
 
 
-# ---- drops the gate misses (wanted: caught) ----------------------------------------------------------------------------------------
-
-MISSED = [
-    ("plant_P03", "a requirement tagged on a test that does not check it"),
-    ("plant_P08", "a test whose assertions were removed but whose tag stayed"),
-]
-
-
-@pytest.mark.parametrize("name,what", MISSED, ids=[m[0] for m in MISSED])
-@pytest.mark.xfail(strict=True, reason="brief 343: the customer gate lets this drop through; needs a 'can this test fail' check, not a customer-gate change")
-def test_planted_drop_should_be_caught(name, what):
-    assert not gate(name)["ok"], what
+# ---- P03 and P08: not visible to these fixtures ---------------------------------------------------------------------------------
+# A tag on a test that does not check the requirement (P03) and a vacuous test (P08) cannot be seen from the ledger, spec and trace. Brief 346's check runs the bench
+# against mutants; its tests are in flow/tests/test_346_can_fail_rtl.py (they need the design, the tests and a simulator).
 
 
 def test_the_trace_marks_two_drops_stale_and_the_gate_now_fails_them():

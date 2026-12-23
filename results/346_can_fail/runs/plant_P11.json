@@ -1,0 +1,57 @@
+{
+ "schema": "fpga-design-agent/can-fail/v1",
+ "design": "p11_two_digit",
+ "design_sha256": "77a5e6730aa3b86fc7b48ab7fd6dc171f946b3299800ebe2b4aa0beee1158d62",
+ "ran": true,
+ "note": "",
+ "requirements": {
+  "REQ-02": {
+   "verdict": "undecided",
+   "reason": "no mutant touches what the requirement names (decimal, point, dark)",
+   "tests": [
+    "p11_bench.test_points_dark"
+   ],
+   "relevant_mutants": 0,
+   "focus_mutants": 0
+  },
+  "REQ-01": {
+   "verdict": "can_fail",
+   "reason": "a linked test fails on a relevant mutant",
+   "tests": [
+    "p11_bench.test_counts_in_hex"
+   ],
+   "relevant_mutants": 7,
+   "focus_mutants": 0,
+   "mutant": {
+    "name": "p11_two_digit_L35_dropped_action_32",
+    "file": "p11_two_digit.sv",
+    "line": 35,
+    "change": "`else if (step) count <= count + 8'd1;` became `else if (step) count <= count;`",
+    "why": "the assignment is dropped (the register holds)"
+   },
+   "killed_by": "p11_bench.test_counts_in_hex"
+  }
+ },
+ "problems": [],
+ "budget": {
+  "max_mutants": 120,
+  "wall_s": 600
+ },
+ "mutants": {
+  "made": 67,
+  "dropped_action": 2,
+  "simulated": 2,
+  "simulator_runs": 5
+ },
+ "files": [
+  "p11_two_digit.sv"
+ ],
+ "alone_unsafe": [],
+ "counts": {
+  "can_fail": 1,
+  "cannot_fail": 0,
+  "undecided": 1,
+  "not_applicable": 0
+ },
+ "wall_seconds": 14.4
+}
