@@ -116,7 +116,7 @@ def test_the_specification_check_finds_it_before_any_rtl(inside) -> None:
 
 
 def test_a_separate_decimal_point_port_is_not_a_board_pin(inside) -> None:
-    """Seen from a Clarifier: HEX0 of width 7 beside an invented HEX0_DP. The board's eighth pin is HEX0[7], so it is still left out."""
+    """A specification may give HEX0 width 7 beside a port of its own named HEX0_DP. The board's eighth pin is HEX0[7], so it is still left out."""
     d = design(inside, SEVEN, widths={"HEX0": 7, "HEX1": 7, "HEX0_DP": 1, "HEX1_DP": 1})
     found = pg.spec_narrower(d, "de10_lite")
     assert [f["port"] for f in found] == ["HEX0", "HEX1"] and all(f["left_out"] and f["asked"] for f in found)

@@ -1,7 +1,7 @@
 # Board port widths, and pin groups driven in part
 
-A request for a counter on a two-digit display once ended with a specification that gave each seven-segment port 7 bits. The board's ports are 8 bits wide, the eighth
-being the decimal point. The eighth pin of each digit was never driven, and no gate said so. Two things now guard this.
+A specification can give a seven-segment port 7 bits where the board's port is 8, the eighth being the decimal point. The eighth pin of each digit is then on no
+output, and until this change no gate said so. Two things now guard it.
 
 ## The widths are given to every role
 

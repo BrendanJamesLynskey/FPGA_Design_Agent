@@ -1,6 +1,8 @@
 # Board port widths, and pin groups driven in part (brief 358)
 
-See [docs/board_pin_groups.md](../../docs/board_pin_groups.md) for what the two changes do.
+Every role is now given the widths of the board's multi-bit ports, and a check looks for a board pin group the top drives in part. This folder holds the count made
+before the check's verdict was chosen and the gate replay. See [docs/board_pin_groups.md](../../docs/board_pin_groups.md) for what the two
+changes do.
 
 ## The fault, on a neutral design
 
@@ -41,3 +43,20 @@ Limit of the evidence: no passing design in the count drives a digit group in pa
 
 [replay_expect.yaml](replay_expect.yaml) was written first and predicts no change. [replay.log](replay.log): no change against the baseline; exit code 2 for the one kept
 run whose evidence changed after it was recorded (known since brief 356). The replay reads saved evidence and does not run lint again, so it cannot show the rule's effect.
+
+## Records
+
+- [counts.json](counts.json): the count, one record per kept design; [count.py](count.py) made it.
+- [replay_expect.yaml](replay_expect.yaml) and [replay.log](replay.log): the gate replay.
+
+## Reproduce
+
+The count needs the kept design folders, which are not all published: `python3 results/358_board_widths/count.py <sets.json> <out.json>` (the format of `sets.json` is in
+the script). The tests of the rule need no record: `python -m pytest agent/tests/test_358a_board_widths.py agent/tests/test_358b_pin_groups.py`.
+
+## Known gaps and limits
+
+- No passing design in the count drives a digit group in part, so the rule's zero false failures rests on plain buses.
+- The replay cannot show the rule's effect: it does not run lint again.
+- Nothing here shows that a role writes anything different because it is given the widths: no live comparison is reported, and no agent run to a bitstream was made.
+- What the check does not look at is listed in [docs/board_pin_groups.md](../../docs/board_pin_groups.md).
