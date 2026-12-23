@@ -176,14 +176,6 @@ def test_the_approval_is_bound_to_the_sof(tmp_path):
     assert bitstream_hashes(tmp_path)["base/top.sof"] != hashlib.sha256(b"sram image").hexdigest()
 
 
-@pytest.mark.parametrize("tool", ["program", "bringup"])
-def test_the_board_tools_refuse_on_a_quartus_board(tmp_path, tool):
-    from agent.core import tools as T
-    from agent.core.session import Session
-    r = getattr(T, tool)(Session(design=tmp_path, board="de10_lite"))
-    assert not r["ok"] and "not available" in r["output"]
-
-
 def test_the_stage_page_names_what_was_not_judged(good):
     from agent.graph.review import not_judged_html
     h = not_judged_html([{"check": "cdc_no_critical", "why": "none"}])
@@ -249,13 +241,6 @@ def test_stage_9_stops_at_the_hardware_pause_with_no_debug_build(rt):
     assert s["bringup"] is None
 
 
-def test_an_approved_run_stops_and_says_programming_is_not_available(rt, monkeypatch):
-    from agent.graph import run as gr
-    monkeypatch.setattr(gr, "hw_authorised", lambda *a, **k: True)
-    out = gr.node_gate({"run_id": rt.run_id, "stage": 9, "visits": {"9": 1}, "evidence": {}, "history": []})
-    assert "not available" in out["stop"] and not [k for k in rt.session.runner.kinds if k[0] in ("bringup", "program")]
-
-
 def test_the_vivado_summary_has_no_new_key(rt):
     from agent.graph import run as gr
     assert gr.vendor_summary({"evidence": {"gates_base": {"stages": {}, "gates": {}}}}) == {}
@@ -312,13 +297,16 @@ def test_a_run_paused_for_approval_records_stage_9_as_passed_pending_and_not_sig
         assert json.loads((rt.run_dir / "doc.json").read_text())["signed_off"] is False
 
 
-def test_after_the_approval_the_run_stops_with_nothing_programmed_and_not_signed_off(rt, monkeypatch):
+def test_after_the_approval_with_no_board_the_run_stops_with_nothing_programmed_and_not_signed_off(rt, monkeypatch, tmp_path):
+    """Brief 353 replaced 352's "not available" stop: the board is asked for, and with no local board entry the stop says that (test_353_stage9.py has the rest)."""
+    from flow import hw
+    monkeypatch.setattr(hw, "BOARDS_FILE", tmp_path / "none.yaml")
     from langgraph.types import Command
 
     from agent.graph import run as gr
     g, cfg, _, _ = _pause_graph(rt, monkeypatch, True)
     g.invoke(Command(resume={"decision": "approve", "by": "owner"}), cfg)
     v = g.get_state(cfg).values
-    assert "programming this board is not available" in v["stop"] and not [k for k in rt.session.runner.kinds if k[0] in ("bringup", "program")]
+    assert "no usable entry for de10_lite" in v["stop"] and "nothing was sent to the board" in v["stop"] and not [k for k in rt.session.runner.kinds if k[0] in ("bringup", "program")]
     s = gr.summary(rt, v)
     assert s["gates_last"][MACHINE[9].name] is False and s["clean_stop"] is False      # no board result exists, so stage 9 is not complete; the pause's own record said what the build passed

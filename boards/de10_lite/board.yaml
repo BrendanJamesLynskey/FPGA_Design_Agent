@@ -24,6 +24,14 @@ sources:
     title: Quartus Prime Lite 25.1std fitter pin report (<top>.pin) for 10M50DAF484C7G, from the brief 351 all-pins build
     version: Quartus Prime 25.1std build 1129
     url: flow/quartus/proof/de10_all_pins (the build that writes the report; the report itself is not committed)
+  M10DS:
+    title: Intel MAX 10 FPGA Device Datasheet, M10-DATASHEET
+    version: 2018.06.29; PDF SHA-256 2574993082836bebea7dbbaeb1ce1b8a40f82b83f39c6794745f96aec24faf51
+    url: https://faculty-web.msoe.edu/johnsontimoj/ELE3510/files3510/m10_datasheet.pdf
+  QPGM:
+    title: Quartus Prime Lite 25.1std programmer's device list (linux64/pgm_parts.txt), entry 10M50DA
+    version: Quartus Prime 25.1std build 1129
+    url: flow/quartus/program_sof.py (reads the ID from this file; the vendor's list is not committed)
 clock:
   port: MAX10_CLK1_50
   pin: P11
@@ -102,11 +110,40 @@ thermal:
   ambient_c: 40
   status: assumption
   reason: not read by the Quartus back end (no power analysis in brief 351); kept for the schema; still air and no heat sink as for the other bare boards
+jtag:
+  idcode: '0x031050DD'
+  source:
+  - QPGM
+  note: the 10M50DC has the same ID; read from the vendor's list, not yet from a board
+supply:
+  source:
+  - UM
+  - M10DS
+  use: the USB type-B connector (the on-board USB-Blaster) with the USB cable from the kit; it powers the board and programs it (UM page 4, Figure 1-2, and page 6)
+  voltage: 5 V DC, from a USB port or from the separate 2-pin 5V/GND header (UM pages 4 and 6)
+  never:
+  - do not use the 2-pin 5 V header while the board is on USB, or at all in this flow; the manual gives no voltage range, polarity drawing or protection for it
+  - do not connect the adapter's supply pin; the headers' 5 V and 3.3 V pins are outputs of the board (UM page 30 gives 5 W in total for the GPIO header's)
+  - do not put 5 V logic on any FPGA pin (header_io)
+  series_resistors: 1 kOhm in each of the two signal wires (IO0 and IO1), none in the ground wire; our own precaution, not the manual's
+  connect: with both USB cables out, wire ground first, then the two signals; then plug in the board's USB (Power Good on), then the adapter's USB
+  disconnect: unplug the adapter's USB, then the board's USB (this also clears the loaded design), then the wires, ground last
+  emergency_stop: unplug the board's USB at once, then the adapter's USB
+  header_io: 'the Arduino header pins go straight to the FPGA (UM page 32) and are 3.3-V LVTTL (UM page 33, Table 3-8). The FPGA''s highest recommended input is
+    3.6 V (M10DS page 8, Table 8) and its absolute maximum is 4.12 V (M10DS page 5, Table 4), so 5 V logic exceeds the absolute maximum and can damage the pin permanently'
+  indicators: LEDs D4 Power Good, D2 configuration done, D1 USB-Blaster active; D3 (5V) is not fitted (UM page 23, Table 3-1)
+  not_stated: the manual states no input voltage range, no header polarity in words, no reverse or over-voltage protection, and nothing on powering from both inputs at once
+  order_note: >-
+    the order and the resistors are our own precautions; the manual gives none. The order reduces driving a part that has no supply: the adapter's TX idles high at 3.3 V, so the adapter
+    has power only while the board has it. It does not remove every case: a loaded design's UART output (IO1) idles high too, so the FPGA can drive the RX of an adapter without power, and an
+    emergency stop leaves IO0 driven until the adapter is out. The resistors limit what remains to about 3.3 mA at 3.3 V, whichever side has no power. That is still above the hot-socketing
+    figure of the MAX 10 datasheet, 300 uA DC per pin (M10DS page 15, Table 18), so neither precaution is claimed to meet it. At 115200 baud the added delay is negligible (about 0.1 us with
+    100 pF, against a bit time of 8.7 us)
 hardware_use:
   owned: true
   rule: 'the house rules'' DE10-Lite rule: load only the volatile .sof over the on-board USB-Blaster; never write the configuration flash (.pof)
-    without the owner''s explicit yes. No supply advice and no hardware use until brief 353 (bring-up) has checked the manual and written the
-    board''s supply rule. Never transfer this rule to another board.'
+    without the owner''s explicit yes (this flow has no way to write it). Power and connections: the `supply` block, from the manual. Each load
+    needs the owner''s approval of that file. Never transfer this rule to another board.'
 # brief 356: which end of an indexed row is on the left, seen from the front with the board's name the right way up. Given to every role that writes the
 # specification, the model, the tests or the RTL (agent/core/boards.py left_to_right_note). `from` is the page or figure it was read from.
 left_to_right:

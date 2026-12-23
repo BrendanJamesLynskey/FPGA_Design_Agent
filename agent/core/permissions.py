@@ -213,7 +213,7 @@ def never_violation(tool: str, args: dict[str, Any] | None, stage: str | None = 
         path = str(a.get("path", ""))
         if BOOT_WORDS.search(path):
             return "boot_image", f"the agent does not write a boot image ({path!r})"
-        if re.search(r"\.(mcs|pof|jic|nky)$", path, re.I):
+        if re.search(r"\.(mcs|pof|jic|rpd|jam|jbc|nky)$", path, re.I):
             return ("keys" if path.lower().endswith(".nky") else "flash"), f"the agent does not write {path!r}"
         if REDPITAYA_OS_WORDS.search(path):
             return "redpitaya_os", f"the agent does not write the Red Pitaya's boot or OS files ({path!r})"
@@ -223,7 +223,7 @@ def never_violation(tool: str, args: dict[str, Any] | None, stage: str | None = 
         m = EFUSE_WORDS.search(text)
         if m:
             return ("keys" if re.search(r"key|nky", m.group(0), re.I) else "efuse_bbram"), f"the call names {m.group(0)!r}"
-        m = re.search(r"write_cfgmem|program_hw_cfgmem|\bcfgmem\b|\.mcs\b|\.pof\b|\.jic\b|\bqspi\b|\bflash\b", text, re.I)
+        m = re.search(r"write_cfgmem|program_hw_cfgmem|\bcfgmem\b|\.mcs\b|\.pof\b|\.jic\b|\.rpd\b|\.jam\b|\.jbc\b|\b[cu]fm\d?\b|\bqspi\b|\bflash\b", text, re.I)
         if m:
             return "flash", f"the call names {m.group(0)!r} (configuration memory)"
         m = BOOT_WORDS.search(text)
@@ -243,7 +243,7 @@ def never_violation(tool: str, args: dict[str, Any] | None, stage: str | None = 
 
 def check_script(text: str) -> tuple[str, str] | None:
     """The same never-rules over a script (a Tcl or Python file about to run on a board): flash, boot images, eFUSE, BBRAM, keys."""
-    for rule, rx, why in (("flash", re.compile(r"write_cfgmem|program_hw_cfgmem|\bcfgmem\b|\.mcs\b|\.pof\b|\.jic\b|flash|qspi", re.I), "configuration memory"),
+    for rule, rx, why in (("flash", re.compile(r"write_cfgmem|program_hw_cfgmem|\bcfgmem\b|\.mcs\b|\.pof\b|\.jic\b|\.rpd\b|\.jam\b|\.jbc\b|\b[cu]fm\d?\b|flash|qspi", re.I), "configuration memory"),
                           ("boot_image", BOOT_WORDS, "a boot image"), ("efuse_bbram", EFUSE_WORDS, "eFUSE, BBRAM or a key"),
                           ("redpitaya_os", REDPITAYA_OS_WORDS, "the Red Pitaya's SD card, OS or factory SCPI server")):
         m = rx.search(text)

@@ -2572,6 +2572,23 @@ def spec_test_gate(rt: Runtime) -> dict:
     return spectest.gate(rt.design, rt.cfg.board, rt.session.runner, role, tri, max_loops=rt.cfg.spectest_max_loops)
 
 
+#: Refusals of the bring-up tool that no repair visit can cure: the bench, or the permission. Every other refusal is about the design's files and is repaired as before.
+BENCH_RULES = frozenset({"hardware-board", "hw-approval", "hw-approval-used", "hw-approval-hash", "permission-denied", "permission-not-granted", "hardware-budget"})
+
+
+def bench_problem(br: dict) -> bool:
+    """Brief 353: did this bring-up fail for a reason outside the design? A record says so itself (``design_fault``); a refusal has a rule; a run that left no record is one."""
+    if br.get("pass") is True or br.get("design_fault"):
+        return False
+    return "steps" in br or br.get("failed_step") in BENCH_RULES or br.get("failed_step") == "bringup"
+
+
+def bench_stop(br: dict) -> str:
+    """Brief 353: the stop of a stage-9 visit whose bring-up failed for a reason outside the design (the record's ``design_fault`` is not true)."""
+    sent = {True: "the image was loaded", False: "nothing was sent to the board"}.get(br.get("image_loaded"), "whether the image was loaded is not known")
+    return f"board bring-up did not complete at {br.get('failed_step')}: {str(br.get('why') or 'no reason recorded')[:400]} ({sent}; the build itself is unchanged; approve again when the bench is ready)"
+
+
 def hw_authorised(rt: Runtime, state: State) -> bool:
     """Brief 222: may stage 9 touch the board now? Yes when a person approved at the hardware pause, or when the mode allows both programming and register
     writes (Full auto, or an override). Either way the decision and who made it go into the run's log, and the run is granted the board actions its
@@ -2981,14 +2998,15 @@ def _node_gate(state: State) -> dict:
         if not no_ila_build(rt):                                       # a JTAG-bus design has no ILA build, nor has a Quartus board (brief 352)
             ev["gates_ila"] = _build(rt, "bitstream", "ila")["gates"]
         hw_ok = hw_authorised(rt, state)                               # brief 222: the approval a person gave, or a mode that allows it
-        if hw_ok and transport_of(rt) == "uart_no_ila":                # brief 352: approved, but no board action exists on this vendor yet: stop and say so, no repair visit
-            hw_ok = False
-            out["stop"] = "hardware approved, but programming this board is not available in the flow yet; nothing was sent to the board"
         if hw_ok:
             rt.session.stage = st.name
             br = dispatch(rt.session, "bringup", {}) or {}
             ev["bringup"] = br.get("bringup") or {"pass": False, "failed_step": br.get("rule") or "bringup",
                                                   "why": str(br.get("output", ""))[:300]}
+            if br.get("rule") and transport_of(rt) == "uart_no_ila":
+                ev["bringup"].setdefault("image_loaded", False)         # refused before the bring-up started
+            if transport_of(rt) == "uart_no_ila" and (ev["gates_base"] or {}).get("pass") is True and bench_problem(ev["bringup"]):
+                out["stop"] = bench_stop(ev["bringup"])                 # brief 353: no board, no adapter, a held lock, a load that was not confirmed: no change of RTL cures it
             ev["signoff"] = dispatch(rt.session, "gates", {"kind": "verif"}).get("gates")      # traceability with the board result
             if _policy(rt) is not None:
                 _policy(rt).sync_from_disk()                           # brief 329: the bring-up consumed the single-use approval; this process's copy must not write it back
