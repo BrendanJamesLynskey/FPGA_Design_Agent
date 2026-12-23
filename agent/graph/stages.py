@@ -263,7 +263,7 @@ def _quartus_why(gates: dict, st: dict, gate: str) -> str:
     if gate == _CURRENT:
         found = st.get("not_current")
     if found:
-        return " (" + "; ".join(str(x)[:300] for x in found[:4]) + ")"
+        return " (" + "; ".join(str(x)[:600] for x in found[:4]) + ")"
     pins = st.get("pins") or {}
     text = {"post_synth_analysis_ok": [f"{e.get('id')}: {e.get('text')}" for e in gates.get("errors") or []],
             "no_critical_warnings": [f"{c.get('id')}: {c.get('text')}" for c in st.get("critical_warnings") or []],

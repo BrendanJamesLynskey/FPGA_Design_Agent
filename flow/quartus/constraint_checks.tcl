@@ -17,7 +17,8 @@ foreach c [get_available_operating_conditions] {
   report_metastability {*}$a -nchains 1 -file metastability.rpt
   incr n
 }
-report_exceptions -npaths 0 -file exceptions.rpt
+# one path per exception: the status column is what is read. -npaths 0 asks for every path and did not return on a kept counter design.
+report_exceptions -npaths 1 -file exceptions.rpt
 set fh [open constraint_checks.txt w]
 puts $fh "corners $n"
 puts $fh "END"

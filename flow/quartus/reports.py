@@ -207,6 +207,22 @@ def parse_bound_slacks(text: str, title: str) -> list[dict[str, Any]]:
     return out
 
 
+def report_complete(text: str, title: str) -> bool:
+    """Every section headed ``; <title> ;`` holds a closed table (three ruled lines) or says ``Nothing to report``, and there is at least one."""
+    parts = re.split(rf"(?m)^; {re.escape(title)}\s*;\s*$", text)[1:]
+    if not parts:
+        return False
+    for p in parts:
+        lines = [ln.strip() for ln in p.splitlines() if ln.strip()]
+        if lines and lines[0].startswith("-"):     # the ruled line that closes a title box of its own
+            lines = lines[1:]
+        if lines and lines[0].startswith("Nothing to report"):
+            continue
+        if sum(ln.startswith("+") and ln.endswith("+") for ln in lines) < 3:
+            return False
+    return True
+
+
 def parse_exceptions(text: str) -> list[dict[str, str]]:
     """The ``Report Exceptions Summary`` rows: ``{status, command, from, to, value}``."""
     out = []

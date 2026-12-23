@@ -151,6 +151,8 @@ LOST_ATTRIBUTES = ("dont_touch", "keep_hierarchy", "fsm_safe_state", "fsm_encodi
 ATTRS, HONOURED, BOUNDS_MET, BOUNDS_KEPT = ("post_synth_attributes_honoured", "constraints_honoured",
                                             "skew_and_net_delay_met", "delay_bounds_not_cut")
 
+REPORT_TITLES = {"max_skew": "Report Max Skew", "net_delay": "Net Delay", "exceptions": "Report Exceptions Summary"}
+
 CLOCK_MSG_IDS = {"332060": "a node acts as a clock with no clock assignment",
                  "332142": "no user base clocks: the analyser made default 1 GHz clocks",
                  "332012": "no SDC file was read"}
@@ -184,13 +186,16 @@ def constraint_findings(d: Path, top: str, sta_rpt: str | None, sdc: str) -> dic
     warns = R.messages(sta_rpt, "Warning")
     found[HONOURED] = list(dict.fromkeys(f"design.sdc: {m['id']} {m['text']}: correct the name in the SDC, or remove the command" for m in warns if m["id"] in IGNORED_SDC_IDS))
     cmds = R.sdc_commands(sdc)
-    for m in warns:
-        if m["id"] == SKEW_DROPPED_ID:
-            found[BOUNDS_KEPT].append(f"design.sdc: {m['text']} A set_false_path or set_clock_groups over the same registers removes a skew bound: "
+    # 332182 is written by whichever tool meets it: on the seeded fault it is in map.rpt and not in sta.rpt
+    dropped = dict.fromkeys(m["text"] for rep in ("map", "fit", "sta") for m in R.messages(_read(d, f"{top}.{rep}.rpt") or "", "Warning") if m["id"] == SKEW_DROPPED_ID)
+    for text in dropped:
+        found[BOUNDS_KEPT].append(f"design.sdc: {text} A set_false_path or set_clock_groups over the same registers removes a skew bound: "
                                       "delete the cut, or delete the bound if the path needs none")
     done = _read(d, "constraint_checks.txt")
     reports = {n: _read(d, f"{n}.rpt") for n in ("max_skew", "net_delay", "exceptions")}
     missing = [f"{n}.rpt" for n, t in reports.items() if t is None]
+    # a report is read only if it holds its table or says it has nothing: an empty or cut-off file is a missing one
+    missing += [f"{n}.rpt" for n, t in reports.items() if t is not None and not R.report_complete(t, REPORT_TITLES[n])]
     if done is None or not done.rstrip().endswith("END") or missing:
         why = "the post-fit constraint reports are missing or incomplete (" + (", ".join(missing) or "no END line in constraint_checks.txt") + "): rebuild"
         found[BOUNDS_MET].append(why)
@@ -208,7 +213,11 @@ def constraint_findings(d: Path, top: str, sta_rpt: str | None, sdc: str) -> dic
             if not rows and any(c.startswith(cmd + " ") for c in cmds) and not found[BOUNDS_KEPT] and not found[HONOURED]:
                 found[BOUNDS_MET].append(f"design.sdc: {cmd} is in the SDC and the analyser reported no result for it: it judges nothing")
         cuts = [c for c in cmds if c.startswith("set_clock_groups") or (c.startswith("set_false_path") and re.search(r"-(from|to|through)\s+\[\s*get_(?!ports)", c))]
-        for e in R.parse_exceptions(reports["exceptions"]):
+        rows_e = R.parse_exceptions(reports["exceptions"])
+        for cmd in ("set_max_delay", "set_min_delay"):
+            if any(c.startswith(cmd + " ") for c in cmds) and not any(e["command"] == cmd for e in rows_e) and not found[HONOURED]:
+                found[BOUNDS_KEPT].append(f"design.sdc: {cmd} is in the SDC and report_exceptions does not list it: check its names, or remove it")
+        for e in rows_e:
             if e["command"] not in ("set_max_delay", "set_min_delay"):
                 continue
             st = e["status"].lower()

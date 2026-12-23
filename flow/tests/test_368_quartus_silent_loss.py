@@ -26,7 +26,7 @@ FAULTS = ROOT / "flow" / "quartus" / "proof" / "faults"
 
 
 def _table(title: str, head: list[str], *rows: list[str]) -> str:
-    return "\n".join([f"; {title} ;", "; " + " ; ".join(head) + " ;", *("; " + " ; ".join(r) + " ;" for r in rows), "+---+"]) + "\n"
+    return "\n".join(["+---+", f"; {title} ;", "+---+", "; " + " ; ".join(head) + " ;", "+---+", *("; " + " ; ".join(r) + " ;" for r in rows), "+---+"]) + "\n"
 
 
 EXC_HEAD = ["Status", "Exception Command", "From", "To", "Value"]
@@ -71,6 +71,31 @@ def test_an_ignored_constraint_fails_and_names_the_line(tmp_path, line):
     r = _build(tmp_path, sta_extra=line)
     assert _failed(r) == {QG.HONOURED}
     assert "design.sdc(7)" in _text(r, QG.HONOURED)
+
+
+@pytest.mark.parametrize("name", ["max_skew", "net_delay", "exceptions"])
+@pytest.mark.parametrize("text", ["", "garbage\n", "; Report Max Skew ;\n", "+---+\n; Net Delay ;\n+---+\n; Name ; Slack ;\n"])
+def test_an_empty_or_cut_off_report_is_not_a_pass(tmp_path, name, text):
+    r = _build(tmp_path, **{name: text})
+    assert {QG.BOUNDS_MET, QG.BOUNDS_KEPT} <= _failed(r)
+
+
+def test_a_delay_bound_the_analyser_does_not_list_fails(tmp_path):
+    r = _build(tmp_path, sdc="set_max_delay -from [get_registers {a}] -to [get_registers {b}] 5\n")
+    assert _failed(r) == {QG.BOUNDS_KEPT}
+
+
+def test_one_of_two_skew_bounds_cut_is_found_from_the_map_report(tmp_path):
+    r = _build(tmp_path, sdc="set_max_skew -from [get_registers {a}] -to [get_registers {b}] 5\nset_max_skew -from [get_registers {c}] -to [get_registers {d}] 5\n",
+               map_extra='Warning (332182): No path is found satisfying assignment "set_max_skew -from [get_registers {c}] -to [get_registers {d}] 5.000 ". This assignment will be ignored.',
+               max_skew=_table("Report Max Skew", SKEW_HEAD, ["set_max_skew", "4.000", "5.000", "1.000", "[get_registers {a}]", "[get_registers {b}]"]))
+    assert _failed(r) == {QG.BOUNDS_KEPT}
+
+
+def test_the_repair_instruction_is_not_cut_off():
+    long = "design.sdc: " + "x" * 330 + " delete the cut, or the bound"
+    why = ST._quartus_why({}, {"findings": {QG.BOUNDS_KEPT: [long]}}, QG.BOUNDS_KEPT)
+    assert "delete the cut, or the bound" in why
 
 
 def test_a_violated_skew_bound_fails_and_names_the_crossing(tmp_path):

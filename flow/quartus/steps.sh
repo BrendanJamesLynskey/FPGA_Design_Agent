@@ -22,5 +22,5 @@ fi
 [ "$stop" = synth ] && exit 0
 "$B/quartus_fit" "$top" && "$B/quartus_asm" "$top" && "$B/quartus_sta" "$top" || exit $?
 # brief 368: the reports the gates on skew, net delay and cut bounds read. It never stops the build: without its END line those gates fail.
-"$B/quartus_sta" -t "$HERE/constraint_checks.tcl" "$top" || echo "steps: the constraint reports failed; their gates fail"
+timeout -k 10 600 "$B/quartus_sta" -t "$HERE/constraint_checks.tcl" "$top" || echo "steps: the constraint reports failed; their gates fail"
 exit 0

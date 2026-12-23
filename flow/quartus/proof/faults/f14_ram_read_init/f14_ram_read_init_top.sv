@@ -8,10 +8,11 @@ module f14_ram_read_init_top (
     logic [7:0] rd_q = 8'hFF;                       // the read register is meant to start at all ones
     logic [7:0] ra = '0;
     logic [9:0] s1 = '0, s2 = '0;
-    initial for (int i = 0; i < 256; i++) mem[i] = 8'(i * 37 + 11);
+    initial for (int i = 0; i < 256; i++) mem[i] = 8'(i);
     always_ff @(posedge MAX10_CLK1_50) begin
         s1 <= SW; s2 <= s1;
-        ra <= ra + 8'(s2[0]);
+        ra <= ra + 1'b1;
+        if (s2[9]) mem[s2[7:0]] <= s2[7:0];
         rd_q <= mem[ra];
     end
     assign LEDR = rd_q;
