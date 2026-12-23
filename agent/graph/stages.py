@@ -281,11 +281,16 @@ def not_judged_lines(ev: dict[str, Any]) -> list[dict[str, str]]:
         return []
     rows = [{"check": k, "why": str(v)} for k, v in (g.get("not_judged") or {}).items()]
     rows += [{"check": r["id"], "why": str(r.get("why_not_run") or "")} for r in (ev.get("standards") or {}).get("rules") or [] if r.get("status") == "not_judged"]
+    br = ev.get("bringup") or {}
+    if not br:
+        rows.append({"check": "board bring-up", "why": "not run: it starts only after a person approves programming this .sof"})
+    elif br.get("pass") is not True:
+        rows.append({"check": "board bring-up", "why": f"did not pass at {br.get('failed_step')}: see the bring-up record"})
     return rows + [
+        {"check": "power and operating conditions on the board", "why": "no power estimate is made on this back end, and its bring-up reads no temperature or voltage"},
         {"check": "debug build (ILA)", "why": "not available: the Quartus back end has no debug build (no Signal Tap variant), so nothing inside the FPGA can be captured"},
         {"check": "resource use against the architecture's prediction", "why": "the predictions are in Vivado's units (LUTs, block RAM tiles); not compared with logic elements and M9K blocks"},
         {"check": "synthesis report rules (RPT-LL-02, RPT-CS-02, RPT-LOG-03)", "why": "they read Vivado's timing, control-set and synthesis reports"},
-        {"check": "board bring-up", "why": "not available: programming this board is not in the flow yet"},
     ]
 
 
