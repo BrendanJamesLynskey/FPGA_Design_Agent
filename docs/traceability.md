@@ -174,6 +174,7 @@ the stage had no visit left. Now:
 - **A reserved visit.** Stage 0 has five visits in all and its own loop four; the fifth is only for a cause another stage sends back (the same rule as stage 2's
   reserved visit, brief 329). If that visit also fails, the stop line names the gate and the ids: `gate customer_reqs: N customer statements still not in the
   spec after the reserved clarify visit (CUST-nn, ...)`.
+- **A visit that only waits for fresh answers is not charged** (brief 360, at most two a run; "Run limits" in [agent.md](agent.md)).
 
 ## Configuration and change record
 

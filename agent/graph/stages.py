@@ -77,6 +77,38 @@ STAGE_VISITS = {0: 5, 2: 6}
 STAGE_RESERVED_VISITS = {0: 1, 2: 1}
 
 
+#: Brief 360: the interview runs inside the stage-0 gate, so an answer that has just arrived has no requirement yet and the visit fails; only the Clarifier's next visit can
+#: link it. Such a visit is not charged against the visit limit, at most this many times a run (an interview that keeps asking still ends). The visit keeps its number and
+#: stays a failed visit in the record; the gate is unchanged, only the count moves.
+UNCHARGED_STAGE0_CAP = 2
+
+
+def not_charged_ids(fail_gates: list, signed_off: bool, errors: list, link_problems: list, gaps: list[dict], fresh: set) -> list[str]:
+    """Brief 360: the ids that make a failed stage-0 visit free of charge, or ``[]`` when it is charged. It is free only when the one failed gate is ``spec_signed``, no
+    question is open, the exit has no other error, and every link problem is a missing link for a statement in ``fresh`` (it joined the ledger during this visit)."""
+    if list(fail_gates) != ["spec_signed"] or not signed_off or errors or not link_problems:
+        return []
+    owed = {g["line"]: g["id"] for g in gaps if g["id"] in fresh and "is declined without a reason" not in g["line"]}
+    if any(p not in owed for p in link_problems):
+        return []
+    return sorted({owed[p] for p in link_problems})
+
+
+def free_visits(records: list[dict] | None, stage: int) -> int:
+    """How many of ``stage``'s current visit count are not charged (brief 360). A record whose count was since restarted (``reset``) no longer subtracts."""
+    return sum(1 for r in records or [] if r["stage"] == stage and not r.get("reset"))
+
+
+def charged_visits(visits: dict, records: list[dict] | None, stage: int) -> int:
+    """The number of ``stage``'s visits that count against its limit: the visits made, less those not charged (brief 360)."""
+    return int(visits.get(str(stage), 0)) - free_visits(records, stage)
+
+
+def reset_not_charged(records: list[dict] | None, stage: int) -> list[dict]:
+    """``stage``'s visit count has restarted (a spec return): its records no longer subtract, and still count against the run's cap."""
+    return [{**r, "reset": True} if r["stage"] == stage else r for r in records or []]
+
+
 def visit_limit(stage: int, run_limits: dict) -> int:
     """How many times ``stage`` may be entered: the run's ``visits_per_stage``, or the stage's own number when larger."""
     base = int(run_limits["visits_per_stage"])

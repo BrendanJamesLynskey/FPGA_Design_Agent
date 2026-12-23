@@ -56,6 +56,7 @@ from agent.graph import ownership
 from agent.graph.snapshot import Snapshots
 from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, SpecError, clock_hz, load_spec, propose_proof, rate_params,
                                      validate)
+from agent.graph.stages import UNCHARGED_STAGE0_CAP, charged_visits, free_visits, not_charged_ids, reset_not_charged
 from agent.graph.stages import FINAL_STAGE, FINAL_STAGE_TURN_RESERVE, MACHINE, RUN_LIMITS, classify, exit_check, failed_gates, route_failure, route_lines, run_turn_cap, visit_limit, entry_limit, visits_after_arch_change, visits_after_route, visits_after_spec_return
 from flow import architecture as arch_mod
 from flow import srcorder
@@ -102,6 +103,7 @@ class State(TypedDict, total=False):
     sig: str            # stage 2: signature of the last failure
     fail_stage: int     # brief 317: the stage whose gate evaluation ``fails`` and ``fail_gates`` come from (``sig`` and ``owners`` are stage 2's only)
     fail_gates: list    # brief 317: declared (an undeclared key a node returns is dropped by LangGraph, so this never reached the state before)
+    not_charged: list   # brief 360: {stage, visit, ids} of each failed visit not charged against the visit limit (at most UNCHARGED_STAGE0_CAP a run)
     repeat: int         # stage 2: consecutive visits with an unchanged signature
     ledger: list        # brief 213 (R2): stage 2, one entry per failed visit (gates, finding, first failing check, files the repair before it changed)
     fp: dict            # brief 213 (R2): fingerprint of the repair roles' files at the last stage-2 gate evaluation
@@ -453,6 +455,39 @@ def _clarify_customer_links(rt: Runtime, summary: dict) -> list[str]:
     except Exception as e:                                       # noqa: BLE001 (a record must never stop the run)
         log_routing_event(rt, "customer_ledger_error", error=f"{type(e).__name__}: {e}"[:300])
         return []
+
+
+def _ledger_ids(rt: Runtime) -> set[str]:
+    """Brief 360: the ids the customer ledger holds now (empty with no ledger). Never raises."""
+    try:
+        from flow import customer_ledger as _cl
+        return {str(e["id"]) for e in (_cl.load_ledger(rt.design) or {}).get("entries") or []}
+    except Exception:                                            # noqa: BLE001 (a record must never stop the run)
+        return set()
+
+
+def _visit_charge(rt: Runtime, state: State, ev: dict, fail_gates: list, links: dict | None, stop: str) -> dict:
+    """Brief 360: the state update for stage 0's count. ``links`` is what the stage-0 exit saw: ``known`` (the ledger ids before the interview), ``errors`` (its other
+    errors) and ``problems`` (its link problems). A gate run again for the same visit (a reviewer's hand edit) is judged again, so an earlier mark for it goes first."""
+    visit = int((state.get("visits") or {}).get("0", 0))
+    before = state.get("not_charged") or []
+    records = [r for r in before if not (r["stage"] == 0 and r["visit"] == visit and not r.get("reset"))]
+    ids: list[str] = []
+    if links and visit and not stop and len(records) < UNCHARGED_STAGE0_CAP:
+        try:
+            from flow import customer_ledger as _cl
+            ids = not_charged_ids(fail_gates, bool(ev.get("signed_off")), links["errors"], links["problems"], _cl.link_gaps_for_design(rt.design), _ledger_ids(rt) - links["known"])
+        except Exception as e:                                   # noqa: BLE001 (when in doubt the visit is charged)
+            log_routing_event(rt, "customer_ledger_error", error=f"{type(e).__name__}: {e}"[:300])
+    if ids:
+        records = [*records, {"stage": 0, "visit": visit, "ids": ids}]
+        log_routing_event(rt, "visit_not_charged", n=0, ids=ids, count=len(records), cap=UNCHARGED_STAGE0_CAP)
+    return {"not_charged": records} if records != before else {}
+
+
+def _not_charged_record(state: State, n: int, visit: int | None) -> dict | None:
+    """Brief 360: the record that marks this visit of stage ``n`` as not charged, or ``None``."""
+    return next((r for r in state.get("not_charged") or [] if r["stage"] == n and r["visit"] == visit and not r.get("reset")), None)
 
 
 OWED_NOTE_LIMIT = 9000
@@ -1686,8 +1721,13 @@ def node_work(state: State) -> dict:
     visits = dict(state.get("visits") or {})
     visits[str(n)] = visits.get(str(n), 0) + 1
     limit = entry_limit(n, rt.cfg.run_limits, entered_by_route(state, n))      # brief 329 (C): stage 2's last visit is for a cause another stage sends back
-    if visits[str(n)] > limit:
+    if charged_visits(visits, state.get("not_charged"), n) > limit:     # brief 360: a visit not charged does not count
         why, detail = stop_diagnosis(n, limit, state)         # brief 82P6 (P3): say which gate, which role, which assertion
+        free = free_visits(state.get("not_charged"), n)
+        if free:                                              # brief 360: the stop states both numbers
+            made = visits[str(n)] - 1
+            why = why.replace(f"visited more than {limit} times", f"visited more than {limit} times (plus {free} not charged, {made} visits made in all)", 1)
+            detail = {**detail, "visits_made": made, "visits_not_charged": free}
         return {"visits": visits, "stop": why, "stop_detail": detail}
     rt.route_reasons = None
     if rt.streak is None:                              # brief 214: consecutive visits that began from the same failure, per stage (routing escalation, k-way trigger)
@@ -2799,6 +2839,7 @@ def _node_gate(state: State) -> dict:
     detail: list[str] = []
     hw_ok = False
     bus_snap: str | None = None
+    links: dict | None = None                            # brief 360: stage 0's link check, for the visit's charge
     rc = reverify_built(rt, state, n)                    # brief 316 (review 315 F1): RTL changed after the last passing stage 2 gate is checked again first
     if rc is not None and not rc["ok"]:                  # no build and no later gate on a design that no longer passes stage 2's checks
         o2: dict[str, Any] = {}
@@ -2869,6 +2910,7 @@ def _node_gate(state: State) -> dict:
                 ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, False, errs
                 detail.append("[spec.yaml] " + "; ".join(errs))
             else:
+                known = _ledger_ids(rt)                          # brief 360: before the interview, so an answer that joins below is this visit's
                 spec, summary = _interview(rt, spec, state)
                 out["interview"] = summary
                 if summary.get("requirements_stop"):                  # brief 210: standard/strict: a question that must be resolved is not
@@ -2885,6 +2927,7 @@ def _node_gate(state: State) -> dict:
                 log_routing_event(rt, "clarify_constants_check", findings=[f["code"] for f in cf], failed=bool(cf))
                 errs += ["[interview] unconfirmed variable: " + u for u in summary.get("unconfirmed") or []]      # brief 194: no run leaves the interview with one
                 cust = _clarify_customer_links(rt, summary)        # brief 339: the answers join the customer ledger now, and the exit names what the spec does not account for
+                links = {"known": known, "errors": errs, "problems": cust}
                 ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, not spec.get("open_questions"), errs + cust
                 if errs:
                     detail.append("[spec.yaml] " + "; ".join(errs))
@@ -3066,6 +3109,8 @@ def _node_gate(state: State) -> dict:
     if n == 9:
         ok, fails = bus_accept_bitstream(rt, ok, fails)                  # brief 265: no bitstream without a passing verification of its own snapshot
     fail_gates = [] if ok else failed_gates(checked, ev)       # brief 246: the names of the gates that failed, for the failure signature (brief 214's escalation streak)
+    if n == 0:                                                 # brief 360: the gate has decided; only the count moves
+        out.update(_visit_charge(rt, state, ev, fail_gates, links, out.get("stop", "")))
     if n == 2 and ok and (ev.get("spec_test") or {}).get("blocks"):      # 08f: the independent bench failed and triage blamed the design
         ok, fails = False, ["spec test: an independent bench written from the request alone fails against the design"]
     if n == 2 and ok and "R3" in rt.cfg.arms:   # brief 213 (R3): the fresh-stimulus regrade of a design every gate accepted
@@ -3209,6 +3254,7 @@ def node_review(state: State) -> dict:
     hist.append({"n": n, "stage": st.name, "page": str(page), "passed": passed, "approval": decision,
                  "snapshot": snap["commit"], "visit": info["visits"], "used": dict(rt.meter.stage),
                  **({"gated": False} if ungated else {}),
+                 **({"charged": False, "not_charged_ids": mark["ids"]} if not passed and not ungated and (mark := _not_charged_record(state, n, info["visits"])) else {}),
                  **({"fails": [str(f)[:300] for f in (state.get("fails") or [])[:6]], "fail_gates": [str(g) for g in (state.get("fail_gates") or [])]}
                     if not passed and not ungated else {})})   # brief 234; brief 317: the names of the failed gates, for gates_last
     if n >= 2:                                    # brief 53: refresh the matrix with this stage's evidence for the index
@@ -3507,7 +3553,9 @@ def node_advance(state: State) -> dict:
     """The safe point (brief 182): mid-run requests (``agent request``) are applied here and nowhere else, then the stage machine's own rule."""
     from agent.graph import requests as rq
     rt, n = _rt(state), state["stage"]
-    _run_event(rt, "stage_end", MACHINE[n].name, n=n, visit=(state.get("visits") or {}).get(str(n)), passed=not state.get("fails") and not state.get("stop"))
+    visit = (state.get("visits") or {}).get(str(n))
+    _run_event(rt, "stage_end", MACHINE[n].name, n=n, visit=visit, passed=not state.get("fails") and not state.get("stop"),
+               **({"charged": False} if _not_charged_record(state, n, visit) else {}))
     generate_documents(rt, state, n)
     return rq.safe_point(rt, state, _advance_core)
 
@@ -3516,16 +3564,17 @@ def route_exhausted_stop(rt: Runtime, n: int, target: int, cause: str | None, ro
     """Brief 317 (review 315 F4): the failure of stage ``n`` belongs to stage ``target``, whose visits are all used. Entering it would be refused before any gate ran
     (310 p6 r3), so the run stops here instead, with the cause named: which stage failed, which stage owns the cause, the owner's lines and the others."""
     lim = visit_limit(target, rt.cfg.run_limits)
-    used = int(visits.get(str(target), 0))
+    used = charged_visits(visits, state.get("not_charged"), target)      # brief 360
+    free = free_visits(state.get("not_charged"), target)
     own = [r["line"] for r in rows if r["target"] == target]
     rest = [r["line"] for r in rows if r["target"] != target]
     tname = MACHINE[target].name
-    why = (f"stage {n} {MACHINE[n].name} failed; the cause belongs to stage {target} {tname}, which has no visits left ({used} of {lim} used); "
+    why = (f"stage {n} {MACHINE[n].name} failed; the cause belongs to stage {target} {tname}, which has no visits left ({used} of {lim} used" + (f"; {free} more not charged" if free else "") + "); "
            f"owner's failing line: {own[0][:200] if own else 'none recorded'}" + (f"; {len(own) - 1} more of its lines" if len(own) > 1 else "")
            + (f"; {len(rest)} other lines are with stage {n}" if rest else ""))
     upd: dict[str, Any] = {"visits": visits, "stop": why,
                            "stop_detail": {"kind": "route_exhausted", "cause": cause, "from_stage": n, "from_stage_name": MACHINE[n].name, "owner_stage": target,
-                                           "owner_stage_name": tname, "visits_used": used, "limit": lim, "gates": list(state.get("fail_gates") or []),
+                                           "owner_stage_name": tname, "visits_used": used, "limit": lim, **({"visits_not_charged": free} if free else {}), "gates": list(state.get("fail_gates") or []),
                                            "failing_line": own[0][:200] if own else None, "owner_lines": [x[:200] for x in own[:6]],
                                            "other_lines": [x[:200] for x in rest[:6]]}}
     hist = state.get("history") or []
@@ -3569,7 +3618,7 @@ def _advance_core(rt: Runtime, n: int, state: State) -> dict:
             log_routing_event(rt, "const_id_routed_to_spec_yaml_owner", to_stage=0)       # brief 82P6
         old_v = state.get("visits") or {}
         visits = visits_after_route(old_v, n, target)               # brief 234: a loop back re-validates the stages it passes again
-        if target != n and int(visits.get(str(target), 0)) >= visit_limit(target, rt.cfg.run_limits):
+        if target != n and charged_visits(visits, state.get("not_charged"), target) >= visit_limit(target, rt.cfg.run_limits):
             return route_exhausted_stop(rt, n, target, cause, rows, visits, state)      # brief 317: never route to a stage with no visits left
         if visits != old_v:
             log_routing_event(rt, "route_back_fresh_visits", from_stage=n, to_stage=target,
@@ -3667,7 +3716,8 @@ def spec_return_step(rt: Runtime, n: int, state: State) -> dict | None:
         return {"stop": out.stop, "spec_return": rec}
     target = int(out.rewind_to if out.rewind_to is not None else n)
     visits = visits_after_spec_return(state.get("visits") or {}, n, target)
-    return {"stage": target, "visits": visits, "fails": [], "note": out.note, "note_role": "rtl", "owners": out.owners, "spec_return": rec, "sig": "", "repeat": 0}
+    again = {"not_charged": reset_not_charged(state.get("not_charged"), 0)} if target == 0 and state.get("not_charged") else {}   # brief 360: stage 0 counts afresh
+    return {"stage": target, "visits": visits, "fails": [], "note": out.note, "note_role": "rtl", "owners": out.owners, "spec_return": rec, "sig": "", "repeat": 0, **again}
 
 
 UNRESOLVED_STOP = "unresolved: the spec-test verdict is unresolved (not a clean stop)"
@@ -4139,6 +4189,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "review": rt.cfg.review, "stages_visited": [h["n"] for h in hist],
             "loops": sum(1 for a, b in zip(hist, hist[1:]) if b["n"] <= a["n"] and not a.get("rewind")),
             "rewinds": [h["rewind"] for h in hist if h.get("rewind")],
+            **({"visits_not_charged": state["not_charged"]} if state.get("not_charged") else {}),      # brief 360: failed visits the limit did not count
             "tokens": rt.meter.run["tokens"], "cost_usd": rt.meter.run["usd"], "unreported_cost_calls": rt.meter.unreported,
             "token_split": dict(getattr(rt.meter, "split", {})), "budget_scale": getattr(rt.meter, "usd_scale", 1.0), "truncated_calls": getattr(rt.meter, "truncated", 0),       # brief 209b: input / output / cache write / cache read tokens
             "turns": rt.meter.run["turns"], "wall_s": rt.meter.run["seconds"],

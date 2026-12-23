@@ -1,0 +1,19 @@
+# Brief 360: what the replay of 333's 34 runs is expected to show. Written 2026-12-23 05:52:53, before replay.py was first run.
+# Known beforehand (333's public records and the brief): stage-0 visits used were 2 in 10 runs, 3 in 16 and 4 in 7; one run (t2_pdm_vu_r1) used all its visits
+# without passing; the first visit of every run ends with 4 to 21 new answers that have no requirement yet; no later visit leaves an answer from an earlier one unlinked.
+runs: 34
+visit_1_not_charged:           # visit 1 also carries other failures (compound requirements and the like) in some runs
+  at_least: 20
+  at_most: 32
+later_visits_not_charged:      # needs a new question after visit 1 that is the only thing wrong
+  at_most: 4
+runs_with_two_not_charged:
+  at_most: 3
+visits_left_at_the_end:        # of the 4 an own-loop visit may use, after not charging
+  runs_that_gain_a_visit: the runs with a visit not charged, one for one
+t2_pdm_vu_r1:
+  not_charged_at_most: 1
+  note: its stop line is about the register map, which this change does not touch
+gate_replay_verdict_changes: 0
+# flow.gate_replay --expect: the gate does not change, so no verdict is predicted to move (added before the gate replay was run).
+expect: []

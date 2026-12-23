@@ -288,6 +288,9 @@ def stage_map(runs_dir: Path, run_id: str, now: float | None = None) -> dict[str
     cfg = PG._json(rd / "config.json") or {}
     mach = machine(cfg.get("run_limits") if isinstance(cfg.get("run_limits"), dict) else None)
     names = {m["name"]: m["n"] for m in mach}
+    for r in PG._rows(rd / "routing_events.jsonl"):             # brief 360: each visit not charged allows its stage one more entry than the limit
+        if r.get("event") == "visit_not_charged" and r.get("n") in range(len(mach)):
+            mach[r["n"]]["limit"] += 1
     summary = PG._json(rd / "summary.json")
     audit_p = PG._audit_file(rd, cfg.get("name") if isinstance(cfg.get("name"), str) else None)
     events = _trace_events(rd, names, audit_p)
