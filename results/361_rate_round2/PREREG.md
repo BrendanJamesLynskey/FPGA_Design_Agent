@@ -124,6 +124,20 @@ Nulls first. Per design k/3, pilots k/18, development tasks k/16, the whole set 
 
 A rate for real customers; a rate under `standard` or `strict`; anything about the 8 held-out tasks; which of the changes above caused a difference.
 
+## Amendment of 23 December 2026, 14:55: the set is stopped and restarts whole at a new commit
+
+**One run had been made, and its result was known, when the set was stopped.** That was `t1_bcd_updown` r1 at `79b78e766`: its own gates passed, and the hidden tests failed (6 of 11). Stopping after seeing a bad result is a departure from this pre-registration, and **the report must state it near the top**.
+
+**Reason: a fault in fixed flow code, which needs an agent code change.** `widths_note()` in `agent/core/boards.py` (brief 358) tells every role the widths of the board's multi-bit ports "from the board's pin file", and lists `seg: 8 pins`. The pin file has no port called `seg`: it is only a label in `board.yaml`. In the run, the design's top declares `seg[7:0]` instead of the master XDC's `CA` to `CG` and `DP`, which the task's test hooks require; all five failing tests stop on the missing port. That the note led the design to the name is an inference from one run; that the note states a port the board does not have is read from the code. Three of the 16 development tasks use the display (`t1_bcd_updown`, `t1_lfsr_dice`, `t2_sevenseg_marquee`); the first two passed "both" in round 1 as scored again, and two such losses would make a confirmed gain on the key secondary impossible.
+
+**What happens.**
+
+- The run is kept exactly as recorded in [superseded_358_seg_note/](superseded_358_seg_note/). It is published and is **not** part of the restarted round: it enters no count and no pair.
+- Two further runs had been claimed by the lanes (`t1_debounce_bank` r1, `t1_elevator_fsm` r1). Both were still waiting for a slot when they were ended: no agent process started and there is nothing to score.
+- **The whole round restarts from the first task of the queue at a new commit, `t1_bcd_updown` r1 included.** No run made at `79b78e766` is mixed with runs at the new commit.
+- The set, the queue order, the two measures, the tests and the bar **do not change**. Neither does round 1 or its re-score.
+- **New agent commit: to be filled in before the restart.** The prompts pin, and the commit named in `run_one.sh` and `driver.sh`, are confirmed or updated at the same time, and what else differs on the new commit is listed here.
+
 ## Comparison rules (copied word for word; only the writer's session name is removed from the opening paragraph)
 
 ### 333 comparison rules (FF-a): what the success-rate set can and cannot detect
