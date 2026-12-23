@@ -1,11 +1,12 @@
 """ADALM2000 (M2K) through libm2k (brief 30): scope, signal generator, 16-channel logic analyser and pattern generator.
-libm2k is not installed on this PC and the M2K was not connected on 2026-11-11, so this module has NOT been run against
-hardware; the decode and measurement it feeds are tested on synthetic data (logic_decode.py). libm2k's licence is believed
-to be LGPL-2.1 (check before installing; no root: `pip install --user libm2k` if a wheel exists, else build into ~/.local).
+This module has NOT been run against hardware (brief 365 installed libm2k 0.9.1 under the user's home and proved only the
+import and the no-device case; hil/m2k_install.sh). The decode and measurement it feeds are tested on synthetic data
+(logic_decode.py). For listening to a board, use hil/m2k_listen.py, which refuses every output.
 
-Levels (house rules and the M2K data sheet): analogue inputs +-25 V (high-gain +-2.5 V range), 12 bit, 100 MS/s; the
-logic inputs follow the digital supply VDD_DIGITAL set with the power supply (1.8 to 3.3 V): set it to 3.3 V for the Nexys
-(LVCMOS33) before connecting; never connect a signal above the set digital supply. The generator outputs +-5 V.
+Levels (Analog Devices' revision C schematic and HDL; docs/m2k_listen.md): the 16 digital pins are on a Zynq bank with a
+FIXED 3.3 V supply (there is no settable digital supply and the user supplies V+/V- do not change them), each through a
+220 ohm PTC with Schottky clamps to that 3.3 V and ground; input high at least 2.0 V, low at most 0.8 V. Analogue inputs
+about 1 Mohm, +-25 V (high-gain +-2.5 V range), 12 bit, 100 MS/s. The generator outputs +-5 V: never to a 3.3 V pin.
 """
 from __future__ import annotations
 
