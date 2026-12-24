@@ -162,7 +162,7 @@ async def script(turn: Turn, cfg: dict, role: str, stage: str, design: str, rel:
         current = await turn.read("spec.yaml")
         await turn.read("spec.md")
         await turn.call("search_docs", "any", query="UART text console on a soft processor", k=2)
-        await turn.call("load_skill", "any", sections=["interfaces"])
+        await turn.call("load_skill", "any", sections=["spec-reading"])
         await turn.write("spec.yaml", clarify_spec(cfg, current if "requirements:" in current else "", ledger, sub))
         await turn.call("write_file", "refused", path="model.py", content="x = 1\n")
     elif role == "model":
@@ -219,7 +219,7 @@ async def script(turn: Turn, cfg: dict, role: str, stage: str, design: str, rel:
                 await turn.call("board_constraints", "any")
                 await turn.call("check_constraints", "any")
                 await turn.call("build", "any", until="synth")          # one build through the server (the caller holds the slot)
-            await turn.call("report", "any", name="timing")
+            await turn.call("report", "any", name="timing.rpt")
             await turn.call("gates", "any", kind="stages")
             await turn.call("check", "any", scope="auto")
 
