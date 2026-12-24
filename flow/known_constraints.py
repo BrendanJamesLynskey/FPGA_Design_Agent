@@ -270,9 +270,25 @@ def _arg_after(stmt: str, pos: int) -> tuple[str, int]:
     return stmt[pos:j], j
 
 
-def xdc_commands(text: str) -> list[dict[str, Any]]:
+#: brief 379: ``set name [get_ports {...}]`` (one plain get_* call, no variable or nested command in it)
+_SET_OBJECTS = re.compile(r"^\s*set\s+(\w+)\s+(\[\s*get_(?:ports|cells|pins|nets|clocks)\b[^\[\]$]*(?:(?:\{[^{}]*\}|\[[\d*:]+\])[^\[\]$]*)*\])\s*$")
+_SET_OTHER = re.compile(r"^\s*(?:set|lappend|append|unset)\s+(\w+)\b")
+
+
+def _expand(stmt: str, env: dict[str, str]) -> str:
+    """``$name`` and ``${name}`` replaced by what a plain ``set`` gave them; any other variable stays."""
+    return re.sub(r"\$(?:\{(\w+)\}|(\w+))", lambda m: env.get(m.group(1) or m.group(2), m.group(0)), stmt)
+
+
+def _undecided(arg: str) -> bool:
+    """A variable is left where the objects of a command are named, other than inside a get_cells/pins/nets/clocks query."""
+    return "$" in re.sub(r"\[\s*get_(?:cells|pins|nets|clocks)\b(?:[^\[\]]|\[[^\[\]]*\])*\]", "", arg)
+
+
+def xdc_commands(text: str, env: dict[str, str] | None = None) -> list[dict[str, Any]]:
     """Timing commands of an XDC text (continuation lines joined): command, the text, the port patterns each option names."""
     out: list[dict[str, Any]] = []
+    env = {} if env is None else env
     cur = ""
     for raw in text.splitlines():
         line = raw.split("#", 1)[0]
@@ -283,12 +299,25 @@ def xdc_commands(text: str) -> list[dict[str, Any]]:
             cur = line.rstrip()[:-1]
             continue
         for stmt in [x for x in _split_statements(line) if x.strip()]:
+            sm = _SET_OBJECTS.match(stmt)
+            if sm:
+                env[sm.group(1)] = sm.group(2)
+                continue
+            om_set = _SET_OTHER.match(stmt)
+            if om_set:
+                env.pop(om_set.group(1), None)              # set to something this reader does not follow
+            stmt = _expand(stmt, env)
             m = _CMD.match(stmt)
             if not m:
                 continue
             opts: dict[str, list[str]] = {}
+            unknown: set[str] = set()                        # "from"/"to"/"through"/"ports": named through a variable this reader cannot follow
+            if any("$" in a for a in re.findall(r"get_ports\s+(?:-quiet\s+)?(\{[^}]*\}|\"[^\"]*\"|[^\]\s]+)", stmt)) or re.search(r"\s\$\{?\w+\}?\s*$", stmt):
+                unknown.add("ports")
             for om in re.finditer(r"-(from|to|through)\b", stmt):
                 arg, _ = _arg_after(stmt, om.end())
+                if _undecided(arg):
+                    unknown.add(om.group(1))
                 lst = opts.setdefault(om.group(1), [])
                 lst += _port_patterns(arg)
                 if "all_inputs" in arg:
@@ -296,7 +325,7 @@ def xdc_commands(text: str) -> list[dict[str, Any]]:
                 if "all_outputs" in arg:
                     lst.append("@outputs")
             out.append({"cmd": m.group(1).lower(), "text": stmt.strip(), "opts": opts, "ports": _port_patterns(stmt),
-                        "all_in": "all_inputs" in stmt, "all_out": "all_outputs" in stmt})
+                        "all_in": "all_inputs" in stmt, "all_out": "all_outputs" in stmt, "unknown": unknown})
     return out
 
 
@@ -629,8 +658,9 @@ def _known_slow_xdc(ctx: Ctx, xdc: list[tuple[str, str]]) -> str:
     if not k["slow"]:
         return ""
     cmds: list[dict[str, Any]] = []
+    env: dict[str, str] = {}                                  # brief 379: Tcl variables carry across the XDC files, in read order
     for _, t in xdc:
-        cmds += xdc_commands(t)
+        cmds += xdc_commands(t, env)
     clk = board_clock_port(ctx, xdc)
     lines = ["# False paths and 0 ns placeholder delays of ports with no timing relation to any clock (board slow_ports, or the spec's async: true).",
              "# flow/known_constraints.py, brief 230. Read after design.xdc; a port the design's XDC already constrains is left alone.",
@@ -638,6 +668,7 @@ def _known_slow_xdc(ctx: Ctx, xdc: list[tuple[str, str]]) -> str:
              "# ports are listed together and one live port keeps the command in use."]
     delays: dict[str, list[str]] = {"set_input_delay": [], "set_output_delay": []}
     fps: dict[str, list[str]] = {"-from": [], "-to": []}
+    unsure: list[str] = []
     for s in k["slow"]:
         sides = [("set_input_delay", "-from"), ("set_output_delay", "-to")] if s["dir"] == "inout" else \
             [("set_input_delay", "-from") if s["dir"] == "input" else ("set_output_delay", "-to")]
@@ -645,6 +676,14 @@ def _known_slow_xdc(ctx: Ctx, xdc: list[tuple[str, str]]) -> str:
         for dl, side in sides:
             has_delay = any(c["cmd"] == dl and any(_match(p, s["port"]) for p in c["ports"]) for c in cmds)
             has_fp = bool([c for c in cmds if c["cmd"] == "set_false_path" and any(_match(p, s["port"]) for p in c["opts"].get(side[1:], []))])
+            # brief 379: a command of the design that names its objects through an unread variable may already constrain this port: write nothing
+            unsure_dl = not has_delay and any(c["cmd"] == dl and "ports" in c["unknown"] for c in cmds)
+            unsure_fp = not has_fp and any(c["cmd"] == "set_false_path" and c["unknown"] & {side[1:], "through"} for c in cmds)
+            if unsure_dl or unsure_fp:
+                what = " and ".join(w for w, u in (("placeholder delay", unsure_dl), ("false path", unsure_fp)) if u)
+                unsure.append(f"# NOT decided for {s['port']}: no {what} written, the design's XDC names objects through a Tcl variable the flow cannot read "
+                              f"(write get_ports with the names, or constrain {s['port']} in design.xdc)")
+                has_delay, has_fp = has_delay or unsure_dl, has_fp or unsure_fp
             if has_delay and has_fp:
                 continue
             if not wrote:
@@ -662,7 +701,8 @@ def _known_slow_xdc(ctx: Ctx, xdc: list[tuple[str, str]]) -> str:
     for side, refs in fps.items():
         if refs:
             lines.append(f"set_false_path {side} [get_ports {{{' '.join(refs)}}}]")
-    wrote_any = any(delays.values()) or any(fps.values())
+    wrote_any = any(delays.values()) or any(fps.values()) or bool(unsure)
+    lines += unsure
     return "\n".join(lines) + "\n" if wrote_any else ""
 
 
@@ -1125,6 +1165,7 @@ def info_lines(ctx: Ctx, xdc: list[tuple[str, str]] | None = None) -> list[str]:
     plan = clock_group_plan(ctx, xdc)
     for w in plan["written"]:
         out.append(f"written by the flow (known_post.xdc): {w['line']}  (declared {w['kind']}: {w['reason'] or 'no reason given'})")
+    out += [ln[2:] for ln in _known_slow_xdc(ctx, xdc).splitlines() if ln.startswith("# NOT decided")]
     for f in plan["refused"]:
         out.append(f"clock group NOT written for {f['between'][0]} / {f['between'][1]} ({f['kind']}): {f['why']}")
     return out

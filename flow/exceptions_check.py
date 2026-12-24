@@ -45,6 +45,10 @@ cell pattern in them is inside ``*ila_core_inst/...``. Both must hold: the Posit
 of our XDC files, and every ``NAME =~`` pattern of the From/Through/To text names a debug core (``DEBUG_CORE_TOKENS``).
 A row at one of our positions fails as before whatever its text; a row beyond them that names anything else fails.
 
+EXC-IGNORED-FLOW-SLOW-PORT (information only, brief 379): the flow's own slow-port false path (known_post.xdc) reported "Non-existent path": every port it
+names is constant or unconnected, and no edit of the design's XDC removes the flow's line. The entry names the ports (flow/gates.py also records it as a
+warning). The same line in the design's XDC, and any other ignored row of known_post.xdc, still fails.
+
 EXC-IGNORED-XPM-SCOPED (information only, brief 140): when Vivado applies AMD's own scoped XPM constraint files (measured in dbg_xvc, a build with a Debug
 Bridge, an ILA and a PS8: "Project 1-1714: 48 XPM XDC files have been applied"), one row per XPM instance appears after our XDC files, and an instance
 whose first stage has no path, or whose paths our own XDC already covers with an exception (``set_false_path -from`` the SFP input ports), shows as
@@ -251,6 +255,26 @@ def is_flow_pair_bound(row: dict[str, Any], loc: dict[str, Any], flow_keys: set[
         key = (_norm_obj(row.get("From", "")), _norm_obj(row.get("To", "")))
         return key in flow_keys and key not in (design_keys or set()) and _norm_obj(row.get("Through", "")) in ("*", "")
     return loc.get("file") == "known_post.xdc" and (loc.get("text") or "").lstrip().startswith("set_max_delay")
+
+
+_FLOW_SLOW_LINE = re.compile(r"^set_false_path -(from|to) (\[get_ports \{.*\}\])$")
+
+
+def flow_slow_no_path_ports(row: dict[str, Any], loc: dict[str, Any], design_texts: list[str]) -> list[str]:
+    """Brief 379: the ports of an ignored row that is the flow's own slow-port false path (known_post.xdc) with status "Non-existent path": every
+    port it names is constant or unconnected, which no edit of the design's XDC changes. Empty for any other row, and when the design's XDC has
+    the same line (then the row is the design's to fix)."""
+    m = _FLOW_SLOW_LINE.match((loc.get("text") or "").strip())
+    if loc.get("file") != "known_post.xdc" or not m or (row.get("Status") or "").strip() != "Non-existent path":
+        return []
+    col, other = ("From", "To") if m.group(1) == "from" else ("To", "From")
+    if _norm_obj(row.get(col, "")) != _norm_obj(m.group(2)) or _norm_obj(row.get(other, "")) not in ("*", "") or _norm_obj(row.get("Through", "")) not in ("*", ""):
+        return []
+    for text in design_texts:
+        for line in text.splitlines():
+            if _norm_obj(line.split("#", 1)[0]) == _norm_obj(m.group(0)):
+                return []
+    return m.group(2)[len("[get_ports {"):-len("}]")].split()
 
 
 def is_gt_wizard_exception(row: dict[str, Any]) -> bool:
@@ -538,6 +562,14 @@ def evaluate(build_dir: Path, stage: str = "synth", xdc_files: list[Path] | None
                      "vivado": {k: v for k, v in r.items() if k in ("From", "Through", "To", "Setup", "Hold")}})
     ign_gt = [r for r in ign_gt if r not in pair_rows]
     debug_ip |= {r["position"] for r in pair_rows}
+    design_texts = [Path(f).read_text(errors="replace") for f in xdc_files if Path(f).name not in ("known_pre.xdc", "known_post.xdc") and Path(f).is_file()]
+    slow_rows = [(r, p) for r in ign_gt if (p := flow_slow_no_path_ports(r, at(r["position"]), design_texts))]
+    for r, ports in slow_rows:
+        info.append({"rule": "EXC-IGNORED-FLOW-SLOW-PORT", "position": r["position"], "status": r.get("Status"), "file": at(r["position"])["file"],
+                     "line": at(r["position"])["line"], "ports": ports,
+                     "note": f"no timing path to or from {' '.join(ports)}: constant or unconnected. If one of these should be live, it was optimised away"})
+    ign_gt = [r for r in ign_gt if r not in [x for x, _ in slow_rows]]
+    debug_ip |= {r["position"] for r, _ in slow_rows}      # and their coverage-0 entries
     for r in ign_gt:
         fails.append({"rule": "EXC-IGNORED", "position": r["position"], **at(r["position"]),
                       "vivado": {k: v for k, v in r.items() if k not in ("position",)}})

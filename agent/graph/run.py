@@ -46,7 +46,7 @@ from agent.graph import review as rv
 from agent.graph.contract import contract_argv, parse_result
 from agent.graph import specreturn as SR
 from agent.graph.interview import (apply_target_answer, ensure_target_question, apply_async_reset_answer, ensure_async_reset_question, ensure_mtbf_question, apply_mtbf_answer, ensure_pulse_spacing_question, apply_pulse_spacing_answer, Interview, Question, SpecOracle, apply_register_answer, ensure_clock_relation_question, ensure_dma_questions, ensure_protocol_questions, ensure_register_question, ensure_reset_model_question, merge_summaries,
-                                   register_map_errors)
+                                   register_map_errors, register_map_notes)
 from agent.graph.llm import BudgetExceeded, Meter, chat_model
 from agent.graph.roles import ROLES, RoleJail, role_inputs, role_session
 from agent.core.artefacts import check_artefact
@@ -456,6 +456,22 @@ def _clarify_customer_links(rt: Runtime, summary: dict) -> list[str]:
     except Exception as e:                                       # noqa: BLE001 (a record must never stop the run)
         log_routing_event(rt, "customer_ledger_error", error=f"{type(e).__name__}: {e}"[:300])
         return []
+
+
+def _judged_before_interview(rt: Runtime, spec: dict, ev: dict) -> list[str]:
+    """Brief 379: what else the stage-0 exit can judge when the register map stops the visit before the interview: the requirements' wording,
+    the constants and the customer links already in the ledger. The interview's own findings (unconfirmed variables, proof methods) need it."""
+    errs = requirement_quality_errors(spec)
+    cf = spec_constants_findings(rt)
+    errs += ["constants " + f"{f['code']} {f['where']}: {f['message']}" for f in cf]
+    ev["spec_constants"] = {"findings": cf}
+    if _customer_checks_apply(rt):
+        try:
+            from flow import customer_ledger as _cl
+            errs += _cl.link_problems_for_design(rt.design)
+        except Exception as e:                                       # noqa: BLE001 (a record must never stop the run)
+            log_routing_event(rt, "customer_ledger_error", error=f"{type(e).__name__}: {e}"[:300])
+    return errs
 
 
 OWED_NOTE_LIMIT = 9000
@@ -2987,6 +3003,7 @@ def _node_gate(state: State) -> dict:
             spec, _ar = ensure_async_reset_question(req, spec)       # brief 246: an async reset on internal registers is asked once, with its cost; default synchronous
             errs = register_map_errors(req, spec)           # 07a2 fix 1: ask for the register map before the interview
             if errs:
+                errs += _judged_before_interview(rt, spec, ev)          # brief 379: every fault visible now, not one kind per visit
                 ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, False, errs
                 detail.append("[spec.yaml] " + "; ".join(errs))
             else:
@@ -3000,6 +3017,10 @@ def _node_gate(state: State) -> dict:
                     if rsum.get("requirements_stop"):
                         out["stop"] = rsum["requirements_stop"]
                 errs = validate(spec) + requirement_quality_errors(spec) + register_map_errors(req, spec)   # brief 53
+                unread = register_map_notes(spec)                  # brief 379: information, never a failure
+                if unread:
+                    ev["register_map_notes"] = unread
+                    log_routing_event(rt, "clarify_register_line_unread", notes=unread)
                 cf = spec_constants_findings(rt)                   # brief 82P6: spec.yaml against the derived constants, at the clarify exit
                 errs += ["constants " + f"{f['code']} {f['where']}: {f['message']}" for f in cf]
                 ev["spec_constants"] = {"findings": cf}
