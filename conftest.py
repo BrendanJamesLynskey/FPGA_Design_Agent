@@ -116,7 +116,10 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
 
 @pytest.fixture(scope="session")
 def _sandbox_image() -> bool:
-    from agent.core.runner import container_available
+    try:
+        from agent.core.runner import container_available
+    except ImportError:          # a CI job without the agent's packages: no test of a run there
+        return True
     return container_available()
 
 

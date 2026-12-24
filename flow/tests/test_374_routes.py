@@ -2,6 +2,9 @@
 process, under the suite's access-gate bypass). Needs the sandbox images; skips without them."""
 import pytest
 
+pytest.importorskip("jsonschema")          # the agent's packages: some CI jobs collect flow/tests without them
+pytest.importorskip("mcp")
+
 from agent.core.runner import SIM_IMAGE, SIM_IMAGE_VHDL, container_available
 from flow.tests import soc_leak_probe as P
 

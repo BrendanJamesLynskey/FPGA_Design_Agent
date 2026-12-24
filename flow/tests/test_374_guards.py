@@ -4,6 +4,9 @@ from pathlib import Path
 
 import pytest
 
+pytest.importorskip("jsonschema")          # the agent's packages: some CI jobs collect flow/tests without them
+pytest.importorskip("mcp")
+
 from agent.claude_code_arm import arm
 from agent.core import runner as rn
 from agent.core.session import ROOT
@@ -127,7 +130,7 @@ def test_the_records_come_from_the_streams(tmp_path):
     assert sum(info["token_split"].values()) == info["tokens"]["input"] + info["tokens"]["output"]
     (tmp_path / "claude_code").mkdir()
     (tmp_path / "claude_code" / "001.jsonl").write_text("\n".join(_stream(tmp_path)) + "\n")
-    (tmp_path / "claude_code_calls.jsonl").write_text(json.dumps({"tag": "001", "role": "rtl"}) + "\n")
+    (tmp_path / "claude_code_calls.jsonl").write_text(json.dumps({"tag": "001", "role": "rtl", "tokens": {"input": 1, "output": 2}}) + "\n")
     got = arm.usage_from_streams(tmp_path)
     assert got["tools_by_role"] == {"rtl": {"lint": 2}} and got["token_split"]["cache_read"] == 7
 
