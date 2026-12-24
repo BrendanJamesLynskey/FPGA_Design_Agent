@@ -35,7 +35,7 @@ from agent.core.artefacts import check_artefact
 from agent.core.registry import MAX_OUTPUT, clip, tool
 from agent.core.security import FLASH_WORDS, SecurityError
 from agent.core.session import STAGES, Session
-from flow import lint_vector, srcorder, vhdl
+from flow import design_guard, lint_vector, srcorder, vhdl
 
 PY = sys.executable
 _ID = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
@@ -182,7 +182,10 @@ def load_build_cfg(s: Session) -> dict[str, Any]:
     if s.jail.policy is not None:                    # brief 102: the whole design is always built: no component may be dropped
         s.jail.policy.check_build(cfg)
     from flow.softcpu import agent as soc_guard
-    if soc_guard.is_guarded(s.design) and (bad := soc_guard.source_refusals(cfg, s.root, s.design)):     # brief 337B3
+    bad = design_guard.source_refusals(cfg, s.root, s.design)                                       # brief 374: every design
+    if soc_guard.is_guarded(s.design):                                                              # brief 337B3: stricter still
+        bad += soc_guard.source_refusals(cfg, s.root, s.design)
+    if bad:
         raise SecurityError("build-yaml", "; ".join(bad[:5]))
     if cfg.get("probes"):
         p = (s.root / cfg["probes"]).resolve()
@@ -208,12 +211,24 @@ def scan_sources(s: Session, *, python: bool, hdl: bool) -> list[str]:
         bad += soc_agent.link_refusals(s.design)
         if (cfg := soc_agent.build_cfg(s.design)) is not None:
             bad += soc_agent.source_refusals(cfg, s.root, s.design)
+    if hdl:                                              # brief 374: every design: no link, include or string that leaves it
+        bad += design_guard.link_refusals(s.root, s.design)
+        cfg_file = s.design / "build.yaml"
+        if cfg_file.is_file():
+            try:
+                raw = yaml.safe_load(cfg_file.read_text())
+            except yaml.YAMLError:
+                raw = None                               # load_build_cfg refuses it
+            if isinstance(raw, dict):
+                bad += design_guard.source_refusals(raw, s.root, s.design)
     for p in sorted(s.design.rglob("*")):
         if not p.is_file() or "build" in p.relative_to(s.design).parts[:1]:
             continue
         rel = p.relative_to(s.design)
         if guarded:
             bad += soc_agent.outside_reads(rel.as_posix(), p.read_text(errors="replace"), s.root, s.design)
+        if hdl and p.suffix.lower() in design_guard.HDL_SUFFIXES:
+            bad += design_guard.hdl_refusals(rel.as_posix(), p.read_text(errors="replace"), s.root, s.design)
         if hdl and p.suffix in (".sv", ".v", ".svh", ".vh"):
             for n, line in enumerate(p.read_text(errors="replace").splitlines(), 1):
                 if _SV_BAD.search(line.split("//", 1)[0]):
@@ -1069,6 +1084,8 @@ def con_files(s: Session, cfg: dict) -> list[Path]:
       {"kind": {"type": "string", "enum": ["stages", "verif", "bringup_ready", "standards", "architecture"]},
        "variant": {"type": "string", "enum": ["base", "ila"]}})
 def gates(s: Session, kind: str = "stages", variant: str = "base") -> dict:
+    if kind == "standards":
+        _refuse_on_scan(s, python=False, hdl=True)       # brief 374
     if kind in ("standards", "architecture"):
         out = s.design / "build" / f"{kind}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -1308,6 +1325,7 @@ def check(s: Session, names: list[str] | None = None, scope: str = "auto", level
     """Brief 71: one tool over the check registry. The lint check calls the ``lint`` tool unchanged; the checker scripts
     and the one Vivado session go through the session's runner (fixed argv, memory-capped Vivado)."""
     from flow import checks as C
+    _refuse_on_scan(s, python=False, hdl=True)           # brief 374: the checks' tools read the HDL, some on the host
     names = list(names or ["all"])
     if quartus_board(s):                                 # brief 352: no Vivado session, no Vivado report; what is left out is said
         keep = [n for n in (QUARTUS_CHECKS if "all" in names else names) if n in QUARTUS_CHECKS and n in C.CHECKS]

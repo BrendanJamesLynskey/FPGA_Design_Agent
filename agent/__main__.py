@@ -335,6 +335,7 @@ def config_from_json(c: dict):
                   docs=c.get("docs", "off") or "off",                                            # brief 68 C
                   coverage_loop=c.get("coverage_loop", "off") or "off", req_sva=c.get("req_sva", "off") or "off",   # brief 218
                   readiness=c.get("readiness", "off") or "off", readiness_limits=dict(_literal(c.get("readiness_limits")) or {}),   # brief 227
+                  graded_paths=tuple(_literal(c.get("graded_paths")) or ()),
                   spec_return=c.get("spec_return", "off") or "off", spec_return_cap=int(c.get("spec_return_cap") or 3), spec_return_calls=int(c.get("spec_return_calls") or 12),   # brief 229
                   soak=c.get("soak", "off") or "off",       # brief 259
                   concurrency=c.get("concurrency", "off") or "off",       # brief 265
@@ -675,6 +676,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--review", choices=["on", "off"], default="off", help="on: pause for a person's decision after every stage")
     r.add_argument("--model", default="openai/gpt-6-luna", help="the OpenRouter model of the default endpoint (see `models show` for every purpose)")
     r.add_argument("--hidden-spec", type=Path, help="the full spec an interview oracle answers from (evaluation runs)")
+    r.add_argument("--graded-path", action="append", default=[], help="a folder that grades this task (repeatable); the run does not start if one is inside the tree it runs from")
     r.add_argument("--stop-after", type=int, metavar="N",
                    help="stop after stage N passes; stages count from 0: 0 clarify, 1 board-and-device-planning, 2 rtl-design-creation, "
                         "3 constraints, 4 synthesis, 5 implementation, 6 timing-closure, 7 power-closure, 8 drc-closure, "
@@ -1068,6 +1070,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      permissions=permission_spec(a, name, ap),                          # brief 222
                      coverage_loop=a.coverage_loop, req_sva=a.req_sva,                   # brief 218
                      readiness=a.readiness, readiness_limits={"max_rounds": a.readiness_rounds, "max_calls": a.readiness_calls},   # brief 227
+                     graded_paths=tuple(a.graded_path),
                      spec_return=a.spec_return, spec_return_cap=a.spec_return_cap, spec_return_calls=a.spec_return_calls,   # brief 229
                      soak=a.soak,                                                         # brief 259
                      soc=a.soc,                                                           # brief 337B2
