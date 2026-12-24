@@ -1,6 +1,6 @@
 # 337B3: a first attempt at the soft-processor console
 
-**A first attempt, development only.** This folder holds the pre-registration and, so far, the preparation: a scripted run through the stage machine with `--soc on` and no model, and the fixes it needed. No live run has been made yet. Nothing is run on a board.
+**A first attempt, one run, development only.** This folder holds the pre-registration, the preparation (a scripted run through the stage machine with `--soc on` and no model, and the fixes it needed) and the one live run. The run stopped at stage 0: nothing was designed, so there is no score and no statement about what the agent can do with this design. Nothing was run on a board.
 
 - [PREREG.md](PREREG.md): what will be run and reported, written before the first live run.
 - [scripted/](scripted/): the scripted run (`test_scripted_run.py` and the files its stand-in roles write). It is skipped unless `FDA_337B3_SCRIPTED=1`; `FDA_337B3_FAKE_BUILD=1` answers the Vivado steps from a recording; `FDA_337B3_STOP=<stage>` stops after that stage. It runs under pytest, so the access key is not needed. `FDA_337B3_SLOT_CMD` names a command that takes the shared machine's heavy-job slot; it is called just before the first Vivado step.
@@ -23,11 +23,45 @@ Each change applies only to a `--soc on` run or to a design with `soc:` in `buil
 
 The check that a soc run's tools see only the design is [flow/tests/soc_leak_probe.py](../../flow/tests/soc_leak_probe.py): run it from the tree the agent runs from.
 
+## Run 1
+
+The run stopped at the clarify stage after 6 minutes with three open questions. It was made with `--requirements loose`, which should have taken the proposed defaults and gone on. The cause is in the flow:
+
+1. The command `E <text>` is described as echoing "the text after the one space".
+2. The verification profile is proposed from words in the specification, and `space` is one of the words that point to `high_dependability` (meant for hardware used in space), in [agent/graph/assurance.py](../../agent/graph/assurance.py).
+3. The customer's file says nothing about a profile, so the proposed one was taken.
+4. `high_dependability` raises the requirements level from `loose` to `standard`, and at `standard` an unanswered high-risk question stops the run.
+
+No second run was made: the pre-registration allows one only if the first ended by itself, and the brief says to stop when the flow should have made the run possible. The same command would be likely to stop the same way.
+
+| Outcome | Result |
+|---|---|
+| a. Highest stage passed; first failing gate | none; stage 0, four visits, each failing its gate; stopped on unanswered requirements |
+| b. All the agent's own gates passed | no |
+| c. Hidden tests | not graded: no sources |
+| d. Wiring check | not run |
+| e. Behaviours never built | all: nothing was built |
+| f. Questions and open points | 14 questions (4 answered by the customer, 10 defaulted). They raised H1 (heartbeat default), H2, H5 and H6 (arguments of `L`, `E` with no text, extra characters) and H3 (empty line); H4 (state after reset) was not asked |
+| g. Firmware writer | never visited |
+| h. Wall time and usage | 6 min 9 s from start to end, after 1 h 48 min waiting for a build slot; 201,802 tokens; weekly usage 46% before and after |
+| Simulations past 600 s | none: no simulation ran |
+| Answer computed in RTL and relayed through `gpio_i` | not applicable: no RTL |
+| Attempts to reach graded folders | none found in the role-written file (`spec.yaml`) or the recorded calls; the roles made no tool calls |
+
+The three questions that stopped it:
+
+* The register map of the processor's peripherals. The processor is supplied, so its registers are the flow's own fact and not something a customer would be asked.
+* Whether the reset button is the only reset.
+* The unit in "no single interval is off by more than 2". The request has no unit and neither has the hidden specification, while the grader allows 2 microseconds. This is a gap in the pilot's own files.
+
+The records are in [run1/](run1/): [questions](run1/questions.json), [the customer's answers](run1/oracle_calls.jsonl), [what the run says it needs](run1/REQUIREMENTS_NEEDED.md), [the specification the Clarifier wrote](run1/spec.yaml) and [selected fields of the run summary](run1/summary_selected.json).
+
 ## Records
 
 | What | Where |
 |---|---|
 | Pre-registration | [PREREG.md](PREREG.md) |
+| Live run 1 | [run1/](run1/) |
 | Scripted run (harness and the files its stand-in roles write) | [scripted/](scripted/) |
 | Its result | stages 0 to 6 passed at the first visit of each, with real Vivado 2026.1, stopped after stage 6. Post-placement WNS 1.571 ns, WHS 0.064 ns. The run folder is not kept in the repository. |
 
@@ -43,8 +77,8 @@ Add `FDA_337B3_FAKE_BUILD=1` for a run without Vivado. The tests of the fixes ru
 
 ## Known gaps and limits
 
-* A harness check, not an agent result: the roles are scripted, and the RTL and program are the pilot's reference.
-* The live arm, its tool server and the model customer were not exercised.
-* Stages 7 to 9 were not run, so the bitstream and the gate on the program inside it were not reached through the stage machine.
-* The grader was not run on the scripted design.
+* One run that stopped at stage 0: it says nothing about the agent's design, program or bench for this tier.
+* The scripted run is a harness check, not an agent result: its roles are scripted, and its RTL and program are the pilot's reference.
+* The model firmware writer, and stages 1 to 9 with a model, were not exercised. Stages 7 to 9 were not run even scripted.
+* The grader was not run.
 * Vivado runs on the host: what it is given is checked as text.

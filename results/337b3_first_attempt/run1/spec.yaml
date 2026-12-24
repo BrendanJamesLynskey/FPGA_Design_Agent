@@ -1,0 +1,654 @@
+name: mbv_console
+title: MicroBlaze V soft-processor console on the Nexys A7-100T
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: mbv_console_top
+clocks:
+- name: CLK100MHZ
+  port: CLK100MHZ
+  frequency_mhz: 100
+  period_ns: 10
+reset:
+  port: CPU_RESETN
+  polarity: active_low
+  synchronous: false
+  asynchronous_input: true
+  note: asynchronous assertion from the button, released synchronously inside the
+    design; UART_RXD_OUT idles high while it is held
+parameters:
+  HEARTBEAT_CYCLES: 50000000
+  CLKS_PER_TICK: 100000
+  BAUD_DIV_CYCLES: 868
+  MAX_LINE_CHARS: 64
+  RX_BUFFER_CHARS: 128
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: clock_100mhz
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: reset_button_active_low
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: usb_uart_data_from_pc
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: usb_uart_data_to_pc
+- name: LED
+  direction: output
+  width: 16
+  board_pin_role: led
+- name: LED16_G
+  direction: output
+  width: 1
+  board_pin_role: rgb_led_16_green
+behaviour:
+  top_level:
+  - The top module mbv_console_top has exactly the ports CLK100MHZ, CPU_RESETN, UART_TXD_IN,
+    UART_RXD_OUT, LED[15:0] and LED16_G.
+  - No switch (SW0 to SW15) is connected to the design.
+  - The build is scripted from source with no GUI step, and the program is initialised
+    in block RAM in the bitstream.
+  serial:
+  - 115200 baud, 8 data bits, no parity, 1 stop bit, no flow control.
+  - UART_RXD_OUT idles high, also while CPU_RESETN is low.
+  lines:
+  - A command line ends with CR (0x0D). LF (0x0A) is ignored wherever it arrives.
+  - Every reply is one line ending CR LF.
+  - A line has at most 64 characters, not counting the CR.
+  - Characters received while the console is busy or replying are buffered and handled
+    in order, up to 128 waiting characters.
+  - An empty line (CR alone) gets no reply.
+  startup:
+  - After reset release the program runs a self-test (RAM pattern, timer running,
+    register read-back) and sends one line "MBVCON 1.0 SELFTEST PASS" or "MBVCON 1.0
+    SELFTEST FAIL".
+  - Nothing else is sent until a command arrives.
+  reset_mid_operation:
+  - Reset at any time, including mid-command or mid-reply, discards a partial line,
+    restarts the uptime at zero and restores the power-up behaviour.
+  commands:
+  - T replies T=<ms>, the whole milliseconds since reset release, decimal, no leading
+    zeros.
+  - L <hex> sets LED[15:0] to the value and replies OK; 1 to 4 hex digits in either
+    case are accepted.
+  - L replies L=<hhhh>, the LED value as four upper-case hex digits.
+  - E <text> replies E=<text>, the text after the one space.
+  - S replies S=PASS or S=FAIL, the self-test result.
+  - The command letter is upper case.
+  - ERR CMD for a line that is not a listed command, ERR ARG for a bad argument, ERR
+    LEN once for a line longer than 64 characters; the console then carries on.
+  - ERR ARG for E with no text (the line 'E' or 'E ').
+  - ERR ARG, with the LEDs unchanged, for L followed by a space and more than 4 digits,
+    a non-hex character, or nothing.
+  - ERR CMD for extra characters after T or S, and for no space after L or E when
+    more characters follow.
+  timer:
+  - A free-running counter derives a 1 ms tick from exactly 100000 board clocks, with
+    no accumulating error.
+  - The tick interrupts the processor; the interrupt handler counts uptime and toggles
+    LED16_G every HEARTBEAT_CYCLES clocks (the request's HEARTBEAT_MS milliseconds).
+registers:
+  map:
+  - offset: '0x00'
+    name: LED_REG
+    access: rw
+    reset: '0x0000'
+    bits: '[15:0] drives LED[15:0]'
+  - offset: '0x04'
+    name: TIMER_CTRL
+    access: rw
+    reset: '0x0'
+    bits: '[0] enable, [1] interrupt enable'
+  - offset: '0x08'
+    name: TIMER_MS
+    access: ro
+    reset: '0x00000000'
+    bits: '[31:0] milliseconds since reset release'
+timing:
+  tick_period_cycles: 100000
+  serial_bit_cycles: 868
+  latency:
+    selftest_line: starts within 10 ms of reset release
+    reply: starts within 10 ms of the CR when nothing else is waiting
+    uptime_error: reading within 2 ms of true time since reset release
+    heartbeat_interval: with HEARTBEAT_CYCLES = 100000 twelve intervals total 1200000
+      cycles within 15 cycles (0.15 us), each single interval within 2 board clock
+      cycles
+    heartbeat_busy_shift: a busy console moves no heartbeat change by more than 5
+      us
+resources_expected:
+  luts: 3000
+  ffs: 3000
+  bram36: 16
+  dsp: 0
+assumptions:
+- text: The processor system is a MicroBlaze V with local block RAM memory, an AXI
+    UART, a timer and a GPIO.
+  reason: the request names these parts and no others.
+- text: The serial divider is 868 board clocks per bit.
+  reason: 100 MHz / 115200 is 868.06, error under 0.01 percent.
+- text: The register map above is the processor's internal peripheral map.
+  reason: the request gives no offsets, so this is a proposal.
+- text: The request's HEARTBEAT_MS is carried as the integer cycle count HEARTBEAT_CYCLES
+    (100000 cycles per ms).
+  reason: timing parameters are integer cycle counts of CLK100MHZ.
+open_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register) of the processor's peripherals, such as LED, timer and uptime?
+  default: LED_REG at 0x00, TIMER_CTRL at 0x04, TIMER_MS at 0x08, each 32 bits wide,
+    as in the registers map.
+  reason: the request names registers and read-back but gives no offsets.
+- question: Is the reset button the only reset, and is the release synchronised inside
+    the design?
+  default: CPU_RESETN is the only reset, asserted asynchronously and released synchronously
+    to CLK100MHZ.
+  reason: the request states active low asynchronous but not the release.
+- question: In "no single interval is off by more than 2", what is the unit?
+  default: 2 board clock cycles (20 ns).
+  reason: the request omits the unit.
+requirements:
+- id: REQ-01
+  text: The bitstream is built from source by a script with no GUI step.
+  proof:
+  - analysis
+  from:
+  - CUST-02
+- id: REQ-02
+  text: The program is held in block RAM that is initialised by the bitstream.
+  proof:
+  - analysis
+  - hardware
+  from:
+  - CUST-02
+- id: REQ-03
+  text: The top module is named mbv_console_top.
+  proof:
+  - analysis
+  from:
+  - CUST-03
+  - CUST-46
+- id: REQ-39
+  text: 'The top module has exactly six port names: CLK100MHZ, CPU_RESETN, UART_TXD_IN,
+    UART_RXD_OUT, LED[15:0], LED16_G.'
+  proof:
+  - analysis
+  from:
+  - CUST-04
+  - CUST-05
+  - CUST-06
+  - CUST-07
+  - CUST-08
+  - CUST-09
+- id: REQ-04
+  text: No switch pin SW0 to SW15 is used in the design constraints or the netlist.
+  proof:
+  - analysis
+  from:
+  - CUST-10
+- id: REQ-05
+  text: The top module has one parameter, HEARTBEAT_CYCLES (the request's HEARTBEAT_MS),
+    an integer count of CLK100MHZ cycles with 100000 cycles per ms.
+  proof:
+  - analysis
+  from:
+  - CUST-11
+- id: REQ-40
+  text: LED16_G changes state every HEARTBEAT_CYCLES clocks (the request's HEARTBEAT_MS
+    milliseconds).
+  proof:
+  - simulation
+  from:
+  - CUST-11
+  - CUST-13
+- id: REQ-06
+  text: The default HEARTBEAT_CYCLES is 50000000, a change of LED16_G every 500 ms.
+  proof:
+  - analysis
+  - hardware
+  from:
+  - CUST-12
+  - CUST-48
+- id: REQ-07
+  text: The serial port runs at 115200 baud, 8 data bits, no parity, 1 stop bit, no
+    flow control.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-08
+  text: UART_RXD_OUT is high at all times while CPU_RESETN is low.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-15
+- id: REQ-09
+  text: A command line ends at CR (0x0D).
+  proof:
+  - simulation
+  from:
+  - CUST-16
+- id: REQ-10
+  text: LF (0x0A) is ignored at any position in a line.
+  proof:
+  - simulation
+  from:
+  - CUST-16
+- id: REQ-11
+  text: Every reply ends with CR LF with no other line break.
+  proof:
+  - simulation
+  from:
+  - CUST-17
+- id: REQ-12
+  text: A reply starts within 10 ms of the CR when no other character is waiting.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-19
+- id: REQ-13
+  text: Up to 128 characters waiting while the design is busy or replying are all
+    handled in the order received.
+  proof:
+  - simulation
+  from:
+  - CUST-21
+- id: REQ-14
+  text: After reset release a self-test runs a RAM pattern, a timer-running check
+    and a register read-back check.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-22
+- id: REQ-15
+  text: On self-test success the line MBVCON 1.0 SELFTEST PASS is sent once.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-22
+  - CUST-23
+- id: REQ-16
+  text: On self-test failure the line MBVCON 1.0 SELFTEST FAIL is sent once.
+  proof:
+  - simulation
+  from:
+  - CUST-22
+  - CUST-24
+- id: REQ-17
+  text: The self-test line starts within 10 ms of the release of reset.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-25
+- id: REQ-18
+  text: No character is sent after the self-test line until a command is received.
+  proof:
+  - simulation
+  from:
+  - CUST-26
+- id: REQ-19
+  text: A reset pressed at any time, including mid-command or mid-reply, restores
+    the power-up behaviour.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-27
+  - CUST-28
+- id: REQ-20
+  text: A reset discards a half-typed line.
+  proof:
+  - simulation
+  from:
+  - CUST-28
+- id: REQ-21
+  text: A reset restarts the uptime from zero.
+  proof:
+  - simulation
+  from:
+  - CUST-28
+- id: REQ-22
+  text: Only the upper-case command letters T, L, E, S are commands.
+  proof:
+  - simulation
+  from:
+  - CUST-29
+- id: REQ-23
+  text: T replies T=<ms> with the whole milliseconds since reset release, in decimal,
+    with no leading zeros.
+  proof:
+  - simulation
+  from:
+  - CUST-31
+- id: REQ-24
+  text: L <hex> sets LED[15:0] to the hexadecimal value.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-32
+- id: REQ-46
+  text: L <hex> with a valid value replies OK.
+  proof:
+  - simulation
+  from:
+  - CUST-32
+- id: REQ-25
+  text: L replies L=<hhhh> with the LED value as four upper-case hex digits.
+  proof:
+  - simulation
+  from:
+  - CUST-33
+- id: REQ-26
+  text: E <text> replies E=<text> with the text after the one space.
+  proof:
+  - simulation
+  from:
+  - CUST-34
+- id: REQ-27
+  text: S replies S=PASS or S=FAIL, equal to the self-test result.
+  proof:
+  - simulation
+  from:
+  - CUST-35
+- id: REQ-28
+  text: A line that is not a listed command gets the reply ERR CMD.
+  proof:
+  - simulation
+  from:
+  - CUST-38
+- id: REQ-29
+  text: A listed command with a bad argument gets the reply ERR ARG.
+  proof:
+  - simulation
+  from:
+  - CUST-39
+- id: REQ-30
+  text: A line longer than 64 characters gets exactly one reply ERR LEN, however long
+    the line is.
+  proof:
+  - simulation
+  from:
+  - CUST-40
+  - CUST-18
+- id: REQ-31
+  text: After each error reply the console replies to the next valid command line
+    with the reply listed for that command.
+  proof:
+  - simulation
+  from:
+  - CUST-36
+- id: REQ-32
+  text: A T reading is within 2 ms of the true time since reset release.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-41
+- id: REQ-33
+  text: The millisecond tick is exactly 100000 cycles of CLK100MHZ with no accumulating
+    error.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-42
+- id: REQ-34
+  text: With the console idle and HEARTBEAT_CYCLES = 100000 (the request's HEARTBEAT_MS
+    = 1), twelve heartbeat intervals total 12 ms within 0.15 microseconds.
+  proof:
+  - simulation
+  from:
+  - CUST-43
+- id: REQ-35
+  text: With HEARTBEAT_CYCLES = 100000, no single heartbeat interval differs from
+    100000 cycles by more than 2 board clock cycles.
+  proof:
+  - simulation
+  from:
+  - CUST-43
+- id: REQ-36
+  text: The heartbeat is toggled by the timer interrupt handler.
+  proof:
+  - simulation
+  - analysis
+  from:
+  - CUST-44
+- id: REQ-37
+  text: A console busy with a command does not stop the heartbeat.
+  proof:
+  - simulation
+  from:
+  - CUST-44
+- id: REQ-38
+  text: A busy console moves no heartbeat change by more than 5 microseconds.
+  proof:
+  - simulation
+  from:
+  - CUST-44
+  - CUST-45
+- id: REQ-41
+  text: The line E with no text, either E alone or E followed by one space, gets the
+    reply ERR ARG.
+  proof:
+  - simulation
+  from:
+  - CUST-51
+  - CUST-52
+- id: REQ-42
+  text: L followed by a space and 1 to 4 hex digits in either case sets the LEDs.
+  proof:
+  - simulation
+  from:
+  - CUST-53
+- id: REQ-45
+  text: L followed by a space and 1 to 4 hex digits in either case gets the reply
+    OK.
+  proof:
+  - simulation
+  from:
+  - CUST-53
+- id: REQ-43
+  text: L followed by a space and more than 4 digits gets the reply ERR ARG with the
+    LEDs unchanged.
+  proof:
+  - simulation
+  from:
+  - CUST-53
+- id: REQ-47
+  text: L followed by a space and a non-hex character gets the reply ERR ARG with
+    the LEDs unchanged.
+  proof:
+  - simulation
+  from:
+  - CUST-53
+- id: REQ-48
+  text: L followed by a space and nothing gets the reply ERR ARG with the LEDs unchanged.
+  proof:
+  - simulation
+  from:
+  - CUST-53
+- id: REQ-44
+  text: Extra characters after T or S get the reply ERR CMD.
+  proof:
+  - simulation
+  from:
+  - CUST-55
+- id: REQ-49
+  text: No space after L or E when more characters follow gets the reply ERR CMD.
+  proof:
+  - simulation
+  from:
+  - CUST-55
+resolved_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register) of the processor's peripherals, such as LED, timer and uptime?
+  answer: LED_REG at 0x00, TIMER_CTRL at 0x04, TIMER_MS at 0x08, each 32 bits wide,
+    as in the registers map.
+  status: defaulted
+  by: oracle
+  default_reason: the request names registers and read-back but gives no offsets.
+  risk: high
+- question: Is the reset button the only reset, and is the release synchronised inside
+    the design?
+  answer: CPU_RESETN is the only reset, asserted asynchronously and released synchronously
+    to CLK100MHZ.
+  status: defaulted
+  by: oracle
+  default_reason: the request states active low asynchronous but not the release.
+  risk: high
+- question: Is mbv_console_top the only top and what are the file names?
+  answer: The top is mbv_console_top. The specification does not say whether it is
+    the only top, and it does not specify any file names, including the RTL path rtl/mbv_console_top.sv
+    and the firmware path fw/console.c.
+  status: answered
+  by: oracle
+  default_reason: the request names the module but no files.
+  risk: low
+- question: What default HEARTBEAT_MS gives the slow, visible blink?
+  answer: 500. The output changes every 500 ms, so it blinks once a second. This confirms
+    the proposed default.
+  status: answered
+  by: oracle
+  default_reason: the request gives no number.
+  risk: medium
+- question: In "no single interval is off by more than 2", what is the unit?
+  answer: 2 board clock cycles (20 ns).
+  status: defaulted
+  by: oracle
+  default_reason: the request omits the unit.
+  risk: high
+- question: What does "E" with no space or no text reply, and what is an L argument
+    error?
+  answer: Not as proposed. The specification does not say that E alone replies "E="
+    (empty text). It says E with no text, whether 'E' or 'E ', is ERR ARG. The proposed
+    default is therefore wrong on E. For L, the specification says 1 to 4 hex digits
+    in either case are accepted, and more than 4 digits, any non-hex character, or
+    nothing after the space is ERR ARG with the LEDs unchanged. That part of the proposed
+    default matches. The proposed rule that a lone T, L or S with extra characters
+    is ERR ARG also conflicts with the specification, which says extra characters
+    after T or S, or no space after L or E, give ERR CMD.
+  status: answered
+  by: oracle
+  default_reason: the request does not define these cases.
+  risk: medium
+- question: Is a line of exactly 64 characters accepted and 65 rejected, and is an
+    empty line (CR only) answered?
+  answer: Partly specified. An empty line (CR alone) gets no reply. The specification
+    says nothing about a 64- or 65-character line limit or about ERR LEN, so whether
+    64 is accepted and 65 rejected is not specified.
+  status: answered
+  by: oracle
+  default_reason: the request says at most 64 but not the empty line.
+  risk: medium
+- question: What is the longest wait for characters, or the highest uptime count?
+  answer: no limit; the console waits until the next character comes, and T counts
+    on until the 32-bit counter wraps.
+  status: defaulted
+  by: oracle
+  default_reason: the request gives no timeout or count limit.
+  risk: medium
+- question: 'The request asks for an asynchronous reset on the design''s own registers.
+    We do not do that by default: AMD recommends synchronous resets (UG949), an asynchronous
+    reset costs timing closure (a recovery/removal check on every register and a reset
+    tree that must be timed), and it overrides our standard (gate STD-RST-01). A reset
+    that arrives asynchronously from the board (a button, a PS reset, an external
+    chip) is fine: we synchronise it at the boundary and every register inside uses
+    a synchronous reset. Do you want asynchronous resets on internal registers anyway?
+    Only an emphatic answer counts: write ''CONFIRM ASYNC RESET: <register names>
+    - <why>''.'
+  answer: 'No. Every register inside uses a synchronous reset; a reset input that
+    is asynchronous to the clock is taken through a reset synchroniser at the top
+    boundary (spec.yaml reset.asynchronous_input: true).'
+  status: defaulted
+  by: oracle
+  default_reason: 'House rule, owner 2026-11-27: a wording in the request alone is
+    not accepted. The confirmation is recorded verbatim in spec.yaml (reset.async_waivers)
+    as the waiver of STD-RST-01 for the named registers.'
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: high_dependability
+  status: defaulted
+  by: oracle
+  default_reason: 'the spec mentions ''space'', which points to high_dependability.
+    measured on the development design: 177 s of checks against 9 s for standard (model
+    time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+- question: Is mbv_console_top the only top and what are the file names?
+  answer: Partly. The spec names the top module as mbv_console_top. It does not say
+    that this is the only top, and it gives no file names or paths, so the proposed
+    rtl/mbv_console_top.sv and fw/console.c are not confirmed.
+  status: answered
+  by: oracle
+  default_reason: the request names the module but no files.
+  risk: low
+- question: What default HEARTBEAT_MS gives the slow, visible blink?
+  answer: 500 ms. The output changes every 500 ms, so it blinks once a second. The
+    spec does not mention HEARTBEAT_CYCLES or a clock frequency, so the cycle count
+    50000000 is not confirmed here.
+  status: answered
+  by: oracle
+  default_reason: the request gives no number.
+  risk: medium
+- question: What is the longest wait for characters, or the highest uptime count?
+  answer: no limit; the console waits until the next character comes, and T counts
+    on until the 32-bit counter wraps.
+  status: defaulted
+  by: oracle
+  default_reason: the request gives no timeout or count limit.
+  risk: medium
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: high_dependability
+dependability:
+- question: 'Which of this design''s blocks of the kind ''memory'' need protection
+    against single-event upsets? Options: ecc (or parity), or none. Name the blocks.'
+  answer: protect with ecc
+  status: defaulted
+- question: 'Which of this design''s blocks of the kind ''state machine'' need protection
+    against single-event upsets? Options: safe_fsm (or watchdog), or none. Name the
+    blocks.'
+  answer: protect with safe_fsm
+  status: defaulted
+- question: 'Which of this design''s blocks of the kind ''counter or register that
+    must not corrupt'' need protection against single-event upsets? Options: tmr,
+    or none. Name the blocks.'
+  answer: do not protect
+  status: defaulted
