@@ -79,7 +79,7 @@ This replaces the last sentence of "Wall time, known before the run". Nothing el
 
 ## Amendment of 24 December 2026, 07:25, before the first live model call
 
-**Code:** commit `821fbfa763b0c0e4079e2964bf7fcdb1c40da351` of this branch. In a `--soc on` run host tools see only the design.
+**Code:** commit `e8595299ab71b655574eb51810336e4d2154cf67` of this branch. In a `--soc on` run host tools see only the design.
 
 **The tree the agent runs from** is a separate worktree (`_worktrees/337b3-run`, detached at that commit) with a sparse checkout that leaves out the graded folders: `hidden`, `ref`, `tests`, `faults` and `cheats` of the pilot, `results/337*`, every `hidden` folder, the `tests` and `ref` folders of the benchmark tasks, and `benchmark/pool`. The command is the one above, run from there.
 
