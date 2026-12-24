@@ -495,6 +495,9 @@ def exit_check(stage: Stage, ev: dict[str, Any]) -> tuple[bool, list[str]]:
         ok, why = portable_stage(ev["portable"])
         if not ok:
             fails += why
+    if stage.n in (1, 2):                                  # brief 382: only a --hier on run has this evidence
+        from agent.graph.hier import gate_lines
+        fails += gate_lines(ev) if stage.n == 2 else gate_lines({"contracts": ev.get("contracts")})
     return not fails, fails
 
 
@@ -516,6 +519,8 @@ def _classify_text(stage: Stage, fails: list[str]) -> str | None:
     """Map one group of gate failure lines to the owning cause, following methodology.md's "Loops back to" column. :func:`classify` calls it per line
     (or per group of lines that only make sense together); it is never given a mixed failure."""
     text = " ".join(fails)
+    if text.startswith("block test: ") or (stage.n == 2 and text.startswith("interface contract: ")):
+        return "rtl"                     # brief 382: the owner is already decided (agent/graph/hier.py); the stage is stage 2's
     if "portable PORT-" in text:
         return "rtl"                     # brief 268: the portable target's rules are the RTL's
     if ":" + _CURRENT in text:

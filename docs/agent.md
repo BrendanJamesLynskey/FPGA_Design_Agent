@@ -300,6 +300,13 @@ Measured on three small designs with planted bugs: [results/261_rtl_given](../re
 
 The Start page offers "Build from a spec", "Verify existing RTL" (requirements and verification on, design off), "Choose services" (three switches) and the managed-project change. Each switch that is off shows a chooser for its artefact (a list built from `inputs/`, never a typed path), a line saying what you supply and what happens, a live line of what the run will do, and a disabled Start button with the reason while a required artefact is missing. The command is built in `navigator/runctl.py` from fields looked up in those lists. The stage map shows a skipped service as `given (locked)`, with the verification label and the findings' counts.
 
+## Hierarchical design and verification (brief 382, `--hier on`, off by default)
+
+With `--hier on` stage 1 also writes `contracts.yaml` (signals, handshake, reset values, stalling, ordering and error behaviour of every interface; the requirements of every
+block), which code checks before any RTL exists. In stage 2 a fourth author writes a bench for each block from the contract alone, each block must pass its bench before the
+whole design is simulated, and protocol monitors generated from the contracts watch every simulation. A broken rule names its owner. It needs all three services,
+SystemVerilog and `--concurrency off`. The method, what it does not check and what was measured: [hier_method.md](hier_method.md).
+
 ## Separation (`agent/graph/roles.py`)
 
 | Sub-agent | Reads | Writes |

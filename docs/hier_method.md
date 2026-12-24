@@ -55,3 +55,39 @@ The architecture approval and change path, `RoleJail`, `run_writing_role`, `flow
   from `spec.yaml`, not reworded; signal semantics are the Designer's.
 - **False refusals** from monitors stricter than the request (for example a payload that may legally change while stalled).
 - **Verifier sight**: it now learns where the block boundaries are (no RTL, and no file it was denied before). The planner should decide this.
+
+# Using it, and what was built
+
+    python -m agent run <spec.md> --name <n> --hier on            # default off
+
+Needs the private prompts `graph/hier/*` (not yet in the pinned knowledge commit, so the switch is refused until the pin moves), all three services,
+SystemVerilog and `--concurrency off`. `python3 flow/contracts.py check designs/<name>` checks a contract by hand.
+
+| Piece | Where |
+|---|---|
+| Contract format, checker, requirement map, packets, monitor generator, ownership of a violation | `flow/contracts.py` |
+| Monitors attached to every simulation; a broken contract fails the run even when every test passes | `flow/cocotb_run.py` |
+| Block bench author, block gate with its cache, routing, gate lines | `agent/graph/hier.py` |
+| Role wall of the block bench author (`blocktests`) | `agent/graph/roles.py` |
+| Contracts frozen with the architecture | `flow/architecture.py` |
+
+Run files, all under the design's `build/hier/`: `on` (the marker), `requirement_map.json` (also in `summary.json`), `block_packet.yaml`, `block_results.json`
+(a block is run again only when its contract slice, requirement texts, bench or sources change), `monitor_log.jsonl`, `run/<block>/` and `sim/`.
+
+## Monitor rules
+
+`reset` (a signal with a reset value holds it from the second clock of reset), `known`, `held` and `payload_stable` (valid_ready, req_ack), `max_stall`,
+`ack_without_req`, `pulse_width`, `width`, and in the whole design `wiring` (the two ends of a block-to-block interface are equal on every clock). Each monitor
+prints an `on` line; a monitor that does not print it fails the run, so silence means "no violation", not "nothing watched". Each rule is reported once per run.
+
+## What is not checked, or not known
+
+- Data values, ordering and error behaviour: the contract records `ordering` and `errors`, no monitor checks them. Only the tests can.
+- `max_stall` counts clocks and is only as true as the bound the Designer wrote.
+- Signals are sampled at the rising edge of each block's one clock: nothing between edges, no falling-edge or DDR interface, no crossing timing.
+- A block is built with its module's default parameters; a design whose behaviour depends on parameters set by `top` is tested alone at the defaults.
+- The block simulation is Icarus only; the whole design runs on Verilator and Icarus as before.
+- The monitors also run inside the mutation run when its copy of the design carries the marker; whether that raises the score has not been measured.
+- `axi4` interfaces get only the rules above for each channel written as its own interface, not an AXI protocol check.
+- No live model has run this. The evidence is a scripted stand-in and planted faults (`agent/tests/test_382_hier_rtl.py`), which show the machinery
+  works, not that a model writes good contracts or block benches, or that runs succeed more often.

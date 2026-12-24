@@ -290,9 +290,15 @@ def resource_failures(rc: dict[str, Any]) -> list[str]:
 
 
 # ---- the approval record (addition 2) ---------------------------------------------------------------------
+def approved_files(design: Path) -> tuple[str, ...]:
+    """What an approval covers and freezes: FILES, and in a ``--hier on`` design (brief 382) the interface contracts."""
+    from flow import contracts
+    return FILES + ((contracts.FILE,) if contracts.is_on(design) else ())
+
+
 def digest(design: Path) -> str:
     h = hashlib.sha256()
-    for n in FILES:
+    for n in approved_files(design):
         p = design / n
         h.update(n.encode() + b"\0" + (p.read_bytes() if p.is_file() else b"") + b"\0")
     return h.hexdigest()
@@ -393,7 +399,7 @@ def change_records(design: Path) -> list[dict[str, Any]]:
 def _keep_copy(design: Path) -> None:
     d = design / _APPROVED_COPY
     d.mkdir(parents=True, exist_ok=True)
-    for n in FILES:
+    for n in approved_files(design):
         if (design / n).is_file():
             (d / n).write_text((design / n).read_text())
 
@@ -404,7 +410,7 @@ def _record_change(design: Path, rec: dict[str, Any]) -> None:
     if not d.is_dir():
         return                                       # the first approval: nothing to change from
     diff: list[str] = []
-    for n in FILES:
+    for n in approved_files(design):
         old = (d / n).read_text().splitlines(keepends=True) if (d / n).is_file() else []
         new = (design / n).read_text().splitlines(keepends=True) if (design / n).is_file() else []
         diff += list(difflib.unified_diff(old, new, f"approved/{n}", f"proposed/{n}"))
