@@ -23,7 +23,7 @@ def _argv():
     d = ROOT / "designs" / "t1_dimmer_counter"
     cr = ContainerRunner(d, ROOT, inner=spy)
     cr.run("simulate", [sys.executable, "-m", "pytest", "-q"], ROOT, {"SIM": "icarus"})
-    cr.run("lint", ["verilator", "--lint-only"], ROOT)
+    cr.run("gates", ["python3", "flow/gates.py"], ROOT)
     return spy.calls, d
 
 
@@ -44,7 +44,7 @@ def test_only_the_design_is_writable_and_nothing_else_is_mounted():
     mounts = [argv[i + 1] for i, a in enumerate(argv) if a == "-v"]
     rw = [m for m in mounts if m.endswith(":rw")]
     assert rw == [f"{d}:{d}:rw"]
-    allowed_ro = {"flow", "shell", "designs/__init__.py"}
+    allowed_ro = {"flow", "shell", "boards", "designs/__init__.py"}
     for m in mounts:
         if m.endswith(":ro"):
             assert any(m.startswith(f"{ROOT}/{a}:") for a in allowed_ro), m
@@ -54,4 +54,4 @@ def test_only_the_design_is_writable_and_nothing_else_is_mounted():
 
 def test_other_kinds_are_not_containerised():
     calls, _ = _argv()
-    assert calls[1][1] == ["verilator", "--lint-only"]
+    assert calls[1][1] == ["python3", "flow/gates.py"]

@@ -197,16 +197,16 @@ def test_formal_is_refused_in_a_soc_run(soc_rt):
 # ---- the live configuration (--verif-level V2, the Claude Code arm) -------------------------------------------------------------
 
 @pytest.mark.parametrize("soc", [True, False])
-def test_the_arms_tool_server_sandboxes_the_bench_in_a_soc_run(soc_rt, soc, monkeypatch):
-    """The Claude Code arm's tool server builds its own session, on the host's runner; a role there can call ``simulate``."""
+def test_the_arms_tool_server_sandboxes_the_bench(soc_rt, soc, monkeypatch):
+    """The Claude Code arm's tool server builds its own session; a role there can call ``simulate``. Every run (brief 374), not only a soc one."""
     from agent.core.runner import ContainerRunner
-    from agent.mcp_server.server import sandbox_soc_run
+    from agent.mcp_server.server import sandbox_session
     if not soc:
         (soc_rt.design / ".soc_run").unlink()
     monkeypatch.setattr(rn, "container_available", lambda *a, **k: True)
     ses = Session(design=soc_rt.design, board="nexys_a7_100t")
-    sandbox_soc_run(ses)
-    assert isinstance(ses.runner, ContainerRunner if soc else LocalRunner)
+    sandbox_session(ses)
+    assert isinstance(ses.runner, ContainerRunner)
 
 
 def test_the_sandbox_of_the_bench_does_not_mount_the_graders_folder(soc_rt):
@@ -283,9 +283,9 @@ def test_no_host_fallback_when_the_sandbox_is_missing(soc_rt, monkeypatch):
     monkeypatch.setattr(rn, "container_available", lambda *a, **k: False)
     with pytest.raises(A.Refused):
         A.host_tool(soc_rt.design, ROOT, "lint", ["verilator", "--version"], 30)
-    from agent.mcp_server.server import sandbox_soc_run
+    from agent.mcp_server.server import sandbox_session
     with pytest.raises(SystemExit):
-        sandbox_soc_run(soc_rt.session)
+        sandbox_session(soc_rt.session)
 
 
 ODD_LINES = [

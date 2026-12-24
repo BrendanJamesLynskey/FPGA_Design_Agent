@@ -158,6 +158,7 @@ class Config:
     req_sva: str = "off"            # brief 218: on = an assertion written from each checkable requirement, back-translated, proved (flow/sva_req.py)
     readiness: str = "off"          # brief 227: on = stage 0 iterates until the requirements are ready (agent/graph/readiness.py), then freezes them
     readiness_limits: dict = field(default_factory=dict)   # brief 227: max_rounds, max_calls, max_questions of the stage-0 stop rule
+    graded_paths: tuple = ()        # brief 374: folders that grade this task; the run does not start if one is inside its tree (flow/design_guard.py)
     spec_return: str = "off"        # brief 229: on = a role may raise a gap report at any stage; a confirmed gap returns to the specification with one question (agent/graph/specreturn.py)
     spec_return_cap: int = 3        # brief 229: spec returns per run; at the cap the run stops with its own reason (exit status 3), never as a stage failure
     spec_return_calls: int = 12     # brief 229: the model calls (checker, amender) spec returns may use per run: their own share
@@ -971,6 +972,10 @@ def run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] =
             tools[r["tool"]] = tools.get(r["tool"], 0) + 1
             if r.get("refused"):
                 refused[str(r.get("rule"))] = refused.get(str(r.get("rule")), 0) + 1
+        called = dict(sorted(Counter(n for e in rt.llm_log[l0:] for n in e.get("tools", [])).items()))
+        if spec["harness"] == "claude_code":       # brief 374: the tool server is another process, so this one's audit is empty: the calls' streams hold them
+            tools, refused = _summed(new_cc, "tools"), _summed(new_cc, "refused")
+            called = dict(tools)
         from agent.models.config import ROLE_PURPOSE
         ent = rt.resolver.entry(ROLE_PURPOSE[model_role(role)], rt.session.stage)
         rec = {"stage": rt.session.stage, "visit": rt.visit, "role": role, "stage_override": base_spec != rt.cfg.role_models()[model_role(role)],
@@ -985,7 +990,7 @@ def run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] =
                "wall_s": round(time.monotonic() - t0, 1),
                "tools": tools, "refused": refused,
                # every tool the model asked for, built-ins of the Deep Agents harness included (the audit sees only ours)
-               "model_tool_calls": dict(sorted(Counter(n for e in rt.llm_log[l0:] for n in e.get("tools", [])).items())), "files_written": sorted(written) if isinstance(written, dict) else [],
+               "model_tool_calls": called, "context_management": context_management(rt.cfg, [spec["harness"]]), "files_written": sorted(written) if isinstance(written, dict) else [],
                # what changed in the design (the Deep Agents Designer writes through its backend and returns nothing)
                "files_changed": sorted(k for k, v in _design_mtimes(rt.design).items() if before.get(k) != v),
                "cost_usd": None if spec["harness"] == "claude_code" else round(rt.meter.run["usd"] - m0["usd"], 6),
@@ -993,6 +998,31 @@ def run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] =
                if spec["harness"] == "claude_code" else None}
         with (rt.run_dir / "role_usage.jsonl").open("a") as f:
             f.write(json.dumps(rec) + "\n")
+
+
+def _summed(rows: list[dict], key: str) -> dict[str, int]:
+    out: Counter = Counter()
+    for r in rows:
+        out.update(r.get(key) or {})
+    return dict(sorted(out.items()))
+
+
+def context_management(cfg: Config, harnesses: list[str]) -> str:
+    """Brief 374: what managed the roles' context. H1 acts on the Deep Agents arm only; Claude Code manages its own."""
+    if harnesses and all(h == "claude_code" for h in harnesses):
+        return "not applicable"
+    name = "H1" if "H1" in cfg.arms else "none"
+    return f"{name} (Deep Agents roles only)" if "claude_code" in harnesses else name
+
+
+def token_split(rt: Runtime) -> dict[str, int]:
+    """The run's tokens by kind: the meter's (model calls made in this process) plus each charged Claude Code call's (from its record)."""
+    out = dict(getattr(rt.meter, "split", {}))
+    for c in _cc_calls(rt):
+        if not c.get("aborted"):
+            for k, v in (c.get("token_split") or {}).items():
+                out[k] = out.get(k, 0) + v
+    return out
 
 
 def _routed_spec(rt: Runtime, role: str, spec: dict, repair: bool) -> tuple[dict, dict]:
@@ -3855,6 +3885,12 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
         cfg.no_shell = True
     if not cfg.no_shell and transport_of(cfg) == "jtag_bus":     # brief 209a: a board with no UART has no test shell to build in
         cfg.no_shell = True
+    from flow import design_guard                                # brief 374: before stage 0, and before anything is created
+    graded = design_guard.graded_reachable(ROOT, design_guard.graded_candidates(cfg.spec_md, cfg.hidden_spec, cfg.graded_paths))
+    if graded and os.environ.get(design_guard.GRADED_OPT_OUT) != "1":
+        raise ArmBlocked(f"the run does not start: graded folders of its task are inside the tree it runs from ({', '.join(graded)}). Run "
+                         f"from a checkout without them (a sparse worktree), with the customer's file in a folder outside the tree, or set "
+                         f"{design_guard.GRADED_OPT_OUT}=1 to accept it (the run records it)")
     run_id = run_id or time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
     run_dir = RUNS / run_id
     design = run_dir / cfg.name
@@ -3888,22 +3924,13 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
                     f"Interview oracle: {cfg.model_table().entry('oracle').model} (the oracle purpose). The stage machine is plain code.\n")
     from flow.verif_gates import seed_macros
     seed_macros(design)                      # 05i: the checker macro file the V1 gate reads, in every run (also on resume)
+    isolation = None
     if runner is None:
-        from agent.core.runner import SIM_IMAGE_VHDL
-        if cfg.hdl == "vhdl" and container_available(image=SIM_IMAGE_VHDL):    # brief 55: the image with GHDL
-            runner = ContainerRunner(design, ROOT, image=SIM_IMAGE_VHDL)
-        elif cfg.hdl != "vhdl" and container_available():
-            runner = ContainerRunner(design, ROOT)
-        elif cfg.soc == "on":                                # brief 337B3: no host fallback in a run with the supplied processor
-            raise ArmBlocked("--soc on needs the sandbox image (docker image fda-sim:2): docker build -t fda-sim:2 agent/container")
-        elif cfg.hidden_spec is not None and not os.environ.get("FDA_ALLOW_HOST_SANDBOX"):
-            # QR1: agent-written tests run as host code from the repo root, where benchmark/tasks/*/hidden lives: without
-            # the container a benchmark run could read the held-out material, so it is refused (owner opt-out below)
-            raise ArmBlocked("the sandbox image (docker image fda-sim:2) is not available and this run has a hidden spec: "
-                             "agent-written tests would run on the host, next to the benchmark's hidden files. Build the image "
-                             "(docker build -t fda-sim:2 agent/container) or set FDA_ALLOW_HOST_SANDBOX=1 to accept the host.")
-        else:
-            runner = LocalRunner()
+        from agent.core.runner import SandboxMissing, sandbox_runner
+        try:                                                 # brief 374: every run; the host only when the person starting it chose it
+            runner, isolation = sandbox_runner(design, ROOT, cfg.hdl, host_reason=cfg.soc != "on")
+        except SandboxMissing as e:
+            raise ArmBlocked(str(e)) from None
     bank = None
     try:
         from agent.core.bank import LocalBank
@@ -3959,7 +3986,8 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
                                                      "model_config": cfg.model_config or {}, "explicit": list(cfg.explicit),
                                                      "allow_fable": cfg.allow_fable, "models": table.record(), "permissions": policy.spec(),
                                                      **({"determinism": det} if det else {}),
-                                                     "isolation": type(runner).__name__}, indent=1))
+                                                     "isolation": isolation or type(runner).__name__,
+                                                     **({"graded_in_tree": graded} if graded else {})}, indent=1))
     return rt
 
 
@@ -4040,12 +4068,14 @@ def role_usage(rt: Runtime) -> list[dict]:
 
 
 def usage_by(rows: list[dict], key: str) -> dict:
-    """Sum role_usage rows by ``key`` (role or stage): calls, turns, tokens, wall_s, reported USD, plan estimate."""
+    """Sum role_usage rows by ``key`` (role or stage): calls, turns, tokens, wall_s, reported USD, plan estimate and tools."""
     out: dict[str, dict] = {}
     for u in rows:
         d = out.setdefault(str(u[key]), {"calls": 0, "turns": 0, "tokens": 0, "wall_s": 0.0, "cost_usd": 0.0,
                                          "plan_cost_estimate_usd": 0.0})
         d["calls"] += 1
+        for name, n in (u.get("model_tool_calls") or {}).items():       # brief 374: the tools by name
+            d.setdefault("tools", {})[name] = d.get("tools", {}).get(name, 0) + n
         d["turns"] += u["turns"]
         d["tokens"] += u["tokens"]
         d["wall_s"] = round(d["wall_s"] + u["wall_s"], 1)
@@ -4193,7 +4223,8 @@ def summary(rt: Runtime, state: dict) -> dict:
             "loops": sum(1 for a, b in zip(hist, hist[1:]) if b["n"] <= a["n"] and not a.get("rewind")),
             "rewinds": [h["rewind"] for h in hist if h.get("rewind")],
             "tokens": rt.meter.run["tokens"], "cost_usd": rt.meter.run["usd"], "unreported_cost_calls": rt.meter.unreported,
-            "token_split": dict(getattr(rt.meter, "split", {})), "budget_scale": getattr(rt.meter, "usd_scale", 1.0), "truncated_calls": getattr(rt.meter, "truncated", 0),       # brief 209b: input / output / cache write / cache read tokens
+            "token_split": token_split(rt),
+            "context_management": context_management(rt.cfg, sorted({u.get("harness") for u in usage if u.get("harness")})), "budget_scale": getattr(rt.meter, "usd_scale", 1.0), "truncated_calls": getattr(rt.meter, "truncated", 0),       # brief 209b: input / output / cache write / cache read tokens
             "turns": rt.meter.run["turns"], "wall_s": rt.meter.run["seconds"],
             "questions": (state.get("interview") or {}), "stop": state.get("stop"), "stop_detail": state.get("stop_detail"),
             "vivado_busy": __import__("agent.core.vivado_busy", fromlist=["x"]).summarise(rt.run_dir),      # brief 314: refusals for the Vivado limit, apart from agent failures

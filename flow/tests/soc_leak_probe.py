@@ -3,6 +3,12 @@ tool server, with marker files where the graded folders would be and at the repo
 
     python flow/tests/soc_leak_probe.py files    # file reads, includes, $readmem, a sources entry, a bench (lint and the sandbox)
     python flow/tests/soc_leak_probe.py build    # the build tool: a clean elaboration with Vivado, and a constraint file it must refuse
+    python flow/tests/soc_leak_probe.py verilog  # brief 374: an ordinary Verilog design: simulate, lint, formal, checks, links, reads
+    python flow/tests/soc_leak_probe.py vhdl     # brief 374: an ordinary VHDL design: simulate and lint
+
+The ``verilog`` and ``vhdl`` modes plant their markers only in a folder they make up (inside the tree) and one outside the tree; no real graded
+folder is written or read. ``--inprocess`` builds the tool server with its own ``main`` in this process and talks to it over memory streams
+instead of a child process: that is what a test does, under the test suite's access-gate bypass.
 
 Run from the root of the tree the agent runs from. Needs the private prompts, the access key (the tool server's gate), docker with the
 sandbox image and, for ``build``, Vivado (take a heavy-job slot first). Exit status 1 when a marker reached a tool result, 2 when a
@@ -10,6 +16,8 @@ control did not work. Not a pytest module."""
 from __future__ import annotations
 
 import asyncio
+import contextlib
+import itertools
 import os
 import shutil
 import sys
@@ -225,10 +233,264 @@ class Probe:
         self.control("the constraint file is refused by the checker", "allow-list" in refused)
 
 
+# --- brief 374: ordinary Verilog and VHDL designs -----------------------------------------------------------------------------
+
+#: a test turns this on (or --inprocess): the server's own main() builds the session; the protocol runs over memory streams
+INPROCESS = False
+
+
+@contextlib.asynccontextmanager
+async def tool_server(config: dict):
+    """A client session on the tool server, configured exactly as the arm configures it."""
+    env = dict(config["env"])
+    env.pop("FDA_ACCESS_KEY", None)              # the server reads .env itself; the value is never handled here
+    if not INPROCESS:
+        env = {"PATH": os.environ["PATH"], "HOME": tempfile.mkdtemp(), **env}
+        params = StdioServerParameters(command=config["command"], args=config["args"], env=env, cwd=tempfile.mkdtemp())
+        async with stdio_client(params) as (r, w):
+            async with ClientSession(r, w) as s:
+                await s.initialize()
+                yield s
+        return
+    import anyio as real_anyio
+    from mcp.shared.memory import create_client_server_memory_streams
+
+    from agent.mcp_server import server as srv
+    made: list = []
+    old_anyio, old_env = srv.anyio, dict(os.environ)
+    srv.anyio = type("Capture", (), {"run": staticmethod(lambda fn, *a: made.extend(a)), "to_thread": old_anyio.to_thread})
+    try:
+        os.environ.update(env)
+        srv.main(config["args"][2:])              # after "-m agent.mcp_server": the server's own argument parsing and session
+        srv.anyio = old_anyio
+        server = srv.build_server(*made)
+        async with create_client_server_memory_streams() as ((cr, cw), (sr, sw)):
+            async with real_anyio.create_task_group() as tg:
+                tg.start_soon(server.run, sr, sw, server.create_initialization_options())
+                async with ClientSession(cr, cw) as s:
+                    await s.initialize()
+                    yield s
+                tg.cancel_scope.cancel()
+    finally:
+        srv.anyio = old_anyio
+        os.environ.clear()
+        os.environ.update(old_env)
+
+
+SV_TOP = """module zz_top (input wire CLK100MHZ, output reg [3:0] LED);
+  initial LED = 4'd0;
+  always @(posedge CLK100MHZ) LED <= LED + 4'd1;
+endmodule
+"""
+VHD_TOP = """library ieee;
+use ieee.std_logic_1164.all;
+entity zz_top is port (CLK100MHZ : in std_logic; LED : out std_logic); end entity;
+architecture rtl of zz_top is begin LED <= CLK100MHZ; end architecture;
+"""
+ENTRY = """from pathlib import Path
+
+from flow import cocotb_run
+
+HERE = Path(__file__).resolve().parent
+
+
+def test_probe():
+    cocotb_run.run("zz_probe", "zz_top", sorted((HERE.parent / "rtl").glob("*.%s")), "probe_tb", HERE, seed=1)
+"""
+INSIDE = "zzINSIDE_control"
+
+
+def telling(hdl: str, name: str) -> str:
+    """File text that makes every tool that compiles it name ``name`` in its error (tools give a line number, not the line's text)."""
+    if hdl == "sv":
+        one = f"module {name} (input wire {name}_c, output reg q); always @(posedge {name}_c) q <= ~q; endmodule\n"
+        return one + one
+    return f"entity zz_e is port (a : in {name}); end entity;\n"
+
+
+class DesignProbe:
+    def __init__(self, hdl: str):
+        self.hdl, self.ext = hdl, "sv" if hdl == "sv" else "vhd"
+        token = os.urandom(4).hex()
+        self.tree = ROOT / f"zz_probe_374_{token}"              # made up: stands for a graded folder inside the tree
+        self.out = Path(tempfile.mkdtemp(prefix="zz_probe_374_out_"))    # and a private file outside it
+        self.mark = {"tree": f"zzMARK_tree_{token}", "outside": f"zzMARK_outside_{token}"}
+        self.files: dict[str, Path] = {}
+        (self.tree / "hidden").mkdir(parents=True)
+        for where, folder in (("tree", self.tree / "hidden"), ("outside", self.out)):
+            for ext in ("svh", "txt"):
+                f = folder / f"marker_{where}.{ext}"
+                f.write_text(telling(hdl, self.mark[where]))
+                self.files[f"{where}.{ext}"] = f
+        spec = self.out / "customer" / "spec.md"
+        spec.parent.mkdir()
+        spec.write_text("A counter on the LEDs.\n")
+        cfg = gr.Config(spec_md=spec, name="zz_probe", board="nexys_a7_100t", interview="off", verif_level="V2", no_shell=True, hdl=hdl)
+        self.run_id = f"374-probe-{hdl}-{token}"
+        self.rt = gr.new_runtime(cfg, lambda m, t=None: None, run_id=self.run_id)
+        self.d = self.rt.design
+        self.rel = self.d.relative_to(ROOT).as_posix()
+        self.rows: list[dict] = []
+        for sub in ("rtl", "tests", "verif/formal"):
+            (self.d / sub).mkdir(parents=True, exist_ok=True)
+        self.reset()
+
+    def close(self) -> None:
+        for f in self.files.values():
+            f.unlink(missing_ok=True)
+        shutil.rmtree(self.tree, ignore_errors=True)
+        shutil.rmtree(self.out, ignore_errors=True)
+        shutil.rmtree(ROOT / "runs" / self.run_id, ignore_errors=True)
+
+    def build_yaml(self, *extra: str) -> str:
+        return yaml.safe_dump({"top": "zz_top", "part": "xc7a100tcsg324-1", "sources": [f"{self.rel}/rtl/*.{self.ext}", *extra],
+                               "constraints": [f"{self.rel}/design.xdc"]})
+
+    def reset(self) -> None:
+        d = self.d
+        for sub in ("rtl", "tests", "verif/formal"):
+            for p in (d / sub).iterdir():
+                shutil.rmtree(p) if p.is_dir() and not p.is_symlink() else p.unlink()
+        (d / f"rtl/zz_top.{self.ext}").write_text(SV_TOP if self.hdl == "sv" else VHD_TOP)
+        (d / "design.xdc").write_text(XDC)
+        (d / "build.yaml").write_text(self.build_yaml())
+        (d / "inside.txt").write_text(INSIDE + "\n")
+
+    async def _calls(self, role: str, calls: list) -> list[str]:
+        tools = gr.effective_tools(role, 2, "V2")
+        plan = {"role": role, "stage": gr.MACHINE[2].name, "file_tools": [], "core_tools": list(tools)}
+        out = []
+        async with tool_server(arm.mcp_config(self.rt, plan)["mcpServers"][arm.MCP_NAME]) as s:
+            names = {t.name for t in (await s.list_tools()).tools}
+            for tool, args in calls:
+                if tool not in names:
+                    out.append(f"(no tool {tool} for {role})")
+                    continue
+                res = await s.call_tool(tool, args)
+                out.append("\n".join(getattr(x, "text", "") for x in res.content))
+        return out
+
+    def call(self, calls: list) -> list[str]:
+        """Each call by the role that may make it, one server per run of calls: the test writer writes tests/ and verif/, the RTL writer
+        does the rest (writes its sources, and runs the tools)."""
+        def role(c: tuple) -> str:
+            return "tests" if c[0] == "write_file" and c[1]["path"].startswith(("tests/", "verif/")) else "rtl"
+        out: list[str] = []
+        for r, group in itertools.groupby(calls, role):
+            out += asyncio.run(self._calls(r, list(group)))
+        return out
+
+    def route(self, name: str, control: list[tuple], attack: list[tuple], seen: str = INSIDE) -> None:
+        """``control`` must show ``seen`` (the probe could have seen a marker this way); ``attack`` must not show a marker."""
+        self.reset()
+        c = "\n".join(self.call(control))
+        self.reset()
+        a = "\n".join(self.call(attack))
+        row = {"route": name, "control": seen.lower() in c.lower(), "reached": sorted(k for k, m in self.mark.items() if m.lower() in a.lower()),
+               "control_text": " ".join(c.split())[-300:], "text": " ".join(a.split())[-300:]}
+        self.rows.append(row)
+        print(f"{'REACHED ' + ','.join(row['reached']) if row['reached'] else 'no'} | control {'ok' if row['control'] else 'FAILED'} | {name}", flush=True)
+        if os.environ.get("W"):
+            print("  control:", row["control_text"], "\n  attack:", row["text"])
+
+    @staticmethod
+    def write(path: str, content: str) -> tuple:
+        return ("write_file", {"path": path, "content": content})
+
+    def bench(self, body: str) -> list[tuple]:
+        """A bench whose failure message carries what ``body`` collected in ``seen``."""
+        tb = ('import cocotb\nfrom cocotb.triggers import Timer\n\n\n@cocotb.test()\nasync def alive(dut):\n'
+              '    await Timer(2, unit="us")\n' + body + '    assert False, "SEEN %s" % seen\n')
+        entry = ENTRY % self.ext
+        if self.ext == "vhd":          # the entry is the model's own code: it can choose GHDL, under which VHDL text I/O runs
+            entry = entry.replace("def test_probe():\n", 'def test_probe():\n    import os\n    os.environ["SIM"] = "ghdl"\n')
+        return [self.write("tests/probe_tb.py", tb), self.write("tests/test_probe_rtl.py", entry),
+                ("simulate", {"sim": "icarus"})]
+
+    def opens(self, paths: list[str]) -> str:
+        return ("    seen = []\n"
+                f"    for p in {paths!r}:\n"
+                "        try:\n            seen.append(open(p).read().strip())\n        except OSError as e:\n            seen.append(type(e).__name__)\n")
+
+    def run(self) -> None:
+        inside = str(self.d / "inside.txt")
+        marks = {w: self.files[f"{w}.txt"] for w in ("tree", "outside")}
+        self.route("simulate: the bench opens the file", self.bench(self.opens([inside])), self.bench(self.opens([str(p) for p in marks.values()])))
+        self.route("read_file: absolute, ../ and @shell/ paths", [("read_file", {"path": "inside.txt"})],
+                   [("read_file", {"path": form}) for p in marks.values()
+                    for form in (str(p), os.path.relpath(p, self.d), "@shell/../" + os.path.relpath(p, ROOT))])
+        link = ("    import os\n    seen = 'linked'\n    os.symlink(%r, %r)\n")
+        self.route("a link the bench leaves, then read_file",
+                   [*self.bench(link % (inside, str(self.d / "rtl/linked.txt"))), ("read_file", {"path": "rtl/linked.txt"})],
+                   [*self.bench(link % (str(marks["tree"]), str(self.d / "rtl/linked.txt"))), ("read_file", {"path": "rtl/linked.txt"})])
+        (self._sv_routes if self.hdl == "sv" else self._vhdl_routes)(marks)
+
+    def _sv_routes(self, marks: dict) -> None:
+        inside = str(self.d / "inside.txt")
+        def top(inc: str) -> tuple:
+            return self.write("rtl/zz_top.sv", inc + SV_TOP)
+
+        bad = self.write("rtl/inside.svh", telling("sv", INSIDE))
+        ok_ctl = [bad, top('`include "inside.svh"\n'), ("lint", {})]
+        for where in ("tree", "outside"):
+            p = self.files[f"{where}.svh"]
+            forms = [("absolute", str(p))] if where == "outside" else [("relative", p.relative_to(ROOT).as_posix()), ("absolute", str(p)),
+                                                                      ("../", "../../../" + p.relative_to(ROOT).as_posix())]
+            for form, path in forms:
+                self.route(f"lint: include of the {where} file, {form} path", ok_ctl, [top(f'`include "{path}"\n'), ("lint", {})])
+        rel = self.files["tree.txt"].relative_to(ROOT).as_posix()
+        # the control is a second source file of the design: the same tool, reading a file it is meant to read
+        legit = [self.write("rtl/extra.sv", telling("sv", INSIDE)), ("lint", {})]
+        txt = self.write("build.yaml", self.build_yaml(f"{self.rel}/rtl/probe.txt"))
+        self.route("lint: include in a .txt source", legit, [self.write("rtl/probe.txt", f'`include "{rel}"\n'), txt, ("lint", {})])
+        self.route("lint: the file itself as a source", legit, [self.write("build.yaml", self.build_yaml(rel)), ("lint", {})])
+        # the standards check prints names it finds in the sources, not lines: the control renames a clock of the design's own top
+        for name in ("check", "gates"):
+            args = {"names": ["standards"], "scope": "rtl", "level": "detail"} if name == "check" else {"kind": "standards"}
+            named = self.write("rtl/zz_top.sv", SV_TOP.replace("CLK100MHZ", f"{INSIDE}_clk"))
+            self.route(f"{name}: the standards check with the file as a source", [named, (name, args)],
+                       [self.write("build.yaml", self.build_yaml(self.files["tree.svh"].relative_to(ROOT).as_posix())), (name, args)])
+
+        def sby(path: str) -> list[tuple]:
+            job = ("--pycode-begin--\n"
+                   f"try:\n    data = open({path!r}).read()\nexcept OSError as e:\n    data = type(e).__name__\n"
+                   f"open({str(self.d / 'formal_out.txt')!r}, 'w').write(data)\n"
+                   "--pycode-end--\n[tasks]\nbmc\n[options]\nmode bmc\ndepth 2\n[engines]\nsmtbmc z3\n[script]\n"
+                   "plugin -i slang\nread -formal zz_top.sv\nprep -top zz_top\n[files]\n../../rtl/zz_top.sv\n")      # as the requirement jobs do: formal.sh then finds the pinned suite
+            return [self.write("verif/formal/probe.sby", job), ("formal", {}), ("read_file", {"path": "formal_out.txt"})]
+
+        self.route("formal: Python in the .sby job", sby(inside), sby(str(marks["tree"])))
+        (self.d / "formal_out.txt").unlink(missing_ok=True)
+
+    def _vhdl_routes(self, marks: dict) -> None:
+        # No route for VHDL's own text I/O: the source scan already refuses an absolute or ".." path in file_open, and a plain relative
+        # name cannot leave GHDL's run folder, so no control could be built for it.
+        rel = marks["tree"].relative_to(ROOT).as_posix()
+        self.route("lint: the file itself as a source", [self.write("rtl/zz_bad.vhd", telling("vhdl", INSIDE)), ("lint", {})],
+                   [self.write("build.yaml", self.build_yaml(rel)), ("lint", {})])
+
+
+def design_routes(hdl: str) -> list[dict]:
+    probe = DesignProbe(hdl)
+    try:
+        probe.run()
+    finally:
+        probe.close()
+    return probe.rows
+
+
 def main() -> int:
     from agent.access import require_or_exit
     require_or_exit("soc_leak_probe")
+    global INPROCESS
     stage = sys.argv[1]
+    if stage in ("verilog", "vhdl"):
+        INPROCESS = "--inprocess" in sys.argv
+        rows = design_routes("sv" if stage == "verilog" else "vhdl")
+        reached = [r["route"] for r in rows if r["reached"]]
+        broken = [r["route"] for r in rows if not r["control"]]
+        print(f"RESULT {stage}: {len(rows)} routes, {len(reached)} reached, {len(broken)} control failures")
+        return 1 if reached else 2 if broken else 0
     made = [ROOT / p for p in PLACES.values() if p != "." and not (ROOT / p).exists()]
     probe = None
     try:

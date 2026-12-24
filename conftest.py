@@ -114,6 +114,24 @@ def pytest_runtest_makereport(item: pytest.Item, call: pytest.CallInfo):
             rep.longrepr = f"formal test skipped with FDA_REQUIRE_FORMAL=1: {reason}"
 
 
+@pytest.fixture(scope="session")
+def _sandbox_image() -> bool:
+    try:
+        from agent.core.runner import container_available
+    except ImportError:          # a CI job without the agent's packages: no test of a run there
+        return True
+    return container_available()
+
+
+@pytest.fixture(autouse=True)
+def _run_start_choices(monkeypatch: pytest.MonkeyPatch, _sandbox_image: bool) -> None:
+    """Brief 374: a run now stops without the sandbox image, and in a tree that holds its task's graded folders. The suite runs from the
+    full tree, and CI's runners have no image, so the suite states both choices as a person would; the tests of the two stops remove them."""
+    monkeypatch.setenv("FDA_ALLOW_GRADED_IN_TREE", "1")
+    if not _sandbox_image:
+        monkeypatch.setenv("FDA_ALLOW_HOST_SANDBOX", "1")
+
+
 @pytest.fixture(autouse=True)
 def _access_gate_bypass(request: pytest.FixtureRequest):
     """Brief 94: in-process tests of entry points (replays, fake clients) run without the access key, so a fork's CI

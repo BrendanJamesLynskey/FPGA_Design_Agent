@@ -84,7 +84,7 @@ def mcp_config(rt, plan: dict[str, Any]) -> dict[str, Any]:
         env["FDA_RUN_DIR"] = str(rt.run_dir)                      # brief 182: the live console: the server's tool runs leave console/<step>.log
     # brief 334: FDA_SLOT_PREFIX and FDA_CALL_HINTS too: a Vivado build the model starts through this server records its heavy-slot wait (call_hints.slot_wait_s) only when it
     # knows the slot's prefix; 331's p6 r5 had slot_wait_s null on 28 of 46 call-hint lines because this server never got the variable
-    for k in ("FDA_TOOLS_FILE", "FDA_BOARDS_FILE", "FDA_KNOWLEDGE", "FDA_SKILL_INDEX_URL", "FDA_SLOT_PREFIX", "FDA_CALL_HINTS"):
+    for k in ("FDA_TOOLS_FILE", "FDA_BOARDS_FILE", "FDA_KNOWLEDGE", "FDA_SKILL_INDEX_URL", "FDA_SLOT_PREFIX", "FDA_CALL_HINTS", "FDA_ALLOW_HOST_SANDBOX", "FDA_OSS_CAD"):
         if os.environ.get(k):
             env[k] = os.environ[k]
     tf = Path.home() / ".config" / "fpga_design_agent" / "tools.yaml"
@@ -114,12 +114,50 @@ def isolated_env(home: Path, token: str) -> dict[str, str]:
             "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1", "LANG": os.environ.get("LANG", "C.UTF-8")}
 
 
+def _add_split(split: dict[str, int], usage: dict) -> None:
+    for key, name in (("input", "input_tokens"), ("output", "output_tokens"), ("cache_write", "cache_creation_input_tokens"),
+                      ("cache_read", "cache_read_input_tokens")):
+        split[key] += int(usage.get(name) or 0)
+
+
+def _refusal_rule(body: Any) -> str | None:
+    """The rule of a tool result our server refused (its structured result), or None for any other error."""
+    try:
+        r = json.loads(body)
+    except (ValueError, TypeError):
+        return None
+    return str(r.get("rule")) if isinstance(r, dict) and r.get("refused") else None
+
+
+def usage_from_streams(run_dir: Path) -> dict[str, Any]:
+    """A run's token split and its tool calls by role, read again from the raw streams (``claude_code/<tag>.jsonl``) of the calls that
+    ``claude_code_calls.jsonl`` charged (an aborted call is not charged; a text call without tools is in neither total). For checking a record against its logs."""
+    split = {"input": 0, "output": 0, "cache_write": 0, "cache_read": 0}
+    tools: dict[str, dict[str, int]] = {}
+    for line in (Path(run_dir) / "claude_code_calls.jsonl").read_text().splitlines():
+        rec = json.loads(line)
+        if rec.get("aborted"):
+            continue
+        if not isinstance(rec.get("tokens"), dict):          # a text call (no tools, no stream): not in the run's ``tokens`` either
+            continue
+        info = parse_stream((Path(run_dir) / "claude_code" / f"{rec['tag']}.jsonl").read_text().splitlines(), None, rec.get("stage") or "")
+        for k, v in info["token_split"].items():
+            split[k] += v
+        mine = tools.setdefault(rec["role"], {})
+        for k, v in info["tools"].items():
+            mine[k] = mine.get(k, 0) + v
+    return {"token_split": split, "tools_by_role": tools}
+
+
 def parse_stream(lines: list[str], trace: Trace | None, stage: str, seconds: float = 0.0) -> dict[str, Any]:
     """Claude Code's stream-json -> the shared trace (05a format) and a summary. Cost is never reported by the
     plan: ``cost_usd`` is the string "unreported"; Claude Code's own estimate is kept as plan_cost_estimate_usd."""
     init, result, pending, served, seen = None, None, {}, set(), set()
     tokens = {"input": 0, "output": 0}
     n_tools = 0
+    used: dict[str, int] = {}                # brief 374: the tools by name and the refusals by rule, for the run's records
+    refused: dict[str, int] = {}
+    split = {"input": 0, "output": 0, "cache_write": 0, "cache_read": 0}
     usage_seen = False
     for line in lines:
         try:
@@ -142,6 +180,7 @@ def parse_stream(lines: list[str], trace: Trace | None, stage: str, seconds: flo
                 seen.add(mid)
                 tokens["input"] += tin
                 tokens["output"] += tout
+                _add_split(split, u)
                 if msg.get("model"):
                     served.add(msg["model"])
                     if trace:
@@ -150,6 +189,8 @@ def parse_stream(lines: list[str], trace: Trace | None, stage: str, seconds: flo
                 if isinstance(c, dict) and c.get("type") == "tool_use":
                     pending[c["id"]] = (str(c.get("name", "")).removeprefix(f"mcp__{MCP_NAME}__"), c.get("input") or {})
                     n_tools += 1
+                    name = pending[c["id"]][0]
+                    used[name] = used.get(name, 0) + 1
         elif t == "user":
             for c in (ev.get("message") or {}).get("content") or []:
                 if isinstance(c, dict) and c.get("type") == "tool_result" and c.get("tool_use_id") in pending:
@@ -157,6 +198,9 @@ def parse_stream(lines: list[str], trace: Trace | None, stage: str, seconds: flo
                     body = c.get("content")
                     if isinstance(body, list):
                         body = "".join(x.get("text", "") for x in body if isinstance(x, dict))
+                    rule = _refusal_rule(body) if c.get("is_error") else None
+                    if rule:
+                        refused[rule] = refused.get(rule, 0) + 1
                     if trace:
                         trace.tool(name, args, {"ok": not c.get("is_error"), "output": str(body)[:6000]}, stage)
         elif t == "result":
@@ -166,7 +210,9 @@ def parse_stream(lines: list[str], trace: Trace | None, stage: str, seconds: flo
         tokens = {"input": sum(int(ru.get(k) or 0) for k in ("input_tokens", "cache_read_input_tokens",
                                                               "cache_creation_input_tokens")),
                   "output": int(ru.get("output_tokens") or 0)}
-    return {"init": init, "result": result, "tokens": tokens, "tool_calls": n_tools, "served_models": sorted(served),
+        split = {"input": 0, "output": 0, "cache_write": 0, "cache_read": 0}
+        _add_split(split, ru)
+    return {"token_split": split, "tools": used, "refused": refused, "init": init, "result": result, "tokens": tokens, "tool_calls": n_tools, "served_models": sorted(served),
             "usage_source": "result" if ru else ("assistant" if usage_seen else None)}     # brief 282: where the tokens came from; None = no usage event in the stream
 
 
@@ -335,6 +381,7 @@ def run_subagent_cc(rt, plan: dict[str, Any]) -> dict[str, str]:
            "turns": turns, "max_turns": left, "tool_calls": info["tool_calls"], "wall_s": secs, "timed_out": timed_out,
            "subtype": res.get("subtype"), "is_error": res.get("is_error"), "tokens": info["tokens"],
            "cost_usd": "unreported", "plan_cost_estimate_usd": res.get("total_cost_usd"),
+           "token_split": info["token_split"], "tools": info["tools"], "refused": info["refused"],
            "init": init_report(info["init"]), "stderr_tail": err[-500:], **({"harness_fault": mfault} if mfault else {})}
     from agent.models.config import ROLE_PURPOSE
     ent = rt.resolver.entry(ROLE_PURPOSE["rtl" if plan["role"] == "firmware" else plan["role"]], plan["stage"])           # brief 108: which table entry made this call
