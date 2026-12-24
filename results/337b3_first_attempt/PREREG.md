@@ -68,3 +68,11 @@ One simulation of the scripted run's bench (about 52 ms of simulated time) on th
 ## Gate on the records
 
 `tools/prompts/leak_scan.py` over the records (after `git add -N`) and `agent/tests/test_99_prompts.py` with the pinned prompts, before every push.
+
+## Amendment of 24 December 2026, 06:34, before the first live model call
+
+**`FDA_SIM_WALL_CAP_S=1500` is set for the live runs** (the default is 600, the most the flow allows is 1500). Reason: at the default, whether a correct bench finishes its Icarus cross-check depends on how busy the shared build machine is, which is not what this attempt measures. It is a time limit only and relaxes no check. It reaches the harness's own simulations, which the gates read; a role that calls `simulate` through the arm's tool server still has 600 s, because that server is not given the variable. Each run's results will say whether any simulation passed 600 s.
+
+**`HEARTBEAT_MS` is left as it is.** If the harness renames the customer's parameter, that is a fault of the agent system and counts as one. The hidden tests it affects are reported separately, and the score is not adjusted.
+
+This replaces the last sentence of "Wall time, known before the run". Nothing else changes.
