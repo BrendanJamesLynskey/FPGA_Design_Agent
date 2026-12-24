@@ -63,7 +63,7 @@ Also read by hand: whether the design answers commands in RTL or relays them pas
 
 ## Wall time, known before the run
 
-One simulation of the scripted run's bench (about 52 ms of simulated time) on the behavioural processor model takes about 3 minutes under Verilator. Under Icarus, on the shared machine, it covered 38 to 47 ms in the 10-minute limit of the cross-check, and a cross-check that finishes no seed **fails stage 2** ("the bench is too long for one seed to finish: shorten it"). So the Verifier's bench has to total no more than a few tens of milliseconds of simulated time, which it is not told in advance, and each visit that runs long costs about 15 minutes. The limit is left at its default (`FDA_SIM_WALL_CAP_S` is not set for the live run), so this is part of what the attempt measures.
+One simulation of the scripted run's bench (about 52 ms of simulated time) on the behavioural processor model takes about 3 minutes under Verilator. Under Icarus, on the shared machine, it covered 38 to 47 ms in the 10-minute limit of the cross-check, and a cross-check that finishes no seed **fails stage 2** ("the bench is too long for one seed to finish: shorten it"). The scripted run's bench, cut to about 40 ms of simulated time, passes stage 2 at the default limit. So the Verifier's bench has to total no more than a few tens of milliseconds of simulated time, which it is not told in advance, and each visit that runs long costs about 15 minutes. The limit is left at its default (`FDA_SIM_WALL_CAP_S` is not set for the live run), so this is part of what the attempt measures.
 
 ## Gate on the records
 
