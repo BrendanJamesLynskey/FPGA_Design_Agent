@@ -1,0 +1,74 @@
+[
+ {
+  "id": "H4",
+  "kind": "bd",
+  "what": "the UART's interrupt is not wired to the controller",
+  "named": "leds",
+  "verdict": "caught by the named test",
+  "why": "no complete reply line within 20.0 ms; got \"\" (at 23.448 ms)"
+ },
+ {
+  "id": "H5",
+  "kind": "top",
+  "what": "the two LED bytes are swapped",
+  "named": "leds",
+  "verdict": "caught by the named test",
+  "why": "L A5C3: LED is c3a5, expected a5c3 (at 6.038 ms)"
+ },
+ {
+  "id": "H6",
+  "kind": "top",
+  "what": "the HEARTBEAT_MS parameter is ignored",
+  "named": "heartbeat",
+  "verdict": "caught by the named test",
+  "why": "no heartbeat (at 6.274 ms)"
+ },
+ {
+  "id": "H7",
+  "kind": "top",
+  "what": "the reset button does not reach the system",
+  "named": "reset_midline",
+  "verdict": "refused by the wiring check",
+  "why": "the processor does not drive the design's pins (1 finding(s)): the processor's ext_resetn must come from CPU_RESETN: a constant"
+ },
+ {
+  "id": "F3",
+  "kind": "fw",
+  "what": "the millisecond count drifts: two clocks too long each",
+  "named": "heartbeat",
+  "verdict": "caught by the named test",
+  "why": "heartbeat: 12 intervals are off by 220.0 ns in total (at 16.026 ms)"
+ },
+ {
+  "id": "F4",
+  "kind": "fw",
+  "what": ".bss is not zeroed, so a reset keeps the old uptime",
+  "named": "reset_midline",
+  "verdict": "caught by the named test",
+  "why": "uptime 7 ms, true time between 3 and 3 (at 8.649 ms)"
+ },
+ {
+  "id": "F6",
+  "kind": "fw",
+  "what": "the heartbeat is toggled by the main loop, not the interrupt",
+  "named": "heartbeat_busy",
+  "verdict": "caught by the named test",
+  "why": "no heartbeat (at 11.309 ms)"
+ },
+ {
+  "id": "F8",
+  "kind": "fw",
+  "what": "L accepts five digits",
+  "named": "bad_arg",
+  "verdict": "caught by the named test",
+  "why": "sent \"L 12345\", expected \"ERR ARG\", got \"OK\" (at 6.383 ms)"
+ },
+ {
+  "id": "F9",
+  "kind": "fw",
+  "what": "LF is treated as an ordinary character",
+  "named": "line_ends",
+  "verdict": "caught by the named test",
+  "why": "expected \"S=PASS\", got \"ERR CMD\" (at 5.572 ms)"
+ }
+]

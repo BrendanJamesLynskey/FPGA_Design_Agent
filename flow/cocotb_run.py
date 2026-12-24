@@ -185,6 +185,8 @@ def run(name: str, toplevel: str, sources: list[Path], test_module: str, test_di
         coverage = os.environ.get("FDA_COVERAGE") == "1"
     sources = swap_mutant_sources(sources)
     design = srcorder.design_of(test_dir)
+    from flow.softcpu.agent import sim_sources           # brief 337B2: a soft-processor design is simulated with the behavioural model
+    sources = list(sources) + [f for f in sim_sources(design) if f not in sources]
     if any(vhdl.is_vhdl(s) for s in sources):            # brief 55: VHDL sources (GHDL natively, or a GHDL netlist)
         return _run_vhdl(name, toplevel, sources, test_module, test_dir, parameters, testcase, seed, build_root,
                          extra_env, coverage, simname, design)

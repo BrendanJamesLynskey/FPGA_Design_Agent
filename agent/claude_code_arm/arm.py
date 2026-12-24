@@ -337,7 +337,7 @@ def run_subagent_cc(rt, plan: dict[str, Any]) -> dict[str, str]:
            "cost_usd": "unreported", "plan_cost_estimate_usd": res.get("total_cost_usd"),
            "init": init_report(info["init"]), "stderr_tail": err[-500:], **({"harness_fault": mfault} if mfault else {})}
     from agent.models.config import ROLE_PURPOSE
-    ent = rt.resolver.entry(ROLE_PURPOSE[plan["role"]], plan["stage"])           # brief 108: which table entry made this call
+    ent = rt.resolver.entry(ROLE_PURPOSE["rtl" if plan["role"] == "firmware" else plan["role"]], plan["stage"])           # brief 108: which table entry made this call
     rec.update(purpose=ent.purpose, endpoint=ent.endpoint, entry_hash=ent.hash, table_hash=rt.resolver.table.hash)
     with (rt.run_dir / "claude_code_calls.jsonl").open("a") as f:
         f.write(json.dumps(rec) + "\n")

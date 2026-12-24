@@ -100,8 +100,10 @@ def gcc_prefix(vivado: str | None) -> str:
     return str(Path(vivado).resolve().parents[2] / "gnu" / "riscv" / "lin" / "bin" / "riscv64-unknown-elf-")
 
 
-def compile_firmware(p: dict, sources: list[Path], linker: Path | None, out: Path, prefix: str) -> dict:
-    """Compile, check and write <out>/. Returns the firmware.json record; raises FirmwareError."""
+def compile_firmware(p: dict, sources: list[Path], linker: Path | None, out: Path, prefix: str, wrap=None) -> dict:
+    """Compile, check and write <out>/. Returns the firmware.json record; raises FirmwareError. ``wrap`` turns a command into the
+    one that runs it (flow/softcpu/agent.py: inside a container that sees only the design, the output and the compiler)."""
+    wrap = wrap or (lambda c: c)
     out = Path(out).resolve()
     out.mkdir(parents=True, exist_ok=True)
     (out / "fda_soc.h").write_text(C.header_h(p))
@@ -111,7 +113,7 @@ def compile_firmware(p: dict, sources: list[Path], linker: Path | None, out: Pat
     elf_file.unlink(missing_ok=True)
     cmd = [f"{prefix}gcc", f"-march={C.ISA_MARCH}", f"-mabi={C.ISA_MABI}", *CFLAGS, "-I", str(out),
            "-T", str(ld), "-o", str(elf_file), *[str(s) for s in sources]]
-    r = subprocess.run(cmd, cwd=out, capture_output=True, text=True)
+    r = subprocess.run(wrap(cmd), cwd=out, capture_output=True, text=True)
     (out / "compile.log").write_text(" ".join(cmd) + "\n" + r.stdout + r.stderr)
     if r.returncode:
         raise FirmwareError("the program does not compile:\n" + (r.stderr or r.stdout)[-3000:])
@@ -125,7 +127,7 @@ def compile_firmware(p: dict, sources: list[Path], linker: Path | None, out: Pat
     (out / "fw.words").write_text(words_text(img))
     (out / "fw.mem").write_text(mem_text(img))
     with open(out / "fw.dis", "w") as f:
-        subprocess.run([f"{prefix}objdump", "-d", str(elf_file)], stdout=f, check=True)
+        subprocess.run(wrap([f"{prefix}objdump", "-d", str(elf_file)]), stdout=f, check=True)
     rec = {"elf_sha256": hashlib.sha256(data).hexdigest(), "image_sha256": hashlib.sha256(img).hexdigest(),
            "mem_sha256": hashlib.sha256((out / "fw.mem").read_bytes()).hexdigest(),
            "memory_bytes": mem, "used_bytes": max(s["vaddr"] + s["memsz"] for s in elf["loads"])}

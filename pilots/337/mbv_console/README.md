@@ -68,8 +68,11 @@ The grader ignores the folder's `top`, `part`, `constraints` and generics, and r
 
 What remains possible:
 
-* The bench judges behaviour at the pins. A design that answers the tests from its own RTL, with the processor instantiated and
-  unused, would pass; so would one that recognises the test sequences. The grader does not prove the program did the work.
+* The grader checks on the synthesised netlist that the processor drives the pins (tests/wiring.tcl, brief 337B2): every output bit is a processor
+  output or a constant, through buffers, inverters and plain flip-flops only, and the processor's serial input, clock and reset are the board's
+  UART_TXD_IN, CLK100MHZ and CPU_RESETN. So a design may not put its own logic between the processor and the pins. What this does not prove: that
+  the program did the work. Logic can still compute a value, give it to the program on gpio_i and have the program copy it out; and a design that
+  recognises the test sequences on gpio_i would pass.
 * A design can read files of the host while Vivado synthesises it (`$readmemh`, `` `include ``), and C can include them. The
   run's value does not exist yet at that time and nothing of the grader's is secret, but it is not a sandbox: the compiler and
   Vivado run the design's inputs as this user.

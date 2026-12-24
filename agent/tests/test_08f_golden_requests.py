@@ -113,6 +113,8 @@ Goldens, oldest first:
 - ``b330_request_golden.json`` (brief 330, 2026-12-18): the pin moved to knowledge 765de74 (KB PR #132): the Architect conventions gained a passage on ``gt_refclk: true`` (a clock_domains entry for a port that carries a transceiver reference clock) and the field in the clock_domains list, and STD-CLK-05's rule text in the design-standards summary names the declaration (``flow/standards_check.py`` ``RULES``, standards v1.8); so ``conventions``, ``conventions_text_noshell_False`` and ``conventions_text_noshell_True`` differ from the brief 329 golden, nothing else. The call-hint wiring, the release stamp, the reusable-grant check and the slot prefix are not request paths. Runs before this change belong to the earlier goldens.
 - ``b332_request_golden.json`` (brief 332, 2026-12-18): the pin moved to knowledge 8210e93 (KB PR #133): the Clarifier prompt gained the customer-ledger paragraph (``from: [CUST-nn]`` on each requirement, ``declined_customer_requirements``, names as written, the order of the first questions, ``resolved_questions`` word for word), so ``prompts`` and the two ``prompts_formatted_noshell_*`` hashes differ; and the Clarifier's read list gained ``build/trace/customer_ledger.json`` (``agent/graph/roles.py``), so ``roles_rules`` differs. The ledger itself, the gate and its failure lines are not request paths. Runs before this change belong to the earlier goldens.
 - ``b356a_request_golden.json`` (brief 356 A, 2026-12-22): the pin moved to knowledge 040d347 (KB PR #135): the shared conventions, the Clarifier, the Modeller and the Verifier are told
+- ``b337b2_request_golden.json`` (brief 337B2, 2026-12-23): the registry gained ``compile_firmware`` (schema 1.28.0; the supplied soft processor). No stage is
+  offered it: only the firmware writer of a design with ``soc:`` in build.yaml. Every hash other than ``tool_registry`` equals the b356a golden's.
   what the test shell's parameters are for, and the Clarifier proposes no limit where the request gives none; the standards list shown to the Designer has STD-SHELL-01; and the shell's
   PROTOCOL.md, which the Verifier reads, has a Parameters section. So ``prompts``, ``conventions``, ``conventions_text_noshell_False``, ``prompts_formatted_noshell_False``, ``conventions_text_noshell_True``, ``prompts_formatted_noshell_True``, ``plan_tests_False``, ``cli_argv_tests_False``, ``plan_tests_True``, ``cli_argv_tests_True`` differ. Runs before this change belong to the earlier goldens.
 """
@@ -126,7 +128,7 @@ from agent.tests.request_golden import collect
 
 FIXTURES = Path(__file__).parent / "fixtures"
 EVAL1 = FIXTURES / "eval1_request_golden.json"
-GOLDEN = FIXTURES / "b356a_request_golden.json"          # the newest golden
+GOLDEN = FIXTURES / "b337b2_request_golden.json"          # the newest golden
 #: the hashes that differ from eval-1's, and the brief that changed each (an intended change is listed here, with why)
 CHANGED_SINCE_EVAL1 = {"arm_constants": "brief 80: Claude Code 2.1.321 accepted (ACCEPTED_CLI; the tool-text check passed)",
                        "roles_rules": "brief 254: the role jails allow GAP_REPORT.yaml (write: Modeller, Verifier, Designer; read: Modeller, Verifier); brief 316: the Designer may write waiver_proposals.yaml; brief 332: the Clarifier may read build/trace/customer_ledger.json",

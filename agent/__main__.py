@@ -323,6 +323,7 @@ def config_from_json(c: dict):
                   no_shell=flag("no_shell"), block_shell=c.get("block_shell") if c.get("block_shell") not in (None, "None") else "",
                   data_dir=Path(c["data_dir"]) if c.get("data_dir") not in (None, "None") else None,
                   oracle=c.get("oracle", "openrouter"), oracle_cc_model=c.get("oracle_cc_model", "claude-haiku-5-5"),
+                  soc=c.get("soc", "off") or "off",        # brief 337B2
                   spec_tests=flag("spec_tests"), spectest_model=c.get("spectest_model", "claude-sonnet-5-5"),
                   spectest_effort=c.get("spectest_effort", "medium"), spectest_max_loops=int(c.get("spectest_max_loops", 2)),
                   skill_routing=c.get("skill_routing", "off"),
@@ -704,6 +705,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="where the interview oracle runs: openrouter (--model) or claude_code (a headless `claude -p` on the "
                         "Max plan; no OpenRouter call at all, 07a2-prep)")
     r.add_argument("--oracle-cc-model", default="claude-haiku-5-5", help="model of --oracle claude_code")
+    r.add_argument("--soc", choices=["off", "on"], default="off",
+                   help="brief 337B2: tell the Designer about the supplied soft processor (build.yaml soc:/firmware:); Nexys A7 only")
     r.add_argument("--spec-tests", action="store_true",
                    help="08f (eval-2): after V2/V3, an independent bench written from spec.md alone must also pass (agent.graph.spectest)")
     r.add_argument("--spectest-model", default="claude-sonnet-5-5", help="Claude Code model of the spec-test role and its triage")
@@ -1067,6 +1070,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      readiness=a.readiness, readiness_limits={"max_rounds": a.readiness_rounds, "max_calls": a.readiness_calls},   # brief 227
                      spec_return=a.spec_return, spec_return_cap=a.spec_return_cap, spec_return_calls=a.spec_return_calls,   # brief 229
                      soak=a.soak,                                                         # brief 259
+                     soc=a.soc,                                                           # brief 337B2
                      concurrency=a.concurrency,                                           # brief 265
                      target=a.target or "",                                               # brief 268
                      services=svc_on, given_spec=given.spec, given_rtl=given.rtl, given_tests=given.tests,    # brief 261

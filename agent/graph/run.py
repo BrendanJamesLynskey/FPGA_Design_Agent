@@ -64,7 +64,7 @@ RUNS = ROOT / "runs"
 HW_AWAITING = "hardware: awaiting approval before programming"       # the only failing line of a stage-9 visit whose own gates passed and which waits for the owner
 FLOW_TOOLS = ("read_file", "list_files", "lint", "simulate", "formal", "mutate", "build", "gates", "report", "check_constraints", "search_docs",
               "load_skill", "board_constraints", "spec_items", "skill_index", "skill_excerpt", "report_digest",
-              "check", "gt_plan", "ip_lookup", "bus")           # brief 265: bus (offered only with --concurrency on, stage 2); brief 71; brief 150: the IP-library query (stage 1): the check suite; the 56A link planner
+              "check", "gt_plan", "ip_lookup", "bus", "compile_firmware")           # brief 265: bus (offered only with --concurrency on, stage 2); brief 71; brief 150: the IP-library query (stage 1): the check suite; the 56A link planner
 
 
 class ArmBlocked(Exception):
@@ -142,6 +142,7 @@ class Config:
     data_dir: Path | None = None    # 07a2-prep: the task's data/ files (weights, images ...), copied to <design>/data (read-only)
     oracle: str = "openrouter"      # 07a2-prep: where the interview oracle runs: openrouter (--model) | claude_code (the Max plan)
     oracle_cc_model: str = "claude-haiku-5-5"
+    soc: str = "off"                 # brief 337B2: "on" tells the Designer about the supplied soft processor (build.yaml soc:/firmware:); off changes no request
     spec_tests: bool = False        # 08f (eval-2): the independent spec-only bench gate after V2/V3 (agent.graph.spectest); off = eval-1 behaviour
     spectest_model: str = "claude-sonnet-5-5"       # the spec-test role and its triage step (own Claude Code calls, not a role of the map)
     spectest_effort: str = "medium"
@@ -382,7 +383,7 @@ def files_status_note(design: Path, cut: bool) -> str:
 
 def _written_snapshot(design: Path, role: str) -> dict[str, tuple[int, int]]:
     """{path: (size, mtime_ns)} of what a role writes, to tell whether a call wrote any file."""
-    dirs = {"rtl": ("rtl",), "tests": ("tests", "verif"), "model": ()}.get(role, ())
+    dirs = {"rtl": ("rtl",), "tests": ("tests", "verif"), "model": (), "firmware": ("fw",)}.get(role, ())
     files = [p for d in dirs for p in sorted((design / d).rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
     if role == "model" and (design / "model.py").is_file():
         files.append(design / "model.py")
@@ -852,13 +853,13 @@ def subagent_plan(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] 
     tools and the limits. Both the Deep Agents run and the Claude Code arm (05c) are built from this, and the
     equivalence test compares them."""
     from agent.core.registry import TOOLS
-    from agent.graph.roles import ROLE_TOOLS
+    from agent.graph.roles import tools_of
     inputs = role_inputs(rt.session, role, previous=repair)
     if role != "rtl":
         prompt += (_p("graph/run/subagent_plan_1"))
     msg = prompt + "\n\nFiles you have:\n" + "\n".join(f"--- {k} ---\n{v}" for k, v in inputs.items())
     core = tuple(n for n in allowed if n in FLOW_TOOLS and n in TOOLS and (n != "ip_lookup" or ip_lookup_allowed(rt.cfg)))
-    role_files = ROLE_TOOLS[role]
+    role_files = tools_of(role)
     files = tuple(n for n in FILE_TOOLS if role_files is None or n in role_files)
     return {"role": role, "system_prompt": prompt, "user_message": msg, "inputs": inputs, "core_tools": core,
             "file_tools": files, "limits": dict(rt.meter.stage_limits), "stage": rt.session.stage, "repair": repair,
@@ -928,12 +929,17 @@ def _last_ai_text(out: Any) -> str:
         return ""
 
 
+def model_role(role: str) -> str:
+    """Brief 337B2: the firmware writer is routed to the Designer's model; it has no model entry of its own."""
+    return "rtl" if role == "firmware" else role
+
+
 def run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (), repair: bool = False) -> dict[str, str]:
     """Run one sub-agent through the harness and model its role is routed to (05f), and account for it per role
     and stage (``role_usage.jsonl``): turns, tokens, wall time, reported cost / plan estimate. Brief 05g adds the turn
     trace to each record: the visit, the turns the role was allowed, how it ended (done / stage_budget / run_budget /
     blocked / error), the tools it called, the refusals it met and the files it wrote."""
-    spec = rt.cfg.role_models(rt.session.stage)[role]
+    spec = rt.cfg.role_models(rt.session.stage)[model_role(role)]
     base_spec, rinfo = spec, None
     if rt.cfg.routing == "on":                              # brief 214: the routing table and escalation (agent.models.routing)
         spec, rinfo = _routed_spec(rt, role, spec, repair)
@@ -965,8 +971,8 @@ def run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] =
             if r.get("refused"):
                 refused[str(r.get("rule"))] = refused.get(str(r.get("rule")), 0) + 1
         from agent.models.config import ROLE_PURPOSE
-        ent = rt.resolver.entry(ROLE_PURPOSE[role], rt.session.stage)
-        rec = {"stage": rt.session.stage, "visit": rt.visit, "role": role, "stage_override": base_spec != rt.cfg.role_models()[role],
+        ent = rt.resolver.entry(ROLE_PURPOSE[model_role(role)], rt.session.stage)
+        rec = {"stage": rt.session.stage, "visit": rt.visit, "role": role, "stage_override": base_spec != rt.cfg.role_models()[model_role(role)],
                "harness": spec["harness"], "model": spec["model"],
                "purpose": ent.purpose, "endpoint": ent.endpoint, "entry_hash": ent.hash, "table_hash": rt.resolver.table.hash,   # brief 108
                "effort": spec["effort"], "repair": repair,
@@ -996,7 +1002,7 @@ def _routed_spec(rt: Runtime, role: str, spec: dict, repair: bool) -> tuple[dict
     n = next((st.n for st in _M if st.name == rt.session.stage), -1)
     kind = routing.visit_kind(role, rt.route_reasons if role == "rtl" else None, repair)
     streak = rt.streak.streak(n) if rt.streak is not None else 0
-    r = routing.route(spec, role, rt.session.stage, kind, streak, rt.resolver.entry(ROLE_PURPOSE[role], rt.session.stage).kind)
+    r = routing.route(spec, role, rt.session.stage, kind, streak, rt.resolver.entry(ROLE_PURPOSE[model_role(role)], rt.session.stage).kind)
     if r["changed"] or r["escalated"] or r["skipped"]:
         log_routing_event(rt, "route", role=role, tier=r["tier"], kind=kind, escalated=r["escalated"], streak=streak, model=r["spec"]["model"],
                           effort=r["spec"]["effort"], changed=r["changed"], skipped=r["skipped"], reason=r["reason"])
@@ -1033,9 +1039,9 @@ def effective_tools(role: str, stage_n: int, verif_level: str) -> tuple[str, ...
     """Every registered tool a role can call at a stage: what ``subagent_plan`` hands the harness (core tools that are
     flow tools in the registry, plus the role's file tools)."""
     from agent.core.registry import TOOLS
-    from agent.graph.roles import ROLE_TOOLS
+    from agent.graph.roles import tools_of
     allowed = role_tools(role, stage_n, verif_level, role_allowed(role, stage_n))
-    files = tuple(n for n in FILE_TOOLS if ROLE_TOOLS[role] is None or n in ROLE_TOOLS[role])
+    files = tuple(n for n in FILE_TOOLS if tools_of(role) is None or n in tools_of(role))
     return tuple(dict.fromkeys([*files, *(n for n in allowed if n in FLOW_TOOLS and n in TOOLS)]))
 
 
@@ -1099,11 +1105,11 @@ def _run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...],
     register_harness_profile("fda", HarnessProfile(general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False)))
     sess = role_session(rt.session, role)
     from agent.models.config import ROLE_PURPOSE
-    model = chat_model(rt.resolver.chat(ROLE_PURPOSE[role], rt.session.stage), rt.meter, rt.llm_log)
+    model = chat_model(rt.resolver.chat(ROLE_PURPOSE[model_role(role)], rt.session.stage), rt.meter, rt.llm_log)
     plan = subagent_plan(rt, role, prompt, allowed, repair)
     prompt, msg, inputs = plan["system_prompt"], plan["user_message"], plan["inputs"]
     mw = _h1_middleware(rt, model)
-    if role == "rtl":
+    if role in ("rtl", "firmware"):            # these two edit the files on disk, so their tools (compile_firmware) see the edit
         agent = create_deep_agent(model=model, tools=_core_tools(rt, sess, allowed), system_prompt=prompt,
                                   backend=_jail_backend(rt, role), **({"middleware": mw} if mw else {}))
         out = agent.invoke({"messages": [{"role": "user", "content": msg}]}, {"recursion_limit": 200})
@@ -1227,6 +1233,27 @@ def stage2_plan(rt: Runtime, state: State) -> dict[str, list[str] | None]:
             if reason:                                   # 05h: no reason, no repair visit (it only invites churn)
                 plan[role] = [reason]
     return plan
+
+
+def firmware_turn(rt: Runtime, state: State, one: Any) -> None:
+    """Brief 337B2: on a design with ``soc:`` in build.yaml, the firmware writer runs after the other stage-2 roles: fresh when there is no program yet,
+    as a repair when the failure is the program's (``owners["firmware"]``), else not at all. The interface sheet and the header are generated first, from
+    build.yaml alone; a build.yaml they cannot be generated from leaves the role out (the gate refuses it and the Designer repairs it)."""
+    from flow.softcpu import agent as soc_agent, config as soc_config
+    if not soc_agent.is_soc(rt.design):
+        return
+    own = (state.get("owners") or {}).get("firmware")
+    have = any(p.is_file() for p in (rt.design / soc_agent.FW_DIR).rglob("*"))
+    if have and not own:
+        return
+    try:
+        cfg = soc_agent.build_cfg(rt.design) or {}
+        soc_agent.write_sheet(rt.design, soc_config.soc_params(cfg, cfg.get("part")))
+    except soc_config.ConfigError as e:
+        log_routing_event(rt, "firmware_role_skipped", why=str(e)[:300])
+        return
+    rt.route_reasons = list(own) if own and have else None
+    one("firmware", rt.route_reasons)
 
 
 def _policy(rt: Any) -> Any:
@@ -1724,6 +1751,8 @@ def node_work(state: State) -> dict:
     pn = portable_note(rt)                   # brief 268: the portable target's guidance (a private prompt), only for rtl.target: portable
     if pn:
         conv0 += pn
+    if getattr(rt.cfg, "soc", "off") == "on":        # brief 337B2: the supplied soft processor (a private prompt); off: nothing is added
+        conv0 += _p("graph/run/soc_note")
     if rt.cfg.design_plan:                   # closure-loop hook: the datapaths bullet (stage 1) and the computed plan (later stages)
         from flow import timing_plan as _tp
         conv0 += _tp.DATAPATHS_CONVENTION + (("\n" + (rt.design / _tp.PLAN_MD).read_text()) if (rt.design / _tp.PLAN_MD).is_file() else "")
@@ -1766,6 +1795,9 @@ def node_work(state: State) -> dict:
                 note = repair_note(role, reasons) if repair else ""
                 if role == "model":
                     run_writing_role(rt, "model", PROMPTS["model"].format(**fmt) + note + prompt_note("model"), role_allowed("model", 2), repair)
+                elif role == "firmware":                     # brief 337B2: the program of the supplied soft processor
+                    run_writing_role(rt, "firmware", _p("graph/run/prompt_firmware").format(**fmt) + note + prompt_note("firmware"),
+                                     ("compile_firmware",), repair)
                 elif role == "tests":
                     mut = surviving_mutants_note(rt.design) if repair else ""        # 07a2 fix 7 (3)
                     run_writing_role(rt, "tests", role_prompt("tests", rt.cfg.board).format(**fmt) + (note if repair else _p("graph/run/fresh_tests")) + mut
@@ -1787,6 +1819,7 @@ def node_work(state: State) -> dict:
                     stage2_one(role, reasons)
             else:
                 run_stage2_lanes(rt, bus, plan2, stage2_one)         # brief 265: the verification lane and the design lane at the same time
+            firmware_turn(rt, state, stage2_one)                     # brief 337B2: after the Designer, whose build.yaml says there is a processor
         else:           # stage 9 too: the model writes probes.yaml and BRINGUP.md BEFORE the builds and the hardware pause
             run_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**fmt) + gap_note(rt.cfg, n) + conv + ((JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) if n == 9 else ""),
                          role_allowed("rtl", n))
@@ -2096,7 +2129,7 @@ def _sources_hash(rt: Runtime) -> str:
     h = hashlib.sha256()
     for p in sorted(rt.design.rglob("*")):
         rel = p.relative_to(rt.design)
-        if p.is_file() and rel.parts[0] in ("rtl", "build.yaml", "design.xdc", "design.sdc", "probes.yaml", "lint"):
+        if p.is_file() and rel.parts[0] in ("rtl", "build.yaml", "design.xdc", "design.sdc", "probes.yaml", "lint", "fw"):
             h.update(str(rel).encode() + b"\0" + p.read_bytes())
     return h.hexdigest()
 
@@ -2196,7 +2229,7 @@ def _evidence_key(design: Path) -> str:
     h = hashlib.sha256()
     for p in sorted(design.rglob("*")):
         rel = p.relative_to(design)
-        if p.is_file() and rel.parts[0] in ("rtl", "tests", "verif", "model.py", "spec.yaml") and "__pycache__" not in rel.parts:
+        if p.is_file() and rel.parts[0] in ("rtl", "tests", "verif", "model.py", "spec.yaml", "fw") and "__pycache__" not in rel.parts:
             h.update(str(rel).encode() + b"\0" + p.read_bytes())
     return h.hexdigest()
 
@@ -2287,7 +2320,9 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
     used = sr.get("sim") or "icarus"
     if not (sr.get("ok") and used != "icarus"):
         return {"ok": sr.get("ok"), "first_failure": sr.get("first_failure"), "sim": used,
-                "text": str(sr.get("log_tail") or sr.get("output", ""))[-3000:]}
+                "text": str(sr.get("log_tail") or sr.get("output", ""))[-3000:],
+                **({"kind": "firmware"} if sr.get("kind") == "firmware" else {}),        # brief 337B2: the program did not compile: its writer's
+                **({"fault_owner": sr["fault_owner"]} if sr.get("fault_owner") else {})}
     verif = session.design / "build" / "verif"
     first, sim_dir, kept = xc.read_journal(sim_journal(session.design)), verif / "sim", verif / "sim_first"
     shutil.rmtree(kept, ignore_errors=True)

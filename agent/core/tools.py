@@ -93,7 +93,8 @@ def first_failure(text: str) -> dict[str, Any] | None:
 
 #: every build.yaml key the flow reads (flow/prepare.py, flow/vhdl.py); anything else is refused in agent sessions
 BUILD_YAML_KEYS = frozenset({"top", "part", "board", "sources", "constraints", "generics", "probes", "timing_margin_ns",
-                             "hdl", "ip_tcl", "netlists", "place_directive"})
+                             "hdl", "ip_tcl", "netlists", "place_directive",
+                            "soc", "firmware"})
 
 
 def place_directive_error(cfg: dict[str, Any]) -> str | None:
@@ -154,6 +155,12 @@ def load_build_cfg(s: Session) -> dict[str, Any]:
     for k, v in gens.items():
         if not _ID.match(str(k)) or not _GEN_VAL.match(str(v)):
             raise SecurityError("build-yaml", f"generic {k}={v!r} has characters outside [A-Za-z0-9_'.-]")
+    if "soc" in cfg or "firmware" in cfg:            # brief 337B2: the supplied soft processor; B1's own checks are the only validator
+        from flow.softcpu import agent as soc_agent, config as soc_config
+        try:
+            soc_agent.check_keys(cfg, s.root, s.design, str(cfg["part"]), pending=getattr(s, "stage", "") in (*PRE_RTL_STAGES, "rtl-design-creation"))
+        except soc_config.ConfigError as e:
+            raise SecurityError("build-yaml", str(e)) from None
     allowed = [s.design.resolve(), (s.root / "shell").resolve(), (s.root / "boards").resolve()]
     for key in ("sources", "constraints"):
         pats = cfg[key]
@@ -340,6 +347,20 @@ def lint_hints(out: str) -> str:
     return "".join("\n" + h for code, h in LINT_HINTS.items() if f"%Warning-{code}" in out)
 
 
+@tool("compile_firmware", "Compile the program (build.yaml firmware:) for the supplied soft processor (build.yaml soc:) and check it: compiler "
+      "errors, size against the memory, the image checks. Writes the interface sheet build/soc/interface.md and fda_soc.h first.", {})
+def compile_firmware(s: Session) -> dict:
+    from flow.softcpu import agent as soc_agent
+    load_build_cfg(s)
+    r = soc_agent.compile_design(s.design, s.root)
+    if r["ok"]:
+        out = (f"compiled: {r['used_bytes']} of {r['memory_bytes']} bytes used. Passed: {'; '.join(r['checks'])}."
+               + (f"\ncompiler warnings:\n{r['warnings']}" if r["warnings"].strip() else ""))
+    else:
+        out = f"{r['kind']}: {r['errors']}"
+    return {"ok": r["ok"], "kind": r["kind"], "output": out, "used_bytes": r.get("used_bytes"), "memory_bytes": r.get("memory_bytes")}
+
+
 @tool("lint", "Verilator --lint-only -Wall on the design (the build.yaml sources).", {})   # brief 55: GHDL for a VHDL design (_lint_vhdl; the description is unchanged so the request golden holds)
 def lint(s: Session) -> dict:
     cfg = load_build_cfg(s)
@@ -351,6 +372,10 @@ def lint(s: Session) -> dict:
         srcs = srcorder.drop_shell(srcs)
     srcs = [str(p) for p in srcorder.order_sv(srcs)]   # 07a2-prep: packages and interfaces first, not name order
     stubs = sorted(glob.glob(str(s.design / "lint" / "*.sv")))
+    if "soc" in cfg:                                   # brief 337B2: the supplied processor is a black box to lint
+        from flow.softcpu import agent as soc_agent, config as soc_config
+        soc_agent.write_sheet(s.design, soc_config.soc_params(cfg, str(cfg["part"])))
+        stubs.append(str(s.design / "build" / "soc" / "stub.sv"))
     vlt = stub_waiver_vlt(srcs, s.design / "data")                         # brief 231: the design's own simulation stubs are not linted for unused parameters
     vlt_path: list[str] = []
     if vlt:
@@ -665,6 +690,12 @@ def simulate(s: Session, sim: str = "auto", coverage: bool = False) -> dict:
     bad = _import_check_tests(s)
     if bad:
         return bad
+    from flow.softcpu import agent as soc_agent
+    if soc_agent.is_soc(s.design):                      # brief 337B2: the program is compiled now, from the files as they are, and runs on the model
+        fw = soc_agent.prepare_sim(s.design, s.root)
+        if not fw["ok"]:
+            return {"ok": False, "kind": "firmware", "sim": sim, "returncode": 2,
+                    "output": f"the program for the processor cannot be used ({fw['kind']}); it must compile before the design can be simulated:\n{fw['errors']}"}
     h2 = "H2" in s.harness_arms
     if h2:                                  # brief 42 H2: refuse a bench with an unbounded wait before it can hang the simulator
         from agent.core.cocotb_lint import refusal_text, unbounded_waits
@@ -698,7 +729,18 @@ def simulate(s: Session, sim: str = "auto", coverage: bool = False) -> dict:
                                                 **({"FDA_COVERAGE": "1"} if coverage else {}), **rec_env},
                      timeout=limit + 90)
     out = _text_out(r)
-    res: dict[str, Any] = {"ok": r.returncode == 0}
+    fault: dict[str, str] = {}
+    if r.returncode not in (0, 124) and soc_agent.is_soc(s.design):     # brief 337B2: is it the program or the hardware? Our own program on the same RTL
+        st = s.runner.run("simulate", [PY, str(s.root / "flow" / "softcpu" / "selftest" / "run.py"), str(s.design), str(load_build_cfg(s)["top"])],
+                          s.root, {"SIM": "icarus"}, timeout=600)
+        if st.returncode in (0, 1):
+            verdict = "firmware" if st.returncode == 0 else "rtl"
+            line = next((x for x in _text_out(st).splitlines() if x.startswith("SELFTEST")), "")
+            why = next((x.strip() for x in _text_out(st).splitlines() if "AssertionError:" in x and "cocotb run failed" not in x), "")
+            fault = {"fault_owner": verdict}
+            out = (f"[self-test] a known-good program on this RTL {'passes: look at the program (fw/) first' if verdict == 'firmware' else 'FAILS: the RTL wiring is wrong'}"
+                   f"{' (' + why[:300] + ')' if why else ''}\n" + out)
+    res: dict[str, Any] = {"ok": r.returncode == 0, **fault}
     hang = _parse_hang(out)
     if hang:                                # brief 42 H2: a structured result instead of a silent timeout
         res.update({"kind": "sim_hang", "hang": hang})

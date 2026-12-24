@@ -66,6 +66,9 @@ FORBIDDEN = (
 )
 
 
+STRING = re.compile(r'"(?:\\.|[^"\\\n])*"', re.S)
+
+
 class Refused(ValueError):
     pass
 
@@ -83,6 +86,10 @@ def scan(files: list[Path]) -> list[str]:
             m = rx.search(text)
             if m:
                 bad.append(f"{f.name}: {what}: {m.group(0)!r}")
+        # brief 337B2: a netlist writer escapes quotes and backslashes in attribute strings; a design has no use for a backslash in a string
+        esc = next((x.group(0) for x in STRING.finditer(text) if "\\" in x.group(0)), None)
+        if esc:
+            bad.append(f"{f.name}: a backslash inside a string: {esc[:60]!r}")
     return bad
 
 

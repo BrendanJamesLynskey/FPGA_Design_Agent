@@ -5,7 +5,8 @@
     python3 run_faults.py --work <dir> [--ids H1,F2] [--cache <processor checkpoint cache>] [--build-only | --built]
 
 For each fault: the named test is run and must FAIL; if it passes, every test is run, so a survivor is one that no test fails.
-A build failure is not a catch. Writes <work>/faults_<ids|all>.json. The faulty copies are written under faults/build/ (inside
+A refusal by tests/wiring.tcl at build time has its own verdict: the new grader turns such a design down before any test
+runs, so it is not a catch by the named test. Any other build failure is not a catch. Writes <work>/faults_<ids|all>.json. The faulty copies are written under faults/build/ (inside
 the repository, so that build.yaml's repo-relative paths hold). Every build runs Vivado (a bd fault a synthesis of the
 processor): hold a heavy slot, or build them all first with --build-only inside one and then run with --built.
 """
@@ -13,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -26,6 +28,8 @@ REF = TASK / "ref"
 ROOT = TASK.parents[2]
 GRADE = TASK / "tests" / "grade.py"
 COMPONENT = ROOT / "flow" / "softcpu" / "mbv_soc.tcl"
+REFUSED = "refused by the wiring check"
+NOT_A_CATCH = "build failed (not a catch)"
 
 
 def apply(text: str, fault: dict) -> str:
@@ -69,6 +73,16 @@ def grade(design: Path, work: Path, extra: list[str], tests: str | None, more: l
     return json.loads(f.read_text()) if f.is_file() else {"build_failed": True, "failed": []}
 
 
+def build_failure(work: Path, g: dict) -> tuple[str, str | None]:
+    """The verdict and reason of a design that did not build. After --build-only the --built run has no reason of its own, so
+    it is read from the build's own log."""
+    why = g.get("why")
+    log = work / "netlist" / "netlist.out"
+    text = why or (log.read_text(errors="replace") if log.is_file() else "")
+    found = re.search(r"ERROR: wiring\.tcl: ([^|\n]+)" if why else r"^ERROR: wiring\.tcl: (.+)$", text, re.M)
+    return (REFUSED, found.group(1).strip()) if found else (NOT_A_CATCH, why)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--work", type=Path, required=True)
@@ -96,7 +110,8 @@ def main(argv: list[str] | None = None) -> int:
         g = grade(design, work, extra, named or "banner", ["--no-build"] if a.built else [])
         rec = {"id": fault["id"], "kind": fault["kind"], "what": fault["what"], "named": fault["expect"]}
         if g.get("build_failed"):
-            rec.update(verdict="build failed (not a catch)", why=g.get("why"))
+            verdict, why = build_failure(work, g)
+            rec.update(verdict=verdict, why=why)
         elif named and g["failed"] == [named]:
             rec.update(verdict="caught by the named test", why=g["results"][0]["why"])
         else:

@@ -286,7 +286,7 @@ def never_check(tool: str, args: dict[str, Any] | None, stage: str | None = None
 
 # --- which tools need which actions -----------------------------------------------------------------------------------------------
 
-SIM_TOOLS = ("simulate", "formal", "mutate", "lint", "axi_simulate", "oss_synth", "eqy_check")
+SIM_TOOLS = ("simulate", "formal", "mutate", "lint", "axi_simulate", "oss_synth", "eqy_check", "compile_firmware")
 VIVADO_TOOLS = ("build", "rw_route", "rw_place_chain", "rw_relocate_block", "rw_referee")
 KNOWLEDGE_TOOLS = ("search_docs", "load_skill", "skill_index", "skill_excerpt", "board_constraints", "ip_lookup")
 _EXTRA_TOOL_ACTIONS: dict[str, tuple[str, ...]] = {"drive_instrument": ("drive_instrument_output",)}      # brief 225: the lab tool, gated before its module is imported
