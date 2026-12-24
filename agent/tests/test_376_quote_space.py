@@ -21,7 +21,7 @@ def _answer(tmp_path, quote: str) -> str:
 
 @pytest.mark.parametrize("quote", [
     REFUSED_IN_RUN_1B,
-    LINE.replace("off by more", "off  by\\tmore"),
+    LINE.replace("off by more", "off  by\tmore"),
     LINE.replace('answer: "2', 'answer:"2'),
     LINE.replace(" (heartbeat timing)", " ( heartbeat timing )"),
     "one toggle every 500ms, 1,000 per step",

@@ -762,15 +762,24 @@ def _norm(t: str) -> str:
     return " ".join(str(t).replace("\u2019", "'").split()).strip(" \"'`-")
 
 
+def _tokens(t: str) -> str:
+    """Brief 376: the text as its words, numbers and marks, one space between them: two texts that differ in white space only give the same string. Digits and letters
+    are separate tokens, so ``500ms`` is ``500 ms``; a word or a number is never split or joined (``5 00`` is not ``500``)."""
+    return " ".join(re.findall(r"\d+|[^\W\d_]+|[^\w\s]|_", str(t).replace("\u2019", "'")))
+
+
 #: how a quote made of several places is taken apart, coarsest first: lines, lines joined by a bar, sentences
 _QUOTE_JOINS = (r"\n+", r"\s\|\s", r"(?<=[.;])\s+")
 
 
 def quote_found(quote: str, texts: Sequence[str]) -> bool:
     """The quote stands word for word in one of the (normalised) ``texts``; or, brief 352, every part of it does, wherever each stands. A part is a line, a stretch
-    between bars or a sentence, tried whole before it is cut further, and needs four words to count. One part that is not there refuses the whole quote."""
+    between bars or a sentence, tried whole before it is cut further, and needs four words to count. One part that is not there refuses the whole quote.
+    Brief 376: a difference in white space only does not refuse (:func:`_tokens`, compared at token boundaries)."""
+    tokens = [f" {_tokens(t)} " for t in texts]
+
     def there(p: str) -> bool:
-        return any(p in t for t in texts)
+        return any(p in t for t in texts) or bool(_tokens(p)) and any(f" {_tokens(p)} " in t for t in tokens)
 
     def part(p: str, joins: tuple[str, ...]) -> bool:
         if len(_norm(p).split()) >= 4 and there(_norm(p)):

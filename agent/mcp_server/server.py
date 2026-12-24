@@ -86,7 +86,8 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--board", default="nexys_a7_100t")
     ap.add_argument("--hw-budget", type=int, default=6)
     ap.add_argument("--knowledge", type=Path, help="knowledge bank folder (default: FDA_KNOWLEDGE or the sibling checkout)")
-    ap.add_argument("--role", choices=["clarify", "model", "tests", "rtl"],
+    from agent.graph.roles import EXTRA_ROLES, ROLES
+    ap.add_argument("--role", choices=[*ROLES, *EXTRA_ROLES],     # brief 376: the role tables, never a second list
                     help="05c: narrow the jail to a sub-agent role (agent.graph.roles), as the Deep Agents arm does")
     ap.add_argument("--stage", help="the stage name the session is in (policy and audit)")
     ap.add_argument("--tools", help="comma-separated tool names to expose (default: all)")
