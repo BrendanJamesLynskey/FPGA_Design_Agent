@@ -128,7 +128,7 @@ drawers:
     claim: It carries the working knowledge of the craft, not only the syntax of the language, and its flow follows AMD's own method stage by stage.
     means:
       - "Writing HDL that simulates is the easy part of FPGA work. What takes years is knowing what the tools will not tell you: which clock crossings need a synchroniser, why a reset style costs timing, what differs between a 7-series part and an UltraScale+ part, and in what order to close timing, power and design-rule problems."
-      - "The agent has that knowledge as a knowledge bank of short skills it loads when a task needs them, written in the project's own words from AMD's documentation and from measurements made for it. AMD's published recommendations are the default: generated RTL follows them unless that is impossible, and a departure is named with its reason. The stages of the flow follow AMD's UltraFast methodology (UG949), and each stage ends in a gate that code checks."
+      - "The agent has that knowledge as a knowledge bank of short skills. Recent runs load the same few verification skills each time, and only some runs load others for the task. The skills are written in the project's own words from AMD's documentation and from measurements made for it. AMD's published recommendations are the default: generated RTL follows them unless that is impossible, and a departure is named with its reason. The stages of the flow follow AMD's UltraFast methodology (UG949), and each stage ends in a gate that code checks."
       - "Where advice differs by device family, the bank records the difference with its source and says whether a tool run confirmed it or only the guides do, so the agent does not apply a rule from one family to another."
     example:
       text: "The bank holds {skills} skills in {bank_units} units and {sections} section names, pinned to one commit. The flow has {stages} stages, {uf_stages} of them marked as UltraFast stages, each with its own exit gate. The family matrix records {fm_rows} differences between {fm_fam} device families, {fm_tool} of them confirmed by running the tool."
@@ -250,8 +250,8 @@ drawers:
     not_yet: "This is portable, synthesisable RTL that open tools accept and simulation verifies, not ASIC sign-off: no scan or test insertion, no power intent, no library-cell clock-crossing sign-off, no physical design and no foundry process kit. No area or clock estimate on an open process kit has been run, because none is on the build machine. The checks are structural and have stated limits, and the setting was measured on a few small blocks, one run each."
     link: {href: agent.html, label: "How the agent's roles and services work"}
   - id: improves
-    title: It gets better with each project
-    claim: Each showcase ends with a review of where the agent fell short, a fix and a re-run, and what is learnt is written into the knowledge bank and the checks.
+    title: Faults found are fixed and recorded
+    claim: Each showcase ends with a review of where the agent fell short, a fix and a re-run. That the agent does better on new tasks is not yet measured.
     means:
       - "Building a real design shows what the agent lacks: a tool it missed, a check that came too late, knowledge it did not have. After each showcase the shortfalls are listed and classed by cause. Each fix goes in as a change with a pull request, and the failed tasks are re-run to show the effect."
       - "Measured results become knowledge-bank claims, so a later run can use them. The project's own library of reusable blocks grows the same way, each block with a declared parameter space and tests at several points."

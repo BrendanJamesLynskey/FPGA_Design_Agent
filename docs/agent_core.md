@@ -119,7 +119,9 @@ env: {VERILATOR_ROOT: ~/.local/opt/verilator-5048/root/usr/share/verilator}
 ```
 
 **Isolation for agent-written test code (05b; owner decision 2026-11-01).** `agent.core.runner.ContainerRunner`
-runs `simulate` (the agent's cocotb benches) in a Docker container from `agent/container/Dockerfile`
+runs `simulate` (the agent's cocotb benches) in a Docker container from `agent/container/Dockerfile`. This is true for
+simulations the harness starts. On the Claude Code arm the tool server does not use the container, so simulations the
+model starts run on the host. The container:
 (`docker build -t fda-sim:2 agent/container`; Ubuntu 24.04, Python 3.12, cocotb 2.0.1, Icarus 12.0, Verilator 5.048 built from the pinned tag in a first stage): `--network none`,
 `--cap-drop ALL`, `no-new-privileges`, read-only root, the host uid (not root), memory and pid limits. Mounts: the
 design directory read-write; the repo's own `flow/`, `shell/` and `designs/__init__.py` read-only (the benches import
@@ -129,7 +131,8 @@ unprivileged; podman is not installed. `hw_checks.py` runs inside `flow/bringup.
 UART and Vivado, so it is **not** containerised: any run that would program the board pauses for a review approval
 first (see the agent's review gate). **Verilator and mutation in the sandbox (05m).** `fda-sim:2` carries Verilator 5.048 (the host's version; Ubuntu's apt
 5.020 is too old for cocotb 2). `available_sims()` offers Verilator when the image has it (probed once per process) or,
-with no image, when the host has it; model code never runs on the host while an image exists. `flow/mutate.py --generic`
+with no image, when the host has it; the harness's own runs never put model code on the host while an image exists
+(the Claude Code arm's tool server, above, is the exception). `flow/mutate.py --generic`
 runs its baseline, every mutant (mutated copies under `<design>/build/mutants`, inside the design mount) and the compile
 check through the same `ContainerRunner` (`--sandbox auto|container|host`; the `mutate` tool passes the session's own).
 A timed-out container is removed by name (`docker rm -f`). Container limits: `--memory 3g`, `build` tmpfs 1g, `/tmp` 512m (unchanged: the T1 Verilator coverage run peaked at 0.8 GiB and 13 MB of tmpfs).
