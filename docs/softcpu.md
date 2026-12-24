@@ -103,7 +103,7 @@ compiles from the sources, so no stale program reaches a bitstream.
 * Host tools in soc runs see only the design. Lint and the standards checks run in the sandbox (the run is refused without it). `sources`
   entries are HDL files, an `include` or `$readmem` names a plain file of the design or the shell as a literal, links are refused and so is
   `formal`. The Vivado build runs on the host, on inputs checked as text.
-* The Claude Code arm's tool server runs a role's `simulate` in the sandbox.
+* The sandbox and the file guards of every run ([agent_core.md](agent_core.md)) apply as well; the rules above are stricter.
 * The standards gate takes the supplied processor's own synchronisers: `ext_resetn` from the reset pin, and an asynchronous crossing
   `inline_in fda_mbv_soc`.
 * A bench must be short: on the behavioural model one seed has to finish the Icarus cross-check within the simulation's wall limit (600 s
