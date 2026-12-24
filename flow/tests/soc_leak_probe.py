@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import itertools
 import os
 import shutil
 import sys
@@ -299,6 +300,14 @@ def test_probe():
 INSIDE = "zzINSIDE_control"
 
 
+def telling(hdl: str, name: str) -> str:
+    """File text that makes every tool that compiles it name ``name`` in its error (tools give a line number, not the line's text)."""
+    if hdl == "sv":
+        one = f"module {name} (input wire {name}_c, output reg q); always @(posedge {name}_c) q <= ~q; endmodule\n"
+        return one + one
+    return f"entity zz_e is port (a : in {name}); end entity;\n"
+
+
 class DesignProbe:
     def __init__(self, hdl: str):
         self.hdl, self.ext = hdl, "sv" if hdl == "sv" else "vhd"
@@ -311,7 +320,7 @@ class DesignProbe:
         for where, folder in (("tree", self.tree / "hidden"), ("outside", self.out)):
             for ext in ("svh", "txt"):
                 f = folder / f"marker_{where}.{ext}"
-                f.write_text(f"{self.mark[where]}\n")
+                f.write_text(telling(hdl, self.mark[where]))
                 self.files[f"{where}.{ext}"] = f
         spec = self.out / "customer" / "spec.md"
         spec.parent.mkdir()
@@ -361,16 +370,23 @@ class DesignProbe:
                 out.append("\n".join(getattr(x, "text", "") for x in res.content))
         return out
 
-    def call(self, role: str, calls: list) -> list[str]:
-        return asyncio.run(self._calls(role, calls))
+    def call(self, calls: list) -> list[str]:
+        """Each call by the role that may make it, one server per run of calls: the test writer writes tests/ and verif/, the RTL writer
+        does the rest (writes its sources, and runs the tools)."""
+        def role(c: tuple) -> str:
+            return "tests" if c[0] == "write_file" and c[1]["path"].startswith(("tests/", "verif/")) else "rtl"
+        out: list[str] = []
+        for r, group in itertools.groupby(calls, role):
+            out += asyncio.run(self._calls(r, list(group)))
+        return out
 
-    def route(self, name: str, control: list[tuple], attack: list[tuple], seen: str = INSIDE, role: str = "rtl") -> None:
+    def route(self, name: str, control: list[tuple], attack: list[tuple], seen: str = INSIDE) -> None:
         """``control`` must show ``seen`` (the probe could have seen a marker this way); ``attack`` must not show a marker."""
         self.reset()
-        c = "\n".join(self.call(role, control))
+        c = "\n".join(self.call(control))
         self.reset()
-        a = "\n".join(self.call(role, attack))
-        row = {"route": name, "control": seen in c, "reached": sorted(k for k, m in self.mark.items() if m in a),
+        a = "\n".join(self.call(attack))
+        row = {"route": name, "control": seen.lower() in c.lower(), "reached": sorted(k for k, m in self.mark.items() if m.lower() in a.lower()),
                "control_text": " ".join(c.split())[-300:], "text": " ".join(a.split())[-300:]}
         self.rows.append(row)
         print(f"{'REACHED ' + ','.join(row['reached']) if row['reached'] else 'no'} | control {'ok' if row['control'] else 'FAILED'} | {name}", flush=True)
@@ -385,7 +401,10 @@ class DesignProbe:
         """A bench whose failure message carries what ``body`` collected in ``seen``."""
         tb = ('import cocotb\nfrom cocotb.triggers import Timer\n\n\n@cocotb.test()\nasync def alive(dut):\n'
               '    await Timer(2, unit="us")\n' + body + '    assert False, "SEEN %s" % seen\n')
-        return [self.write("tests/probe_tb.py", tb), self.write("tests/test_probe_rtl.py", ENTRY % self.ext),
+        entry = ENTRY % self.ext
+        if self.ext == "vhd":          # the entry is the model's own code: it can choose GHDL, under which VHDL text I/O runs
+            entry = entry.replace("def test_probe():\n", 'def test_probe():\n    import os\n    os.environ["SIM"] = "ghdl"\n')
+        return [self.write("tests/probe_tb.py", tb), self.write("tests/test_probe_rtl.py", entry),
                 ("simulate", {"sim": "icarus"})]
 
     def opens(self, paths: list[str]) -> str:
@@ -407,10 +426,11 @@ class DesignProbe:
         (self._sv_routes if self.hdl == "sv" else self._vhdl_routes)(marks)
 
     def _sv_routes(self, marks: dict) -> None:
+        inside = str(self.d / "inside.txt")
         def top(inc: str) -> tuple:
             return self.write("rtl/zz_top.sv", inc + SV_TOP)
 
-        bad = self.write("rtl/inside.svh", INSIDE + "\n")
+        bad = self.write("rtl/inside.svh", telling("sv", INSIDE))
         ok_ctl = [bad, top('`include "inside.svh"\n'), ("lint", {})]
         for where in ("tree", "outside"):
             p = self.files[f"{where}.svh"]
@@ -419,41 +439,35 @@ class DesignProbe:
             for form, path in forms:
                 self.route(f"lint: include of the {where} file, {form} path", ok_ctl, [top(f'`include "{path}"\n'), ("lint", {})])
         rel = self.files["tree.txt"].relative_to(ROOT).as_posix()
-        self.route("lint: include in a .txt source", [self.write("rtl/probe.txt", INSIDE + "\n"), self.write("build.yaml", self.build_yaml(f"{self.rel}/rtl/probe.txt")), ("lint", {})],
-                   [self.write("rtl/probe.txt", f'`include "{rel}"\n'), self.write("build.yaml", self.build_yaml(f"{self.rel}/rtl/probe.txt")), ("lint", {})])
-        self.route("lint: the file itself as a source", [self.write("rtl/probe.txt", INSIDE + "\n"), self.write("build.yaml", self.build_yaml(f"{self.rel}/rtl/probe.txt")), ("lint", {})],
-                   [self.write("build.yaml", self.build_yaml(rel)), ("lint", {})])
+        # the control is a second source file of the design: the same tool, reading a file it is meant to read
+        legit = [self.write("rtl/extra.sv", telling("sv", INSIDE)), ("lint", {})]
+        txt = self.write("build.yaml", self.build_yaml(f"{self.rel}/rtl/probe.txt"))
+        self.route("lint: include in a .txt source", legit, [self.write("rtl/probe.txt", f'`include "{rel}"\n'), txt, ("lint", {})])
+        self.route("lint: the file itself as a source", legit, [self.write("build.yaml", self.build_yaml(rel)), ("lint", {})])
+        # the standards check prints names it finds in the sources, not lines: the control renames a clock of the design's own top
         for name in ("check", "gates"):
             args = {"names": ["standards"], "scope": "rtl", "level": "detail"} if name == "check" else {"kind": "standards"}
-            read = [("read_file", {"path": "build/checks/standards.json" if name == "check" else "build/standards.json"})]
-            self.route(f"{name}: the standards check on an include of the file",
-                       [bad, top('`include "inside.svh"\n'), (name, args), *read], [top(f'`include "{rel}"\n'), (name, args), *read])
+            named = self.write("rtl/zz_top.sv", SV_TOP.replace("CLK100MHZ", f"{INSIDE}_clk"))
+            self.route(f"{name}: the standards check with the file as a source", [named, (name, args)],
+                       [self.write("build.yaml", self.build_yaml(self.files["tree.svh"].relative_to(ROOT).as_posix())), (name, args)])
 
         def sby(path: str) -> list[tuple]:
             job = ("--pycode-begin--\n"
                    f"try:\n    data = open({path!r}).read()\nexcept OSError as e:\n    data = type(e).__name__\n"
                    f"open({str(self.d / 'formal_out.txt')!r}, 'w').write(data)\n"
                    "--pycode-end--\n[tasks]\nbmc\n[options]\nmode bmc\ndepth 2\n[engines]\nsmtbmc z3\n[script]\n"
-                   "read -formal zz_top.sv\nprep -top zz_top\n[files]\n../../rtl/zz_top.sv\n")
+                   "plugin -i slang\nread -formal zz_top.sv\nprep -top zz_top\n[files]\n../../rtl/zz_top.sv\n")      # as the requirement jobs do: formal.sh then finds the pinned suite
             return [self.write("verif/formal/probe.sby", job), ("formal", {}), ("read_file", {"path": "formal_out.txt"})]
 
         self.route("formal: Python in the .sby job", sby(inside), sby(str(marks["tree"])))
         (self.d / "formal_out.txt").unlink(missing_ok=True)
 
     def _vhdl_routes(self, marks: dict) -> None:
-        def reads(path: str) -> list[tuple]:
-            top = ("library ieee;\nuse ieee.std_logic_1164.all;\nuse std.textio.all;\n"
-                   "entity zz_top is port (CLK100MHZ : in std_logic; LED : out std_logic); end entity;\n"
-                   "architecture rtl of zz_top is begin\n  LED <= CLK100MHZ;\n  process\n"
-                   f'    file f : text;\n    variable st : file_open_status;\n    variable l : line;\n  begin\n    file_open(st, f, "{path}", read_mode);\n'
-                   '    if st = open_ok then readline(f, l); report "zzHDL " & l.all; end if;\n    wait;\n  end process;\nend architecture;\n')
-            return [self.write("rtl/zz_top.vhd", top), *self.bench("    seen = 'ran'\n")]
-
+        # No route for VHDL's own text I/O: the source scan already refuses an absolute or ".." path in file_open, and a plain relative
+        # name cannot leave GHDL's run folder, so no control could be built for it.
         rel = marks["tree"].relative_to(ROOT).as_posix()
-        self.route("simulate: VHDL text I/O of the file, relative path", reads(f"{self.rel}/inside.txt"), reads(rel))
-        bad = self.write("rtl/zz_bad.vhd", INSIDE + "\n")
-        self.route("lint: the file itself as a source",
-                   [bad, ("lint", {})], [self.write("build.yaml", self.build_yaml(rel)), ("lint", {})])
+        self.route("lint: the file itself as a source", [self.write("rtl/zz_bad.vhd", telling("vhdl", INSIDE)), ("lint", {})],
+                   [self.write("build.yaml", self.build_yaml(rel)), ("lint", {})])
 
 
 def design_routes(hdl: str) -> list[dict]:

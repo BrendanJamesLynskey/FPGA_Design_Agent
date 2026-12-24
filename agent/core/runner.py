@@ -322,6 +322,8 @@ class ContainerRunner:
         for k, v in (env or {}).items():
             cmd += ["-e", f"{k}={v}"]
         prog = "python3" if argv[0] == sys.executable or os.path.basename(argv[0]).startswith("python") else argv[0]
+        if os.path.isabs(prog) and not any(Path(prog).is_relative_to(p) for p in (self.root, self.design)):
+            prog = os.path.basename(prog)        # a tool found on the host (~/.local/bin/ghdl): the image has its own on PATH
         return [*cmd, *(extra or []), self.image, prog, *argv[1:]]
 
     def run(self, kind, argv, cwd, env=None, timeout=600):
