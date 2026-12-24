@@ -25,7 +25,8 @@ subprocess timeout. The flags are explained, with the reference they come from, 
   the stage machine's tools (lint, simulate, build, gates, docs, files) are our MCP server's, which carries the
   role jail and the audit log. The server runs per turn with `--role`, `--stage` and `--tools`, so a sub-agent sees
   exactly the tools Deep Agents gives it for that stage (plus `read_file`/`write_file`/`list_files` for what Deep Agents
-  has built in). `program`, `bringup` and `stage_note` are never exposed.
+  has built in). `program`, `bringup` and `stage_note` are never exposed. At stage 0 the knowledge tools (`search_docs`,
+  `load_skill`) are missing: the Clarifier has only the three file tools.
 - **Trace.** The stream is converted to the shared trace format (`runs/<id>/trace.jsonl`, harness `claude_code`);
   `cost_usd` is `"unreported"` (the plan has no per-call cost) and Claude Code's own figure is kept as
   `plan_cost_estimate_usd` in `claude_code_calls.jsonl`, with the CLI version, requested and served model ids, and the
