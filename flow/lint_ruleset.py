@@ -98,7 +98,8 @@ def rule_for(rs: dict[str, Any], tool: str, code: str) -> str:
 # ---- finding sources ----------------------------------------------------------------------------------------------
 def verilator_findings(design: Path) -> tuple[list[dict[str, Any]] | None, str]:
     """``(findings, note)``; findings is None when Verilator is not installed or the build sources cannot be read."""
-    exe = shutil.which("verilator")
+    guarded = (design / ".soc_run").is_file()               # brief 337B3: in a --soc on run Verilator runs only in the sandbox
+    exe = "verilator" if guarded else shutil.which("verilator")
     if not exe:
         return None, "verilator is not on PATH"
     try:
@@ -110,11 +111,21 @@ def verilator_findings(design: Path) -> tuple[list[dict[str, Any]] | None, str]:
     if not srcs:
         return None, "build.yaml lists no sources that exist"
     cmd = [exe, "--lint-only", "-Wall", "-Wno-PROCASSINIT", "-Wno-fatal", "--top-module", str(b["top"]), *srcs, *stubs]
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT, timeout=600)
+    def run(argv: list[str]):
+        if not guarded:
+            return subprocess.run(argv, capture_output=True, text=True, cwd=ROOT, timeout=600)
+        from flow.softcpu import agent as soc_agent
+        return soc_agent.host_tool(design, ROOT, "lint", argv, 600)
+
+    if guarded:
+        from flow.softcpu import agent as soc_agent
+        if not soc_agent.sandbox_available():
+            return None, "the sandbox image is not available"
+    r = run(cmd)
     if f"%Warning-{lint_vector.RULE}" in (r.stderr or "") and vendor_for_board(board_of(b)) == "quartus":     # brief 352: as the lint tool judges it
         split = lint_vector.per_bit_copy(r.stderr, srcs, str(b["top"]), design / "build" / "lint" / "per_bit")
-        if split and lint_vector.cleared(subprocess.run([*cmd[:len(cmd) - len(srcs) - len(stubs)], *split, *stubs], capture_output=True, text=True, cwd=ROOT, timeout=600).stderr):
-            r = subprocess.run([*cmd[:3], lint_vector.OFF, *cmd[3:]], capture_output=True, text=True, cwd=ROOT, timeout=600)
+        if split and lint_vector.cleared(run([*cmd[:len(cmd) - len(srcs) - len(stubs)], *split, *stubs]).stderr):
+            r = run([*cmd[:3], lint_vector.OFF, *cmd[3:]])
     out = []
     for line in (r.stderr or "").splitlines():
         m = _VL.match(line.strip())

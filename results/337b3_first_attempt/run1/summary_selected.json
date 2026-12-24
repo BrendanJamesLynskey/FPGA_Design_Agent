@@ -1,0 +1,99 @@
+{
+ "run_id": "20261224-102842-d190",
+ "design": "mbv_console_r1",
+ "model": "claude-sonnet-5-5",
+ "harness": "claude_code",
+ "claude_code_version": "2.1.321 (Claude Code)",
+ "oracle_model": "claude-haiku-5-5",
+ "stages_visited": [
+  0,
+  0,
+  0,
+  0
+ ],
+ "stop": "requirements: 3 unanswered question(s), 3 high risk: q1 [high] What is the register map (offset, width, reset value and access of eve; q2 [high] Is the reset button the only reset, and is the release synchronised in; q5 [high] In \"no single interval is off by more than 2\", what is the unit? (see REQUIREMENTS_NEEDED.md)",
+ "requirements": {
+  "level": "standard",
+  "source": "command line, raised to standard by production_secure or the verification profile",
+  "conflicts": []
+ },
+ "interview": "oracle",
+ "review": "off",
+ "budget_scale": 3.5,
+ "tokens": 201802,
+ "turns": 10,
+ "wall_s": 173.5,
+ "per_role": {
+  "clarify": {
+   "calls": 4,
+   "turns": 10,
+   "tokens": 201802,
+   "wall_s": 196.4,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.7368
+  }
+ },
+ "plan_cost_estimate_usd": 0.7368,
+ "verification_profile": {
+  "profile": "high_dependability",
+  "overrides": {
+   "verif_level": {
+    "profile_value": "V3",
+    "value": "V2"
+   }
+  },
+  "effective": {
+   "lint": true,
+   "directed_sim": true,
+   "verif_level": "V2",
+   "random_sim": true,
+   "coverage_target": 100,
+   "mutation_floor": 70,
+   "seeds": 8,
+   "indep_spec_test": false,
+   "formal_depth_scale": 4,
+   "formal_induction": false,
+   "formal_pdr": false,
+   "lean_proof": false,
+   "uvm": "none",
+   "post_synth_sim": true,
+   "equivalence": true,
+   "timing_sim": "auto",
+   "fault_injection": true,
+   "dependability": "interview",
+   "latency_checks": false,
+   "board_hil": "smoke",
+   "repeats": 1,
+   "production_secure": false,
+   "sec_encrypt": true,
+   "sec_authenticate": true,
+   "sec_readback_off": true,
+   "sec_strip_debug": true,
+   "sec_sysmon_shutdown": true
+  },
+  "not_wired": [
+   "formal_depth_scale"
+  ],
+  "ip_release_gaps": [
+   "verif_level: V2 (ip_release: V3)",
+   "mutation_floor: 70 (ip_release: 85)",
+   "indep_spec_test: False (ip_release: True)",
+   "formal_induction: False (ip_release: True)",
+   "formal_pdr: False (ip_release: True)",
+   "uvm: none (ip_release: pyuvm)"
+  ],
+  "method_mix_gaps": [],
+  "advisory": "profile high_dependability with 1 override(s); netlist checks on; fault injection on; recorded, not yet run by the flow: formal_depth_scale",
+  "policy_breaches": []
+ },
+ "knowledge_bank": {
+  "root": "337b3-kb",
+  "chosen_by": "FDA_KNOWLEDGE",
+  "present": true,
+  "loaded": true,
+  "head": "0ee2738"
+ },
+ "gates_last": {
+  "clarify": false
+ }
+}

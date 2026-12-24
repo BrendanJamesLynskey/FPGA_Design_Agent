@@ -1,0 +1,231 @@
+schema: fpga-design-agent/testplan/v0
+design: mbv_console
+spec: '{d}/spec.yaml'
+model: '{d}/model.py'
+bench:
+  modules:
+  - console_tb
+  dir: '{d}/tests'
+checkers: '{d}/verif/checkers'
+formal_dir: '{d}/verif/formal'
+thresholds:
+  seeds_min: 1
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 90
+  toggle_pct: 75
+  mutation_score_pct: 70
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+requirements:
+- id: R01
+  spec:
+  - behaviour.serial[0]
+  tests:
+  - console_tb.commands_match_the_model
+- id: R02
+  spec:
+  - behaviour.serial[1]
+  tests:
+  - console_tb.commands_match_the_model
+- id: R03
+  spec:
+  - behaviour.commands[0]
+  tests:
+  - console_tb.commands_match_the_model
+- id: R04
+  spec:
+  - behaviour.commands[1]
+  tests:
+  - console_tb.heartbeat_intervals
+- id: R05
+  spec:
+  - behaviour.heartbeat[0]
+  tests:
+  - console_tb.commands_match_the_model
+- id: R06
+  spec:
+  - registers.map.LED
+  tests:
+  - console_tb.commands_match_the_model
+- id: R07
+  spec:
+  - registers.unmapped
+  tests:
+  - console_tb.banner_and_self_test
+- id: R08
+  spec:
+  - reset
+  tests:
+  - console_tb.commands_match_the_model
+- id: R09
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.commands_match_the_model
+- id: R10
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.commands_match_the_model
+- id: R11
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.long_line_and_back_to_back
+- id: R12
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.banner_and_self_test
+- id: R13
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.banner_and_self_test
+- id: R14
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.banner_and_self_test
+- id: R15
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.reset_forgets_a_half_line
+- id: R16
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.commands_match_the_model
+- id: R17
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.commands_match_the_model
+- id: R18
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.test_random_traffic
+- id: R19
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.test_random_traffic
+- id: R20
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.banner_and_self_test
+- id: R21
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.test_random_traffic
+- id: R22
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.test_random_traffic
+- id: R23
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.long_line_and_back_to_back
+- id: R24
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.commands_match_the_model
+- id: R25
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.heartbeat_intervals
+- id: R26
+  spec:
+  - timing.latency.reply
+  tests:
+  - console_tb.heartbeat_intervals
+proof:
+- requirement: REQ-01
+  method: analysis
+  artefact: post_synth:post_synth_drc_clean
+- requirement: REQ-02
+  method: simulation
+  artefact: console_tb.commands_match_the_model
+- requirement: REQ-03
+  method: analysis
+  artefact: post_synth:post_synth_drc_clean
+- requirement: REQ-04
+  method: simulation
+  artefact: console_tb.heartbeat_intervals
+- requirement: REQ-05
+  method: analysis
+  artefact: post_synth:post_synth_qor_assessment
+- requirement: REQ-06
+  method: simulation
+  artefact: console_tb.commands_match_the_model
+- requirement: REQ-07
+  method: simulation
+  artefact: console_tb.banner_and_self_test
+- requirement: REQ-08
+  method: simulation
+  artefact: console_tb.commands_match_the_model
+- requirement: REQ-09
+  method: simulation
+  artefact: console_tb.commands_match_the_model
+- requirement: REQ-10
+  method: simulation
+  artefact: console_tb.commands_match_the_model
+- requirement: REQ-11
+  method: simulation
+  artefact: console_tb.long_line_and_back_to_back
+- requirement: REQ-12
+  method: simulation
+  artefact: console_tb.banner_and_self_test
+- requirement: REQ-13
+  method: simulation
+  artefact: console_tb.banner_and_self_test
+- requirement: REQ-14
+  method: simulation
+  artefact: console_tb.banner_and_self_test
+- requirement: REQ-15
+  method: simulation
+  artefact: console_tb.reset_forgets_a_half_line
+- requirement: REQ-16
+  method: simulation
+  artefact: console_tb.commands_match_the_model
+- requirement: REQ-17
+  method: simulation
+  artefact: console_tb.commands_match_the_model
+- requirement: REQ-18
+  method: simulation
+  artefact: console_tb.test_random_traffic
+- requirement: REQ-19
+  method: simulation
+  artefact: console_tb.test_random_traffic
+- requirement: REQ-20
+  method: simulation
+  artefact: console_tb.banner_and_self_test
+- requirement: REQ-21
+  method: simulation
+  artefact: console_tb.test_random_traffic
+- requirement: REQ-22
+  method: simulation
+  artefact: console_tb.test_random_traffic
+- requirement: REQ-23
+  method: simulation
+  artefact: console_tb.long_line_and_back_to_back
+- requirement: REQ-24
+  method: simulation
+  artefact: console_tb.commands_match_the_model
+- requirement: REQ-25
+  method: simulation
+  artefact: console_tb.heartbeat_intervals
+- requirement: REQ-26
+  method: simulation
+  artefact: console_tb.heartbeat_intervals

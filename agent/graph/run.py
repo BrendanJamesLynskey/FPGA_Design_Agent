@@ -241,6 +241,7 @@ class Runtime:
     meter: Meter
     snaps: Snapshots
     oracle_llm: Callable | None = None
+    hidden_text: str | None = None                          # brief 337B3: a --soc on run reads the hidden spec once
     llm_log: list = field(default_factory=list)
     last_build_output: str = ""
     client_for: Callable[[str], Callable] | None = None     # OpenRouter client for a deepagents role on another model
@@ -1992,7 +1993,7 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
     iv = Interview(facts=load_facts(rt.design), level=level, waivers=waivers)   # brief 174: a design package's sourced facts are not asked again
     who = None
     if rt.cfg.interview == "oracle":
-        who = SpecOracle(rt.cfg.hidden_spec, rt.oracle_llm or rt.resolver.oracle())
+        who = _spec_oracle(rt)
     asks = [(str(o.get("question", "")), str(o.get("default", "")), str(o.get("reason", o.get("default", ""))), o.get("risk"))
             for o in spec.get("open_questions") or []]
     rates = [r for r in rate_params(spec) if r["cycles"]]
@@ -2110,6 +2111,17 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
     return spec, summ
 
 
+def _spec_oracle(rt: Runtime) -> SpecOracle:
+    """The customer. In a ``--soc on`` run the hidden spec is read once and kept in this process, so that the file can be removed as soon as the
+    interview has ended (brief 337B3); a later question is answered from what was read."""
+    llm = rt.oracle_llm or rt.resolver.oracle()
+    if getattr(rt.cfg, "soc", "off") != "on":
+        return SpecOracle(rt.cfg.hidden_spec, llm)
+    if rt.hidden_text is None:
+        rt.hidden_text = rt.cfg.hidden_spec.read_text()
+    return SpecOracle(rt.cfg.hidden_spec, llm, text=rt.hidden_text)
+
+
 def _readiness(rt: Runtime, spec: dict) -> tuple[dict, dict]:
     """Brief 227: the stage-0 readiness rounds after the interview. ``loose`` runs the standard checks (the gate is only asked for with ``--readiness on``).
     Interview ``oracle`` answers from the hidden spec; otherwise a person's answers file (``requirements_answers.yaml``) is the answerer, and with none the
@@ -2117,7 +2129,7 @@ def _readiness(rt: Runtime, spec: dict) -> tuple[dict, dict]:
     from agent.graph import readiness as RD
     level, _src = requirements_level(rt, spec)
     level = "strict" if level == "strict" else "standard"
-    who = SpecOracle(rt.cfg.hidden_spec, rt.oracle_llm or rt.resolver.oracle()) if rt.cfg.interview == "oracle" and rt.cfg.hidden_spec else None
+    who = _spec_oracle(rt) if rt.cfg.interview == "oracle" and rt.cfg.hidden_spec else None
     return RD.gate_step(rt, spec, level, who)
 
 
@@ -3684,7 +3696,7 @@ def spec_return_step(rt: Runtime, n: int, state: State) -> dict | None:
     llm = rt.resolver.text("reqreview", label="reqreview", claude_log=log)
     # the oracle answers a spec-return question from the hidden full spec when one is given (``--hidden-spec``), also with ``--interview off``: a run whose stage 0
     # asked nothing (the seeded-gap runs of brief 229) still has someone to answer the one question a later stage raises
-    who = SpecOracle(rt.cfg.hidden_spec, rt.oracle_llm or rt.resolver.oracle()) if rt.cfg.interview in ("oracle", "off") and rt.cfg.hidden_spec else None
+    who = _spec_oracle(rt) if rt.cfg.interview in ("oracle", "off") and rt.cfg.hidden_spec else None
     from agent.graph import readiness as RD
     level, _src = requirements_level(rt, spec)
     out = SR.handle(rt.design, spec, n, fails, cause, llm=lambda sysm, usr: llm(sysm, usr), answerer=who, answers=RD.load_answers(rt.design),
@@ -3837,6 +3849,8 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
     bad_cap = _perm_cap.check_hard_cap(cfg.run_limits.get("usd"))
     if bad_cap:
         raise _perm_cap.NeverRefused("hard_cap", bad_cap)
+    if cfg.soc == "on":                                           # brief 337B3: the processor's UART is the board's serial pins, which the test shell takes
+        cfg.no_shell = True
     if cfg.block_shell:                                           # brief 235: a block inside a supplied shell is built, linted and simulated without the UART test shell
         cfg.no_shell = True
     if not cfg.no_shell and transport_of(cfg) == "jtag_bus":     # brief 209a: a board with no UART has no test shell to build in
@@ -3854,6 +3868,8 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
         (design / "__init__.py").write_text("")
         if cfg.no_shell:
             (design / srcorder.NO_SHELL_MARKER).write_text("")
+        if cfg.soc == "on":                                  # brief 337B3: flow/softcpu/agent.outside_reads applies to this design
+            (design / ".soc_run").write_text("")
         if cfg.block_shell:
             (design / srcorder.BLOCK_SHELL_MARKER).write_text(cfg.block_shell + "\n")
         if cfg.hdl == "vhdl":                                # brief 55: flow.vhdl.design_language reads it
@@ -3878,6 +3894,8 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
             runner = ContainerRunner(design, ROOT, image=SIM_IMAGE_VHDL)
         elif cfg.hdl != "vhdl" and container_available():
             runner = ContainerRunner(design, ROOT)
+        elif cfg.soc == "on":                                # brief 337B3: no host fallback in a run with the supplied processor
+            raise ArmBlocked("--soc on needs the sandbox image (docker image fda-sim:2): docker build -t fda-sim:2 agent/container")
         elif cfg.hidden_spec is not None and not os.environ.get("FDA_ALLOW_HOST_SANDBOX"):
             # QR1: agent-written tests run as host code from the repo root, where benchmark/tasks/*/hidden lives: without
             # the container a benchmark run could read the held-out material, so it is refused (owner opt-out below)

@@ -818,8 +818,8 @@ class SpecOracle:
     name = "oracle"
     SYSTEM = _prompts.Lazy("graph/interview/oracle_system")
 
-    def __init__(self, hidden_spec: Path, llm: Callable[[str, str], dict[str, Any]]):
-        self._file = hidden_spec.read_text()
+    def __init__(self, hidden_spec: Path, llm: Callable[[str, str], dict[str, Any]], text: str | None = None):
+        self._file = hidden_spec.read_text() if text is None else text
         rendered = render_register_map(self._file)                # 07a2-prep: register-map questions
         self._rendered = rendered
         self._text = self._file + ("\n\n" + rendered + "\n" if rendered else "")
