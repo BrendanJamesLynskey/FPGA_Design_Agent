@@ -811,6 +811,18 @@ def _jail_backend(rt: Runtime, role: str):
                     return EditResult(error=f"not written: {bad}")
             return super().edit(file_path, old_string, new_string, replace_all)
 
+        def delete(self, file_path):
+            """Brief 377: the harness offers ``delete`` too. A role deletes single files it may write, never a folder or another role's file."""
+            from deepagents.backends.protocol import DeleteResult
+            rel = file_path.lstrip("/")
+            try:
+                jail.resolve(rel, write=True)
+            except SecurityError as e:
+                return DeleteResult(error=str(e))
+            if (rt.design / rel).is_dir() and not (rt.design / rel).is_symlink():
+                return DeleteResult(error=f"not deleted: '{file_path}' is a folder; delete its files one by one")
+            return super().delete(file_path)
+
     return JailBackend(root_dir=rt.design, virtual_mode=True)
 
 
