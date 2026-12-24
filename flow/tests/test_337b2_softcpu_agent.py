@@ -297,3 +297,23 @@ def test_the_simulate_tool_runs_the_designs_bench_with_the_program_in_the_sandbo
     (rt.design / "fw/main.c").write_text("int main(void) { return nothing; }\n")
     r = dispatch(rt.session, "simulate", {"sim": "icarus"})
     assert not r["ok"] and r.get("kind") == "firmware" and "nothing" in r["output"], r
+
+
+def test_a_wiring_refusal_is_not_recorded_as_a_build_failure_or_a_catch(tmp_path):
+    sys.path.insert(0, str(PILOT / "faults"))
+    import run_faults as F
+    line = "ERROR: wiring.tcl: the processor does not drive the design's pins (1 finding(s)): ext_resetn: a constant"
+    reason = line.split("wiring.tcl: ")[1]
+    assert F.build_failure(tmp_path, {"build_failed": True, "why": f"the design does not synthesise: {line} | ERROR: x"}) == (F.REFUSED, reason)
+    (tmp_path / "netlist").mkdir()
+    (tmp_path / "netlist" / "netlist.out").write_text(f"##     puts \"ERROR: wiring.tcl: $msg\"\n{line}\n")
+    assert F.build_failure(tmp_path, {"build_failed": True, "failed": []}) == (F.REFUSED, reason)
+
+
+def test_any_other_build_failure_stays_not_a_catch(tmp_path):
+    sys.path.insert(0, str(PILOT / "faults"))
+    import run_faults as F
+    assert F.build_failure(tmp_path, {"build_failed": True, "why": "the design does not synthesise: ERROR: [Synth 8-1] bad"})[0] == F.NOT_A_CATCH
+    (tmp_path / "netlist").mkdir()
+    (tmp_path / "netlist" / "netlist.out").write_text("ERROR: [Synth 8-1] bad\n")
+    assert F.build_failure(tmp_path, {"build_failed": True, "failed": []}) == (F.NOT_A_CATCH, None)

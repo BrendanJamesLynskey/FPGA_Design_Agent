@@ -1,6 +1,7 @@
 # Brief 337B2: the agent's side of the supplied soft processor (2026-12-23)
 
-No live model was run. Nothing was run on a board.
+Measurements behind the agent's side of the supplied soft processor: a behavioural model, a self-test that separates program faults from
+hardware faults, and a check on the netlist that the processor drives the design's pins. No live model was run. Nothing was run on a board.
 
 ## The behavioural model against the netlist
 
@@ -33,3 +34,31 @@ faults was deferred.
 |---|---|---|---|
 | before this brief (netlist script of `main`) | 15 of 15 (337B1) | **15 of 15** on the netlist ([json](old_grader_rtl_console.json)) | not run |
 | with `tests/wiring.tcl` ([lines](wiring_check.json)) | passes the check | refused at the build | refused at the build |
+
+## Records
+
+| File | What it holds |
+|---|---|
+| [model_grade_reference.json](model_grade_reference.json), [model_grade_rtl_console_cheat.json](model_grade_rtl_console_cheat.json) | the grader's tests run on the behavioural model |
+| [selftest_expected.md](selftest_expected.md), [selftest_faults.json](selftest_faults.json) | the expected routing, written first, and the measured rows |
+| [old_grader_rtl_console.json](old_grader_rtl_console.json) | the processor-unused cheat passing the grader as it was before this brief |
+| [wiring_check.json](wiring_check.json) | the lines the wiring check prints for the reference and the two cheats |
+
+## Reproduce
+
+```
+python results/337b2/model_grade.py <design with build/soc/sim> <work> [tests]
+python results/337b2/selftest_faults.py
+python pilots/337/mbv_console/faults/run_faults.py --work <dir> --ids H5,H6,H7
+```
+
+The model runs and the self-test need xsim and the sandbox image. The fault runs build netlists with Vivado, so hold a heavy slot
+(`--build-only` inside it, then `--built` outside it).
+
+## Known gaps and limits
+
+- One cheat is known to stay open: a design that relays `gpio_i` through the processor's ports while RTL does the work. Read a design by hand
+  before quoting a score for it.
+- The behavioural model is not the processor. It runs three clocks an instruction and gives no evidence about timing, resources or the netlist.
+- The self-test cannot see a fault that reaches the program only through its own inputs (H6).
+- The full study of the 18 seeded faults was deferred.
