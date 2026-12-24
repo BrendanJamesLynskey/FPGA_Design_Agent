@@ -1,0 +1,57 @@
+# Hierarchical design and verification behind `--hier on` (brief 382)
+
+Design note, written before the code. Default is `off`, and `off` must change nothing.
+
+## What is there today
+Stage 1 writes `architecture.yaml` (blocks, interfaces as `{name, between, protocol}`) and it is approved and frozen. In stage 2 one
+Modeller, one Verifier and one Designer each work on the whole design, and the gate simulates the whole. An interface has a name and a
+protocol word: no signals, reset values or rules that a program could check. Requirements are not mapped to blocks.
+
+## What round 1's stage-2 repair loops say
+Source: the 34 runs of `results/333_rate_baseline/records/`, failing gate lines and the files changed between the stage-2 snapshots.
+
+| Failed stage-2 visits (55) | Count | Would a block test have seen it? |
+|---|---|---|
+| synthesis report gate (timing) | 15 | no |
+| customer requirement pending on formal (one run) | 6 | no |
+| simulator time limit (two runs) | 10 | no |
+| failing bench, with the verification level and customer gates (12 runs) | 24 | see below |
+
+Of the 12 runs with a failing bench, 6 were fixed in the bench alone. In the other 6 the RTL changed: 4 faults lie inside one module
+(a gated LED crossing, a CLEAR reading, I2C SCL timing, SPI SCLK idle level), 1 is a status bit composed across modules, 1 is a pad
+direction at the top. **So few: at most 4 of 34 runs (8 of 55 visits) had a fault a block test could have seen.** In each the whole-design
+bench found it on the first visit, so no visit would have happened earlier; the gain could only be a smaller thing to debug. Round 1's
+designs are small (30 of 34 have two or more modules). This is not evidence about larger requests.
+
+## Design: the least new machinery
+No new stage, gate name, graph node or role prompt change while the switch is off.
+
+1. **Contracts** (`contracts.yaml`, the Designer, stage 1): per block the module, instance name, files, clock, reset and requirement ids; per
+   interface the producer, consumer, signals (width, driver, reset value), handshake, who may stall (and for how long), ordering and error
+   behaviour. Code checks it (`flow/contracts.py`); the stage-1 exit refuses a missing or contradictory one. It is frozen with the architecture
+   and changed only by the existing `ARCH_CHANGE_REQUEST.yaml` path.
+2. **Block benches** (new role `blocktests`, stage 2, before the RTL): one call per block. It may read only a packet code makes for that block
+   (its contract slice, parameters, the texts of its requirements) and write `tests/blocks/<block>_bench.py`. No RTL, no other file.
+   The harness writes the pytest entry and runs two seeds, so convention misses cannot happen there.
+3. **Monitors**: plain Verilog generated from the contracts (reset values, handshake rules, stall bound, unknown values, and in the whole design
+   the wiring between the two ends), added by `flow/cocotb_run.py` to every simulation: block tests and whole alike, Icarus and Verilator.
+4. **Gate**: after lint and the model check, the block tests run first. The whole-design simulation starts only when every block passes. A block
+   whose contract slice, packet, bench and RTL are unchanged since it passed is not run again, so a contract change re-tests only what it touches.
+5. **Routing**: a monitor line names the interface, rule and side, so code picks the owner: the RTL of the driving block, the block bench when the
+   bench drove the breaking value, or the top-level wiring.
+6. **Integration**: the Verifier also gets a generated summary of the interfaces and of the requirements no single block holds.
+
+Blocks are done one after another. Brief 265 runs a verification lane beside a design lane; it has no per-block lanes, and its turn budget and
+file attribution are shared, so `--hier on` refuses `--concurrency on`. It also refuses VHDL and services other than the default.
+
+## Reused
+The architecture approval and change path, `RoleJail`, `run_writing_role`, `flow/cocotb_run.py`, the stage-2 gate and its owner map.
+
+## What could make it worse than today
+- **More turns**: one more model call per block on every run, and block failures use up the five stage-2 visits.
+- **More bench faults**: benches were already the commonest cause above (6 of 12). Every block adds one.
+- **Wrong interface frozen early**: the contract is written before any simulation. A change costs a stage-1 visit (cap 3).
+- **Shared misreading**: the block bench author cannot see the RTL, but the Designer wrote the contract it works from. Requirement texts are copied
+  from `spec.yaml`, not reworded; signal semantics are the Designer's.
+- **False refusals** from monitors stricter than the request (for example a payload that may legally change while stalled).
+- **Verifier sight**: it now learns where the block boundaries are (no RTL, and no file it was denied before). The planner should decide this.
