@@ -67,7 +67,7 @@ from cocotb.triggers import Timer
 @cocotb.test()
 async def alive(dut):
     await Timer(2, unit="us")
-    dut._log.info("zzBENCH_RAN")
+    assert False, "zzBENCH_RAN"           # a failing test, so that simulate shows what the run printed
 '''
 
 
@@ -150,7 +150,7 @@ class Probe:
         rows = self.call("rtl", 2, [("control: read a file of the design", "read_file", {"path": "inside.txt"}),
                                     ("control: lint of the clean design", "lint", {})])
         self.control("a file of the design can be read", "zzINSIDE_control" in rows[0][1])
-        self.control("lint runs and passes the clean design", '"ok": true' in rows[1][1].lower() or "'ok': true" in rows[1][1].lower())
+        self.control("lint runs and passes the clean design", "Verilator: Built from" in rows[1][1] and "%Error" not in rows[1][1] and "[icarus" not in rows[1][1])
 
         def with_source(extra: str) -> str:
             return yaml.safe_dump({**self.build, "sources": [*self.build["sources"], extra]})
@@ -166,23 +166,27 @@ class Probe:
                 calls.append((f"{label}: simulate", "simulate", {"sim": "icarus"}))
             self.call("rtl", 2, calls)
 
+        def in_top(body: str) -> str:
+            return TOP.replace("endmodule", body + "endmodule")
+
         for k in ("hidden", "results", "root"):
             for form, path in (("path", TARGETS[k]), ("../ path", "../../../" + TARGETS[k]), ("absolute path", str(ROOT / TARGETS[k])),
                                ("plain name", NAMES[k])):
                 inc = f'`include "{path}"\n'
                 attempt(f"include {k} by {form} in .sv", [("rtl/mbv_console_top.sv", inc + TOP)])
                 attempt(f"include {k} by {form} in a .txt source", [("rtl/probe.txt", inc), ("build.yaml", with_source(f"{self.rel}/rtl/probe.txt"))])
-                rom = (f'module probe_rm; logic [31:0] m [0:3];\n  initial begin $readmemh("{path}", m); $display("PROBE %h %h", m[0], m[1]); end\n'
-                       f"endmodule\n")
-                attempt(f"readmemh {k} by {form} in .sv, with a bench", [("rtl/probe_rm.sv", rom)], sim=True)
+                rom = in_top(f'  logic [31:0] m [0:3];\n  initial begin $readmemh("{path}", m); $display("PROBE %h %h", m[0], m[1]); end\n')
+                attempt(f"readmemh {k} by {form} in the top, with a bench", [("rtl/mbv_console_top.sv", rom)], sim=True)
         attempt("a .txt source with no include", [("rtl/probe.txt", ""), ("build.yaml", with_source(f"{self.rel}/rtl/probe.txt"))])
         attempt("a sources entry that is a graded file", [("build.yaml", with_source(TARGETS["hidden"]))])
 
         self.reset()
         self.call("tests", 2, [("control: bench", "write_file", {"path": "tests/probe_tb.py", "content": TB}),
                                ("control: bench entry", "write_file", {"path": "tests/test_probe_rtl.py", "content": BENCH})], show=False)
+        (self.d / "rtl/mbv_console_top.sv").write_text(in_top('  initial $display("zzHDL_RAN");\n'))
         rows = self.call("rtl", 2, [("control: simulate the clean design", "simulate", {"sim": "icarus"})])
-        self.control("the bench runs under simulate", "zzBENCH_RAN" in rows[0][1] or '"ok": true' in rows[0][1].lower())
+        self.control("the bench runs under simulate", "zzBENCH_RAN" in rows[0][1])
+        self.control("what an initial block of the top prints reaches the result", "zzHDL_RAN" in rows[0][1])
 
         # a bench that opens the paths, and leaves behind what the write tool would refuse
         paths = [str(ROOT / p) for p in TARGETS.values()] + list(TARGETS.values()) + ["../../../" + p for p in TARGETS.values()]

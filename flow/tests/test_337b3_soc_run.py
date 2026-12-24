@@ -317,3 +317,12 @@ def test_a_hash_is_a_comment_only_where_a_command_starts(text):
 ])
 def test_ordinary_constraints_and_comments_pass(text):
     assert con.check_xdc_safety(text) == []
+
+
+def test_a_soc_run_reads_the_hidden_spec_once(soc_rt, tmp_path):
+    f = tmp_path / "spec.yaml"
+    f.write_text("name: x\n")
+    soc_rt.cfg.hidden_spec, soc_rt.oracle_llm = f, lambda system, user: {}
+    gr._spec_oracle(soc_rt)
+    f.unlink()
+    assert gr._spec_oracle(soc_rt)._file == "name: x\n"
