@@ -213,7 +213,8 @@ cuts what a role reads from the knowledge tools ([docs/skill_routing.md](skill_r
 Brief 42 (harness engineering) adds three flags (`--harness-arm H1`, `H2` and `H9`). H1 is the default for development runs (owner decision,
 2026-11-12, made after the data and not pre-registered); the baseline is `--harness-arm A0`, and H2 and H9 stay off unless
 named. H1 manages the role agents' context: large tool results go to a file with a head-and-tail preview, and the
-conversation is summarised from 40,000 tokens instead of 170,000. H2 protects against hangs: a static check refuses a cocotb
+conversation is summarised from 40,000 tokens instead of 170,000. It acts only on the Deep Agents arm: it has no effect
+on Claude Code runs, though their records are labelled H1. H2 protects against hangs: a static check refuses a cocotb
 bench with an unbounded wait loop, `simulate` runs under a wall-clock watchdog derived from the bench's own simulation-time
 budget, and a hang comes back as a structured result naming the test and the simulation time. H9 replaces large build, gates,
 simulate and lint results with a deterministic typed digest (new tool `report_digest`). Measured on 4 tasks and 3 repeats with one
