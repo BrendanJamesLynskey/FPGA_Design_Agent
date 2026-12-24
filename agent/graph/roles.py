@@ -154,6 +154,9 @@ class RoleJail(PathJail):
 def content_refusal(self, rel: str, content: str) -> str | None:
     """Brief 316: the text a write is refused with when it adds a waiver comment to a source file (the count in the file may not rise), else None."""
     from agent.graph.built_check import inline_waiver_refusal
+    from flow.softcpu import agent as soc_agent
+    if soc_agent.is_guarded(self.root) and (found := soc_agent.outside_reads(rel, content)):     # brief 337B3
+        return f"an include or $readmem must name a plain file of the design as a literal: {found[0]}"
     try:
         old = (self.root / rel).read_text(errors="replace") if (self.root / rel).is_file() else None
     except OSError:

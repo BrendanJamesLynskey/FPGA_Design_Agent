@@ -1,0 +1,12 @@
+top: mbv_console_top
+part: xc7a100tcsg324-1
+sources:
+  - {d}/rtl/*.sv
+constraints:
+  - {d}/design.xdc
+generics: {}
+soc: {memory_kb: 32, uart_baud: 115200, gpio_out_bits: 16, gpio2_out_bits: 1, gpio_in_bits: 16, timer: true}
+firmware:
+  sources:
+    - {d}/fw/crt0.S
+    - {d}/fw/main.c

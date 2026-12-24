@@ -1,0 +1,235 @@
+schema: fpga-design-agent/spec/v0
+name: mbv_console
+title: MicroBlaze V serial console with timer interrupt and LEDs
+source: spec.md
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: mbv_console_top
+clocks:
+- name: sys_clk
+  port: CLK100MHZ
+  freq_mhz: 100
+reset:
+  port: CPU_RESETN
+  polarity: active_low
+  asynchronous_input: true
+  kind: asynchronous button, synchronised inside
+  effect: the design behaves as after power-up
+parameters:
+  HEARTBEAT_MS: 500
+ports:
+- name: CLK100MHZ
+  dir: in
+  width: 1
+- name: CPU_RESETN
+  dir: in
+  width: 1
+  async: true
+- name: UART_TXD_IN
+  dir: in
+  width: 1
+  async: true
+- name: UART_RXD_OUT
+  dir: out
+  width: 1
+- name: LED
+  dir: out
+  width: 16
+- name: LED16_G
+  dir: out
+  width: 1
+behaviour:
+  serial:
+  - 115200 baud 8N1, idle high
+  - lines end with CR, LF is ignored, replies end CR LF
+  commands:
+  - T replies T=<ms>; L <hex> sets the LEDs; L reads them; E <text> echoes; S reports the self-test
+  - errors reply ERR CMD, ERR ARG or ERR LEN
+  heartbeat:
+  - LED16_G changes every HEARTBEAT_MS milliseconds, driven by the timer interrupt
+registers:
+  map:
+  - name: LED
+    offset: 0
+    access: RW
+    reset: 0
+    bits: '[15:0] the LEDs, set and read by the L command'
+  unmapped: 'no register window: the only access is the text console'
+timing:
+  clock_constraint: 10 ns on CLK100MHZ
+  latency:
+    reply: a reply starts within 10 ms of the CR
+requirements:
+- id: REQ-01
+  text: The program is in block RAM when the bitstream loads, built from source
+  proof:
+  - analysis
+  from:
+  - CUST-02
+- id: REQ-02
+  text: The top module mbv_console_top has exactly the six ports of the request
+  proof:
+  - simulation
+  from:
+  - CUST-03
+  - CUST-04
+  - CUST-05
+  - CUST-06
+  - CUST-07
+  - CUST-08
+  - CUST-09
+- id: REQ-03
+  text: The design uses no board switch
+  proof:
+  - analysis
+  from:
+  - CUST-10
+- id: REQ-04
+  text: LED16_G changes state every HEARTBEAT_MS milliseconds
+  proof:
+  - simulation
+  from:
+  - CUST-11
+  - CUST-13
+- id: REQ-05
+  text: HEARTBEAT_MS defaults to 500
+  proof:
+  - analysis
+  from:
+  - CUST-12
+- id: REQ-06
+  text: The serial port runs at 115200 baud with 8 data bits, no parity, 1 stop bit
+  proof:
+  - simulation
+  from:
+  - CUST-14
+- id: REQ-07
+  text: UART_RXD_OUT idles high, including while the reset button is held
+  proof:
+  - simulation
+  from:
+  - CUST-15
+- id: REQ-08
+  text: A command line ends at CR with every LF ignored
+  proof:
+  - simulation
+  from:
+  - CUST-16
+- id: REQ-09
+  text: Every reply is one line ending CR LF
+  proof:
+  - simulation
+  from:
+  - CUST-17
+- id: REQ-10
+  text: A reply starts within 10 ms of the CR when nothing else is waiting
+  proof:
+  - simulation
+  from:
+  - CUST-19
+- id: REQ-11
+  text: Up to 128 waiting characters are kept in order
+  proof:
+  - simulation
+  from:
+  - CUST-21
+- id: REQ-12
+  text: After reset the design sends MBVCON 1.0 SELFTEST PASS or FAIL
+  proof:
+  - simulation
+  from:
+  - CUST-22
+  - CUST-23
+  - CUST-24
+- id: REQ-13
+  text: The self-test line starts within 10 ms of the release of reset
+  proof:
+  - simulation
+  from:
+  - CUST-25
+- id: REQ-14
+  text: Nothing is sent after the self-test line until a command arrives
+  proof:
+  - simulation
+  from:
+  - CUST-26
+- id: REQ-15
+  text: A reset at any time forgets the half-typed line
+  proof:
+  - simulation
+  from:
+  - CUST-27
+  - CUST-28
+- id: REQ-16
+  text: The command letter is recognised in upper case only
+  proof:
+  - simulation
+  from:
+  - CUST-29
+- id: REQ-17
+  text: T replies T=<ms> with the milliseconds since reset release
+  proof:
+  - simulation
+  from:
+  - CUST-31
+- id: REQ-18
+  text: L <hex> sets the LEDs to the value with reply OK
+  proof:
+  - simulation
+  from:
+  - CUST-32
+- id: REQ-19
+  text: L alone replies L=<hhhh> with four upper-case hex digits
+  proof:
+  - simulation
+  from:
+  - CUST-33
+- id: REQ-20
+  text: S replies S=PASS or S=FAIL from the self-test
+  proof:
+  - simulation
+  from:
+  - CUST-35
+- id: REQ-21
+  text: A line that is not a listed command replies ERR CMD
+  proof:
+  - simulation
+  from:
+  - CUST-38
+- id: REQ-22
+  text: A command with a bad argument replies ERR ARG
+  proof:
+  - simulation
+  from:
+  - CUST-39
+- id: REQ-23
+  text: A line longer than 64 characters gets exactly one ERR LEN reply
+  proof:
+  - simulation
+  from:
+  - CUST-40
+- id: REQ-24
+  text: A T reading is within 2 ms of the true time since reset release
+  proof:
+  - simulation
+  from:
+  - CUST-41
+- id: REQ-25
+  text: The millisecond is exactly 100000 clocks with no accumulating error
+  proof:
+  - simulation
+  from:
+  - CUST-42
+  - CUST-43
+- id: REQ-26
+  text: A busy console moves no heartbeat change by more than 5 microseconds
+  proof:
+  - simulation
+  from:
+  - CUST-44
+assumptions:
+- assumption: E with no text replies ERR ARG
+  reason: an argument is missing
+open_questions:
+- question: how many hex digits does L accept?
+  default: 1 to 4

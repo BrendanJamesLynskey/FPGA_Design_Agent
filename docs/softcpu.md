@@ -97,6 +97,17 @@ maintainer). Before that, a source may include only a plain header name, may not
 A program is stale when its files or a `soc:` parameter differ from those of the last compile. The simulation compiles every time and the flow's build
 compiles from the sources, so no stale program reaches a bitstream.
 
+### A `--soc on` run (brief 337B3)
+
+* It builds without the test shell: the processor's UART is the board's serial pins.
+* An `include` or `$readmem` in the design's HDL must name a plain file of the design as a literal, and `formal` is refused. Lint and the build
+  run on the host from the repository root, where a path would reach files the agent may not see.
+* The Claude Code arm's tool server runs a role's `simulate` in the sandbox.
+* The standards gate takes the supplied processor's own synchronisers: `ext_resetn` from the reset pin, and an asynchronous crossing
+  `inline_in fda_mbv_soc`.
+* A bench must be short: on the behavioural model one seed has to finish the Icarus cross-check within the simulation's wall limit (600 s
+  by default), which is a few tens of milliseconds of simulated time.
+
 ### The behavioural model
 
 [fda_mbv_model.sv](../flow/softcpu/model/fda_mbv_model.sv) is our own RV32IM model with the block RAM, GPIO, UART Lite, timer and interrupt

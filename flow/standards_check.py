@@ -65,6 +65,8 @@ except ImportError:
     import config_apply                 # type: ignore[no-redef]
 
 ROOT = Path(__file__).resolve().parents[1]
+#: brief 337B3: the module a top instantiates for the supplied soft processor (flow/softcpu)
+SOC_MODULE = "fda_mbv_soc"
 VERSION = "1.9"           # 1.9 (brief 356): STD-SHELL-01 (a parameter of the test shell used by the design); 1.8 (brief 330): STD-CLK-05 uses the architecture clock domain's gt_refclk field before the name-and-frequency guess; 1.7 (brief 329): STD-CLK-05 (a transceiver reference-clock pin enters through IBUFDS_GTE*), STD-CLK-01 accepts IBUFDS_GTE2/3/4/5; 1.6 (brief 271): STD-CLK-04 (a module output port driven by a register on a gated clock, advisory); 1.5 (brief 252): STD-CDC-03 (configuration applied at a defined point, advisory), STD-CDC-04 (closest spacing of pulses); 1.4 (brief 246): STD-COMB-01, STD-STUB-01 (advisory), STD-RST-01 skips simulation stubs; 1.3 (brief 246): STD-RST-01 honours a recorded async-reset waiver, STD-RST-02; 1.2 (brief 231): STD-INIT-02, the setting rtl.reset_model
 #: brief 205 (owner decision 38): initial values in RTL are a setting. ``deny`` fails an initial block or a register
 #: initial value; ``warn`` reports it without failing; ``allow`` (the default) passes power-up values and still flags an
@@ -537,6 +539,11 @@ class Check:
         for f in sorted(glob.glob(str(self.design / "data" / "*.sv")) + glob.glob(str(self.design / "data" / "*.v"))):
             self.supplied |= {m.name for m in parse_modules(Path(f).read_text(errors="replace"), f)}
         self.by_name = {**self.lib, **{m.name: m for m in self.modules}}
+        # brief 337B3: build.yaml `soc:`: the supplied processor system (a black box with no source) synchronises its own reset (ext_resetn) and serial input
+        try:
+            self.soc = "soc" in (yaml.safe_load((self.design / "build.yaml").read_text()) or {})
+        except (OSError, yaml.YAMLError, TypeError):
+            self.soc = False
 
     def _gates_initial_values(self) -> Any:
         try:
@@ -1190,7 +1197,9 @@ class Check:
         taken = False
         for inst in top.instances:
             if any(use.search(e or "") for e in inst["conns"].values()):
-                if is_sync(inst["type"]):
+                # brief 337B3: the supplied processor's ext_resetn is synchronised inside it (docs/softcpu.md); the wiring check forbids logic in between
+                soc_rst = self.soc and inst["type"] == SOC_MODULE and all(k == "ext_resetn" and e.strip() == port for k, e in inst["conns"].items() if use.search(e or ""))
+                if is_sync(inst["type"]) or soc_rst:
                     taken = True
                 else:
                     self.add("STD-RST-02", top, inst["line"], f"reset input {port} is asynchronous (spec.yaml) but goes straight to {inst['type']} {inst['name']}: "
@@ -1312,7 +1321,8 @@ class Check:
             prim_modules.add(prim)
             if where:
                 prim_modules.add(str(where))
-            if where and str(where) not in self.by_name and str(where) not in self.supplied:   # the design's own modules, the shell's and the supplied data/ files
+            inside_soc = self.soc and str(where) == SOC_MODULE and str(x.get("from")) == "async"     # brief 337B3: only an asynchronous pin; the system has one clock
+            if where and str(where) not in self.by_name and str(where) not in self.supplied and not inside_soc:   # the design's own modules, the shell's and the supplied data/ files
                 self.add("STD-CDC-01", af, 1, f"crossings[{i}]: inline_in {where} is not a module of this design or the shell")
             elif not where and prim not in types and prim.lower() not in {t.lower() for t in types}:
                 self.add("STD-CDC-01", af, 1, f"crossings[{i}]: primitive {prim} is listed but not instantiated in the RTL")

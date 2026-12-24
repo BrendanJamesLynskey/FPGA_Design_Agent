@@ -199,10 +199,14 @@ def scan_sources(s: Session, *, python: bool, hdl: bool) -> list[str]:
     """Best-effort static scan of the agent's own files for calls that reach outside the simulator.
     It is defence in depth, not a sandbox: agent-written tests run as host code (see docs/security.md)."""
     bad: list[str] = []
+    from flow.softcpu import agent as soc_agent
+    guarded = hdl and soc_agent.is_guarded(s.design)     # brief 337B3: a --soc on run: no HDL may name a file outside the design
     for p in sorted(s.design.rglob("*")):
         if not p.is_file() or "build" in p.relative_to(s.design).parts[:1]:
             continue
         rel = p.relative_to(s.design)
+        if guarded:
+            bad += soc_agent.outside_reads(rel.as_posix(), p.read_text(errors="replace"))
         if hdl and p.suffix in (".sv", ".v", ".svh", ".vh"):
             for n, line in enumerate(p.read_text(errors="replace").splitlines(), 1):
                 if _SV_BAD.search(line.split("//", 1)[0]):
@@ -912,6 +916,9 @@ def mutate(s: Session, max_mutants: int = 20, seed: int = 1, lock_wait_s: int = 
 
 @tool("formal", "Run the design's SymbiYosys jobs (verif/formal/*.sby): bounded proof and cover.", {})
 def formal(s: Session) -> dict:
+    from flow.softcpu import agent as soc_agent
+    if soc_agent.is_guarded(s.design):     # brief 337B3: a .sby script runs on the host and may name any file
+        return {"ok": False, "output": "formal is not supported in a run with the supplied soft processor (--soc on)"}
     if not list((s.design / "verif" / "formal").glob("*.sby")):
         return {"ok": False, "output": "the design has no verif/formal/*.sby"}
     _refuse_on_scan(s, python=False, hdl=True)

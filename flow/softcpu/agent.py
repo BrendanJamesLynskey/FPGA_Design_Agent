@@ -36,6 +36,37 @@ class Refused(ValueError):
     """A firmware file or setting the agent may not have compiled."""
 
 
+# ---- files outside the design (brief 337B3) ------------------------------------------------------------------------------------
+
+#: written by the run in a ``--soc on`` design directory (a hidden top-level file: no role can write or remove it)
+SOC_RUN_MARKER = ".soc_run"
+_HDL_COMMENT = re.compile(r'("(?:\\.|[^"\\\n])*")|//[^\n]*|/\*.*?\*/', re.S)
+_HDL_INCLUDE = re.compile(r'`include\b(?![ \t]*"[A-Za-z0-9_][A-Za-z0-9_\-]*(?:\.[A-Za-z0-9_\-]+)*\.s?vh?"[ \t\r]*$)', re.M)
+_HDL_READMEM = re.compile(r'\$readmem[bh]\b(?![ \t]*\([ \t]*"[A-Za-z0-9_][A-Za-z0-9_\-]*(?:\.[A-Za-z0-9_\-]+)*\.(?:hex|mem)"[ \t]*[,)])')
+_VHD_FILE = re.compile(r"(?im)^(?:(?!--).)*?(?:\bfile_open\b|^[ \t]*file[ \t]+\w+[ \t]*:)")
+
+
+def is_guarded(design: Path) -> bool:
+    return (design / SOC_RUN_MARKER).is_file()
+
+
+def outside_reads(name: str, text: str) -> list[str]:
+    """What in this HDL file could make a tool that runs on the host read a file outside the design. Lint, the Vivado build and formal run
+    from the repository root, so a relative include reaches anything under it (the graded folders of a pilot, ``.env``) and the tool's
+    messages print the file's lines. In a ``--soc on`` run: an include names a plain HDL file and ``$readmem`` a plain ``.hex``/``.mem``
+    file, each written as a literal; no VHDL file I/O."""
+    suffix = Path(name).suffix.lower()
+    if suffix in (".sv", ".v", ".svh", ".vh"):
+        code = _HDL_COMMENT.sub(lambda m: m.group(1) or " " + "\n" * m.group(0).count("\n"), text)
+        bad = [*_HDL_INCLUDE.finditer(code), *_HDL_READMEM.finditer(code)]
+    elif suffix in (".vhd", ".vhdl"):
+        code, bad = text, list(_VHD_FILE.finditer(text))
+    else:
+        return []
+    lines = code.splitlines()
+    return [f"{name}:{n}: {lines[n - 1].strip()[:100]}" for n in sorted({code.count("\n", 0, m.start()) + 1 for m in bad})]
+
+
 def build_cfg(design: Path) -> dict | None:
     try:
         cfg = yaml.safe_load((Path(design) / "build.yaml").read_text())

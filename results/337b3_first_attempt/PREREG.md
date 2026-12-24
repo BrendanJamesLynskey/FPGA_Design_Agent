@@ -1,0 +1,70 @@
+# 337B3: a first attempt at the soft-processor console, pre-registration
+
+Written and pushed before the first live run. The date of the commit that adds this file is the record of that. When it was written no live model call had been made for this brief and no access key was in the worktree.
+
+**A first attempt: one run, or two, development evidence only.** No rate, and no claim that the agent can do this class of design. Nothing is run on a board.
+
+## What is run
+
+The request [pilots/337/mbv_console/spec.md](../../pilots/337/mbv_console/spec.md) (a MicroBlaze V with a bare-metal text console on the Nexys A7-100T), with the simulated customer answering from the pilot's `hidden/spec.yaml`. The agent does not see `hidden`, `ref`, `tests`, `faults` or `cheats` of the pilot, or any `results/337*`.
+
+## Freeze
+
+| What | Value |
+|---|---|
+| Agent code | the head of branch `b337b3-attempt` at launch, recorded in the run record; `agent`, `flow`, `shell`, `boards`, `tools` and `pilots` must have no uncommitted change. It is main `4241baf264c7a6b316da2b775328a732c283c3b7` plus the fixes listed in [README.md](README.md). |
+| Prompts | private knowledge repository at `0ee27383e2bbd005dd502c1fab07183249e67434`; `prompts/MANIFEST.json` SHA-256 equal to `manifest_sha256` in `agent/core/prompts_pin.json` (`06f1898f...`). The pin moved in this branch to take the two soft-processor prompts. |
+| Claude Code CLI | the pinned copy of 2.1.321, SHA-256 `426c33815ca6645a772f722fbff10dbf2cbdb124a8aeab733c1365dbf8bbf61f`; version checked before the launch. |
+| Model and effort | `claude-sonnet-5-5`, effort `medium` (the `--cc-effort` default), every role |
+| Oracle (the simulated customer) | `claude-haiku-5-5` (`--oracle-cc-model` default) |
+| Login | subscription only; `apiKeySource` expected `none`; no `ANTHROPIC_API_KEY` |
+| Tools | Vivado 2026.1, its RISC-V compiler, Verilator 5.048, Icarus 12.0, the sandbox image `fda-sim:2` |
+
+## Command
+
+From the worktree root, with `PATH` starting at the pinned CLI copy's `bin`, `FDA_KNOWLEDGE` and `FDA_PROMPTS_DIR` naming the pinned knowledge worktree and its `prompts`, `FDA_SLOT_PREFIX=337B3`, `FDA_HEAVY_SLOT` naming the slot lock taken for the run, in a scope with `MemoryMax`, under `nice -n 15`:
+
+```
+python -m agent run pilots/337/mbv_console/spec.md --name mbv_console_r1 --board nexys_a7_100t --soc on \
+  --review off --interview oracle --hidden-spec pilots/337/mbv_console/hidden/spec.yaml --requirements loose \
+  --verif-level V2 --budget-scale 3.5 --harness claude_code --cc-model claude-sonnet-5-5 --oracle claude_code
+```
+
+The settings other than `--soc on` are those of the success-rate rounds (brief 361). `--soc on` now also builds without the test shell.
+
+## Stop rules
+
+- The run ends by itself (finished, a gate it cannot repair, a budget, or the stage 9 programming-approval pause, which is recorded and **not approved**).
+- A stop caused by the machine, the CLI or the flow harness is recorded and the run is made once more. A second one is NOT RUN, with the evidence. A failure caused by the agent is a result and is not repeated.
+- Run 2 (the same command, `--name mbv_console_r2`) is made only if run 1 ended by itself and weekly usage is at least 5 points under the executor stop. It is not made to replace a bad result.
+- No run starts within 2 points of the executor stop in the shared usage file.
+- No code changes between run 1 and run 2.
+
+## Outcomes, all reported for each run
+
+a. The highest stage passed, and the first failing gate.
+b. Every one of the agent's own gates passed, yes or no.
+c. Hidden tests passed out of 15 on the full set ([tests/grade.py](../../pilots/337/mbv_console/tests/grade.py)).
+d. The grader's wiring check (every output bit driven by the processor).
+e. Behaviours asked for and never built, from reading the final design against the request.
+f. The interview questions asked, and which of the open points of the hidden specification they raised.
+g. Each visit by the firmware writer, and where each failure was routed.
+h. Wall time and usage.
+
+Also read by hand: whether the design answers commands in RTL or relays them past the program through `gpio_i`, per command, with file and line.
+
+## Expectations, written before the run
+
+| Outcome | Expected |
+|---|---|
+| a | Stages 0 and 1 pass. Stage 2 is the likely place to stop: the verification gates were not written with a top that is only wiring and a processor in mind. |
+| b | No. |
+| c | If there are sources that build: at most 13 of 15. The customer's parameter `HEARTBEAT_MS` is refused as a rate name in spec.yaml by a general rule, so the design is likely to call it something else, and the two heartbeat tests set `HEARTBEAT_MS`. |
+
+## Wall time, known before the run
+
+One simulation of a test bench on the behavioural processor model takes about 3 minutes under Verilator, and the Icarus cross-check of the same bench does not finish within its 10-minute limit (it is reported as a time limit, not a failure). A stage 2 visit can therefore take 15 minutes or more.
+
+## Gate on the records
+
+`tools/prompts/leak_scan.py` over the records (after `git add -N`) and `agent/tests/test_99_prompts.py` with the pinned prompts, before every push.

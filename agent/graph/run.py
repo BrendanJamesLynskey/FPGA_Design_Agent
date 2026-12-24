@@ -3837,6 +3837,8 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
     bad_cap = _perm_cap.check_hard_cap(cfg.run_limits.get("usd"))
     if bad_cap:
         raise _perm_cap.NeverRefused("hard_cap", bad_cap)
+    if cfg.soc == "on":                                           # brief 337B3: the processor's UART is the board's serial pins, which the test shell takes
+        cfg.no_shell = True
     if cfg.block_shell:                                           # brief 235: a block inside a supplied shell is built, linted and simulated without the UART test shell
         cfg.no_shell = True
     if not cfg.no_shell and transport_of(cfg) == "jtag_bus":     # brief 209a: a board with no UART has no test shell to build in
@@ -3854,6 +3856,8 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
         (design / "__init__.py").write_text("")
         if cfg.no_shell:
             (design / srcorder.NO_SHELL_MARKER).write_text("")
+        if cfg.soc == "on":                                  # brief 337B3: flow/softcpu/agent.outside_reads applies to this design
+            (design / ".soc_run").write_text("")
         if cfg.block_shell:
             (design / srcorder.BLOCK_SHELL_MARKER).write_text(cfg.block_shell + "\n")
         if cfg.hdl == "vhdl":                                # brief 55: flow.vhdl.design_language reads it

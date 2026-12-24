@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+import agent.core.tools  # noqa: F401  (registers the tools: brief 337B3, so one test run alone finds them)
 from agent.core.runner import container_available
 from agent.core.security import SecurityError
 from agent.core.session import ROOT

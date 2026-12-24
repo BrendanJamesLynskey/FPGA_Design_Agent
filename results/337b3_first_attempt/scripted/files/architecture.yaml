@@ -1,0 +1,18 @@
+schema: fpga-design-agent/architecture/v1
+blocks:
+  - {name: fda_mbv_soc, function: "supplied MicroBlaze V system: block RAM, GPIO, UART, timer, interrupt controller, running the console program"}
+  - {name: mbv_console_top, function: "board top: pins to the processor system and the HEARTBEAT_MS setting on its GPIO input"}
+interfaces:
+  - {name: serial, between: [mbv_console_top, fda_mbv_soc], protocol: uart}
+clock_domains:
+  - {name: sys, clock: CLK100MHZ, freq_mhz: 100}
+reset:
+  synchronisers: []
+crossings:
+  - {from: async, to: sys, signal: CPU_RESETN, primitive: xpm_cdc_async_rst, inline_in: fda_mbv_soc}
+  - {from: async, to: sys, signal: UART_TXD_IN, primitive: sync2, inline_in: fda_mbv_soc}
+predicted_resources:
+  lut: [1200, 3500]
+  ff: [900, 3000]
+  bram_tile: 8
+  dsp: [0, 8]
