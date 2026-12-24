@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import json
 import os
+import subprocess
 import time
 from pathlib import Path
 
@@ -22,6 +23,27 @@ HERE = Path(__file__).resolve().parent
 FILES = HERE / "files"
 
 pytestmark = pytest.mark.skipif(os.environ.get("FDA_337B3_SCRIPTED") != "1", reason="set FDA_337B3_SCRIPTED=1 (uses docker and Vivado)")
+
+
+def _slot_before_vivado(runner) -> list:
+    """On a shared build machine: take the heavy-job slot just before the first Vivado step, not for the simulations before it.
+    ``FDA_337B3_SLOT_CMD`` names a command that takes one (its argument is the lock's text; it prints the lock file, or exits 1).
+    Returns the lock taken, as a list, for the caller to release."""
+    take, held, orig = os.environ.get("FDA_337B3_SLOT_CMD"), [], runner.run
+
+    def run(kind, *a, **k):
+        if take and kind == "build" and not held:
+            text = f"337B3: scripted soc run, Vivado from {time.strftime('%H:%M')}, peak 5G, Vivado impl"
+            while (p := subprocess.run([take, text], capture_output=True, text=True)).returncode != 0:
+                print(time.strftime("%T"), "waiting for a heavy slot", flush=True)
+                time.sleep(120)
+            held.append((Path(p.stdout.strip()), text))
+            os.environ["FDA_HEAVY_SLOT"] = str(held[0][0])
+            print(time.strftime("%T"), "slot taken", held[0][0].name, flush=True)
+        return orig(kind, *a, **k)
+
+    runner.run = run
+    return held
 
 
 def _client(where: dict, seen: list):
@@ -109,11 +131,20 @@ def test_scripted_soc_run():
     rt = gr.new_runtime(cfg, _client(where, seen), run_id=run_id, oracle_llm=oracle)
     if os.environ.get("FDA_337B3_FAKE_BUILD") == "1":
         rt.session.runner = _FakeBuild(rt.session.runner)
+        held = []
+    else:
+        held = _slot_before_vivado(rt.session.runner)
     where["design"] = rt.design.relative_to(ROOT).as_posix()
     graph = gr.build_graph(gr.checkpointer_for(rt.run_dir))
     lg = {"configurable": {"thread_id": run_id}, "recursion_limit": 200}
     t0 = time.time()
-    graph.invoke({"run_id": run_id, "stage": 0, "visits": {}, "history": []}, lg)
+    try:
+        graph.invoke({"run_id": run_id, "stage": 0, "visits": {}, "history": []}, lg)
+    finally:
+        for lock, text in held:
+            if lock.is_file() and lock.read_text().strip() == text:
+                lock.unlink()
+                print(time.strftime("%T"), "slot released", flush=True)
     st = graph.get_state(lg)
     v = st.values
     out = {"run_id": run_id, "run_dir": rt.run_dir.relative_to(ROOT).as_posix(), "fake_build": os.environ.get("FDA_337B3_FAKE_BUILD") == "1",

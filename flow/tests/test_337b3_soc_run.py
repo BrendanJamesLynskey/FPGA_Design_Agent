@@ -76,6 +76,15 @@ def test_without_soc_nothing_changes(monkeypatch):
         shutil.rmtree(runs, ignore_errors=True)
 
 
+@pytest.mark.skipif(not (_verilator_version() and shutil.which("iverilog")), reason="needs verilator and iverilog")
+def test_lint_passes_a_correct_top_around_the_processor(soc_rt):
+    """Lint also elaborates under Icarus, which was given no black box for the processor: every such design failed with an unknown module."""
+    build_yaml(soc_rt.design)
+    (soc_rt.design / "rtl/top.sv").write_text(TOP)
+    r = dispatch(soc_rt.session, "lint", {})
+    assert "Unknown module type" not in r["output"] and "icarus elaboration" not in r["output"], r["output"][-1500:]
+
+
 # ---- the standards gate on the supplied processor -----------------------------------------------------------------------------
 
 def std(design: Path, soc: bool = True, asynchronous: bool = True, crossing_from: str = "async", top: str = TOP) -> dict[str, list[str]]:

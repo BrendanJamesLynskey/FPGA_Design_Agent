@@ -408,7 +408,8 @@ def lint(s: Session) -> dict:
             out += "".join(f"\n  OPEN {k}" for k in wv["open"][:10])
             out += "".join(f"\n  not waivable: {u}" for u in wv["unparsed"][:5])
             out += "".join(f"\n  BAD waiver: {b}" for b in wv["bad_waivers"])
-    ic = _icarus_elaborate(s, cfg["top"], srcs)           # 07a2 fix 5 D: the simulator the tests run on must accept it too
+    soc_stub = [stubs[-1]] if "soc" in cfg else []        # brief 337B3: the supplied processor's black box, or Icarus reports an unknown module
+    ic = _icarus_elaborate(s, cfg["top"], [*srcs, *soc_stub])     # 07a2 fix 5 D: the simulator the tests run on must accept it too
     if ic is not None and ic.returncode != 0:
         ok = False
         out += ("\n" if out else "") + "[icarus elaboration, iverilog -g2012] " + _text_out(ic)[-1500:] \
