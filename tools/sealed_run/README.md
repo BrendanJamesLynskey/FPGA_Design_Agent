@@ -1,0 +1,56 @@
+# One sealed, graded agent run
+
+For scoring a set of tasks the agent must not see: the run gets the customer's request and nothing else of the task, is sealed off from
+what grades it by the kernel, and is then graded under a wall-clock limit. The task folder and the grader are arguments. No benchmark file is changed.
+
+## What a task folder holds
+
+`spec.md` (the request), `data/` if the request comes with files, `hidden/spec.yaml` (the interview customer answers from it),
+`hidden/bench.yaml` and the rest of the grader's files.
+
+## Run it
+
+```bash
+python -m tools.sealed_run.runner prepare --repo <repo> --commit <frozen sha> --tree <run tree>        # a fresh tree for each run
+python -m tools.sealed_run.runner run --repo <repo> --tree <run tree> --task <task folder> --name <name> --repeat 1 \
+    --out <records> --work <scratch> --grader-root <checkout with the grader> --grader-shell <frozen shell> \
+    --knowledge <knowledge repo> --prompts-dir <pinned prompts> --cli-dir <pinned CLI> --env-file <file with the access key> \
+    -- --board nexys_a7_100t --review off --requirements loose --verif-level V2 --budget-scale 3.5 \
+    --harness claude_code --cc-model claude-sonnet-5-5 --oracle claude_code
+python -m tools.sealed_run.stats <records> --tasks <n>
+```
+
+`--grader-cmd` replaces the default `benchmark/tools/run_task.py` command (placeholders `{python} {grader_root} {task} {rtl} {json}`).
+The caller takes the heavy-job slot, checks usage and versions, and reads logs; the runner does none of that.
+
+## What the seal does
+
+`prepare` makes a shallow clone of one commit with its own `.git` (no branch, no other ref) and without the graded folders.
+`run` starts the agent through `shim.py`, which reads the task's hidden spec and `bench.yaml` into memory and then applies a Linux Landlock
+allow-list (`domain.py`): the system's program folders, the user's tools, the run tree, the run's scratch folder, the pinned prompts, the
+knowledge folder without its benchmark parts, and the token file of the CLI. Everything the agent starts inherits it. The run does not start if
+the list would reach the task folder, the grader, the records, the key file, a worktree of the repository or its `.git`. After the run the run
+folder is moved out of the tree, and a tree is used once, so a later run cannot read it. The CLI is started through a small wrapper that
+keeps its temporary files in the run's scratch folder, because `/tmp` is outside the seal.
+
+`python -m tools.sealed_run.probe --repo <repo> --tree <run tree> --work <scratch>` plants markers (graded folder, a folder beside the
+worktrees, a branch) and tries to read them with and without the seal. The tool-level probe of the model's own routes is
+`flow/tests/soc_leak_probe.py`.
+
+## Grading and measures
+
+The grader runs outside the seal with a wall-clock limit (default 2400 s). At the limit its process group is killed and the design counts
+as **failed**, `timed_out: true`; read `grader.log`. A grader that wrote no result is `not graded`, not a failure of the design.
+`run_record.json` holds `own_gates` (paused at the programming approval with every gate passing), `hidden_tests`, `both` (those two, timing
+met and a bitstream), and the grader's block.
+
+## Limits
+
+- Not sealed: a daemon reached over a socket (the docker daemon, the user's systemd manager) can start a process outside the domain. The
+  model is offered no tool that runs its own commands on the host.
+- Readable inside the seal: the CLI's token file, the run's own folder, the system's folders, and `/proc` entries of the run's own processes
+  (their environment holds the access key).
+- `stat` is not restricted: that a file exists can be learnt, its content cannot.
+- A run needs Linux with Landlock ABI 3 or later. A tool that needs a folder outside the list fails visibly; add it with `--allow-ro` or
+  `--allow-rw` and record that.
+- A Vivado build under the seal has not been tried yet.
