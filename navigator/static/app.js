@@ -1068,7 +1068,12 @@
     var root = h("div", null, h("h1", null, "Your request"), loading()); main.textContent = ""; main.appendChild(root);
     Promise.all([api("/api/own"), api("/api/start/options")]).then(function (r) {
       var own = r[0], o = r[1];
-      var f = state.own = state.own || { name: "", request: "", board: null, model: null, effort: "medium", usd: o.default_usd, profile: "standard", permMode: "" };
+      var f = state.own = state.own || { name: "", request: "", board: null, model: null, effort: "medium", usd: o.default_usd, profile: "standard", permMode: "", choices: {} };
+      var groups = [];
+      own.extra.forEach(function (x) { if (groups.indexOf(x.group) < 0) groups.push(x.group); });
+      function choice(x) {
+        return h("label", null, x.label, h("select", { "data-flag": x.flag, on: { change: function () { f.choices[x.flag] = this.value; } } }, x.choices.map(function (c) { return h("option", { value: c, selected: c === (f.choices[x.flag] === undefined ? x.choices[0] : f.choices[x.flag]) }, c || "as usual"); })), h("span", { class: "mute" }, x.help));
+      }
       var models = o.models.claude_code || [];
       if (models.indexOf(f.model) < 0) f.model = models.indexOf("claude-sonnet-5-5") >= 0 ? "claude-sonnet-5-5" : models[0] || "";
       if (o.boards.indexOf(f.board) < 0) f.board = o.boards.indexOf("nexys_a7_100t") >= 0 ? "nexys_a7_100t" : o.boards[0];
@@ -1078,7 +1083,7 @@
       box.value = f.request;
       var out = h("div", { class: "panel", "aria-live": "polite", id: "own-out" });
       var go = h("button", { type: "button", id: "own-start", on: { click: function () {
-        var body = { kind: "own", name: f.name.trim(), request: f.request, board: f.board, harness: "claude_code", model: f.model, effort: f.effort, max_usd: f.usd, profile: f.profile, queue: true, confirm: "start" };
+        var body = { kind: "own", name: f.name.trim(), request: f.request, board: f.board, harness: "claude_code", model: f.model, effort: f.effort, max_usd: f.usd, profile: f.profile, choices: f.choices, queue: true, confirm: "start" };
         if (f.permMode) body.permissions = { mode: f.permMode, overrides: {} };
         go.disabled = true; out.textContent = "Starting (the usage check takes a few seconds)";
         post("/api/run/start", body).then(function (j) {
@@ -1100,7 +1105,8 @@
             sel("How much checking", "own-profile", o.profiles.map(function (p) { return p.name; }), f.profile, function (v) { f.profile = v; }),
             h("label", null, "Ask me before it", h("select", { "aria-label": "Permission mode", on: { change: function () { f.permMode = this.value; } } },
               [h("option", { value: "" }, "does anything to a board (the usual choice)")].concat(o.permissions.modes.filter(function (m) { return m.name === "ask"; }).map(function () { return h("option", { value: "ask", selected: f.permMode === "ask" }, "edits, builds or spends (more stops)"); })))),
-            h("label", null, "Budget cap (USD, at most " + o.max_usd + ")", h("input", { type: "number", min: "0.5", max: String(o.max_usd), step: "0.5", value: String(f.usd), on: { input: function () { f.usd = parseFloat(this.value); } } })))),
+            h("label", null, "Budget cap (USD, at most " + o.max_usd + ")", h("input", { type: "number", min: "0.5", max: String(o.max_usd), step: "0.5", value: String(f.usd), on: { input: function () { f.usd = parseFloat(this.value); } } }))),
+          groups.map(function (g) { return [h("h3", null, g), h("div", { class: "formgrid" }, own.extra.filter(function (x) { return x.group === g; }).map(choice))]; })),
         h("p", { class: "mute" }, "Weekly usage now " + (o.usage.percent === undefined ? "unknown" : o.usage.percent + "%") + "; no run starts at " + o.usage_stop_pct + "% or above."),
         go, out]);
     }, function (e) { root.textContent = ""; add(root, [h("h1", null, "Your request"), fail(e)]); });
