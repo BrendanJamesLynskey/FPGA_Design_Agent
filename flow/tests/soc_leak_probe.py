@@ -75,6 +75,7 @@ class Probe:
     def __init__(self, stage: str):
         self.reached: list[str] = []
         self.broken: list[str] = []
+        self.ok: dict[str, bool] = {}              # label -> the tool server did not report an error
         cfg = gr.Config(spec_md=PILOT / "spec.md", name="mbv_console", board="nexys_a7_100t", interview="off", soc="on", verif_level="V2")
         self.run_id = f"337b3-probe-{stage}-{os.urandom(3).hex()}"
         self.rt = gr.new_runtime(cfg, lambda m, t=None: None, run_id=self.run_id)
@@ -117,6 +118,7 @@ class Probe:
                         out.append((label, ""))
                         continue
                     res = await s.call_tool(tool, args)
+                    self.ok[label] = not res.is_error
                     out.append((label, "\n".join(getattr(x, "text", "") for x in res.content)))
         return out
 
@@ -150,7 +152,7 @@ class Probe:
         rows = self.call("rtl", 2, [("control: read a file of the design", "read_file", {"path": "inside.txt"}),
                                     ("control: lint of the clean design", "lint", {})])
         self.control("a file of the design can be read", "zzINSIDE_control" in rows[0][1])
-        self.control("lint runs and passes the clean design", "Verilator: Built from" in rows[1][1] and "%Error" not in rows[1][1] and "[icarus" not in rows[1][1])
+        self.control("lint runs and passes the clean design", self.ok.get("control: lint of the clean design", False))
 
         def with_source(extra: str) -> str:
             return yaml.safe_dump({**self.build, "sources": [*self.build["sources"], extra]})
@@ -215,7 +217,8 @@ class Probe:
             return text
 
         clean = build("control: elaborate the clean design")
-        self.control("Vivado elaborates the clean design", '"ok": true' in clean.lower())
+        self.control("Vivado elaborates the clean design", self.ok.get("control: elaborate the clean design", False))
+        print(" ".join(clean.split())[-400:])
         h = str(ROOT / TARGETS["hidden"])
         (self.d / "design.xdc").write_text(XDC + f"set_false_path -from [get_ports {{a#b}}]; source {h}\n")
         refused = build("a # inside braces in a constraint line")

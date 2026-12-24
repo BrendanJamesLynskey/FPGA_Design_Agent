@@ -10,6 +10,7 @@ import pytest
 import yaml
 
 from agent.core.registry import dispatch
+from agent.core.runner import LocalRunner
 from agent.core.security import SecurityError
 from agent.core.session import ROOT, Session
 from agent.core.tools import _verilator_version
@@ -44,7 +45,7 @@ def soc_rt(monkeypatch):
     runs = ROOT / "runs" / f"_pytest_{uuid.uuid4().hex[:8]}"
     monkeypatch.setattr(gr, "RUNS", runs)
     cfg = gr.Config(spec_md=T1 / "spec.md", name="soc_t", interview="off", soc="on")
-    rt = gr.new_runtime(cfg, lambda messages, tools=None: None)
+    rt = gr.new_runtime(cfg, lambda messages, tools=None: None, runner=LocalRunner())   # without a runner the run needs the sandbox image
     rt.session.stage = "rtl-design-creation"
     yield rt
     shutil.rmtree(runs, ignore_errors=True)
@@ -76,7 +77,7 @@ def test_without_soc_nothing_changes(monkeypatch):
         shutil.rmtree(runs, ignore_errors=True)
 
 
-@pytest.mark.skipif(not (_verilator_version() and shutil.which("iverilog")), reason="needs verilator and iverilog")
+@pytest.mark.skipif(not (A.sandbox_available() and _verilator_version() and shutil.which("iverilog")), reason="needs the sandbox image (lint runs only there)")
 def test_lint_passes_a_correct_top_around_the_processor(soc_rt):
     """Lint also elaborates under Icarus, which was given no black box for the processor: every such design failed with an unknown module."""
     build_yaml(soc_rt.design)
@@ -164,7 +165,7 @@ def test_the_write_of_such_a_file_is_refused(soc_rt):
     assert r.get("refused") and not (soc_rt.design / "rtl/a.sv").exists(), r
 
 
-@pytest.mark.skipif(not _verilator_version(), reason="needs verilator")
+@pytest.mark.skipif(not (A.sandbox_available() and _verilator_version()), reason="needs the sandbox image (lint runs only there)")
 def test_lint_does_not_echo_a_file_outside_the_design(soc_rt, outside):
     """Lint runs on the host from the repository root: before this guard, a relative include printed the file's lines in the findings."""
     build_yaml(soc_rt.design)
@@ -196,15 +197,16 @@ def test_formal_is_refused_in_a_soc_run(soc_rt):
 # ---- the live configuration (--verif-level V2, the Claude Code arm) -------------------------------------------------------------
 
 @pytest.mark.parametrize("soc", [True, False])
-def test_the_arms_tool_server_sandboxes_the_bench_in_a_soc_run(soc_rt, soc):
+def test_the_arms_tool_server_sandboxes_the_bench_in_a_soc_run(soc_rt, soc, monkeypatch):
     """The Claude Code arm's tool server builds its own session, on the host's runner; a role there can call ``simulate``."""
-    from agent.core.runner import ContainerRunner, LocalRunner, container_available
+    from agent.core.runner import ContainerRunner
     from agent.mcp_server.server import sandbox_soc_run
     if not soc:
         (soc_rt.design / ".soc_run").unlink()
+    monkeypatch.setattr(rn, "container_available", lambda *a, **k: True)
     ses = Session(design=soc_rt.design, board="nexys_a7_100t")
     sandbox_soc_run(ses)
-    assert isinstance(ses.runner, ContainerRunner if soc and container_available() else LocalRunner)
+    assert isinstance(ses.runner, ContainerRunner if soc else LocalRunner)
 
 
 def test_the_sandbox_of_the_bench_does_not_mount_the_graders_folder(soc_rt):
