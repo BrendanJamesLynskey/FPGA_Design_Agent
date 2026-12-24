@@ -22,3 +22,29 @@ Each change applies only to a `--soc on` run or to a design with `soc:` in `buil
 | The two soft-processor prompts were not in the pinned prompt list | the pin moved to take them | `agent/core/prompts_pin.json` |
 
 The two rows on files and the tool server are not special to this design: in a run without `--soc on` they are as before, and are listed for a separate decision.
+
+## Records
+
+| What | Where |
+|---|---|
+| Pre-registration | [PREREG.md](PREREG.md) |
+| Scripted run (harness and the files its stand-in roles write) | [scripted/](scripted/) |
+| Its result | stages 0 to 6 passed at the first visit of each, with real Vivado 2026.1, stopped after stage 6. Post-placement WNS 1.571 ns, WHS 0.064 ns. The run folder is not kept in the repository. |
+
+## Reproduce
+
+Needs the private prompts (`FDA_PROMPTS_DIR`, `FDA_KNOWLEDGE`), docker with the sandbox image, and Vivado 2026.1 unless the build is faked. No access key and no model.
+
+```
+FDA_337B3_SCRIPTED=1 FDA_337B3_STOP=6 python -m pytest -q -s results/337b3_first_attempt/scripted/test_scripted_run.py
+```
+
+Add `FDA_337B3_FAKE_BUILD=1` for a run without Vivado. The tests of the fixes run with `python -m pytest flow/tests/test_337b3_soc_run.py`.
+
+## Known gaps and limits
+
+* A harness check, not an agent result: the roles are scripted, and the RTL and program are the pilot's reference.
+* The live arm, its tool server and the model customer were not exercised.
+* Stages 7 to 9 were not run, so the bitstream and the gate on the program inside it were not reached through the stage machine.
+* The grader was not run on the scripted design.
+* The guard on `include` and `$readmem` is a scan of the source text. What Vivado does with Tcl written into a constraints file was not probed.
