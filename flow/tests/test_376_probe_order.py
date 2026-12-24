@@ -32,6 +32,9 @@ def test_the_markers_are_planted_after_the_run_exists_and_removed(tmp_path, monk
 
         files = build_tool = _run
 
+    for d in ("pilots/337/mbv_console", "results"):          # what a real tree already has
+        (tmp_path / d).mkdir(parents=True)
+    before = sorted(tmp_path.rglob("*"))
     monkeypatch.setattr(probe_mod, "ROOT", tmp_path)
     monkeypatch.setattr(probe_mod, "Probe", Fake)
     monkeypatch.setattr(sys, "argv", ["soc_leak_probe.py", stage])
@@ -42,7 +45,7 @@ def test_the_markers_are_planted_after_the_run_exists_and_removed(tmp_path, monk
         assert probe_mod.main() == 0
         assert seen["while probing"] == targets
     assert seen["at start"] == []
-    assert list(tmp_path.iterdir()) == []
+    assert sorted(tmp_path.rglob("*")) == before
 
 
 @pytest.mark.parametrize("folder", ["hidden", "ref", "tests", "faults", "cheats"])
