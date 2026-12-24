@@ -1443,11 +1443,22 @@ class Check:
             for r in ("STD-LATCH-01", "STD-LOOP-01"):
                 self.not_run[r] = "no build.yaml top or sources to check"
             return
-        vl = self._tool("verilator")
-        if vl:
+        guarded = (self.design / ".soc_run").is_file()       # brief 337B3: in a --soc on run Verilator runs only in the sandbox
+        vl = "verilator" if guarded else self._tool("verilator")
+        p = None
+        if guarded:
+            if str(ROOT) not in sys.path:
+                sys.path.insert(0, str(ROOT))
+            from flow.softcpu import agent as soc_agent
+            try:
+                p = soc_agent.host_tool(self.design, self.root, "standards", [vl, "--cc", "--Wall", "-Wno-fatal", "--Mdir", "/tmp/obj", "--top-module", top, *srcs], 600)
+            except soc_agent.Refused as e:
+                vl, why = None, str(e)
+        elif vl:
             with tempfile.TemporaryDirectory() as td:
                 p = subprocess.run([vl, "--cc", "--Wall", "-Wno-fatal", "--Mdir", td, "--top-module", top, *srcs],
                                    capture_output=True, text=True, env=self._env(), cwd=self.root, errors="replace")
+        if p is not None:
             for m in re.finditer(r"%Warning-(LATCH|UNOPTFLAT|COMBDLY):\s*([^\n]*?):(\d+):(?:\d+:)?\s*([^\n]*)", p.stderr):
                 kind, f, ln, msg = m.groups()
                 if not str(Path(f if Path(f).is_absolute() else self.root / f).resolve()).startswith(str(self.design / "rtl")):
@@ -1462,7 +1473,7 @@ class Check:
                     self.not_run[r] = f"Verilator could not read the design: {err[:200]}"
         else:
             for r in ("STD-LATCH-01", "STD-LOOP-01"):
-                self.not_run[r] = "Verilator not found (tools.yaml path)"
+                self.not_run[r] = why if guarded else "Verilator not found (tools.yaml path)"
         ys = self._tool("yosys")
         if ys and not any(r in self.not_run for r in ("STD-LATCH-01",)):
             self._yosys(ys, top, srcs)

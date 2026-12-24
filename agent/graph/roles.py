@@ -19,6 +19,8 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
+import yaml
+
 from agent.core.security import PathJail, SecurityError
 from agent.core.session import Session
 from agent.graph.built_check import PROPOSALS_FILE
@@ -155,8 +157,17 @@ def content_refusal(self, rel: str, content: str) -> str | None:
     """Brief 316: the text a write is refused with when it adds a waiver comment to a source file (the count in the file may not rise), else None."""
     from agent.graph.built_check import inline_waiver_refusal
     from flow.softcpu import agent as soc_agent
-    if soc_agent.is_guarded(self.root) and (found := soc_agent.outside_reads(rel, content)):     # brief 337B3
-        return f"an include or $readmem must name a plain file of the design as a literal: {found[0]}"
+    if soc_agent.is_guarded(self.root):                                                          # brief 337B3
+        repo = Path(__file__).resolve().parents[2]
+        if found := soc_agent.outside_reads(rel, content, repo):
+            return f"an include or $readmem must name a plain file of the design as a literal: {found[0]}"
+        if Path(rel).name == "build.yaml":
+            try:
+                cfg = yaml.safe_load(content)
+            except yaml.YAMLError:
+                cfg = None                                  # load_build_cfg refuses it
+            if isinstance(cfg, dict) and (found := soc_agent.source_refusals(cfg, repo, self.root)):
+                return "; ".join(found[:3])
     try:
         old = (self.root / rel).read_text(errors="replace") if (self.root / rel).is_file() else None
     except OSError:

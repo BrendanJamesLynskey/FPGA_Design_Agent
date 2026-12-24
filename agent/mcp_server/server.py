@@ -63,8 +63,9 @@ def sandbox_soc_run(session: Session) -> None:
     from flow.softcpu import agent as soc_agent
     if soc_agent.is_guarded(session.design):
         from agent.core.runner import ContainerRunner, container_available
-        if container_available():
-            session.runner = ContainerRunner(session.design, session.root)
+        if not container_available():                    # no host fallback: a bench on the host could read anything the user can
+            raise SystemExit("fda mcp server: a run with the supplied processor needs the sandbox image (docker image fda-sim:2)")
+        session.runner = ContainerRunner(session.design, session.root)
 
 
 async def serve(session: Session, only: set[str] | None = None) -> None:

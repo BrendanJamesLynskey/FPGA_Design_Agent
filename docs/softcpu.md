@@ -100,8 +100,9 @@ compiles from the sources, so no stale program reaches a bitstream.
 ### A `--soc on` run (brief 337B3)
 
 * It builds without the test shell: the processor's UART is the board's serial pins.
-* An `include` or `$readmem` in the design's HDL must name a plain file of the design as a literal, and `formal` is refused. Lint and the build
-  run on the host from the repository root, where a path would reach files the agent may not see.
+* Host tools in soc runs see only the design. Lint and the standards checks run in the sandbox (the run is refused without it). `sources`
+  entries are HDL files, an `include` or `$readmem` names a plain file of the design or the shell as a literal, links are refused and so is
+  `formal`. The Vivado build runs on the host, on inputs checked as text.
 * The Claude Code arm's tool server runs a role's `simulate` in the sandbox.
 * The standards gate takes the supplied processor's own synchronisers: `ext_resetn` from the reset pin, and an asynchronous crossing
   `inline_in fda_mbv_soc`.

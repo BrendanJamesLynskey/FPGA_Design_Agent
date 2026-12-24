@@ -3882,6 +3882,8 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
             runner = ContainerRunner(design, ROOT, image=SIM_IMAGE_VHDL)
         elif cfg.hdl != "vhdl" and container_available():
             runner = ContainerRunner(design, ROOT)
+        elif cfg.soc == "on":                                # brief 337B3: no host fallback in a run with the supplied processor
+            raise ArmBlocked("--soc on needs the sandbox image (docker image fda-sim:2): docker build -t fda-sim:2 agent/container")
         elif cfg.hidden_spec is not None and not os.environ.get("FDA_ALLOW_HOST_SANDBOX"):
             # QR1: agent-written tests run as host code from the repo root, where benchmark/tasks/*/hidden lives: without
             # the container a benchmark run could read the held-out material, so it is refused (owner opt-out below)

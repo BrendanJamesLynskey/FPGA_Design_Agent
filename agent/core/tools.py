@@ -181,6 +181,9 @@ def load_build_cfg(s: Session) -> dict[str, Any]:
                     raise SecurityError("build-yaml", f"{key} entry {pat!r} resolves outside the design and shell directories")
     if s.jail.policy is not None:                    # brief 102: the whole design is always built: no component may be dropped
         s.jail.policy.check_build(cfg)
+    from flow.softcpu import agent as soc_guard
+    if soc_guard.is_guarded(s.design) and (bad := soc_guard.source_refusals(cfg, s.root, s.design)):     # brief 337B3
+        raise SecurityError("build-yaml", "; ".join(bad[:5]))
     if cfg.get("probes"):
         p = (s.root / cfg["probes"]).resolve()
         if s.design not in p.parents:
@@ -201,12 +204,16 @@ def scan_sources(s: Session, *, python: bool, hdl: bool) -> list[str]:
     bad: list[str] = []
     from flow.softcpu import agent as soc_agent
     guarded = hdl and soc_agent.is_guarded(s.design)     # brief 337B3: a --soc on run: no HDL may name a file outside the design
+    if guarded:
+        bad += soc_agent.link_refusals(s.design)
+        if (cfg := soc_agent.build_cfg(s.design)) is not None:
+            bad += soc_agent.source_refusals(cfg, s.root, s.design)
     for p in sorted(s.design.rglob("*")):
         if not p.is_file() or "build" in p.relative_to(s.design).parts[:1]:
             continue
         rel = p.relative_to(s.design)
         if guarded:
-            bad += soc_agent.outside_reads(rel.as_posix(), p.read_text(errors="replace"))
+            bad += soc_agent.outside_reads(rel.as_posix(), p.read_text(errors="replace"), s.root, s.design)
         if hdl and p.suffix in (".sv", ".v", ".svh", ".vh"):
             for n, line in enumerate(p.read_text(errors="replace").splitlines(), 1):
                 if _SV_BAD.search(line.split("//", 1)[0]):
@@ -226,6 +233,17 @@ def _refuse_on_scan(s: Session, *, python: bool, hdl: bool) -> None:
     bad = scan_sources(s, python=python, hdl=hdl)
     if bad:
         raise SecurityError("source-scan", "refused: calls that reach outside the simulator or tool:\n" + "\n".join(bad[:10]))
+
+
+def _hdl_run(s: Session, kind: str, argv: list[str], timeout: float, image: str | None = None):
+    """Lint tools: the session's runner; in a ``--soc on`` run the sandbox, where only the design, flow/ and shell/ exist (brief 337B3)."""
+    from flow.softcpu import agent as soc_agent
+    if not soc_agent.is_guarded(s.design):
+        return s.runner.run(kind, argv, s.root, timeout=timeout)
+    try:
+        return soc_agent.host_tool(s.design, s.root, kind, argv, timeout, inner=s.runner, image=image)
+    except soc_agent.Refused as e:
+        raise SecurityError("sandbox", str(e)) from None
 
 
 def _rel(s: Session, p: Path) -> str:
@@ -388,12 +406,12 @@ def lint(s: Session) -> dict:
         (wd / "stub_waivers.vlt").write_text(vlt)
         vlt_path = [str(wd / "stub_waivers.vlt")]
     argv = ["verilator", "--lint-only", "-Wall", *LINT_OFF, "--top-module", cfg["top"], *vlt_path, *srcs, *stubs]
-    r = s.runner.run("lint", argv, s.root, timeout=300)
+    r = _hdl_run(s, "lint", argv, 300)
     out, ok = _text_out(r), r.returncode == 0
     if not ok and f"%Warning-{lint_vector.RULE}" in out and quartus_board(s):     # brief 352: one bus holds the reset key and the other keys
         first, split = out, lint_vector.per_bit_copy(out, srcs, cfg["top"], s.design / "build" / "lint" / "per_bit")
-        if split and lint_vector.cleared(_text_out(s.runner.run("lint", argv[:len(argv) - len(srcs) - len(stubs)] + split + stubs, s.root, timeout=300))):
-            r = s.runner.run("lint", [*argv[:3], lint_vector.OFF, *argv[3:]], s.root, timeout=300)
+        if split and lint_vector.cleared(_text_out(_hdl_run(s, "lint", argv[:len(argv) - len(srcs) - len(stubs)] + split + stubs, 300))):
+            r = _hdl_run(s, "lint", [*argv[:3], lint_vector.OFF, *argv[3:]], 300)
             out, ok = (_text_out(r) + "\n" + lint_vector.note(first)).strip(), r.returncode == 0
     out += lint_hints(out)
     waived_clean = False
@@ -435,11 +453,12 @@ def _lint_vhdl(s: Session, cfg: dict) -> dict:
     clash = vhdl.shell_name_clashes(vh)
     out, ok, rc, secs = [], not clash, 0, 0.0
     out += [f"[vhdl boundary] {c}" for c in clash]
+    from agent.core.runner import SIM_IMAGE_VHDL as vhdl_image
     wd = s.design / "build" / "vhdl_lint"
     shutil.rmtree(wd, ignore_errors=True)
     wd.mkdir(parents=True, exist_ok=True)
     for argv in vhdl.lint_argv(vh, cfg["top"], dict(cfg.get("generics") or {}), wd):
-        r = s.runner.run("lint", argv, s.root, timeout=300)
+        r = _hdl_run(s, "lint", argv, 300, image=vhdl_image)
         secs += r.seconds
         text = _text_out(r)
         missing: list[str] = []
@@ -580,8 +599,7 @@ def _icarus_elaborate(s: Session, top: str, srcs: list[str]):
     elaboration check is skipped then, as the portability check is)."""
     incs = [f"-I{d}" for d in sorted({str(Path(f).parent) for f in srcs})]
     try:
-        return s.runner.run("lint-icarus", ["iverilog", "-g2012", "-s", top, "-o", os.devnull, *incs, *srcs], s.root,
-                            timeout=300)
+        return _hdl_run(s, "lint-icarus", ["iverilog", "-g2012", "-s", top, "-o", os.devnull, *incs, *srcs], 300)
     except FileNotFoundError:
         return None
 

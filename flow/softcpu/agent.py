@@ -11,6 +11,7 @@ A design uses it when its build.yaml has ``soc:``. Everything is written under `
 """
 from __future__ import annotations
 
+import glob
 import hashlib
 import json
 import os
@@ -43,6 +44,8 @@ SOC_RUN_MARKER = ".soc_run"
 _HDL_COMMENT = re.compile(r'("(?:\\.|[^"\\\n])*")|//[^\n]*|/\*.*?\*/', re.S)
 _HDL_INCLUDE = re.compile(r'`include\b(?![ \t]*"[A-Za-z0-9_][A-Za-z0-9_\-]*(?:\.[A-Za-z0-9_\-]+)*\.s?vh?"[ \t\r]*$)', re.M)
 _HDL_READMEM = re.compile(r'\$readmem[bh]\b(?![ \t]*\([ \t]*"[A-Za-z0-9_][A-Za-z0-9_\-]*(?:\.[A-Za-z0-9_\-]+)*\.(?:hex|mem)"[ \t]*[,)])')
+_HDL_NAMED = re.compile(r'(?P<kind>`include\b|\$readmem[bh]\s*\()\s*"(?P<name>[^"\n]+)"')
+HDL_SUFFIXES = (".sv", ".v", ".svh", ".vh", ".vhd", ".vhdl")
 _VHD_FILE = re.compile(r"(?im)^(?:(?!--).)*?(?:\bfile_open\b|^[ \t]*file[ \t]+\w+[ \t]*:)")
 
 
@@ -50,21 +53,78 @@ def is_guarded(design: Path) -> bool:
     return (design / SOC_RUN_MARKER).is_file()
 
 
-def outside_reads(name: str, text: str) -> list[str]:
-    """What in this HDL file could make a tool that runs on the host read a file outside the design. Lint, the Vivado build and formal run
-    from the repository root, so a relative include reaches anything under it (the graded folders of a pilot, ``.env``) and the tool's
-    messages print the file's lines. In a ``--soc on`` run: an include names a plain HDL file and ``$readmem`` a plain ``.hex``/``.mem``
-    file, each written as a literal; no VHDL file I/O."""
+def outside_reads(name: str, text: str, root: Path | None = None, design: Path | None = None) -> list[str]:
+    """What in this HDL file could make a tool that runs on the host read a file outside the design. The Vivado build runs from the
+    repository root, so an include reaches anything under it and the tool's messages print the file's lines. In a ``--soc on`` run: an
+    include names a plain HDL file and ``$readmem`` a plain ``.hex``/``.mem`` file, each written as a literal; no VHDL file I/O. With
+    ``root``, neither may name a file that exists at the repository root; with ``design`` too (the check before a tool runs), an included
+    file must exist in the design (not its build/) or in shell/."""
     suffix = Path(name).suffix.lower()
     if suffix in (".sv", ".v", ".svh", ".vh"):
         code = _HDL_COMMENT.sub(lambda m: m.group(1) or " " + "\n" * m.group(0).count("\n"), text)
         bad = [*_HDL_INCLUDE.finditer(code), *_HDL_READMEM.finditer(code)]
+        if root is not None:
+            bad += [m for m in _HDL_NAMED.finditer(code) if (root / m.group("name")).exists()]
+        if root is not None and design is not None:
+            have = {f.name for f in design.rglob("*") if f.is_file() and f.relative_to(design).parts[0] != "build"}
+            have |= {f.name for f in (root / "shell").rglob("*") if f.is_file()}
+            bad += [m for m in _HDL_NAMED.finditer(code) if m.group("kind") == "`include" and m.group("name") not in have]
     elif suffix in (".vhd", ".vhdl"):
         code, bad = text, list(_VHD_FILE.finditer(text))
     else:
         return []
     lines = code.splitlines()
     return [f"{name}:{n}: {lines[n - 1].strip()[:100]}" for n in sorted({code.count("\n", 0, m.start()) + 1 for m in bad})]
+
+
+def source_refusals(cfg: dict, root: Path, design: Path) -> list[str]:
+    """``--soc on`` runs: every build.yaml ``sources`` entry, and every file it matches, is an HDL file outside the design's build/,
+    and there are no ``netlists``. A tool that reads another kind of file as a source prints what is in it."""
+    bad: list[str] = []
+    pats = cfg.get("sources")
+    build = (design / "build").resolve()
+    for pat in pats if isinstance(pats, list) else []:
+        if not isinstance(pat, str) or Path(pat).suffix.lower() not in HDL_SUFFIXES:
+            bad.append(f"sources entry {pat!r} must end in one of {', '.join(HDL_SUFFIXES)}")
+            continue
+        if pat.startswith("/") or ".." in Path(pat).parts:
+            continue                                   # refused by load_build_cfg
+        for h in glob.glob(str(root / pat)):
+            real = Path(os.path.realpath(h))
+            if real.suffix.lower() not in HDL_SUFFIXES or build == real or build in real.parents:
+                bad.append(f"sources entry {pat!r} matches a file that is not an HDL source of the design")
+                break
+    if cfg.get("netlists"):
+        bad.append("netlists are not available in a run with the supplied processor")
+    return bad
+
+
+def link_refusals(design: Path) -> list[str]:
+    """``--soc on`` runs: no symbolic link in the design (a bench can make one), except in build/ to a file of the design."""
+    real, bad = design.resolve(), []
+    for p in design.rglob("*"):
+        if p.is_symlink():
+            rel = p.relative_to(design)
+            if rel.parts[0] != "build" or real not in Path(os.path.realpath(p)).parents:
+                bad.append(f"{rel}: a symbolic link")
+    return bad
+
+
+def sandbox_available(image: str | None = None) -> bool:
+    from agent.core import runner as rn
+    return rn.container_available(image=image or rn.SIM_IMAGE)
+
+
+def host_tool(design: Path, root: Path, kind: str, argv: list[str], timeout: float, inner: Any = None, image: str | None = None) -> Any:
+    """A tool that reads the design's HDL, run where only the design, flow/ and shell/ exist (the simulation container). ``--soc on`` runs
+    only. Raises ``Refused`` when the container is not there: there is no host fallback."""
+    from agent.core import runner as rn
+    image = image or rn.SIM_IMAGE
+    if not sandbox_available(image):
+        raise Refused(f"this tool runs only inside the sandbox (docker image {image}) in a run with the supplied processor, and it is not available")
+    if isinstance(inner, rn.ContainerRunner):
+        inner = inner.inner
+    return rn.ContainerRunner(design, root, inner=inner, kinds=(kind,), image=image).run(kind, argv, Path(root), None, timeout)
 
 
 def build_cfg(design: Path) -> dict | None:

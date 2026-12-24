@@ -213,3 +213,107 @@ def test_the_sandbox_of_the_bench_does_not_mount_the_graders_folder(soc_rt):
     mounts = [argv[i + 1].split(":")[0] for i, a in enumerate(argv) if a == "-v"]
     bad = [ROOT / "pilots", ROOT / "results"]
     assert mounts and not any(Path(m) == b or b in Path(m).parents or Path(m) in b.parents for m in mounts for b in bad), mounts
+
+
+# --- host tools see only the design ---------------------------------------------------------------------------
+
+from agent.core import constraints as con  # noqa: E402
+from agent.core import constraints_sdc as sdc  # noqa: E402
+from agent.core import runner as rn  # noqa: E402
+from agent.core.tools import load_build_cfg, scan_sources  # noqa: E402
+
+
+@pytest.mark.parametrize("entry", ["designs/x/rtl/*", "designs/x/rtl/a.txt", "designs/x/rtl/a.yaml", "designs/x/rtl/noext"])
+def test_a_source_entry_that_is_not_hdl_is_refused(tmp_path, entry):
+    assert A.source_refusals({"sources": [entry]}, tmp_path, tmp_path / "designs" / "x")
+
+
+def test_hdl_sources_pass_and_netlists_do_not(tmp_path):
+    d = tmp_path / "designs" / "x"
+    (d / "rtl").mkdir(parents=True)
+    (d / "rtl" / "a.sv").write_text("module a; endmodule\n")
+    assert A.source_refusals({"sources": ["designs/x/rtl/*.sv"]}, tmp_path, d) == []
+    assert A.source_refusals({"sources": ["designs/x/rtl/*.sv"], "netlists": ["a.edf"]}, tmp_path, d)
+
+
+def test_a_build_yaml_with_another_kind_of_source_is_refused_at_write_and_before_a_tool(soc_rt):
+    d = soc_rt.design
+    build_yaml(d)
+    cfg = yaml.safe_load((d / "build.yaml").read_text())
+    cfg["sources"].append(f"{d.relative_to(ROOT)}/rtl/*.txt")
+    text = yaml.safe_dump(cfg)
+    assert RoleJail(soc_rt.session.jail, "rtl").content_refusal("build.yaml", text)
+    (d / "rtl").mkdir(exist_ok=True)
+    (d / "rtl" / "a.txt").write_text("x\n")
+    (d / "rtl" / "a.sv").write_text("module a; endmodule\n")
+    (d / "rtl" / "a.sv").write_text("module a; endmodule\n")
+    (d / "build.yaml").write_text(text)
+    with pytest.raises(SecurityError, match="must end in"):
+        load_build_cfg(soc_rt.session)
+    assert any("must end in" in x for x in scan_sources(soc_rt.session, python=False, hdl=True))
+
+
+def test_an_include_resolves_in_the_design_or_shell_and_never_at_the_root(tmp_path):
+    d = tmp_path / "designs" / "x"
+    (d / "rtl").mkdir(parents=True)
+    (tmp_path / "shell").mkdir()
+    (d / "rtl" / "defs.svh").write_text("")
+    (tmp_path / "shell" / "s.svh").write_text("")
+    ok = '`include "defs.svh"\n`include "s.svh"\n'
+    assert A.outside_reads("rtl/a.sv", ok, tmp_path, d) == []
+    assert A.outside_reads("rtl/a.sv", '`include "absent.svh"\n', tmp_path, d)
+    (tmp_path / "defs.svh").write_text("")
+    assert A.outside_reads("rtl/a.sv", '`include "defs.svh"\n', tmp_path, d)
+    assert A.outside_reads("rtl/a.sv", '`include "defs.svh"\n', tmp_path)
+    (tmp_path / "rom.hex").write_text("0\n")
+    assert A.outside_reads("rtl/a.sv", 'initial $readmemh("rom.hex", m);\n', tmp_path, d)
+    assert A.outside_reads("rtl/a.sv", 'initial $readmemh("other.hex", m);\n', tmp_path, d) == []
+
+
+def test_a_link_in_the_design_is_refused(soc_rt, outside):
+    d = soc_rt.design
+    (d / "rtl").mkdir(exist_ok=True)
+    (d / "rtl" / "l.svh").symlink_to(outside)
+    assert any("symbolic link" in x for x in scan_sources(soc_rt.session, python=False, hdl=True))
+
+
+def test_no_host_fallback_when_the_sandbox_is_missing(soc_rt, monkeypatch):
+    monkeypatch.setattr(rn, "container_available", lambda *a, **k: False)
+    with pytest.raises(A.Refused):
+        A.host_tool(soc_rt.design, ROOT, "lint", ["verilator", "--version"], 30)
+    from agent.mcp_server.server import sandbox_soc_run
+    with pytest.raises(SystemExit):
+        sandbox_soc_run(soc_rt.session)
+
+
+ODD_LINES = [
+    "set_false_path -from [get_ports {a#b}]; set_load 1 x",
+    'set_false_path -from [get_ports "a#b"]; set_load 1 x',
+    'set_property A "#" [current_design]',
+    'set_property A x"y ";# z',
+    'set_property A "x\n# "; set_load 1 x',
+    "set_property A {x\n# }; set_load 1 x",
+    "set_property A b\x0c# c",
+    "set_property A [{pwd}] [current_design]",
+    "set_property A [::pwd] [current_design]",
+    'set_property A {*}";# z',
+    "set_false_path -from [get_ports a] # why",
+]
+
+
+@pytest.mark.parametrize("text", ODD_LINES)
+def test_a_hash_is_a_comment_only_where_a_command_starts(text):
+    assert con.check_xdc_safety(text)
+    assert sdc.check_sdc_safety(text)
+
+
+@pytest.mark.parametrize("text", [
+    "# a comment with { an open brace and \"a quote",
+    "set_false_path -from [get_ports a] ;# why",
+    "set_false_path -from [get_ports {led[0]}]; # why",
+    "set_false_path -from [get_ports led[0]]",
+    'create_clock -name c -period 10.0 -waveform {0 5} [get_ports { clk }];  #IO_L12P Sch=clk100mhz {x}',
+    "set_property -dict {PACKAGE_PIN E3 IOSTANDARD LVCMOS33} [get_ports {clk}]\r",
+])
+def test_ordinary_constraints_and_comments_pass(text):
+    assert con.check_xdc_safety(text) == []

@@ -559,14 +559,72 @@ XDC_SUBSTITUTIONS = {"get_ports", "get_pins", "get_cells", "get_clocks", "get_ne
                      "all_clocks", "all_registers", "get_pblocks", "get_property", "current_design"}
 
 
+_OTHER_BREAKS = "\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029"      # str.splitlines() ends a line at these; Tcl does not
+
+
+def tcl_line(line: str, substitutions: set[str]) -> tuple[str, list[str]]:
+    """One line of a constraint file as Tcl reads it: ``(code, problems)``, ``code`` being the line without its comment. ``#`` is a comment
+    only where a command starts: at the start of the line, or directly after a ``;`` outside braces, brackets and quotes. A ``#`` anywhere
+    else is refused, as is a brace, bracket or quote left open at the end of the line, and a ``[`` that runs a command not in
+    ``substitutions`` (a bus index such as ``led[0]`` is accepted)."""
+    bad: list[str] = []
+    if any(c in line for c in _OTHER_BREAKS):
+        bad.append("a control character that is not a plain line end")
+    if line.lstrip().startswith("#"):
+        return "", bad
+    if "{*}" in line:
+        bad.append("{*} is not allowed")
+    stack: list[str] = []
+    last, i, n = "", 0, len(line)          # last: the latest character that is not white space
+    while i < n:
+        c, top = line[i], stack[-1] if stack else ""
+        word_start = i == 0 or line[i - 1] in " \t;["
+        closed = False
+        if c == "\\":
+            last, i = "x", i + 2
+            continue
+        if c == "#":
+            if not stack and last in ("", ";"):
+                return line[:i], bad
+            bad.append("a # inside a command is not a comment in Tcl: put the comment on its own line above the command, or after a semicolon")
+            return line, bad
+        if top == "{":
+            if c == "{":
+                stack.append("{")
+            elif c == "}":
+                stack.pop()
+                closed = not stack or stack[-1] != "{"
+        elif c == "[":
+            m = re.match(r"\[[ \t]*(?:(\w+)(?=[ \t\]])|(?:\d+|\*)(?=\]))", line[i:])
+            if not m or (m.group(1) and m.group(1) not in substitutions and not m.group(1).isdigit()):
+                bad.append("a [...] substitution that is not in the allow-list")
+            stack.append("[")
+        elif top == '"':
+            if c == '"':
+                stack.pop()
+                closed = True
+        elif c == "]" and top == "[":
+            stack.pop()
+        elif word_start and c in '{"':
+            stack.append(c)
+        if closed and i + 1 < n and line[i + 1] not in " \t;]\r":
+            bad.append("text directly after a closing brace or quote")
+        last = c if c not in " \t" else last
+        i += 1
+    if stack:
+        bad.append("a brace, bracket or quote is not closed on its line (one command per line)")
+    return line, bad
+
+
 def check_xdc_safety(text: str) -> list[dict[str, Any]]:
     """``FDA-CON-6``: a command, or a ``[...]`` substitution, outside the allow-list. Vivado evaluates an XDC as
     Tcl, so ``exec``, ``source``, ``file`` and friends in it are code, not constraints."""
     out: list[dict[str, Any]] = []
-    lines = text.splitlines()
+    lines = text.replace("\r\n", "\n").replace("\r", "\n").split("\n")
     var_names: set[str] = set()                     # `set NAME [get_ports ...]`: the only variables allowed
     for n, raw in enumerate(lines, 1):
-        code = raw.split("#", 1)[0] if not raw.lstrip().startswith("#") else ""
+        code, problems = tcl_line(raw, XDC_SUBSTITUTIONS)
+        out += [{"rule": "FDA-CON-6", "line": n, "text": raw.strip(), "message": m} for m in problems]
         if not code.strip():
             continue
         mset = re.match(r"\s*set\s+(\w+)\s+\[\s*(get_\w+|all_\w+)\b", code)

@@ -12,8 +12,8 @@ Each change applies only to a `--soc on` run or to a design with `soc:` in `buil
 
 | What was wrong | Change | File |
 |---|---|---|
-| A relative `include` in a design file made lint, which runs on the host from the repository root, print the lines of any file under it, the grader's hidden specification among them | in a `--soc on` run an `include` or `$readmem` must name a plain file as a literal: refused at the write and again before any tool runs; `formal` is refused | `flow/softcpu/agent.py`, `agent/core/tools.py`, `agent/graph/roles.py` |
-| The Claude Code arm's tool server builds its own session, which runs a role's `simulate` on the host | in a `--soc on` run it uses the sandbox | `agent/mcp_server/server.py` |
+| In a `--soc on` run, host tools could see more than the design | host tools in soc runs see only the design: lint and the standards checks run in the sandbox with no fallback to the host; sources must be HDL files; an `include` or `$readmem` names a plain file of the design or the shell; links are refused; `formal` is refused; a role's `simulate` through the arm's tool server is sandboxed | `flow/softcpu/agent.py`, `agent/core/tools.py`, `agent/graph/roles.py`, `agent/mcp_server/server.py`, `flow/standards_check.py`, `flow/lint_ruleset.py` |
+| The constraint-file checker did not read `#` as Tcl does (all designs) | `#` is a comment only where a command starts; anything else with a `#`, an unclosed brace or quote, or an unlisted substitution is refused. No verdict changes on the constraint files kept in the repository or on the gate replay | `agent/core/constraints.py`, `agent/core/constraints_sdc.py` |
 | Lint also elaborates the design under Icarus, which was given no black box for the processor: **every** correct design failed stage 2 with an unknown module | the black box is given to that step too | `agent/core/tools.py` |
 | The request's conventions said the top must instantiate the test shell, whose pins are the processor's serial port | `--soc on` builds without the shell | `agent/graph/run.py` |
 | STD-CDC-01 refused a crossing declared inside the supplied processor | an asynchronous pin may be crossed `inline_in fda_mbv_soc` | `flow/standards_check.py` |
@@ -21,7 +21,7 @@ Each change applies only to a `--soc on` run or to a design with `soc:` in `buil
 | A test of the soft-processor support failed when run alone | it imports the tool registry | `flow/tests/test_337b2_softcpu_agent.py` |
 | The two soft-processor prompts were not in the pinned prompt list | the pin moved to take them | `agent/core/prompts_pin.json` |
 
-The two rows on files and the tool server are not special to this design: in a run without `--soc on` they are as before, and are listed for a separate decision.
+The check that a soc run's tools see only the design is [flow/tests/soc_leak_probe.py](../../flow/tests/soc_leak_probe.py): run it from the tree the agent runs from.
 
 ## Records
 
@@ -47,4 +47,4 @@ Add `FDA_337B3_FAKE_BUILD=1` for a run without Vivado. The tests of the fixes ru
 * The live arm, its tool server and the model customer were not exercised.
 * Stages 7 to 9 were not run, so the bitstream and the gate on the program inside it were not reached through the stage machine.
 * The grader was not run on the scripted design.
-* The guard on `include` and `$readmem` is a scan of the source text. What Vivado does with Tcl written into a constraints file was not probed.
+* Vivado runs on the host: what it is given is checked as text.
