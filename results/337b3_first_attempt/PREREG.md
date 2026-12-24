@@ -119,3 +119,9 @@ Nothing else that run 1 showed is changed: the question about the register map o
 **The same settings and the same predictions.** The command is that of run 1b with `--name mbv_console_r1c`, run from the sparse run worktree detached at the commit above, with `FDA_SIM_WALL_CAP_S=1500`, the pinned prompts and the customer's file handled as before. The expectations written before run 1 stand unchanged. If the harness stops this run, it is reported and no further run is made.
 
 The run worktree also leaves out `tools/rehearsal/mbv_console/` (the stand-in's bring-up files for this design), and the run folders of the rehearsals are moved out of it before the launch.
+
+## Amendment of 24 December 2026, about 23:00, before run 1c
+
+**A launch was refused by our own probe, and no run was made.** The leak probe of brief 337B3 (`flow/tests/soc_leak_probe.py files`) planted its markers where the graded folders would be and then created its run, which the run-start guard of 374 rightly refuses. No agent command was started and no model was called, so this is not an attempt.
+
+**New commit:** `ba1ef4429a4923a9da3a50f0f79edc62c291910e` is the one run 1c is run from, in place of the commit named above. The agent's code is identical: apart from records and this file, `git diff 5a3d8e6ac ba1ef4429` changes only the probe (it creates the run first) and its new test. The guard is unchanged and its opt-out is not used. The second rehearsal is not repeated.
