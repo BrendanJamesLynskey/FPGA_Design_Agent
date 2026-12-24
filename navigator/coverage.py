@@ -257,6 +257,8 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m navigator.coverage", description="What of the command line the Navigator offers.")
     ap.add_argument("--write", action="store_true", help="rewrite the table in navigator/README.md")
     a = ap.parse_args(argv)
+    from agent.access import require_or_exit              # every entry point that reaches the agent's code passes the gate
+    require_or_exit("python -m navigator.coverage")
     found = parsed()
     for m in missing(found):
         print("coverage:", m, file=sys.stderr)
