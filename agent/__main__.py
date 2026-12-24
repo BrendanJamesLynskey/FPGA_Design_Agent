@@ -34,6 +34,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]           # the checkout (agent.core.session.ROOT is the same path; no import, so --help and doctor need no extras)
 
@@ -324,6 +325,7 @@ def config_from_json(c: dict):
                   data_dir=Path(c["data_dir"]) if c.get("data_dir") not in (None, "None") else None,
                   oracle=c.get("oracle", "openrouter"), oracle_cc_model=c.get("oracle_cc_model", "claude-haiku-5-5"),
                   soc=c.get("soc", "off") or "off",        # brief 337B2
+                  hier=c.get("hier", "off") or "off",      # brief 382
                   spec_tests=flag("spec_tests"), spectest_model=c.get("spectest_model", "claude-sonnet-5-5"),
                   spectest_effort=c.get("spectest_effort", "medium"), spectest_max_loops=int(c.get("spectest_max_loops", 2)),
                   skill_routing=c.get("skill_routing", "off"),
@@ -810,6 +812,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--given-spec", type=Path, metavar="FILE", help="brief 261: spec.md or spec.yaml, frozen (requirements capture off)")
     r.add_argument("--given-rtl", type=Path, metavar="DIR", help="brief 261: a folder of .sv/.v or .vhd RTL, locked (design off); the language is read from the files")
     r.add_argument("--given-tests", type=Path, metavar="DIR", help="brief 261: a folder with the tests (cocotb, SystemVerilog or VHDL bench; may be empty = unverified), locked (verification off)")
+    r.add_argument("--hier", choices=["on", "off"], default="off",
+                   help="brief 382: hierarchical design and verification: interface contracts checked before any RTL, a bench per block written from the contract, "
+                        "each block passes alone before the whole is simulated, protocol monitors in every simulation (docs/hier_method.md); default off")
     r.add_argument("--hdl", choices=["sv", "vhdl"], default="sv",
                    help="the design language; vhdl = VHDL-2008 RTL (GHDL lint, GHDL netlist or GHDL simulation, "
                         "read_vhdl -vhdl2008 in Vivado); the test shell stays SystemVerilog")
@@ -1026,6 +1031,8 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
             why.append(sa)
         if a.concurrency == "on" and (a.routing == "on" or a.kway > 1):
             why.append("--concurrency on is not combined with --routing on or --kway (their per-call state is not shared between two lanes)")
+        from agent.graph import hier as _hier               # brief 382: refused at the start, not at stage 2
+        why += _hier.refusals(SimpleNamespace(hier=a.hier, services=svc_on, hdl=hdl_flag or "sv", concurrency=a.concurrency))
         if why:
             ap.error("; ".join(w for w in why if w))
         if given.rtl is not None:
@@ -1074,6 +1081,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      spec_return=a.spec_return, spec_return_cap=a.spec_return_cap, spec_return_calls=a.spec_return_calls,   # brief 229
                      soak=a.soak,                                                         # brief 259
                      soc=a.soc,                                                           # brief 337B2
+                     hier=a.hier,                                                         # brief 382
                      concurrency=a.concurrency,                                           # brief 265
                      target=a.target or "",                                               # brief 268
                      services=svc_on, given_spec=given.spec, given_rtl=given.rtl, given_tests=given.tests,    # brief 261

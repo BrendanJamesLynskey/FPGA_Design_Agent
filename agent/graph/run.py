@@ -52,7 +52,7 @@ from agent.graph.roles import ROLES, RoleJail, role_inputs, role_session
 from agent.core.artefacts import check_artefact
 from agent.graph.repair import stage2_owners, stop_diagnosis
 from flow.verif_gates import MACROS_REL
-from agent.graph import ownership
+from agent.graph import hier, ownership
 from agent.graph.snapshot import Snapshots
 from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, SpecError, clock_hz, load_spec, propose_proof, rate_params,
                                      validate)
@@ -177,6 +177,7 @@ class Config:
     permissions: dict | None = None  # brief 222: the permission policy spec (mode, overrides, source, ask_above_usd; agent.core.permissions); None: the default mode
     routing: str = "off"            # brief 214: on = the routing table of agent.models.routing picks a tier per call and a repeated failure escalates to strong; off = today's models
     soak: str = "off"               # brief 259: on = stage 9 also writes the soak pieces (flow/soak_gen.py: wrapper, soak top, host script, SOAK.md); no model call; JTAG-bus boards only
+    hier: str = "off"                      # brief 382: on: interface contracts, block benches, block gate and contract monitors (docs/hier_method.md)
     services: tuple = ("req", "design", "verif")   # brief 261: the services that are ON (requirements capture, design, verification); a service that is off takes its given artefact below, locked for the whole run
     given_spec: Path | None = None  # brief 261: --given-spec (req off): frozen, no interview
     given_rtl: Path | None = None   # brief 261: --given-rtl (design off): copied into rtl/ and locked; a failure is a finding, never a repair
@@ -385,7 +386,7 @@ def files_status_note(design: Path, cut: bool) -> str:
 
 def _written_snapshot(design: Path, role: str) -> dict[str, tuple[int, int]]:
     """{path: (size, mtime_ns)} of what a role writes, to tell whether a call wrote any file."""
-    dirs = {"rtl": ("rtl",), "tests": ("tests", "verif"), "model": (), "firmware": ("fw",)}.get(role, ())
+    dirs = {"rtl": ("rtl",), "tests": ("tests", "verif"), "model": (), "firmware": ("fw",), "blocktests": ("blocktests",)}.get(role, ())
     files = [p for d in dirs for p in sorted((design / d).rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
     if role == "model" and (design / "model.py").is_file():
         files.append(design / "model.py")
@@ -960,8 +961,9 @@ def _last_ai_text(out: Any) -> str:
 
 
 def model_role(role: str) -> str:
-    """Brief 337B2: the firmware writer is routed to the Designer's model; it has no model entry of its own."""
-    return "rtl" if role == "firmware" else role
+    """Brief 337B2: the firmware writer is routed to the Designer's model; it has no model entry of its own.
+    Brief 382: the block-bench author to the Verifier's."""
+    return {"firmware": "rtl", "blocktests": "tests"}.get(role, role)
 
 
 def run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (), repair: bool = False) -> dict[str, str]:
@@ -1079,7 +1081,7 @@ def role_allowed(role: str, stage_n: int) -> tuple[str, ...]:
     st = MACHINE[stage_n]
     if stage_n == 0:
         return ("search_docs", "load_skill")
-    if role == "model":
+    if role in ("model", "blocktests"):
         return ()
     if role == "tests":
         return ("search_docs", "load_skill", "spec_items", "formal") if stage_n == 2 else ("search_docs", "load_skill", "gates")
@@ -1786,7 +1788,12 @@ def node_work(state: State) -> dict:
                 and rt.kway_rounds.get(n, 0) < _routing.KWAY_ROUNDS):
             return _kway_work(rt, state, n)
     scale_turn_cap(rt, n)
-    rt.meter.start_stage(st.limits, n)
+    limits = st.limits
+    if hier.on(rt.cfg):                              # brief 382
+        hier.mark(rt.design)
+        if n == 2:
+            limits = hier.stage2_limits(rt.design, limits)
+    rt.meter.start_stage(limits, n)
     spent = turn_budget_stop(rt.meter, n)                 # brief 334: no turn is left for this stage: stop on the turn budget now, not after four visits that are given none
     if spent is not None:
         visits[str(n)] = visits.get(str(n), 1) - 1
@@ -1860,16 +1867,23 @@ def node_work(state: State) -> dict:
                 elif role == "tests":
                     mut = surviving_mutants_note(rt.design) if repair else ""        # 07a2 fix 7 (3)
                     run_writing_role(rt, "tests", role_prompt("tests", rt.cfg.board).format(**fmt) + (note if repair else _p("graph/run/fresh_tests")) + mut
-                                 + tests_checklist(rt, 2, repair) + prompt_note("tests") + conv_tests, role_allowed("tests", 2), repair)
+                                 + tests_checklist(rt, 2, repair) + prompt_note("tests") + conv_tests + (hier.integration_note(rt.design) if hier.on(rt.cfg) else ""), role_allowed("tests", 2), repair)
                     selfcheck_tests_role(rt, lambda extra: run_role(            # 07a2 fix 7 (2): convention misses end here
                         rt, "tests", role_prompt("tests", rt.cfg.board).format(**fmt) + repair_note("tests", extra) + mut
-                        + tests_checklist(rt, 2, True) + gap_note(rt.cfg, n) + conv_tests, role_allowed("tests", 2), True))      # brief 255: the repair call carries the note too
+                        + tests_checklist(rt, 2, True) + gap_note(rt.cfg, n) + conv_tests + (hier.integration_note(rt.design) if hier.on(rt.cfg) else ""),
+                        role_allowed("tests", 2), True))      # brief 255: the repair call carries the note too
                 else:
                     own = "; ".join(r[:1500] for r in reasons) if repair else (
                         "; ".join(state.get("fails") or []) or "none")
                     run_writing_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**{**fmt, "fails": own})
-                                     + (note if repair else "") + prompt_note("rtl") + conv0 + stage2_rules_note(board_vendor(rt.cfg.board)) + FILE_BY_FILE_NOTE, role_allowed("rtl", 2), repair)
+                                     + (note if repair else "") + prompt_note("rtl") + conv0 + stage2_rules_note(board_vendor(rt.cfg.board)) + FILE_BY_FILE_NOTE
+                                     + (hier.rtl_note(rt.design) if hier.on(rt.cfg) else ""), role_allowed("rtl", 2), repair)
             plan2 = stage2_plan(rt, state)
+            if hier.on(rt.cfg):                              # brief 382: each block's bench, after the model and before the Designer
+                if "model" in plan2:
+                    rt.route_reasons = plan2["model"]
+                    stage2_one("model", plan2.pop("model"))
+                hier.bench_turn(rt, state, gap_note(rt.cfg, n))
             from agent.graph import bus as _bus
             bus = _bus.for_runtime(rt)
             if bus is None:
@@ -1880,7 +1894,7 @@ def node_work(state: State) -> dict:
                 run_stage2_lanes(rt, bus, plan2, stage2_one)         # brief 265: the verification lane and the design lane at the same time
             firmware_turn(rt, state, stage2_one)                     # brief 337B2: after the Designer, whose build.yaml says there is a processor
         else:           # stage 9 too: the model writes probes.yaml and BRINGUP.md BEFORE the builds and the hardware pause
-            run_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**fmt) + gap_note(rt.cfg, n) + conv + ((JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) if n == 9 else ""),
+            run_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**fmt) + gap_note(rt.cfg, n) + conv + (hier.architect_note(rt.design) if n == 1 and hier.on(rt.cfg) else "") + ((JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) if n == 9 else ""),
                          role_allowed("rtl", n))
             if n == 9:                                  # then the bring-up tests, which need the probe names (planner item, 05d)
                 from flow import hw_dry_check
@@ -3045,6 +3059,14 @@ def _node_gate(state: State) -> dict:
             pr = _tp.plan_design(rt.design, require=True)
             ev["arch_check"] = {**ev["arch_check"], "ok": pr["ok"], "errors": list(ev["arch_check"].get("errors") or []) + pr["problems"]}
         ev["inventory"] = {"ok": bool(d("check_constraints", dispatch(rt.session, "check_constraints", {})).get("ok"))}
+        if hier.on(rt.cfg):                                       # brief 382: every interface has a contract that a checker accepts, before any RTL
+            from flow import contracts
+            ev["contracts"] = contracts.check_design(rt.design)
+            if rt.cfg.hdl != "sv":                                  # spec.yaml's `language: vhdl` can switch it after the start (brief 55)
+                ev["contracts"] = {"ok": False, "errors": ["--hier on supports SystemVerilog only"], "map": None}
+            hier.record_requirement_map(rt.design, ev["contracts"])
+            if not ev["contracts"]["ok"]:
+                detail.append("[contracts] " + "; ".join(ev["contracts"]["errors"])[:1800])
     elif n == 2 and not arch_mod.approval_status(rt.design)[0]:     # nothing below this line runs without an approval
         ok_a, why_a = arch_mod.approval_status(rt.design)
         ev["arch_approval"] = {"ok": ok_a, "why": why_a}
@@ -3061,9 +3083,22 @@ def _node_gate(state: State) -> dict:
                 ev["lint_info"], ev["lint"] = {"text": ev["lint"]["text"]}, {"ok": True, "text": "", "warnings_only": True}
                 detail[:] = [x for x in detail if not x.startswith("[lint]")]
         ev["contract"] = {"ok": True, "given_tests": True} if given_tests_mode else _contract(rt, detail)      # brief 261: given tests have no blind model to load
-        if ev["contract"]["ok"]:                       # fail fast: no simulate on a model the tests cannot load
+        ev.pop("blocks", None)
+        ev.pop("contract_violations", None)
+        if hier.on(rt.cfg) and ev["lint"]["ok"] and ev["contract"]["ok"]:       # brief 382: a block passes alone before it is used in the whole
+            ev["blocks"] = hier.block_gate(rt)
+            detail += [f"[block {r['block']}] {r['why']}" for r in ev["blocks"]["blocks"].values() if not r["ok"]]
+        blocks_ok = (ev.get("blocks") or {}).get("ok", True)
+        if ev["contract"]["ok"] and blocks_ok:         # fail fast: no simulate on a model the tests cannot load
             bus_snap = bus_gate_sim_start(rt) if bus_snap else bus_snap
+            if hier.on(rt.cfg):
+                hier.clear_monitor_log(rt.design)
             ev["simulate"] = simulate_gate(rt.session, d)
+            if hier.on(rt.cfg):
+                ev["contract_violations"] = hier.monitor_violations(rt.design)
+                if ev["contract_violations"]:
+                    ev["simulate"] = {**ev["simulate"], "ok": False}
+                    detail += [f"[interface contract] {v['why']}" for v in ev["contract_violations"]]
             note_cross_check(rt, ev, detail)
             synth_job = bus_gate_overlap(rt, bus_snap, ev, no_build)         # brief 265: synthesis starts now and runs beside the rest of the verification gate
             if "R1" in rt.cfg.arms and not ev["simulate"].get("ok") and ev["simulate"].get("first_failure"):
@@ -3075,7 +3110,7 @@ def _node_gate(state: State) -> dict:
                     log_routing_event(rt, "first_failing_check", **{k: v for k, v in ev["simulate"]["first_check"].items() if k != "text"},
                                       digest_chars=len(ev["simulate"]["first_check"]["text"]))
         else:
-            ev["simulate"] = {"ok": False}
+            ev["simulate"] = {"ok": False, **({} if blocks_ok else {"kind": "blocks", "sim": "none"})}
         ev["verif"] = {} if given_tests_mode else d("verif_gates", dispatch(rt.session, "gates", {"kind": "verif"})).get("gates") or {}
         ev["verif_level"] = rt.cfg.verif_level
         if (not given_tests_mode and rt.cfg.verif_level == "V3" and ev["lint"]["ok"] and ev["simulate"]["ok"]
@@ -3240,10 +3275,10 @@ def _node_gate(state: State) -> dict:
                 services_finish(rt, ev, [], out)             # brief 261: nothing failed: the findings file says so (and carries the spec ambiguities, if any)
         else:
             prev, rep = state.get("sig") or "", state.get("repeat") or 0
-            _, sig = stage2_owners(ev)                       # this failure's signature
+            _, sig = hier.stage2_owners(ev)                  # this failure's signature
             rep = rep + 1 if (prev and sig == prev) else 0   # unchanged since the last visit: the repair did not work
             events: list[dict] = []
-            owners, sig = stage2_owners(ev, repeat=rep, events=events)
+            owners, sig = hier.stage2_owners(ev, repeat=rep, events=events)      # brief 382: a --hier on run names a block or a contract
             for e in events:
                 log_routing_event(rt, e.pop("event"), repeat=rep, **e)
             out.update(owners=owners, sig=sig, repeat=rep)
@@ -4283,6 +4318,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "turn_trace": usage_trace(usage),
             "per_role": usage_by(usage, "role"), "per_stage": usage_by(usage, "stage"),
             "interview": rt.cfg.interview, "requirements": _requirements_summary(rt), "services": services_summary(rt), "documents": _documents_summary(rt),
+            **({"hier": hier.summary(rt.design)} if hier.on(rt.cfg) else {}),      # brief 382
             "user_requests": __import__("agent.graph.requests", fromlist=["x"]).counts(rt.run_dir),     # brief 182: mid-run requests and questions
             "review": rt.cfg.review, "stages_visited": [h["n"] for h in hist],
             "loops": sum(1 for a, b in zip(hist, hist[1:]) if b["n"] <= a["n"] and not a.get("rewind")),

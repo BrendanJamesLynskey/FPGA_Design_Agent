@@ -1,0 +1,38 @@
+schema: fpga-design-agent/spec/v0
+name: hpipe
+title: Four-block stream pipeline
+source: spec.md
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: hpipe
+clocks:
+  - {name: sys_clk, port: clk, freq_mhz: 100}
+reset: {port: rst, polarity: active_high, kind: synchronous}
+ports:
+  - {name: clk, dir: in, width: 1, iostandard: LVCMOS33}
+  - {name: rst, dir: in, width: 1, iostandard: LVCMOS33}
+  - {name: in_valid, dir: in, width: 1, iostandard: LVCMOS33}
+  - {name: in_ready, dir: out, width: 1, iostandard: LVCMOS33}
+  - {name: in_data, dir: in, width: 8, iostandard: LVCMOS33}
+  - {name: out_valid, dir: out, width: 1, iostandard: LVCMOS33}
+  - {name: out_ready, dir: in, width: 1, iostandard: LVCMOS33}
+  - {name: out_data, dir: out, width: 16, iostandard: LVCMOS33}
+  - {name: beats, dir: out, width: 8, iostandard: LVCMOS33}
+parameters: {}
+behaviour:
+  stream:
+    - Bytes are doubled and summed in fours.
+registers:
+  map:
+    - {offset: 0x00, name: NONE, access: RO, reset: 0, bits: "not implemented: the design has no register window"}
+timing:
+  clock_constraint: 10 ns on clk
+requirements:
+  - {id: R1, text: "Every input byte accepted is passed on once, in order", proof: [simulation]}
+  - {id: R2, text: "Each byte is doubled", proof: [simulation]}
+  - {id: R3, text: "Each four consecutive doubled bytes give one sum", proof: [simulation]}
+  - {id: R4, text: "The output word holds the result number modulo 32 above the sum", proof: [simulation]}
+  - {id: R5, text: "The count output holds the number of input bytes accepted, modulo 256", proof: [simulation]}
+  - {id: R6, text: "Reset returns the sum, the result number and the count to zero", proof: [simulation]}
+open_questions: []
+assumptions: []

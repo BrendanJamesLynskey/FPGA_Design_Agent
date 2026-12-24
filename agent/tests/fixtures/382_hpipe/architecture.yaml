@@ -1,0 +1,17 @@
+blocks:
+  - {name: input_reg, purpose: register the input stream}
+  - {name: doubler, purpose: double each byte}
+  - {name: summer, purpose: sum four values}
+  - {name: formatter, purpose: number the results and count the bytes}
+interfaces:
+  - {name: cmd, between: [external, input_reg], protocol: other}
+  - {name: s0, between: [input_reg, doubler], protocol: other}
+  - {name: s1, between: [doubler, summer], protocol: other}
+  - {name: s2, between: [summer, formatter], protocol: other}
+  - {name: result, between: [formatter, external], protocol: other}
+  - {name: beat, between: [input_reg, formatter], protocol: simple}
+  - {name: count, between: [formatter, external], protocol: simple}
+clock_domains:
+  - {name: main, clock: clk, freq_mhz: 100}
+crossings: []
+predicted_resources: {lut: [10, 200], ff: [20, 200], bram_tile: 0, dsp: 0}
