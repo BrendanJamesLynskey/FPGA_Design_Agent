@@ -180,7 +180,10 @@ async def script(turn: Turn, cfg: dict, role: str, stage: str, design: str, rel:
             await turn.call("spec_items", "any")
             for name in ("console_tb.py", "test_mbv_console_rtl.py"):
                 await turn.write(f"tests/{name}", sub((files / "tests" / name).read_text()))
-            await turn.write("verif/testplan.yaml", sub((files / "verif/testplan.yaml").read_text()))
+            # The scripted plan proves a parameter's default with an advisory QoR figure, which is no gate on this part (it reads
+            # None and fails). The stand-in names a gate that is judged; the plan is a fixture, not something under test.
+            await turn.write("verif/testplan.yaml", sub((files / "verif/testplan.yaml").read_text()).replace(
+                "post_synth:post_synth_qor_assessment", "post_synth:post_synth_drc_clean"))
         await turn.call("write_file", "refused", path="rtl/not_mine.sv", content="module x; endmodule\n")
     elif role == "firmware":
         for p in ("spec.yaml", "build.yaml", "build/soc/interface.md", "build/soc/fda_soc.h"):
@@ -213,6 +216,9 @@ async def script(turn: Turn, cfg: dict, role: str, stage: str, design: str, rel:
             await turn.write("BRINGUP.md", (hw / "BRINGUP.md").read_text())
             await turn.write("probes.yaml", (hw / "probes.yaml").read_text())
             await turn.write("hw_checks.py", (hw / "hw_checks.py").read_text())
+            built = sub((files / "build.yaml").read_text()).rstrip("\n")      # the debug build reads its probes from build.yaml
+            await turn.write("build.yaml", built + f"\nprobes: {rel}/probes.yaml\n")
+            await turn.call("build", "any", until="bitstream", variant="ila")
             await turn.call("gates", "any", kind="bringup_ready")
         else:                                                           # stages 3 to 8: what a model looks at there
             if stage == "constraints":
