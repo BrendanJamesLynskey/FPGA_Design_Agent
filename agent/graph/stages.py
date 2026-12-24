@@ -259,11 +259,11 @@ def _quartus_view(gates: dict, flow_stage: str, st: dict, only: set[str] | None)
 
 def _quartus_why(gates: dict, st: dict, gate: str) -> str:
     """What the record says about a failed gate, for the repair visit."""
-    found = ((st.get("structure") or {}).get("findings") or {}).get(gate)
+    found = ((st.get("structure") or {}).get("findings") or {}).get(gate) or (st.get("findings") or {}).get(gate)
     if gate == _CURRENT:
         found = st.get("not_current")
     if found:
-        return " (" + "; ".join(str(x)[:300] for x in found[:4]) + ")"
+        return " (" + "; ".join(str(x)[:600] for x in found[:4]) + ")"
     pins = st.get("pins") or {}
     text = {"post_synth_analysis_ok": [f"{e.get('id')}: {e.get('text')}" for e in gates.get("errors") or []],
             "no_critical_warnings": [f"{c.get('id')}: {c.get('text')}" for c in st.get("critical_warnings") or []],
@@ -554,8 +554,9 @@ def _classify_text(stage: Stage, fails: list[str]) -> str | None:
     if stage.n == 5:
         return "timing"
     if stage.n == 6:
-        if any(k in text for k in ("post_route_clocks_defined", "pins_assigned", "io_rules_clean")):
-            return "constraints"             # brief 352: gates only the Quartus back end writes
+        if any(k in text for k in ("post_route_clocks_defined", "pins_assigned", "io_rules_clean",
+                                   "constraints_honoured", "skew_and_net_delay_met", "delay_bounds_not_cut")):
+            return "constraints"             # briefs 352, 368: gates only the Quartus back end writes, all fixed in design.sdc
         if "no_critical_warnings (" in text and {m for m in re.findall(r"[(;] ?(\d{4,6}): ", text)} and set(re.findall(r"[(;] ?(\d{4,6}): ", text)) <= _CONSTRAINT_WARNINGS:
             return "constraints"             # the same fault told again as a critical warning
         return "constraints" if "unconstrained" in text or "cdc" in text or "bus_skew" in text else "rtl"   # brief 308: a skew or MTBF finding is the constraints' (set_bus_skew, max_delay, async groups)

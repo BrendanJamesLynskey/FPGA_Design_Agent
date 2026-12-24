@@ -16,6 +16,7 @@ Gates (``MAPPING`` below is the table in docs/quartus_back_end.md; a test keeps 
                 post_synth_cdc_synchronised, post_synth_reset_synchronised, post_synth_structure_rules_clean
                                             Design Assistant's rules on a stand-in family (flow/quartus/structure.py, brief 352)
                 post_synth_async_inputs_synchronised        every asynchronous input ends in a synchroniser chain
+                post_synth_attributes_honoured              no attribute of LOST_ATTRIBUTES was ignored (warning 10335)
     post_route  setup                       worst setup and recovery slack >= 0 and TNS 0 over every corner (<top>.sta.summary)
                 hold                        worst hold and removal slack >= 0 and TNS 0 over every corner
                 pulse_width                 worst minimum-pulse-width slack >= 0
@@ -27,6 +28,9 @@ Gates (``MAPPING`` below is the table in docs/quartus_back_end.md; a test keeps 
                 io_rules_clean              the fitter's I/O Rules Summary has no failed rule
                 utilisation_within_device   Fitter Status Successful and every "used / available" row within the device
                 no_critical_warnings        no Critical Warning in the map, fit, sta or asm report
+                constraints_honoured        no SDC command or filter was ignored (332049, 332174) (brief 368)
+                skew_and_net_delay_met      every set_max_skew and set_net_delay slack >= 0 (their own reports, every operating condition)
+                delay_bounds_not_cut        no false path or clock group removes a set_max_delay (report_exceptions) or a set_max_skew (332182)
     bitstream   assembler_ok                Assembler Status is Successful (<top>.asm.rpt)
                 bitstream_present           <top>.sof present and non-empty; its SHA-256 is recorded
 ``errors`` lists every Error line of the reports, so a flow that stopped early names its cause.
@@ -41,6 +45,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -74,6 +79,8 @@ MAPPING: list[dict[str, Any]] = [
      "quartus_source": "Design Assistant rules C101, C102 (gated and inverted clocks), A101, A103, A104, A107, A108 (loops, delay chains, ripple clocks, latches) on the stand-in"},
     {"vivado": None, "quartus": S.INPUTS, "same_meaning": "n/a", "stage": "post_synth",
      "quartus_source": "the registers each asynchronous input reaches on the synthesised netlist (get_fanouts in quartus_sta)"},
+    {"vivado": None, "quartus": "post_synth_attributes_honoured", "same_meaning": "n/a", "stage": "post_synth",
+     "quartus_source": "<top>.map.rpt warning 10335 for an attribute on the named list (LOST_ATTRIBUTES); Vivado reads these attributes, so it has no such case"},
     {"vivado": "post_synth_methodology_no_critical", "quartus": None, "same_meaning": "n/a", "stage": "post_synth",
      "quartus_source": "none: no report_methodology counterpart"},
     {"vivado": "post_synth_drc_clean", "quartus": None, "same_meaning": "n/a", "stage": "post_synth",
@@ -106,6 +113,12 @@ MAPPING: list[dict[str, Any]] = [
                        "the I/O standard and bank rules are part of drc_clean)"},
     {"vivado": None, "quartus": "utilisation_within_device", "same_meaning": "n/a", "stage": "post_route",
      "quartus_source": "<top>.fit.summary Fitter Status and every 'used / available' row"},
+    {"vivado": None, "quartus": "constraints_honoured", "same_meaning": "n/a", "stage": "post_route",
+     "quartus_source": "<top>.sta.rpt warnings 332049 and 332174: an SDC command or filter that was ignored"},
+    {"vivado": None, "quartus": "skew_and_net_delay_met", "same_meaning": "n/a", "stage": "post_route",
+     "quartus_source": "report_max_skew and report_net_delay after the fit, every operating condition (in Vivado, bus skew is post_route_bus_skew_met)"},
+    {"vivado": None, "quartus": "delay_bounds_not_cut", "same_meaning": "n/a", "stage": "post_route",
+     "quartus_source": "report_exceptions (a set_max_delay a false path or clock group overrides) and <top>.sta.rpt warning 332182 (a set_max_skew with no path left)"},
     {"vivado": "drc_clean", "quartus": None, "same_meaning": "n/a", "stage": "post_route",
      "quartus_source": "none with this meaning: critical warnings are judged by no_critical_warnings, pins by pins_assigned, clock and latch structure by " + S.STRUCTURE},
     {"vivado": None, "quartus": "no_critical_warnings", "same_meaning": "n/a", "stage": "post_route",
@@ -119,7 +132,7 @@ MAPPING: list[dict[str, Any]] = [
     {"vivado": "power_junction_ok", "quartus": None, "same_meaning": "n/a", "stage": "post_route",
      "quartus_source": "none run: the Power Analyzer (quartus_pow) is not in this flow yet"},
     {"vivado": "exceptions_clean", "quartus": None, "same_meaning": "n/a", "stage": "post_route",
-     "quartus_source": "none: flow/exceptions_check.py reads Vivado reports (ignored SDC filters show as warnings 332174 only)"},
+     "quartus_source": "none: flow/exceptions_check.py reads Vivado reports (ignored SDC filters are judged by constraints_honoured, cut bounds by delay_bounds_not_cut)"},
     {"vivado": "io_timing_clean", "quartus": None, "same_meaning": "n/a", "stage": "post_route",
      "quartus_source": "none: flow/io_check.py reads Vivado reports"},
     {"vivado": None, "quartus": "assembler_ok", "same_meaning": "n/a", "stage": "bitstream",
@@ -127,6 +140,18 @@ MAPPING: list[dict[str, Any]] = [
     {"vivado": "bitstream_present", "quartus": "bitstream_present", "same_meaning": "yes", "stage": "bitstream",
      "quartus_source": "<top>.sof present and non-empty (Vivado: <top>.bit); SHA-256 recorded"},
 ]
+
+#: brief 368: warnings that say a constraint was dropped. 332049: a whole command ignored (empty collection); 332174: a filter matched nothing
+IGNORED_SDC_IDS = ("332049", "332174")
+#: brief 368: message 332182, "No path is found satisfying assignment set_max_skew": the skew bound was cut (a false path or clock group) or names no pair
+SKEW_DROPPED_ID = "332182"
+#: brief 368: attributes that ask for protection or preservation and that Quartus does not know (warning 10335). ASYNC_REG is left out on
+#: purpose (the shared shell's synchronisers carry it, so every build would fail; see "What is not covered"), as are implementation hints (ram_style).
+LOST_ATTRIBUTES = ("dont_touch", "keep_hierarchy", "fsm_safe_state", "fsm_encoding")
+ATTRS, HONOURED, BOUNDS_MET, BOUNDS_KEPT = ("post_synth_attributes_honoured", "constraints_honoured",
+                                            "skew_and_net_delay_met", "delay_bounds_not_cut")
+
+REPORT_TITLES = {"max_skew": "Report Max Skew", "net_delay": "Net Delay", "exceptions": "Report Exceptions Summary"}
 
 CLOCK_MSG_IDS = {"332060": "a node acts as a clock with no clock assignment",
                  "332142": "no user base clocks: the analyser made default 1 GHz clocks",
@@ -136,6 +161,71 @@ CLOCK_MSG_IDS = {"332060": "a node acts as a clock with no clock assignment",
 def _read(d: Path, name: str) -> str | None:
     f = d / name
     return f.read_text(errors="replace") if f.is_file() else None
+
+
+def _sdc_text(prep: dict[str, Any]) -> str:
+    return "\n".join(f.read_text(errors="replace") for f in map(Path, prep.get("sdc") or []) if f.is_file())
+
+
+def lost_attributes(map_rpt: str) -> list[str]:
+    """One line per ignored attribute of ``LOST_ATTRIBUTES``: the attribute, the file and line."""
+    out = []
+    for m in R.messages(map_rpt, "Warning"):
+        k = re.match(r'Unrecognized synthesis attribute "(\w+)" at (\S+?)\((\d+)\)', m["text"]) if m["id"] == "10335" else None
+        if k and k.group(1).lower() in LOST_ATTRIBUTES:
+            out.append(f"attribute {k.group(1)} at {Path(k.group(2)).name} line {k.group(3)} is not read by Quartus, so what it asks for is not done: "
+                       "use (* preserve *) or (* keep *) to keep logic, (* syn_encoding = \"safe\" *) for a state machine's recovery")
+    return list(dict.fromkeys(out))
+
+
+def constraint_findings(d: Path, top: str, sta_rpt: str | None, sdc: str) -> dict[str, list[str]]:
+    """Brief 368: ``{gate: [finding]}`` for the three post-route constraint gates, from the timing report's warnings and constraint_checks.tcl's reports."""
+    found: dict[str, list[str]] = {HONOURED: [], BOUNDS_MET: [], BOUNDS_KEPT: []}
+    if sta_rpt is None:
+        return {g: [f"{top}.sta.rpt is missing"] for g in found}
+    warns = R.messages(sta_rpt, "Warning")
+    found[HONOURED] = list(dict.fromkeys(f"design.sdc: {m['id']} {m['text']}: correct the name in the SDC, or remove the command" for m in warns if m["id"] in IGNORED_SDC_IDS))
+    cmds = R.sdc_commands(sdc)
+    # 332182 is written by whichever tool meets it: on the seeded fault it is in map.rpt and not in sta.rpt
+    dropped = dict.fromkeys(m["text"] for rep in ("map", "fit", "sta") for m in R.messages(_read(d, f"{top}.{rep}.rpt") or "", "Warning") if m["id"] == SKEW_DROPPED_ID)
+    for text in dropped:
+        found[BOUNDS_KEPT].append(f"design.sdc: {text} A set_false_path or set_clock_groups over the same registers removes a skew bound: "
+                                      "delete the cut, or delete the bound if the path needs none")
+    done = _read(d, "constraint_checks.txt")
+    reports = {n: _read(d, f"{n}.rpt") for n in ("max_skew", "net_delay", "exceptions")}
+    missing = [f"{n}.rpt" for n, t in reports.items() if t is None]
+    # a report is read only if it holds its table or says it has nothing: an empty or cut-off file is a missing one
+    missing += [f"{n}.rpt" for n, t in reports.items() if t is not None and not R.report_complete(t, REPORT_TITLES[n])]
+    if done is None or not done.rstrip().endswith("END") or missing:
+        why = "the post-fit constraint reports are missing or incomplete (" + (", ".join(missing) or "no END line in constraint_checks.txt") + "): rebuild"
+        found[BOUNDS_MET].append(why)
+        found[BOUNDS_KEPT].append(why)
+    else:
+        for cmd, rep, title, unit in (("set_max_skew", "max_skew", "Report Max Skew", "skew"), ("set_net_delay", "net_delay", "Net Delay", "net delay")):
+            rows = R.parse_bound_slacks(reports[rep], title)
+            bad = sorted((r for r in rows if r["slack"] < 0), key=lambda r: r["slack"])
+            seen: set[tuple[str, str]] = set()
+            for r in bad:
+                if (r["from"], r["to"]) not in seen:
+                    seen.add((r["from"], r["to"]))
+                    found[BOUNDS_MET].append(f"design.sdc: {cmd} from {r['from']} to {r['to']} is violated: required {r['required']} ns, actual {unit} {r['actual']} ns: "
+                                             "relax the bound to what the crossing needs, or shorten the path in the RTL")
+            if not rows and any(c.startswith(cmd + " ") for c in cmds) and not found[BOUNDS_KEPT] and not found[HONOURED]:
+                found[BOUNDS_MET].append(f"design.sdc: {cmd} is in the SDC and the analyser reported no result for it: it judges nothing")
+        cuts = [c for c in cmds if c.startswith("set_clock_groups") or (c.startswith("set_false_path") and re.search(r"-(from|to|through)\s+\[\s*get_(?!ports)", c))]
+        rows_e = R.parse_exceptions(reports["exceptions"])
+        for cmd in ("set_max_delay", "set_min_delay"):
+            if any(c.startswith(cmd + " ") for c in cmds) and not any(e["command"] == cmd for e in rows_e) and not found[HONOURED]:
+                found[BOUNDS_KEPT].append(f"design.sdc: {cmd} is in the SDC and report_exceptions does not list it: check its names, or remove it")
+        for e in rows_e:
+            if e["command"] not in ("set_max_delay", "set_min_delay"):
+                continue
+            st = e["status"].lower()
+            # "partially" alone is also what a tighter bound on some of the same bits does, so it counts only when the SDC cuts something
+            if st.startswith(("fully", "invalid")) or (st.startswith("partially") and cuts):
+                found[BOUNDS_KEPT].append(f"design.sdc: {e['command']} {e['value']} from {e['from']} to {e['to']} is {st}: a set_false_path or set_clock_groups "
+                                          "over the same paths removes the bound" + (f" ({'; '.join(cuts)[:240]})" if cuts else "") + ": delete the cut, or the bound")
+    return found
 
 
 def evaluate(build_dir: Path) -> dict[str, Any]:
@@ -177,6 +267,10 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
             dark("post_synth", "post_synth_no_unconstrained_endpoints", "the timing analyser was not run on the synthesised netlist of this build; no_unconstrained_endpoints judges it after the fitter")
         sx = S.from_build(d, prep)
         stages["post_synth"]["gates"].update(sx["gates"])
+        lost = lost_attributes(map_rpt)
+        stages["post_synth"]["gates"][ATTRS] = not lost
+        if lost:
+            sx["findings"] = {**sx["findings"], ATTRS: lost}
         stages["post_synth"]["structure"] = {"findings": sx["findings"], "advisories": sx["advisories"]}
         for g_, why in sx["not_judged"].items():
             dark("post_synth", g_, why)
@@ -239,6 +333,17 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
             crit += [{**m, "report": "asm"} for m in R.messages(asm_rpt, "Critical Warning")]
         missing = [n for n, t in ((f"{top}.fit.rpt", fit_rpt), (f"{top}.sta.summary", sta_sum), (f"{top}.sta.rpt", sta_rpt)) if t is None]
         g["no_critical_warnings"] = not crit and not missing
+        meta = None
+        if strict or (d / "constraint_checks.txt").is_file():
+            cf = constraint_findings(d, top, sta_rpt, _sdc_text(prep))
+            g.update({name: not v for name, v in cf.items()})
+            stages["post_route"]["findings"] = {k: v for k, v in cf.items() if v}
+            meta = R.parse_metastability(_read(d, "metastability.rpt") or "")
+            if meta:
+                stages["post_route"]["metastability"] = meta
+        else:
+            for name in (HONOURED, BOUNDS_MET, BOUNDS_KEPT):
+                dark("post_route", name, "this build was not made by the runner and has no constraint reports")
         stages["post_route"].update(ran=True, gates=g, timing=timing, utilization=util, fit_status=fit["status"], clocks=clocks_info,
                                     pins=pins_info, critical_warnings=crit, resources=fit["resources"],
                                     **({"missing_reports": missing} if missing else {}))
@@ -278,6 +383,10 @@ def evaluate(build_dir: Path) -> dict[str, Any]:
         warnings.append({"name": "io_assignment_incomplete", "stage": "post_route",
                          "note": f"{len(io_warn)} pin(s) with an incomplete I/O assignment ({', '.join(reasons)}): "
                                  + ", ".join(w["pin"] for w in io_warn[:12]) + (" ..." if len(io_warn) > 12 else "")})
+    meta = stages["post_route"].get("metastability") or {}
+    if meta.get("uncomputed_fraction"):        # brief 368: recorded, not a gate: an unmarked chain and a pin behind a false path look the same
+        warnings.append({"name": "synchroniser_mtbf_not_computed", "stage": "post_route",
+                         "note": f"{meta.get('chains')} synchroniser chain(s) found, no MTBF for a fraction {meta['uncomputed_fraction']} of them (not marked Forced If Asynchronous)"})
     for c in crit:
         warnings.append({"name": f"quartus_{c['id'] or 'critical'}", "stage": "post_route", "note": c["text"], "report": c["report"]})
     return {
@@ -335,7 +444,7 @@ def main(argv: list[str] | None = None) -> int:
     for w in r["warnings"]:
         what = f"critical warning ({w['report']})" if w.get("report") else f"warning {w['name']}"
         print(f"  {what}: {w['note'][:160]} (recorded)" if not w.get("report") else f"  {what}: {w['note'][:160]}")
-    for g, fs in ((r["stages"]["post_synth"].get("structure") or {}).get("findings") or {}).items():
+    for g, fs in {**((r["stages"]["post_synth"].get("structure") or {}).get("findings") or {}), **(r["stages"]["post_route"].get("findings") or {})}.items():
         for f in fs[:6]:
             print(f"  {g}: {f[:400]}")
     for e in r["errors"][:10]:

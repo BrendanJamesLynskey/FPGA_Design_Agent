@@ -185,3 +185,74 @@ def io_assignment_warnings(text: str) -> list[dict[str, str]]:
     """The fitter's I/O Assignment Warnings table: pins with an incomplete assignment (e.g. no drive strength)."""
     tabs = _table(text, "I/O Assignment Warnings")
     return [{"pin": r[0], "reason": r[1]} for r in (tabs[0][1:] if tabs else []) if len(r) >= 2]
+
+
+# ---- brief 368: the reports of constraint_checks.tcl, and the SDC they answer -------------------------------------------------------------
+
+def parse_bound_slacks(text: str, title: str) -> list[dict[str, Any]]:
+    """The rows of ``report_max_skew`` (title ``Report Max Skew``) or ``report_net_delay`` (``Net Delay``): one table per operating condition.
+    ``{name, slack, required, actual, from, to}``; rows with no numeric slack are left out."""
+    out = []
+    for rows in _table(text, title):
+        head = rows[0] if rows else []
+        for r in rows[1:]:
+            d = dict(zip(head, r))
+            try:
+                slack = _num(d.get("Slack", ""))
+            except ValueError:
+                continue
+            out.append({"name": d.get("Name", ""), "slack": slack, "required": d.get("Required Skew", d.get("Required", "")),
+                        "actual": d.get("Actual Skew", d.get("Actual", "")), "from": d.get("From Node", d.get("From", "")),
+                        "to": d.get("To Node", d.get("To", ""))})
+    return out
+
+
+def report_complete(text: str, title: str) -> bool:
+    """Every section headed ``; <title> ;`` holds a closed table (three ruled lines) or says ``Nothing to report``, and there is at least one."""
+    parts = re.split(rf"(?m)^; {re.escape(title)}\s*;\s*$", text)[1:]
+    if not parts:
+        return False
+    for p in parts:
+        lines = [ln.strip() for ln in p.splitlines() if ln.strip()]
+        if lines and lines[0].startswith("-"):     # the ruled line that closes a title box of its own
+            lines = lines[1:]
+        if lines and lines[0].startswith("Nothing to report"):
+            continue
+        if sum(ln.startswith("+") and ln.endswith("+") for ln in lines) < 3:
+            return False
+    return True
+
+
+def parse_exceptions(text: str) -> list[dict[str, str]]:
+    """The ``Report Exceptions Summary`` rows: ``{status, command, from, to, value}``."""
+    out = []
+    for rows in _table(text, "Report Exceptions Summary"):
+        head = rows[0] if rows else []
+        for r in rows[1:]:
+            d = dict(zip(head, r))
+            if d.get("Exception Command"):
+                out.append({"status": d.get("Status", ""), "command": d["Exception Command"], "from": d.get("From", ""),
+                            "to": d.get("To", ""), "value": d.get("Value", "")})
+    return out
+
+
+def parse_metastability(text: str) -> dict[str, Any]:
+    """``{chains, uncomputed}`` from the MTBF Summary; empty when the report holds none (no chain found)."""
+    out: dict[str, Any] = {}
+    m = re.search(r"Number of Synchronizer Chains Found: (\d+)", text)
+    if m:
+        out["chains"] = int(m.group(1))
+    m = re.search(r"Fraction of Chains for which MTBFs Could Not be Calculated: ([\d.]+)", text)
+    if m:
+        out["uncomputed_fraction"] = float(m.group(1))
+    return out
+
+
+def sdc_commands(text: str) -> list[str]:
+    """The commands of an SDC, one per statement, comments removed (a line continuation is not allowed in our SDCs)."""
+    out = []
+    for line in text.splitlines():
+        if line.lstrip().startswith("#"):
+            continue
+        out += [c.strip() for c in re.split(r";\s*#", line, maxsplit=1)[0].split(";") if c.strip()]
+    return out
