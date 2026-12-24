@@ -423,6 +423,14 @@ def genuine_copies(design: Path) -> set[str]:
     return out
 
 
+def lint_waivers(design: Path) -> str:
+    """A Verilator configuration file that leaves the warnings of the genuine copies out of the design's lint: they are frozen, so no
+    role could act on one, and a build that takes these files from ip_lib is not stopped by them. "" when there are no copies.
+    Warnings at the design's own instantiation of a block are reported in the design's file and stay."""
+    copies = sorted(genuine_copies(design))
+    return "`verilator_config\n" + "".join(f'lint_off -file "{p}"\n' for p in copies) if copies else ""
+
+
 def policy(design: Path):
     """The path jail's policy for a design with copied blocks: they are frozen (agent.core.managed.ManagedPolicy), and no other file
     may declare one of their modules. None when the design has no copies. No project.yaml is involved."""

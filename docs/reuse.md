@@ -21,6 +21,10 @@ a finding in a file that is listed in `build/reuse/reuse.json` **and is byte for
 and is listed in the result under `library_copies_not_judged`. An edited copy is judged again. This is a change to what a
 gate reads, and it applies only where `--reuse on` made a copy.
 
+Lint is the same case: under `verilator --lint-only -Wall` three of the four blocks raise warnings of their own
+(`pipe_reg`, `crc32_step`, `fir`: unused signals and parameters), which no role could clear in a frozen file. The lint
+tool waives warnings located in a genuine copy; a warning at the design's own instantiation stays.
+
 ## Planted faults (scripted design, Icarus)
 
 | Fault | Reuse check that names it | Today's check (the design's own bench) |

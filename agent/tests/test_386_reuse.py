@@ -83,6 +83,8 @@ def test_the_copy_is_frozen_for_every_role_and_no_manifest_is_written(tmp_path):
     rec = reuse.apply(d, tmp_path)
     assert sorted(rec["files"]) == ["rtl/pipe_reg.sv", "rtl/pipe_reg_slice.sv"] and rec["build_yaml_added"] == []
     assert not (d / "project.yaml").exists()
+    waived = reuse.lint_waivers(d)
+    assert waived.startswith("`verilator_config") and "rtl/pipe_reg.sv" in waived and "rstream.sv" not in waived
     pol = reuse.policy(d)
     jail = PathJail(d)
     jail.policy = pol

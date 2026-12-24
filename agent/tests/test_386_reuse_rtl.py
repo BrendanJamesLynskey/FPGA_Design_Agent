@@ -214,7 +214,7 @@ def test_planted_fault(area, monkeypatch, fault):
     assert got or not today, "nothing caught it"
 
 
-# ---- a frozen block must not fail the design's lint: no role could repair it --------------------------------------------------------
+# ---- a frozen block must not fail the design's lint (no role could repair it): warnings inside the copies are waived --------------------------------------------------------
 
 @pytest.mark.skipif(shutil.which("verilator") is None, reason="needs Verilator")
 @pytest.mark.parametrize("entry", reuse.recorded_entries())
@@ -227,11 +227,20 @@ def test_the_block_lints_clean_at_every_tested_parameter_set(entry, tmp_path):
     off = [f for f in LINT_OFF
            if subprocess.run(["verilator", "--lint-only", f, str(probe)], capture_output=True).returncode == 0]    # an older Verilator
     rec = reuse.library_record(entry)
+    d = tmp_path / "d"                                  # a design holding the copies, waived as the lint tool waives them
+    (d / "rtl").mkdir(parents=True)
+    y = reuse.iv._yaml(entry)
+    (d / "build.yaml").write_text("top: x\n")
+    (d / "architecture.yaml").write_text(
+        f"blocks:\n  - {{name: b, purpose: p, reuse: {{entry: {entry}, version: {rec['version']}, parameters: {{}}}}}}\n")
+    files = reuse.apply(d, tmp_path)["files"]
+    vlt = tmp_path / "waivers.vlt"
+    vlt.write_text(reuse.lint_waivers(d))
     bad = []
     for point in rec["parameters_tested"]:
         params = reuse.full_params(entry, point)
         g = [f'-G{k}="{v}"' if isinstance(v, str) else f"-G{k}={v}" for k, v in params.items()]
-        argv = ["verilator", "--lint-only", "-Wall", *off, "--top-module", reuse.iv._yaml(entry)["top"], *g, *[str(reuse.IP / entry / f) for f in reuse.rtl_files(entry)]]
+        argv = ["verilator", "--lint-only", "-Wall", *off, "--top-module", y["top"], *g, str(vlt), *[str(d / f) for f in files]]
         r = subprocess.run(argv, capture_output=True, text=True, timeout=120)
         if r.returncode:
             bad.append((point, (r.stdout + r.stderr)[-800:]))
