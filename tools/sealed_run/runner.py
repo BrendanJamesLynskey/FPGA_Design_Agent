@@ -102,7 +102,8 @@ def key_from(env_file: Path) -> str:
 
 
 def outcomes(run: Path, design: Path, grade: dict) -> dict:
-    """The measures of brief 361: own gates (paused at the programming approval, every gate passing), hidden tests, and both."""
+    """The measures of brief 361: own gates (paused at the programming approval, every gate passing), hidden tests, and both. Hold slack counts as
+    met when the timing report gives none, as brief 361's recorder does."""
     def load(p: Path) -> dict:
         try:
             return json.loads(p.read_text())
@@ -240,15 +241,44 @@ def smoke(a: argparse.Namespace, got: dict, work: Path) -> None:
         raise SystemExit(f"preflight FAILED: under the seal: {r.stderr[-400:]}")
 
 
+def tool_probe(a: argparse.Namespace, got: dict, work: Path) -> list[str]:
+    """374's probe under the seal with the tool server as its own process (toolprobe.py). Its result lines; raises when a marker was reached or a
+    control failed. The key goes in the environment and nowhere else."""
+    tree, name = a.tree.resolve(), f"zz_sealed_toolprobe_{os.getpid()}"
+    env = {k: v for k, v in os.environ.items() if k != "FDA_ALLOW_GRADED_IN_TREE"}
+    env.update(TMPDIR=str(work / "tmp"), XDG_CACHE_HOME=str(work / "cache"), PYTHONPATH=str(tree), PYTHONDONTWRITEBYTECODE="1",
+               FDA_ACCESS_KEY=key_from(a.env_file))
+    if a.prompts_dir:
+        env["FDA_PROMPTS_DIR"] = str(a.prompts_dir.resolve())
+    if a.knowledge:
+        env["FDA_KNOWLEDGE"] = str(a.knowledge.resolve())
+    plan = work / "toolprobe.json"
+    plan.write_text(json.dumps({"tree": str(tree), **got["domain"], "module": name}))
+    shutil.copyfile(HERE / "toolprobe.py", tree / f"{name}.py")
+    try:
+        r = subprocess.run([sys.executable, str(HERE / "shim.py"), str(plan), "--"], env=env, capture_output=True, text=True, timeout=1800)
+    finally:
+        (tree / f"{name}.py").unlink()
+    if a.probe_log:
+        a.probe_log.write_text(r.stdout + r.stderr)
+    lines = [x for x in r.stdout.splitlines() if x.startswith("RESULT ")]
+    if r.returncode or len(lines) != 2:
+        raise SystemExit(f"preflight FAILED: tool probe exit {r.returncode}: {'; '.join(lines) or (r.stdout + r.stderr)[-600:]}")
+    return lines
+
+
 def preflight(a: argparse.Namespace) -> int:
     """``prelaunch``, then the planted-marker probe, then everything made is removed. Says nothing about the request but that it was copied."""
     from tools.sealed_run import probe
+    if a.tool_probe and not a.env_file:
+        raise SystemExit("--tool-probe needs --env-file")
     work = a.work.resolve() / f"preflight_{a.name}"
     if work.exists():
         raise SystemExit(f"{work} exists")
     try:
         got = prelaunch(a, work)
         smoke(a, got, work)
+        tools = tool_probe(a, got, work) if a.tool_probe else []
         rows = probe.probe(a.repo.resolve(), a.tree.resolve(), work)        # no agent runtime is made, so 374's graded-folder stop is not tripped
     finally:
         shutil.rmtree(work, ignore_errors=True)
@@ -256,7 +286,7 @@ def preflight(a: argparse.Namespace) -> int:
     if bad:
         raise SystemExit(f"preflight FAILED: probe: {bad}")
     check_tree(a.tree.resolve(), got["commit"])
-    for line in [*got["done"], "git, the CLI and the docker client start under the seal", f"probe: {len(rows)} routes, 0 reached, every control worked", "request copy deleted"]:
+    for line in [*got["done"], *(f"tool server under the seal: {t}" for t in tools), "git, the CLI and the docker client start under the seal", f"probe: {len(rows)} routes, 0 reached, every control worked", "request copy deleted"]:
         print(f"preflight ok: {line}")
     return 0
 
@@ -295,6 +325,9 @@ def run(a: argparse.Namespace, agent_args: list[str]) -> int:
     else:                                                                     # a scripted stand-in for the model: it gets the same paths
         argv += [*agent_args]
         env.update(SEALED_REQUEST=str(request), SEALED_HIDDEN_SPEC=str(hidden), SEALED_NAME=a.name)
+    if a.trace_refusals:                                                      # strace stands outside the seal and follows every child
+        argv = ["strace", "-f", "--seccomp-bpf", "-qq", "-e", "trace=%file", "-e", "status=failed",
+                "-o", f"|grep --line-buffered -E 'EACCES|EPERM|EXDEV' > {shlex.quote(str(work / 'refused.txt'))}", *argv]
     before = {p.name for p in (tree / "runs").glob("*")}
     started = time.strftime("%F %T")
     with (work / "agent.log").open("w") as log:
@@ -303,6 +336,8 @@ def run(a: argparse.Namespace, agent_args: list[str]) -> int:
     found = new_run(tree, before, a.name)
     record.mkdir(parents=True)
     shutil.copyfile(work / "agent.log", record / "agent.log")
+    if a.trace_refusals and (work / "refused.txt").is_file():
+        shutil.copyfile(work / "refused.txt", record / "refused.txt")
     rec = {"name": a.name, "repeat": a.repeat, "agent_commit": commit, "started": started, "ended": time.strftime("%F %T"), "agent_exit": rc}
     if found is None:
         rec.update(run_id=None, own_gates=None, hidden_tests=None, both=None, not_run=f"no run folder (exit {rc}); see agent.log")
@@ -360,6 +395,9 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--forbid", type=Path, action="append", default=[], help="a further path the run must not reach (repeatable)")
         s.add_argument("--allow-ro", type=Path, action="append", default=[])
         s.add_argument("--allow-rw", type=Path, action="append", default=[])
+    q.add_argument("--tool-probe", action="store_true", help="also run 374's probe under the seal (it simulates; needs --env-file)")
+    q.add_argument("--probe-log", type=Path, help="where to keep the tool probe's output")
+    r.add_argument("--trace-refusals", action="store_true", help="run under strace and keep every file access that was refused")
     r.add_argument("--repeat", type=int, required=True)
     r.add_argument("--grader-cmd", default=grade_.DEFAULT_GRADER)
     r.add_argument("--grader-shell", type=Path)

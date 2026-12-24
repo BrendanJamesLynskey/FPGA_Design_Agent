@@ -57,8 +57,13 @@ worktrees, a branch) and tries to read them with and without the seal. The tool-
 
 The grader runs outside the seal with a wall-clock limit (default 2400 s). At the limit its process group is killed and the design counts
 as **failed**, `timed_out: true`; read the simulator logs copied beside the record (`grader.log` is empty then). A grader that wrote no result is `not graded`, not a failure of the design.
+Hold slack counts as met when the timing report gives none, as brief 361's recorder does.
+
 `run_record.json` holds `own_gates` (paused at the programming approval with every gate passing), `hidden_tests`, `both` (those two, timing
 met and a bitstream), and the grader's block.
+
+`preflight --tool-probe` (with `--env-file`) also runs brief 374's probe of the tools' routes under the seal, the tool server as its own process; it
+simulates. `run --trace-refusals` runs under strace and keeps `refused.txt`: every file access the run was refused.
 
 ## Limits
 

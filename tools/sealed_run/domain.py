@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Iterable
 
 #: never granted from a knowledge folder, whatever else is in it
-KNOWLEDGE_DENY = ("benchmark_private", "eval1", "_eval1", ".git")
+KNOWLEDGE_DENY = ("benchmark_private", "eval1", "_eval1", "results_private", ".git")
 
 
 def _real(p: Path | str) -> Path:

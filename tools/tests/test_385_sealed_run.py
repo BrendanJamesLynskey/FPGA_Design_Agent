@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 import os
 import subprocess
 import sys
@@ -129,11 +130,11 @@ def test_the_domain_check_sees_overlap_both_ways(tmp_path):
 
 
 def test_the_knowledge_folder_is_granted_without_its_graded_parts(tmp_path):
-    for n in ("prompts", "benchmark_private", "eval1", ".git"):
+    for n in ("prompts", "benchmark_private", "eval1", "results_private", ".git"):
         (tmp_path / n).mkdir()
     d = domain.domain(tmp_path / "tree", tmp_path / "work", knowledge=tmp_path, home=tmp_path / "home")
     assert str(tmp_path / "prompts") in d["ro"]
-    assert domain.overlaps(d, [tmp_path / n for n in ("benchmark_private", "eval1", ".git")]) == []
+    assert domain.overlaps(d, [tmp_path / n for n in ("benchmark_private", "eval1", "results_private", ".git")]) == []
 
 
 @sealed
@@ -190,8 +191,11 @@ def test_runner_end_to_end_with_a_stand_in(tmp_path, monkeypatch):
     args = ["run", "--repo", str(repo), "--tree", str(tree), "--task", str(task), "--name", "n", "--repeat", "1", "--out", str(tmp_path / "out"),
             "--work", str(tmp_path / "work"), "--grader-root", str(grader), "--grader-cmd", "{python} {grader_root}/g.py {rtl} {json}",
             "--module", "standin"]
-    assert runner.main(args) == 0
+    traced = ["--trace-refusals"] if shutil.which("strace") else []
+    assert runner.main([*args, *traced]) == 0
     rec = tmp_path / "out" / "n_r1"
+    if traced:                                                             # the refused reads are listed, the reference design among them
+        assert any("EACCES" in x and "ref/rtl/a.sv" in x for x in (rec / "refused.txt").read_text().splitlines())
     seen = json.loads((rec / "run" / "seen.json").read_text())
     assert seen == {"harness": "the full answer", "open": "PermissionError", "child": "CalledProcessError", "ref": "PermissionError",
                     "request": "A thing.\n", "beside_request": ["spec.md"], "opt_out": None}
