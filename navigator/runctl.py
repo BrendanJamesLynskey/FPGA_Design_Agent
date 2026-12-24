@@ -33,6 +33,8 @@ from flow import portable_setting as PS
 from agent.graph import profiles as VP
 from agent.graph import settings as VS
 from navigator import guards, redact
+from navigator import bitstream as BS
+from navigator import own as OW
 from navigator import progress as P
 from navigator import sources as S
 
@@ -41,6 +43,7 @@ DEFAULT_USD = 3.0
 MAX_ACTIVE = 1                                  # navigator-started runs at once (the PC allows two heavy jobs in all, shared with other sessions)
 RUN_HOURS = 6                                   # the agent's own wall limit per run (RUN_LIMITS seconds)
 STOP_GRACE_S = 20
+QUEUE_POLL_S = 60                               # brief 388: how often a queued start asks for a slot (take_heavy_slot.sh forgets a waiter after 420 s of silence)
 EFFORTS = ("low", "medium", "high")
 ARMS = ("H1", "H2", "H9")
 CC_DEFAULTS = ("claude-haiku-5-5", "claude-sonnet-5-5")
@@ -131,6 +134,8 @@ class RunControl:
         self.recs: dict[str, dict[str, Any]] = {}
         self.slots: dict[str, guards.HeavySlot] = {}
         self.procs: dict[str, Proc] = {}
+        self.queued: dict[str, dict[str, Any]] = {}            # brief 388: starts waiting for a heavy slot, in memory only (a restart drops them)
+        self.queue_poll_s = QUEUE_POLL_S
         self.threads: list[threading.Thread] = []
         self.state_file = self.state_dir / "navigator_runs.json"
         self._load()
@@ -216,6 +221,7 @@ class RunControl:
             proc = self.procs.get(sid)
             code = proc.wait() if proc else None
             self._reap_group(self.recs[sid]["pgid"])
+            code = self._then_bitstream(sid, code)
         except BaseException:
             code = None
         finally:                                                # the slot is released and the record saved whatever happened above
@@ -224,6 +230,48 @@ class RunControl:
                     self._end(sid, code, "the process ended")
                 finally:
                     self._save()
+
+    def _bitstream_design(self, sid: str, code: int | None) -> Path | None:
+        """The design folder to build a bitstream from: the run ended cleanly ('done', DRC closure passed, no question waiting) and was not stopped."""
+        r = self.recs[sid]
+        if code != 0 or r.get("stop_requested"):
+            return None
+        with self.lock:
+            self._discover(sid)
+        rid = r.get("run_id")
+        if not rid:
+            return None
+        rd = self.runs_dir / rid
+        try:
+            s = json.loads((rd / "summary.json").read_text())
+            name = json.loads((rd / "config.json").read_text())["name"]
+        except (OSError, ValueError, KeyError, TypeError):
+            return None
+        design = rd / str(name)
+        if s.get("stop") != "done" or (s.get("gates_last") or {}).get("drc-closure") is not True or (rd / "pending.json").exists():
+            return None
+        return design if SEGMENT.fullmatch(str(name)) and (design / "build.yaml").is_file() else None
+
+    def _then_bitstream(self, sid: str, code: int | None) -> int | None:
+        """Brief 388: after a run that passed DRC closure, write the bitstream in the same slot (navigator.bitstream: no board is touched)."""
+        try:
+            design = self._bitstream_design(sid, code)
+            if design is None:
+                return code
+            argv = [self.python, "-m", "navigator.bitstream", str(design)]
+            with self.lock:
+                r = self.recs[sid]
+                if r.get("stop_requested"):
+                    return code
+                proc = self._spawn(argv, self.runs_dir / "_navigator" / f"{sid}.log")
+                self.procs[sid] = proc
+                r.update(pid=proc.pid, pgid=pgid_of(proc.pid) or proc.pid, starttime=proc_start_time(proc.pid), argv_full=argv, step="writing the bitstream")
+                self._save()
+            proc.wait()
+            self._reap_group(r["pgid"])
+        except Exception as e:                              # the run itself ended as it did; the missing bitstream shows on the Result page
+            self.recs[sid]["bitstream_error"] = redact.brief(str(e), 120)
+        return code
 
     def _watch_pid(self, sid: str) -> None:
         while True:
@@ -464,6 +512,8 @@ class RunControl:
             return self.build_answer(p)
         if kind == "example":
             return self.build_example(p)
+        if kind == "own":
+            p = self.own_defaults(p)
         harness = p.get("harness", "claude_code")
         if harness not in ("claude_code", "deepagents"):
             raise Refused("harness must be claude_code or deepagents")
@@ -531,13 +581,45 @@ class RunControl:
             argv += ["--harness", harness, *mflag, "--max-usd", f"{usd:g}", "--stop-after", str(NAV_STOP_AFTER)]
             argv += self.permission_args(p, name, summary)
             summary.update(target=name, components=list(view["will_touch"]), request=req[:120])
+        elif kind == "own":
+            self.build_own(p, argv, summary, mflag, usd, harness)
         elif kind == "given":
             self.build_given(p, argv, summary, mflag, usd, harness)
         else:
-            raise Refused("kind must be task, project or given")
+            raise Refused("kind must be own, task, project or given")
         if any(a == "--allow-fable" for a in argv):                                  # never reachable; a tripwire
             raise Refused("--allow-fable is never passed")
         return argv, summary
+
+    # -- the user's own request (brief 388) -----------------------------------------------------------------------------------------------
+    def own_defaults(self, p: dict[str, Any]) -> dict[str, Any]:
+        """For a request of one's own: when nothing is chosen and nothing is saved for this design, permissions are Auto within limits (board actions
+        still ask, and the run stops before the board), so the run does not stop at every build to ask."""
+        name = p.get("name")
+        if p.get("permissions") is None and isinstance(name, str) and OW.NAME_RE.fullmatch(name) and not self.saved_permissions(name)["saved"]:
+            return {**p, "permissions": {"mode": "auto", "overrides": {}}}
+        return p
+
+    def build_own(self, p: dict[str, Any], argv: list[str], summary: dict[str, Any], mflag: list[str], usd: float, harness: str) -> None:
+        """Kind ``own``: a request the user typed in the page. It is saved outside the repository (navigator.own) and built with all three services:
+        requirements interview, design, verification. The browser sends a name and the text, never a path."""
+        name = p.get("name")
+        board = p.get("board", "nexys_a7_100t")
+        if not isinstance(board, str) or board not in self.boards():
+            raise Refused("pick a board the agent can target")
+        arms = p.get("arms", ["H1"])
+        if not isinstance(arms, list) or not all(a in ARMS for a in arms) or len(set(arms)) != len(arms):
+            raise Refused(f"arms must be a list of {', '.join(ARMS)} (empty for the A0 baseline)")
+        try:
+            spec = OW.save(self.root, name, p.get("request"))
+        except (OW.OwnError, OSError) as e:
+            raise Refused(str(e))
+        argv += ["run", str(spec), "--name", name, "--board", board, "--harness", harness, *mflag, "--harness-arm", ",".join(arms) if arms else "A0",
+                 "--max-usd", f"{usd:g}", "--stop-after", str(NAV_STOP_AFTER), "--interview", "on", "--docs", "off"]
+        argv += self.verification(p, summary)
+        argv += self.target_args(p, summary)
+        argv += self.permission_args(p, name, summary)
+        summary.update(target=name, board=board, arm=",".join(arms) if arms else "A0")
 
     def build_example(self, p: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
         """Brief 195: re-run a reproducible example with its pinned setup. The browser sends the example's name and, optionally, a lower cost cap: model, effort, harness, arm
@@ -559,6 +641,14 @@ class RunControl:
         return argv, {"kind": "example", "target": f"ex_{name}", "example": name, "max_usd": float(usd), "hardware": "no hardware: the pinned setup stops after timing closure (stage 6)",
                       "harness": reg["pins"]["harness"], "model": reg["pins"]["cc_model"], "effort": reg["pins"]["cc_effort"]}
 
+    def run_cap(self, rid: str) -> list[str]:
+        """``--max-usd`` of the run being resumed: without it a resume starts from the default cap, not the one the user chose."""
+        try:
+            v = float(json.loads((self.runs_dir / rid / "config.json").read_text())["run_limits"]["usd"])
+        except (OSError, ValueError, KeyError, TypeError):
+            return []
+        return ["--max-usd", f"{v:g}"] if 0 < v <= MAX_USD else []
+
     def build_answer(self, p: dict[str, Any]) -> tuple[list[str], dict[str, Any]]:
         """Brief 182: resume a run that paused on a question of its own, with the user's answer: ``python -m agent resume <run id> --reply '{"answer": ...}'``.
         The run is looked up in the list of run directories the service built (never named by path); the answer is data in one argv element and cannot start a flag."""
@@ -573,8 +663,8 @@ class RunControl:
             ans = p.get("answer")
             if ans not in ("allow", "deny"):
                 raise Refused("a permission question is answered allow or deny")
-            argv = [self.python, "-m", "agent", "resume", rid, "--reply", json.dumps({"decision": ans, "by": "you (Navigator)"})]
-            return argv, {"kind": "answer", "target": rid, "hardware": "no hardware: the run resumes at its permission question", "answer": ans}
+            argv = [self.python, "-m", "agent", "resume", rid, "--reply", json.dumps({"decision": ans, "by": "you (Navigator)"}), *self.run_cap(rid)]
+            return argv, {"kind": "answer", "target": rid, "run_id": rid, "hardware": "no hardware: the run resumes at its permission question", "answer": ans}
         if pend.get("kind") != "question":
             raise Refused("that run is not waiting for an answer to a question of its own")
         ans = p.get("answer")
@@ -583,8 +673,8 @@ class RunControl:
         ans = re.sub(r"[\x00-\x1f\x7f]", " ", ans).strip()
         if not ans or len(ans) > 400:
             raise Refused("the answer is 1 to 400 characters")
-        argv = [self.python, "-m", "agent", "resume", rid, "--reply", json.dumps({"answer": ans})]
-        return argv, {"kind": "answer", "target": rid, "hardware": "no hardware: the run resumes at its question", "answer": ans[:80]}
+        argv = [self.python, "-m", "agent", "resume", rid, "--reply", json.dumps({"answer": ans}), *self.run_cap(rid)]
+        return argv, {"kind": "answer", "target": rid, "run_id": rid, "hardware": "no hardware: the run resumes at its question", "answer": ans[:80]}
 
     # -- start, stop, list ----------------------------------------------------------------------------------------------------------
     def active(self) -> list[str]:
@@ -614,9 +704,9 @@ class RunControl:
                 if row.get("kind") in ("openrouter", "openai_compatible", "anthropic_api") and FORBIDDEN_MODEL.search(str(row.get("model") or "")):
                     raise Refused(f"the resolved model table sends purpose {row.get('name')!r} to a forbidden model ({row.get('model')}) over the network: fix the model files first")
             with self.lock:
-                busy = self.active()
+                busy = self.active() + list(self.queued)
             if len(busy) >= MAX_ACTIVE:
-                raise Refused(f"a navigator run is already going ({', '.join(busy)}); one at a time")
+                raise Refused(f"a navigator run is already going or queued ({', '.join(busy)}); one at a time")
             ok, why, reading = guards.usage_guard(self.handoff, self.runner, self.usage_stop)
             if not ok:
                 raise Refused(why)
@@ -628,16 +718,32 @@ class RunControl:
                 sf.parent.mkdir(parents=True, exist_ok=True)
                 sf.write_text(yaml.safe_dump(doc, sort_keys=False))
                 argv = [*argv, "--settings", str(sf), "--interview", "on"]          # the questions go to the Live page, as any interview question does
-            text = guards.lock_text(f"agent run {summary.get('target', '')[:40]} (Vivado impl, peak 6G)", RUN_HOURS)
-            slot = guards.HeavySlot(self.handoff, self.runner, text)
+            slot = self._slot(summary)
             try:
                 slot.take()
             except guards.LockBusy as e:
+                if p.get("queue") is True:
+                    return self._enqueue(sid, argv, summary, reading, str(e))
                 raise Refused(str(e))
+        except Refused as e:
+            return {"started": False, "refused": str(e)}
+        return self._launch(sid, argv, summary, reading, slot)
+
+    def _slot(self, summary: dict[str, Any]) -> guards.HeavySlot:
+        text = guards.lock_text(f"agent run {summary.get('target', '')[:40]} (Vivado impl, peak 6G)", RUN_HOURS)
+        return guards.HeavySlot(self.handoff, self.runner, text)
+
+    def _spawn(self, argv: list[str], log: Path) -> Proc:
+        env = dict(os.environ)
+        env.setdefault("FDA_VIVADO_MAX", "2")          # brief 388: the run holds a slot the admission script gave, so another slot's Vivado must not fail its build
+        return self.spawner.spawn(argv, self.root, env, log)
+
+    def _launch(self, sid: str, argv: list[str], summary: dict[str, Any], reading: dict[str, Any] | None, slot: guards.HeavySlot) -> dict[str, Any]:
+        text = slot.text
+        try:
             started = time.time()
             try:
-                log = self.runs_dir / "_navigator" / f"{sid}.log"
-                proc = self.spawner.spawn(argv, self.root, dict(os.environ), log)
+                proc = self._spawn(argv, self.runs_dir / "_navigator" / f"{sid}.log")
             except BaseException:
                 guards.release_all(slot)
                 raise
@@ -649,7 +755,7 @@ class RunControl:
                 self.procs[sid] = proc
                 rec = {"id": sid, "status": "running", "started": now_s(), "started_epoch": started, "pid": proc.pid, "pgid": pgid_of(proc.pid) or proc.pid,
                        "starttime": proc_start_time(proc.pid), "summary": summary, "argv_full": list(argv), "command": [Path(argv[0]).name if i == 0 else a for i, a in enumerate(argv)][:40],
-                       "log": f"runs/_navigator/{sid}.log", "slot_file": str(slot.lock), "slot_text": text, "run_id": None, "usage": {"percent": reading["percent"] if reading else None}}
+                       "log": f"runs/_navigator/{sid}.log", "slot_file": str(slot.lock), "slot_text": text, "run_id": summary.get("run_id"), "usage": {"percent": reading["percent"] if reading else None}}
                 self.recs[sid] = rec
                 self._save()
                 t = threading.Thread(target=self._watch, args=(sid,), daemon=True)
@@ -670,8 +776,56 @@ class RunControl:
                 return {"started": False, "refused": "the run could not be registered, so it was stopped and its slot released: " + redact.brief(str(e), 100)}
             raise
 
+    # -- the queue (brief 388) ---------------------------------------------------------------------------------------------------------
+    def _enqueue(self, sid: str, argv: list[str], summary: dict[str, Any], reading: dict[str, Any] | None, why: str) -> dict[str, Any]:
+        held = "; ".join(f"{h['who']} (expected to finish {h['until']})" for h in guards.holders(self.handoff))
+        why = f"Held by: {held}." if held else why
+        q = {"id": sid, "argv": list(argv), "summary": summary, "reading": reading, "since": now_s(), "why": why, "stop": threading.Event()}
+        with self.lock:
+            self.queued[sid] = q
+        t = threading.Thread(target=self._wait_for_slot, args=(sid, q), daemon=True)
+        t.start()
+        self.threads.append(t)
+        return {"started": False, "queued": True, "id": sid, "why": why, "holders": guards.holders(self.handoff),
+                "note": f"Queued. It starts by itself when a slot is free (asked every {int(self.queue_poll_s)} s). Keep this Navigator running: a restart drops the queue."}
+
+    def _wait_for_slot(self, sid: str, q: dict[str, Any]) -> None:
+        while not q["stop"].wait(self.queue_poll_s):
+            ok, why, reading = guards.usage_guard(self.handoff, self.runner, self.usage_stop)
+            if not ok:
+                self._drop(sid, why)
+                return
+            slot = self._slot(q["summary"])
+            try:
+                slot.take()
+            except guards.LockBusy as e:
+                q["why"] = "; ".join(f"Held by: {h['who']} (expected to finish {h['until']})." for h in guards.holders(self.handoff)) or str(e)
+                continue
+            with self.start_lock:                          # not between a start's checks and its record
+                with self.lock:
+                    gone = q["stop"].is_set()
+                    self.queued.pop(sid, None)
+                if gone:
+                    guards.release_all(slot)
+                    return
+                r = self._launch(sid, q["argv"], q["summary"], reading, slot)
+            if not r.get("started"):
+                self._drop(sid, r.get("refused") or "it could not be started")
+            return
+
+    def _drop(self, sid: str, why: str) -> None:
+        with self.lock:
+            q = self.queued.pop(sid, None)
+            summary = q["summary"] if q else (self.recs.get(sid) or {}).get("summary", {})
+            self.recs[sid] = {"id": sid, "status": "ended", "started": now_s(), "ended": now_s(), "ended_why": "not started: " + why, "summary": summary,
+                              "run_id": summary.get("run_id"), "pid": 0, "pgid": 0}
+
     def stop(self, sid: str) -> dict[str, Any]:
         with self.lock:
+            if isinstance(sid, str) and sid in self.queued:
+                self.queued[sid]["stop"].set()
+                self._drop(sid, "cancelled while it was queued")
+                return {"stopped": True, "id": sid, "note": "removed from the queue: nothing had started"}
             r = self.recs.get(sid) if isinstance(sid, str) and START_ID.fullmatch(sid) else None
             if r is None:
                 return {"stopped": False, "refused": "no such run started from this navigator: only a run it started can be stopped here"}
@@ -752,7 +906,7 @@ class RunControl:
             r["run_id"] = found
 
     def _public(self, r: dict[str, Any]) -> dict[str, Any]:
-        keys = ("id", "status", "started", "ended", "exit_code", "ended_why", "summary", "command", "log", "run_id", "stop_requested", "slot_released", "pid")
+        keys = ("id", "status", "started", "ended", "exit_code", "ended_why", "summary", "command", "log", "run_id", "stop_requested", "slot_released", "pid", "step", "bitstream_error")
         out = {k: r.get(k) for k in keys if k in r}
         out["slot"] = {"job": r.get("slot_text"), "released": r.get("slot_released")}
         return out
@@ -762,4 +916,5 @@ class RunControl:
             for sid, r in self.recs.items():
                 if r.get("status") == "running":
                     self._discover(sid)
-            return [self._public(r) for _, r in sorted(self.recs.items(), reverse=True)]
+            waiting = [{"id": k, "status": "queued", "started": q["since"], "summary": q["summary"], "run_id": q["summary"].get("run_id"), "why": q["why"]} for k, q in self.queued.items()]
+            return waiting + [self._public(r) for _, r in sorted(self.recs.items(), reverse=True)]
