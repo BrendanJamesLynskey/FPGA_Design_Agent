@@ -2001,17 +2001,39 @@ def _request_dirs(rt: Runtime) -> list[Path]:
     return [Path(sm).resolve().parent] if sm else []
 
 
+#: how the pin records a profile the harness proposed and nobody confirmed (brief 375): a suggestion, which does not raise the requirements level
+PROPOSED_PIN = "the interview (proposed, not confirmed)"
+CONFIRMED_PIN = "the interview (the user's answer or the default they accepted)"
+
+
+def pin_source(status: str, named: bool, by: str | None = None, confirmed: str = CONFIRMED_PIN) -> str:
+    """How the pin records the interview's profile: confirmed when the spec named it before the interview, when the question was answered or
+    waived, or when a person replied to it; otherwise a proposal."""
+    return confirmed if named or status in ("answered", "waived") or by == "human" else PROPOSED_PIN
+
+
+def _level_profile(rt: Runtime) -> str | None:
+    """The profile that counts for the requirements level: none when the pin (outside the design, where no role writes) says it was only proposed."""
+    from agent.graph import profiles
+    prof = getattr(rt.cfg, "verif_profile", None)
+    try:
+        pin = json.loads((Path(rt.run_dir) / profiles.PIN).read_text())
+    except (AttributeError, OSError, ValueError, TypeError):
+        return prof
+    return None if pin.get("set_by") == PROPOSED_PIN and pin.get("profile") == prof else prof
+
+
 def requirements_level(rt: Runtime, spec: dict) -> tuple[str, str]:
     """Brief 210: (level, where it came from) of this run: ``--requirements``, else the request's own line or spec.yaml, else the design
     package's ``requirements`` field, else the default (``agent.graph.requirements.default_level``); production_secure and the high
-    verification profiles raise it to at least ``standard``."""
+    verification profiles raise it to at least ``standard`` (not a profile the harness only proposed, brief 375)."""
     from agent.graph import requirements as RQ
     md = (rt.design / "spec.md").read_text(errors="replace") if (rt.design / "spec.md").is_file() else ""
     sets = getattr(rt.cfg, "verif_sets", None) or {}
     return RQ.resolve_level(cli=getattr(rt.cfg, "requirements", "") or None, spec_md=md, spec=spec, package=RQ.load_package(rt.design),
                             default=RQ.default_level(bool(getattr(rt.cfg, "hidden_spec", None)), getattr(rt.cfg, "interview", "off")),
                             production_secure=bool(sets.get("production_secure")) or bool(getattr(rt.cfg, "production_secure", False)),
-                            verif_profile=getattr(rt.cfg, "verif_profile", None))
+                            verif_profile=_level_profile(rt))
 
 
 def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
@@ -2043,6 +2065,7 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
         sdoc = _set.apply_flags(_set.load_proposals(rt.cfg.settings_file), fl.get("board"), fl.get("profile"))
         for k, qt, qd, qr in _set.questions(sdoc):                # brief 194: every proposed setting is an interview question
             asks.append((qt + f" [{k}]", qd, qr, None))
+    named_profile = spec.get("verif_profile")                     # brief 375: what the spec named before the interview wrote its own
     profile_ask = sdoc is None and getattr(rt.cfg, "verif_ask", False) and not any(o.get("question", "").startswith("Which verification profile") for o in spec.get("resolved_questions") or [])
     if profile_ask:                                               # brief 194: the verification profile, with a default and a reason
         asks.append((*_assur.profile_question(spec), None))
@@ -2106,7 +2129,12 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
             rt.cfg.verif_profile, rt.cfg.verif_ask = prof, False
             rt.cfg.__dict__.update(_prof.cfg_fields(_prof.resolve(prof, rt.cfg.verif_sets)["effective"]))
             spec["verif_profile"] = prof
-            _prof.write_pin(rt.run_dir, prof, rt.cfg.verif_sets, replace=True, set_by="the interview (settings question)")
+            got = next((q for q in iv.questions if q.text.endswith("[profile]")), None)
+            how = pin_source(got.status if got else "defaulted", named_profile == prof or bool((rt.cfg.settings_flags or {}).get("profile")), got.by if got else None,
+                             "the interview (settings question)")
+            _prof.write_pin(rt.run_dir, prof, rt.cfg.verif_sets, replace=True, set_by=how)
+            if how == PROPOSED_PIN:
+                spec["verif_profile_suggestion"] = {"profile": prof, "why": got.reason if got else None}
         elif prof is not None:
             unconfirmed.append(f"profile: {prof!r} is not a profile")
         if not unconfirmed:
@@ -2114,13 +2142,17 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
         spec["settings"] = values
     if profile_ask:                                               # the answered (or defaulted) profile replaces the command line's default
         got = next((q for q in iv.questions if q.text.startswith("Which verification profile")), None)
-        name = _assur.profile_from_answer(got.answer if got else None, _assur.propose_profile(spec)[0])
+        proposed, why = _assur.propose_profile(spec)
+        name = _assur.profile_from_answer(got.answer if got else None, proposed)
         sets = {k: v for k, v in (rt.cfg.verif_sets or {}).items()}
         rec = _prof.resolve(name, sets)
         rt.cfg.verif_profile, rt.cfg.verif_ask = name, False
         rt.cfg.__dict__.update(_prof.cfg_fields(rec["effective"]))
         spec["verif_profile"] = name
-        _prof.write_pin(rt.run_dir, name, sets, replace=True, set_by="the interview (the user's answer or the default they accepted)")
+        how = pin_source(got.status if got else "defaulted", named_profile == name, got.by if got else None)
+        _prof.write_pin(rt.run_dir, name, sets, replace=True, set_by=how)
+        if how == PROPOSED_PIN and name != _prof.DEFAULT_PROFILE:    # recorded as a suggestion, with the word that caused it
+            spec["verif_profile_suggestion"] = {"profile": name, "why": why}
         for i, (qt, qd, qr) in enumerate(_assur.structure_questions(spec, rec["effective"])):
             ask_one(Question(id=f"s{i + 1}", text=qt, default=qd, reason=qr))
         spec["dependability"] = [{"question": q.text, "answer": q.answer, "status": q.status} for q in iv.questions if q.id.startswith("s")]
