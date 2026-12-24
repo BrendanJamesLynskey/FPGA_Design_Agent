@@ -1,0 +1,501 @@
+name: t1_press_classifier
+title: Short and long press classifier
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t1_press_classifier_top
+clocks:
+- name: CLK100MHZ
+  frequency_mhz: 100
+  role: system clock, every register is clocked here
+reset:
+  name: CPU_RESETN
+  polarity: active_low
+  behaviour: asserts asynchronously at once and clears every register to its reset
+    value, only its release is synchronised to CLK100MHZ
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 1000000
+  BUILD_STAMP: 0
+  DEBOUNCE_CYCLES: 1000000
+  LONG_CYCLES: 50000000
+  TICK_CYCLES: 100000
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: system clock
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: reset button, active low
+- name: BTNC
+  direction: input
+  width: 1
+  board_pin_role: centre push button
+- name: LED
+  direction: output
+  width: 16
+  board_pin_role: LEDs
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: USB-UART receive line into the FPGA
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: USB-UART transmit line out of the FPGA
+behaviour:
+  debounce:
+  - BTNC is synchronised to CLK100MHZ then a new level is accepted only after it has
+    been stable for DEBOUNCE_CYCLES clocks.
+  - The accepted level is the debounced button level.
+  classification:
+  - While the debounced level is high a counter counts clocks, and nothing is classified.
+  - On the falling edge of the debounced level the press is LONG if the held time
+    is at least LONG_CYCLES clocks, otherwise SHORT.
+  - A SHORT press adds 1 to SHORT_COUNT and a LONG press adds 1 to LONG_COUNT, both
+    16 bits wide and wrapping at 65536.
+  - LAST is floor(H / TICK_CYCLES), where H counts the clocks on which the debounced
+    level is 1 during the press, saturating at 0xFFFF.
+  - LAST_LONG is set to the class of the press.
+  leds:
+  - LED[0] toggles on every SHORT press.
+  - LED[1] toggles on every LONG press.
+  - LED[15:8] show the low byte of SHORT_COUNT.
+  - LED[7:2] are off.
+  shell:
+  - SHORT_COUNT and LONG_COUNT are readable over the test shell, and a write to either
+    clears it.
+  - LAST, LAST_LONG and STATUS are readable.
+  - STATUS bit 0 is the debounced BTNC level, bit 1 is LED[0], bit 2 is LED[1].
+  - The design ID is "PRSC".
+registers:
+  map:
+  - offset: 0
+    name: SHORT_COUNT
+    access: RW
+    reset: 0
+    bits: '[15:0] short presses; any write sets it to 0; [31:16] read 0'
+  - offset: 1
+    name: LONG_COUNT
+    access: RW
+    reset: 0
+    bits: '[15:0] long presses; any write sets it to 0; [31:16] read 0'
+  - offset: 2
+    name: LAST
+    access: RO
+    reset: 0
+    bits: '[15:0] last press length in TICK_CYCLES units (saturating); [16] LAST_LONG;
+      [31:17] 0'
+  - offset: 3
+    name: STATUS
+    access: RO
+    reset: 0
+    bits: '[0] debounced BTNC level now; [2:1] LED[1:0]; [31:3] 0'
+timing:
+  debounce_time: DEBOUNCE_CYCLES clocks of CLK100MHZ (10 ms on the board)
+  long_press_time: LONG_CYCLES clocks of CLK100MHZ (0.5 s on the board)
+  length_unit: TICK_CYCLES clocks of CLK100MHZ (1 ms on the board)
+  uart: CLKS_PER_BIT clocks per bit, 115200 baud
+  latency:
+    classification: the class is decided on the clock after the debounced level falls,
+      the counts and LEDs update on the next clock
+resources_expected:
+  luts: under 1500
+  ffs: under 1500
+  bram: 0
+  dsp: 0
+assumptions:
+- text: The system clock is 100 MHz.
+  reason: The Nexys A7-100T oscillator is 100 MHz.
+- text: Counts are 16 bits wide and wrap at 65536.
+  reason: The customer's answer to the count-width question.
+- text: LAST saturates at 0xFFFF.
+  reason: The customer's answer, avoids wrap on a very long hold.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: BTNC is accepted at a new level only after it is stable for DEBOUNCE_CYCLES
+    clocks.
+  from:
+  - CUST-02
+  - CUST-14
+  proof:
+  - simulation
+  - formal
+- id: REQ-02
+  text: A press released after at least LONG_CYCLES clocks of debounced hold is classed
+    LONG.
+  from:
+  - CUST-02
+  - CUST-03
+  proof:
+  - simulation
+  - formal
+- id: REQ-03
+  text: A press released after fewer than LONG_CYCLES clocks of debounced hold is
+    classed SHORT.
+  from:
+  - CUST-02
+  - CUST-03
+  proof:
+  - simulation
+  - formal
+- id: REQ-04
+  text: No count or LED[1:0] changes while the debounced level is high.
+  from:
+  - CUST-04
+  - CUST-07
+  proof:
+  - simulation
+  - formal
+- id: REQ-05
+  text: Each SHORT press adds 1 to SHORT_COUNT.
+  from:
+  - CUST-05
+  proof:
+  - simulation
+- id: REQ-06
+  text: Each LONG press adds 1 to LONG_COUNT.
+  from:
+  - CUST-05
+  proof:
+  - simulation
+- id: REQ-07
+  text: LAST is floor(H / TICK_CYCLES) where H is the number of clocks with the debounced
+    level at 1 during the press.
+  from:
+  - CUST-05
+  - CUST-06
+  - CUST-14
+  - CUST-26
+  proof:
+  - simulation
+- id: REQ-08
+  text: LED[0] toggles on every SHORT press.
+  from:
+  - CUST-07
+  proof:
+  - simulation
+  - hardware
+- id: REQ-09
+  text: LED[1] toggles on every LONG press.
+  from:
+  - CUST-07
+  proof:
+  - simulation
+  - hardware
+- id: REQ-10
+  text: LED[15:8] equal the low byte of SHORT_COUNT.
+  from:
+  - CUST-08
+  proof:
+  - simulation
+  - hardware
+- id: REQ-11
+  text: LED[7:2] are 0.
+  from:
+  - CUST-09
+  proof:
+  - simulation
+  - formal
+- id: REQ-12
+  text: CPU_RESETN low sets every register to its reset value.
+  from:
+  - CUST-10
+  - CUST-33
+  - CUST-34
+  proof:
+  - simulation
+  - hardware
+- id: REQ-13
+  text: SHORT_COUNT is readable over the test shell at 115200 baud.
+  from:
+  - CUST-11
+  proof:
+  - simulation
+  - hardware
+- id: REQ-13B
+  text: LONG_COUNT is readable over the test shell at 115200 baud.
+  from:
+  - CUST-11
+  proof:
+  - simulation
+  - hardware
+- id: REQ-14
+  text: A shell write to SHORT_COUNT clears it to 0.
+  from:
+  - CUST-11
+  proof:
+  - simulation
+- id: REQ-14B
+  text: A shell write to LONG_COUNT clears it to 0.
+  from:
+  - CUST-11
+  proof:
+  - simulation
+- id: REQ-15
+  text: LAST bits [15:0] are readable over the test shell.
+  from:
+  - CUST-11
+  - CUST-12
+  proof:
+  - simulation
+  - hardware
+- id: REQ-15B
+  text: LAST bit 16 (LAST_LONG) is 1 after a LONG press and 0 after a SHORT press.
+  from:
+  - CUST-11
+  - CUST-12
+  proof:
+  - simulation
+  - hardware
+- id: REQ-16
+  text: STATUS bit 0 is the debounced BTNC level.
+  from:
+  - CUST-11
+  - CUST-23
+  proof:
+  - simulation
+  - hardware
+- id: REQ-16B
+  text: STATUS bit 1 is LED[0].
+  from:
+  - CUST-11
+  - CUST-23
+  proof:
+  - simulation
+  - hardware
+- id: REQ-16C
+  text: STATUS bit 2 is LED[1].
+  from:
+  - CUST-11
+  - CUST-23
+  proof:
+  - simulation
+  - hardware
+- id: REQ-17
+  text: The design ID reads "PRSC".
+  from:
+  - CUST-13
+  proof:
+  - simulation
+  - hardware
+- id: REQ-18
+  text: The top module is named t1_press_classifier_top.
+  from:
+  - CUST-14
+  proof:
+  - analysis
+- id: REQ-18B
+  text: The top module has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, DEBOUNCE_CYCLES,
+    LONG_CYCLES, TICK_CYCLES.
+  from:
+  - CUST-14
+  proof:
+  - analysis
+- id: REQ-19
+  text: The design meets timing at 100 MHz on the nexys_a7_100t.
+  from:
+  - CUST-01
+  proof:
+  - analysis
+- id: REQ-20
+  text: CPU_RESETN is active low.
+  from:
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-20B
+  text: CPU_RESETN is the only reset.
+  from:
+  - CUST-17
+  proof:
+  - simulation
+- id: REQ-21
+  text: CPU_RESETN assertion clears the registers at once without a clock edge.
+  from:
+  - CUST-18
+  - CUST-19
+  proof:
+  - simulation
+- id: REQ-22
+  text: CPU_RESETN release is synchronised to CLK100MHZ.
+  from:
+  - CUST-18
+  proof:
+  - simulation
+  - analysis
+- id: REQ-23
+  text: The shell register map is SHORT_COUNT 0x00, LONG_COUNT 0x01, LAST 0x02, STATUS
+    0x03.
+  from:
+  - CUST-15
+  proof:
+  - simulation
+- id: REQ-24
+  text: Offsets 0x04-0x7F read 0.
+  from:
+  - CUST-15
+  proof:
+  - simulation
+- id: REQ-25
+  text: Writes to RO registers are ignored.
+  from:
+  - CUST-15
+  proof:
+  - simulation
+- id: REQ-25B
+  text: Writes to unmapped offsets are ignored.
+  from:
+  - CUST-15
+  proof:
+  - simulation
+- id: REQ-26
+  text: DEBOUNCE_CYCLES is 1000000 on the board.
+  from:
+  - CUST-20
+  proof:
+  - analysis
+- id: REQ-27
+  text: LAST saturates at 0xFFFF.
+  from:
+  - CUST-27
+  - CUST-28
+  proof:
+  - simulation
+  - formal
+- id: REQ-28
+  text: SHORT_COUNT wraps at 65536.
+  from:
+  - CUST-29
+  - CUST-30
+  - CUST-31
+  proof:
+  - simulation
+- id: REQ-29
+  text: LONG_COUNT wraps at 65536.
+  from:
+  - CUST-29
+  - CUST-30
+  - CUST-31
+  proof:
+  - simulation
+resolved_questions:
+- question: What are the register offsets, width, reset value and access of every
+    shell register, including the design ID and BUILD_STAMP registers?
+  answer: 'SHORT_COUNT: offset 0x00, RW, reset 0: [15:0] short presses; any write
+    sets it to 0; [31:16] read 0
+
+    LONG_COUNT: offset 0x01, RW, reset 0: [15:0] long presses; any write sets it to
+    0; [31:16] read 0
+
+    LAST: offset 0x02, RO, reset 0: [15:0] last press length in TICK_CYCLES units
+    (saturating); [16] LAST_LONG; [31:17] 0
+
+    STATUS: offset 0x03, RO, reset 0: [0] debounced BTNC level now; [2:1] LED[1:0];
+    [31:3] 0
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x04-0x7F read 0; writes to them and to RO registers are ignored'
+  status: answered
+  by: oracle
+  default_reason: The request names registers but gives no offsets.
+  risk: high
+- question: Is CPU_RESETN, active low, the only reset and is it applied synchronously?
+  answer: 'Partly. CPU_RESETN is active low, and it is the only reset the spec defines.
+    It is not applied synchronously, though: it asserts asynchronously at once and
+    only its release is synchronised to the clock. The proposed default''s ''synchronised
+    to CLK100MHZ'' is therefore wrong for assertion.'
+  status: answered
+  by: oracle
+  default_reason: The request says only that it resets everything.
+  risk: high
+- question: What is the debounce time DEBOUNCE_CYCLES on the board?
+  answer: DEBOUNCE_CYCLES is 1000000 clocks (10 ms) on the board. The proposed default
+    matches the specification.
+  status: answered
+  by: oracle
+  default_reason: The request gives no value.
+  risk: high
+- question: Which STATUS bit holds each of the debounced level, LED[0] and LED[1]?
+  answer: Yes. Bit 0 is the debounced BTNC level, bit 1 is LED[0], and bit 2 is LED[1].
+    The field [2:1] carries LED[1:0], so LED[0] sits at bit 1 and LED[1] at bit 2.
+  status: answered
+  by: oracle
+  default_reason: The request names the fields but not their positions.
+  risk: medium
+- question: Is the last press length counted in whole milliseconds, truncating, from
+    the debounced press to the debounced release?
+  answer: Yes. LAST is floor(H / TICK_CYCLES), with TICK_CYCLES = 100000 (1 ms), and
+    H counts the clocks on which the debounced level is 1 during the press, so the
+    length is truncated to whole milliseconds between the debounced edges. It saturates
+    at 0xFFFF.
+  status: answered
+  by: oracle
+  default_reason: The request does not say how to round or where to measure.
+  risk: medium
+- question: Is there a longest press length or count limit?
+  answer: 'The spec sets no separate limit on press length beyond saturation: LAST
+    saturates at 0xFFFF in TICK_CYCLES units. The counts do not wrap at 2^32. SHORT_COUNT
+    and LONG_COUNT are 16 bits each and wrap at 65536. The proposed default is therefore
+    wrong on the count width.'
+  status: answered
+  by: oracle
+  default_reason: The request gives no limit.
+  risk: medium
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'The spec does not describe a reprogram reset model. It defines a reset
+    input: CPU_RESETN, an active-low asynchronous button that clears every register,
+    both counts, LAST, the LED toggles and the debounced level to 0. The proposed
+    default of no reset input is therefore not supported by the spec.'
+  status: answered
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

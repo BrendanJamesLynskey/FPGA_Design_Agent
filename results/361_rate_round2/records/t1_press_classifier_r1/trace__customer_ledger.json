@@ -1,0 +1,209 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want the centre button of the Nexys A7-100T to tell short presses from long ones.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-02",
+   "text": "BTNC bounces, so debounce it first. When the button is let go, the press is classed as LONG if it was held for",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "at least the long-press time (half a second on the board), otherwise SHORT.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "Nothing is decided while it is still held.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "Keep a count of short presses and a count of long presses, and remember how long the last press lasted, in",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "milliseconds.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-07",
+   "text": "LED[0] changes state on every short press and LED[1] on every long press, so I can see each one land.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-08",
+   "text": "LED[15:8] show the low byte of the short-press count.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "The other LEDs stay off.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-10",
+   "text": "CPU_RESETN resets everything.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "Over the test shell (USB-UART, 115200 baud) I can read both counts (writing either one clears it), the last",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "press's length and whether it was long, and a status word (the debounced button level and the two LED states).",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-13",
+   "text": "The design ID is \"PRSC\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "Test hooks: top module `t1_press_classifier_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (debounce time in clocks), `LONG_CYCLES` (the long-press threshold in clocks) and `TICK_CYCLES` (clocks per unit of the press length, one millisecond on the board) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "SHORT_COUNT: offset 0x00, RW, reset 0: [15:0] short presses; any write sets it to 0; [31:16] read 0 LONG_COUNT: offset 0x01, RW, reset 0: [15:0] long presses; any write sets it to 0; [31:16] read 0 LAST: offset 0x02, RO, reset 0: [15:0] last press length in TICK_CYCLES units (saturating); [16] LAST_LONG; [31:17] 0 STATUS: offset 0x03, RO, reset 0: [0] debounced BTNC level now; [2:1] LED[1:0]; [31:3] 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x04-0x7F read 0; writes to them and to RO registers are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "Partly.",
+   "source": "answer q2",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-17",
+   "text": "CPU_RESETN is active low, and it is the only reset the spec defines.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "It is not applied synchronously, though: it asserts asynchronously at once and only its release is synchronised to the clock.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "The proposed default's 'synchronised to CLK100MHZ' is therefore wrong for assertion.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "DEBOUNCE_CYCLES is 1000000 clocks (10 ms) on the board.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "The proposed default matches the specification.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-22",
+   "text": "Yes.",
+   "source": "answer q4",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-23",
+   "text": "Bit 0 is the debounced BTNC level, bit 1 is LED[0], and bit 2 is LED[1].",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "The field [2:1] carries LED[1:0], so LED[0] sits at bit 1 and LED[1] at bit 2.",
+   "source": "answer q4",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-25",
+   "text": "Yes.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-26",
+   "text": "LAST is floor(H / TICK_CYCLES), with TICK_CYCLES = 100000 (1 ms), and H counts the clocks on which the debounced level is 1 during the press, so the length is truncated to whole milliseconds between the debounced edges.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "It saturates at 0xFFFF.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-28",
+   "text": "The spec sets no separate limit on press length beyond saturation: LAST saturates at 0xFFFF in TICK_CYCLES units.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-29",
+   "text": "The counts do not wrap at 2^32.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-30",
+   "text": "SHORT_COUNT and LONG_COUNT are 16 bits each and wrap at 65536.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-31",
+   "text": "The proposed default is therefore wrong on the count width.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-32",
+   "text": "The spec does not describe a reprogram reset model.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-33",
+   "text": "It defines a reset input: CPU_RESETN, an active-low asynchronous button that clears every register, both counts, LAST, the LED toggles and the debounced level to 0.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-34",
+   "text": "The proposed default of no reset input is therefore not supported by the spec.",
+   "source": "answer q7",
+   "kind": "requirement"
+  }
+ ]
+}

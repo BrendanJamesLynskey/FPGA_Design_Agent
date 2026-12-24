@@ -1,0 +1,179 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want a small FIFO on the Nexys A7-100T that I can exercise entirely from the test shell: 16 entries of 8 bits.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-02",
+   "text": "Writing a byte to a push register adds it at the tail. Reading a pop register returns the byte at the head and",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "removes it.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-04",
+   "text": "I also want to look at the head byte without removing it, and to read how many bytes are stored.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-05",
+   "text": "Flags: empty, full, and an almost-full flag whose threshold I can set over the shell.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "Pushing into a full FIFO loses the byte; popping an empty FIFO returns 0. Both mistakes must be remembered in",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "sticky error flags until I clear them, each on its own.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "The LEDs show the fill level as a bar graph growing from LED[0].",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-09",
+   "text": "CPU_RESETN empties the FIFO and clears every flag.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "The shell runs at 115200 baud on the USB-UART. The design ID is \"FIFO\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "Test hooks: top module `t1_sync_fifo_regs_top`, ports named as in the board's master XDC, and the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "There are no other time constants.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-13",
+   "text": "PUSH: offset 0x00, WO, reset 0: a write pushes wdata[7:0]; reads 0 POP: offset 0x01, RO, reset 0: [7:0] head byte, removed by the read (0 when empty, sets UNDERFLOW); writes ignored HEAD: offset 0x02, RO, reset 0: [7:0] head byte, not removed (0 when empty) LEVEL: offset 0x03, RO, reset 0: [4:0] bytes stored 0..16 FLAGS: offset 0x04, RW, reset 1: [0] EMPTY, [1] FULL, [2] ALMOST_FULL (read-only); [8] OVERFLOW, [9] UNDERFLOW (sticky, write 1 to clear); other bits 0 AF_THRESH: offset 0x05, RW, reset 12: [4:0] almost-full threshold 0..31 (0 = always set, 17..31 = never); [31:5] read 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x06-0x7F read 0; writes to them and to RO registers are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "The spec does not support the proposed default.",
+   "source": "answer q2",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-15",
+   "text": "Reset (CPU_RESETN, active low, asynchronous and synchronised) empties the FIFO so LEVEL = 0, clears OVERFLOW and UNDERFLOW to 0, and sets AF_THRESH to 12.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "Stored bytes need not be cleared, so the spec does not say that all state resets.",
+   "source": "answer q2",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-17",
+   "text": "The register is named AF_THRESH, not ALMOST_FULL_THRESH.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "Top module is t1_sync_fifo_regs_top.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "The spec gives the top name but does not specify a file name or path (rtl/t1_sync_fifo_regs_top.sv is not stated), so the proposed file path is not settled by the spec.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-20",
+   "text": "The spec names this register AF_THRESH (offset 0x05), not ALMOST_FULL_THRESH, and its reset value is 12. The proposed default of 15 is not in the spec.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "COUNT >= AF_THRESH.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "ALMOST_FULL = (LEVEL >= AF_THRESH).",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "The spec uses AF_THRESH, not ALMOST_FULL_THRESH, and LEVEL, not COUNT.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "For a write of 17 to 31, AF_THRESH[4:0] holds the value and ALMOST_FULL is never set, because LEVEL cannot exceed 16.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-25",
+   "text": "The spec does not say what happens to bits written above bit 4 (values above 31), so the 'stored as written' part of the proposed default is only partly covered.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-26",
+   "text": "Bits [31:5] read 0.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "Sticky flags (OVERFLOW, UNDERFLOW) are cleared by writing 1 to that bit in FLAGS (write-1-to-clear); a 0 bit leaves the flag alone.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-28",
+   "text": "Reads do not clear them.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-29",
+   "text": "The proposed default's reference to an ERR_CLEAR register is not in the specification; the clearing register is FLAGS.",
+   "source": "answer q9",
+   "kind": "requirement"
+  }
+ ]
+}

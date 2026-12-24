@@ -1,0 +1,1935 @@
+{
+ "schema": "fpga-design-agent/trace/v1",
+ "design": "t2_i2c_cmd_master_r1",
+ "generated": "2026-12-24T02:40:23Z",
+ "note": "DO-254-style evidence: a record of what was verified and how; not a claim of compliance with any standard.",
+ "defer": [
+  "hardware",
+  "coverage",
+  "awaiting"
+ ],
+ "inputs": {
+  "source": "manifest",
+  "path": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/build/base/manifest.json",
+  "inputs": {
+   "shell/rtl/fpga_shell.sv": "d41c96ec3750ca81768d297197058bd75e7dfeb4586d0a2316d6a650f368173d",
+   "shell/rtl/reset_sync.sv": "1beca829ea724f3a4eb1e7cf3688d8e0f26706c8f89810730672306ba66e0815",
+   "shell/rtl/shell_core.sv": "11ccc8679db31bdf10965dd87e50152536fd8c5945707aebcdf16946e8d58abf",
+   "shell/rtl/sync2.sv": "9103308bbb71cd224d958c434bddd7b3bd2647d49cc8e718df0c6acba49509ba",
+   "shell/rtl/uart_rx.sv": "df36889737e1714453c29b4efb1134e3bed54be50be3f31b18d51e929711df49",
+   "shell/rtl/uart_tx.sv": "ccc19a6bd09120d11b9258452eb93a9a0f8fd5852fd4badacce549ef6e38b358",
+   "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/i2c_io.sv": "91e38afa70d6c364e48354f96b391c6cd643730738ecc7d9bd5d29553cf5dd1e",
+   "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/i2c_master.sv": "af5cd5b49a2a9192203f59ccd5ef0fa47fb1bce644b3b28ce14110c6417bd20b",
+   "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/i2c_regs.sv": "3f60bfbfe6a57b8f2d54e99169f59162007854f561fae50d14228c3e9f16ccab",
+   "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/t2_i2c_cmd_master_top.sv": "cf1cd54dfbe4ed0db00592c4712232c016766b1541d03ff9d5584ebef50b98a3",
+   "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/xilinx_sim_stubs.sv": "9b6e6b41a94f19c04b9e6c9978492057d43f172addf1cc4b57071de21e912b97",
+   "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/design.xdc": "d586bac0411ea32325ba303aee49d226c4d76e6331958306ab8cda62f6439036",
+   "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/build.yaml": "eb025126367a0a4f10a13bd3ee0aa4b153987ae447758027a1bccb701cc4d8d4",
+   "flow/build.tcl": "2806d1a8276c8e305f4213835c9e821ca630cb3bb6c18bd6e50ccf307329ee4a",
+   "flow/xpm_cdc.tcl": "09012b7f1227992663c06f0ed6d997a987f63565e514177ca41d35891864d126",
+   "flow/checks/vivado_checks.tcl": "b597cd87e26296336dcbf2dc686956e6d05048a5771d438576550b3524e80604",
+   "flow/cdc_paths.tcl": "ed96818775ea69428ad033f30b1758098efe3c4a03b3ef230d45a437124b5bc9",
+   "flow/mcp_paths.tcl": "5e9fc71305b667e408afe8f1748522e2c3a0e022daebdb9e53a5c636372be8c1",
+   "flow/io_paths.tcl": "d071501fd49e4de7118afe2f59c466bc6621932e93dd408e212b40900ad4df0e",
+   "flow/iob_paths.tcl": "50e9b6f0b82d8e6c3623dd91700cafea70dee098d33dd100dbe31f67840ad998",
+   "flow/result_hash.tcl": "b4b3f0a27564484176019800445c33c33e9ede1f1f0004d2b0c8e96a7b2b1fbe",
+   "flow/placement_id.tcl": "ed4163217bdbfc4ba34e5f2d8d316baec63479f5873f2e3209804f7b71d8d462",
+   "flow/security.tcl": "37ac3e09ae1e88d380962e8d7dc8cc70eac7f46311ca8fb7f3895383535e0fb4",
+   "flow/dsp_cells.tcl": "f2677fbe691cdbdd7c0a38ffbe4f29d9c33e995ec208a5f05eba8f54309dad38",
+   "flow/power_levers.tcl": "12022f8c38e554b1dabe992a53f95908b85a1c02b0a13dd38cab08afa018f40b",
+   "flow/debug.tcl": "fe62bda49bd96a531701ef93b46e2a3e177eac968f8d3a596a99b40e5b741ba6",
+   "flow/xprobe.tcl": "171186ca700efc0e20f819186003cdbc30d9b2fc6be28490849de4e281192713",
+   "flow/prepare.py": "53fc09b335a8a901a0b429093dbaae261f8823e77ff78525be77d00c2da6e0e4",
+   "flow/srcorder.py": "b8cf2ec8f650e2e1bc9b5f02eba7c6160ee340f4f1f3af60d24dd3aaf4a6fa8b",
+   "flow/vhdl.py": "5ada4776bd3034d498ab18423d66c75ca91f1f24c99e24253571c857702b1f9a",
+   "flow/ltx_fix.py": "a85ffcbaae897bd3a8364cc7d10c416a5200a8c78a4a37f5bb7f41f0f2b330b9"
+  },
+  "tools": {
+   "vivado": "2026.1",
+   "python": "3.12.3",
+   "pyyaml": "6.0.1",
+   "vivado_ran": "2026.1",
+   "vivado_sw_build": "6511674",
+   "vivado_licence_tier": "BASIC"
+  },
+  "kb_pin": "eaf6794",
+  "flow": {
+   "commit": "a3ac9fe65126",
+   "commit_full": "a3ac9fe651263bf1b38671a65faad640757eaf4d",
+   "dirty": true,
+   "dirty_files": [
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/agent_stdout.log",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/base__gates.json",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/base__timing_summary.rpt",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/base__utilization.rpt",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/bringup_ready.json",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/claude_code_calls.jsonl",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/config.json",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/build.yaml",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/design.xdc",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/rtl/pseq_core.sv",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/rtl/pseq_debounce.sv",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/rtl/t1_pattern_sequencer_top.sv",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/rtl/xilinx_sim_stubs.sv",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/spec.md",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/spec.yaml",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/tests/t1_pattern_sequencer_bench.py",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/tests/test_t1_pattern_sequencer_r1_hw.py",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/tests/test_t1_pattern_sequencer_r1_rtl.py",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/verif/testplan.yaml",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/grader_score.json",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/model_calls.jsonl",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/role_usage.jsonl",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/run_record.json",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/summary.json",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/trace327/counts.json",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/trace327/trace.json",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/trace__customer_gate.json",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/trace__customer_ledger.json",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/trace__trace.json",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/trace__trace.md",
+    "results/361_rate_round2/records/t1_pattern_sequencer_r1/verif__verif_gates.json",
+    "results/361_rate_round2/records/t1_press_classifier_r1/agent_stdout.log",
+    "results/361_rate_round2/records/t1_press_classifier_r1/base__gates.json",
+    "results/361_rate_round2/records/t1_press_classifier_r1/base__timing_summary.rpt",
+    "results/361_rate_round2/records/t1_press_classifier_r1/base__utilization.rpt",
+    "results/361_rate_round2/records/t1_press_classifier_r1/bringup_ready.json",
+    "results/361_rate_round2/records/t1_press_classifier_r1/claude_code_calls.jsonl",
+    "results/361_rate_round2/records/t1_press_classifier_r1/config.json",
+    "results/361_rate_round2/records/t1_press_classifier_r1/design/build.yaml",
+    "results/361_rate_round2/records/t1_press_classifier_r1/design/design.xdc",
+    "results/361_rate_round2/records/t1_press_classifier_r1/design/rtl/press_classifier.sv",
+    "results/361_rate_round2/records/t1_press_classifier_r1/design/rtl/t1_press_classifier_top.sv",
+    "results/361_rate_round2/records/t1_press_classifier_r1/design/rtl/xilinx_sim_stubs.sv",
+    "results/361_rate_round2/records/t1_press_classifier_r1/design/spec.md",
+    "results/361_rate_round2/records/t1_press_classifier_r1/design/spec.yaml",
+    "results/361_rate_round2/records/t1_press_classifier_r1/design/tests/press_bench.py",
+    "results/361_rate_round2/records/t1_press_classifier_r1/design/tests/test_t1_press_classifier_r1_hw.py",
+    "results/361_rate_round2/records/t1_press_classifier_r1/design/tests/test_t1_press_classifier_r1_rtl.py",
+    "results/361_rate_round2/records/t1_press_classifier_r1/design/verif/checkers/press_checker.sv",
+    "results/361_rate_round2/records/t1_press_classifier_r1/design/verif/checkers/press_checker_bind.sv"
+   ],
+   "inputs_untracked": [
+    "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/i2c_io.sv",
+    "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/i2c_master.sv",
+    "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/i2c_regs.sv",
+    "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/t2_i2c_cmd_master_top.sv",
+    "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/xilinx_sim_stubs.sv",
+    "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/design.xdc",
+    "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/build.yaml"
+   ]
+  },
+  "missing_keys": [],
+  "extra": {
+   "schema": "fda-build-manifest/1",
+   "design": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1",
+   "variant": "base",
+   "top": "t2_i2c_cmd_master_top",
+   "part": "xc7a100tcsg324-1",
+   "build_id": "c3785214",
+   "build_id_sha256": "c378521404645b0410d193f3480d788cd5792cce2c838d8287a3f853bbcbfe3c",
+   "build_id_covers": [
+    "schema",
+    "design",
+    "variant",
+    "top",
+    "part",
+    "inputs",
+    "inputs_tcl",
+    "settings",
+    "tools.vivado"
+   ],
+   "input_roles": {
+    "shell/rtl/fpga_shell.sv": "rtl",
+    "shell/rtl/reset_sync.sv": "rtl",
+    "shell/rtl/shell_core.sv": "rtl",
+    "shell/rtl/sync2.sv": "rtl",
+    "shell/rtl/uart_rx.sv": "rtl",
+    "shell/rtl/uart_tx.sv": "rtl",
+    "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/i2c_io.sv": "rtl",
+    "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/i2c_master.sv": "rtl",
+    "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/i2c_regs.sv": "rtl",
+    "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/t2_i2c_cmd_master_top.sv": "rtl",
+    "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/xilinx_sim_stubs.sv": "rtl",
+    "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/design.xdc": "xdc",
+    "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/build.yaml": "build_yaml",
+    "flow/build.tcl": "tcl",
+    "flow/xpm_cdc.tcl": "tcl",
+    "flow/checks/vivado_checks.tcl": "tcl",
+    "flow/cdc_paths.tcl": "tcl",
+    "flow/mcp_paths.tcl": "tcl",
+    "flow/io_paths.tcl": "tcl",
+    "flow/iob_paths.tcl": "tcl",
+    "flow/result_hash.tcl": "tcl",
+    "flow/placement_id.tcl": "tcl",
+    "flow/security.tcl": "tcl",
+    "flow/dsp_cells.tcl": "tcl",
+    "flow/power_levers.tcl": "tcl",
+    "flow/debug.tcl": "tcl",
+    "flow/xprobe.tcl": "tcl",
+    "flow/prepare.py": "flow_py",
+    "flow/srcorder.py": "flow_py",
+    "flow/vhdl.py": "flow_py",
+    "flow/ltx_fix.py": "flow_py"
+   },
+   "inputs_tcl": [
+    "set top {t2_i2c_cmd_master_top}",
+    "set part {xc7a100tcsg324-1}",
+    "set sources [list {$ROOT/shell/rtl/fpga_shell.sv} {$ROOT/shell/rtl/reset_sync.sv} {$ROOT/shell/rtl/shell_core.sv} {$ROOT/shell/rtl/sync2.sv} {$ROOT/shell/rtl/uart_rx.sv} {$ROOT/shell/rtl/uart_tx.sv} {$ROOT/runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/i2c_io.sv} {$ROOT/runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/i2c_master.sv} {$ROOT/runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/i2c_regs.sv} {$ROOT/runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/t2_i2c_cmd_master_top.sv} {$ROOT/runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/xilinx_sim_stubs.sv}]",
+    "set constraints [list {$ROOT/runs/20261223-234357-b424/t2_i2c_cmd_master_r1/design.xdc} {$OUT/known_post.xdc}]",
+    "set ip_tcls [list ]",
+    "set netlists {}",
+    "set generics [list {BUILD_STAMP=32'hd1e83a0e}]",
+    "set ila 0",
+    "set power_env {-airflow 0 -heatsink none -board small -board_layers 4to7 -ambient_temp 40.0}",
+    "set timing_margin_ns 0",
+    "set flow_false_from [list {CPU_RESETN} {UART_TXD_IN}]"
+   ],
+   "settings": {
+    "threads": 2,
+    "directives": {
+     "synth_design": "Default",
+     "opt_design": "Default",
+     "place_design": "Default",
+     "phys_opt_design": "Default",
+     "route_design": "Default"
+    },
+    "seeds": {},
+    "switches": {
+     "FDA_INCREMENTAL": "0",
+     "FDA_ILA_INSERT": "ip"
+    },
+    "incremental_ref_sha256": null,
+    "build_stamp": "d1e83a0e"
+   },
+   "settings_recorded": {
+    "commands": {
+     "synth_design": [
+      "synth_design -rtl -rtl_skip_ip -top $top -part $part {*}$gen_args",
+      "synth_design -top $top -part $part {*}$gen_args"
+     ],
+     "opt_design": [
+      "opt_design"
+     ],
+     "place_design": [
+      "place_design -directive $place_directive",
+      "place_design"
+     ],
+     "phys_opt_design": [
+      "phys_opt_design"
+     ],
+     "route_design": [
+      "route_design"
+     ],
+     "write_bitstream": [
+      "write_bitstream -force -verbose $out/$top.bit      ;",
+      "write_bitstream -force $out/$top.bit"
+     ]
+    },
+    "report_switches": {
+     "FDA_XPROBE": "",
+     "FDA_POWER_LEVERS": "",
+     "FDA_RESULT_HASH": "",
+     "FDA_BUILD_CACHE": ""
+    },
+    "stop_after": "rtl",
+    "incremental_ref": null,
+    "seeds_note": "flow/build.tcl sets no seed option on any command; the result is fixed by the inputs, the settings and the tool"
+   },
+   "build_dir": "/home/brendan/Claude_sandbox/_worktrees/361-round2/runs/20261223-234357-b424/t2_i2c_cmd_master_r1/build/base",
+   "created": "2026-12-24T01:04:03+00:00",
+   "tools_consistent": true,
+   "outputs": {},
+   "cache": {
+    "flow_key": "fd81025fa8e60ebf273c2bcbeba16c3d236dda5cf2be22447cbdcec649b2acea",
+    "synth_key": "f1dced5225a1acdff0a27c87a7cfcfd240a532f44e6aef03783b812659f62be0",
+    "action": "fresh"
+   },
+   "incremental": {
+    "hashed": null,
+    "used": null,
+    "consistent": true,
+    "status": "not incremental"
+   },
+   "finalised": "2026-12-24T01:04:43+00:00"
+  }
+ },
+ "evidence_sources": {
+  "runs": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/build/verif/sim",
+  "also": [],
+  "coverage": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/build/verif/sim",
+  "formal": "build/verif/formal",
+  "gates": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/build/base/gates.json",
+  "hw": null,
+  "baseline": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/build/trace/baseline.json"
+ },
+ "requirements": [
+  {
+   "id": "REQ-01",
+   "text": "The four commands START, WRITE, READ, STOP are accepted through the test shell, one bus operation per command.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_start_stop_ops",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_write_ack_nack",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_busy_and_busy_writes",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_random_traffic",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "5fb294238621a78c16f6ff4b5c3c6c6f6366cfa4e6ba496fe8716f564abe9f54",
+   "evidence_hash": "f4149a8f4db7222e6545bf6d6a2762e1b7af5120636359dc2ff5385d11cc139a",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-02",
+   "text": "START issued when the master holds the bus produces a repeated START on TMP_SDA and TMP_SCL.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_start_stop_ops",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_random_traffic",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "fb70c965a4bfc9d4e06b6eb6228b22911c994b1699af3e17e59066f6a8c54c66",
+   "evidence_hash": "2588bfea25c21f0d3913f8e95bf6520da657ed6ffb487b49d5a2f6d899edaa60",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-03",
+   "text": "After a WRITE the STATUS NACK bit is 1 if SDA was high in the ninth bit.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_write_ack_nack",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_random_traffic",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "5dd4b97cca3a92a50ae1f7edd499a8c242349943e26233ef8cb39d1ec8b70f5a",
+   "evidence_hash": "8f1b41d737740cb33c6a01ddb0b03b455d6a3ff10893df3a1c19d541edb38f3c",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-04",
+   "text": "After a WRITE the STATUS NACK bit is 0 if SDA was low in the ninth bit.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_write_ack_nack",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_random_traffic",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "25968a992ca46e43c0946e23968c0cb1a8582c77367d9ed54961328150a503ad",
+   "evidence_hash": "8f1b41d737740cb33c6a01ddb0b03b455d6a3ff10893df3a1c19d541edb38f3c",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-05",
+   "text": "READ drives the ninth bit low when CMD[16] is 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_read_ack_nack",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_random_traffic",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "3d382232cc6914159365413c90e58ac5f43ccc08df183285aedb818e3e9ec283",
+   "evidence_hash": "fd0ba3aaaa141c3d6801cf6e299aa043bbbcb09736c2f36c0c83a1769c950a2c",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-06",
+   "text": "READ releases the ninth bit when CMD[16] is 1.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_read_ack_nack",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_random_traffic",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "074a545650679a9a841af6cc43f86ad37de60872d22a0be76335cc80f5795a67",
+   "evidence_hash": "fd0ba3aaaa141c3d6801cf6e299aa043bbbcb09736c2f36c0c83a1769c950a2c",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-07",
+   "text": "STATUS BUSY bit is 1 from command acceptance until the operation completes.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_busy_and_busy_writes",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_random_traffic",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "11f05613378bcbf08902167eaf01dcb1baf0594fb4dc9097f2073c05c2d82aa7",
+   "evidence_hash": "65d3911cd88f5e8a1fbf1aad23e45571c1e8b0b7d1a3051d038d99b4ded35deb",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-08",
+   "text": "RXDATA holds the 8 bits received by the last READ.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_read_ack_nack",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_random_traffic",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "eecf1dafa0267226dbf95e30ad6c880b63432a1f73d068493108f1a68118fe0b",
+   "evidence_hash": "fd0ba3aaaa141c3d6801cf6e299aa043bbbcb09736c2f36c0c83a1769c950a2c",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-09",
+   "text": "TMP_SCL is never driven to logic 1 by the FPGA output.",
+   "proof": [
+    "formal",
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "formal",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_open_drain",
+       "via": "replan formal->simulation",
+       "result": "fail",
+       "detail": "re-planned (SymbiYosys is not installed here, so the never-drive-1 check on TMP_SCL is done in simulation.)"
+      }
+     ]
+    },
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_open_drain",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "b86dc4f1d6e4c29dfbbd82b4c91b5dd0477c2aa2e20a29960162a3036fa90916",
+   "evidence_hash": "171b9ed9be7155496f311fe5065217b8ce04d05ad5b5e86cea14655936424872",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-10",
+   "text": "TMP_SDA is never driven to logic 1 by the FPGA output.",
+   "proof": [
+    "formal",
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "formal",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_open_drain",
+       "via": "replan formal->simulation",
+       "result": "fail",
+       "detail": "re-planned (SymbiYosys is not installed here, so the never-drive-1 check on TMP_SDA is done in simulation.)"
+      }
+     ]
+    },
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_open_drain",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "6c8f82277a241e1f41c71f4c1a6ce57d6e63992f782309738f4acbacecf86b24",
+   "evidence_hash": "171b9ed9be7155496f311fe5065217b8ce04d05ad5b5e86cea14655936424872",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-11",
+   "text": "While a slave holds SCL low the master does not start the high half of SCL until SCL reads high.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_clock_stretch",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_random_traffic",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "9096e80ba09ed76d9032534948024df9d6844433d52b61df8588a04ea121c1de",
+   "evidence_hash": "01f045189bbbdd6cca4526874b3e69e93ce840dbe2235bce1da033a2e9971b47",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-12",
+   "text": "SCL period is 4*QUARTER clocks with a high half and a low half of 2*QUARTER clocks each.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_scl_timing",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "8fe33016da9a32dd5c6789325c594519d01910311a1d74f36ed23c066dc9e2d4",
+   "evidence_hash": "0ca00b3b58419a753ad762114b881e97455fea665e7b3c4173f4da0d978eea81",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-13",
+   "text": "QUARTER defaults to 250 giving a 100 kHz SCL from CLK100MHZ.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_register_map",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_scl_timing",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "ila_captures",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "178c9bc610c376210caef2306d3a46d93e23bf015c8306ec2491b20619e498b1",
+   "evidence_hash": "5061bf9ec93772ead3df6922d9b479c3d9ff4ed12591379a13767695290e5154",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-14",
+   "text": "The top module is named t2_i2c_cmd_master_top.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+       "awaiting": true
+      }
+     ],
+     "awaiting": true
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "eedaa4a258fecb2d1f5d2e7c2d8559838986e029ddf2b368a13492e2345a1cc4",
+   "evidence_hash": "68d831a4afaed4c195f978b48f007af87a321ddb70341a567b45ca79981458c4",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-15",
+   "text": "The top module has these ports: TMP_SCL, TMP_SDA, UART_TXD_IN, UART_RXD_OUT, CLK100MHZ, CPU_RESETN.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+       "awaiting": true
+      }
+     ],
+     "awaiting": true
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "40f92fe91af047059fa67c447f084adf8826f22ec71e50eb28ee2f26202d5d98",
+   "evidence_hash": "68d831a4afaed4c195f978b48f007af87a321ddb70341a567b45ca79981458c4",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-16",
+   "text": "The top module has these parameters: CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, QUARTER.",
+   "proof": [
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "analysis",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "post_synth:post_synth_resources_in_range",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+       "awaiting": true
+      }
+     ],
+     "awaiting": true
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "e9dacd5fab857877b85aa709153ce90f68a7b9bee053d00bd328c1fcc78b0785",
+   "evidence_hash": "68d831a4afaed4c195f978b48f007af87a321ddb70341a567b45ca79981458c4",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-17",
+   "text": "DESIGN_ID reads the ASCII string I2CM.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "pass",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_design_id",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 1 seed(s)"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "3b7c7391bf2c0f46ae28c9d697b046ef03dcdc98c13470645cffd86a3dc42e22",
+   "evidence_hash": "5f5ffd888237a27d83c4617f83d5583c305cf0e2eededa1dd46a9ea157497e09",
+   "status": "pending"
+  },
+  {
+   "id": "REQ-18",
+   "text": "The register map is CMD at 0x00 (WO), STATUS at 0x01 (RO), RXDATA at 0x02 (RO), INFO at 0x03 (RO), with the bit fields of the answered map.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 1 seed(s)"
+      },
+      {
+       "artefact": "i2c_bench.test_register_map",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "5b93370621fff7a767bedb4de18809949930b1f6db000f437b5d3956daf90a82",
+   "evidence_hash": "45efd6342f614025a0abdd1014932aaa8b8a426fafce94b0187bad6cf06f0e77",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-19",
+   "text": "Offsets 0x04 to 0x7F read 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_register_map",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "9499f09889efae0c7d2b88b1c9830d69218efaf4dc5fa38298c399ba5aa7f2dc",
+   "evidence_hash": "ce64e427b8e27680f5c46f69d41e5b45a4360018cb8c401e7f63c501f3284921",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-32",
+   "text": "A write to an offset from 0x04 to 0x7F changes no register.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_register_map",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "d961466f48721292d80890f6e149a4552a72791591bcf87316bb05486f27c7f1",
+   "evidence_hash": "ce64e427b8e27680f5c46f69d41e5b45a4360018cb8c401e7f63c501f3284921",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-33",
+   "text": "A write to an RO register (STATUS, RXDATA, INFO) changes no register.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_register_map",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "0b22e8791b44a2f16abb51741c7cdb425bb1e590cfd2802258ef145f29bef524",
+   "evidence_hash": "ce64e427b8e27680f5c46f69d41e5b45a4360018cb8c401e7f63c501f3284921",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-20",
+   "text": "CPU_RESETN is active low.",
+   "proof": [
+    "simulation",
+    "hardware"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 1 seed(s)"
+      },
+      {
+       "artefact": "i2c_bench.test_reset_async",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    },
+    {
+     "method": "hardware",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "uart_tests",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "no bring-up result"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "aa98a6a84d51dc519ef6f6eb6ec9cc308d3e54f972902a4b37d505d64c90f1b6",
+   "evidence_hash": "0dac75c142f8a7df7f3993aaef3e10d2d65af9c390ba8a23fa84c9fbb23f4f20",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-21",
+   "text": "Reset assertion takes effect at once without a clock edge.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_reset_async",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c3a623ca39b4eab7cf2ef0eda3b2e62fb45453d95c465f8fa5740b26081290cc",
+   "evidence_hash": "9f8a2b6fcfd68998030ef567d7b256dfe8ecc8bfaa73728390ec240203b13037",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-22",
+   "text": "Reset release is synchronised so that it releases on CLK100MHZ.",
+   "proof": [
+    "simulation",
+    "analysis"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_reset_async",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    },
+    {
+     "method": "analysis",
+     "status": "pending",
+     "verifications": [
+      {
+       "artefact": "post_route:setup",
+       "via": "testplan proof",
+       "result": "pending",
+       "detail": "gate post_route:setup has not run yet (post_route stage not run: no value)",
+       "awaiting": true
+      }
+     ],
+     "awaiting": true
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "16a0e3687811d20d7409681b05a91d9dd2c79acb14c0529886476c7d0795b671",
+   "evidence_hash": "57a6c193c189a7cf2ab282f6ef704a2c9c805af615739c7b22f81b8d12f05967",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-23",
+   "text": "Reset returns registers to their reset values.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 1 seed(s)"
+      },
+      {
+       "artefact": "i2c_bench.test_reset_async",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "c71e3aa1f532bbcc4eab577042b7d751eab84c160a54c0754be80505c3d88e21",
+   "evidence_hash": "e0a914ff569d674198478828f345121ba37389891a4164f62b5cff1ccace0a2f",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-24",
+   "text": "Reset releases both TMP_SCL and TMP_SDA.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_open_drain",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_reset_async",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_reset_async",
+       "via": "replan formal->simulation",
+       "result": "fail",
+       "detail": "re-planned (SymbiYosys is not installed here, so release of both lines by reset is checked in simulation, including a reset in the middle of an operation.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "238aac957651961a3fd2692cbe8bcaeee801e449f53e997466471ce9f418f4c0",
+   "evidence_hash": "cf8a90a6ff2c836f49bb76f696dfba10b3a85376260c86454d8803f7be541426",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-25",
+   "text": "Reset leaves STATUS OWNED at 0.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 1 seed(s)"
+      },
+      {
+       "artefact": "i2c_bench.test_start_stop_ops",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_reset_async",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "2c6d2b9d5c5cb4908de2fba98e9f148dffacf388556cdfa8a448599ef03734a5",
+   "evidence_hash": "df166c39470642c5a128fffabe1de53e1a31604b81a110975c88a4a862c3d5a5",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-26",
+   "text": "STATUS reads 0 after reset.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_reset_values",
+       "via": "tag",
+       "result": "pass",
+       "detail": "passed on 1 seed(s)"
+      },
+      {
+       "artefact": "i2c_bench.test_reset_async",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "129a72322c738da0a9cfb871c8a079841d5dfc7c32324c4d67f43c166ce8330d",
+   "evidence_hash": "e0a914ff569d674198478828f345121ba37389891a4164f62b5cff1ccace0a2f",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-27",
+   "text": "OP is CMD[2:0] with 1 START, 2 WRITE, 3 READ, 4 STOP.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_start_stop_ops",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_ignored_commands",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_random_traffic",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "562f347bd0a3f07806e5eb24d4907ab8aad035518ee01731e20de8757ce17007",
+   "evidence_hash": "6cbd756f7dfb0baae48eb483232d8fb810a89794593a544b6d2dd64134da29f3",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-28",
+   "text": "A CMD write with OP 0, 5, 6 or 7 causes no bus activity and no register change.",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_busy_and_busy_writes",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_ignored_commands",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_random_traffic",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "1801baf085804b6b21abce9b7caeb8dcf4d844ee836801c4bf2ee3937f226393",
+   "evidence_hash": "47f1be1fefeeee16fad401aaf8cd8f26865868b1cab350007a57fc7f6eea0529",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-29",
+   "text": "WRITE data is CMD[15:8].",
+   "proof": [
+    "simulation"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_write_ack_nack",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_random_traffic",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "5fcc9252b02e539737a9eca60a39d705eb81840f673bedf03dc1160adfb16dd6",
+   "evidence_hash": "8f1b41d737740cb33c6a01ddb0b03b455d6a3ff10893df3a1c19d541edb38f3c",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-30",
+   "text": "A CMD write while BUSY is 1 causes no bus activity and no register change.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_busy_and_busy_writes",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_random_traffic",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_busy_and_busy_writes",
+       "via": "replan formal->simulation",
+       "result": "fail",
+       "detail": "re-planned (SymbiYosys is not installed here, so commands issued while BUSY are checked in simulation for every OP value.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "427cc584e73e467b93032a0868cb28a0741fc227d967dcb94fbbf1c251af8a45",
+   "evidence_hash": "1c9fabc38930f49067acda362c64318188dd2838bebeef8f07011f084056841e",
+   "status": "fail"
+  },
+  {
+   "id": "REQ-31",
+   "text": "A WRITE, READ or STOP issued while OWNED is 0 causes no bus activity and no register change.",
+   "proof": [
+    "simulation",
+    "formal"
+   ],
+   "design_elements": [],
+   "methods": [
+    {
+     "method": "simulation",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_ignored_commands",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      },
+      {
+       "artefact": "i2c_bench.test_random_traffic",
+       "via": "tag",
+       "result": "fail",
+       "detail": "failed or missing on seed1"
+      }
+     ]
+    },
+    {
+     "method": "formal",
+     "status": "fail",
+     "verifications": [
+      {
+       "artefact": "i2c_bench.test_ignored_commands",
+       "via": "replan formal->simulation",
+       "result": "fail",
+       "detail": "re-planned (SymbiYosys is not installed here, so WRITE, READ and STOP while not owned are checked in simulation.)"
+      }
+     ]
+    }
+   ],
+   "supporting": [],
+   "coverage": {
+    "cover_properties": 0,
+    "cover_properties_hit": 0
+   },
+   "req_hash": "4775d717703de67bb8a5628005da4e8475433899cca37eb030760f79a07751f2",
+   "evidence_hash": "62fef97b799f028c8035b5a23ebe4a768edfadacc5c9b7475bde4ad3af578824",
+   "status": "fail"
+  }
+ ],
+ "artefacts": [
+  {
+   "kind": "test",
+   "name": "i2c_bench.test_reset_values",
+   "file": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/tests/i2c_bench.py",
+   "line": 460,
+   "cites": [
+    "REQ-14",
+    "REQ-15",
+    "REQ-16",
+    "REQ-20",
+    "REQ-23",
+    "REQ-25",
+    "REQ-26",
+    "REQ-18"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 1 seed(s)",
+   "source_sha256": "20a1912541cecfa3e78e138f642f3b86d3dfba57b17cf2285a93ff11418a99a6"
+  },
+  {
+   "kind": "test",
+   "name": "i2c_bench.test_design_id",
+   "file": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/tests/i2c_bench.py",
+   "line": 472,
+   "cites": [
+    "REQ-17"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "pass",
+   "detail": "passed on 1 seed(s)",
+   "source_sha256": "465d57e931620423ea237074ea67fffbb909cf2172fcdc4ed80714700977461b"
+  },
+  {
+   "kind": "test",
+   "name": "i2c_bench.test_register_map",
+   "file": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/tests/i2c_bench.py",
+   "line": 482,
+   "cites": [
+    "REQ-18",
+    "REQ-19",
+    "REQ-32",
+    "REQ-33",
+    "REQ-13"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "fail",
+   "detail": "failed or missing on seed1",
+   "source_sha256": "c604522ff6945eeba03dff3b989e9a1262ff36d028d4a1a61c452293593c3132"
+  },
+  {
+   "kind": "test",
+   "name": "i2c_bench.test_start_stop_ops",
+   "file": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/tests/i2c_bench.py",
+   "line": 506,
+   "cites": [
+    "REQ-01",
+    "REQ-02",
+    "REQ-27",
+    "REQ-25"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "fail",
+   "detail": "failed or missing on seed1",
+   "source_sha256": "de921aa1d8f81d48e506ac08cf93f548a797efadeed71b5cd0342f2958de7922"
+  },
+  {
+   "kind": "test",
+   "name": "i2c_bench.test_write_ack_nack",
+   "file": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/tests/i2c_bench.py",
+   "line": 525,
+   "cites": [
+    "REQ-03",
+    "REQ-04",
+    "REQ-29",
+    "REQ-01"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "fail",
+   "detail": "failed or missing on seed1",
+   "source_sha256": "f6192b619a1c96c1fc2fb0fb835ee283ca51ae9027e05a290e5e936eb66424cd"
+  },
+  {
+   "kind": "test",
+   "name": "i2c_bench.test_read_ack_nack",
+   "file": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/tests/i2c_bench.py",
+   "line": 537,
+   "cites": [
+    "REQ-05",
+    "REQ-06",
+    "REQ-08"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "fail",
+   "detail": "failed or missing on seed1",
+   "source_sha256": "4dd5546bd91978cf006ecf340d19681d37cd99f9bd2b913b1290cf8414b46cc8"
+  },
+  {
+   "kind": "test",
+   "name": "i2c_bench.test_busy_and_busy_writes",
+   "file": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/tests/i2c_bench.py",
+   "line": 550,
+   "cites": [
+    "REQ-07",
+    "REQ-30",
+    "REQ-01",
+    "REQ-28"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "fail",
+   "detail": "failed or missing on seed1",
+   "source_sha256": "50241578378120f3cc682f6356bae5d711cf0d818fd2088b736d518bb33f78ac"
+  },
+  {
+   "kind": "test",
+   "name": "i2c_bench.test_ignored_commands",
+   "file": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/tests/i2c_bench.py",
+   "line": 567,
+   "cites": [
+    "REQ-28",
+    "REQ-31",
+    "REQ-27"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "fail",
+   "detail": "failed or missing on seed1",
+   "source_sha256": "d3f5dbc08ad66e6ecb9ca3d4b3503e5495230dfa4615a92999ceeac62ebcb640"
+  },
+  {
+   "kind": "test",
+   "name": "i2c_bench.test_scl_timing",
+   "file": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/tests/i2c_bench.py",
+   "line": 594,
+   "cites": [
+    "REQ-12",
+    "REQ-13"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "fail",
+   "detail": "failed or missing on seed1",
+   "source_sha256": "7389ac1ec220ded9f819234abdd998d47ad0030d53aadd4de8924723de58ef66"
+  },
+  {
+   "kind": "test",
+   "name": "i2c_bench.test_clock_stretch",
+   "file": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/tests/i2c_bench.py",
+   "line": 615,
+   "cites": [
+    "REQ-11"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "fail",
+   "detail": "failed or missing on seed1",
+   "source_sha256": "1e3ba37aa8e908fdc79e1f98d637397370b1bfde28d979cc08913a12698641b4"
+  },
+  {
+   "kind": "test",
+   "name": "i2c_bench.test_open_drain",
+   "file": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/tests/i2c_bench.py",
+   "line": 638,
+   "cites": [
+    "REQ-09",
+    "REQ-10",
+    "REQ-24"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "fail",
+   "detail": "failed or missing on seed1",
+   "source_sha256": "f68eceb7423473244a8552302d49829dba0bfff3ee942b1db018a6afeb1b6733"
+  },
+  {
+   "kind": "test",
+   "name": "i2c_bench.test_reset_async",
+   "file": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/tests/i2c_bench.py",
+   "line": 673,
+   "cites": [
+    "REQ-20",
+    "REQ-21",
+    "REQ-22",
+    "REQ-23",
+    "REQ-24",
+    "REQ-25",
+    "REQ-26"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "fail",
+   "detail": "failed or missing on seed1",
+   "source_sha256": "207f4538d4cd6b3dcb1b238a77ea6d9cbdf59cbd1f63cca0539d30c1170bc0f7"
+  },
+  {
+   "kind": "test",
+   "name": "i2c_bench.test_random_traffic",
+   "file": "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/tests/i2c_bench.py",
+   "line": 725,
+   "cites": [
+    "REQ-01",
+    "REQ-02",
+    "REQ-03",
+    "REQ-04",
+    "REQ-05",
+    "REQ-06",
+    "REQ-07",
+    "REQ-08",
+    "REQ-11",
+    "REQ-27",
+    "REQ-28",
+    "REQ-29",
+    "REQ-30",
+    "REQ-31"
+   ],
+   "class": null,
+   "reason": null,
+   "result": "fail",
+   "detail": "failed or missing on seed1",
+   "source_sha256": "7ae2486a62382ca1915a99f5ed49edbafd33a2d75f965b83683b685d0292acec"
+  }
+ ],
+ "artefact_summary": {
+  "total": 13,
+  "citing": 13,
+  "robustness": 0,
+  "structural": 0,
+  "untagged": 0
+ },
+ "coverage": {
+  "measured": false,
+  "summary": {},
+  "holes": []
+ },
+ "waivers": [],
+ "change": {
+  "baseline": {
+   "generated": "2026-12-24T02:40:23Z",
+   "flow": {
+    "commit": "a3ac9fe65126",
+    "commit_full": "a3ac9fe651263bf1b38671a65faad640757eaf4d",
+    "dirty": true,
+    "dirty_files": [
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/agent_stdout.log",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/base__gates.json",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/base__timing_summary.rpt",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/base__utilization.rpt",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/bringup_ready.json",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/claude_code_calls.jsonl",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/config.json",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/build.yaml",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/design.xdc",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/rtl/pseq_core.sv",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/rtl/pseq_debounce.sv",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/rtl/t1_pattern_sequencer_top.sv",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/rtl/xilinx_sim_stubs.sv",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/spec.md",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/spec.yaml",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/tests/t1_pattern_sequencer_bench.py",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/tests/test_t1_pattern_sequencer_r1_hw.py",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/tests/test_t1_pattern_sequencer_r1_rtl.py",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/design/verif/testplan.yaml",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/grader_score.json",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/model_calls.jsonl",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/role_usage.jsonl",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/run_record.json",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/summary.json",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/trace327/counts.json",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/trace327/trace.json",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/trace__customer_gate.json",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/trace__customer_ledger.json",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/trace__trace.json",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/trace__trace.md",
+     "results/361_rate_round2/records/t1_pattern_sequencer_r1/verif__verif_gates.json",
+     "results/361_rate_round2/records/t1_press_classifier_r1/agent_stdout.log",
+     "results/361_rate_round2/records/t1_press_classifier_r1/base__gates.json",
+     "results/361_rate_round2/records/t1_press_classifier_r1/base__timing_summary.rpt",
+     "results/361_rate_round2/records/t1_press_classifier_r1/base__utilization.rpt",
+     "results/361_rate_round2/records/t1_press_classifier_r1/bringup_ready.json",
+     "results/361_rate_round2/records/t1_press_classifier_r1/claude_code_calls.jsonl",
+     "results/361_rate_round2/records/t1_press_classifier_r1/config.json",
+     "results/361_rate_round2/records/t1_press_classifier_r1/design/build.yaml",
+     "results/361_rate_round2/records/t1_press_classifier_r1/design/design.xdc",
+     "results/361_rate_round2/records/t1_press_classifier_r1/design/rtl/press_classifier.sv",
+     "results/361_rate_round2/records/t1_press_classifier_r1/design/rtl/t1_press_classifier_top.sv",
+     "results/361_rate_round2/records/t1_press_classifier_r1/design/rtl/xilinx_sim_stubs.sv",
+     "results/361_rate_round2/records/t1_press_classifier_r1/design/spec.md",
+     "results/361_rate_round2/records/t1_press_classifier_r1/design/spec.yaml",
+     "results/361_rate_round2/records/t1_press_classifier_r1/design/tests/press_bench.py",
+     "results/361_rate_round2/records/t1_press_classifier_r1/design/tests/test_t1_press_classifier_r1_hw.py",
+     "results/361_rate_round2/records/t1_press_classifier_r1/design/tests/test_t1_press_classifier_r1_rtl.py",
+     "results/361_rate_round2/records/t1_press_classifier_r1/design/verif/checkers/press_checker.sv",
+     "results/361_rate_round2/records/t1_press_classifier_r1/design/verif/checkers/press_checker_bind.sv"
+    ],
+    "inputs_untracked": [
+     "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/i2c_io.sv",
+     "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/i2c_master.sv",
+     "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/i2c_regs.sv",
+     "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/t2_i2c_cmd_master_top.sv",
+     "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/rtl/xilinx_sim_stubs.sv",
+     "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/design.xdc",
+     "runs/20261223-234357-b424/t2_i2c_cmd_master_r1/build.yaml"
+    ]
+   }
+  },
+  "added": [],
+  "removed": [],
+  "text_changed": [],
+  "evidence_changed": [],
+  "stale": []
+ },
+ "gates": {
+  "requirements_verified": {
+   "value": [
+    "REQ-01:simulation=fail",
+    "REQ-02:simulation=fail",
+    "REQ-03:simulation=fail",
+    "REQ-04:simulation=fail",
+    "REQ-05:simulation=fail",
+    "REQ-06:simulation=fail",
+    "REQ-07:simulation=fail",
+    "REQ-08:simulation=fail",
+    "REQ-09:formal=fail",
+    "REQ-09:simulation=fail",
+    "REQ-10:formal=fail",
+    "REQ-10:simulation=fail",
+    "REQ-11:simulation=fail",
+    "REQ-12:simulation=fail",
+    "REQ-13:simulation=fail",
+    "REQ-18:simulation=fail",
+    "REQ-19:simulation=fail",
+    "REQ-32:simulation=fail",
+    "REQ-33:simulation=fail",
+    "REQ-20:simulation=fail",
+    "REQ-21:simulation=fail",
+    "REQ-22:simulation=fail",
+    "REQ-23:simulation=fail",
+    "REQ-24:simulation=fail",
+    "REQ-24:formal=fail",
+    "REQ-25:simulation=fail",
+    "REQ-26:simulation=fail",
+    "REQ-27:simulation=fail",
+    "REQ-28:simulation=fail",
+    "REQ-29:simulation=fail",
+    "REQ-30:simulation=fail",
+    "REQ-30:formal=fail",
+    "REQ-31:simulation=fail",
+    "REQ-31:formal=fail"
+   ],
+   "threshold": [],
+   "pass": false,
+   "why": "requirements without a passing verification of their stated method: REQ-01:simulation=fail, REQ-02:simulation=fail, REQ-03:simulation=fail, REQ-04:simulation=fail, REQ-05:simulation=fail, REQ-06:simulation=fail, REQ-07:simulation=fail, REQ-08:simulation=fail, REQ-09:formal=fail, REQ-09:simulation=fail, REQ-10:formal=fail, REQ-10:simulation=fail (+22 more) (REQ-01:simulation: i2c_bench.test_start_stop_ops failed or missing on seed1; i2c_bench.test_write_ack_nack failed or missing on seed1; i2c_bench.test_busy_and_busy_writes failed or missing on seed1; i2c_bench.test_random_traffic failed or missing on seed1 | REQ-02:simulation: i2c_bench.test_start_stop_ops failed or missing on seed1; i2c_bench.test_random_traffic failed or missing on seed1 | REQ-03:simulation: i2c_bench.test_write_ack_nack failed or missing on seed1; i2c_bench.test_random_traffic failed or missing on seed1 | REQ-04:simulation: i2c_bench.test_write_ack_nack failed or missing on seed1; i2c_bench.test_random_traffic failed or missing on seed1 | REQ-05:simulation: i2c_bench.test_read_ack_nack failed or missing on seed1; i2c_bench.test_random_traffic failed or missing on seed1 | REQ-06:simulation: i2c_bench.test_read_ack_nack failed or missing on seed1; i2c_bench.test_random_traffic failed or missing on seed1). For each, add or fix a test or property that cites it (simulation: a test tagged with the id that passes on every seed; formal: a .sby job tagged with it whose tasks PASS; analysis/hardware: a testplan proof entry naming the flow gate or bring-up step)"
+  },
+  "artefacts_cite_requirements": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "coverage_holes_justified": {
+   "value": "not measured",
+   "threshold": "every hole closed or justified",
+   "pass": true
+  },
+  "waivers_complete": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  },
+  "changed_requirements_reverified": {
+   "value": [],
+   "threshold": [],
+   "pass": true
+  }
+ },
+ "pass": false
+}
