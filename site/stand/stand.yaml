@@ -15,7 +15,7 @@ text:
 judgement:        # the planner's own judgement, shown first on the home page. It is reread whenever a figure in `basis` changes (site/stand.py refuses to build until it is) and at each weekly status.
   reviewed: "2026-12-24"
   question: "Is an end-to-end FPGA service practical?"
-  answer: "Yes, we think, for small to medium designs on boards the agent supports, with an engineer who agrees the requirements and signs off the result. For any request with no engineer, the evidence does not show it."
+  answer: "Plausible, but not shown yet. For small designs on the boards the agent supports, with an engineer who agrees the requirements and signs off the result, we think it is within reach. For any request with no engineer, the evidence does not support it."
   nature: "This is a judgement from the evidence so far, not a measurement."
   for_it:
     - "The whole chain works, from a written request to a bitstream: {r_ok} of {r_total} runs of the fixed set passed every one of the agent's own checks."
@@ -23,9 +23,10 @@ judgement:        # the planner's own judgement, shown first on the home page. I
   against_it:
     - "Building the right thing is the main problem. Of {dev_made} development tasks, {dev_ok} passed the agent's own checks, but only {dev_both} passed those and the independent hidden tests."
     - "Requests can be misread. In the November runs, whenever the agent's checks passed and the hidden tests failed, the agent had read the request differently from the test's author."
+    - "The way of working we have in mind has not been measured: in the runs of the fixed set a model played the customer, and no engineer agreed the requirements or signed off the result."
     - "Larger designs, with several blocks that depend on each other, have not been measured."
     - "The agent has not yet finished a design that needs its own software. Both recorded attempts were stopped by faults in our own tools."
-  would_change_it: "What would change this view: the first score on tasks the agent has never seen, a trial on larger designs, and a finished design with its own software."
+  would_change_it: "What would change this view: the first score on tasks the agent has never seen, runs with an engineer in the loop, a trial on larger designs, and a finished design with its own software."
   basis: {r_ok: 24, r_total: 34, dev_ok: 11, dev_both: 5, dev_made: 16, bu_passed: 1, bu_n: 1, bu_checks_ok: 34, escapes: 6, sw_attempts: 2, rate_sets: 1}
 fixed_set:        # the pre-registered shape of the set; the pilots and the development tasks are counted from committed files, the repeats are checked against queue.txt when present
   repeats: 3
@@ -86,7 +87,7 @@ rows:
     link: {href: "results.html", label: "Results"}
   - id: board
     requirement: "Agent-built bitstreams brought up on a real board"
-    now: "Of the December agent-built designs brought up on the board so far ({bu_n}), {bu_passed} passed: {bu_name}, on {bu_date}. Its bitstream was loaded into the board's volatile memory only, and it passed {bu_checks_ok} of {bu_checks} register-bus checks in {bu_seconds} seconds, with die temperature and supply voltages inside the device's limits. The checks are the agent's own, and the clean memory-test run did {bu_clean_passes} pass where the customer asked for {bu_asked}. An earlier design (November) passed {uart_passed} of {uart_tests} serial-link tests and failed its logic-analyser captures."
+    now: "Of the December agent-built designs brought up on the KR260 so far ({bu_n}), {bu_passed} passed: {bu_name}, on {bu_date}. Its bitstream was loaded into the board's volatile memory only, and it passed {bu_checks_ok} of {bu_checks} register-bus checks in {bu_seconds} seconds, with die temperature and supply voltages inside the device's limits. The checks are the agent's own, and the clean memory-test run did {bu_clean_passes} pass where the customer asked for {bu_asked}. An earlier design (November) passed {uart_passed} of {uart_tests} serial-link tests and failed its logic-analyser captures."
     counts: "The recent runs stop at the stage-9 pause, where a person approves programming the board, so a recent run does not reach hardware by itself. This one was brought up by running the agent's own bring-up command directly at the owner's request, not through the agent's own resume: the resume used up the owner's approval without recording it and re-ran stage 9, a defect recorded for repair. It is one design and one run, so it shows that the path works once and says nothing about a rate. Figures are read from the bring-up record, which holds the cable's last four serial characters only. The earlier design's figure is from its own board record (the SRAM only, with the owner's approval)."
     evidence: [results/341_board_bringup/README.md, results/341_board_bringup/p2_bram_rom_r1/p2_bram_rom_r1_bringup.json, results/f2/agent_luna_05c2_run7_bringup.json]
   - id: hard
