@@ -88,6 +88,7 @@ def redact(tx: str) -> str:
     t2 = re.sub(r"What is the register map: the offset, width, reset value and access.{0,200}?host interface\?", "[register-map question text omitted: private prompt]", t2, flags=re.S)  # found in t1_lfsr_dice r1 by leak_scan (21 Dec)
     t2 = re.sub(r"the request\s+names\s+a\s+host-visible\s+interface\s+but\s+gives\s+no\s+register\s+offsets.{0,120}?never\s+invented", "[register-map reason omitted: private prompt]", t2, flags=re.S)
     t2 = re.sub(r"registers\.map has registers at offsets the answered register map does not list", "[register-map reason wording omitted: private prompt]", t2)  # found in t2_pdm_vu r1 by leak_scan (22 Dec)
+    t2 = re.sub(r"What\s+is\s+the\s+register\s+map\s*\(offset,.{0,160}?start\s+command\s+given\?", "[register-map question text omitted: private prompt]", t2, flags=re.S)  # found in t2_qspi_sfdp r1 of round 2 by leak_scan (24 Dec)
     return t2
 
 

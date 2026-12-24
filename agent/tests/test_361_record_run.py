@@ -133,6 +133,10 @@ def test_recorder_writes_the_grade(tmp_path):
 def test_the_record_itself_is_cut_of_prompt_wording():
     tx = json.dumps({"stop": "failing line: Please confirm the register map (offset 0x0) SCRATCH registers. (0x02)"})     # made-up filler, one of the cut patterns
     assert "Please confirm" not in rec361.redact(tx) and "omitted: private prompt" in rec361.redact(tx)
+    # the wording found in round 2's t2_qspi_sfdp record: a made-up middle in place of the private one, wrapped as a YAML copy wraps it
+    tx = "- question: What is the register map (offset, colour and shoe size of\n    every row), and how is the start command given?\n  answer: 'CTRL: offset 0x00'"
+    out = rec361.redact(tx)
+    assert "shoe size" not in out and "omitted: private prompt" in out and "answer: 'CTRL: offset 0x00'" in out
 
 
 @pytest.mark.parametrize("regressed,needed", [(0, 6), (1, 8), (2, 10)])

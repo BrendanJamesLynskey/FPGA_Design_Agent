@@ -150,6 +150,8 @@ A rate for real customers; a rate under `standard` or `strict`; anything about t
 
 Nothing under `benchmark`, `shell`, `boards`, `tools` or `pilots` changed, nor the grader, so the re-score of round 1 above stands. The correction was made because of a run on a development task of this set, so it is, like the other fixes, development evidence only. The table of differences from round 1 gains this pull request.
 
+**24 December 2026, 05:29, during the restarted round (recorder only).** The leak gate stopped the lanes on the record of `t2_qspi_sfdp` r1, not yet committed: two of its files quoted a private question in a wording the recorder's cut did not cover. One pattern was added to `redact()` in [record_run.py](record_run.py), those two files were cut, the scan then found nothing, and the stopped lane was started again. No outcome field, measure, set or bar changed, nothing was re-run, and the agent commit and prompts pin are as above. Records made before the change were already clean; later ones pass through the same cut.
+
 ## Comparison rules (copied word for word; only the writer's session name is removed from the opening paragraph)
 
 ### 333 comparison rules (FF-a): what the success-rate set can and cannot detect
