@@ -103,7 +103,7 @@ def _run(monkeypatch, area: Path, first_arch: str | None = None, switch: str = "
 
 
 def _why(st):
-    return str(st.get("detail"))[:3000], [(h["n"], h["passed"]) for h in st.get("history", [])], st.get("fails"), st.get("stop")
+    return [h.get("fails") for h in st.get("history", []) if not h["passed"]], str(st.get("detail"))[:3000], [(h["n"], h["passed"]) for h in st.get("history", [])], st.get("fails"), st.get("stop")
 
 
 def test_the_design_that_reuses_a_block_reaches_the_end_of_stage_2(area, monkeypatch):

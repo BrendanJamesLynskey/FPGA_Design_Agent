@@ -1274,7 +1274,8 @@ def stage2_plan(rt: Runtime, state: State) -> dict[str, list[str] | None]:
     d = rt.design
     have = {"model": (d / "model.py").is_file(),
             "tests": bool(list((d / "tests").glob("test_*_rtl.py"))) if (d / "tests").is_dir() else False,
-            "rtl": bool(sources.design_rtl(d))}                # every language: a VHDL design's RTL exists too (brief 153)
+            # every language: a VHDL design's RTL exists too (brief 153); a copied library block is not the design's RTL (brief 386)
+            "rtl": bool([p for p in sources.design_rtl(d) if p.relative_to(d).as_posix() not in reuse_route.copied(d)])}
     owners = dict(state.get("owners") or {})
     if "R2" in getattr(getattr(rt, "cfg", None), "arms", ()) and owners:                 # brief 213: the repair visit is shown what earlier visits tried and why each failed
         from agent.graph.feedback import with_ledger

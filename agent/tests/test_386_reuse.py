@@ -99,6 +99,16 @@ def test_the_copy_is_frozen_for_every_role_and_no_manifest_is_written(tmp_path):
     pol.check_content("rtl/mine.sv", "module mine (input wire a); endmodule\n")
 
 
+def test_copied_blocks_do_not_count_as_the_designs_own_rtl(tmp_path):
+    pytest.importorskip("langgraph")
+    from agent.graph import run as gr
+    d = _design(tmp_path)
+    (d / "rtl" / "rstream.sv").unlink()
+    reuse.apply(d, tmp_path)
+    plan = gr.stage2_plan(SimpleNamespace(design=d, cfg=SimpleNamespace()), {})
+    assert "rtl" in plan and plan["rtl"] is None, "the Designer must still be asked to write the design"
+
+
 def test_a_build_file_that_misses_the_copies_takes_them_in(tmp_path):
     d = _design(tmp_path, sources="d/rtl/rstream.sv")
     rec = reuse.apply(d, tmp_path)

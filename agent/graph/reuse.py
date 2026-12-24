@@ -71,6 +71,11 @@ def approve(rt: Any, n: int, stage_name: str, visit_key: str) -> str | None:
     return None
 
 
+def copied(design: Path) -> set[str]:
+    """The design-relative paths of the copied blocks (empty without the switch)."""
+    return set(reuse.load_record(design).get("files") or {})
+
+
 def install(rt: Any) -> None:
     """Put the frozen-file policy of the design's copies on the session's path jail (or take it off when there are none)."""
     jail = rt.session.jail
