@@ -17,6 +17,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -35,7 +36,19 @@ def wrapper(out: Path, files: Path, ref: Path, records: Path) -> Path:
     return exe
 
 
-def verdict(out: Path, returncode: int, output: str) -> dict:
+def paused_at_approval(runs: Path, since: float) -> bool:
+    """The run record written since ``since`` says the run waits for the owner's approval to program the board (``agent.graph.run.write_paused_record``)."""
+    for f in runs.glob("*/summary.json"):
+        if f.stat().st_mtime >= since:
+            try:
+                if (json.loads(f.read_text()).get("paused") or {}).get("kind") == "hardware approval":
+                    return True
+            except (OSError, ValueError, AttributeError):
+                pass
+    return False
+
+
+def verdict(out: Path, returncode: int, paused: bool) -> dict:
     log = out / "calls.jsonl"
     rows = [json.loads(x) for x in log.read_text().splitlines()] if log.is_file() else []
     stages: dict[str, list[str]] = {}
@@ -45,7 +58,6 @@ def verdict(out: Path, returncode: int, output: str) -> dict:
     faults = [{k: r.get(k) for k in ("role", "stage", "fault")} for r in rows if r.get("fault")]
     failed = [{k: r.get(k) for k in ("role", "stage", "tool", "arg", "out")} for r in rows
               if r.get("kind") == "call" and not r.get("ok") and not r.get("rule")]
-    paused = "awaiting programming approval" in output or '"kind": "review"' in output and "configuration-and-debug" in output
     return {"returncode": returncode, "reached_approval_pause": paused, "calls": sum(r.get("kind") == "call" for r in rows),
             "roles_by_stage": stages, "faults": faults, "tool_errors": failed, "ok": paused and not faults}
 
@@ -65,15 +77,14 @@ def main(argv: list[str] | None = None) -> int:
     wrapper(out, a.files.resolve(), a.ref.resolve(), a.records.resolve())
     env = {**os.environ, "PATH": f"{out / 'bin'}{os.pathsep}{os.environ['PATH']}", "CLAUDE_CODE_OAUTH_TOKEN": "rehearsal-no-token"}
     env.pop("ANTHROPIC_API_KEY", None)
-    lines = []
+    since = time.time() - 1
     with (out / "output.log").open("w") as f:
         p = subprocess.Popen(command, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         for line in p.stdout:
             f.write(line)
             f.flush()
-            lines.append(line)
         p.wait()
-    v = verdict(out, p.returncode, "".join(lines))
+    v = verdict(out, p.returncode, paused_at_approval(Path("runs"), since))
     (out / "verdict.json").write_text(json.dumps(v, indent=1) + "\n")
     print(json.dumps(v, indent=1))
     return 0 if v["ok"] else 1
