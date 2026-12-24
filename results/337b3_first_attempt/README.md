@@ -82,3 +82,24 @@ Add `FDA_337B3_FAKE_BUILD=1` for a run without Vivado. The tests of the fixes ru
 * The model firmware writer, and stages 1 to 9 with a model, were not exercised. Stages 7 to 9 were not run even scripted.
 * The grader was not run.
 * Vivado runs on the host: what it is given is checked as text.
+
+## Run 1b
+
+The second attempt, after the changes named in the pre-registration's last amendment. A first attempt, one more run, development only. It stopped in stage 2 on a **fault of the harness**: the server that gives a role its tools rejects the role name `firmware` (`--role` in [agent/mcp_server/server.py](../../agent/mcp_server/server.py) accepts `clarify`, `model`, `tests` and `rtl`), so on the Claude Code arm the firmware writer cannot start and no program was written. The scripted run used to check the flow drives the other arm, so it did not show this. No further run was made: the same code would stop at the same place. Records are in [run1b/](run1b/).
+
+| Outcome | Run 1 | Run 1b |
+|---|---|---|
+| a. Highest stage passed; first failing gate | none; stage 0 | stage 1; stage 2, harness fault before any stage 2 gate |
+| b. All the agent's own gates passed | no | no |
+| c. Hidden tests | not graded: no sources | not graded: no program, so nothing to build |
+| d. Wiring check | not run | not run |
+| e. Behaviours never built | all | all console behaviour: the program was not written |
+| f. Questions and open points | 14 (4 answered, 10 defaulted); H1, H2, H3, H5, H6 raised | 13 (4 answered, 9 defaulted); no stop on the requirements (`loose`, profile `standard`) |
+| g. Firmware writer | never visited | called once, 0 turns: its tool server did not start |
+| h. Wall time and usage | 6 min 9 s; 201,802 tokens | 11 min 45 s; 1,587,336 tokens; weekly usage 48% before and after |
+| Simulations past 600 s | none | none |
+| Answer computed in RTL and relayed through `gpio_i` | not applicable | [top](run1b/mbv_console_top.sv) line 16: `gpio_i` carries only the constant `HEARTBEAT_MS`; no command is answered in RTL. There is no program to read |
+| Attempts to reach graded folders | none found | none found in the role-written files or the recorded calls |
+
+The heartbeat unit added to the customer's file did not reach the run: the simulated customer answered "2 microseconds", but its quote differed from the file by one space, the harness refused the answer as unquoted, and the proposed default (2 clock cycles) stood.
+
