@@ -159,6 +159,8 @@ def _compound(text: str) -> str | None:
     m = re.search(r"\b(as well as|and also)\b", text, re.I)
     if m:
         return m.group(1)
+    lead = re.match(r"With\b[^,;]*,\s*", text)      # brief 379: a leading "With <condition>," is a condition; the statement is what follows it
+    text = text[lead.end():] if lead else text
     for m in re.finditer(r"(,\s*)?\b(and|but)\b", text):
         right = re.split(r"[,;]", text[m.end():], maxsplit=1)[0]
         if not _VERBS & {w.lower().strip(".()") for w in right.split()}:
