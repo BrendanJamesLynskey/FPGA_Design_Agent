@@ -14,14 +14,29 @@ what grades it by the kernel, and is then graded under a wall-clock limit. The t
 python -m tools.sealed_run.runner prepare --repo <repo> --commit <frozen sha> --tree <run tree>        # a fresh tree for each run
 python -m tools.sealed_run.runner run --repo <repo> --tree <run tree> --task <task folder> --name <name> --repeat 1 \
     --out <records> --work <scratch> --grader-root <checkout with the grader> --grader-shell <frozen shell> \
-    --knowledge <knowledge repo> --prompts-dir <pinned prompts> --cli-dir <pinned CLI> --env-file <file with the access key> \
+    --knowledge <knowledge repo> --prompts-dir <pinned prompts> --cli <saved copy>/claude --cli-sha256 <sha256> --cli-version <version> --env-file <file with the access key> \
     -- --board nexys_a7_100t --review off --requirements loose --verif-level V2 --budget-scale 3.5 \
     --harness claude_code --cc-model claude-sonnet-5-5 --oracle claude_code
 python -m tools.sealed_run.stats <records> --tasks <n>
 ```
 
-`--grader-cmd` replaces the default `benchmark/tools/run_task.py` command (placeholders `{python} {grader_root} {task} {rtl} {json}`).
-The caller takes the heavy-job slot, checks usage and versions, and reads logs; the runner does none of that.
+Before queueing for a slot, run the pre-launch steps alone (no model call, no Vivado):
+
+```bash
+python -m tools.sealed_run.runner preflight --repo <repo> --tree <fresh run tree> --task <task folder> --name <name> --out <records> \
+    --work <scratch> --grader-root <checkout with the grader> --commit <frozen sha> --cli <saved copy>/claude --cli-sha256 <sha256> \
+    --cli-version <version> --usage-cmd <usage command> --usage-stop <percent> --knowledge <knowledge repo> --prompts-dir <pinned prompts>
+```
+
+It checks the commit and that the tree is clean and holds no graded folder, the CLI's hash and version, the prompts against the pin, the usage,
+copies the request and deletes it, checks that the seal reaches nothing forbidden, starts git, the CLI and the docker client under the seal,
+and runs the planted-marker probe. The probe makes no agent runtime (the agent refuses to make one while a graded folder is in its tree). `run` does the same steps
+except the sealed start and the probe (with the pins and usage checked when they are given).
+
+`--grader-cmd` replaces the default `benchmark/tools/run_task.py` command (placeholders `{python} {grader_root} {task} {rtl} {json} {tag}`).
+The caller takes the heavy-job slot first and exports `FDA_HEAVY_SLOT` (the run is refused without it: a tool that finds no held slot would
+write the shared lock file, which the seal refuses), and reads the logs. A run is never repeated over its record: for the one re-run after an
+infrastructure failure, rename the record folder and keep it.
 
 ## What the seal does
 
@@ -30,8 +45,9 @@ The caller takes the heavy-job slot, checks usage and versions, and reads logs; 
 allow-list (`domain.py`): the system's program folders, the user's tools, the run tree, the run's scratch folder, the pinned prompts, the
 knowledge folder without its benchmark parts, and the token file of the CLI. Everything the agent starts inherits it. The run does not start if
 the list would reach the task folder, the grader, the records, the key file, a worktree of the repository or its `.git`. After the run the run
-folder is moved out of the tree, and a tree is used once, so a later run cannot read it. The CLI is started through a small wrapper that
-keeps its temporary files in the run's scratch folder, because `/tmp` is outside the seal.
+folder is moved out of the tree, and a tree is used once, so a later run cannot read it. The CLI is the file given with `--cli`, never a
+`claude` found on PATH: its hash and version are checked before every run, and it is started through a small wrapper, first on PATH, that turns
+auto-updates off and keeps its temporary files in the run's scratch folder, because `/tmp` is outside the seal.
 
 `python -m tools.sealed_run.probe --repo <repo> --tree <run tree> --work <scratch>` plants markers (graded folder, a folder beside the
 worktrees, a branch) and tries to read them with and without the seal. The tool-level probe of the model's own routes is
@@ -40,7 +56,7 @@ worktrees, a branch) and tries to read them with and without the seal. The tool-
 ## Grading and measures
 
 The grader runs outside the seal with a wall-clock limit (default 2400 s). At the limit its process group is killed and the design counts
-as **failed**, `timed_out: true`; read `grader.log`. A grader that wrote no result is `not graded`, not a failure of the design.
+as **failed**, `timed_out: true`; read the simulator logs copied beside the record (`grader.log` is empty then). A grader that wrote no result is `not graded`, not a failure of the design.
 `run_record.json` holds `own_gates` (paused at the programming approval with every gate passing), `hidden_tests`, `both` (those two, timing
 met and a bitstream), and the grader's block.
 

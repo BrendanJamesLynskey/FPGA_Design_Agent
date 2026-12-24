@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 DEFAULT_TIMEOUT_S = 2400
-DEFAULT_GRADER = "{python} {grader_root}/benchmark/tools/run_task.py {task} --rtl {rtl} --json {json}"
+DEFAULT_GRADER = "{python} {grader_root}/benchmark/tools/run_task.py {task} --rtl {rtl} --json {json} --tag {tag}"
 
 
 def argv_of(template: str, **values: str) -> list[str]:
@@ -40,7 +40,7 @@ def grade(argv: list[str], json_out: Path, log: Path, timeout_s: float = DEFAULT
     out = {"timed_out": timed_out, "returncode": rc, "seconds": round(time.monotonic() - t0, 1), "timeout_s": timeout_s,
            "tests": 0, "tests_passed": 0, "log": str(log)}
     if timed_out:
-        return {**out, "grade": "failed", "reason": f"the grader did not finish within {timeout_s} s; read the log"}
+        return {**out, "grade": "failed", "reason": f"the grader did not finish within {timeout_s} s; read the simulator logs"}
     try:
         r = json.loads(json_out.read_text())
     except (OSError, ValueError):

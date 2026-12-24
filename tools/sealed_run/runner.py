@@ -3,8 +3,10 @@
 
     python -m tools.sealed_run.runner prepare --repo REPO --commit SHA --tree DIR        # a fresh tree for each run
     python -m tools.sealed_run.runner run --repo REPO --tree DIR --task TASKDIR --name NAME --repeat K --out DIR --work DIR \\
-        --grader-root DIR [--grader-cmd TEMPLATE] [--grade-timeout 2400] [--knowledge DIR] [--prompts-dir DIR] [--cli-dir DIR]
+        --grader-root DIR [--grader-cmd TEMPLATE] [--grade-timeout 2400] [--knowledge DIR] [--prompts-dir DIR] [--cli FILE --cli-sha256 SHA --cli-version V]
         [--env-file FILE] [--forbid PATH ...] [--allow-ro PATH ...] -- <arguments of `python -m agent run`, after the request>
+    python -m tools.sealed_run.runner preflight (the same options without --repeat and --grader-*, but --grader-root; --commit, --cli, --cli-sha256,
+        --cli-version, --usage-cmd and --usage-stop are required)         # every pre-launch step, the probe, no model call, no Vivado
 
 ``prepare`` makes a run tree: a shallow clone of one commit, without the graded folders and with no other branch. ``run`` copies the request
 (spec.md, and data/ if the task has one) out of the task folder, starts the agent sealed (shim.py, domain.py), moves the run folder out of the
@@ -13,8 +15,10 @@ tree and grades its RTL with the grader given, under a wall-clock limit. The tas
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -27,6 +31,7 @@ from tools.sealed_run import grade as grade_
 from tools.sealed_run import landlock
 
 HERE = Path(__file__).resolve().parent
+PIN = "agent/core/prompts_pin.json"
 #: folders a run tree does not hold
 NOT_IN_TREE = ("benchmark/tasks", "benchmark/pool*", "benchmark/course", "benchmark/v2", "benchmark/drills",
                "benchmark/review", "benchmark/results", "benchmark_private")
@@ -83,7 +88,7 @@ def cli_wrapper(work: Path, cli: Path) -> Path:
     tmp = shlex.quote(str(work / "tmp"))
     f = work / "bin" / "claude"
     f.parent.mkdir(exist_ok=True)
-    f.write_text(f'#!/bin/sh\nTMPDIR={tmp} CLAUDE_CODE_TMPDIR={tmp} XDG_CACHE_HOME={shlex.quote(str(work / "cache"))} exec {shlex.quote(str(cli))} "$@"\n')
+    f.write_text(f'#!/bin/sh\nDISABLE_AUTOUPDATER=1 TMPDIR={tmp} CLAUDE_CODE_TMPDIR={tmp} XDG_CACHE_HOME={shlex.quote(str(work / "cache"))} exec {shlex.quote(str(cli))} "$@"\n')
     f.chmod(0o755)
     return f.parent
 
@@ -135,42 +140,151 @@ def new_run(tree: Path, before: set[str], name: str) -> Path | None:
     return got[-1] if got else None
 
 
+def usage_percent(cmd: str) -> int:
+    """The weekly usage (all models) a usage command prints, as in ``Current week (all models): 41% used``."""
+    r = subprocess.run(shlex.split(cmd), capture_output=True, text=True, timeout=120)
+    m = re.search(r"^Current week \(all models\): (\d+)%", r.stdout, re.M)
+    if not m:
+        raise SystemExit("the usage command gave no readable weekly percentage: no run")
+    return int(m.group(1))
+
+
+def prelaunch(a: argparse.Namespace, work: Path) -> dict:
+    """Every step before a run starts, the same for ``preflight`` and ``run``: the tree (frozen commit, clean, graded folders absent), the pinned
+    prompts, the pinned CLI, usage, the request copy, and the check that the seal does not reach what it must not. No model call, no Vivado."""
+    tree, task = a.tree.resolve(), a.task.resolve()
+    used = [n for n in ("runs", "build") if (tree / n).exists()]
+    if used:
+        raise SystemExit(f"{tree} has been used ({', '.join(used)} exists): each run gets a fresh tree from `prepare`")
+    commit = git(tree, "rev-parse", "HEAD").strip()
+    check_tree(tree, git(a.repo.resolve(), "rev-parse", f"{a.commit}^{{commit}}").strip() if a.commit else None)
+    done = [f"tree at {commit[:9]}, clean, no other ref, graded folders absent"]
+    (work / "tmp").mkdir(parents=True)
+    (work / "cache").mkdir()
+    cli = a.cli.resolve() if a.cli else None                                   # the file given, never a ``claude`` found on PATH
+    if cli:
+        if not (a.cli_sha256 and a.cli_version):
+            raise SystemExit("--cli needs --cli-sha256 and --cli-version")
+        if cli.name != "claude" or not cli.is_file():
+            raise SystemExit(f"{cli}: not a file named claude")
+        if hashlib.sha256(cli.read_bytes()).hexdigest() != a.cli_sha256:
+            raise SystemExit(f"{cli} is not the pinned CLI (SHA-256 differs)")
+        v = subprocess.run([str(cli), "--version"], capture_output=True, text=True, timeout=120,
+                           env={**os.environ, "HOME": str(work / "tmp"), "DISABLE_AUTOUPDATER": "1"}).stdout.strip()
+        if v.split()[:1] != [a.cli_version]:
+            raise SystemExit(f"{cli} reports {v!r}, not {a.cli_version}")
+        done.append("pinned CLI")
+    if a.prompts_dir and (tree / PIN).is_file():
+        want = json.loads((tree / PIN).read_text())["manifest_sha256"]
+        if hashlib.sha256((a.prompts_dir / "MANIFEST.json").read_bytes()).hexdigest() != want:
+            raise SystemExit("the prompts directory is not the one the frozen commit pins")
+        done.append("prompts match the pin")
+    if a.usage_cmd:
+        pct = usage_percent(a.usage_cmd)
+        if a.usage_stop is None or pct >= a.usage_stop:
+            raise SystemExit(f"usage {pct}% is at or above the stop ({a.usage_stop}): no run")
+        done.append(f"usage {pct}% below {a.usage_stop}%")
+    request = copy_request(task, work, a.name)
+    if request.read_bytes() != (task / "spec.md").read_bytes():
+        raise SystemExit("the copy of the request differs from the task's file")
+    ro = [Path(sys.prefix), request.parent, *a.allow_ro]                     # not this checkout: the shim reads its own files before sealing
+    if a.prompts_dir:
+        ro.append(a.prompts_dir.resolve())
+    if cli:
+        ro.append(cli.parent)
+    d = dom_.domain(tree, work, knowledge=a.knowledge, ro=ro, rw=a.allow_rw)
+    forbidden = [task, a.grader_root.resolve(), a.out.resolve(), *dom_.other_checkouts(a.repo.resolve(), tree), *a.forbid]
+    if a.env_file:
+        forbidden.append(a.env_file.resolve())
+        key_from(a.env_file)
+    reach = dom_.overlaps(d, forbidden)
+    if reach:
+        raise SystemExit("the run does not start:\n  " + "\n  ".join(reach))
+    done.append(f"request copied; the seal reaches none of {len(forbidden)} forbidden paths")
+    return {"commit": commit, "cli": cli, "request": request, "domain": d, "done": done}
+
+
+SMOKE = '''
+import shutil, subprocess, sys, tempfile
+d = tempfile.mkdtemp()
+def run(*a):
+    r = subprocess.run(a, capture_output=True, text=True, cwd=d)
+    if r.returncode:
+        sys.exit(" ".join(a[:3]) + ": " + (r.stderr or r.stdout)[-300:])
+run("git", "init", "-q")
+open(d + "/f", "w").write("x")
+run("git", "add", "-A")
+run("git", "-c", "user.name=p", "-c", "user.email=p@invalid", "commit", "-q", "-m", "x")
+if shutil.which("claude"):
+    run("claude", "--version")
+if shutil.which("docker"):
+    run("docker", "version")
+'''
+
+
+def smoke(a: argparse.Namespace, got: dict, work: Path) -> None:
+    """The programs a run starts outside its tool containers work under the seal (git snapshots, the CLI, the docker client): a folder
+    missing from the list shows here and not in the middle of a run."""
+    tree, name = a.tree.resolve(), f"zz_sealed_smoke_{os.getpid()}"
+    env = {**os.environ, "TMPDIR": str(work / "tmp")}
+    if got["cli"]:
+        env["PATH"] = f"{cli_wrapper(work, got['cli'])}{os.pathsep}{env['PATH']}"
+    plan = work / "smoke.json"
+    plan.write_text(json.dumps({"tree": str(tree), **got["domain"], "module": name}))
+    (tree / f"{name}.py").write_text(SMOKE)
+    try:
+        r = subprocess.run([sys.executable, str(HERE / "shim.py"), str(plan), "--"], env=env, capture_output=True, text=True, timeout=300)
+    finally:
+        (tree / f"{name}.py").unlink()
+    if r.returncode:
+        raise SystemExit(f"preflight FAILED: under the seal: {r.stderr[-400:]}")
+
+
+def preflight(a: argparse.Namespace) -> int:
+    """``prelaunch``, then the planted-marker probe, then everything made is removed. Says nothing about the request but that it was copied."""
+    from tools.sealed_run import probe
+    work = a.work.resolve() / f"preflight_{a.name}"
+    if work.exists():
+        raise SystemExit(f"{work} exists")
+    try:
+        got = prelaunch(a, work)
+        smoke(a, got, work)
+        rows = probe.probe(a.repo.resolve(), a.tree.resolve(), work)        # no agent runtime is made, so 374's graded-folder stop is not tripped
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    bad = [r["route"] for r in rows if r["reached"] or r["control"] is False or r.get("sealed_reads_it") is False]
+    if bad:
+        raise SystemExit(f"preflight FAILED: probe: {bad}")
+    check_tree(a.tree.resolve(), got["commit"])
+    for line in [*got["done"], "git, the CLI and the docker client start under the seal", f"probe: {len(rows)} routes, 0 reached, every control worked", "request copy deleted"]:
+        print(f"preflight ok: {line}")
+    return 0
+
+
 def run(a: argparse.Namespace, agent_args: list[str]) -> int:
     tree, task, out = a.tree.resolve(), a.task.resolve(), a.out.resolve()
     record = out / f"{a.name}_r{a.repeat}"
     if record.exists():
         raise SystemExit(f"{record} exists: a run is never repeated over its record")
-    used = [n for n in ("runs", "build") if (tree / n).exists()]
-    if used:
-        raise SystemExit(f"{tree} has been used ({', '.join(used)} exists): each run gets a fresh tree from `prepare`")
-    commit = git(tree, "rev-parse", "HEAD").strip()
-    check_tree(tree)
+    if a.module == "agent" and not a.cli:
+        raise SystemExit("an agent run needs --cli, --cli-sha256 and --cli-version")
+    if a.module == "agent" and not os.path.isfile(os.environ.get("FDA_HEAVY_SLOT", "")):
+        # a tool that finds no held slot writes the shared lock file, which the seal refuses
+        raise SystemExit("take a heavy-job slot first and export FDA_HEAVY_SLOT=<its lock file>")
     grader_root = a.grader_root.resolve()
     work = a.work.resolve() / f"{a.name}_r{a.repeat}"
-    (work / "tmp").mkdir(parents=True)
-    (work / "cache").mkdir()
-    request = copy_request(task, work, a.name)
+    got = prelaunch(a, work)
+    commit, cli, request, d = got["commit"], got["cli"], got["request"], got["domain"]
     hidden = task / "hidden" / "spec.yaml"
     env = {k: v for k, v in os.environ.items() if k != "FDA_ALLOW_GRADED_IN_TREE"}
     env.update(TMPDIR=str(work / "tmp"), XDG_CACHE_HOME=str(work / "cache"), PYTHONPATH=str(tree), FDA_CALL_HINTS=str(work / "call_hints.jsonl"),
-               PYTHONDONTWRITEBYTECODE="1")
-    ro = [Path(sys.prefix), request.parent, *a.allow_ro]                     # not this checkout: the shim reads its own files before sealing
+               PYTHONDONTWRITEBYTECODE="1", DISABLE_AUTOUPDATER="1")
     if a.prompts_dir:
         env["FDA_PROMPTS_DIR"] = str(a.prompts_dir.resolve())
-        ro.append(a.prompts_dir.resolve())
     if a.knowledge:
         env["FDA_KNOWLEDGE"] = str(a.knowledge.resolve())
-    cli = (a.cli_dir.resolve() / "claude") if a.cli_dir else (Path(shutil.which("claude")).resolve() if shutil.which("claude") else None)
     if cli:
         env["PATH"] = f"{cli_wrapper(work, cli)}{os.pathsep}{env['PATH']}"
-        ro.append(cli.parent)
-    d = dom_.domain(tree, work, knowledge=a.knowledge, ro=ro, rw=a.allow_rw)
-    forbidden = [task, grader_root, out, *dom_.other_checkouts(a.repo.resolve(), tree), *a.forbid]
-    if a.env_file:
-        forbidden.append(a.env_file.resolve())
-    reach = dom_.overlaps(d, forbidden)
-    if reach:
-        raise SystemExit("the run does not start:\n  " + "\n  ".join(reach))
     if a.env_file:
         env["FDA_ACCESS_KEY"] = key_from(a.env_file)
     plan = work / "plan.json"
@@ -185,6 +299,7 @@ def run(a: argparse.Namespace, agent_args: list[str]) -> int:
     started = time.strftime("%F %T")
     with (work / "agent.log").open("w") as log:
         rc = subprocess.run(argv, env=env, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL).returncode
+    shutil.rmtree(request.parent, ignore_errors=True)                          # the copy of the request is not kept
     found = new_run(tree, before, a.name)
     record.mkdir(parents=True)
     shutil.copyfile(work / "agent.log", record / "agent.log")
@@ -200,9 +315,11 @@ def run(a: argparse.Namespace, agent_args: list[str]) -> int:
     design = kept / a.name
     if (design / "rtl").is_dir():
         values = {"python": sys.executable, "grader_root": str(grader_root), "task": str(task), "rtl": str(design / "rtl"),
-                  "json": str(record / "grader_score.json")}
+                  "json": str(record / "grader_score.json"), "tag": f"{a.name}_r{a.repeat}"}
         genv = {"FDA_GRADER_SHELL": str(a.grader_shell.resolve())} if a.grader_shell else {}
         g = grade_.grade(grade_.argv_of(a.grader_cmd, **values), record / "grader_score.json", record / "grader.log", a.grade_timeout, genv)
+        for f in sorted((grader_root / "build" / "bench_sim").glob(f"{task.name}__{a.name}_r{a.repeat}__*/*.log")):
+            shutil.copyfile(f, record / f"grader_{f.name}")                     # the simulator's own logs: a time-out leaves grader.log empty
     else:
         g = {"grade": "failed", "tests": 0, "tests_passed": 0, "timed_out": False, "design_fault": "the run wrote no rtl/"}
     rec.update(run_id=found.name, grader=g, **outcomes(kept, design, g))
@@ -220,26 +337,33 @@ def main(argv: list[str] | None = None) -> int:
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("prepare")
     r = sub.add_parser("run")
-    for s in (p, r):
+    q = sub.add_parser("preflight")
+    for s in (p, r, q):
         s.add_argument("--repo", type=Path, required=True, help="the repository the frozen commit and the other worktrees belong to")
         s.add_argument("--tree", type=Path, required=True)
     p.add_argument("--commit", required=True)
-    r.add_argument("--task", type=Path, required=True)
-    r.add_argument("--name", required=True)
+    for s in (r, q):
+        s.add_argument("--task", type=Path, required=True)
+        s.add_argument("--name", required=True)
+        s.add_argument("--out", type=Path, required=True)
+        s.add_argument("--work", type=Path, required=True)
+        s.add_argument("--grader-root", type=Path, required=True, help="a checkout that holds the grader, outside the run tree")
+        s.add_argument("--commit", required=s is q, help="the frozen commit the tree must be on")
+        s.add_argument("--cli", type=Path, required=s is q, help="the pinned claude binary; a claude on PATH is never used")
+        s.add_argument("--cli-sha256", required=s is q)
+        s.add_argument("--cli-version", required=s is q)
+        s.add_argument("--usage-cmd", required=s is q, help="a command that prints the plan's usage")
+        s.add_argument("--usage-stop", type=int, required=s is q, help="no run at or above this weekly percentage")
+        s.add_argument("--knowledge", type=Path)
+        s.add_argument("--prompts-dir", type=Path)
+        s.add_argument("--env-file", type=Path, help="holds FDA_ACCESS_KEY; passed in the environment, never copied into the tree")
+        s.add_argument("--forbid", type=Path, action="append", default=[], help="a further path the run must not reach (repeatable)")
+        s.add_argument("--allow-ro", type=Path, action="append", default=[])
+        s.add_argument("--allow-rw", type=Path, action="append", default=[])
     r.add_argument("--repeat", type=int, required=True)
-    r.add_argument("--out", type=Path, required=True)
-    r.add_argument("--work", type=Path, required=True)
-    r.add_argument("--grader-root", type=Path, required=True, help="a checkout that holds the grader, outside the run tree")
     r.add_argument("--grader-cmd", default=grade_.DEFAULT_GRADER)
     r.add_argument("--grader-shell", type=Path)
     r.add_argument("--grade-timeout", type=float, default=grade_.DEFAULT_TIMEOUT_S)
-    r.add_argument("--knowledge", type=Path)
-    r.add_argument("--prompts-dir", type=Path)
-    r.add_argument("--cli-dir", type=Path)
-    r.add_argument("--env-file", type=Path, help="holds FDA_ACCESS_KEY; passed in the environment, never copied into the tree")
-    r.add_argument("--forbid", type=Path, action="append", default=[], help="a further path the run must not reach (repeatable)")
-    r.add_argument("--allow-ro", type=Path, action="append", default=[])
-    r.add_argument("--allow-rw", type=Path, action="append", default=[])
     r.add_argument("--module", default="agent", help="the module the sealed process runs (tests use a scripted stand-in)")
     a = ap.parse_args(argv)
     if a.cmd == "prepare":
@@ -247,7 +371,7 @@ def main(argv: list[str] | None = None) -> int:
         return 0
     if landlock.abi() < landlock.MIN_ABI:
         raise SystemExit("this kernel has no usable Landlock: the run cannot be sealed")
-    return run(a, rest)
+    return preflight(a) if a.cmd == "preflight" else run(a, rest)
 
 
 if __name__ == "__main__":

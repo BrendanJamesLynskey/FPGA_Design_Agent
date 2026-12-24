@@ -1,6 +1,7 @@
 """Brief 385: the sealed run's statistics, grader time limit, run tree, domain, seal and runner. No simulator, no model, no key."""
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import subprocess
@@ -219,3 +220,46 @@ def test_key_is_read_from_a_file_and_the_outcomes_follow_brief_361(tmp_path):
     o = runner.outcomes(run, run / "n", {"grade": "failed", "tests": 2, "tests_passed": 1})
     assert (o["own_gates"], o["both"]) == (True, False)
     assert runner.outcomes(run, run / "n", {"grade": "not graded", "tests": 0, "tests_passed": 0})["both"] is None
+
+
+@sealed
+def test_preflight_does_every_step_and_leaves_nothing(tmp_path, capsys):
+    repo, commit = _repo(tmp_path)
+    tree = tmp_path / "tree"
+    runner.prepare(repo, commit, tree)
+    task = tmp_path / "set" / "task"
+    task.mkdir(parents=True)
+    (task / "spec.md").write_text("zzREQUEST\n")
+    cli = tmp_path / "cli"
+    cli.mkdir()
+    (cli / "claude").write_text("#!/bin/sh\necho '9.9.9 (stand-in)'\n")
+    (cli / "claude").chmod(0o755)
+    usage = tmp_path / "usage.sh"
+    usage.write_text("echo 'Current week (all models): 41% used'\n")
+    args = ["preflight", "--repo", str(repo), "--tree", str(tree), "--task", str(task), "--name", "n", "--out", str(tmp_path / "out"),
+            "--work", str(tmp_path / "work"), "--grader-root", str(tmp_path / "grading"), "--commit", commit, "--cli", str(cli / "claude"),
+            "--cli-sha256", hashlib.sha256((cli / "claude").read_bytes()).hexdigest(), "--cli-version", "9.9.9",
+            "--usage-cmd", f"sh {usage}", "--usage-stop", "90"]
+    assert runner.main(args) == 0
+    out = capsys.readouterr().out
+    assert "probe: 17 routes, 0 reached" in out and "zzREQUEST" not in out
+    assert not list((tmp_path / "work").rglob("spec.md")) and not (tree / "runs").exists()
+    for change, match in ((("--usage-stop", "41"), "at or above"), (("--cli-version", "1.0.0"), "not 1.0.0"), (("--cli-sha256", "0" * 64), "pinned CLI")):
+        bad = list(args)
+        bad[bad.index(change[0]) + 1] = change[1]
+        with pytest.raises(SystemExit, match=match):
+            runner.main(bad)
+    (tree / "benchmark" / "tasks").mkdir()
+    with pytest.raises(SystemExit, match="benchmark/tasks exists"):
+        runner.main(args)
+
+
+@sealed
+def test_an_agent_run_needs_a_pinned_cli_and_a_held_slot(tmp_path, monkeypatch):
+    monkeypatch.delenv("FDA_HEAVY_SLOT", raising=False)
+    args = ["run", "--repo", str(tmp_path), "--tree", str(tmp_path / "tree"), "--task", str(tmp_path), "--name", "n", "--repeat", "1",
+                     "--out", str(tmp_path / "out"), "--work", str(tmp_path / "work"), "--grader-root", str(tmp_path)]
+    with pytest.raises(SystemExit, match="needs --cli"):                        # whatever claude is on PATH
+        runner.main(args)
+    with pytest.raises(SystemExit, match="heavy-job slot"):
+        runner.main([*args, "--cli", str(tmp_path / "claude")])

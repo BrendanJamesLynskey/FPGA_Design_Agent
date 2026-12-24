@@ -141,9 +141,11 @@ def test_a_hidden_test_that_never_ends_is_a_time_out(tmp_path):
     (task / "hidden" / "acceptance.py").write_text(NEVER)
     (task / "rtl" / "zz_never.sv").write_text("module zz_never (input wire clk, output reg q);\n  initial q = 1'b0;\nendmodule\n")
     argv = grade.argv_of(grade.DEFAULT_GRADER, python=sys.executable, grader_root=str(ROOT), task=str(task), rtl=str(task / "rtl"),
-                         json=str(tmp_path / "score.json"))
+                         json=str(tmp_path / "score.json"), tag="ref")
     try:
         g = grade.grade(argv, tmp_path / "score.json", tmp_path / "grader.log", timeout_s=45)
+        sim = (ROOT / "build" / "bench_sim" / f"{task.name}__ref__icarus" / "sim.log").read_text()
+        assert "waits_for_an_edge_that_never_comes" in sim                      # it was waiting in the simulation, not in the build
     finally:
         shutil.rmtree(ROOT / "build" / "bench_sim" / f"{task.name}__ref__icarus", ignore_errors=True)
     print("NEVER-ENDING", g)
