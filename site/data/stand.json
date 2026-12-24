@@ -2,7 +2,8 @@
  "check": {
   "dates": [
    "2026-12-21",
-   "2026-12-23"
+   "2026-12-23",
+   "2026-12-24"
   ],
   "runs": [
    {
@@ -387,6 +388,7 @@
    "dev_both": 5,
    "dev_made": 16,
    "dev_ok": 11,
+   "escapes": 6,
    "held_first": 14,
    "held_n": 8,
    "held_v2": 10,
@@ -405,6 +407,8 @@
    "r_ok": 24,
    "r_repeats": 3,
    "r_total": 34,
+   "rate_sets": 1,
+   "sw_attempts": 2,
    "sw_pass": 15,
    "sw_tests": 15,
    "t45_records": 0,
@@ -413,6 +417,23 @@
   }
  },
  "content": {
+  "judgement": {
+   "against_it": [
+    "Building the right thing is the main problem. Of 16 development tasks, 11 passed the agent's own checks, but only 5 passed those and the independent hidden tests.",
+    "Requests can be misread. In the November runs, whenever the agent's checks passed and the hidden tests failed, the agent had read the request differently from the test's author.",
+    "Larger designs, with several blocks that depend on each other, have not been measured.",
+    "The agent has not yet finished a design that needs its own software. Both recorded attempts were stopped by faults in our own tools."
+   ],
+   "answer": "Yes, we think, for small to medium designs on boards the agent supports, with an engineer who agrees the requirements and signs off the result. For any request with no engineer, the evidence does not show it.",
+   "for_it": [
+    "The whole chain works, from a written request to a bitstream: 24 of 34 runs of the fixed set passed every one of the agent's own checks.",
+    "It has reached hardware: in December an agent-built design passed 34 of 34 of the agent's own checks on a real board. One design shows that the path works, not how often."
+   ],
+   "nature": "This is a judgement from the evidence so far, not a measurement.",
+   "question": "Is an end-to-end FPGA service practical?",
+   "reviewed": "24 December 2026",
+   "would_change_it": "What would change this view: the first score on tasks the agent has never seen, a trial on larger designs, and a finished design with its own software."
+  },
   "rows": [
    {
     "as_of": "23 December 2026",
@@ -518,9 +539,13 @@
     "requirement": "Hard designs"
    },
    {
-    "as_of": "23 December 2026",
-    "counts": "Software written by the agent would count here: a recorded agent run that produced firmware, a driver or host code and had it checked. The reference design was built to check the task itself and is not agent output.",
+    "as_of": "24 December 2026",
+    "counts": "Software written by the agent would count here: a recorded agent run that produced firmware, a driver or host code and had it checked. The reference design was built to check the task itself and is not agent output. The first attempt stopped while the requirements were being settled; in the second, the part that gives the firmware writer its tools could not start.",
     "evidence": [
+     {
+      "path": "results/337b3_first_attempt/README.md",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/337b3_first_attempt/README.md"
+     },
      {
       "path": "results/337_mbv_console/README.md",
       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/337_mbv_console/README.md"
@@ -532,7 +557,7 @@
     ],
     "id": "software",
     "link": null,
-    "now": "Not yet by the agent. A first software task, a UART console on a MicroBlaze V soft processor, now has its specification, tests, seeded faults and a reference design built from source, which passes 15 of 15 tests in simulation. The agent has not been run on it and no board was used.",
+    "now": "Not yet by the agent. The first software task is a UART console on a MicroBlaze V soft processor; a reference design built from source passes 15 of 15 tests in simulation. The agent has been tried on it 2 times, and faults in our own tools stopped each attempt before any program was written. No board was used.",
     "requirement": "Software the agent writes: firmware, drivers, host code"
    }
   ],

@@ -12,6 +12,21 @@ text:
   set333_both: "A second, stricter measure for the development tasks was also fixed before the first run: the run's own gates passed, the benchmark's hidden tests passed, timing was met and a bitstream was made. {dev_both} of {dev_made} did ({both_lo} to {both_hi} percent, {r_level} percent Wilson interval). These are development tasks, not held-out ones, and the pilots are run {r_repeats} times each while each benchmark task is run once."
   set333_faults: "Two scoring faults are disclosed, and the counts above are left as they were recorded. One run (t2_qspi_sfdp) was not graded, because the grader and the design each supplied a module of the same name; with the duplicate removed on a copy, its hidden tests pass. One run (t1_bcd_updown) reached the stage-9 pause with its hidden tests passing and is still counted as not successful, because a gate was recorded as failed on its last visit."
   set333_none: "No run of the fixed set is recorded on the main branch yet. The runs are being made; their records appear here when they are merged."
+judgement:        # the planner's own judgement, shown first on the home page. It is reread whenever a figure in `basis` changes (site/stand.py refuses to build until it is) and at each weekly status.
+  reviewed: "2026-12-24"
+  question: "Is an end-to-end FPGA service practical?"
+  answer: "Yes, we think, for small to medium designs on boards the agent supports, with an engineer who agrees the requirements and signs off the result. For any request with no engineer, the evidence does not show it."
+  nature: "This is a judgement from the evidence so far, not a measurement."
+  for_it:
+    - "The whole chain works, from a written request to a bitstream: {r_ok} of {r_total} runs of the fixed set passed every one of the agent's own checks."
+    - "It has reached hardware: in December an agent-built design passed {bu_checks_ok} of {bu_checks} of the agent's own checks on a real board. One design shows that the path works, not how often."
+  against_it:
+    - "Building the right thing is the main problem. Of {dev_made} development tasks, {dev_ok} passed the agent's own checks, but only {dev_both} passed those and the independent hidden tests."
+    - "Requests can be misread. In the November runs, whenever the agent's checks passed and the hidden tests failed, the agent had read the request differently from the test's author."
+    - "Larger designs, with several blocks that depend on each other, have not been measured."
+    - "The agent has not yet finished a design that needs its own software. Both recorded attempts were stopped by faults in our own tools."
+  would_change_it: "What would change this view: the first score on tasks the agent has never seen, a trial on larger designs, and a finished design with its own software."
+  basis: {r_ok: 24, r_total: 34, dev_ok: 11, dev_both: 5, dev_made: 16, bu_passed: 1, bu_n: 1, bu_checks_ok: 34, escapes: 6, sw_attempts: 2, rate_sets: 1}
 fixed_set:        # the pre-registered shape of the set; the pilots and the development tasks are counted from committed files, the repeats are checked against queue.txt when present
   repeats: 3
 values:
@@ -36,10 +51,12 @@ values:
   bu_clean_passes: {source: site/data/board.json, expr: 'get:agent_bringups.last.clean_march_passes'}
   bu_asked: {source: results/341_board_bringup/README.md, expr: 're:not the (\d+) that REQ-15'}
   bu_seconds: {source: site/data/board.json, expr: 'get:agent_bringups.last.seconds'}
+  escapes: {source: site/data/dev.json, expr: 'get:escapes'}
 claims:           # text that must still be in the named file for a row's "not yet" wording to stand
   - {id: fault_qspi, source: results/333_rate_baseline/README.md, contains: "`t2_qspi_sfdp` r1 was not graded"}
   - {id: fault_bcd, source: results/333_rate_baseline/README.md, contains: "`t1_bcd_updown` r1 reached the pause with all hidden tests passing"}
-  - {id: sw_not_run, source: results/337_mbv_console/README.md, contains: "The agent was not run on it and no board was used"}
+  - {id: sw_first, source: results/337b3_first_attempt/README.md, contains: "The run stopped at stage 0: nothing was designed"}
+  - {id: sw_second, source: results/337b3_first_attempt/README.md, contains: "the firmware writer cannot start and no program was written"}
   - {id: board_run, source: results/341_board_bringup/README.md, contains: "was brought up on the board on 21 December 2026"}
   - {id: board_hand_run, source: results/341_board_bringup/README.md, contains: "not through the agent's own resume"}
   - {id: board_agent_date, source: results/f2/agent_luna_05c2_run7_bringup.json, contains: "owner-approved 2026-11-02"}
@@ -81,7 +98,7 @@ rows:
     link: {href: "results.html#set333", label: "The fixed set, run by run"}
   - id: software
     requirement: "Software the agent writes: firmware, drivers, host code"
-    now: "Not yet by the agent. A first software task, a UART console on a MicroBlaze V soft processor, now has its specification, tests, seeded faults and a reference design built from source, which passes {sw_pass} of {sw_tests} tests in simulation. The agent has not been run on it and no board was used."
-    counts: "Software written by the agent would count here: a recorded agent run that produced firmware, a driver or host code and had it checked. The reference design was built to check the task itself and is not agent output."
-    evidence: [results/337_mbv_console/README.md, docs/status.md]
-    as_of: "2026-12-23"
+    now: "Not yet by the agent. The first software task is a UART console on a MicroBlaze V soft processor; a reference design built from source passes {sw_pass} of {sw_tests} tests in simulation. The agent has been tried on it {sw_attempts} times, and faults in our own tools stopped each attempt before any program was written. No board was used."
+    counts: "Software written by the agent would count here: a recorded agent run that produced firmware, a driver or host code and had it checked. The reference design was built to check the task itself and is not agent output. The first attempt stopped while the requirements were being settled; in the second, the part that gives the firmware writer its tools could not start."
+    evidence: [results/337b3_first_attempt/README.md, results/337_mbv_console/README.md, docs/status.md]
+    as_of: "2026-12-24"

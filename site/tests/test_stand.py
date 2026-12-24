@@ -154,3 +154,27 @@ def test_the_stricter_measure_and_the_scoring_faults_are_shown_with_the_rate():
     res = (SITE / "public" / "results.html").read_text()
     assert 'id="set333-both"' in res and "t2_qspi_sfdp" in res and "Two scoring faults" in res
     assert "in progress" not in res.split('<h2 id="set333">')[0]
+
+
+def test_the_judgement_is_dated_first_on_the_page_and_reads_its_figures():
+    d = stand.build()
+    J = d["content"]["judgement"]
+    v = d["check"]["values"]
+    assert J["reviewed"] == stand.long_date(_y()["judgement"]["reviewed"])
+    assert f'{v["r_ok"]} of {v["r_total"]}' in J["for_it"][0] and f'only {v["dev_both"]} passed' in J["against_it"][0]
+    h = stand_html(d)
+    assert h.index('id="judgement"') < h.index('id="stand"') and "not a measurement" in h and J["reviewed"] in h
+
+
+def test_the_judgement_stops_the_build_when_its_evidence_has_moved():
+    y, v = _y(), stand.build()["check"]["values"]
+    stand.judgement(y["judgement"], v)
+    for k in y["judgement"]["basis"]:
+        with pytest.raises(stand.ContractError, match="reread it"):
+            stand.judgement(y["judgement"], {**v, k: v[k] + 1})
+
+
+def test_the_judgement_holds_no_typed_figure():
+    j = {k: v for k, v in _y()["judgement"].items() if k not in ("basis", "reviewed")}
+    for s in _strings(j):
+        stand._fill("judgement", s, {k: 1 for k in re.findall(r"\{(\w+)\}", s)})
