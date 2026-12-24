@@ -76,3 +76,13 @@ One simulation of the scripted run's bench (about 52 ms of simulated time) on th
 **`HEARTBEAT_MS` is left as it is.** If the harness renames the customer's parameter, that is a fault of the agent system and counts as one. The hidden tests it affects are reported separately, and the score is not adjusted.
 
 This replaces the last sentence of "Wall time, known before the run". Nothing else changes.
+
+## Amendment of 24 December 2026, 07:25, before the first live model call
+
+**Code:** commit `821fbfa763b0c0e4079e2964bf7fcdb1c40da351` of this branch. In a `--soc on` run host tools see only the design.
+
+**The tree the agent runs from** is a separate worktree (`_worktrees/337b3-run`, detached at that commit) with a sparse checkout that leaves out the graded folders: `hidden`, `ref`, `tests`, `faults` and `cheats` of the pilot, `results/337*`, every `hidden` folder, the `tests` and `ref` folders of the benchmark tasks, and `benchmark/pool`. The command is the one above, run from there.
+
+**The customer's file** is a copy in a folder of mode 700 with a random name outside every worktree (nothing is read beside it: the pilot has no `bench.yaml`). It is deleted when stage 0 has ended; the run keeps what it read in the process. Grading is done afterwards from the branch's ordinary worktree.
+
+Nothing else changes.
