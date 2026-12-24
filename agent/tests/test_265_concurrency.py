@@ -355,7 +355,8 @@ def test_bus_tool_over_the_real_mcp_server_process(wd) -> None:
     key = os.environ.get("FDA_ACCESS_KEY") or access.read_dotenv(access.ENV_FILE)
     if access.load_entries(None) is not None and not key:
         _pytest.skip("access gate armed and no FDA_ACCESS_KEY here")
-    env = {**get_default_environment(), **({"FDA_ACCESS_KEY": key} if key else {})}
+    env = {**get_default_environment(), **({"FDA_ACCESS_KEY": key} if key else {}),
+           **{k: v for k, v in os.environ.items() if k == "FDA_ALLOW_HOST_SANDBOX"}}      # brief 374: without the image the server stops
     (wd / "rtl").mkdir(exist_ok=True)
     (wd / "rtl" / "top.sv").write_text(RTL)
 
