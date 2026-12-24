@@ -1,0 +1,227 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want to scroll a short message across the Nexys A7-100T's eight 7-segment digits, with full control of every segment (it is for odd symbols and letters, not numbers).",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-02",
+   "text": "The message is up to 16 characters, and each character is a raw segment pattern I write myself: one byte per",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "character, bit 0 = segment a through bit 6 = segment g, bit 7 = the decimal point, 1 = lit.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-04",
+   "text": "No character decoding of any kind in the FPGA.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-05",
+   "text": "The message buffer sits at window offsets 0x10 to 0x1F of the test shell.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "A length register (1 to 16) says how much of the buffer is the message. The digits show an 8-character window",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "onto the message, which wraps round continuously (a message shorter than 8 just repeats).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "When scrolling is on, the window moves by one character every so often (a parameter, in clocks); a direction",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "bit chooses which way.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-10",
+   "text": "I also want to read and set the current scroll position.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-11",
+   "text": "A brightness setting from 0 to 7 that dims the whole display by shortening how long each digit is lit.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "Design ID \"MARQ\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "Test hooks: top module `t2_sevenseg_marquee_top`, ports named as in the board's master XDC (`CA`..`CG`, `DP`, `AN`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `SCROLL_CYCLES` (clocks between scroll steps) and `REFRESH_BITS` (each digit's time slot is 2^REFRESH_BITS clocks) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "CTRL: offset 0x00, RW, reset 0: [0] SCROLL, [1] DIR (0 = POS increases); [31:2] read 0 LENGTH: offset 0x01, RW, reset 8: [4:0] 1..16; [31:5] read 0 POS: offset 0x02, RW, reset 0: [3:0] index of the message byte on the leftmost digit; [31:4] read 0 DIM: offset 0x03, RW, reset 7: [2:0] brightness 0..7; [31:3] read 0 MSG0: offset 0x10, RW, reset 0: [7:0] raw segment byte of message character 0; MSG1-MSG15 at 0x11-0x1F the same; [31:8] read 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x04-0x0F and 0x20-0x7F read 0; writes to them are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "Yes for the top module: it is t2_sevenseg_marquee_top.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "The specification does not settle file names or the rtl/ directory layout, so that part is not specified.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-17",
+   "text": "The proposed defaults are not correct for SCROLL_CYCLES and REFRESH_BITS.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "The spec gives SCROLL_CYCLES = 25000000 (0.25 s a step) and REFRESH_BITS = 17 (1.31 ms a digit slot, 10.5 ms for all eight).",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "CLKS_PER_BIT = 868 matches the spec.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "TIMEOUT_CYCLES = 100000 in the spec; the spec does not reference a shell default for it.",
+   "source": "answer q4",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-21",
+   "text": "Digit 7 (leftmost, AN[7]) shows MSG[POS].",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "Digit k shows MSG[(POS + 7 - k) mod LENGTH], so digit 0 (rightmost, AN[0]) shows MSG[(POS + 7) mod LENGTH].",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "DIR = 0 increments POS, which the spec describes as text moving left.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "DIR = 1 decrements POS (mod LENGTH).",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-25",
+   "text": "The spec does not explicitly say DIR = 1 moves the text right, so that part of the proposed default is not confirmed.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-26",
+   "text": "The register is named DIM, not BRIGHTNESS.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "DIM is the brightness field, [2:0], range 0..7.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-28",
+   "text": "Each digit's AN[k] is low for the first (DIM + 1) * 2^(REFRESH_BITS - 3) clocks of its slot, so the lit fraction is (DIM + 1)/8 of the slot.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-29",
+   "text": "DIM = 0 gives 1/8 lit, the dimmest setting, not off.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-30",
+   "text": "DIM = 7 lights the whole slot.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-31",
+   "text": "The proposed default is consistent with the spec.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-32",
+   "text": "A write of LENGTH 0 or above 16 is ignored, which matches the proposed default.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-33",
+   "text": "A write to POS with a value >= LENGTH is also ignored; POS is not reduced modulo LENGTH, so the proposed default is wrong for POS.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-34",
+   "text": "Scrolling is off at reset: CTRL resets to 0, so SCROLL (bit 0) is 0.",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-35",
+   "text": "The spec does not state any limit on the number of scroll steps.",
+   "source": "answer q8",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-36",
+   "text": "It says POS steps each SCROLL_CYCLES while CTRL.SCROLL = 1, with no stop condition.",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-37",
+   "text": "The name SCROLL_EN does not appear in the spec; the control bit is CTRL.SCROLL.",
+   "source": "answer q8",
+   "kind": "requirement"
+  }
+ ]
+}

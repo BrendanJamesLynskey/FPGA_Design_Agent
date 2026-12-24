@@ -1,0 +1,465 @@
+name: t2_sevenseg_marquee
+title: Scrolling raw-segment message on the eight 7-segment digits
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t2_sevenseg_marquee_top
+clocks:
+- name: CLK100MHZ
+  port: CLK100MHZ
+  frequency_mhz: 100
+  period_ns: 10
+reset:
+  name: CPU_RESETN
+  port: CPU_RESETN
+  polarity: active_low
+  synchronous: true
+  note: board button, synchronised to CLK100MHZ inside the design; clears registers
+    to the map values and the message buffer to 0x00
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 100000
+  BUILD_STAMP: 0
+  DESIGN_ID: MARQ
+  SCROLL_CYCLES: 25000000
+  REFRESH_BITS: 17
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: clock
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: reset button
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: USB-UART receive (host to FPGA)
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: USB-UART transmit (FPGA to host)
+- name: CA
+  direction: output
+  width: 1
+  board_pin_role: segment a cathode, active low
+- name: CB
+  direction: output
+  width: 1
+  board_pin_role: segment b cathode, active low
+- name: CC
+  direction: output
+  width: 1
+  board_pin_role: segment c cathode, active low
+- name: CD
+  direction: output
+  width: 1
+  board_pin_role: segment d cathode, active low
+- name: CE
+  direction: output
+  width: 1
+  board_pin_role: segment e cathode, active low
+- name: CF
+  direction: output
+  width: 1
+  board_pin_role: segment f cathode, active low
+- name: CG
+  direction: output
+  width: 1
+  board_pin_role: segment g cathode, active low
+- name: DP
+  direction: output
+  width: 1
+  board_pin_role: decimal point cathode, active low
+- name: AN
+  direction: output
+  width: 8
+  board_pin_role: digit enables, active low, AN[7] leftmost, AN[0] rightmost
+behaviour:
+  message:
+  - The buffer holds 16 bytes at window offsets 0x10 to 0x1F of the test shell, one
+    raw segment pattern per character.
+  - Bit 0 is segment a through bit 6 segment g, bit 7 is the decimal point, 1 means
+    lit.
+  - No character decoding exists, the byte is driven to the segments unchanged (inverted
+    only for the active-low pins).
+  - LENGTH (1 to 16) says how many buffer bytes form the message, the message wraps
+    round continuously, so a message shorter than 8 repeats.
+  - A write of LENGTH 0 or above 16 is ignored.
+  window:
+  - Digit 7 (leftmost, AN[7]) shows MSG[POS].
+  - Digit k shows MSG[(POS + 7 - k) mod LENGTH], so digit 0 (rightmost, AN[0]) shows
+    MSG[(POS + 7) mod LENGTH].
+  - POS can be read and written through the shell.
+  - A write to POS with a value >= LENGTH is ignored, POS is not reduced modulo LENGTH.
+  scrolling:
+  - Scrolling is off at reset, CTRL resets to 0.
+  - When CTRL.SCROLL is 1, POS changes by one every SCROLL_CYCLES clocks, with no
+    stop condition.
+  - DIR = 0 increments POS (text moves left), DIR = 1 decrements POS (mod LENGTH).
+  - When CTRL.SCROLL is 0, POS holds.
+  display:
+  - One digit is enabled at a time, each for a slot of 2^REFRESH_BITS clocks, cycling
+    over all eight digits.
+  - AN[k] is low for the first (DIM + 1) * 2^(REFRESH_BITS - 3) clocks of its slot,
+    so the lit fraction is (DIM + 1)/8 of the slot.
+  - DIM = 0 gives 1/8 lit, DIM = 7 lights the whole slot.
+  - In the rest of the slot all digits are off.
+registers:
+  map:
+  - offset: 0
+    name: CTRL
+    access: RW
+    reset: 0
+    bits: '[0] SCROLL, [1] DIR (0 = POS increases); [31:2] read 0'
+  - offset: 1
+    name: LENGTH
+    access: RW
+    reset: 8
+    bits: '[4:0] 1..16; [31:5] read 0'
+  - offset: 2
+    name: POS
+    access: RW
+    reset: 0
+    bits: '[3:0] index of the message byte on the leftmost digit; [31:4] read 0'
+  - offset: 3
+    name: DIM
+    access: RW
+    reset: 7
+    bits: '[2:0] brightness 0..7; [31:3] read 0'
+  - offset: 16
+    name: MSG0
+    access: RW
+    reset: 0
+    bits: '[7:0] raw segment byte of message character 0; MSG1-MSG15 at 0x11-0x1F
+      the same; [31:8] read 0'
+timing:
+  scroll_step_cycles: SCROLL_CYCLES clocks of CLK100MHZ between steps (25000000 =
+    0.25 s)
+  digit_slot_cycles: 2^REFRESH_BITS clocks of CLK100MHZ per digit (131072 = 1.31 ms)
+  latency:
+    register_write_to_display: a written value shows from the next digit slot onward
+      (proposed)
+resources_expected:
+  luts: under 500
+  ffs: under 400
+  bram: 0
+  dsp: 0
+requirements:
+- id: REQ-01
+  text: The message buffer holds 16 bytes at window offsets 0x10 to 0x1F of the test
+    shell.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-02
+  - CUST-05
+  - CUST-14
+- id: REQ-02
+  text: Each buffer byte drives the segments unchanged with bit 0 = segment a through
+    bit 6 = segment g and bit 7 = DP, 1 = lit.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-02
+- id: REQ-03
+  text: Digit k shows MSG[(POS + 7 - k) mod LENGTH] for LENGTH 1 to 16.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-06
+  - CUST-07
+  - CUST-22
+- id: REQ-04
+  text: Digit 7 (leftmost, AN[7]) shows MSG[POS].
+  proof:
+  - simulation
+  from:
+  - CUST-21
+- id: REQ-05
+  text: With LENGTH below 8 the message repeats across the eight digits.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+- id: REQ-06
+  text: With CTRL.SCROLL = 1 POS moves by one every SCROLL_CYCLES clocks with no stop
+    condition.
+  proof:
+  - simulation
+  from:
+  - CUST-08
+  - CUST-36
+  - CUST-37
+- id: REQ-07
+  text: DIR = 0 increments POS per step.
+  proof:
+  - simulation
+  from:
+  - CUST-08
+  - CUST-23
+- id: REQ-08
+  text: DIR = 1 decrements POS per step modulo LENGTH.
+  proof:
+  - simulation
+  from:
+  - CUST-08
+  - CUST-24
+- id: REQ-09
+  text: With CTRL.SCROLL = 0 POS does not change.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-08
+- id: REQ-10
+  text: POS can be read and written through the test shell.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-08
+  - CUST-10
+- id: REQ-11
+  text: AN[k] is low for the first (DIM + 1) * 2^(REFRESH_BITS - 3) clocks of its
+    slot.
+  proof:
+  - simulation
+  from:
+  - CUST-11
+  - CUST-28
+  - CUST-31
+- id: REQ-12
+  text: DIM = 0 gives 1/8 of the slot lit.
+  proof:
+  - simulation
+  from:
+  - CUST-29
+- id: REQ-13
+  text: DIM = 7 lights the whole slot.
+  proof:
+  - simulation
+  from:
+  - CUST-30
+- id: REQ-14
+  text: At most one AN bit is low at any time.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-11
+  - CUST-13
+- id: REQ-15
+  text: The DESIGN_ID register reads the ASCII string MARQ.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-12
+- id: REQ-16
+  text: The top module is named t2_sevenseg_marquee_top with ports CA to CG, DP, AN,
+    the USB-UART pins, CLK100MHZ and CPU_RESETN.
+  proof:
+  - analysis
+  from:
+  - CUST-13
+  - CUST-15
+- id: REQ-17
+  text: The top module has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, SCROLL_CYCLES
+    and REFRESH_BITS.
+  proof:
+  - analysis
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-18
+  text: The registers CTRL (0x00, reset 0), LENGTH (0x01, reset 8), POS (0x02, reset
+    0) and DIM (0x03, reset 7) are RW with the bit fields of the register map.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-19
+  text: The parameter defaults are SCROLL_CYCLES = 25000000 and REFRESH_BITS = 17.
+  proof:
+  - analysis
+  - simulation
+  from:
+  - CUST-17
+  - CUST-18
+- id: REQ-20
+  text: The parameter default CLKS_PER_BIT is 868.
+  proof:
+  - analysis
+  from:
+  - CUST-19
+- id: REQ-21
+  text: The brightness register is named DIM with field [2:0] range 0..7.
+  proof:
+  - analysis
+  - simulation
+  from:
+  - CUST-26
+  - CUST-27
+- id: REQ-22
+  text: A write of LENGTH 0 or above 16 leaves LENGTH unchanged.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-32
+- id: REQ-23
+  text: A write to POS with a value >= LENGTH leaves POS unchanged.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-33
+- id: REQ-24
+  text: CTRL resets to 0 so CTRL.SCROLL is 0 after reset.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-34
+declined_customer_requirements: []
+assumptions:
+- text: Segment and digit pins are active low on the board.
+  reason: The Nexys A7 drives common-anode digits, so 0 on a cathode or AN lights
+    it.
+- text: The USB-UART pins are UART_TXD_IN and UART_RXD_OUT.
+  reason: These are the master XDC names for the on-board USB-UART bridge.
+- text: The test shell provides the register bus, DESIGN_ID and BUILD_STAMP readback.
+  reason: The request refers to window offsets of the test shell.
+open_questions: []
+resolved_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register)?
+  answer: 'CTRL: offset 0x00, RW, reset 0: [0] SCROLL, [1] DIR (0 = POS increases);
+    [31:2] read 0
+
+    LENGTH: offset 0x01, RW, reset 8: [4:0] 1..16; [31:5] read 0
+
+    POS: offset 0x02, RW, reset 0: [3:0] index of the message byte on the leftmost
+    digit; [31:4] read 0
+
+    DIM: offset 0x03, RW, reset 7: [2:0] brightness 0..7; [31:3] read 0
+
+    MSG0: offset 0x10, RW, reset 0: [7:0] raw segment byte of message character 0;
+    MSG1-MSG15 at 0x11-0x1F the same; [31:8] read 0
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x04-0x0F and 0x20-0x7F read 0; writes to them are ignored'
+  status: answered
+  by: oracle
+  default_reason: The request gives only the buffer offsets 0x10 to 0x1F, so the others
+    are my proposal.
+  risk: high
+- question: What is the reset behaviour?
+  answer: CPU_RESETN is active low, synchronised to CLK100MHZ, clears the registers
+    to the values in the map and clears the message buffer to 0x00 (all dark).
+  status: defaulted
+  by: oracle
+  default_reason: The request names CPU_RESETN without a polarity or what it clears.
+  risk: high
+- question: Are the top module name and file names as given?
+  answer: 'Yes for the top module: it is t2_sevenseg_marquee_top. The specification
+    does not settle file names or the rtl/ directory layout, so that part is not specified.'
+  status: answered
+  by: oracle
+  default_reason: The top name is given, file names are not.
+  risk: low
+- question: What are the default values of SCROLL_CYCLES, REFRESH_BITS, CLKS_PER_BIT
+    and TIMEOUT_CYCLES?
+  answer: The proposed defaults are not correct for SCROLL_CYCLES and REFRESH_BITS.
+    The spec gives SCROLL_CYCLES = 25000000 (0.25 s a step) and REFRESH_BITS = 17
+    (1.31 ms a digit slot, 10.5 ms for all eight). CLKS_PER_BIT = 868 matches the
+    spec. TIMEOUT_CYCLES = 100000 in the spec; the spec does not reference a shell
+    default for it.
+  status: answered
+  by: oracle
+  default_reason: The request names the parameters but gives no values.
+  risk: high
+- question: Which character appears on which digit, and which way does DIR move the
+    text?
+  answer: Digit 7 (leftmost, AN[7]) shows MSG[POS]. Digit k shows MSG[(POS + 7 - k)
+    mod LENGTH], so digit 0 (rightmost, AN[0]) shows MSG[(POS + 7) mod LENGTH]. DIR
+    = 0 increments POS, which the spec describes as text moving left. DIR = 1 decrements
+    POS (mod LENGTH). The spec does not explicitly say DIR = 1 moves the text right,
+    so that part of the proposed default is not confirmed.
+  status: answered
+  by: oracle
+  default_reason: The request leaves the orientation and DIR polarity open.
+  risk: medium
+- question: How does BRIGHTNESS map to lit time, and is 0 off?
+  answer: The register is named DIM, not BRIGHTNESS. DIM is the brightness field,
+    [2:0], range 0..7. Each digit's AN[k] is low for the first (DIM + 1) * 2^(REFRESH_BITS
+    - 3) clocks of its slot, so the lit fraction is (DIM + 1)/8 of the slot. DIM =
+    0 gives 1/8 lit, the dimmest setting, not off. DIM = 7 lights the whole slot.
+    The proposed default is consistent with the spec.
+  status: answered
+  by: oracle
+  default_reason: The request says 0 to 7 and shortened lit time only.
+  risk: medium
+- question: What happens on a LENGTH of 0 or above 16, and on POS at or above LENGTH?
+  answer: A write of LENGTH 0 or above 16 is ignored, which matches the proposed default.
+    A write to POS with a value >= LENGTH is also ignored; POS is not reduced modulo
+    LENGTH, so the proposed default is wrong for POS.
+  status: answered
+  by: oracle
+  default_reason: The request defines only 1 to 16.
+  risk: high
+- question: Does scrolling start on at reset, and is there a limit on the number of
+    scroll steps?
+  answer: 'Scrolling is off at reset: CTRL resets to 0, so SCROLL (bit 0) is 0. The
+    spec does not state any limit on the number of scroll steps. It says POS steps
+    each SCROLL_CYCLES while CTRL.SCROLL = 1, with no stop condition. The name SCROLL_EN
+    does not appear in the spec; the control bit is CTRL.SCROLL.'
+  status: answered
+  by: oracle
+  default_reason: The request gives no reset state or step limit.
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

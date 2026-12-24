@@ -1,0 +1,1978 @@
+{
+ "run": "results/361_rate_round2/records/p3_crc_engine_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": false,
+ "stop": "stage 3 visited more than 4 times; last failing gate: constraints_post_synth (failing line: post_synth:post_synth_exceptions_clean (EXC-IGNORED known_post.xdc:8 set_false_path -to [get_ports {led[*] sfp_tx_disable}] Position=7 From=* Through=* To=[get_)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "It is the usual CRC-32 (polynomial 0x04C11DB7, reflected, initial value 0xFFFFFFFF, final XOR 0xFFFFFFFF) of the bytes in the order I send them, which is what Python's `zlib.crc32` gives.",
+   "items": [
+    {
+     "text": "zlib.crc32",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "XOR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "0x04C11DB7",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0xFFFFFFFF",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:167: final XOR 0xFFFFFFFF) of the bytes pushed since INIT, equal to zlib.crc32."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/test_crc_engine.py:197: assert await tb.read(CRC) == zlib.crc32((0x22222222).to_bytes(4, \"little\"))",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "I can read the CRC of everything sent since the last INIT at any time, already finished (final XOR applied), and the number of bytes sent.",
+   "items": [
+    {
+     "text": "INIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "XOR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:69: - CRC state starts at 0xFFFFFFFF after INIT and reset."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p3_crc_engine_core.sv:42: xpm_cdc_array_single #(.DEST_SYNC_FF(2), .INIT_SYNC_FF(0), .SIM_ASSERT_CHK(0),",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "A throughput counter: how many clock cycles the CRC datapath was busy since INIT. It must keep up with one 4-byte word per clock, so a message of N full words takes N busy cycles; I want to see the engine can do 4 bytes per clock at the clock you chose, and the clock rate to be at least 100 MHz.",
+   "items": [
+    {
+     "text": "INIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "100 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:69: - CRC state starts at 0xFFFFFFFF after INIT and reset."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p3_crc_engine_core.sv:42: xpm_cdc_array_single #(.DEST_SYNC_FF(2), .INIT_SYNC_FF(0), .SIM_ASSERT_CHK(0),",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "Registers (from 0x010):",
+   "items": [
+    {
+     "text": "0x010",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:12: Registers (from 0x010):"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/test_crc_engine.py:174: await tb.write(PUSH4, 0x01020304)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "0x010 CTRL RW bit 0 INIT (self-clearing: CRC back to the start value, byte count and busy counter to 0)",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "INIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x010",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:80: - Writing 1 to CTRL bit 0 (INIT) restores the CRC start value and clears BYTE_COUNT"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_core.sv:65: // Reads of write-only (CTRL, PUSH4, PUSH_N) and unmapped addresses return 0.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "0x014 PUSH4 WO pushes the four bytes of the written word (bits 7:0 first)",
+   "items": [
+    {
+     "text": "0x014",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:17: | 0x014 | PUSH4 | WO | pushes the four bytes of the written word (bits 7:0 first) |"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_core.sv:71: 12'h020: rd_mux = crc_state ^ 32'hFFFFFFFF;",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "0x018 PUSH_N WO pushes the low N bytes of the written word (bits 7:0 first), N from TAIL_LEN",
+   "items": [
+    {
+     "text": "PUSH_N",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TAIL_LEN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x018",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:73: - PUSH_N processes the low N bytes of h_wdata (N = TAIL_LEN), bits 7:0 first, in"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_core.sv:65: // Reads of write-only (CTRL, PUSH4, PUSH_N) and unmapped addresses return 0.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "0x01C TAIL_LEN RW N for PUSH_N, 0 to 3 (0 pushes nothing)",
+   "items": [
+    {
+     "text": "TAIL_LEN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PUSH_N",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01C",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:25: TAIL_LEN_MAX: 3"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/test_crc_engine.py:187: assert await tb.read(TAIL) == 2  # INIT leaves TAIL_LEN alone",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "0x020 CRC RO CRC-32 of all bytes since INIT (a message of no bytes gives 0x00000000)",
+   "items": [
+    {
+     "text": "INIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x020",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x00000000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:69: - CRC state starts at 0xFFFFFFFF after INIT and reset."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_core.sv:42: xpm_cdc_array_single #(.DEST_SYNC_FF(2), .INIT_SYNC_FF(0), .SIM_ASSERT_CHK(0),",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R10",
+   "source": "request",
+   "question": null,
+   "text": "0x024 BYTE_COUNT RO bytes pushed since INIT",
+   "items": [
+    {
+     "text": "BYTE_COUNT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "INIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x024",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:75: - BYTE_COUNT increases by 4 on PUSH4 and by N on PUSH_N."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/test_crc_engine.py:320: # BYTE_COUNT",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R11",
+   "source": "request",
+   "question": null,
+   "text": "0x028 BUSY_CYCLES RO clock cycles the CRC datapath processed data since INIT",
+   "items": [
+    {
+     "text": "BUSY_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "INIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x028",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:76: - BUSY_CYCLES increases by 1 for each clock in which the datapath processes data"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/test_crc_engine.py:352: # BUSY_CYCLES",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R12",
+   "source": "request",
+   "question": null,
+   "text": "**How I check it:** the script sends 1,000 random messages (lengths include 0, 1, 2, 3, 4, 5, 7, 8, 63, 64, 65 and some of a few hundred bytes, then random) and compares CRC and BYTE_COUNT with `zlib.crc32` every time.",
+   "items": [
+    {
+     "text": "zlib.crc32",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BYTE_COUNT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1,000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:167: final XOR 0xFFFFFFFF) of the bytes pushed since INIT, equal to zlib.crc32."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/test_crc_engine.py:197: assert await tb.read(CRC) == zlib.crc32((0x22222222).to_bytes(4, \"little\"))",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R13",
+   "source": "request",
+   "question": null,
+   "text": "It also checks BUSY_CYCLES for the full-word messages.",
+   "items": [
+    {
+     "text": "BUSY_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:76: - BUSY_CYCLES increases by 1 for each clock in which the datapath processes data"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/test_crc_engine.py:352: # BUSY_CYCLES",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R14",
+   "source": "request",
+   "question": null,
+   "text": "There is no UART on this board.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:28: There is no UART on this board. I reach the design from the PC over the JTAG cable, through the register bus module in"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "design.xdc:1: ## design.xdc: generated by the core's board_constraints tool from the board's master XDC",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R15",
+   "source": "request",
+   "question": null,
+   "text": "I reach the design from the PC over the JTAG cable, through the register bus module in `data/jtag_bus.sv` (the one we already use on this board; please use it unchanged).",
+   "items": [
+    {
+     "text": "jtag_bus",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:14: role: design clock (156.25 MHz), free-running, drives jtag_bus, the register port"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_top.sv:1: // Thin top: MMCM (25 MHz -> 156.25 MHz), reset generator, jtag_bus and the register core.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R16",
+   "source": "request",
+   "question": null,
+   "text": "It gives the design a simple register port in the clock domain of the `clk` you give it (a free-running clock; hold `rst` for a few clocks at start): `h_we` and `h_re` pulses, `h_addr[11:0]` (byte addresses), `h_wdata[31:0]` and `h_rdata[31:0]`.",
+   "items": [
+    {
+     "text": "clk",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "rst",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_we",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_re",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_addr",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_wdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_rdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:7: - name: clk_25"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_core.sv:2: // Host register port in the clk domain: write takes effect the clock after h_we;",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R17",
+   "source": "request",
+   "question": null,
+   "text": "All registers are 32 bits on 4-byte steps.",
+   "items": [
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:78: - BYTE_COUNT and BUSY_CYCLES are 32 bits and wrap."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_core.sv:10: input  logic [31:0] h_wdata,",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R18",
+   "source": "request",
+   "question": null,
+   "text": "A write takes effect the clock after `h_we`.",
+   "items": [
+    {
+     "text": "h_we",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:45: - name: h_we"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_core.sv:2: // Host register port in the clk domain: write takes effect the clock after h_we;",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R19",
+   "source": "request",
+   "question": null,
+   "text": "After `h_re`, `h_rdata` must show the addressed register within 2 clocks and hold it.",
+   "items": [
+    {
+     "text": "h_re",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_rdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "2 clocks",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:48: - name: h_re"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p3_crc_engine_core.sv:3: // h_rdata is loaded 1 clock after h_re and holds until the next h_re.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R20",
+   "source": "request",
+   "question": null,
+   "text": "Unmapped addresses read 0 and ignore writes.",
+   "items": [
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignore",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:67: - Unmapped addresses read 0 and ignore writes."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_core.sv:65: // Reads of write-only (CTRL, PUSH4, PUSH_N) and unmapped addresses return 0.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R21",
+   "source": "request",
+   "question": null,
+   "text": "0x000 ID RO the design ID given below",
+   "items": [
+    {
+     "text": "0x000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:70: - The CRC register reads state XOR 0xFFFFFFFF, so an empty message reads 0x00000000."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_core.sv:1: // Register core of the CRC-32 engine: register map 0x000..0x028, parallel reflected CRC-32.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R22",
+   "source": "request",
+   "question": null,
+   "text": "0x004 BUILD RO the bitstream's USR_ACCESS word (the USR_ACCESSE2 primitive); I check it against the build record before every test",
+   "items": [
+    {
+     "text": "BUILD",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "USR_ACCESS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "USR_ACCESSE2",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x004",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:24: BUILD_STAMP: USR_ACCESSE2 word"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/test_crc_engine.py:15: ID, BUILD, SCRATCH, CTRL, PUSH4, PUSHN, TAIL, CRC, BCNT, BUSY = (",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R23",
+   "source": "request",
+   "question": null,
+   "text": "0x008 SCRATCH RW 32 bits, reads back what was written, resets to 0",
+   "items": [
+    {
+     "text": "SCRATCH",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x008",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:99: name: SCRATCH"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/test_crc_engine.py:15: ID, BUILD, SCRATCH, CTRL, PUSH4, PUSHN, TAIL, CRC, BCNT, BUSY = (",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R24",
+   "source": "request",
+   "question": null,
+   "text": "The board is the Kria KR260 (K26).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:44: The board is the Kria KR260 (K26). The two user LEDs are `led[1:0]`. The 25 MHz clock is the C3 pin. If the design drives the SFP+"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "design.xdc:2: ## (kr260-pins.xdc). Pins and I/O standards are the board's; do not edit pin numbers.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R25",
+   "source": "request",
+   "question": null,
+   "text": "The two user LEDs are `led[1:0]`.",
+   "items": [
+    {
+     "text": "led",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:31: - name: led"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_core.sv:12: output logic [1:0]  led,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R26",
+   "source": "request",
+   "question": null,
+   "text": "The 25 MHz clock is the C3 pin.",
+   "items": [
+    {
+     "text": "25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:10: role: board input clock (25 MHz)"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_top.sv:1: // Thin top: MMCM (25 MHz -> 156.25 MHz), reset generator, jtag_bus and the register core.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R27",
+   "source": "request",
+   "question": null,
+   "text": "If the design drives the SFP+ `sfp_tx_disable` pin, it holds it at 1 (laser off) at all times, and it uses no GT transceiver channel, at most the GT reference clock buffer.",
+   "items": [
+    {
+     "text": "sfp_tx_disable",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:35: - name: sfp_tx_disable"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_core.sv:13: output logic        sfp_tx_disable",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "The top-level module is p3_crc_engine_top in rtl/p3_crc_engine_top.sv, not crc32_engine in rtl/crc32_engine.sv.",
+   "items": [
+    {
+     "text": "p3_crc_engine_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "crc32_engine",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "paraphrased",
+     "build": "paraphrased"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: No. The top-level module is p3_crc_engine_top in rtl/p3_crc_engine_top.sv, not crc32_engine in rtl/crc32_engine.sv. The specification does not mention data/"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:475: answer: No. The top-level module is p3_crc_engine_top in rtl/p3_crc_engine_top.sv,"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:1: name: p3_crc_engine_top"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p3_crc_engine_top.sv:2: module p3_crc_engine_top (",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q1",
+   "text": "The specification does not mention data/jtag_bus.sv or any jtag_bus module, so it is not specified whether that file should be kept unchanged.",
+   "items": [
+    {
+     "text": "jtag_bus",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: No. The top-level module is p3_crc_engine_top in rtl/p3_crc_engine_top.sv, not crc32_engine in rtl/crc32_engine.sv. The specification does not mention data/"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:476: not crc32_engine in rtl/crc32_engine.sv. The specification does not mention data/jtag_bus.sv"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:14: role: design clock (156.25 MHz), free-running, drives jtag_bus, the register port"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_top.sv:1: // Thin top: MMCM (25 MHz -> 156.25 MHz), reset generator, jtag_bus and the register core.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q3",
+   "text": "156.25 MHz.",
+   "items": [
+    {
+     "text": "156.25 MHz",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: 156.25 MHz. The specification sets the data clock to the register bus clock at 156.25 MHz, so the proposed 100 MHz default does not match. The specification"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:492: answer: 156.25 MHz. The specification sets the data clock to the register bus clock"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:14: role: design clock (156.25 MHz), free-running, drives jtag_bus, the register port"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_top.sv:1: // Thin top: MMCM (25 MHz -> 156.25 MHz), reset generator, jtag_bus and the register core.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q3",
+   "text": "The specification sets the data clock to the register bus clock at 156.25 MHz, so the proposed 100 MHz default does not match.",
+   "items": [
+    {
+     "text": "156.25 MHz",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "100 MHz",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: 156.25 MHz. The specification sets the data clock to the register bus clock at 156.25 MHz, so the proposed 100 MHz default does not match. The specification"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:492: answer: 156.25 MHz. The specification sets the data clock to the register bus clock"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:14: role: design clock (156.25 MHz), free-running, drives jtag_bus, the register port"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p3_crc_engine_top.sv:1: // Thin top: MMCM (25 MHz -> 156.25 MHz), reset generator, jtag_bus and the register core.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q3",
+   "text": "The specification's 100 MHz figure is only a minimum.",
+   "items": [
+    {
+     "text": "100 MHz",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: 156.25 MHz. The specification sets the data clock to the register bus clock at 156.25 MHz, so the proposed 100 MHz default does not match. The specification"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:493: at 156.25 MHz, so the proposed 100 MHz default does not match. The specification's"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:10: - A throughput counter: how many clock cycles the CRC datapath was busy since INIT. It must keep up with one 4-byte word per clock, so a message of N full words"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p3_crc_engine_core.sv:65: // Reads of write-only (CTRL, PUSH4, PUSH_N) and unmapped addresses return 0.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q3",
+   "text": "It says nothing about an MMCM or a 25 MHz C3 clock.",
+   "items": [
+    {
+     "text": "MMCM",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "25 MHz",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: 156.25 MHz. The specification sets the data clock to the register bus clock at 156.25 MHz, so the proposed 100 MHz default does not match. The specification"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:484: answer: Synchronous active-high rst held until the MMCM is locked plus at least"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: source: MMCM from clk_25 (VCO 781.25 MHz, output divide 5)"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_top.sv:1: // Thin top: MMCM (25 MHz -> 156.25 MHz), reset generator, jtag_bus and the register core.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q4",
+   "text": "A PUSH_N with N from 1 to 3 counts 1 BUSY_CYCLE, and a PUSH_N with N=0 counts 0.",
+   "items": [
+    {
+     "text": "PUSH_N",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUSY_CYCLE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "paraphrased",
+     "build": "paraphrased"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: Yes. A PUSH_N with N from 1 to 3 counts 1 BUSY_CYCLE, and a PUSH_N with N=0 counts 0. Per the spec, BUSY_CYCLES counts one per clock in which a push is proc"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:501: - question: How many BUSY_CYCLES does a PUSH_N count?"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:73: - PUSH_N processes the low N bytes of h_wdata (N = TAIL_LEN), bits 7:0 first, in"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p3_crc_engine_core.sv:65: // Reads of write-only (CTRL, PUSH4, PUSH_N) and unmapped addresses return 0.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q4",
+   "text": "Per the spec, BUSY_CYCLES counts one per clock in which a push is processed, and PUSH_N with N>0 is a processed push.",
+   "items": [
+    {
+     "text": "BUSY_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PUSH_N",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: Yes. A PUSH_N with N from 1 to 3 counts 1 BUSY_CYCLE, and a PUSH_N with N=0 counts 0. Per the spec, BUSY_CYCLES counts one per clock in which a push is proc"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:501: - question: How many BUSY_CYCLES does a PUSH_N count?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:76: - BUSY_CYCLES increases by 1 for each clock in which the datapath processes data"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/test_crc_engine.py:352: # BUSY_CYCLES",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q5",
+   "text": "The upper bits are ignored and only bits 1:0 are stored, so the stored TAIL_LEN is the written value mod 4.",
+   "items": [
+    {
+     "text": "TAIL_LEN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: Yes. The upper bits are ignored and only bits 1:0 are stored, so the stored TAIL_LEN is the written value mod 4. The spec does not use the phrase 'modulo 4'"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:509: - question: What happens when TAIL_LEN is written with a value above 3?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:25: TAIL_LEN_MAX: 3"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/test_crc_engine.py:187: assert await tb.read(TAIL) == 2  # INIT leaves TAIL_LEN alone",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q5",
+   "text": "The spec does not use the phrase 'modulo 4', but storing only bits 1:0 is the same thing.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: Yes. The upper bits are ignored and only bits 1:0 are stored, so the stored TAIL_LEN is the written value mod 4. The spec does not use the phrase 'modulo 4'"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:512: 4', but storing only bits 1:0 is the same thing."
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:71: - PUSH4 processes the 4 bytes of h_wdata, bits 7:0 first, in one clock with a parallel"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p3_crc_engine_core.sv:65: // Reads of write-only (CTRL, PUSH4, PUSH_N) and unmapped addresses return 0.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q9",
+   "text": "BYTE_COUNT and BUSY_CYCLES are both 32 bits and wrap.",
+   "items": [
+    {
+     "text": "BYTE_COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUSY_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wrap",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q9: Partly confirmed. BYTE_COUNT and BUSY_CYCLES are both 32 bits and wrap. The specification says nothing about a limit on message length, so the 'no limit' pa"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:536: - question: Is there a limit on message length or on the BYTE_COUNT and BUSY_CYCLES"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:75: - BYTE_COUNT increases by 4 on PUSH4 and by N on PUSH_N."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/test_crc_engine.py:320: # BYTE_COUNT",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q9",
+   "text": "The specification says nothing about a limit on message length, so the 'no limit' part of the proposed default is not specified.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q9: Partly confirmed. BYTE_COUNT and BUSY_CYCLES are both 32 bits and wrap. The specification says nothing about a limit on message length, so the 'no limit' pa"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:539: The specification says nothing about a limit on message length, so the 'no limit'"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:70: - The CRC register reads state XOR 0xFFFFFFFF, so an empty message reads 0x00000000."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p3_crc_engine_core.sv:74: default: rd_mux = 32'h0;",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q10",
+   "text": "The specification gives the core an active-high `rst` input, so the design does have a reset input, which contradicts the proposed 'no reset input' default.",
+   "items": [
+    {
+     "text": "rst",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1 evidence: Names and files: the top-level module is named `p3_crc_engine_top` in `rtl/p3_crc_engine_top.sv`; the register-port core (the logic behind the `h_*"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:484: answer: Synchronous active-high rst held until the MMCM is locked plus at least"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:17: name: rst"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p3_crc_engine_core.sv:6: input  logic        rst,        // active high, synchronous",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A14",
+   "source": "answer",
+   "question": "q10",
+   "text": "The specification does not say whether reset is a reprogramming of the FPGA or a restart of the running design, so the reset model is not specified.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q10: Not settled as proposed. The specification gives the core an active-high `rst` input, so the design does have a reset input, which contradicts the proposed"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:551: of the FPGA or a restart of the running design, so the reset model is not specified."
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:14: role: design clock (156.25 MHz), free-running, drives jtag_bus, the register port"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p3_crc_engine_core.sv:15: localparam logic [31:0] DESIGN_ID = 32'h20930001;",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  }
+ ],
+ "not_elicited": [
+  {
+   "text": "INIT written takes effect in the clock after the write and clears CRC state, BYTE_COUNT and BUSY_CYCLES; it wins over a PUSH4 or PUSH_N in the same clock (the push is dropped)."
+  },
+  {
+   "text": "PUSH4 consumes four bytes, least significant first; PUSH_N consumes the low TAIL_LEN bytes of the written word; with TAIL_LEN 0 it pushes nothing and BYTE_COUNT does not change. TAIL_LEN values above 3 cannot be written: the upper bits are ignored (only bits 1:0 are stored)."
+  },
+  {
+   "text": "The CRC register can be read at any time and shows the CRC of everything pushed so far, including the push of the previous clock cycle but not one in the same cycle."
+  },
+  {
+   "text": "Names and files: the top-level module is named `p3_crc_engine_top` in `rtl/p3_crc_engine_top.sv`; the register-port core (the logic behind the `h_*` port, with no vendor primitive) is a separate module named `p3_crc_engine_core` in `rtl/p3_crc_engine_core.sv`, with ports `clk`, `rst` (active high), `h_we`, `h_re`, `h_addr[11:0]`, `h_wdata[31:0]`, `h_rdata[31:0]` and the design's own signals. Files are SystemVerilog (`.sv`). The bench drives the core."
+  }
+ ]
+}

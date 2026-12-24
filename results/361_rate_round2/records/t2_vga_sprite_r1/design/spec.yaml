@@ -1,0 +1,589 @@
+name: t2_vga_sprite
+title: Bouncing 16 x 16 sprite on VGA
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t2_vga_sprite_top
+clocks:
+- name: CLK100MHZ
+  freq_mhz: 100
+  note: single clock domain; 25 MHz pixel rate is a 1-in-4 clock enable, no clocking
+    wizard
+reset:
+  name: CPU_RESETN
+  pin: C12
+  polarity: active_low
+  style: asynchronous assertion, released synchronised to CLK100MHZ
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 100000
+  BUILD_STAMP: 0
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: clock
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: reset_button_active_low
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: usb_uart_host_to_fpga
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: usb_uart_fpga_to_host
+- name: VGA_R
+  direction: output
+  width: 4
+  board_pin_role: vga_red
+- name: VGA_G
+  direction: output
+  width: 4
+  board_pin_role: vga_green
+- name: VGA_B
+  direction: output
+  width: 4
+  board_pin_role: vga_blue
+- name: VGA_HS
+  direction: output
+  width: 1
+  board_pin_role: vga_hsync
+- name: VGA_VS
+  direction: output
+  width: 1
+  board_pin_role: vga_vsync
+behaviour:
+  video:
+  - A 1-in-4 enable of CLK100MHZ gives a 25 MHz pixel rate; no clocking wizard or
+    PLL is used.
+  - Frame is 800 x 525 pixel slots with a 640 x 480 visible area, 60 Hz.
+  - Horizontal 640 visible, 16 front porch, 96 sync, 48 back porch; VGA_HS is low
+    during sync.
+  - Vertical 480 visible, 10 front porch, 2 sync, 33 back porch; VGA_VS is low during
+    sync.
+  - Outside the visible area VGA_R, VGA_G and VGA_B are 0 (black).
+  reset:
+  - CPU_RESETN asserts asynchronously at once and releases synchronised to CLK100MHZ.
+  - On reset ROW0-ROW15 = 0, X = 0, Y = 0, SPRITE_COLOR = 0xFFF, BG_COLOR = 0, CTRL
+    = 1, FRAME = 0.
+  - On reset the raster restarts at pixel (0, 0), colour outputs are black, VGA_HS
+    and VGA_VS are high.
+  sprite:
+  - Sprite is 16 x 16, one bit per pixel, 16 row words ROW0-ROW15 loaded from the
+    test shell.
+  - ROW0 is the top row; bit 15 is the leftmost column; bit (15 - (x - X)) of ROW[y
+    - Y] is the pixel at column x.
+  - A pixel inside the sprite window with bit 1 shows SPRITE_COLOR; with bit 0 shows
+    BG_COLOR.
+  - Pixels in the visible area outside the sprite window, or all pixels when EN is
+    0, show BG_COLOR.
+  - SPRITE_COLOR and BG_COLOR are 12-bit RGB 4:4:4 (R in [11:8]).
+  - X and Y are 10-bit unsigned values, not wrapped, no sign.
+  - Sprite pixels at x >= 640 or y >= 480 are not shown (X = 1000 hides the sprite).
+  - A sprite partly off screen shows only its on-screen pixels; a sprite completely
+    off screen shows only background.
+  - Switching off (EN = 0) hides the sprite only; bounce movement and FRAME continue.
+  bounce:
+  - When BOUNCE is 1, at each frame wrap the position moves by one pixel horizontally
+    and one vertically.
+  - 'X rule: if DX_NEG = 0 and X >= 624 then DX_NEG becomes 1 and X decreases by 1;
+    if DX_NEG = 1 and X = 0 then DX_NEG becomes 0 and X increases by 1; otherwise
+    X moves by 1 in the direction of DX_NEG.'
+  - 'Y rule: the same with DY_NEG and the limit 464.'
+  - A sprite with X >= 624 moving right reverses at the next frame wrap.
+  - DX_NEG = 0 means X increases by 1 per frame; DY_NEG = 0 means Y increases by 1
+    per frame (right and down).
+  - BOUNCE resets to 0, so X and Y do not move until BOUNCE is set.
+  frame_counter:
+  - FRAME is a 32-bit counter at offset 0x15, read only, incrementing once per frame,
+    visible only through the test shell.
+  identity:
+  - DESIGN_ID is "SPRT" (ASCII 0x53505254).
+registers:
+  map:
+  - offset: 0
+    name: ROW0
+    access: RW
+    reset: 0
+    bits: '[15:0] top row of the sprite, bit 15 = leftmost pixel; [31:16] read 0.
+      ROW1-ROW15 at 0x01-0x0F the same, in order'
+  - offset: 16
+    name: X
+    access: RW
+    reset: 0
+    bits: '[9:0] left column; [31:10] read 0'
+  - offset: 17
+    name: Y
+    access: RW
+    reset: 0
+    bits: '[9:0] top line; [31:10] read 0'
+  - offset: 18
+    name: SPRITE_COLOR
+    access: RW
+    reset: 4095
+    bits: '[11:0] RGB 4:4:4 (R [11:8])'
+  - offset: 19
+    name: BG_COLOR
+    access: RW
+    reset: 0
+    bits: '[11:0] RGB 4:4:4'
+  - offset: 20
+    name: CTRL
+    access: RW
+    reset: 1
+    bits: '[0] EN (sprite shown), [1] BOUNCE, [2] DX_NEG (moving left), [3] DY_NEG
+      (moving up); the bounce logic updates [3:2]; [31:4] read 0'
+  - offset: 21
+    name: FRAME
+    access: RO
+    reset: 0
+    bits: '[31:0] completed frames'
+  unmapped: offsets 0x16-0x7F read 0; writes to them and to FRAME are ignored
+timing:
+  pixel_enable_period_cycles: 4
+  h_total_pixels: 800
+  v_total_lines: 525
+  frame_period_cycles: 1680000
+  latency:
+    colour_output: Colour outputs follow the pixel position by a fixed pipeline delay
+      of a constant number of pixel clocks, applied equally to VGA_HS and VGA_VS.
+    register_write: A written register takes effect no later than the next frame start.
+resources_expected:
+  luts: under 500
+  ffs: under 600
+  bram: 0
+  dsp: 0
+assumptions:
+- text: Monitor accepts 640 x 480 at 60 Hz with a 25 MHz pixel rate (25.175 MHz nominal).
+  reason: Exactly 25 MHz from a 1-in-4 enable is within monitor tolerance and the
+    request demands an enable.
+- text: Colour channels are 4 bits each, driven directly from the VGA_R, VGA_G, VGA_B
+    pins.
+  reason: The board has a 4-bit resistor DAC per channel; the request says 12-bit
+    RGB.
+- text: Register writes are held in shadow and applied at frame start so that no frame
+    shows half-updated values.
+  reason: Avoids tearing; a visible effect of the load is at most one frame late.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: The top module is named t2_vga_sprite_top.
+  from:
+  - CUST-12
+  - CUST-20
+  proof:
+  - analysis
+- id: REQ-02
+  text: The top module has the top-level parameters CLKS_PER_BIT, TIMEOUT_CYCLES,
+    BUILD_STAMP.
+  from:
+  - CUST-12
+  proof:
+  - analysis
+- id: REQ-03
+  text: The top module ports are named CLK100MHZ, CPU_RESETN, VGA_R, VGA_G, VGA_B,
+    VGA_HS, VGA_VS, UART_TXD_IN, UART_RXD_OUT as in the master XDC.
+  from:
+  - CUST-12
+  proof:
+  - analysis
+- id: REQ-04
+  text: The pixel rate is made by a 1-in-4 enable of CLK100MHZ with no clocking wizard
+    or PLL.
+  from:
+  - CUST-01
+  proof:
+  - simulation
+  - analysis
+- id: REQ-05
+  text: Each line is 800 pixel slots (640 visible, 16 front porch, 96 sync, 48 back
+    porch).
+  from:
+  - CUST-01
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-06
+  text: Each frame is 525 lines (480 visible, 10 front porch, 2 sync, 33 back porch).
+  from:
+  - CUST-01
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-07
+  text: VGA_HS is low during its sync pulse.
+  from:
+  - CUST-01
+  proof:
+  - simulation
+  - hardware
+- id: REQ-07B
+  text: VGA_HS is high outside its sync pulse.
+  from:
+  - CUST-01
+  proof:
+  - simulation
+- id: REQ-07C
+  text: VGA_VS is low during its sync pulse.
+  from:
+  - CUST-01
+  proof:
+  - simulation
+  - hardware
+- id: REQ-07D
+  text: VGA_VS is high outside its sync pulse.
+  from:
+  - CUST-01
+  proof:
+  - simulation
+- id: REQ-08
+  text: The timing constants are fixed in the design, no video timing parameter exists.
+  from:
+  - CUST-13
+  proof:
+  - analysis
+- id: REQ-09
+  text: A sprite pixel with bit 1 inside the visible area outputs SPRITE_COLOR.
+  from:
+  - CUST-02
+  proof:
+  - simulation
+  - hardware
+- id: REQ-10
+  text: A sprite pixel with bit 0 outputs BG_COLOR.
+  from:
+  - CUST-02
+  proof:
+  - simulation
+- id: REQ-11
+  text: The 16 row words ROW0 to ROW15 are written from the test shell, read back
+    unchanged in bits [15:0].
+  from:
+  - CUST-14
+  - CUST-15
+  proof:
+  - simulation
+  - hardware
+- id: REQ-12
+  text: X, Y set the top-left corner of the sprite.
+  from:
+  - CUST-05
+  - CUST-15
+  proof:
+  - simulation
+  - hardware
+- id: REQ-13
+  text: SPRITE_COLOR holds a 12-bit RGB 4:4:4 value set from the test shell.
+  from:
+  - CUST-05
+  - CUST-15
+  proof:
+  - simulation
+  - hardware
+- id: REQ-13B
+  text: BG_COLOR holds a 12-bit RGB 4:4:4 value set from the test shell.
+  from:
+  - CUST-05
+  - CUST-15
+  proof:
+  - simulation
+  - hardware
+- id: REQ-14
+  text: With CTRL bit 0 (EN) equal to 0 the sprite is not drawn.
+  from:
+  - CUST-05
+  - CUST-15
+  proof:
+  - simulation
+- id: REQ-14B
+  text: With CTRL bit 0 (EN) equal to 0 every visible pixel shows BG_COLOR.
+  from:
+  - CUST-05
+  - CUST-15
+  proof:
+  - simulation
+- id: REQ-15
+  text: With CTRL bit 1 (BOUNCE) equal to 1 X changes by one pixel once per frame
+    wrap.
+  from:
+  - CUST-07
+  - CUST-29
+  proof:
+  - simulation
+  - formal
+- id: REQ-15B
+  text: With CTRL bit 1 (BOUNCE) equal to 1 Y changes by one pixel once per frame
+    wrap.
+  from:
+  - CUST-07
+  - CUST-29
+  proof:
+  - simulation
+  - formal
+- id: REQ-16
+  text: With DX_NEG = 0 and X >= 624 at the frame wrap, DX_NEG becomes 1.
+  from:
+  - CUST-29
+  - CUST-30
+  - CUST-33
+  proof:
+  - simulation
+  - formal
+- id: REQ-16F
+  text: With DX_NEG = 0 and X >= 624 at the frame wrap, X decreases by 1.
+  from:
+  - CUST-29
+  - CUST-30
+  - CUST-33
+  proof:
+  - simulation
+  - formal
+- id: REQ-16B
+  text: With DX_NEG = 1 and X = 0 at the frame wrap, DX_NEG becomes 0.
+  from:
+  - CUST-29
+  - CUST-30
+  proof:
+  - simulation
+  - formal
+- id: REQ-16G
+  text: With DX_NEG = 1 and X = 0 at the frame wrap, X increases by 1.
+  from:
+  - CUST-29
+  - CUST-30
+  proof:
+  - simulation
+  - formal
+- id: REQ-16C
+  text: With DY_NEG = 0 and Y >= 464 at the frame wrap, DY_NEG becomes 1.
+  from:
+  - CUST-29
+  - CUST-31
+  proof:
+  - simulation
+  - formal
+- id: REQ-16H
+  text: With DY_NEG = 0 and Y >= 464 at the frame wrap, Y decreases by 1.
+  from:
+  - CUST-29
+  - CUST-31
+  proof:
+  - simulation
+  - formal
+- id: REQ-16D
+  text: With DY_NEG = 1 and Y = 0 at the frame wrap, DY_NEG becomes 0.
+  from:
+  - CUST-29
+  - CUST-31
+  proof:
+  - simulation
+  - formal
+- id: REQ-16I
+  text: With DY_NEG = 1 and Y = 0 at the frame wrap, Y increases by 1.
+  from:
+  - CUST-29
+  - CUST-31
+  proof:
+  - simulation
+  - formal
+- id: REQ-16E
+  text: DX_NEG = 0 and DY_NEG = 0 after reset, so the starting direction is right
+    and down.
+  from:
+  - CUST-34
+  - CUST-35
+  proof:
+  - simulation
+- id: REQ-17
+  text: A sprite partly off screen draws only its on-screen pixels.
+  from:
+  - CUST-09
+  - CUST-26
+  proof:
+  - simulation
+- id: REQ-18
+  text: A sprite completely off screen draws no sprite pixel.
+  from:
+  - CUST-09
+  - CUST-26
+  proof:
+  - simulation
+- id: REQ-18B
+  text: X and Y are 10-bit unsigned values with no sign bit.
+  from:
+  - CUST-25
+  - CUST-28
+  proof:
+  - simulation
+- id: REQ-18D
+  text: X and Y are not wrapped.
+  from:
+  - CUST-25
+  - CUST-28
+  proof:
+  - simulation
+- id: REQ-18C
+  text: Pixel column x of the sprite is bit (15 - (x - X)) of ROW[y - Y], with ROW0
+    the top row.
+  from:
+  - CUST-22
+  - CUST-23
+  proof:
+  - simulation
+- id: REQ-19
+  text: Outside the 640 x 480 visible area VGA_R, VGA_G, VGA_B are 0.
+  from:
+  - CUST-10
+  proof:
+  - simulation
+  - formal
+- id: REQ-20
+  text: FRAME increments by 1 once per frame.
+  from:
+  - CUST-10
+  - CUST-37
+  - CUST-39
+  proof:
+  - simulation
+  - hardware
+- id: REQ-20B
+  text: FRAME is 32 bits wide, read only, reset 0, at offset 0x15.
+  from:
+  - CUST-37
+  - CUST-39
+  proof:
+  - simulation
+- id: REQ-20C
+  text: The design has no output port for the frame count other than the FRAME register.
+  from:
+  - CUST-40
+  proof:
+  - analysis
+- id: REQ-21
+  text: DESIGN_ID reads 0x53505254, the ASCII of SPRT.
+  from:
+  - CUST-11
+  proof:
+  - simulation
+  - hardware
+- id: REQ-22
+  text: CPU_RESETN (pin C12) is an active-low reset that asserts asynchronously at
+    once.
+  from:
+  - CUST-17
+  - CUST-45
+  - CUST-46
+  proof:
+  - simulation
+  - analysis
+- id: REQ-22B
+  text: CPU_RESETN releases synchronised to CLK100MHZ.
+  from:
+  - CUST-17
+  - CUST-45
+  proof:
+  - simulation
+  - analysis
+- id: REQ-23
+  text: Reset sets ROW0-ROW15 = 0, X = 0, Y = 0, BG_COLOR = 0, FRAME = 0.
+  from:
+  - CUST-18
+  proof:
+  - simulation
+- id: REQ-23B
+  text: Reset sets SPRITE_COLOR = 0xFFF, CTRL = 1 (EN on, BOUNCE off, DX_NEG 0, DY_NEG
+    0).
+  from:
+  - CUST-18
+  proof:
+  - simulation
+- id: REQ-24
+  text: Reset restarts the raster at pixel (0, 0) with colour outputs 0.
+  from:
+  - CUST-19
+  - CUST-45
+  proof:
+  - simulation
+- id: REQ-24B
+  text: During reset VGA_HS is high.
+  from:
+  - CUST-19
+  proof:
+  - simulation
+- id: REQ-24C
+  text: During reset VGA_VS is high.
+  from:
+  - CUST-19
+  proof:
+  - simulation
+- id: REQ-25
+  text: The default of CLKS_PER_BIT is 868.
+  from:
+  - CUST-41
+  proof:
+  - analysis
+- id: REQ-26
+  text: The default of TIMEOUT_CYCLES is 100000.
+  from:
+  - CUST-42
+  proof:
+  - analysis
+- id: REQ-27
+  text: Offsets 0x16-0x7F read 0, writes to them are ignored.
+  from:
+  - CUST-15
+  proof:
+  - simulation
+- id: REQ-27B
+  text: Register offsets, resets and access follow the map in registers.map.
+  from:
+  - CUST-14
+  - CUST-15
+  proof:
+  - simulation
+  - hardware
+declined_customer_requirements: []
+resolved_questions:
+- question: '[register-map question text omitted: private prompt]'
+  answer: 'ROW0: offset 0x00, RW, reset 0: [15:0] top row of the sprite, bit 15 =
+    leftmost pixel; [31:16] read 0. ROW1-ROW15 at 0x01-0x0F the same, in order
+
+    X: offset 0x10, RW, reset 0: [9:0] left column; [31:10] read 0
+
+    Y: offset 0x11, RW, reset 0: [9:0] top line; [31:10] read 0
+
+    SPRITE_COLOR: offset 0x12, RW, reset 4095: [11:0] RGB 4:4:4 (R [11:8])
+
+    BG_COLOR: offset 0x13, RW, reset 0: [11:0] RGB 4:4:4
+
+    CTRL: offset 0x14, RW, reset 1: [0] EN (sprite shown), [1] BOUNCE, [2] DX_NEG
+    (moving left), [3] DY_NEG (moving up); the bounce logic updates [3:2]; [31:4]
+    read 0
+
+    FRAME: offset 0x15, RO, reset 0: [31:0] completed frames
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x16-0x7F read 0; writes to them and to FRAME are ignored'
+  status: answered
+  by: oracle
+  default_reason: [register-map reason omitted: private prompt]
+  risk: high
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Not specified. The spec does not say whether a reset reprograms the FPGA
+    or restarts the running design. It does define a reset input, so the proposed
+    default''s ''no reset input'' conflicts with it: CPU_RESETN is an asynchronous,
+    active-low button that resets registers to their reset values and restarts the
+    raster at pixel (0, 0).'
+  status: answered
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high

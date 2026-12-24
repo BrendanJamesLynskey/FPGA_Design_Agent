@@ -1,0 +1,4400 @@
+{
+  "build_dir": "/home/brendan/Claude_sandbox/_worktrees/361-round2/runs/20261224-061240-c2b6/p1_clkmeter_r1/build/base",
+  "vivado_version": "2026.1",
+  "kb_measured_version": "2026.1",
+  "kb_version_match": true,
+  "top": "p1_clkmeter_top",
+  "variant": "base",
+  "pass": true,
+  "first_failed_stage": null,
+  "gates": {
+    "rtl_methodology_no_critical": true,
+    "post_synth_no_unconstrained_endpoints": true,
+    "post_synth_methodology_no_critical": true,
+    "post_synth_drc_clean": true,
+    "post_synth_cdc_no_critical": true,
+    "post_synth_cdc_structure_clean": true,
+    "post_synth_exceptions_clean": true,
+    "post_synth_io_constraints_clean": true,
+    "post_synth_resets_clean": true,
+    "post_synth_resources_in_range": true,
+    "post_place_hold": true,
+    "setup": true,
+    "hold": true,
+    "pulse_width": true,
+    "no_unconstrained_endpoints": true,
+    "drc_clean": true,
+    "methodology_no_critical": true,
+    "cdc_no_critical": true,
+    "power_junction_ok": true,
+    "post_route_bus_skew_met": true,
+    "exceptions_clean": true,
+    "io_timing_clean": true,
+    "bitstream_present": true
+  },
+  "warnings": [],
+  "stages": {
+    "rtl": {
+      "ran": true,
+      "gates": {
+        "rtl_methodology_no_critical": true
+      },
+      "methodology": {
+        "errors": 0,
+        "critical_warnings": 0,
+        "warnings": 3,
+        "rules": [
+          {
+            "rule": "XDCH-2",
+            "severity": "Warning",
+            "description": "Same min and max delay values on IO port",
+            "count": 3
+          },
+          {
+            "rule": "RAKN-1",
+            "severity": "Advisory",
+            "description": "KEEP attribute will not alter place and route behavior",
+            "count": 6
+          }
+        ]
+      },
+      "pass": true
+    },
+    "post_synth": {
+      "ran": true,
+      "gates": {
+        "post_synth_no_unconstrained_endpoints": true,
+        "post_synth_methodology_no_critical": true,
+        "post_synth_drc_clean": true,
+        "post_synth_cdc_no_critical": true,
+        "post_synth_cdc_structure_clean": true,
+        "post_synth_exceptions_clean": true,
+        "post_synth_io_constraints_clean": true,
+        "post_synth_resets_clean": true,
+        "post_synth_resources_in_range": true
+      },
+      "warnings": [],
+      "timing": {
+        "wns_ns": 4.057,
+        "tns_ns": 0.0,
+        "tns_failing_endpoints": 0,
+        "tns_total_endpoints": 1878,
+        "whs_ns": -0.033,
+        "ths_ns": -13.529,
+        "ths_failing_endpoints": 671,
+        "ths_total_endpoints": 1846,
+        "wpws_ns": 2.925,
+        "tpws_ns": 0.0,
+        "tpws_failing_endpoints": 0,
+        "tpws_total_endpoints": 1042,
+        "timing_met": false
+      },
+      "check_timing": {
+        "no_clock": 0,
+        "constant_clock": 0,
+        "pulse_width_clock": 0,
+        "unconstrained_internal_endpoints": 0,
+        "no_input_delay": 0,
+        "no_output_delay": 0,
+        "multiple_clock": 0,
+        "generated_clocks": 0,
+        "loops": 0,
+        "partial_input_delay": 0,
+        "partial_output_delay": 0,
+        "latch_loops": 0
+      },
+      "unconstrained_ports": {},
+      "methodology": {
+        "errors": 0,
+        "critical_warnings": 0,
+        "warnings": 3,
+        "rules": [
+          {
+            "rule": "XDCH-2",
+            "severity": "Warning",
+            "description": "Same min and max delay values on IO port",
+            "count": 3
+          }
+        ]
+      },
+      "drc": {
+        "errors": 0,
+        "critical_warnings": 0,
+        "warnings": 0,
+        "rules": []
+      },
+      "qor_assessment": null,
+      "cdc": {
+        "safely_timed": false,
+        "rules": [
+          {
+            "rule": "CDC-3",
+            "severity": "Info",
+            "count": 34,
+            "description": "1-bit synchronized with ASYNC_REG property"
+          },
+          {
+            "rule": "CDC-6",
+            "severity": "Warning",
+            "count": 3,
+            "description": "Multi-bit synchronized with ASYNC_REG property"
+          }
+        ]
+      },
+      "cdc_structure": {
+        "crossings": [
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][0]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[0]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][10]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[10]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][11]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[11]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][12]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[12]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][13]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[13]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][14]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[14]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][15]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[15]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][16]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[16]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][17]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[17]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][18]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[18]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][19]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[19]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][1]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[1]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][20]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[20]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][21]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[21]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][22]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[22]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][23]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[23]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][24]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[24]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][25]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[25]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][26]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[26]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][27]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[27]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][28]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[28]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][29]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[29]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][2]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[2]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][30]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[30]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][31]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[31]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][32]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[32]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][33]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[33]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][34]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[34]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][35]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[35]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][36]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[36]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][37]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[37]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][38]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[38]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][39]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[39]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][3]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[3]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][40]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[40]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][41]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[41]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][42]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[42]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][43]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[43]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][44]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[44]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][45]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[45]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][4]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[4]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][5]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[5]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][6]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[6]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][7]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[7]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][8]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[8]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_cmd/syncstages_ff_reg[0][9]",
+            "pin": "D",
+            "src": "u_bus/cmd_reg[9]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_req/syncstages_ff_reg[0]",
+            "pin": "D",
+            "src": "u_bus/req_t_reg",
+            "src_clock": "jtag_tck",
+            "dst_clock": "mgtrefclk0",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-3"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][0]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[0]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][10]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[10]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][11]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[11]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][12]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[12]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][13]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[13]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][14]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[14]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][15]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[15]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][16]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[16]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][17]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[17]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][18]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[18]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][19]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[19]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][1]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[1]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][20]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[20]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][21]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[21]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][22]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[22]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][23]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[23]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][24]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[24]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][25]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[25]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][26]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[26]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][27]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[27]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][28]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[28]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][29]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[29]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][2]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[2]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][30]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[30]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][31]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[31]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][32]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[32]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][33]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[33]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][34]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[34]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][35]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[35]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][36]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[36]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][37]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[37]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][38]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[38]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][39]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[39]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][3]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[3]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][4]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[4]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][5]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[5]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][6]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[6]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][7]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[7]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][8]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[8]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_bus/u_resp/syncstages_ff_reg[0][9]",
+            "pin": "D",
+            "src": "u_bus/u_resp/src_ff_reg[9]",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][0]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[0]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][10]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[10]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][11]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[11]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][12]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[12]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][13]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[13]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][14]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[14]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][15]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[15]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][16]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[16]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][17]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[17]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][18]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[18]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][19]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[19]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][1]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[1]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][20]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[20]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][21]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[21]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][22]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[22]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][23]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[23]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][24]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[24]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][25]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[25]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][26]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[26]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][27]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[27]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][28]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[28]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][29]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[29]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][2]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[2]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][30]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[30]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][31]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[31]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][3]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[3]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][4]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[4]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][5]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[5]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][6]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[6]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][7]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[7]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][8]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[8]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_cnt_x/dest_graysync_ff_reg[0][9]",
+            "pin": "D",
+            "src": "u_core/u_cnt_x/src_gray_ff_reg[9]",
+            "src_clock": "sys_clk_pin",
+            "dst_clock": "mgtrefclk0",
+            "class": "gray",
+            "rule": "",
+            "why": "xpm_gray instance, exception 'Max Delay Datapath Only'",
+            "exception": "Max Delay Datapath Only",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_core/u_led_en_x/syncstages_ff_reg[0]",
+            "pin": "D",
+            "src": "u_core/u_led_en_x/src_ff_reg",
+            "src_clock": "mgtrefclk0",
+            "dst_clock": "sys_clk_pin",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'False Path'",
+            "exception": "False Path",
+            "report_cdc_rules": [
+              "CDC-3"
+            ]
+          }
+        ],
+        "summary": {
+          "xpm": 88,
+          "gray": 32
+        },
+        "unsafe": [],
+        "n_crossings": 120,
+        "clocks": {
+          "mgtrefclk0": {
+            "period": 6.4,
+            "root": "mgtrefclk0"
+          },
+          "jtag_tck": {
+            "period": 33.333,
+            "root": "jtag_tck"
+          },
+          "usr_cclk": {
+            "period": 10.0,
+            "root": "usr_cclk"
+          },
+          "sys_clk_pin": {
+            "period": 40.0,
+            "root": "sys_clk_pin"
+          }
+        },
+        "pass": true
+      },
+      "exceptions": {
+        "stage": "synth",
+        "pass": true,
+        "status": "pass",
+        "waived": 0,
+        "waived_rules": [],
+        "exceptions": 2,
+        "ignored": 4,
+        "info": [
+          {
+            "rule": "EXC-IGNORED-FLOW-PAIR-BOUND",
+            "position": 7,
+            "status": "Totally overridden path by FP 6 - FP 9",
+            "file": "known_post.xdc",
+            "line": 11,
+            "vivado": {
+              "From": "[get_clocks -of_objects [get_ports mgtrefclk0_p]]",
+              "Through": "*",
+              "To": "[get_clocks -of_objects [get_ports c3_clk]]",
+              "Setup": "max_dpo=6.4",
+              "Hold": "-"
+            }
+          },
+          {
+            "rule": "EXC-IGNORED-FLOW-PAIR-BOUND",
+            "position": 8,
+            "status": "Totally overridden path by DPO 10",
+            "file": "known_post.xdc",
+            "line": 12,
+            "vivado": {
+              "From": "[get_clocks -of_objects [get_ports c3_clk]]",
+              "Through": "*",
+              "To": "[get_clocks -of_objects [get_ports mgtrefclk0_p]]",
+              "Setup": "max_dpo=6.4",
+              "Hold": "-"
+            }
+          }
+        ],
+        "covered": {
+          "6": 2,
+          "7": 3,
+          "8": 32,
+          "9": 120,
+          "10": 32
+        },
+        "failures": []
+      },
+      "io_timing": {
+        "stage": "synth",
+        "pass": true,
+        "interfaces": [],
+        "failures": [],
+        "delays": 0,
+        "clocks": {
+          "mgtrefclk0": {
+            "period": 6.4,
+            "waveform": "0.000 3.200",
+            "virtual": false,
+            "generated": false,
+            "source": "mgtrefclk0_p",
+            "input_jitter": 0.0
+          },
+          "jtag_tck": {
+            "period": 33.333,
+            "waveform": "0.000 16.667",
+            "virtual": false,
+            "generated": false,
+            "source": "u_bus/u_bscan/INTERNAL_TCK",
+            "input_jitter": 0.0
+          },
+          "usr_cclk": {
+            "period": 10.0,
+            "waveform": "0.000 5.000",
+            "virtual": false,
+            "generated": false,
+            "source": "u_core/u_usr/CCLK",
+            "input_jitter": 0.0
+          },
+          "sys_clk_pin": {
+            "period": 40.0,
+            "waveform": "0.000 20.000",
+            "virtual": false,
+            "generated": false,
+            "source": "c3_clk",
+            "input_jitter": 0.0
+          }
+        },
+        "worst": {
+          "setup": {
+            "slack": 4.057,
+            "requirement": 6.4,
+            "start_clock": "mgtrefclk0",
+            "end_clock": "mgtrefclk0",
+            "corner": "Slow",
+            "uncertainty": 0.035,
+            "pessimism": 0.256,
+            "from": "u_core/gate_used_reg[1]/C",
+            "to": "u_core/count_q_reg[12]/CE"
+          },
+          "hold": {
+            "slack": -0.033,
+            "requirement": 0.0,
+            "start_clock": "mgtrefclk0",
+            "end_clock": "mgtrefclk0",
+            "corner": "Fast",
+            "uncertainty": null,
+            "pessimism": -0.162,
+            "from": "u_bus/u_cmd/syncstages_ff_reg[1][32]/C",
+            "to": "u_bus/h_addr_reg[0]/D"
+          }
+        }
+      },
+      "gt": null,
+      "resets": {
+        "status": "pass",
+        "parts": {
+          "source": "ran",
+          "amd_methodology": "ran",
+          "amd_drc": "ran",
+          "amd_cdc": "ran",
+          "netlist": "ran",
+          "netlist_clocks": "ran",
+          "polarity": "ran"
+        },
+        "n_findings": 0,
+        "findings": []
+      },
+      "oss_netlist": null,
+      "resource_sanity": {
+        "factor": 2.0,
+        "resources": {
+          "lut": {
+            "used": 344,
+            "predicted": [
+              350.0,
+              800.0
+            ],
+            "allowed": [
+              175.0,
+              1600.0
+            ],
+            "pass": true,
+            "direction": null
+          },
+          "ff": {
+            "used": 1039,
+            "predicted": [
+              800.0,
+              1300.0
+            ],
+            "allowed": [
+              400.0,
+              2600.0
+            ],
+            "pass": true,
+            "direction": null
+          },
+          "bram_tile": {
+            "used": 0,
+            "predicted": [
+              0.0,
+              0.0
+            ],
+            "allowed": [
+              0.0,
+              0.0
+            ],
+            "pass": true,
+            "direction": null
+          },
+          "dsp": {
+            "used": 0,
+            "predicted": [
+              0.0,
+              0.0
+            ],
+            "allowed": [
+              0.0,
+              0.0
+            ],
+            "pass": true,
+            "direction": null
+          }
+        },
+        "pass": true
+      },
+      "utilization": {
+        "lutram": 0,
+        "lutram_available": 57600,
+        "bram_tile": 0,
+        "bram_tile_available": 144,
+        "dsp": 0,
+        "dsp_available": 1248,
+        "iob": 4,
+        "iob_available": 189,
+        "bufg": 0,
+        "bufg_available": 32,
+        "lut": 344,
+        "lut_available": 117120,
+        "ff": 1039,
+        "ff_available": 234240,
+        "carry8": 30,
+        "carry8_available": 14640
+      },
+      "pass": true
+    },
+    "post_place": {
+      "ran": true,
+      "gates": {
+        "post_place_hold": true
+      },
+      "timing": {
+        "wns_ns": 3.515,
+        "tns_ns": 0.0,
+        "tns_failing_endpoints": 0,
+        "tns_total_endpoints": 1875,
+        "whs_ns": -0.014,
+        "ths_ns": -0.02,
+        "ths_failing_endpoints": 3,
+        "ths_total_endpoints": 1843,
+        "wpws_ns": 2.925,
+        "tpws_ns": 0.0,
+        "tpws_failing_endpoints": 0,
+        "tpws_total_endpoints": 1039,
+        "timing_met": false
+      },
+      "pass": true
+    },
+    "post_route": {
+      "ran": true,
+      "gates": {
+        "setup": true,
+        "hold": true,
+        "pulse_width": true,
+        "no_unconstrained_endpoints": true,
+        "drc_clean": true,
+        "methodology_no_critical": true,
+        "cdc_no_critical": true,
+        "power_junction_ok": true,
+        "post_route_bus_skew_met": true,
+        "exceptions_clean": true,
+        "io_timing_clean": true
+      },
+      "qor_assessment": {
+        "available": false,
+        "reason": "report_qor_assessment needs a licence tier above Basic (Implflow 47-2944); the QoR gate is not judged"
+      },
+      "exceptions": {
+        "stage": "route",
+        "pass": true,
+        "status": "pass",
+        "waived": 0,
+        "waived_rules": [],
+        "exceptions": 2,
+        "ignored": 4,
+        "info": [
+          {
+            "rule": "EXC-IGNORED-FLOW-PAIR-BOUND",
+            "position": 7,
+            "status": "Totally overridden path by FP 6 - FP 9",
+            "file": "known_post.xdc",
+            "line": 11,
+            "vivado": {
+              "From": "[get_clocks -of_objects [get_ports mgtrefclk0_p]]",
+              "Through": "*",
+              "To": "[get_clocks -of_objects [get_ports c3_clk]]",
+              "Setup": "max_dpo=6.4",
+              "Hold": "-"
+            }
+          },
+          {
+            "rule": "EXC-IGNORED-FLOW-PAIR-BOUND",
+            "position": 8,
+            "status": "Totally overridden path by DPO 10",
+            "file": "known_post.xdc",
+            "line": 12,
+            "vivado": {
+              "From": "[get_clocks -of_objects [get_ports c3_clk]]",
+              "Through": "*",
+              "To": "[get_clocks -of_objects [get_ports mgtrefclk0_p]]",
+              "Setup": "max_dpo=6.4",
+              "Hold": "-"
+            }
+          }
+        ],
+        "covered": {
+          "6": 2,
+          "7": 3,
+          "8": 32,
+          "9": 119,
+          "10": 32
+        },
+        "failures": []
+      },
+      "io_timing": {
+        "stage": "route",
+        "pass": true,
+        "interfaces": [],
+        "failures": [],
+        "delays": 0,
+        "clocks": {
+          "mgtrefclk0": {
+            "period": 6.4,
+            "waveform": "0.000 3.200",
+            "virtual": false,
+            "generated": false,
+            "source": "mgtrefclk0_p",
+            "input_jitter": 0.0
+          },
+          "jtag_tck": {
+            "period": 33.333,
+            "waveform": "0.000 16.667",
+            "virtual": false,
+            "generated": false,
+            "source": "u_bus/u_bscan/INTERNAL_TCK",
+            "input_jitter": 0.0
+          },
+          "usr_cclk": {
+            "period": 10.0,
+            "waveform": "0.000 5.000",
+            "virtual": false,
+            "generated": false,
+            "source": "u_core/u_usr/CCLK",
+            "input_jitter": 0.0
+          },
+          "sys_clk_pin": {
+            "period": 40.0,
+            "waveform": "0.000 20.000",
+            "virtual": false,
+            "generated": false,
+            "source": "c3_clk",
+            "input_jitter": 0.0
+          }
+        },
+        "worst": {
+          "setup": {
+            "slack": 3.263,
+            "requirement": 6.4,
+            "start_clock": "mgtrefclk0",
+            "end_clock": "mgtrefclk0",
+            "corner": "Slow",
+            "uncertainty": 0.035,
+            "pessimism": 0.329,
+            "from": "u_core/gate_used_reg[6]/C",
+            "to": "u_core/gate_act_reg[16]/CE"
+          },
+          "hold": {
+            "slack": 0.023,
+            "requirement": 0.0,
+            "start_clock": "mgtrefclk0",
+            "end_clock": "mgtrefclk0",
+            "corner": "Slow",
+            "uncertainty": null,
+            "pessimism": -0.329,
+            "from": "u_bus/resp_reg[16]/C",
+            "to": "u_bus/u_resp/src_ff_reg[16]/D"
+          }
+        },
+        "uncertainty": {
+          "setup": {
+            "total_ns": 0.035,
+            "formula": "((TSJ^2 + TIJ^2)^1/2 + DJ) / 2 + PE",
+            "tsj_ns": 0.071,
+            "tij_ns": 0.0,
+            "dj_ns": 0.0,
+            "pe_ns": 0.0,
+            "pessimism_ns": 0.329,
+            "requirement_ns": 6.4,
+            "slack_ns": 3.263
+          },
+          "hold": null
+        }
+      },
+      "timing_margin": null,
+      "place_directive": null,
+      "ila_hub_crossing": null,
+      "config_voltage": null,
+      "cdc_margin": {
+        "evaluated": true,
+        "pass": true,
+        "findings": [],
+        "bus_skew": [
+          {
+            "id": 1,
+            "position": 11,
+            "from_to": "[get_cells [list {u_core/u_cnt_x/src_gray_ff_reg[0]} \\ {u_core/u_cnt_x/src_gray_ff_reg[10]} \\ {u_core/u_cnt_x/src_gray_ff_reg[11]} \\ {u_core/u_cnt_x/src_gray_ff_reg[12]} \\ {u_core/u_cnt_x/src_gray_ff_reg[13]} \\ {u_core/u_cnt_x/src_gray_ff_reg[14]} \\ {u_core/u_cnt_x/src_gray_ff_reg[15]} \\ {u_core/u_cnt_x/src_gray_ff_reg[16]} \\ {u_core/u_cnt_x/src_gray_ff_reg[17]} \\ {u_core/u_cnt_x/src_gray_ff_reg[18]} \\ {u_core/u_cnt_x/src_gray_ff_reg[19]} \\ {u_core/u_cnt_x/src_gray_ff_reg[1]} \\ {u_core/u_cnt_x/src_gray_ff_reg[20]} \\ {u_core/u_cnt_x/src_gray_ff_reg[21]} \\ {u_core/u_cnt_x/src_gray_ff_reg[22]} \\ {u_core/u_cnt_x/src_gray_ff_reg[23]} \\ {u_core/u_cnt_x/src_gray_ff_reg[24]} \\ {u_core/u_cnt_x/src_gray_ff_reg[25]} \\ {u_core/u_cnt_x/src_gray_ff_reg[26]} \\ {u_core/u_cnt_x/src_gray_ff_reg[27]} \\ {u_core/u_cnt_x/src_gray_ff_reg[28]} \\ {u_core/u_cnt_x/src_gray_ff_reg[29]} \\ {u_core/u_cnt_x/src_gray_ff_reg[2]} \\ {u_core/u_cnt_x/src_gray_ff_reg[30]} \\ {u_core/u_cnt_x/src_gray_ff_reg[31]} \\ {u_core/u_cnt_x/src_gray_ff_reg[3]} \\ {u_core/u_cnt_x/src_gray_ff_reg[4]} \\ {u_core/u_cnt_x/src_gray_ff_reg[5]} \\ {u_core/u_cnt_x/src_gray_ff_reg[6]} \\ {u_core/u_cnt_x/src_gray_ff_reg[7]} \\ {u_core/u_cnt_x/src_gray_ff_reg[8]} \\ {u_core/u_cnt_x/src_gray_ff_reg[9]}]] [get_pins [list {u_core/u_cnt_x/dest_graysync_ff_reg[0][0]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][10]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][11]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][12]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][13]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][14]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][15]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][16]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][17]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][18]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][19]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][1]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][20]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][21]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][22]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][23]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][24]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][25]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][26]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][27]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][28]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][29]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][2]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][30]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][31]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][3]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][4]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][5]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][6]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][7]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][8]/D} \\ {u_core/u_cnt_x/dest_graysync_ff_reg[0][9]/D}]]",
+            "endpoints": [
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][0]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][10]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][11]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][12]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][13]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][14]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][15]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][16]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][17]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][18]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][19]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][1]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][20]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][21]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][22]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][23]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][24]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][25]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][26]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][27]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][28]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][29]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][2]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][30]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][31]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][3]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][4]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][5]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][6]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][7]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][8]",
+              "u_core/u_cnt_x/dest_graysync_ff_reg[0][9]"
+            ],
+            "uncertainty": null,
+            "command": "set_bus_skew -from [get_cells [list {u_core/u_cnt_x/src_gray_ff_reg[0]} \\",
+            "corner": "Slow",
+            "requirement": 6.4,
+            "actual": 1.083,
+            "slack": 5.317
+          }
+        ],
+        "mtbf": {
+          "overall_years": 3.66e+83,
+          "overall_bound": "",
+          "overall_text": "3.66e+83 years",
+          "n_sync": 151,
+          "chains": [
+            {
+              "path": 1,
+              "mtbf_text": "4.84e+91 years",
+              "mtbf_years": 4.84e+91,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00264",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[0]"
+            },
+            {
+              "path": 2,
+              "mtbf_text": "7e+93 years",
+              "mtbf_years": 7e+93,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00104",
+              "sample_mhz": "156",
+              "settling_ns": "12",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[10]"
+            },
+            {
+              "path": 3,
+              "mtbf_text": "2.33e+93 years",
+              "mtbf_years": 2.33e+93,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00105",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[11]"
+            },
+            {
+              "path": 4,
+              "mtbf_text": "6.41e+93 years",
+              "mtbf_years": 6.41e+93,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00107",
+              "sample_mhz": "156",
+              "settling_ns": "12",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[12]"
+            },
+            {
+              "path": 5,
+              "mtbf_text": "3.47e+92 years",
+              "mtbf_years": 3.47e+92,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.0011",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[13]"
+            },
+            {
+              "path": 6,
+              "mtbf_text": "4.81e+91 years",
+              "mtbf_years": 4.81e+91,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00116",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[14]"
+            },
+            {
+              "path": 7,
+              "mtbf_text": "9.18e+93 years",
+              "mtbf_years": 9.18e+93,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00126",
+              "sample_mhz": "156",
+              "settling_ns": "12",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[15]"
+            },
+            {
+              "path": 8,
+              "mtbf_text": "3.33e+91 years",
+              "mtbf_years": 3.33e+91,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00144",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[16]"
+            },
+            {
+              "path": 9,
+              "mtbf_text": "7.38e+92 years",
+              "mtbf_years": 7.38e+92,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00116",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[17]"
+            },
+            {
+              "path": 10,
+              "mtbf_text": "1.6e+92 years",
+              "mtbf_years": 1.6e+92,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00129",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[18]"
+            },
+            {
+              "path": 11,
+              "mtbf_text": "1.03e+93 years",
+              "mtbf_years": 1.03e+93,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00152",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[19]"
+            },
+            {
+              "path": 12,
+              "mtbf_text": "4.63e+92 years",
+              "mtbf_years": 4.63e+92,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00209",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[1]"
+            },
+            {
+              "path": 13,
+              "mtbf_text": "8.78e+90 years",
+              "mtbf_years": 8.78e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00195",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[20]"
+            },
+            {
+              "path": 14,
+              "mtbf_text": "6.1e+93 years",
+              "mtbf_years": 6.1e+93,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00217",
+              "sample_mhz": "156",
+              "settling_ns": "12",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[21]"
+            },
+            {
+              "path": 15,
+              "mtbf_text": "4.12e+93 years",
+              "mtbf_years": 4.12e+93,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00327",
+              "sample_mhz": "156",
+              "settling_ns": "12",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[22]"
+            },
+            {
+              "path": 16,
+              "mtbf_text": "7.64e+91 years",
+              "mtbf_years": 7.64e+91,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.0054",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[23]"
+            },
+            {
+              "path": 17,
+              "mtbf_text": "2.46e+91 years",
+              "mtbf_years": 2.46e+91,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00896",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[24]"
+            },
+            {
+              "path": 18,
+              "mtbf_text": "1.4e+92 years",
+              "mtbf_years": 1.4e+92,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.0166",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[25]"
+            },
+            {
+              "path": 19,
+              "mtbf_text": "2.97e+91 years",
+              "mtbf_years": 2.97e+91,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.0315",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[26]"
+            },
+            {
+              "path": 20,
+              "mtbf_text": "2.61e+90 years",
+              "mtbf_years": 2.61e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.0605",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[27]"
+            },
+            {
+              "path": 21,
+              "mtbf_text": "7.26e+91 years",
+              "mtbf_years": 7.26e+91,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.116",
+              "sample_mhz": "156",
+              "settling_ns": "12",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[28]"
+            },
+            {
+              "path": 22,
+              "mtbf_text": "2.79e+90 years",
+              "mtbf_years": 2.79e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.224",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[29]"
+            },
+            {
+              "path": 23,
+              "mtbf_text": "1.1e+92 years",
+              "mtbf_years": 1.1e+92,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00132",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[2]"
+            },
+            {
+              "path": 24,
+              "mtbf_text": "5.08e+90 years",
+              "mtbf_years": 5.08e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.428",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[30]"
+            },
+            {
+              "path": 25,
+              "mtbf_text": "1.17e+91 years",
+              "mtbf_years": 1.17e+91,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.814",
+              "sample_mhz": "156",
+              "settling_ns": "12",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[31]"
+            },
+            {
+              "path": 26,
+              "mtbf_text": "3.18e+89 years",
+              "mtbf_years": 3.18e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "1.53",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[32]"
+            },
+            {
+              "path": 27,
+              "mtbf_text": "4.49e+90 years",
+              "mtbf_years": 4.49e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.894",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[33]"
+            },
+            {
+              "path": 28,
+              "mtbf_text": "1.07e+90 years",
+              "mtbf_years": 1.07e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.574",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[34]"
+            },
+            {
+              "path": 29,
+              "mtbf_text": "5.99e+89 years",
+              "mtbf_years": 5.99e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.414",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[35]"
+            },
+            {
+              "path": 30,
+              "mtbf_text": "1.41e+91 years",
+              "mtbf_years": 1.41e+91,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.335",
+              "sample_mhz": "156",
+              "settling_ns": "12",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[36]"
+            },
+            {
+              "path": 31,
+              "mtbf_text": "3.49e+91 years",
+              "mtbf_years": 3.49e+91,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.296",
+              "sample_mhz": "156",
+              "settling_ns": "12",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[37]"
+            },
+            {
+              "path": 32,
+              "mtbf_text": "2.89e+90 years",
+              "mtbf_years": 2.89e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.279",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[38]"
+            },
+            {
+              "path": 33,
+              "mtbf_text": "1.32e+91 years",
+              "mtbf_years": 1.32e+91,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.276",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[39]"
+            },
+            {
+              "path": 34,
+              "mtbf_text": "3.52e+93 years",
+              "mtbf_years": 3.52e+93,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00152",
+              "sample_mhz": "156",
+              "settling_ns": "12",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[3]"
+            },
+            {
+              "path": 35,
+              "mtbf_text": "1.69e+90 years",
+              "mtbf_years": 1.69e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.286",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[40]"
+            },
+            {
+              "path": 36,
+              "mtbf_text": "2.76e+90 years",
+              "mtbf_years": 2.76e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.286",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[41]"
+            },
+            {
+              "path": 37,
+              "mtbf_text": "1.21e+90 years",
+              "mtbf_years": 1.21e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.286",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[42]"
+            },
+            {
+              "path": 38,
+              "mtbf_text": "3.85e+90 years",
+              "mtbf_years": 3.85e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.286",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[43]"
+            },
+            {
+              "path": 39,
+              "mtbf_text": "3.09e+85 years",
+              "mtbf_years": 3.09e+85,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.286",
+              "sample_mhz": "156",
+              "settling_ns": "11.2",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[44]"
+            },
+            {
+              "path": 40,
+              "mtbf_text": "4.13e+93 years",
+              "mtbf_years": 4.13e+93,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00138",
+              "sample_mhz": "156",
+              "settling_ns": "12",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[4]"
+            },
+            {
+              "path": 41,
+              "mtbf_text": "1.64e+93 years",
+              "mtbf_years": 1.64e+93,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00165",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[5]"
+            },
+            {
+              "path": 42,
+              "mtbf_text": "2.52e+93 years",
+              "mtbf_years": 2.52e+93,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00162",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[6]"
+            },
+            {
+              "path": 43,
+              "mtbf_text": "4.88e+93 years",
+              "mtbf_years": 4.88e+93,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00157",
+              "sample_mhz": "156",
+              "settling_ns": "12",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[7]"
+            },
+            {
+              "path": 44,
+              "mtbf_text": "1.47e+94 years",
+              "mtbf_years": 1.47e+94,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00148",
+              "sample_mhz": "156",
+              "settling_ns": "12",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[8]"
+            },
+            {
+              "path": 45,
+              "mtbf_text": "1.7e+93 years",
+              "mtbf_years": 1.7e+93,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.00132",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_bus/u_cmd/async_path_bit[9]"
+            },
+            {
+              "path": 46,
+              "mtbf_text": "3.12e+131 years",
+              "mtbf_years": 3.12e+131,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.29",
+              "sample_mhz": "156",
+              "settling_ns": "16.6",
+              "src_clock": "jtag_tck",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_bus/u_req/src_in"
+            },
+            {
+              "path": 47,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.0079",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[0]"
+            },
+            {
+              "path": 48,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.0036",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[10]"
+            },
+            {
+              "path": 49,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.0036",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[11]"
+            },
+            {
+              "path": 50,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.0036",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[12]"
+            },
+            {
+              "path": 51,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.0036",
+              "sample_mhz": "30",
+              "settling_ns": "65.8",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[13]"
+            },
+            {
+              "path": 52,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.0036",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[14]"
+            },
+            {
+              "path": 53,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.0036",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[15]"
+            },
+            {
+              "path": 54,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00597",
+              "sample_mhz": "30",
+              "settling_ns": "65.8",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[16]"
+            },
+            {
+              "path": 55,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00359",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[17]"
+            },
+            {
+              "path": 56,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00359",
+              "sample_mhz": "30",
+              "settling_ns": "65.8",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[18]"
+            },
+            {
+              "path": 57,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00359",
+              "sample_mhz": "30",
+              "settling_ns": "65.5",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[19]"
+            },
+            {
+              "path": 58,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00968",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[1]"
+            },
+            {
+              "path": 59,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00596",
+              "sample_mhz": "30",
+              "settling_ns": "65.8",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[20]"
+            },
+            {
+              "path": 60,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00358",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[21]"
+            },
+            {
+              "path": 61,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00357",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[22]"
+            },
+            {
+              "path": 62,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00594",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[23]"
+            },
+            {
+              "path": 63,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00356",
+              "sample_mhz": "30",
+              "settling_ns": "65.8",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[24]"
+            },
+            {
+              "path": 64,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00355",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[25]"
+            },
+            {
+              "path": 65,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00356",
+              "sample_mhz": "30",
+              "settling_ns": "65.4",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[26]"
+            },
+            {
+              "path": 66,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00357",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[27]"
+            },
+            {
+              "path": 67,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00363",
+              "sample_mhz": "30",
+              "settling_ns": "65.5",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[28]"
+            },
+            {
+              "path": 68,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00626",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[29]"
+            },
+            {
+              "path": 69,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00384",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[2]"
+            },
+            {
+              "path": 70,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00404",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[30]"
+            },
+            {
+              "path": 71,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00466",
+              "sample_mhz": "30",
+              "settling_ns": "65.5",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[31]"
+            },
+            {
+              "path": 72,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "26.7",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[32]"
+            },
+            {
+              "path": 73,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "13.4",
+              "sample_mhz": "30",
+              "settling_ns": "65.5",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[33]"
+            },
+            {
+              "path": 74,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "6.69",
+              "sample_mhz": "30",
+              "settling_ns": "65.3",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[34]"
+            },
+            {
+              "path": 75,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "3.34",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[35]"
+            },
+            {
+              "path": 76,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "1.67",
+              "sample_mhz": "30",
+              "settling_ns": "65.8",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[36]"
+            },
+            {
+              "path": 77,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.836",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[37]"
+            },
+            {
+              "path": 78,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.418",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[38]"
+            },
+            {
+              "path": 79,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.209",
+              "sample_mhz": "30",
+              "settling_ns": "65.5",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[39]"
+            },
+            {
+              "path": 80,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00581",
+              "sample_mhz": "30",
+              "settling_ns": "65.5",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[3]"
+            },
+            {
+              "path": 81,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00372",
+              "sample_mhz": "30",
+              "settling_ns": "65.8",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[4]"
+            },
+            {
+              "path": 82,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.0057",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[5]"
+            },
+            {
+              "path": 83,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00567",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[6]"
+            },
+            {
+              "path": 84,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00566",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[7]"
+            },
+            {
+              "path": 85,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00565",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[8]"
+            },
+            {
+              "path": 86,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.00564",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_bus/u_resp/async_path_bit[9]"
+            },
+            {
+              "path": 87,
+              "mtbf_text": "3.02e+87 years",
+              "mtbf_years": 3.02e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[0]"
+            },
+            {
+              "path": 88,
+              "mtbf_text": "1.05e+86 years",
+              "mtbf_years": 1.05e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.4",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[10]"
+            },
+            {
+              "path": 89,
+              "mtbf_text": "3.07e+86 years",
+              "mtbf_years": 3.07e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.5",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[11]"
+            },
+            {
+              "path": 90,
+              "mtbf_text": "1.39e+85 years",
+              "mtbf_years": 1.39e+85,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.3",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[12]"
+            },
+            {
+              "path": 91,
+              "mtbf_text": "1.44e+87 years",
+              "mtbf_years": 1.44e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[13]"
+            },
+            {
+              "path": 92,
+              "mtbf_text": "1.21e+84 years",
+              "mtbf_years": 1.21e+84,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.1",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[14]"
+            },
+            {
+              "path": 93,
+              "mtbf_text": "2.17e+85 years",
+              "mtbf_years": 2.17e+85,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.3",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[15]"
+            },
+            {
+              "path": 94,
+              "mtbf_text": "7.43e+85 years",
+              "mtbf_years": 7.43e+85,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.4",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[16]"
+            },
+            {
+              "path": 95,
+              "mtbf_text": "4.49e+86 years",
+              "mtbf_years": 4.49e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.5",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[17]"
+            },
+            {
+              "path": 96,
+              "mtbf_text": "1.28e+85 years",
+              "mtbf_years": 1.28e+85,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.3",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[18]"
+            },
+            {
+              "path": 97,
+              "mtbf_text": "1.31e+86 years",
+              "mtbf_years": 1.31e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.4",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[19]"
+            },
+            {
+              "path": 98,
+              "mtbf_text": "4.06e+86 years",
+              "mtbf_years": 4.06e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.5",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[1]"
+            },
+            {
+              "path": 99,
+              "mtbf_text": "3.18e+84 years",
+              "mtbf_years": 3.18e+84,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.2",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[20]"
+            },
+            {
+              "path": 100,
+              "mtbf_text": "9.32e+86 years",
+              "mtbf_years": 9.32e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[21]"
+            },
+            {
+              "path": 101,
+              "mtbf_text": "7.26e+86 years",
+              "mtbf_years": 7.26e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.5",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[22]"
+            },
+            {
+              "path": 102,
+              "mtbf_text": "1.04e+86 years",
+              "mtbf_years": 1.04e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.4",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[23]"
+            },
+            {
+              "path": 103,
+              "mtbf_text": "2.63e+85 years",
+              "mtbf_years": 2.63e+85,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.3",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[24]"
+            },
+            {
+              "path": 104,
+              "mtbf_text": "7.65e+87 years",
+              "mtbf_years": 7.65e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[25]"
+            },
+            {
+              "path": 105,
+              "mtbf_text": "2.65e+86 years",
+              "mtbf_years": 2.65e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.5",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[26]"
+            },
+            {
+              "path": 106,
+              "mtbf_text": "4.62e+87 years",
+              "mtbf_years": 4.62e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[27]"
+            },
+            {
+              "path": 107,
+              "mtbf_text": "1.02e+87 years",
+              "mtbf_years": 1.02e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[28]"
+            },
+            {
+              "path": 108,
+              "mtbf_text": "7.68e+85 years",
+              "mtbf_years": 7.68e+85,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.4",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[29]"
+            },
+            {
+              "path": 109,
+              "mtbf_text": "6.91e+86 years",
+              "mtbf_years": 6.91e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.5",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[2]"
+            },
+            {
+              "path": 110,
+              "mtbf_text": "8.91e+86 years",
+              "mtbf_years": 8.91e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.5",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[30]"
+            },
+            {
+              "path": 111,
+              "mtbf_text": "1.62e+87 years",
+              "mtbf_years": 1.62e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[31]"
+            },
+            {
+              "path": 112,
+              "mtbf_text": "5.25e+85 years",
+              "mtbf_years": 5.25e+85,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.4",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[3]"
+            },
+            {
+              "path": 113,
+              "mtbf_text": "8.71e+84 years",
+              "mtbf_years": 8.71e+84,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.3",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[4]"
+            },
+            {
+              "path": 114,
+              "mtbf_text": "2e+86 years",
+              "mtbf_years": 2e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.5",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[5]"
+            },
+            {
+              "path": 115,
+              "mtbf_text": "9.01e+83 years",
+              "mtbf_years": 9.01e+83,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.1",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[6]"
+            },
+            {
+              "path": 116,
+              "mtbf_text": "1.3e+86 years",
+              "mtbf_years": 1.3e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.4",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[7]"
+            },
+            {
+              "path": 117,
+              "mtbf_text": "2.65e+87 years",
+              "mtbf_years": 2.65e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[8]"
+            },
+            {
+              "path": 118,
+              "mtbf_text": "6.32e+88 years",
+              "mtbf_years": 6.32e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "usr_cclk",
+              "dst_clock": "mgtrefclk0",
+              "stages": "2",
+              "net": "u_core/u_build_x/async_path_bit[9]"
+            },
+            {
+              "path": 119,
+              "mtbf_text": "8.73e+136 years",
+              "mtbf_years": 8.73e+136,
+              "mtbf_bound": "",
+              "toggle_mtrs": "4.77",
+              "sample_mhz": "156",
+              "settling_ns": "17.4",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[0]"
+            },
+            {
+              "path": 120,
+              "mtbf_text": "2.27e+131 years",
+              "mtbf_years": 2.27e+131,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.78",
+              "sample_mhz": "156",
+              "settling_ns": "16.6",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[10]"
+            },
+            {
+              "path": 121,
+              "mtbf_text": "2.91e+135 years",
+              "mtbf_years": 2.91e+135,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.76",
+              "sample_mhz": "156",
+              "settling_ns": "17.2",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[11]"
+            },
+            {
+              "path": 122,
+              "mtbf_text": "2.23e+136 years",
+              "mtbf_years": 2.23e+136,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.75",
+              "sample_mhz": "156",
+              "settling_ns": "17.3",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[12]"
+            },
+            {
+              "path": 123,
+              "mtbf_text": "1e+133 years",
+              "mtbf_years": 1e+133,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.74",
+              "sample_mhz": "156",
+              "settling_ns": "16.8",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[13]"
+            },
+            {
+              "path": 124,
+              "mtbf_text": "9.44e+132 years",
+              "mtbf_years": 9.44e+132,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.74",
+              "sample_mhz": "156",
+              "settling_ns": "16.8",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[14]"
+            },
+            {
+              "path": 125,
+              "mtbf_text": "2.62e+130 years",
+              "mtbf_years": 2.62e+130,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.74",
+              "sample_mhz": "156",
+              "settling_ns": "16.5",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[15]"
+            },
+            {
+              "path": 126,
+              "mtbf_text": "2.38e+129 years",
+              "mtbf_years": 2.38e+129,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.74",
+              "sample_mhz": "156",
+              "settling_ns": "16.3",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[16]"
+            },
+            {
+              "path": 127,
+              "mtbf_text": "3.69e+128 years",
+              "mtbf_years": 3.69e+128,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.73",
+              "sample_mhz": "156",
+              "settling_ns": "16.2",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[17]"
+            },
+            {
+              "path": 128,
+              "mtbf_text": "2.4e+130 years",
+              "mtbf_years": 2.4e+130,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.73",
+              "sample_mhz": "156",
+              "settling_ns": "16.5",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[18]"
+            },
+            {
+              "path": 129,
+              "mtbf_text": "9.95e+130 years",
+              "mtbf_years": 9.95e+130,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.73",
+              "sample_mhz": "156",
+              "settling_ns": "16.6",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[19]"
+            },
+            {
+              "path": 130,
+              "mtbf_text": "4.5e+132 years",
+              "mtbf_years": 4.5e+132,
+              "mtbf_bound": "",
+              "toggle_mtrs": "5.77",
+              "sample_mhz": "156",
+              "settling_ns": "16.8",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[1]"
+            },
+            {
+              "path": 131,
+              "mtbf_text": "1.37e+134 years",
+              "mtbf_years": 1.37e+134,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.73",
+              "sample_mhz": "156",
+              "settling_ns": "17",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[20]"
+            },
+            {
+              "path": 132,
+              "mtbf_text": "5.73e+135 years",
+              "mtbf_years": 5.73e+135,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.73",
+              "sample_mhz": "156",
+              "settling_ns": "17.2",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[21]"
+            },
+            {
+              "path": 133,
+              "mtbf_text": "1.58e+133 years",
+              "mtbf_years": 1.58e+133,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.73",
+              "sample_mhz": "156",
+              "settling_ns": "16.9",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[22]"
+            },
+            {
+              "path": 134,
+              "mtbf_text": "1.73e+133 years",
+              "mtbf_years": 1.73e+133,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.73",
+              "sample_mhz": "156",
+              "settling_ns": "16.9",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[23]"
+            },
+            {
+              "path": 135,
+              "mtbf_text": "5.37e+134 years",
+              "mtbf_years": 5.37e+134,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.73",
+              "sample_mhz": "156",
+              "settling_ns": "17.1",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[24]"
+            },
+            {
+              "path": 136,
+              "mtbf_text": "1.64e+136 years",
+              "mtbf_years": 1.64e+136,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.73",
+              "sample_mhz": "156",
+              "settling_ns": "17.3",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[25]"
+            },
+            {
+              "path": 137,
+              "mtbf_text": "8.79e+126 years",
+              "mtbf_years": 8.79e+126,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.73",
+              "sample_mhz": "156",
+              "settling_ns": "16",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[26]"
+            },
+            {
+              "path": 138,
+              "mtbf_text": "3.95e+131 years",
+              "mtbf_years": 3.95e+131,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.73",
+              "sample_mhz": "156",
+              "settling_ns": "16.6",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[27]"
+            },
+            {
+              "path": 139,
+              "mtbf_text": "6.66e+131 years",
+              "mtbf_years": 6.66e+131,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.73",
+              "sample_mhz": "156",
+              "settling_ns": "16.7",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[28]"
+            },
+            {
+              "path": 140,
+              "mtbf_text": "1.86e+133 years",
+              "mtbf_years": 1.86e+133,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.73",
+              "sample_mhz": "156",
+              "settling_ns": "16.9",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[29]"
+            },
+            {
+              "path": 141,
+              "mtbf_text": "8e+135 years",
+              "mtbf_years": 8e+135,
+              "mtbf_bound": "",
+              "toggle_mtrs": "5.72",
+              "sample_mhz": "156",
+              "settling_ns": "17.3",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[2]"
+            },
+            {
+              "path": 142,
+              "mtbf_text": "3.18e+127 years",
+              "mtbf_years": 3.18e+127,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.73",
+              "sample_mhz": "156",
+              "settling_ns": "16.1",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[30]"
+            },
+            {
+              "path": 143,
+              "mtbf_text": "4.16e+132 years",
+              "mtbf_years": 4.16e+132,
+              "mtbf_bound": "",
+              "toggle_mtrs": "1.56",
+              "sample_mhz": "156",
+              "settling_ns": "16.7",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[31]"
+            },
+            {
+              "path": 144,
+              "mtbf_text": "6.3e+133 years",
+              "mtbf_years": 6.3e+133,
+              "mtbf_bound": "",
+              "toggle_mtrs": "5.22",
+              "sample_mhz": "156",
+              "settling_ns": "17",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[3]"
+            },
+            {
+              "path": 145,
+              "mtbf_text": "2.62e+134 years",
+              "mtbf_years": 2.62e+134,
+              "mtbf_bound": "",
+              "toggle_mtrs": "4.49",
+              "sample_mhz": "156",
+              "settling_ns": "17.1",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[4]"
+            },
+            {
+              "path": 146,
+              "mtbf_text": "9.77e+134 years",
+              "mtbf_years": 9.77e+134,
+              "mtbf_bound": "",
+              "toggle_mtrs": "3.83",
+              "sample_mhz": "156",
+              "settling_ns": "17.1",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[5]"
+            },
+            {
+              "path": 147,
+              "mtbf_text": "3.12e+137 years",
+              "mtbf_years": 3.12e+137,
+              "mtbf_bound": "",
+              "toggle_mtrs": "3.37",
+              "sample_mhz": "156",
+              "settling_ns": "17.5",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[6]"
+            },
+            {
+              "path": 148,
+              "mtbf_text": "9.22e+135 years",
+              "mtbf_years": 9.22e+135,
+              "mtbf_bound": "",
+              "toggle_mtrs": "3.08",
+              "sample_mhz": "156",
+              "settling_ns": "17.3",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[7]"
+            },
+            {
+              "path": 149,
+              "mtbf_text": "3.02e+129 years",
+              "mtbf_years": 3.02e+129,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.92",
+              "sample_mhz": "156",
+              "settling_ns": "16.3",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[8]"
+            },
+            {
+              "path": 150,
+              "mtbf_text": "1.54e+134 years",
+              "mtbf_years": 1.54e+134,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.83",
+              "sample_mhz": "156",
+              "settling_ns": "17",
+              "src_clock": "sys_clk_pin",
+              "dst_clock": "mgtrefclk0",
+              "stages": "3",
+              "net": "u_core/u_cnt_x/async_path[9]"
+            },
+            {
+              "path": 151,
+              "mtbf_text": "UNDEFINED",
+              "mtbf_years": null,
+              "mtbf_bound": "",
+              "toggle_mtrs": "ZERO*",
+              "sample_mhz": "25",
+              "settling_ns": "119",
+              "src_clock": "mgtrefclk0",
+              "dst_clock": "sys_clk_pin",
+              "stages": "3",
+              "net": "u_core/u_led_en_x/p_0_in[0]"
+            }
+          ]
+        },
+        "mtbf_target_years": 1000000000.0,
+        "mtbf_requirement": {
+          "years": 1000000000.0,
+          "scope": "per_chain",
+          "unit": "years",
+          "source": "default",
+          "answer": "1e9 years per chain (a chain is one synchroniser on one crossing), checked after routing."
+        },
+        "mtbf_basis": "vivado_report_synchronizer_mtbf",
+        "settling": null,
+        "ignored_agent_crossings": [
+          {
+            "from": "ref_clk",
+            "to": "c3_clk",
+            "signal": "led_en level (quasi-static)",
+            "primitive": "xpm_cdc_single",
+            "inline_in": "p1_clkmeter_core"
+          },
+          {
+            "from": "c3_clk",
+            "to": "ref_clk",
+            "signal": "free-running c3_clk edge count[31:0] (Gray coded)",
+            "primitive": "xpm_cdc_gray",
+            "inline_in": "p1_clkmeter_core"
+          }
+        ]
+      },
+      "warnings": [],
+      "unconstrained_ports": {},
+      "pass": true
+    },
+    "bitstream": {
+      "ran": true,
+      "gates": {
+        "bitstream_present": true
+      },
+      "pass": true
+    }
+  },
+  "timing": {
+    "wns_ns": 3.263,
+    "tns_ns": 0.0,
+    "tns_failing_endpoints": 0,
+    "tns_total_endpoints": 1875,
+    "whs_ns": 0.023,
+    "ths_ns": 0.0,
+    "ths_failing_endpoints": 0,
+    "ths_total_endpoints": 1843,
+    "wpws_ns": 2.925,
+    "tpws_ns": 0.0,
+    "tpws_failing_endpoints": 0,
+    "tpws_total_endpoints": 1039,
+    "timing_met": true
+  },
+  "check_timing": {
+    "no_clock": 0,
+    "constant_clock": 0,
+    "pulse_width_clock": 0,
+    "unconstrained_internal_endpoints": 0,
+    "no_input_delay": 0,
+    "no_output_delay": 0,
+    "multiple_clock": 0,
+    "generated_clocks": 0,
+    "loops": 0,
+    "partial_input_delay": 0,
+    "partial_output_delay": 0,
+    "latch_loops": 0
+  },
+  "utilization": {
+    "lutram": 0,
+    "lutram_available": 57600,
+    "bram_tile": 0,
+    "bram_tile_available": 144,
+    "dsp": 0,
+    "dsp_available": 1248,
+    "iob": 4,
+    "iob_available": 189,
+    "bufg": 0,
+    "bufg_available": 32,
+    "lut": 337,
+    "lut_available": 117120,
+    "ff": 1036,
+    "ff_available": 234240,
+    "carry8": 30,
+    "carry8_available": 14640
+  },
+  "drc": {
+    "errors": 0,
+    "critical_warnings": 0,
+    "warnings": 0,
+    "rules": []
+  },
+  "methodology": {
+    "errors": 0,
+    "critical_warnings": 0,
+    "warnings": 3,
+    "rules": [
+      {
+        "rule": "XDCH-2",
+        "severity": "Warning",
+        "description": "Same min and max delay values on IO port",
+        "count": 3
+      }
+    ]
+  },
+  "cdc": {
+    "safely_timed": false,
+    "rules": [
+      {
+        "rule": "CDC-3",
+        "severity": "Info",
+        "count": 34,
+        "description": "1-bit synchronized with ASYNC_REG property"
+      },
+      {
+        "rule": "CDC-6",
+        "severity": "Warning",
+        "count": 3,
+        "description": "Multi-bit synchronized with ASYNC_REG property"
+      }
+    ]
+  },
+  "power": {
+    "total_w": 0.367,
+    "dynamic_w": 0.011,
+    "static_w": 0.356,
+    "confidence": "Medium",
+    "clocks_w": 0.003,
+    "signals_w": 0.0005,
+    "io_w": 0.006,
+    "core_w": 0.004
+  },
+  "power_environment": {
+    "junction_c": 42.7,
+    "max_ambient_c": 82.3,
+    "theta_ja_c_per_w": 7.4,
+    "ambient_c": 40.0,
+    "airflow_lfm": 0.0,
+    "heatsink": "none",
+    "board": "medium (10\"x10\")",
+    "board_layers": "8to11 (8 to 11 Layers)"
+  },
+  "bitstream": {
+    "file": "p1_clkmeter_top.bit",
+    "bytes": 7797906
+  },
+  "build_stamp": "6e3fbb30",
+  "sources_sha256": "6e3fbb30c7020f4f4c73d6eb4c1a620f2a2bd6685254b3fb0432c60e702bc354"
+}

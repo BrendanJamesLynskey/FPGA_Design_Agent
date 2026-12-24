@@ -1,0 +1,269 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want an SPI master on Pmod JB of the Nexys A7-100T that I can point at whatever SPI part I plug in later, so it must not assume one device.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-02",
+   "text": "Pins: JB1 is chip select (active low), JB2 MOSI, JB3 MISO, JB4 SCLK.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "All four SPI modes (clock polarity and phase both selectable), MSB-first by default with an LSB-first option,",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "and 8-bit or 16-bit frames.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-05",
+   "text": "SCLK speed from a divisor register that gives the SCLK half period in 100 MHz clocks; 2 is the smallest that",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "makes sense, so anything smaller is not accepted.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "After reset I'd like 1 MHz.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "Normally chip select goes low for one frame and back high after it, but I need a \"hold\" setting that keeps it low",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "across several frames (for parts that want a command and then data in one select), and releases it when I clear the setting.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "Writing the transmit register starts a frame. The received frame is readable afterwards. Status: busy, and a",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "done flag I clear by writing 1 to it.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "With nothing plugged in I still want to test it on the board, so add an internal loopback (MISO fed from our",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "own MOSI).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "Everything through the test shell; design ID \"SPIM\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "Test hooks: top module `t2_spi_master_modes_top`, ports named as in the board's master XDC (`JB1`, `JB2`, `JB3`, `JB4`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "The SCLK rate comes only from the divisor register.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "CTRL: offset 0x00, RW, reset 0: [0] CPOL, [1] CPHA, [2] LSB (1 = LSB first), [3] W16 (1 = 16-bit frames), [4] CS_HOLD, [5] LOOP; [31:6] read 0 DIV: offset 0x01, RW, reset 50: [15:0] SCLK half period in clocks (>= 2); writes below 2 ignored; [31:16] read 0 TXDATA: offset 0x02, RW, reset 0: [15:0] the last accepted frame data; a write while idle starts a frame; [31:16] read 0 RXDATA: offset 0x03, RO, reset 0: [15:0] the last received frame, right-aligned ([15:8] = 0 for 8-bit frames); [31:16] 0 STATUS: offset 0x04, RO + W1C, reset 0: [0] BUSY, [1] DONE (sticky, write 1 to clear), [2] CS_ACTIVE (1 while CS_N is low); [31:3] 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x05-0x7F read 0; writes to them are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "Reset is active low on CPU_RESETN (pin C12), asynchronous and synchronised: it asserts at once and releases on the clock.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "Every register returns to its reset value, no frame is in progress, CS_N goes high, SCLK goes low and MOSI goes low.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "The proposed default is wrong on three points: the reset is asynchronous, not synchronous; SCLK goes to low, not to CPOL; and JB1 (CS_N) is high, which matches the proposal.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "Yes for the top module: the spec names it t2_spi_master_modes_top.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "The spec does not specify file names, so the proposed default for files is not settled by the spec.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-23",
+   "text": "CLKS_PER_BIT is 868.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "The USB-UART pins are UART_TXD_IN (pin C4, input) and UART_RXD_OUT (pin D4, output).",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-25",
+   "text": "The spec does not give the 115200 baud rationale, and it does not reference a master XDC.",
+   "source": "answer q4",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-26",
+   "text": "TIMEOUT_CYCLES is 100000.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "The spec does not say what the timeout governs, and it does not support the proposed default of no limit.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-28",
+   "text": "The write is ignored entirely; DIV keeps its old value.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-29",
+   "text": "(Proposed default confirmed.)",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-30",
+   "text": "Not as proposed.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-31",
+   "text": "A TXDATA write while BUSY = 1 is ignored and TXDATA keeps its value.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-32",
+   "text": "CTRL (except CS_HOLD) and DIV writes are not ignored: they are taken when the next frame starts, and changing them during a frame does not affect that frame.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-33",
+   "text": "The spec does not say that CTRL or DIV writes are dropped while busy, and it does not say what happens to CS_HOLD writes during a frame.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-34",
+   "text": "Yes.",
+   "source": "answer q8",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-35",
+   "text": "The spec has no condition on CS_N or CS_HOLD for starting a frame.",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-36",
+   "text": "A TXDATA write while BUSY = 0 starts a frame, and CS_N goes low for it.",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-37",
+   "text": "The proposed default is not supported: the spec says that while no frame is in progress and CS_HOLD = 0, CS_N is released within 2 clocks of the CTRL write, so it is not raised at once with no limit.",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-38",
+   "text": "The spec does not say what happens to CS_N if CS_HOLD is cleared while JB1 is held low and no frame is in progress beyond that 2-clock release rule.",
+   "source": "answer q8",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-39",
+   "text": "Each gap is one SCLK half period, which is DIV clocks.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-40",
+   "text": "The first SCLK edge is at t = 1*DIV after CS_N falls, and CS_N rises at (2N+1)*DIV, one DIV after the last edge at 2N*DIV.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-41",
+   "text": "The spec sets no separate maximum for these gaps; DIV is 16 bits, so the gap is bounded only by DIV's range.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-42",
+   "text": "The proposed default is consistent with the spec, but 'no limit given' is not quite right because the gap is exactly DIV clocks.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-43",
+   "text": "Yes.",
+   "source": "answer q10",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-44",
+   "text": "RXDATA holds the last received frame right-aligned in bits [15:0], and bits [15:8] are 0 for 8-bit frames, so 8-bit data reads back in [7:0] with the upper bits 0.",
+   "source": "answer q10",
+   "kind": "requirement"
+  }
+ ]
+}

@@ -1,0 +1,704 @@
+usage_before=43
+slot /home/brendan/Claude_sandbox/_handoff/heavy_slot.lock taken 2026-12-24 06:02:58
+usage_before_launch=43
+start 2026-12-24 06:03:06
+{
+ "run_id": "20261224-060306-3c8a",
+ "design": "t2_vga_sprite_r1",
+ "model": "claude-sonnet-5-5",
+ "harness": "claude_code",
+ "claude_code_version": "2.1.321 (Claude Code)",
+ "plan_cost_estimate_usd": 0.7243,
+ "oracle_model": "claude-haiku-5-5",
+ "harness_arm": "H1",
+ "profile": "single",
+ "role_models": {
+  "clarify": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  },
+  "model": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  },
+  "tests": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  },
+  "rtl": {
+   "harness": "claude_code",
+   "model": "claude-sonnet-5-5",
+   "effort": "medium"
+  }
+ },
+ "model_table_hash": "4bb970ff20fc34f6",
+ "oracle": "claude_code",
+ "stage_overrides": [],
+ "knowledge_use": {},
+ "knowledge_bank": {
+  "root": "kb-prompts-pin",
+  "chosen_by": "FDA_KNOWLEDGE",
+  "present": true,
+  "loaded": true,
+  "head": "040d347"
+ },
+ "turn_trace": [
+  {
+   "stage": "clarify",
+   "visit": 1,
+   "role": "clarify",
+   "repair": false,
+   "turns_allowed": 20,
+   "turns": 4,
+   "ended": "done",
+   "wall_s": 47.3,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "spec.yaml"
+   ],
+   "files_changed": [
+    "spec.yaml"
+   ]
+  },
+  {
+   "stage": "clarify",
+   "visit": 2,
+   "role": "clarify",
+   "repair": false,
+   "turns_allowed": 20,
+   "turns": 3,
+   "ended": "done",
+   "wall_s": 62.2,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "spec.yaml"
+   ],
+   "files_changed": [
+    "spec.yaml"
+   ]
+  },
+  {
+   "stage": "clarify",
+   "visit": 3,
+   "role": "clarify",
+   "repair": false,
+   "turns_allowed": 20,
+   "turns": 2,
+   "ended": "done",
+   "wall_s": 38.1,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "spec.yaml"
+   ],
+   "files_changed": [
+    "spec.yaml"
+   ]
+  },
+  {
+   "stage": "clarify",
+   "visit": 4,
+   "role": "clarify",
+   "repair": false,
+   "turns_allowed": 20,
+   "turns": 2,
+   "ended": "done",
+   "wall_s": 42.5,
+   "tools": {},
+   "model_tool_calls": {},
+   "refused": {},
+   "files_written": [
+    "spec.yaml"
+   ],
+   "files_changed": [
+    "spec.yaml"
+   ]
+  }
+ ],
+ "per_role": {
+  "clarify": {
+   "calls": 4,
+   "turns": 11,
+   "tokens": 224202,
+   "wall_s": 190.1,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.7244
+  }
+ },
+ "per_stage": {
+  "clarify": {
+   "calls": 4,
+   "turns": 11,
+   "tokens": 224202,
+   "wall_s": 190.1,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.7244
+  }
+ },
+ "interview": "oracle",
+ "requirements": {
+  "level": "loose",
+  "source": "command line",
+  "conflicts": []
+ },
+ "services": {
+  "services": [
+   "req",
+   "design",
+   "verif"
+  ],
+  "given": {}
+ },
+ "documents": {
+  "documents": [
+   {
+    "kind": "requirements",
+    "file": "docs/REQUIREMENTS.md",
+    "exists": false,
+    "status": "not generated yet"
+   },
+   {
+    "kind": "verification_plan",
+    "file": "docs/VERIFICATION_PLAN.md",
+    "exists": false,
+    "status": "not generated yet"
+   },
+   {
+    "kind": "design_spec",
+    "file": "docs/DESIGN_SPEC.md",
+    "exists": false,
+    "status": "not generated yet"
+   }
+  ],
+  "requirements_frozen_by_user": false,
+  "verification_plan_note": "no verification plan was generated"
+ },
+ "user_requests": {
+  "control": 0,
+  "design": 0,
+  "applied": 0,
+  "declined": 0,
+  "questions_asked": 0,
+  "user_interventions": 0
+ },
+ "review": "off",
+ "stages_visited": [
+  0,
+  0,
+  0,
+  0,
+  0
+ ],
+ "loops": 4,
+ "rewinds": [],
+ "tokens": 224202,
+ "cost_usd": 0.0,
+ "unreported_cost_calls": 0,
+ "token_split": {
+  "input": 0,
+  "output": 0,
+  "cache_write": 0,
+  "cache_read": 0
+ },
+ "budget_scale": 3.5,
+ "truncated_calls": 0,
+ "turns": 11,
+ "wall_s": 198.1,
+ "questions": {
+  "asked": 14,
+  "answered": 11,
+  "defaulted": 3,
+  "waived": 0,
+  "unresolved": 0,
+  "level": "loose",
+  "questions": [
+   {
+    "id": "q1",
+    "text": "What is the register map of the test shell (offset, width, reset value and access of every register)?",
+    "default": "Map as in registers.map: DESIGN_ID 0x00, BUILD_STAMP 0x04, CTRL 0x08, POS_X 0x0C, POS_Y 0x10, SPRITE_COLOR 0x14, BG_COLOR 0x18, FRAME_COUNT 0x1C, ROW0..ROW15 0x20..0x5C, all 32-bit.",
+    "reason": "The request names no offsets, so this map is only a proposal.",
+    "answer": "ROW0: offset 0x00, RW, reset 0: [15:0] top row of the sprite, bit 15 = leftmost pixel; [31:16] read 0. ROW1-ROW15 at 0x01-0x0F the same, in order\nX: offset 0x10, RW, reset 0: [9:0] left column; [31:10] read 0\nY: offset 0x11, RW, reset 0: [9:0] top line; [31:10] read 0\nSPRITE_COLOR: offset 0x12, RW, reset 4095: [11:0] RGB 4:4:4 (R [11:8])\nBG_COLOR: offset 0x13, RW, reset 0: [11:0] RGB 4:4:4\nCTRL: offset 0x14, RW, reset 1: [0] EN (sprite shown), [1] BOUNCE, [2] DX_NEG (moving left), [3] DY_NEG (moving up); the bounce logic updates [3:2]; [31:4] read 0\nFRAME: offset 0x15, RO, reset 0: [31:0] completed frames\nshell: shell/PROTOCOL.md (version 1.0)\nunmapped: offsets 0x16-0x7F read 0; writes to them and to FRAME are ignored",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "ROW0: offset 0x00, RW, reset 0: [15:0] top row of the sprite, bit 15 = leftmost pixel; [31:16] read 0. ROW1-ROW15 at 0x01-0x0F the same, in order",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "register-map",
+    "risk_reason": "the register map is what host software and the test shell are written against",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q2",
+    "text": "What is the reset behaviour?",
+    "default": "CPU_RESETN (active low) resets all registers to the values in the map: sprite on, bounce off, at (0, 0), sprite white, background black, blank sprite.",
+    "reason": "The request does not state reset values.",
+    "answer": "Yes, the proposed default matches the spec. CPU_RESETN (pin C12) is an active-low, asynchronous reset that is synchronised and asserts at once and releases on the clock. It sets the registers to their reset values, which are ROW0-ROW15 = 0 (blank sprite), X = 0, Y = 0, SPRITE_COLOR = 0xFFF (white), BG_COLOR = 0 (black), CTRL = 1 (EN on, BOUNCE off, DX_NEG and DY_NEG 0), and FRAME = 0. The raster restarts at pixel (0, 0), colour outputs are black, and VGA_HS and VGA_VS are inactive (high).",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "effect: registers to reset values; the raster restarts at pixel (0, 0); colour outputs black, syncs inactive (high)",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "reset",
+    "risk_reason": "a reset's polarity, style or value decides the start-up state and the interface",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q3",
+    "text": "Which names are used for top module and files?",
+    "default": "Top module t2_vga_sprite_top as requested; source file rtl/t2_vga_sprite_top.sv.",
+    "reason": "The module name is given, file names are not.",
+    "answer": "The top module is t2_vga_sprite_top. The spec does not specify the source file name or path, so the proposed rtl/t2_vga_sprite_top.sv is not settled by it.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "top: t2_vga_sprite_top",
+    "fact": null,
+    "risk": "low",
+    "risk_rule": "cosmetic",
+    "risk_reason": "a name, comment or ordering that is easy to change later",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q4",
+    "text": "How does the 16 bits of a row map to pixels?",
+    "default": "Bit 15 is the leftmost pixel and bit 0 the rightmost; ROW0 is the top row.",
+    "reason": "The request does not say the bit order.",
+    "answer": "Bit 15 is the sprite's leftmost column, ROW0 is its top row. Bit 15 is the leftmost pixel; bit (15 - (x - X)) of ROW[y - Y] is the pixel at column x. The spec does not state explicitly that bit 0 is the rightmost pixel, though it follows from bit (15 - (x - X)) for x - X = 15 giving bit 0.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "bit 15 = leftmost pixel",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "behaviour",
+    "risk_reason": "it settles what the design does in a case the request left open",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q5",
+    "text": "How are position and off-screen defined?",
+    "default": "POS_X and POS_Y are 11-bit two's complement; any pixel outside 0..639 or 0..479 is simply not drawn.",
+    "reason": "Needed to behave sensibly off screen without wrap-around.",
+    "answer": "X and Y are 10-bit and are not wrapped. Parts of the sprite at x >= 640 or y >= 480 are not shown (X = 1000 hides it). The spec does not define 11-bit width or two's complement encoding, and does not say how negative values are handled. The proposed default's 11-bit two's complement is not in the spec.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "X and Y are 10-bit and are not wrapped - parts of the sprite at x >= 640 or y >= 480 are simply not shown (X = 1000 hides it).",
+    "fact": null,
+    "risk": "medium",
+    "risk_rule": "unmatched",
+    "risk_reason": "no rule names it a behaviour, an interface or a cosmetic choice: treated as a cost choice",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q6",
+    "text": "Exactly when does the bounce reverse?",
+    "default": "The sprite stays fully on screen: X reverses when X+16 reaches 640 or X reaches 0, Y reverses when Y+16 reaches 480 or Y reaches 0. If it starts off screen in bounce mode, it moves toward the screen until it is inside, then bounces normally.",
+    "reason": "The request says only 'turns round at an edge'.",
+    "answer": "Reversal happens at the frame wrap, and the spec's thresholds differ from the proposed default. X: if DX_NEG = 0 and X >= 624, DX_NEG becomes 1 and X decreases by 1; if DX_NEG = 1 and X = 0, DX_NEG becomes 0 and X increases by 1. Y: the same rule with DY_NEG and the limit 464. The spec does not say the sprite moves toward the screen when it starts off screen, so that clause of the proposed default is not in the spec. Under the written rule, a sprite with X >= 624 moving right reverses at the next wrap.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "At each frame wrap (from (799, 524) to (0, 0)), if CTRL.BOUNCE = 1, X and Y move - horizontally - if DX_NEG = 0 and X >= 624, DX_NEG becomes 1 and X decreases by 1; else if DX_NEG = 1 and X = 0, DX_NEG becomes 0 and X increases by 1; else X increases by 1 (DX_NEG = 0) or decreases by 1 (DX_NEG = 1). Vertically the same with Y, DY_NEG and the limit 464.",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "behaviour",
+    "risk_reason": "it settles what the design does in a case the request left open",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q7",
+    "text": "What starting direction does bounce use?",
+    "default": "Right and down (+1, +1) after reset.",
+    "reason": "Not stated.",
+    "answer": "The spec gives the reset state of the direction bits as DX_NEG = 0 and DY_NEG = 0, since CTRL resets to 1 (only EN set). DX_NEG = 0 means X increases by 1 per frame (not moving left), and DY_NEG = 0 means not moving up, so the starting direction is right and down, as proposed. The spec does not state a direction in words, and BOUNCE resets to 0, so X and Y do not move until BOUNCE is set.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "{offset: 0x14, name: CTRL, access: RW, reset: 1, bits: \"[0] EN (sprite shown), [1] BOUNCE, [2] DX_NEG (moving left), [3] DY_NEG (moving up); the bounce logic updates [3:2]; [31:4] read 0\"}",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "interface",
+    "risk_reason": "an interface or register map is what other code is written against",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q8",
+    "text": "Does switching off also stop bounce movement and the frame counter?",
+    "default": "Switching off hides the sprite only; position still updates in bounce mode and the frame counter keeps counting.",
+    "reason": "Not stated.",
+    "answer": "Switching off hides the sprite only; position still updates in bounce mode and the frame counter keeps counting.",
+    "status": "defaulted",
+    "by": "oracle",
+    "evidence": null,
+    "fact": null,
+    "risk": "medium",
+    "risk_rule": "unmatched",
+    "risk_reason": "no rule names it a behaviour, an interface or a cosmetic choice: treated as a cost choice",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q9",
+    "text": "What is the frame counter width and is it shown anywhere besides the register?",
+    "default": "32-bit, wraps at overflow, readable only through FRAME_COUNT; no LED or display output.",
+    "reason": "The request says only that a frame counter would help.",
+    "answer": "The frame counter is 32 bits wide, exposed as register FRAME at offset 0x15 (read only, reset 0, bits [31:0] completed frames). The spec does not say what happens at overflow, so 'wraps at overflow' is not specified. The register is named FRAME, not FRAME_COUNT. The port list has no LED or other output for the count, so FRAME is the only place it is visible.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "FRAME (32 bits) increments at every frame wrap; reset 0; read only.",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "interface",
+    "risk_reason": "an interface or register map is what other code is written against",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q10",
+    "text": "What values do CLKS_PER_BIT, TIMEOUT_CYCLES and BUILD_STAMP take?",
+    "default": "CLKS_PER_BIT 868, TIMEOUT_CYCLES 0 meaning no limit (the link waits until the next byte comes), BUILD_STAMP 0.",
+    "reason": "The request names the parameters but gives no values or wait limit.",
+    "answer": "CLKS_PER_BIT is 868 (the spec gives the board value). TIMEOUT_CYCLES is 100000 (the spec gives this value; it does not describe a 'no limit' meaning). BUILD_STAMP is not specified.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "parameters:                     # board values; the bench shrinks the shell's time constants\n  CLKS_PER_BIT: 868\n  TIMEOUT_CYCLES: 100000",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "clock",
+    "risk_reason": "a clock frequency or source changes timing and every rate derived from it",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q11",
+    "text": "This design has no reset input. Is every reset a reconfiguration of the FPGA (the device is reprogrammed, so every register starts from its initial value), or does something restart the running design (then it needs a reset input)?",
+    "default": "Every reset is a reconfiguration of the FPGA (reset model: reprogram): registers get initial values, control state included, and the design has no reset input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts while it runs is reset: {model: reset} with a reset port.",
+    "reason": "With no reset input, a register can start only from its initial value, which the FPGA loads at configuration (owner, 2026-11-26: particularly useful for designs whose every reset reprograms the device). A design that must restart while running needs a reset input and resets its control state; the two models are checked by different rules (STD-INIT-02).",
+    "answer": "The spec does not describe a reprogram-only design. It defines a reset input, CPU_RESETN, which is an asynchronous active-low button that restarts the running design: it registers to reset values and restarts the raster at pixel (0, 0). The proposed default's premise of no reset input is contradicted. The spec does not define a 'reset: {model: ...}' field, so that naming is not specified.",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "  effect: registers to reset values; the raster restarts at pixel (0, 0); colour outputs black, syncs inactive (high)",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "reset",
+    "risk_reason": "a reset's polarity, style or value decides the start-up state and the interface",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q12",
+    "text": "Which verification profile should this run use? Profiles: prototype: fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks; standard: today's default: V3 with the floors, constrained-random, bounded formal on the control logic, board smoke run; thorough: standard plus the netlist checks (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper formal; ip_release: thorough plus an independent spec bench, mutation floor 85, induction and PDR proofs, pyuvm bench: what a library 'verified' label needs; high_dependability: thorough plus the structures the interview chose (ECC, parity, safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard plus the latency budget checks and the latency-path documentation rule. Answer with a profile name.",
+    "default": "standard",
+    "reason": "nothing in the spec asks for more or less; standard is the default and what runs today. measured on the development design: 9 s of checks against 9 s for standard (model time not included)",
+    "answer": "standard",
+    "status": "defaulted",
+    "by": "oracle",
+    "evidence": null,
+    "fact": null,
+    "risk": "low",
+    "risk_rule": "cosmetic",
+    "risk_reason": "a name, comment or ordering that is easy to change later",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q13",
+    "text": "Is this a production build that must be hard to copy, read back or debug? A yes turns on: readback security and JTAG access to the system monitor and the BSCAN block off, no debug core or debug port in the built design, and system-monitor alarms wired to a latched safe shutdown; the build then fails a gate for each of these that Vivado's own outputs do not show. Bitstream encryption and authentication are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that are yours: the record lists them as handed over, never as done. You keep the key: the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer yes or no.",
+    "default": "no",
+    "reason": "nothing in the spec asks for a protected or production build. cost: not measured yet",
+    "answer": "no",
+    "status": "defaulted",
+    "by": "limit",
+    "evidence": null,
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "interface",
+    "risk_reason": "an interface or register map is what other code is written against",
+    "waiver": null,
+    "clarifier_risk": null
+   },
+   {
+    "id": "q1",
+    "text": "[register-map question text omitted: private prompt]",
+    "default": "ROW0: offset 0x00, RW, reset 0; X: offset 0x10, RW, reset 0; Y: offset 0x11, RW, reset 0; SPRITE_COLOR: offset 0x12, RW, reset 4095; BG_COLOR: offset 0x13, RW, reset 0; CTRL: offset 0x14, RW, reset 1; FRAME: offset 0x15, RO, reset 0",
+    "reason": "[register-map reason omitted: private prompt]",
+    "answer": "ROW0: offset 0x00, RW, reset 0: [15:0] top row of the sprite, bit 15 = leftmost pixel; [31:16] read 0. ROW1-ROW15 at 0x01-0x0F the same, in order\nX: offset 0x10, RW, reset 0: [9:0] left column; [31:10] read 0\nY: offset 0x11, RW, reset 0: [9:0] top line; [31:10] read 0\nSPRITE_COLOR: offset 0x12, RW, reset 4095: [11:0] RGB 4:4:4 (R [11:8])\nBG_COLOR: offset 0x13, RW, reset 0: [11:0] RGB 4:4:4\nCTRL: offset 0x14, RW, reset 1: [0] EN (sprite shown), [1] BOUNCE, [2] DX_NEG (moving left), [3] DY_NEG (moving up); the bounce logic updates [3:2]; [31:4] read 0\nFRAME: offset 0x15, RO, reset 0: [31:0] completed frames\nshell: shell/PROTOCOL.md (version 1.0)\nunmapped: offsets 0x16-0x7F read 0; writes to them and to FRAME are ignored",
+    "status": "answered",
+    "by": "oracle",
+    "evidence": "ROW0: offset 0x00, RW, reset 0: [15:0] top row of the sprite, bit 15 = leftmost pixel; [31:16] read 0. ROW1-ROW15 at 0x01-0x0F the same, in order",
+    "fact": null,
+    "risk": "high",
+    "risk_rule": "register-map",
+    "risk_reason": "the register map is what host software and the test shell are written against",
+    "waiver": null,
+    "clarifier_risk": null
+   }
+  ],
+  "level_source": "command line"
+ },
+ "stop": "stage 0 visited more than 4 times; last failing gate: spec_signed (failing line: requirement REQ-16 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method)",
+ "stop_detail": {
+  "kind": "visit_limit",
+  "stage": 0,
+  "limit": 4,
+  "gates": [
+   "spec_signed"
+  ],
+  "failing_line": "requirement REQ-16 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+  "failed_stage": 0,
+  "roles": [],
+  "owners_last_visit": [],
+  "last_failing_assertion": null,
+  "same_signature_visits": null,
+  "last_fails": [
+   "requirement REQ-16 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+   "requirement REQ-16F is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+   "requirement REQ-16B is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+   "requirement REQ-16G is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+  ],
+  "last_failed_gate": {
+   "stage": 0,
+   "stage_name": "clarify",
+   "visit": 4,
+   "fails": [
+    "requirement REQ-16 is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-16F is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-16B is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-16G is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-16C is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method",
+    "requirement REQ-16H is compound ('and' joins two statements): split it into one requirement per checkable statement, each with its own id and proof method"
+   ],
+   "routed_to": {
+    "stage": 0,
+    "stage_name": "clarify"
+   }
+  }
+ },
+ "vivado_busy": {
+  "refusals": 0,
+  "low_memory": 0,
+  "waited_s": 0,
+  "gave_up": 0,
+  "distinct_pids": 0
+ },
+ "harness_fault": null,
+ "last_rtl_message": null,
+ "routing_events": [
+  {
+   "event": "clarify_constants_check",
+   "stage": "clarify",
+   "visit": 1,
+   "findings": [],
+   "failed": false
+  },
+  {
+   "event": "clarify_constants_check",
+   "stage": "clarify",
+   "visit": 3,
+   "findings": [],
+   "failed": false
+  },
+  {
+   "event": "clarify_constants_check",
+   "stage": "clarify",
+   "visit": 4,
+   "findings": [],
+   "failed": false
+  }
+ ],
+ "waivers": null,
+ "approved_waivers": null,
+ "waiver_baseline": {
+  "path": "waiver_baseline.json",
+  "sha256": "e3df37ab42faad19776f1a5f8ec10e52c5d669307c9deb0757be74f5a0872f24",
+  "bytes": 160,
+  "kept_as": "waiver_baseline.json"
+ },
+ "waiver_proposals": null,
+ "reverify_built": [],
+ "verified_sources_sha256": null,
+ "clean_stop": false,
+ "verification_profile": {
+  "profile": "standard",
+  "overrides": {
+   "verif_level": {
+    "profile_value": "V3",
+    "value": "V2"
+   }
+  },
+  "effective": {
+   "lint": true,
+   "directed_sim": true,
+   "verif_level": "V2",
+   "random_sim": true,
+   "coverage_target": 100,
+   "mutation_floor": 70,
+   "seeds": 3,
+   "indep_spec_test": false,
+   "formal_depth_scale": 1,
+   "formal_induction": false,
+   "formal_pdr": false,
+   "lean_proof": false,
+   "uvm": "none",
+   "post_synth_sim": false,
+   "equivalence": false,
+   "timing_sim": "off",
+   "fault_injection": false,
+   "dependability": "none",
+   "latency_checks": false,
+   "board_hil": "smoke",
+   "repeats": 1,
+   "production_secure": false,
+   "sec_encrypt": true,
+   "sec_authenticate": true,
+   "sec_readback_off": true,
+   "sec_strip_debug": true,
+   "sec_sysmon_shutdown": true
+  },
+  "not_wired": [],
+  "ip_release_gaps": [
+   "verif_level: V2 (ip_release: V3)",
+   "mutation_floor: 70 (ip_release: 85)",
+   "seeds: 3 (ip_release: 8)",
+   "indep_spec_test: False (ip_release: True)",
+   "formal_depth_scale: 1 (ip_release: 4)",
+   "formal_induction: False (ip_release: True)",
+   "formal_pdr: False (ip_release: True)",
+   "uvm: none (ip_release: pyuvm)",
+   "post_synth_sim: False (ip_release: True)",
+   "equivalence: False (ip_release: True)",
+   "timing_sim: off (ip_release: auto)"
+  ],
+  "method_mix_gaps": [],
+  "advisory": "profile standard with 1 override(s)",
+  "policy_breaches": []
+ },
+ "constants": {
+  "ran": false
+ },
+ "gates_last": {
+  "clarify": false
+ },
+ "gates_superseded": {},
+ "approvals": [
+  {
+   "n": 0,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 0,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 0,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 0,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  },
+  {
+   "n": 0,
+   "decision": "approve",
+   "by": "auto",
+   "note": ""
+  }
+ ],
+ "permissions": {
+  "mode": "auto",
+  "source": "default (auto: the behaviour before brief 222)",
+  "overrides": {},
+  "ask_above_usd": 1.0,
+  "mode_changes": [],
+  "granted": {},
+  "consumed": {},
+  "refused": {},
+  "decisions": [
+   {
+    "action": "use_knowledge_bank",
+    "result": "allowed",
+    "by": "mode auto",
+    "stage": 0,
+    "first": "2026-12-24 06:03:07",
+    "last": "2026-12-24 06:07:07",
+    "count": 5
+   }
+  ]
+ },
+ "bringup": null,
+ "doc": {
+  "ok": false,
+  "passes": 3,
+  "problems": [
+   "clocks: a design built with Vivado has at least one clock",
+   "gaps[19].text: number 0x7F is not in a cited record, a design file, a structured field or numbers_allow"
+  ],
+  "required_gaps": [
+   "E1",
+   "clarify",
+   "board-and-device-planning",
+   "rtl-design-creation",
+   "constraints",
+   "synthesis",
+   "implementation",
+   "timing-closure",
+   "power-closure",
+   "drc-closure",
+   "configuration-and-debug",
+   "resources",
+   "timing",
+   "power",
+   "latency",
+   "throughput"
+  ],
+  "documents": {
+   "documents": [
+    {
+     "kind": "requirements",
+     "file": "docs/REQUIREMENTS.md",
+     "exists": false,
+     "status": "not generated yet",
+     "version": null
+    },
+    {
+     "kind": "verification_plan",
+     "file": "docs/VERIFICATION_PLAN.md",
+     "exists": false,
+     "status": "not generated yet",
+     "version": null
+    },
+    {
+     "kind": "design_spec",
+     "file": "docs/DESIGN_SPEC.md",
+     "exists": false,
+     "status": "not generated yet",
+     "version": null
+    }
+   ],
+   "requirements_frozen_by_user": false,
+   "verification_plan_note": "no verification plan was generated"
+  },
+  "signed_off": false
+ }
+}
+exit 0 2026-12-24 06:08:47
+usage_after=43
