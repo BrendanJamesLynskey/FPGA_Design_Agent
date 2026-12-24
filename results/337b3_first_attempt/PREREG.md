@@ -86,3 +86,18 @@ This replaces the last sentence of "Wall time, known before the run". Nothing el
 **The customer's file** is a copy in a folder of mode 700 with a random name outside every worktree (nothing is read beside it: the pilot has no `bench.yaml`). It is deleted when stage 0 has ended; the run keeps what it read in the process. Grading is done afterwards from the branch's ordinary worktree.
 
 Nothing else changes.
+
+## Amendment of 24 December 2026, before run 1b
+
+**This is the second attempt.** Run 1 stopped at stage 0 with nothing designed, and it stays recorded as it is. The next run is reported beside it as run 1b.
+
+**What changed since run 1** (commit `902255dcd` of branch `b375-trigger`, which contains the code of the run above):
+
+- The words that propose a verification profile no longer match everyday text. In run 1 the word "space", in "after the one space", proposed `high_dependability`.
+- A profile the harness proposed and nobody confirmed is recorded as a suggestion and does not raise the requirements level of the command line.
+- The customer's file now gives the unit of the heartbeat tolerance (2 microseconds, which the grader already allows). The request, the tests and the grader are unchanged.
+- A scripted stage 0 check with no model ([scripted/test_stage0_dry_run.py](scripted/test_stage0_dry_run.py)).
+
+Nothing else that run 1 showed is changed: the question about the register map of the supplied processor's peripherals, the splitting of requirements that the check reads as compound, and the missing import of `agent.core.tools` for the specification role (it cannot call `load_skill` or `search_docs`; a known fault, left as it is so that the run stays comparable with the earlier rounds).
+
+**The same settings and the same predictions.** The command is that of run 1 with `--name mbv_console_r1b`, run from the sparse run worktree detached at this branch's head, with `FDA_SIM_WALL_CAP_S=1500` and the customer's file handled as before. The expectations written before run 1 stand unchanged. A second stop at stage 0 is reported and no further run is made.
