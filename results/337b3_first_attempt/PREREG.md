@@ -117,3 +117,5 @@ Nothing else that run 1 showed is changed: the question about the register map o
 - From `main`: the sandbox for every run's tools on model-written files (374), a delete rule for another arm (377), and checks that no longer refuse what no design could satisfy (379, #515), with its changes to the stage 0 gate.
 
 **The same settings and the same predictions.** The command is that of run 1b with `--name mbv_console_r1c`, run from the sparse run worktree detached at the commit above, with `FDA_SIM_WALL_CAP_S=1500`, the pinned prompts and the customer's file handled as before. The expectations written before run 1 stand unchanged. If the harness stops this run, it is reported and no further run is made.
+
+The run worktree also leaves out `tools/rehearsal/mbv_console/` (the stand-in's bring-up files for this design), and the run folders of the rehearsals are moved out of it before the launch.
