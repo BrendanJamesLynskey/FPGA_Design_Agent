@@ -35,6 +35,16 @@ faults was deferred.
 | before this brief (netlist script of `main`) | 15 of 15 (337B1) | **15 of 15** on the netlist ([json](old_grader_rtl_console.json)) | not run |
 | with `tests/wiring.tcl` ([lines](wiring_check.json)) | passes the check | refused at the build | refused at the build |
 
+## The seeded faults on the new grader
+
+The nine faults whose named test is in the short set ([rows](faults_short.json)): netlist in xsim, the named test of each.
+
+* Eight are caught by the named test: H4, H5, H6, F3, F4, F6, F8, F9.
+* H7 (the reset button does not reach the system) is refused by the wiring check when the netlist is built. Its named test `reset_midline`
+  was not run, so this is not a catch by that test.
+
+The other nine of the 18 faults were not graded again.
+
 ## Records
 
 | File | What it holds |
@@ -43,6 +53,7 @@ faults was deferred.
 | [selftest_expected.md](selftest_expected.md), [selftest_faults.json](selftest_faults.json) | the expected routing, written first, and the measured rows |
 | [old_grader_rtl_console.json](old_grader_rtl_console.json) | the processor-unused cheat passing the grader as it was before this brief |
 | [wiring_check.json](wiring_check.json) | the lines the wiring check prints for the reference and the two cheats |
+| [faults_short.json](faults_short.json) | the verdict of each of the nine regraded faults |
 
 ## Reproduce
 
