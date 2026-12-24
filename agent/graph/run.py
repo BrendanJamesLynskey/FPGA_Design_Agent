@@ -1870,7 +1870,8 @@ def node_work(state: State) -> dict:
                                  + tests_checklist(rt, 2, repair) + prompt_note("tests") + conv_tests + (hier.integration_note(rt.design) if hier.on(rt.cfg) else ""), role_allowed("tests", 2), repair)
                     selfcheck_tests_role(rt, lambda extra: run_role(            # 07a2 fix 7 (2): convention misses end here
                         rt, "tests", role_prompt("tests", rt.cfg.board).format(**fmt) + repair_note("tests", extra) + mut
-                        + tests_checklist(rt, 2, True) + gap_note(rt.cfg, n) + conv_tests, role_allowed("tests", 2), True))      # brief 255: the repair call carries the note too
+                        + tests_checklist(rt, 2, True) + gap_note(rt.cfg, n) + conv_tests + (hier.integration_note(rt.design) if hier.on(rt.cfg) else ""),
+                        role_allowed("tests", 2), True))      # brief 255: the repair call carries the note too
                 else:
                     own = "; ".join(r[:1500] for r in reasons) if repair else (
                         "; ".join(state.get("fails") or []) or "none")
