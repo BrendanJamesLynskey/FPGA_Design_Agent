@@ -1,0 +1,35 @@
+# Inputs of the reuse record (brief 386, docs/reuse.md): what to run and the known limits. The record itself is written by code:
+# python3 -m flow.reuse record pipe_reg && python3 -m flow.verified ip_lib/pipe_reg
+schema: fpga-design-agent/reuse/v1
+entry: pipe_reg
+requirements_from: verif/testplan.yaml
+suite: [ip_lib/pipe_reg/tb/test_pipe_reg_rtl.py]
+bench:                      # the re-test on reuse, at the design's parameters
+  toplevel: pipe_reg_axis_tb
+  extra_sources: [ip_lib/pipe_reg/tb/pipe_reg_axis_tb.sv, axi_tx/rtl/axis_rules.sv]
+  runs:
+  - {module: pipe_reg_cocotb, testcase: random_traffic, env: {PIPE_REG_SEED: "1"}}
+points:
+- {W: 8, N: 1}
+- {W: 8, N: 2}
+- {W: 16, N: 1}
+- {W: 16, N: 2}
+- {W: 32, N: 1}
+- {W: 32, N: 2}
+- {W: 64, N: 1}
+- {W: 64, N: 2}
+- {W: 8, N: 1, MODE: 0}
+- {W: 32, N: 1, MODE: 0}
+- {W: 8, N: 1, MODE: 2}
+- {W: 32, N: 1, MODE: 2}
+- {W: 8, N: 1, MODE: 4}
+- {W: 32, N: 1, MODE: 4}
+- {W: 8, N: 1, TLAST_EN: 1}
+- {W: 16, N: 1, TLAST_EN: 1}
+- {W: 32, N: 1, TLAST_EN: 1}
+- {W: 32, N: 1, TLAST_EN: 1, TKEEP_EN: 1}
+known_limits:
+- the formal proofs (k-induction at W = 4) are not part of this record's runs; they run in CI (test_pipe_reg_formal.py)
+- not built with Vivado at these points; no timing or resource figure; not run on a board
+- one clock domain; tlast is carried, not interpreted
+- aresetn is active low and synchronous

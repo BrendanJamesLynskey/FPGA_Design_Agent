@@ -1,6 +1,40 @@
-# Reusing a verified library block (`--reuse on`, brief 386): design note
+# Reusing a verified library block (`--reuse on`, brief 386)
 
-Default off. With the switch off nothing below runs. Nothing here has been tried with a live model.
+## Use it
+
+`python -m agent run ... --reuse on` (default `off`). The run needs the two `graph/reuse/` prompts in the pinned prompts
+bank; without them it is refused at the start, with the reason. To add a parameter point or an entry: edit or write
+`ip_lib/<entry>/verif/reuse.yaml`, then `python -m flow.reuse record <entry>` and `python -m flow.verified ip_lib/<entry>`,
+and commit what both wrote. CI refuses a committed record that the generator would not reproduce.
+
+Shown so far with a scripted stand-in for the model and real Icarus simulations
+([test_386_reuse_rtl.py](../agent/tests/test_386_reuse_rtl.py), [unit tests](../agent/tests/test_386_reuse.py),
+[fixture](../agent/tests/fixtures/386_stream)). No live model has used the switch.
+
+## The design standards rules and a copied block
+
+Scanned as a design's own RTL, none of the four blocks passes the standards rules: `STD-INIT-01` (their parameter guards
+are `initial` blocks that call `$error`), `STD-CLK-01` (`.clk` and `.*` port connections, which the scanner reads as an
+unconnected clock: a false finding) and, for `pipe_reg`, `STD-AXI-02` (its stream ports are not a declared interface of
+the design). A build that takes these files from `ip_lib` is not scanned for them, so the scan treats a copy the same way:
+a finding in a file that is listed in `build/reuse/reuse.json` **and is byte for byte the library's file** is not judged,
+and is listed in the result under `library_copies_not_judged`. An edited copy is judged again. This is a change to what a
+gate reads, and it applies only where `--reuse on` made a copy.
+
+## Planted faults (scripted design, Icarus)
+
+| Fault | Reuse check that names it | Today's check (the design's own bench) |
+|---|---|---|
+| the record is stale | `reuse-record-stale` (at stage 1 the declaration is refused) | passes: missed |
+| a parameter outside the record | `reuse-parameters` (at stage 1 the declaration is refused) | passes: missed |
+| the copy edited in a mode the design does not use | `reuse-digest` | passes: missed |
+| the block swapped for another version | `reuse-digest` | passes: missed |
+| reset polarity wired wrongly | none | fails: caught, as today |
+| a stream port wired to the wrong neighbour | none | fails: caught, as today |
+
+## Design note
+
+With the switch off nothing below runs.
 
 ## The problem
 
