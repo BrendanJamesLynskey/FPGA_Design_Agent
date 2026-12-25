@@ -1,0 +1,1121 @@
+{
+  "design": "t2_i2c_scanner_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "t2_i2c_scanner_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "27/27",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [
+            "seed1:t2_i2c_scanner_bench.test_busy_ignores_ctrl",
+            "seed1:t2_i2c_scanner_bench.test_clock_stretch_positions",
+            "seed1:t2_i2c_scanner_bench.test_probe_range_only",
+            "seed1:t2_i2c_scanner_bench.test_random_traffic",
+            "seed1:t2_i2c_scanner_bench.test_rescan_clears_and_ctrl_bits",
+            "seed1:t2_i2c_scanner_bench.test_reset_midscan",
+            "seed1:t2_i2c_scanner_bench.test_scan_sequence_model",
+            "seed1:t2_i2c_scanner_bench.test_stretch_unbounded",
+            "seed1:t2_i2c_scanner_bench.test_stuck_sda_low"
+          ],
+          "threshold": [],
+          "pass": false
+        },
+        "constrained_random_test_ran": {
+          "value": false,
+          "threshold": true,
+          "pass": false,
+          "why": "no passing test with 'random' in its name in seed1: name the constrained-random test so (for example test_random_traffic) and run it"
+        },
+        "assertions_bound_zero_failures": {
+          "value": [
+            "A_led_bounded",
+            "A_reset_led_zero"
+          ],
+          "threshold": "bound in the run; no failure",
+          "pass": false,
+          "why": "a test failed in some seed: see failing_tests"
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": false
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 1,
+          "threshold": ">=3",
+          "pass": false,
+          "why": "1 seed(s) run, the plan needs 3: call flow.cocotb_run.run once per seed"
+        },
+        "all_seeds_pass": {
+          "value": [
+            "seed1:t2_i2c_scanner_bench.test_busy_ignores_ctrl",
+            "seed1:t2_i2c_scanner_bench.test_clock_stretch_positions",
+            "seed1:t2_i2c_scanner_bench.test_probe_range_only",
+            "seed1:t2_i2c_scanner_bench.test_random_traffic",
+            "seed1:t2_i2c_scanner_bench.test_rescan_clears_and_ctrl_bits",
+            "seed1:t2_i2c_scanner_bench.test_reset_midscan",
+            "seed1:t2_i2c_scanner_bench.test_scan_sequence_model",
+            "seed1:t2_i2c_scanner_bench.test_stretch_unbounded",
+            "seed1:t2_i2c_scanner_bench.test_stuck_sda_low"
+          ],
+          "threshold": [],
+          "pass": false
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [
+            "C_led_full",
+            "C_led_nonzero",
+            "C_scl_low",
+            "C_sda_low"
+          ],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 95,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "missing",
+          "threshold": "no unsafe crossing",
+          "pass": false,
+          "why": "no structural CDC result: build the design through the post-synthesis stage (flow/build.tcl writes cdc_paths_synth.rpt) and pass its gates.json as --gates"
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      }
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-01:simulation=fail",
+            "REQ-01:hardware=pending",
+            "REQ-02:simulation=fail",
+            "REQ-03:simulation=fail",
+            "REQ-04:simulation=fail",
+            "REQ-04:formal=fail",
+            "REQ-04b:simulation=fail",
+            "REQ-04b:formal=fail",
+            "REQ-05:simulation=fail",
+            "REQ-05:formal=fail",
+            "REQ-06:simulation=fail",
+            "REQ-06:formal=fail",
+            "REQ-06b:simulation=fail",
+            "REQ-06b:formal=fail",
+            "REQ-07:simulation=fail",
+            "REQ-08:simulation=fail",
+            "REQ-08:analysis=pending",
+            "REQ-09:analysis=pending",
+            "REQ-09:hardware=pending",
+            "REQ-10:hardware=pending",
+            "REQ-11:analysis=pending",
+            "REQ-12:analysis=pending",
+            "REQ-13:simulation=fail",
+            "REQ-14:simulation=fail",
+            "REQ-15:simulation=fail",
+            "REQ-15:hardware=pending",
+            "REQ-16:hardware=pending",
+            "REQ-18:simulation=fail",
+            "REQ-19:simulation=fail",
+            "REQ-19:analysis=pending",
+            "REQ-20:simulation=fail",
+            "REQ-20:formal=fail",
+            "REQ-20b:simulation=fail",
+            "REQ-20b:formal=fail",
+            "REQ-20c:simulation=fail",
+            "REQ-20c:formal=fail",
+            "REQ-20d:simulation=fail",
+            "REQ-20d:formal=fail",
+            "REQ-21:simulation=fail",
+            "REQ-21:formal=fail",
+            "REQ-22:simulation=fail",
+            "REQ-22:formal=fail",
+            "REQ-22b:simulation=fail",
+            "REQ-22b:formal=fail",
+            "REQ-23:simulation=fail",
+            "REQ-24:simulation=fail",
+            "REQ-24:formal=fail",
+            "REQ-25:simulation=fail",
+            "REQ-25:formal=fail",
+            "REQ-26:simulation=fail"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "The scanner drives TMP_SCL and TMP_SDA, the temperature-sensor bus.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_scan_sequence_model",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "The scanner drives TMP_SCL and TMP_SDA, the temperature-sensor bus.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "A scan probes every address from 0x08 to 0x77 inclusive, in ascending order, 112 probes.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_scan_sequence_model",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Each probe sends START, one address byte with the R/W bit 0, reads the ACK bit, then sends STOP.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_scan_sequence_model",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "Addresses 0x00 to 0x07 are never probed.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_probe_range_only",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "Addresses 0x00 to 0x07 are never probed.",
+      "method": "formal",
+      "artefact": "t2_i2c_scanner_bench.test_probe_range_only",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (no formal tool is installed, so the never-probed claim is checked by a bus-monitored full scan against responders at every excluded address): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-04b",
+      "text": "Addresses 0x78 to 0x7F are never probed.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_probe_range_only",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-04b",
+      "text": "Addresses 0x78 to 0x7F are never probed.",
+      "method": "formal",
+      "artefact": "t2_i2c_scanner_bench.test_probe_range_only",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (no formal tool is installed, so the never-probed claim is checked by a bus-monitored full scan against responders at every excluded address): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "No byte other than the address byte is sent on TMP_SDA in a scan.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_scan_sequence_model",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "No byte other than the address byte is sent on TMP_SDA in a scan.",
+      "method": "formal",
+      "artefact": "t2_i2c_scanner_bench.test_scan_sequence_model",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (no formal tool is installed; the monitor counts exactly nine SCL clocks per probe and no stray clocks, compared with the model): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "TMP_SCL is only ever driven low or released, never driven high.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_stretch_unbounded",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "TMP_SCL is only ever driven low or released, never driven high.",
+      "method": "formal",
+      "artefact": "t2_i2c_scanner_bench.test_stretch_unbounded",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (no formal tool is installed; SCL is held low by the slave and must never read high): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-06b",
+      "text": "TMP_SDA is only ever driven low or released, never driven high.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_stuck_sda_low",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-06b",
+      "text": "TMP_SDA is only ever driven low or released, never driven high.",
+      "method": "formal",
+      "artefact": "t2_i2c_scanner_bench.test_stuck_sda_low",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (no formal tool is installed; SDA is held low by the slave for a whole scan and must never read high): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "After releasing SCL the scanner does not advance until TMP_SCL reads high, with no limit on the wait.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_stretch_unbounded",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "The SCL period is 4*QUARTER clocks of CLK100MHZ.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_scan_sequence_model",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "The SCL period is 4*QUARTER clocks of CLK100MHZ.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pending",
+      "detail": "gate post_route:setup has not run yet (post_route stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "QUARTER is 250 on the board, giving 100 kHz.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pending",
+      "detail": "gate post_route:setup has not run yet (post_route stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "QUARTER is 250 on the board, giving 100 kHz.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "The test shell register DESIGN_ID reads the ASCII string SCAN, 0x53434E41.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_reset_values_and_design_id",
+      "result": "pass",
+      "detail": "passed on 1 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "The test shell register DESIGN_ID reads the ASCII string SCAN, 0x53434E41.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "The top module is named t2_i2c_scanner_top with ports TMP_SCL, TMP_SDA, LED, UART_TXD_IN, UART_RXD_OUT, CLK100MHZ, CPU_RESETN.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The top module has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, QUARTER.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "The 128-bit map has bit n set when address n answered with ACK, clear otherwise.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_scan_sequence_model",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "Starting a scan clears the map before the first probe.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_rescan_clears_and_ctrl_bits",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "LED[15:0] equals COUNT zero-extended to 16 bits.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_scan_sequence_model",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "LED[15:0] equals COUNT zero-extended to 16 bits.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "Register CTRL is at offset 0x00, STATUS at 0x01, COUNT at 0x02, LOWEST at 0x03, MAP0 to MAP3 at 0x04 to 0x07, with the access, reset values and fields of the register map.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_reset_values_and_design_id",
+      "result": "pass",
+      "detail": "passed on 1 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "Register CTRL is at offset 0x00, STATUS at 0x01, COUNT at 0x02, LOWEST at 0x03, MAP0 to MAP3 at 0x04 to 0x07, with the access, reset values and fields of the register map.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "Offsets 0x08 to 0x7F read 0.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_idle_register_access",
+      "result": "pass",
+      "detail": "passed on 1 seed(s)"
+    },
+    {
+      "requirement": "REQ-17b",
+      "text": "Writes to offsets 0x08 to 0x7F are ignored.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_idle_register_access",
+      "result": "pass",
+      "detail": "passed on 1 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "Writes to RO registers are ignored.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_busy_ignores_ctrl",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "CPU_RESETN on port C12 is active low, asynchronous on assertion, synchronised to CLK100MHZ on release.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_reset_midscan",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "CPU_RESETN on port C12 is active low, asynchronous on assertion, synchronised to CLK100MHZ on release.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pending",
+      "detail": "gate post_route:setup has not run yet (post_route stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "While reset is asserted no scan runs.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_reset_midscan",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "While reset is asserted no scan runs.",
+      "method": "formal",
+      "artefact": "t2_i2c_scanner_bench.test_reset_midscan",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (no formal tool is installed; reset is applied mid-scan and no bus activity may follow): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-20b",
+      "text": "While reset is asserted MAP0 to MAP3 read 0.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_reset_midscan",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-20b",
+      "text": "While reset is asserted MAP0 to MAP3 read 0.",
+      "method": "formal",
+      "artefact": "t2_i2c_scanner_bench.test_reset_midscan",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (no formal tool is installed; the map registers are read after a mid-scan reset): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-20c",
+      "text": "While reset is asserted COUNT reads 0.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_reset_midscan",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-20c",
+      "text": "While reset is asserted COUNT reads 0.",
+      "method": "formal",
+      "artefact": "t2_i2c_scanner_bench.test_reset_midscan",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (no formal tool is installed; COUNT and LED are checked at once on asynchronous assertion and after release): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-20d",
+      "text": "While reset is asserted DONE reads 0.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_reset_midscan",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-20d",
+      "text": "While reset is asserted DONE reads 0.",
+      "method": "formal",
+      "artefact": "t2_i2c_scanner_bench.test_reset_midscan",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (no formal tool is installed; STATUS is read after a mid-scan reset): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "While reset is asserted LOWEST reads 0xFF.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_reset_midscan",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "While reset is asserted LOWEST reads 0xFF.",
+      "method": "formal",
+      "artefact": "t2_i2c_scanner_bench.test_reset_midscan",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (no formal tool is installed; LOWEST is read after a mid-scan reset): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "While reset is asserted TMP_SCL is released.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_reset_midscan",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "While reset is asserted TMP_SCL is released.",
+      "method": "formal",
+      "artefact": "t2_i2c_scanner_bench.test_reset_midscan",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (no formal tool is installed; SCL is observed released for 40 clocks of reset): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-22b",
+      "text": "While reset is asserted TMP_SDA is released.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_reset_midscan",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-22b",
+      "text": "While reset is asserted TMP_SDA is released.",
+      "method": "formal",
+      "artefact": "t2_i2c_scanner_bench.test_reset_midscan",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (no formal tool is installed; SDA is observed released for 40 clocks of reset): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "LOWEST reads 0xFF when no device has answered, not 0x00.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_probe_range_only",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "A write of 1 to CTRL bit 0 while BUSY is 0 starts a scan.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_rescan_clears_and_ctrl_bits",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "A write of 1 to CTRL bit 0 while BUSY is 0 starts a scan.",
+      "method": "formal",
+      "artefact": "t2_i2c_scanner_bench.test_rescan_clears_and_ctrl_bits",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (no formal tool is installed; CTRL writes with and without bit 0 are compared with the model): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "A write to CTRL while BUSY is 1 is ignored.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_busy_ignores_ctrl",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "A write to CTRL while BUSY is 1 is ignored.",
+      "method": "formal",
+      "artefact": "t2_i2c_scanner_bench.test_busy_ignores_ctrl",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (no formal tool is installed; CTRL writes mid-scan must not restart the scan): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "Starting a scan clears COUNT to 0, so LED[15:0] reads 0 from the scan start.",
+      "method": "simulation",
+      "artefact": "t2_i2c_scanner_bench.test_rescan_clears_and_ctrl_bits",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [],
+        "tests": [
+          "t2_i2c_scanner_bench.test_scan_sequence_model",
+          "t2_i2c_scanner_bench.test_reset_values_and_design_id",
+          "t2_i2c_scanner_bench.test_top_interface"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.scan[2]"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_scan_sequence_model",
+          "t2_i2c_scanner_bench.test_probe_range_only",
+          "t2_i2c_scanner_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.scan[3]",
+          "timing.latency.probe"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_scan_sequence_model",
+          "t2_i2c_scanner_bench.test_clock_stretch_positions",
+          "t2_i2c_scanner_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.scan[4]"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_probe_range_only",
+          "t2_i2c_scanner_bench.test_stuck_sda_low",
+          "t2_i2c_scanner_bench.test_scan_sequence_model"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04b",
+        "spec": [
+          "behaviour.scan[4]"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_probe_range_only",
+          "t2_i2c_scanner_bench.test_stuck_sda_low",
+          "t2_i2c_scanner_bench.test_scan_sequence_model"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.scan[4]"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_scan_sequence_model",
+          "t2_i2c_scanner_bench.test_probe_range_only",
+          "t2_i2c_scanner_bench.test_clock_stretch_positions"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.bus[0]"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_scan_sequence_model",
+          "t2_i2c_scanner_bench.test_clock_stretch_positions",
+          "t2_i2c_scanner_bench.test_stretch_unbounded",
+          "t2_i2c_scanner_bench.test_stuck_sda_low"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06b",
+        "spec": [
+          "behaviour.bus[0]"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_stuck_sda_low",
+          "t2_i2c_scanner_bench.test_scan_sequence_model"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.bus[1]",
+          "timing.latency.stretch"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_clock_stretch_positions",
+          "t2_i2c_scanner_bench.test_stretch_unbounded",
+          "t2_i2c_scanner_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.bus[2]"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_scan_sequence_model",
+          "t2_i2c_scanner_bench.test_rescan_clears_and_ctrl_bits",
+          "t2_i2c_scanner_bench.test_busy_ignores_ctrl"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [],
+        "tests": [
+          "t2_i2c_scanner_bench.test_top_interface"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [],
+        "tests": [
+          "t2_i2c_scanner_bench.test_reset_values_and_design_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [],
+        "tests": [
+          "t2_i2c_scanner_bench.test_top_interface"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [],
+        "tests": [
+          "t2_i2c_scanner_bench.test_top_interface"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.scan[5]",
+          "behaviour.results[0]"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_scan_sequence_model",
+          "t2_i2c_scanner_bench.test_rescan_clears_and_ctrl_bits",
+          "t2_i2c_scanner_bench.test_stuck_sda_low"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "behaviour.scan[6]"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_rescan_clears_and_ctrl_bits"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "behaviour.results[1]",
+          "behaviour.results[3]"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_scan_sequence_model",
+          "t2_i2c_scanner_bench.test_rescan_clears_and_ctrl_bits",
+          "t2_i2c_scanner_bench.test_busy_ignores_ctrl"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "registers.map.CTRL",
+          "registers.map.STATUS",
+          "registers.map.COUNT",
+          "registers.map.LOWEST",
+          "registers.map.MAP0",
+          "registers.map.MAP1",
+          "registers.map.MAP2",
+          "registers.map.MAP3",
+          "behaviour.scan[7]"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_reset_values_and_design_id",
+          "t2_i2c_scanner_bench.test_scan_sequence_model",
+          "t2_i2c_scanner_bench.test_idle_register_access",
+          "t2_i2c_scanner_bench.test_busy_ignores_ctrl"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_idle_register_access",
+          "t2_i2c_scanner_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17b",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_idle_register_access",
+          "t2_i2c_scanner_bench.test_busy_ignores_ctrl",
+          "t2_i2c_scanner_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_busy_ignores_ctrl",
+          "t2_i2c_scanner_bench.test_idle_register_access",
+          "t2_i2c_scanner_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_reset_midscan"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_reset_midscan",
+          "t2_i2c_scanner_bench.test_reset_values_and_design_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20b",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_reset_midscan",
+          "t2_i2c_scanner_bench.test_reset_values_and_design_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20c",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_reset_midscan",
+          "t2_i2c_scanner_bench.test_reset_values_and_design_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20d",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_reset_midscan",
+          "t2_i2c_scanner_bench.test_reset_values_and_design_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_reset_midscan",
+          "t2_i2c_scanner_bench.test_reset_values_and_design_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_reset_midscan",
+          "t2_i2c_scanner_bench.test_reset_values_and_design_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22b",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_reset_midscan",
+          "t2_i2c_scanner_bench.test_reset_values_and_design_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.results[2]"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_probe_range_only",
+          "t2_i2c_scanner_bench.test_reset_values_and_design_id",
+          "t2_i2c_scanner_bench.test_rescan_clears_and_ctrl_bits"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "behaviour.scan[0]"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_scan_sequence_model",
+          "t2_i2c_scanner_bench.test_rescan_clears_and_ctrl_bits",
+          "t2_i2c_scanner_bench.test_reset_midscan"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [
+          "behaviour.scan[1]"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_busy_ignores_ctrl",
+          "t2_i2c_scanner_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "behaviour.scan[6]",
+          "behaviour.results[3]"
+        ],
+        "tests": [
+          "t2_i2c_scanner_bench.test_rescan_clears_and_ctrl_bits",
+          "t2_i2c_scanner_bench.test_scan_sequence_model"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V1",
+  "first_failed": "V2"
+}

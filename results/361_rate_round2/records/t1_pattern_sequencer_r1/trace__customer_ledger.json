@@ -1,0 +1,197 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want the Nexys A7-100T's sixteen LEDs to play back a little light show that I program over the test shell.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-02",
+   "text": "The show is up to sixteen steps. Each step is a 16-bit LED pattern and how long to show it, in milliseconds, up",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "to a couple of hundred.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-04",
+   "text": "I choose how many steps are in use.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-05",
+   "text": "It can loop for ever or play once and stop on the last step. I start and stop it over the shell; starting",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-06",
+   "text": "always begins at the first step.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "BTNC pauses and resumes the show (it bounces, so debounce it).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "When I change a step's pattern while the show runs, I want to see the change straight away.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-09",
+   "text": "CPU_RESETN resets everything.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "Over the test shell (USB-UART, 115200 baud) I can write the steps, set the length and the mode, start and stop,",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "and read which step is playing, whether it is running, paused or finished, and how many times it has gone round.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "The design ID is \"PSEQ\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "Test hooks: top module `t1_pattern_sequencer_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (debounce time in clocks) and `TICK_CYCLES` (clocks per millisecond, the unit of step durations) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT LENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a write of 0 or 17..31 is ignored INDEX: offset 0x02, RO, reset 0: [3:0] the entry playing (or the last one, when DONE or stopped) STATUS: offset 0x03, RO, reset 0: [0] RUN, [1] PAUSED, [2] DONE LOOPS: offset 0x04, RO, reset 0: [15:0] passes completed ENTRY0: offset 0x10, RW, reset 0: [15:0] PATTERN, [23:16] DUR of entry 0; entries 1..15 at 0x11..0x1F likewise; [31:24] read 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x05-0x0F and 0x20-0x7F read 0; writes to them and to RO registers are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "CPU_RESETN (active low, asynchronous, synchronised) puts the design in the stopped state: RUN = 0, PAUSED = 0, DONE = 0, ONESHOT = 0, LENGTH = 4, INDEX = 0, LOOPS = 0, LED = 0.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "The LEDs are dark after reset.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "The sixteen pattern entries are not changed by reset; they power up 0.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "The proposed default is wrong on several points: LENGTH resets to 4, not 1; there is no MODE register (ONESHOT resets to 0, which is loop mode); and the entries keep their values rather than being cleared.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "The longest step is 256 ticks, not 65535 ms.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "DUR is an 8-bit field, and DUR = 0 means 256 ticks, so the longest step is 256 x TICK_CYCLES clocks (256 ms at the board value of 100000 clocks per tick).",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "The proposed default's 16-bit DURATION field does not exist in the spec.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "A duration of 0 means 256 ticks, not a skipped step.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-23",
+   "text": "The proposed default of skipping after one tick does not match the specification.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-24",
+   "text": "Yes to both.",
+   "source": "answer q8",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-25",
+   "text": "While paused, the entry's tick counter and prescaler stand still, so the remaining step time resumes after resume (a pause adds exactly the clocks between the two presses).",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "BTNC toggles PAUSED only while RUN = 1; a press while stopped does nothing.",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "The pass counter is 16 bits and wraps.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-28",
+   "text": "It is named LOOPS in the spec (RO register 0x04, [15:0] passes completed), and the spec does not use the term 'round counter'.",
+   "source": "answer q9",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-29",
+   "text": "The spec says it wraps but does not say to 0 explicitly; 16-bit wrapping implies 65535 to 0.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-30",
+   "text": "When finished (one-shot, DONE = 1), LED shows the last entry's PATTERN and holds it.",
+   "source": "answer q10",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-31",
+   "text": "When stopped and not DONE, LED is 0 (dark).",
+   "source": "answer q10",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-32",
+   "text": "The proposed default is wrong for the stopped case: after a stop, LED does not keep the current pattern.",
+   "source": "answer q10",
+   "kind": "requirement"
+  }
+ ]
+}

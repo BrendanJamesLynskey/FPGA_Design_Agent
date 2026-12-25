@@ -13,7 +13,7 @@ text:
   set333_faults: "Two scoring faults are disclosed, and the counts above are left as they were recorded. One run (t2_qspi_sfdp) was not graded, because the grader and the design each supplied a module of the same name; with the duplicate removed on a copy, its hidden tests pass. One run (t1_bcd_updown) reached the stage-9 pause with its hidden tests passing and is still counted as not successful, because a gate was recorded as failed on its last visit."
   set333_none: "No run of the fixed set is recorded on the main branch yet. The runs are being made; their records appear here when they are merged."
 judgement:        # the planner's own judgement, shown first on the home page. It is reread whenever a figure in `basis` changes (site/stand.py refuses to build until it is) and at each weekly status.
-  reviewed: "2026-12-24"
+  reviewed: "2026-12-25"
   question: "Is an end-to-end FPGA service practical?"
   answer: "Plausible, but not shown yet. For small designs on the boards the agent supports, with an engineer who agrees the requirements and signs off the result, we think it is within reach. For any request with no engineer, the evidence does not support it."
   nature: "This is a judgement from the evidence so far, not a measurement."
@@ -22,12 +22,13 @@ judgement:        # the planner's own judgement, shown first on the home page. I
     - "It has reached hardware: in December an agent-built design passed {bu_checks_ok} of {bu_checks} of the agent's own checks on a real board. One design shows that the path works, not how often."
   against_it:
     - "Building the right thing is the main problem. Of {dev_made} development tasks, {dev_ok} passed the agent's own checks, but only {dev_both} passed those and the independent hidden tests."
+    - "Our fixes have not yet shown a gain. A second round of the same {r_total} runs, on a later version, passed the agent's own checks {r2_own} times against {r2_was}, and both sets of checks on {r2_both} development tasks against {r2_both_was}. That is too close to tell apart. Both rounds are scored here by the later scorer."
     - "Requests can be misread. In the November runs, whenever the agent's checks passed and the hidden tests failed, the agent had read the request differently from the test's author."
     - "The way of working we have in mind has not been measured: in the runs of the fixed set a model played the customer, and no engineer agreed the requirements or signed off the result."
     - "Larger designs, with several blocks that depend on each other, have not been measured."
     - "The agent has not yet finished a design that needs its own software. Both recorded attempts were stopped by faults in our own tools."
   would_change_it: "What would change this view: the first score on tasks the agent has never seen, runs with an engineer in the loop, a trial on larger designs, and a finished design with its own software."
-  basis: {r_ok: 24, r_total: 34, dev_ok: 11, dev_both: 5, dev_made: 16, bu_passed: 1, bu_n: 1, bu_checks_ok: 34, escapes: 6, sw_attempts: 2, rate_sets: 1}
+  basis: {r_ok: 24, r_total: 34, dev_ok: 11, dev_both: 5, dev_made: 16, bu_passed: 1, bu_n: 1, bu_checks_ok: 34, escapes: 6, sw_attempts: 2, rate_sets: 2, r2_own: 25, r2_was: 25, r2_both: 6, r2_both_was: 7}
 fixed_set:        # the pre-registered shape of the set; the pilots and the development tasks are counted from committed files, the repeats are checked against queue.txt when present
   repeats: 3
 values:
@@ -53,6 +54,11 @@ values:
   bu_asked: {source: results/341_board_bringup/README.md, expr: 're:not the (\d+) that REQ-15'}
   bu_seconds: {source: site/data/board.json, expr: 'get:agent_bringups.last.seconds'}
   escapes: {source: site/data/dev.json, expr: 'get:escapes'}
+  r2_was: {source: results/361_rate_round2/comparison.json, expr: 'get:primary: own gates, all runs.before'}
+  r2_own: {source: results/361_rate_round2/comparison.json, expr: 'get:primary: own gates, all runs.after'}
+  r2_pairs: {source: results/361_rate_round2/comparison.json, expr: 'get:primary: own gates, all runs.pairs'}
+  r2_both_was: {source: results/361_rate_round2/comparison.json, expr: 'get:key secondary: both, development tasks.before'}
+  r2_both: {source: results/361_rate_round2/comparison.json, expr: 'get:key secondary: both, development tasks.after'}
 claims:           # text that must still be in the named file for a row's "not yet" wording to stand
   - {id: fault_qspi, source: results/333_rate_baseline/README.md, contains: "`t2_qspi_sfdp` r1 was not graded"}
   - {id: fault_bcd, source: results/333_rate_baseline/README.md, contains: "`t1_bcd_updown` r1 reached the pause with all hidden tests passing"}
@@ -68,9 +74,9 @@ rows:
     requirement: "A request becomes a verified bitstream, reliably"
     now_none: "Not measured yet. The fixed set of {r_total} runs is being made; {r_made} are recorded on the main branch, so there is no success rate to report."
     now_partial: "Not a rate yet. {r_made} of the {r_total} runs of the fixed set are recorded: {r_ok} reached the stage-9 pause with every gate passing, {r_fail} did not. The reasons are on the Results page, nulls first."
-    now_done: "{r_ok} of {r_total} runs reached the stage-9 pause with every one of the agent's own checks passing ({r_level} percent Wilson interval {r_lo} to {r_hi} percent); {r_fail} did not. Of the {dev_made} development tasks among them, {dev_both} passed both their own checks and the benchmark's hidden tests, with timing met and a bitstream ({both_lo} to {both_hi} percent). The runs are on {n_pilots} designs run {r_repeats} times each and {n_dev} tasks run once; these are development tasks, not held-out ones, and two scoring faults are disclosed on the Results page."
+    now_done: "{r_ok} of {r_total} runs reached the stage-9 pause with every one of the agent's own checks passing ({r_level} percent Wilson interval {r_lo} to {r_hi} percent); {r_fail} did not. Of the {dev_made} development tasks among them, {dev_both} passed both their own checks and the benchmark's hidden tests, with timing met and a bitstream ({both_lo} to {both_hi} percent). The runs are on {n_pilots} designs run {r_repeats} times each and {n_dev} tasks run once; these are development tasks, not held-out ones, and two scoring faults are disclosed on the Results page. A second round of the same {r2_pairs} runs in December, on a later version, was not separable from this one: {r2_own} runs against {r2_was} passed the agent's own checks, with both rounds scored by the later scorer. A set this small can only confirm a large change."
     counts: "Counts runs of the fixed set (the pilots {r_repeats} times each, and the benchmark development tasks once each) that reached the stage-9 pause with every stage gate passing, using the agent's own gates only. Read from the run records of the fixed set. A run that stops earlier is a failure, whatever the cause, including a harness limit."
-    evidence: [results/333_rate_baseline/README.md, results/333_rate_baseline/records]
+    evidence: [results/333_rate_baseline/README.md, results/333_rate_baseline/records, results/361_rate_round2/README.md]
     link: {href: "results.html#set333", label: "The fixed set, run by run"}
   - id: customer
     requirement: "The design is checked against what the customer asked for"

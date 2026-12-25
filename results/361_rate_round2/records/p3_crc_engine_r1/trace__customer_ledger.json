@@ -1,0 +1,305 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want an Ethernet CRC-32 engine that I feed from the PC.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-02",
+   "text": "It is the usual CRC-32 (polynomial 0x04C11DB7, reflected, initial value 0xFFFFFFFF, final XOR 0xFFFFFFFF) of the bytes in the order I send them, which is what Python's `zlib.crc32` gives.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "I send a message as 32-bit words, four bytes each, with the least significant byte first, and finish with a last push of 0 to 3 bytes. The message can be any length including empty.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-04",
+   "text": "I can read the CRC of everything sent since the last INIT at any time, already finished (final XOR applied), and the number of bytes sent.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "A throughput counter: how many clock cycles the CRC datapath was busy since INIT. It must keep up with one 4-byte word per clock, so a message of N full words takes N busy cycles; I want to see the engine can do 4 bytes per clock at the clock you chose, and the clock rate to be at least 100 MHz.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "Registers (from 0x010):",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "0x010 CTRL RW bit 0 INIT (self-clearing: CRC back to the start value, byte count and busy counter to 0)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "0x014 PUSH4 WO pushes the four bytes of the written word (bits 7:0 first)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "0x018 PUSH_N WO pushes the low N bytes of the written word (bits 7:0 first), N from TAIL_LEN",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "0x01C TAIL_LEN RW N for PUSH_N, 0 to 3 (0 pushes nothing)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "0x020 CRC RO CRC-32 of all bytes since INIT (a message of no bytes gives 0x00000000)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "0x024 BYTE_COUNT RO bytes pushed since INIT",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "0x028 BUSY_CYCLES RO clock cycles the CRC datapath processed data since INIT",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "**How I check it:** the script sends 1,000 random messages (lengths include 0, 1, 2, 3, 4, 5, 7, 8, 63, 64, 65 and some of a few hundred bytes, then random) and compares CRC and BYTE_COUNT with `zlib.crc32` every time.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "It also checks BUSY_CYCLES for the full-word messages.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "There is no UART on this board.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-17",
+   "text": "I reach the design from the PC over the JTAG cable, through the register bus module in `data/jtag_bus.sv` (the one we already use on this board; please use it unchanged).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "It gives the design a simple register port in the clock domain of the `clk` you give it (a free-running clock; hold `rst` for a few clocks at start): `h_we` and `h_re` pulses, `h_addr[11:0]` (byte addresses), `h_wdata[31:0]` and `h_rdata[31:0]`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "All registers are 32 bits on 4-byte steps.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "A write takes effect the clock after `h_we`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "After `h_re`, `h_rdata` must show the addressed register within 2 clocks and hold it.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "Unmapped addresses read 0 and ignore writes.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "The module contains Xilinx primitives, so the simulation need not include it: test the register port directly.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-24",
+   "text": "Registers every one of my designs has:",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-25",
+   "text": "0x000 ID RO the design ID given below",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "0x004 BUILD RO the bitstream's USR_ACCESS word (the USR_ACCESSE2 primitive); I check it against the build record before every test",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "0x008 SCRATCH RW 32 bits, reads back what was written, resets to 0",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-28",
+   "text": "The board is the Kria KR260 (K26).",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-29",
+   "text": "The two user LEDs are `led[1:0]`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-30",
+   "text": "The 25 MHz clock is the C3 pin.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-31",
+   "text": "If the design drives the SFP+ `sfp_tx_disable` pin, it holds it at 1 (laser off) at all times, and it uses no GT transceiver channel, at most the GT reference clock buffer.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-32",
+   "text": "No.",
+   "source": "answer q1",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-33",
+   "text": "The top-level module is p3_crc_engine_top in rtl/p3_crc_engine_top.sv, not crc32_engine in rtl/crc32_engine.sv.",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-34",
+   "text": "The specification does not mention data/jtag_bus.sv or any jtag_bus module, so it is not specified whether that file should be kept unchanged.",
+   "source": "answer q1",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-35",
+   "text": "156.25 MHz.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-36",
+   "text": "The specification sets the data clock to the register bus clock at 156.25 MHz, so the proposed 100 MHz default does not match.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-37",
+   "text": "The specification's 100 MHz figure is only a minimum.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-38",
+   "text": "It says nothing about an MMCM or a 25 MHz C3 clock.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-39",
+   "text": "Yes.",
+   "source": "answer q4",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-40",
+   "text": "A PUSH_N with N from 1 to 3 counts 1 BUSY_CYCLE, and a PUSH_N with N=0 counts 0.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-41",
+   "text": "Per the spec, BUSY_CYCLES counts one per clock in which a push is processed, and PUSH_N with N>0 is a processed push.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-42",
+   "text": "Yes.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-43",
+   "text": "The upper bits are ignored and only bits 1:0 are stored, so the stored TAIL_LEN is the written value mod 4.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-44",
+   "text": "The spec does not use the phrase 'modulo 4', but storing only bits 1:0 is the same thing.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-45",
+   "text": "Partly confirmed.",
+   "source": "answer q9",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-46",
+   "text": "BYTE_COUNT and BUSY_CYCLES are both 32 bits and wrap.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-47",
+   "text": "The specification says nothing about a limit on message length, so the 'no limit' part of the proposed default is not specified.",
+   "source": "answer q9",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-48",
+   "text": "Not settled as proposed.",
+   "source": "answer q10",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-49",
+   "text": "The specification gives the core an active-high `rst` input, so the design does have a reset input, which contradicts the proposed 'no reset input' default.",
+   "source": "answer q10",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-50",
+   "text": "The specification does not say whether reset is a reprogramming of the FPGA or a restart of the running design, so the reset model is not specified.",
+   "source": "answer q10",
+   "kind": "context"
+  }
+ ]
+}

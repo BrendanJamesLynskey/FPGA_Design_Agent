@@ -1,0 +1,175 @@
+schema: fpga-design-agent/testplan/v0
+design: p6_glitchfree_mux_r3
+spec: runs/20261225-091041-4f3a/p6_glitchfree_mux_r3/spec.yaml
+model: runs/20261225-091041-4f3a/p6_glitchfree_mux_r3/model.py
+bench:
+  modules: [bench_p6_glitchfree_mux]
+  dir: runs/20261225-091041-4f3a/p6_glitchfree_mux_r3/tests
+checkers: runs/20261225-091041-4f3a/p6_glitchfree_mux_r3/verif/checkers
+formal_dir: runs/20261225-091041-4f3a/p6_glitchfree_mux_r3/verif/formal
+thresholds:
+  seeds_min: 3
+  functional_bins_pct: 100
+  cover_properties_pct: 100
+  line_pct: 95
+  toggle_pct: 80
+  mutation_score_pct: 80
+waivers:
+  code_coverage: []
+  functional_bins: []
+  cover_properties: []
+requirements:
+  - id: R-BUS
+    spec:
+      - "behaviour.bus[0]"
+      - "behaviour.bus[1]"
+      - "behaviour.bus[2]"
+      - "behaviour.bus[3]"
+      - "behaviour.bus[4]"
+      - "registers.unmapped"
+      - "timing.latency.register_read"
+      - "timing.latency.register_write"
+    tests:
+      - bench_p6_glitchfree_mux.test_bus_timing
+      - bench_p6_glitchfree_mux.test_scratch_id_unmapped
+      - bench_p6_glitchfree_mux.test_random_traffic
+  - id: R-CLKB
+    spec:
+      - "behaviour.clock_b[0]"
+      - "behaviour.clock_b[1]"
+      - "registers.map.B_DIV"
+    tests:
+      - bench_p6_glitchfree_mux.test_reset_values
+      - bench_p6_glitchfree_mux.test_scratch_id_unmapped
+  - id: R-MUX
+    spec:
+      - "behaviour.mux[0]"
+      - "behaviour.mux[1]"
+      - "behaviour.mux[2]"
+      - "behaviour.mux[3]"
+      - "behaviour.mux[5]"
+      - "behaviour.leds[0]"
+      - "registers.map.SEL"
+      - "registers.map.STATUS"
+      - "registers.map.SWITCH_COUNT"
+      - "timing.latency.switch"
+    tests:
+      - bench_p6_glitchfree_mux.test_switch_basic
+      - bench_p6_glitchfree_mux.test_random_traffic
+  - id: R-QUEUE
+    spec:
+      - "behaviour.mux[4]"
+    tests:
+      - bench_p6_glitchfree_mux.test_queued_sel_writes
+  - id: R-MUXDOM
+    spec:
+      - "behaviour.muxed_domain[0]"
+      - "behaviour.muxed_domain[1]"
+      - "behaviour.muxed_domain[2]"
+      - "registers.map.MUX_ERRS"
+      - "registers.map.MUX_COUNT"
+      - "registers.map.SNAPSHOT"
+    tests:
+      - bench_p6_glitchfree_mux.test_snapshot
+      - bench_p6_glitchfree_mux.test_switch_basic
+      - bench_p6_glitchfree_mux.test_random_traffic
+  - id: R-FREQ
+    spec:
+      - "behaviour.freq_measure[0]"
+      - "behaviour.freq_measure[1]"
+      - "behaviour.freq_measure[2]"
+      - "behaviour.freq_measure[3]"
+      - "behaviour.freq_measure[4]"
+      - "registers.map.GATE_LEN"
+      - "registers.map.FREQ_CTRL"
+      - "registers.map.FREQ_STATUS"
+      - "registers.map.FREQ_COUNT"
+    tests:
+      - bench_p6_glitchfree_mux.test_freq_measure
+  - id: R-COMMON
+    spec:
+      - "registers.map.ID"
+      - "registers.map.BUILD"
+      - "registers.map.SCRATCH"
+      - "reset"
+      - "behaviour.fixed_outputs[0]"
+    tests:
+      - bench_p6_glitchfree_mux.test_reset_values
+      - bench_p6_glitchfree_mux.test_reset_midrun
+      - bench_p6_glitchfree_mux.test_scratch_id_unmapped
+proof:
+  - {requirement: REQ-01, method: analysis, artefact: "post_route:setup"}
+  - {requirement: REQ-01, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-02, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-02, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-03, method: simulation, artefact: bench_p6_glitchfree_mux.test_reset_values}
+  - {requirement: REQ-03, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-04, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-05, method: simulation, artefact: bench_p6_glitchfree_mux.test_switch_basic}
+  - {requirement: REQ-05, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-32, method: simulation, artefact: bench_p6_glitchfree_mux.test_reset_values}
+  - {requirement: REQ-32, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-06, method: simulation, artefact: bench_p6_glitchfree_mux.test_switch_basic}
+  - {requirement: REQ-06, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-07, method: simulation, artefact: bench_p6_glitchfree_mux.test_switch_basic}
+  - {requirement: REQ-07, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-08, method: simulation, artefact: bench_p6_glitchfree_mux.test_switch_basic}
+  - {requirement: REQ-09, method: simulation, artefact: bench_p6_glitchfree_mux.test_random_traffic}
+  - {requirement: REQ-33, method: simulation, artefact: bench_p6_glitchfree_mux.test_random_traffic}
+  - {requirement: REQ-10, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-10, method: simulation, artefact: bench_p6_glitchfree_mux.test_random_traffic}
+  - {requirement: REQ-11, method: simulation, artefact: bench_p6_glitchfree_mux.test_freq_measure}
+  - {requirement: REQ-11, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-12, method: simulation, artefact: bench_p6_glitchfree_mux.test_freq_measure}
+  - {requirement: REQ-13, method: simulation, artefact: bench_p6_glitchfree_mux.test_reset_values}
+  - {requirement: REQ-14, method: simulation, artefact: bench_p6_glitchfree_mux.test_freq_measure}
+  - {requirement: REQ-14, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-15, method: simulation, artefact: bench_p6_glitchfree_mux.test_freq_measure}
+  - {requirement: REQ-15, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-16, method: simulation, artefact: bench_p6_glitchfree_mux.test_freq_measure}
+  - {requirement: REQ-16, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-17, method: simulation, artefact: bench_p6_glitchfree_mux.test_switch_basic}
+  - {requirement: REQ-17, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-18, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-18, method: simulation, artefact: bench_p6_glitchfree_mux.test_random_traffic}
+  - {requirement: REQ-19, method: simulation, artefact: bench_p6_glitchfree_mux.test_snapshot}
+  - {requirement: REQ-19, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-20, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-21, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-22, method: simulation, artefact: bench_p6_glitchfree_mux.test_scratch_id_unmapped}
+  - {requirement: REQ-23, method: simulation, artefact: bench_p6_glitchfree_mux.test_bus_timing}
+  - {requirement: REQ-24, method: simulation, artefact: bench_p6_glitchfree_mux.test_bus_timing}
+  - {requirement: REQ-34, method: simulation, artefact: bench_p6_glitchfree_mux.test_bus_timing}
+  - {requirement: REQ-25, method: simulation, artefact: bench_p6_glitchfree_mux.test_scratch_id_unmapped}
+  - {requirement: REQ-35, method: simulation, artefact: bench_p6_glitchfree_mux.test_scratch_id_unmapped}
+  - {requirement: REQ-26, method: simulation, artefact: bench_p6_glitchfree_mux.test_reset_values}
+  - {requirement: REQ-26, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-27, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-28, method: simulation, artefact: bench_p6_glitchfree_mux.test_scratch_id_unmapped}
+  - {requirement: REQ-28, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-36, method: simulation, artefact: bench_p6_glitchfree_mux.test_reset_values}
+  - {requirement: REQ-36, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-29, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-30, method: simulation, artefact: bench_p6_glitchfree_mux.test_reset_values}
+  - {requirement: REQ-30, method: hardware, artefact: uart_tests}
+  - {requirement: REQ-31, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-37, method: analysis, artefact: "post_synth:post_synth_resources_in_range"}
+  - {requirement: REQ-38, method: simulation, artefact: bench_p6_glitchfree_mux.test_queued_sel_writes}
+  - {requirement: REQ-41, method: simulation, artefact: bench_p6_glitchfree_mux.test_queued_sel_writes}
+  - {requirement: REQ-42, method: simulation, artefact: bench_p6_glitchfree_mux.test_queued_sel_writes}
+  - {requirement: REQ-39, method: simulation, artefact: bench_p6_glitchfree_mux.test_queued_sel_writes}
+  - {requirement: REQ-40, method: simulation, artefact: bench_p6_glitchfree_mux.test_freq_measure}
+replan:
+  - {requirement: REQ-08, method: formal, replaced_by: simulation, artefact: bench_p6_glitchfree_mux.test_switch_basic, why: "SymbiYosys is not installed so no formal job can run; MUX_ERRS staying 0 over clock switches is checked in simulation."}
+  - {requirement: REQ-09, method: formal, replaced_by: simulation, artefact: bench_p6_glitchfree_mux.test_random_traffic, why: "SymbiYosys is not installed; checked by MUX_ERRS in randomised simulation."}
+  - {requirement: REQ-33, method: formal, replaced_by: simulation, artefact: bench_p6_glitchfree_mux.test_random_traffic, why: "SymbiYosys is not installed; checked by MUX_ERRS in randomised simulation."}
+  - {requirement: REQ-23, method: formal, replaced_by: simulation, artefact: bench_p6_glitchfree_mux.test_bus_timing, why: "SymbiYosys is not installed; checked by directed write-then-read simulation."}
+  - {requirement: REQ-24, method: formal, replaced_by: simulation, artefact: bench_p6_glitchfree_mux.test_bus_timing, why: "SymbiYosys is not installed; checked by directed read-latency simulation."}
+  - {requirement: REQ-34, method: formal, replaced_by: simulation, artefact: bench_p6_glitchfree_mux.test_bus_timing, why: "SymbiYosys is not installed; hold checked in simulation."}
+  - {requirement: REQ-25, method: formal, replaced_by: simulation, artefact: bench_p6_glitchfree_mux.test_scratch_id_unmapped, why: "SymbiYosys is not installed; unmapped reads checked in simulation."}
+  - {requirement: REQ-35, method: formal, replaced_by: simulation, artefact: bench_p6_glitchfree_mux.test_scratch_id_unmapped, why: "SymbiYosys is not installed; unmapped writes checked in simulation."}
+  - {requirement: REQ-30, method: formal, replaced_by: simulation, artefact: bench_p6_glitchfree_mux.test_reset_values, why: "SymbiYosys is not installed; the constant output is checked in simulation."}
+  - {requirement: REQ-38, method: formal, replaced_by: simulation, artefact: bench_p6_glitchfree_mux.test_queued_sel_writes, why: "SymbiYosys is not installed; checked in simulation."}
+  - {requirement: REQ-41, method: formal, replaced_by: simulation, artefact: bench_p6_glitchfree_mux.test_queued_sel_writes, why: "SymbiYosys is not installed; checked in simulation."}
+  - {requirement: REQ-42, method: formal, replaced_by: simulation, artefact: bench_p6_glitchfree_mux.test_queued_sel_writes, why: "SymbiYosys is not installed; checked in simulation."}
+  - {requirement: REQ-39, method: formal, replaced_by: simulation, artefact: bench_p6_glitchfree_mux.test_queued_sel_writes, why: "SymbiYosys is not installed; checked in simulation."}

@@ -1,0 +1,509 @@
+name: t2_qspi_sfdp
+title: Read the configuration flash JEDEC ID and SFDP header
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t2_qspi_sfdp_top
+clocks:
+- name: CLK100MHZ
+  freq_mhz: 100
+  role: system clock, all logic
+reset:
+  model: reprogram
+  note: Every reset is a reconfiguration of the FPGA, registers get initial values
+    and the design has no reset input. CPU_RESETN is named by the request as a top
+    port but is not used to restart the design.
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 100000
+  DESIGN_ID: SFDP
+  BUILD_STAMP: 0
+  HALF: 10
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  pin_role: clock
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  pin_role: reset button (named by the request, unused)
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  pin_role: USB-UART receive into FPGA
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  pin_role: USB-UART transmit from FPGA
+- name: QSPI_CSN
+  direction: output
+  width: 1
+  pin_role: flash chip select
+- name: QSPI_DQ0
+  direction: inout
+  width: 1
+  pin_role: flash MOSI (data out only)
+- name: QSPI_DQ1
+  direction: inout
+  width: 1
+  pin_role: flash MISO (data in only)
+- name: QSPI_DQ2
+  direction: inout
+  width: 1
+  pin_role: flash write-protect, driven 0
+- name: QSPI_DQ3
+  direction: inout
+  width: 1
+  pin_role: flash hold, driven 1
+behaviour:
+  spi:
+  - Single-bit SPI mode 0 (clock idles low, data sampled on rising edge, changed on
+    falling edge).
+  - The SPI clock leaves through the STARTUPE2 primitive (USRCCLKO), not a normal
+    pin.
+  - QSPI_CSN is a normal output, high when idle.
+  - QSPI_DQ2 is driven 0 (write-protect) and QSPI_DQ3 is driven 1 (hold) at all times.
+  - QSPI_DQ0 is the only data output and QSPI_DQ1 the only data input.
+  sequence:
+  - On a start command from the test shell, with busy low, busy goes high and done
+    goes low.
+  - Transaction 1 sends command 0x9F then reads 3 bytes, the JEDEC ID, then QSPI_CSN
+    goes high.
+  - Transaction 2 sends command 0x5A, 24-bit address 0x000000, 8 dummy clocks, then
+    reads 16 bytes, then QSPI_CSN goes high.
+  - After transaction 2, busy goes low and done goes high.
+  - A start command while busy is ignored.
+  - ID and SFDP registers keep old values until the new transaction finishes.
+  - There is no limit on the flash answer time, the design waits for the clocks it
+    generates.
+  safety:
+  - The only command bytes ever sent on QSPI_DQ0 are 0x9F and 0x5A.
+  - No write, erase or status-register command is ever sent.
+  status:
+  - sig_ok is 1 when the first four SFDP bytes are 0x53 0x46 0x44 0x50 ("SFDP"), else
+    0.
+registers:
+  map:
+  - offset: 0
+    name: CTRL
+    access: WO
+    reset: 0
+    bits: '[0] write 1 to start; reads return 0'
+  - offset: 1
+    name: STATUS
+    access: RO
+    reset: 0
+    bits: '[0] BUSY, [1] DONE, [2] SIG_OK; [31:3] 0'
+  - offset: 2
+    name: ID
+    access: RO
+    reset: 0
+    bits: '[23:16] first RDID byte (manufacturer), [15:8] second, [7:0] third; [31:24]
+      0'
+  - offset: 3
+    name: SFDP0
+    access: RO
+    reset: 0
+    bits: SFDP bytes 0-3, byte 0 in [7:0] (little-endian; the signature reads 0x50444653)
+  - offset: 4
+    name: SFDP1
+    access: RO
+    reset: 0
+    bits: SFDP bytes 4-7, byte 4 in [7:0]
+  - offset: 5
+    name: SFDP2
+    access: RO
+    reset: 0
+    bits: SFDP bytes 8-11
+  - offset: 6
+    name: SFDP3
+    access: RO
+    reset: 0
+    bits: SFDP bytes 12-15
+timing:
+  spi_clock: SCK half period is HALF cycles of CLK100MHZ, so period is 2*HALF cycles.
+  latency:
+    start_to_busy: busy rises within 2 CLK100MHZ cycles of the start command.
+    transaction: each SPI bit takes 2*HALF cycles of CLK100MHZ.
+resources_expected:
+  luts: under 600
+  ffs: under 600
+  brams: 0
+  dsps: 0
+  other: one STARTUPE2
+assumptions:
+- text: The flash accepts 0x9F for the JEDEC ID and 0x5A with 3 address bytes and
+    8 dummy clocks for SFDP.
+  reason: These are the standard JEDEC and SFDP read commands.
+- text: HALF default 10 gives 5 MHz from the 100 MHz clock.
+  reason: The request names 5 MHz as plenty.
+- text: The shell parameters are set by the test shell flow.
+  reason: The request names them only as top-level parameters.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: On a start command the design reads the 3-byte JEDEC ID with command 0x9F
+    and then 16 SFDP bytes.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-01
+  - CUST-05
+- id: REQ-02
+  text: The SPI is single-bit mode 0, with the clock idle low and data sampled on
+    the rising edge.
+  proof:
+  - simulation
+  from:
+  - CUST-02
+- id: REQ-03
+  text: The SPI clock reaches the flash only through a STARTUPE2 instance.
+  proof:
+  - analysis
+  from:
+  - CUST-02
+  - CUST-03
+- id: REQ-04
+  text: QSPI_DQ2 is driven 0 at all times.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-04
+- id: REQ-05
+  text: QSPI_DQ3 is driven 1 at all times.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-04
+- id: REQ-06
+  text: The SFDP read sends command 0x5A, address 0x000000 and 8 dummy clocks before
+    the first data bit.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  - CUST-06
+- id: REQ-07
+  text: The SFDP read returns 16 bytes, held in four 32-bit registers SFDP0 to SFDP3.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-05
+  - CUST-07
+- id: REQ-08
+  text: A register holds the 3 JEDEC ID bytes read from the flash.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-07
+- id: REQ-09
+  text: STATUS has a busy bit that is 1 from the start command until both transactions
+    end.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+- id: REQ-10
+  text: STATUS has a done bit that is 1 after both transactions end.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+- id: REQ-11
+  text: STATUS bit sig_ok is 1 only when SFDP bytes 0 to 3 equal 0x53 0x46 0x44 0x50.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-07
+  - CUST-08
+- id: REQ-12
+  text: The only command bytes sent on QSPI_DQ0 are 0x9F and 0x5A.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-09
+- id: REQ-13
+  text: The SPI clock half period is the parameter HALF, counted in CLK100MHZ cycles.
+  proof:
+  - simulation
+  from:
+  - CUST-10
+- id: REQ-14
+  text: With HALF 10 the SPI clock is 5 MHz.
+  proof:
+  - simulation
+  - analysis
+  from:
+  - CUST-10
+- id: REQ-15
+  text: The design ID is "SFDP", 0x53464450 in ASCII.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-11
+- id: REQ-16
+  text: The top module is named t2_qspi_sfdp_top.
+  proof:
+  - analysis
+  from:
+  - CUST-12
+- id: REQ-17
+  text: The top ports are named QSPI_CSN, QSPI_DQ0 to QSPI_DQ3, the USB-UART pins,
+    CLK100MHZ and CPU_RESETN as in the master XDC.
+  proof:
+  - analysis
+  from:
+  - CUST-12
+- id: REQ-18
+  text: The top module has the parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP
+    and HALF.
+  proof:
+  - analysis
+  from:
+  - CUST-13
+- id: REQ-19
+  text: CTRL at offset 0x00 is write-only with reset value 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-20
+  text: A write of 1 to CTRL bit 0 starts the read.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-21
+  text: A read of CTRL returns 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-22
+  text: STATUS at offset 0x01 is read-only with reset value 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-23
+  text: STATUS bit 0 is BUSY, bit 1 is DONE, bit 2 is SIG_OK.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-24
+  text: STATUS bits 31:3 read 0.
+  proof:
+  - simulation
+  from:
+  - CUST-14
+- id: REQ-25
+  text: ID at offset 0x02 is read-only with reset value 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-26
+  text: ID bits 23:16 hold the first RDID byte, bits 15:8 the second, bits 7:0 the
+    third.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-27
+  text: ID bits 31:24 read 0.
+  proof:
+  - simulation
+  from:
+  - CUST-14
+- id: REQ-28
+  text: SFDP0 at offset 0x03 is read-only with reset value 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-29
+  text: SFDP0 holds SFDP bytes 0 to 3 with byte 0 in bits 7:0, so the signature reads
+    0x50444653.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-30
+  text: SFDP1 at offset 0x04 is read-only with reset value 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-31
+  text: SFDP2 at offset 0x05 is read-only with reset value 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-32
+  text: SFDP3 at offset 0x06 is read-only with reset value 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-33
+  text: Reads of offsets 0x07 to 0x7F return 0.
+  proof:
+  - simulation
+  from:
+  - CUST-14
+- id: REQ-34
+  text: Writes to offsets 0x07 to 0x7F are ignored.
+  proof:
+  - simulation
+  from:
+  - CUST-14
+- id: REQ-35
+  text: Writes to read-only registers are ignored.
+  proof:
+  - simulation
+  from:
+  - CUST-14
+- id: REQ-36
+  text: SFDP1 holds SFDP bytes 4 to 7 with byte 4 in bits 7:0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-37
+  text: SFDP2 holds SFDP bytes 8 to 11 with byte 8 in bits 7:0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-38
+  text: SFDP3 holds SFDP bytes 12 to 15 with byte 12 in bits 7:0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+declined_customer_requirements: []
+resolved_questions:
+- question: [register-map question text omitted: private prompt]
+  answer: 'CTRL: offset 0x00, WO, reset 0: [0] write 1 to start; reads return 0
+
+    STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE, [2] SIG_OK; [31:3] 0
+
+    ID: offset 0x02, RO, reset 0: [23:16] first RDID byte (manufacturer), [15:8] second,
+    [7:0] third; [31:24] 0
+
+    SFDP0: offset 0x03, RO, reset 0: SFDP bytes 0-3, byte 0 in [7:0] (little-endian;
+    the signature reads 0x50444653)
+
+    SFDP1: offset 0x04, RO, reset 0: SFDP bytes 4-7, byte 4 in [7:0]
+
+    SFDP2: offset 0x05, RO, reset 0: SFDP bytes 8-11
+
+    SFDP3: offset 0x06, RO, reset 0: SFDP bytes 12-15
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x07-0x7F read 0; writes to them and to RO registers are ignored'
+  status: answered
+  by: oracle
+  default_reason: The request names registers but gives no offsets.
+  risk: high
+- question: What happens on reset while a transaction runs?
+  answer: Reset aborts at once, QSPI_CSN goes high, busy and done clear, ID and SFDP
+    registers clear.
+  status: defaulted
+  by: oracle
+  default_reason: The request does not say.
+  risk: high
+- question: Is there a limit on how long the flash may take to answer?
+  answer: No limit, the design waits for the clocks it generates and never needs a
+    flash reply to proceed.
+  status: defaulted
+  by: oracle
+  default_reason: The request gives none.
+  risk: high
+- question: Do the registers keep old data when a new start begins?
+  answer: They keep old values until the new transaction finishes, and done clears
+    at start.
+  status: defaulted
+  by: oracle
+  default_reason: The request does not say.
+  risk: high
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Every reset is a reconfiguration of the FPGA (reset model: reprogram):
+    registers get initial values, control state included, and the design has no reset
+    input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts
+    while it runs is reset: {model: reset} with a reset port.'
+  status: defaulted
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

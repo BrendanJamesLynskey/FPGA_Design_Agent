@@ -1,0 +1,2063 @@
+{
+ "run": "results/361_rate_round2/records/p6_glitchfree_mux_r3",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "stage 3 visited more than 4 times; last failing gate: post_synth:post_synth_exceptions_clean (EXC-XDC-MSG known_post.xdc:14 set_max_delay -datap",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "Clock A is the 25 MHz C3 clock. Clock B is the 156.25 MHz GT reference clock (the SFP+ cage's MGTREFCLK0), used as it is or divided by a whole number from 1 to 8 as suits the device (the design tells me the divide).",
+   "items": [
+    {
+     "text": "25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "156.25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: 'P6: glitch-free clock multiplexer between the 25 MHz C3 clock and the GT reference"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:1: // Register core of the glitch-free clock mux design. Everything here runs on clk (C3, 25 MHz); the",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "A glitch-free clock multiplexer (a BUFGCTRL-style one) chooses which of the two clocks drives a small block of logic, the muxed domain. I choose by a register and can see which clock is actually selected.",
+   "items": [
+    {
+     "text": "BUFGCTRL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:20: role: output of the glitch-free clock multiplexer (BUFGCTRL style), drives the muxed"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/mux_ctrl.sv:1: // Clock multiplexer: BUFGCTRL between clk (clock A, C3) and clk_b (GT reference clock), the muxed",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "The muxed domain holds a free-running counter and checks itself: the counter has an independently coded twin (for example Gray or LFSR coded) and they are compared on every clock; any disagreement, or a count that is not exactly one more than the one before, adds to an error count. The error count must stay at zero through any number of switches.",
+   "items": [
+    {
+     "text": "LFSR",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "error",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:9: - The muxed domain holds a free-running counter and checks itself: the counter has an independently coded twin (for example Gray or LFSR coded) and they are com"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p6_mux_domain.sv:1: // Muxed-clock domain: 64-bit binary counter, an independently coded Gray twin and the checks.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "A frequency measurement of the muxed clock: count its rising edges over a gate that is a number of C3 cycles (default 25,000,000, one second).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:10: - A frequency measurement of the muxed clock: count its rising edges over a gate that is a number of C3 cycles (default 25,000,000, one second)."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/bench_p6_glitchfree_mux.py:298: # B clock: 6.25 edges per clk_c3",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "A count of the switches the design carried out.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:11: - A count of the switches the design carried out."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/mux_ctrl.sv:27: .src_clk(clk), .src_in(req_b), .dest_clk(clk_b), .dest_out(req_b_g));",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "Registers (from 0x010):",
+   "items": [
+    {
+     "text": "0x010",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:13: Registers (from 0x010):"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/bench_p6_glitchfree_mux.py:15: 0x008, 0x010, 0x014, 0x018, 0x01C, 0x020, 0x024, 0x028, 0x02C, 0x030, 0x034, 0x038)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "0x010 SEL RW bit 0: 0 = clock A, 1 = clock B (reset 0)",
+   "items": [
+    {
+     "text": "SEL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x010",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:37: SEL_RESET: 0"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/mux_ctrl.sv:45: // what the muxed clock sees, returned to clk (ACTIVE_SEL evidence)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "0x014 STATUS RO bit 0 SWITCHING (a change is in progress), bit 1 ACTIVE_SEL (the clock that is actually driving the muxed domain)",
+   "items": [
+    {
+     "text": "STATUS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SWITCHING",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ACTIVE_SEL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x014",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:102: - STATUS.SWITCHING is 1 from the SEL change until the multiplexer has completed"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/bench_p6_glitchfree_mux.py:14: SCR, SEL, STATUS, BDIV, GL, FC, FS, FCNT, ERRS, MCNT, SWC, SNAP = (",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "0x018 B_DIV RO the divide applied to the GT reference clock for clock B (1 to 8)",
+   "items": [
+    {
+     "text": "B_DIV",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x018",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:22: frequency_mhz: 25 (A) or 156.25 / B_DIV (B)"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:3: // B_DIV is fixed at build time to 1 (clock B undivided); the register reads the parameter back.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R10",
+   "source": "request",
+   "question": null,
+   "text": "0x01C GATE_LEN RW gate length in C3 cycles, default 25,000,000",
+   "items": [
+    {
+     "text": "GATE_LEN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01C",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "25,000,000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:34: GATE_LEN_DEFAULT: 25000000"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:12: parameter int unsigned GATE_LEN_DEFAULT = 25000000,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R11",
+   "source": "request",
+   "question": null,
+   "text": "0x020 FREQ_CTRL RW bit 0 START (self-clearing)",
+   "items": [
+    {
+     "text": "FREQ_CTRL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x020",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:118: - Writing 1 to FREQ_CTRL.START begins a gate of GATE_LEN clk_c3 cycles, START clears"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:85: default: rd_val = 32'd0;     // FREQ_CTRL reads 0 (START self-clears); SNAPSHOT is WO; unmapped",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R12",
+   "source": "request",
+   "question": null,
+   "text": "0x024 FREQ_STATUS RO bit 0 BUSY, bit 1 DONE",
+   "items": [
+    {
+     "text": "FREQ_STATUS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x024",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:119: itself, FREQ_STATUS.BUSY is 1 during the gate."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/bench_p6_glitchfree_mux.py:276: # START clears itself, BUSY 1, DONE 0",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R13",
+   "source": "request",
+   "question": null,
+   "text": "0x028 FREQ_COUNT RO muxed-clock edges counted in the last gate",
+   "items": [
+    {
+     "text": "FREQ_COUNT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x028",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:123: - Rising edges of the muxed clock are counted during the gate, at its end FREQ_COUNT"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:7: // MUX_COUNT and FREQ_COUNT come from a free-running Gray-coded copy of the muxed counter that",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R14",
+   "source": "request",
+   "question": null,
+   "text": "0x02C MUX_ERRS RO error count of the muxed domain",
+   "items": [
+    {
+     "text": "MUX_ERRS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02C",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "error",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:114: to be exactly one more than its previous value, any disagreement adds 1 to MUX_ERRS."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/mux_ctrl.sv:7: // cnt_c3 / errs_c3: muxed counter low 32 bits and MUX_ERRS in the clk domain (xpm_cdc_gray).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R15",
+   "source": "request",
+   "question": null,
+   "text": "0x030 MUX_COUNT RO the muxed-domain counter's low 32 bits at the last SNAPSHOT",
+   "items": [
+    {
+     "text": "MUX_COUNT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SNAPSHOT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x030",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:115: - SNAPSHOT write latches the low 32 bits of the counter into MUX_COUNT, crossing"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:7: // MUX_COUNT and FREQ_COUNT come from a free-running Gray-coded copy of the muxed counter that",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R16",
+   "source": "request",
+   "question": null,
+   "text": "0x034 SWITCH_COUNT RO switches carried out since configuration",
+   "items": [
+    {
+     "text": "SWITCH_COUNT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "0x034",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:105: - SWITCH_COUNT increments once per completed change of the actual selected clock,"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/bench_p6_glitchfree_mux.py:15: 0x008, 0x010, 0x014, 0x018, 0x01C, 0x020, 0x024, 0x028, 0x02C, 0x030, 0x034, 0x038)",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R17",
+   "source": "request",
+   "question": null,
+   "text": "0x038 SNAPSHOT WO any write latches MUX_COUNT",
+   "items": [
+    {
+     "text": "SNAPSHOT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MUX_COUNT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x038",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:115: - SNAPSHOT write latches the low 32 bits of the counter into MUX_COUNT, crossing"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:8: // crosses by xpm_cdc_gray; SNAPSHOT and the gate sample that copy in clk (start/end difference).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R18",
+   "source": "request",
+   "question": null,
+   "text": "**How I check it:** the script switches 1,000 times in random order at random intervals, waiting each time until ACTIVE_SEL is the one asked for, measures the frequency after every 100th switch, and at the end checks MUX_ERRS is zero and SWITCH_COUNT equals the number of real changes.",
+   "items": [
+    {
+     "text": "ACTIVE_SEL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MUX_ERRS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SWITCH_COUNT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "1,000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:104: - STATUS.ACTIVE_SEL shows the clock actually driving the muxed domain."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/mux_ctrl.sv:45: // what the muxed clock sees, returned to clk (ACTIVE_SEL evidence)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R19",
+   "source": "request",
+   "question": null,
+   "text": "There is no UART on this board.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:33: There is no UART on this board. I reach the design from the PC over the JTAG cable, through the register bus module in"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p6_glitchfree_mux_top.sv:1: // Board top: power-on reset, JTAG register bus, GT reference clock buffer and the register core.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R20",
+   "source": "request",
+   "question": null,
+   "text": "I reach the design from the PC over the JTAG cable, through the register bus module in `data/jtag_bus.sv` (the one we already use on this board; please use it unchanged).",
+   "items": [
+    {
+     "text": "jtag_bus",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:89: - The register bus module data/jtag_bus.sv is used unchanged and gives the register"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_top.sv:25: jtag_bus u_bus (.clk(clk_c3), .rst(rst), .h_we(h_we), .h_re(h_re), .h_addr(h_addr),",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R21",
+   "source": "request",
+   "question": null,
+   "text": "It gives the design a simple register port in the clock domain of the `clk` you give it (a free-running clock; hold `rst` for a few clocks at start): `h_we` and `h_re` pulses, `h_addr[11:0]` (byte addresses), `h_wdata[31:0]` and `h_rdata[31:0]`.",
+   "items": [
+    {
+     "text": "clk",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "rst",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_we",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_re",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_addr",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_wdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_rdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:11: - name: clk_c3"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/mux_ctrl.sv:1: // Clock multiplexer: BUFGCTRL between clk (clock A, C3) and clk_b (GT reference clock), the muxed",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R22",
+   "source": "request",
+   "question": null,
+   "text": "All registers are 32 bits on 4-byte steps.",
+   "items": [
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:94: - All registers are 32 bits on 4-byte steps."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/mux_ctrl.sv:7: // cnt_c3 / errs_c3: muxed counter low 32 bits and MUX_ERRS in the clk domain (xpm_cdc_gray).",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R23",
+   "source": "request",
+   "question": null,
+   "text": "A write takes effect the clock after `h_we`.",
+   "items": [
+    {
+     "text": "h_we",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:67: - name: h_we"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:20: input  logic        h_we,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R24",
+   "source": "request",
+   "question": null,
+   "text": "After `h_re`, `h_rdata` must show the addressed register within 2 clocks and hold it.",
+   "items": [
+    {
+     "text": "h_re",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "h_rdata",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "2 clocks",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:71: - name: h_re"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:21: input  logic        h_re,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R25",
+   "source": "request",
+   "question": null,
+   "text": "Unmapped addresses read 0 and ignore writes.",
+   "items": [
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignore",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:93: - Unmapped addresses read 0 and ignore writes."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:85: default: rd_val = 32'd0;     // FREQ_CTRL reads 0 (START self-clears); SNAPSHOT is WO; unmapped",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R26",
+   "source": "request",
+   "question": null,
+   "text": "0x000 ID RO the design ID given below",
+   "items": [
+    {
+     "text": "0x000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:438: text: Register ID at 0x000 reads 0x20960001."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/bench_p6_glitchfree_mux.py:110: for off in (0x000, SCR, SEL, STATUS, BDIV, GL, FC, FS, FCNT, ERRS, MCNT, SWC, SNAP):",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R27",
+   "source": "request",
+   "question": null,
+   "text": "0x004 BUILD RO the bitstream's USR_ACCESS word (the USR_ACCESSE2 primitive); I check it against the build record before every test",
+   "items": [
+    {
+     "text": "BUILD",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "USR_ACCESS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "USR_ACCESSE2",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x004",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:138: name: BUILD"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "design.xdc:19: # the BUILD word is static after configuration, so the two clocks are declared asynchronous (clears TIMING-6/7).",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R28",
+   "source": "request",
+   "question": null,
+   "text": "0x008 SCRATCH RW 32 bits, reads back what was written, resets to 0",
+   "items": [
+    {
+     "text": "SCRATCH",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x008",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "32 bits",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:36: SCRATCH_RESET: 0"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:14: parameter int unsigned SCRATCH_RESET    = 0,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R29",
+   "source": "request",
+   "question": null,
+   "text": "The board is the Kria KR260 (K26).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:49: The board is the Kria KR260 (K26). The two user LEDs are `led[1:0]`. The 25 MHz clock is the C3 pin. If the design drives the SFP+"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "design.xdc:2: ## (kr260-pins.xdc). Pins and I/O standards are the board's; do not edit pin numbers.",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R30",
+   "source": "request",
+   "question": null,
+   "text": "The two user LEDs are `led[1:0]`.",
+   "items": [
+    {
+     "text": "led",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:51: - name: led"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:25: output logic [1:0]  led,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R31",
+   "source": "request",
+   "question": null,
+   "text": "The 25 MHz clock is the C3 pin.",
+   "items": [
+    {
+     "text": "25 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: 'P6: glitch-free clock multiplexer between the 25 MHz C3 clock and the GT reference"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:1: // Register core of the glitch-free clock mux design. Everything here runs on clk (C3, 25 MHz); the",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R32",
+   "source": "request",
+   "question": null,
+   "text": "If the design drives the SFP+ `sfp_tx_disable` pin, it holds it at 1 (laser off) at all times, and it uses no GT transceiver channel, at most the GT reference clock buffer.",
+   "items": [
+    {
+     "text": "sfp_tx_disable",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:55: - name: sfp_tx_disable"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:26: output logic        sfp_tx_disable",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q3",
+   "text": "The top-level module is `p6_glitchfree_mux_top`, in `rtl/p6_glitchfree_mux_top.sv`.",
+   "items": [
+    {
+     "text": "p6_glitchfree_mux_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "dropped",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: The top-level module is `p6_glitchfree_mux_top`, in `rtl/p6_glitchfree_mux_top.sv`. The register-port core is `p6_glitchfree_mux_core`, in `rtl/p6_glitchfre"
+    },
+    "summary": {
+     "status": "lost",
+     "evidence": "spec.yaml:541: mux_clk? For each pair say asynchronous (no common source), related (outputs of"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:6: top: p6_glitchfree_mux_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_top.sv:2: module p6_glitchfree_mux_top (",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "carried"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q3",
+   "text": "The register-port core is `p6_glitchfree_mux_core`, in `rtl/p6_glitchfree_mux_core.sv`.",
+   "items": [
+    {
+     "text": "p6_glitchfree_mux_core",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "dropped",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: The top-level module is `p6_glitchfree_mux_top`, in `rtl/p6_glitchfree_mux_top.sv`. The register-port core is `p6_glitchfree_mux_core`, in `rtl/p6_glitchfre"
+    },
+    "summary": {
+     "status": "lost",
+     "evidence": "spec.yaml:541: mux_clk? For each pair say asynchronous (no common source), related (outputs of"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:9: core: rtl/p6_glitchfree_mux_core.sv"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:9: module p6_glitchfree_mux_core #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "summary",
+   "final": "carried"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q3",
+   "text": "Files are SystemVerilog (`.sv`).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: The top-level module is `p6_glitchfree_mux_top`, in `rtl/p6_glitchfree_mux_top.sv`. The register-port core is `p6_glitchfree_mux_core`, in `rtl/p6_glitchfre"
+    },
+    "summary": {
+     "status": "lost",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:7: files:"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/p6_mux_ctrl.sv:1: // (superseded by mux_ctrl.sv; kept empty of modules)",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q3",
+   "text": "The proposed default (`glitch_free_clock_mux`, `rtl/glitch_free_clock_mux.sv`) does not match the specification.",
+   "items": [
+    {
+     "text": "glitch_free_clock_mux",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "dropped",
+     "spec": "dropped",
+     "build": "paraphrased"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: The top-level module is `p6_glitchfree_mux_top`, in `rtl/p6_glitchfree_mux_top.sv`. The register-port core is `p6_glitchfree_mux_core`, in `rtl/p6_glitchfre"
+    },
+    "summary": {
+     "status": "lost",
+     "evidence": "spec.yaml:542: one MMCM or PLL), or exclusive (the inputs of a clock mux).'"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:2: title: 'P6: glitch-free clock multiplexer between the 25 MHz C3 clock and the GT reference"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:1: // Register core of the glitch-free clock mux design. Everything here runs on clk (C3, 25 MHz); the",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "changed"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q3",
+   "text": "The specification does not address `data/jtag_bus.sv`.",
+   "items": [
+    {
+     "text": "jtag_bus",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "dropped",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: The top-level module is `p6_glitchfree_mux_top`, in `rtl/p6_glitchfree_mux_top.sv`. The register-port core is `p6_glitchfree_mux_core`, in `rtl/p6_glitchfre"
+    },
+    "summary": {
+     "status": "lost",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:89: - The register bus module data/jtag_bus.sv is used unchanged and gives the register"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_top.sv:25: jtag_bus u_bus (.clk(clk_c3), .rst(rst), .h_we(h_we), .h_re(h_re), .h_addr(h_addr),",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "carried"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q4",
+   "text": "B_DIV is fixed at build time to 1, so clock B is used undivided as the GT reference clock. The 156.25 MHz frequency in the proposed default is not stated in the specification and is not confirmed by this answer.",
+   "items": [
+    {
+     "text": "B_DIV",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "dropped",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "156.25 MHz",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "dropped",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: 1. B_DIV is fixed at build time to 1, so clock B is used undivided as the GT reference clock. The 156.25 MHz frequency in the proposed default is not stated"
+    },
+    "summary": {
+     "status": "lost",
+     "evidence": "spec.yaml:547: default_reason: 'The flow writes set_clock_groups from the declared relation of"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:22: frequency_mhz: 25 (A) or 156.25 / B_DIV (B)"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:3: // B_DIV is fixed at build time to 1 (clock B undivided); the register reads the parameter back.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "summary",
+   "final": "carried"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q6",
+   "text": "A SEL write while SWITCHING is 1 is queued, the last value written wins, and it is acted on when the current switch ends.",
+   "items": [
+    {
+     "text": "SEL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "dropped",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SWITCHING",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "dropped",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: Yes. A SEL write while SWITCHING is 1 is queued, the last value written wins, and it is acted on when the current switch ends. A switch is never aborted. Th"
+    },
+    "summary": {
+     "status": "lost",
+     "evidence": "spec.yaml:556: go metastable and pass a wrong value on. How long must a synchroniser run, on"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:37: SEL_RESET: 0"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/mux_ctrl.sv:45: // what the muxed clock sees, returned to clk (ACTIVE_SEL evidence)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "summary",
+   "final": "carried"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q6",
+   "text": "A switch is never aborted.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: Yes. A SEL write while SWITCHING is 1 is queued, the last value written wins, and it is acted on when the current switch ends. A switch is never aborted. Th"
+    },
+    "summary": {
+     "status": "lost",
+     "evidence": "spec.yaml:578: asynchronous FIFO, never a pulse synchroniser.'"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:109: - A switch is never aborted."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/bench_p6_glitchfree_mux.py:254: # from cur or not: 1 switch if last != cur, else 2 (never aborted)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "summary",
+   "final": "carried"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q6",
+   "text": "The spec does not say that SWITCH_COUNT counts only changes of the actual clock in those words; it says only that SWITCH_COUNT increments on completion of a switch.",
+   "items": [
+    {
+     "text": "SWITCH_COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "dropped",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: Yes. A SEL write while SWITCHING is 1 is queued, the last value written wins, and it is acted on when the current switch ends. A switch is never aborted. Th"
+    },
+    "summary": {
+     "status": "lost",
+     "evidence": "spec.yaml:574: a count, like '200 ns', '5 us' or '16 source clock cycles', for each crossing,"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:105: - SWITCH_COUNT increments once per completed change of the actual selected clock,"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/mux_ctrl.sv:3: // req_a / req_b are clk-domain flops from the switch FSM and are never both 1 (old clock is dropped",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q8",
+   "text": "The GATE_LEN 0 part of the proposed default is contradicted: a GATE_LEN below 1000 is stored as 1000, so a request of 0 gives a 1000-cycle gate, not an immediate end with FREQ_COUNT 0.",
+   "items": [
+    {
+     "text": "GATE_LEN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "dropped",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "FREQ_COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "dropped",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "dropped",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: Not fully specified. The GATE_LEN 0 part of the proposed default is contradicted: a GATE_LEN below 1000 is stored as 1000, so a request of 0 gives a 1000-cy"
+    },
+    "summary": {
+     "status": "lost",
+     "evidence": "spec.yaml:547: default_reason: 'The flow writes set_clock_groups from the declared relation of"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:34: GATE_LEN_DEFAULT: 25000000"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/p6_glitchfree_mux_core.sv:12: parameter int unsigned GATE_LEN_DEFAULT = 25000000,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "summary",
+   "final": "carried"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q8",
+   "text": "The gate is measured in C3 cycles, but the specification does not say what happens to the gate if the muxed clock stops, or whether the wait is unlimited.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: Not fully specified. The GATE_LEN 0 part of the proposed default is contradicted: a GATE_LEN below 1000 is stored as 1000, so a request of 0 gives a 1000-cy"
+    },
+    "summary": {
+     "status": "lost",
+     "evidence": "spec.yaml:574: a count, like '200 ns', '5 us' or '16 source clock cycles', for each crossing,"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.md:10: - A frequency measurement of the muxed clock: count its rising edges over a gate that is a number of C3 cycles (default 25,000,000, one second)."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/mux_ctrl.sv:1: // Clock multiplexer: BUFGCTRL between clk (clock A, C3) and clk_b (GT reference clock), the muxed",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  }
+ ],
+ "not_elicited": [
+  {
+   "text": "A write to SEL with the same value as the current selection is not a switch: SWITCH_COUNT does not change and SWITCHING stays 0. A write to SEL with the other value starts a switch; SWITCHING is 1 until ACTIVE_SEL equals SEL, and SWITCH_COUNT increments on completion."
+  },
+  {
+   "text": "B_DIV is fixed at build time to 1 (clock B is the GT reference clock undivided) and the register reads 1; the divide range 1 to 8 stays in the interface."
+  },
+  {
+   "text": "The muxed-domain counter is 32 bits and wraps. MUX_ERRS counts a compare mismatch between the counter and its Gray-coded twin, or a counter step other than +1, per muxed clock; it is 32 bits, saturates at 0xFFFFFFFF and never counts while the muxed clock is stopped."
+  },
+  {
+   "text": "During the switch itself the muxed clock is allowed to stop for a few cycles (as the BUFGCTRL mux does); no count is made during that time and the counter is not reset."
+  },
+  {
+   "text": "FREQ_CTRL.START is ignored while BUSY. A frequency measurement counts edges of the muxed clock in a gate of GATE_LEN cycles of the C3 clock; it is valid only if no switch happens inside the gate: a SEL change during a gate is held off until the gate ends (SWITCHING is not raised until then)."
+  },
+  {
+   "text": "GATE_LEN below 1000 is stored as 1000. DONE stays set until the next START."
+  },
+  {
+   "text": "SNAPSHOT latches MUX_COUNT across the clock domains with a handshake; any write value is accepted."
+  },
+  {
+   "text": "The CDC between the muxed domain and the bus clock is by documented crossings (a handshake for the snapshot, synchronised flags for status); constraints use set_max_delay -datapath_only, with no blanket clock groups."
+  },
+  {
+   "text": "Names and files: the top-level module is named `p6_glitchfree_mux_top` in `rtl/p6_glitchfree_mux_top.sv`; the register-port core (the logic behind the `h_*` port, with no vendor primitive) is a separate module named `p6_glitchfree_mux_core` in `rtl/p6_glitchfree_mux_core.sv`, with ports `clk`, `rst` (active high), `h_we`, `h_re`, `h_addr[11:0]`, `h_wdata[31:0]`, `h_rdata[31:0]` and the design's own signals. Files are SystemVerilog (`.sv`). The bench drives the core."
+  }
+ ]
+}

@@ -1,0 +1,1147 @@
+{
+ "run": "results/361_rate_round2/records/t2_i2c_scanner_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": false,
+ "stop": "stage 2 visited more than 5 times; last failing gate: simulate; owned by the rtl role; last failing assertion: test_rtl_bench[1]: Traceback (most recent call last): | File \"/home/brendan/Claude_sandbox/_worktrees/361-round2/runs/20261224-025000-3d1c/t2_i2c_scanner_r1/tests/t2_i2c_scanner_bench.py\", line 448, in test_scan_sequence_model (runs/2026122; the same failure on 2 consecutive visits",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "I'd like a small I2C bus scanner on the Nexys A7-100T's sensor bus (TMP_SCL / TMP_SDA), like the \"i2cdetect\" tool, so I can see what answers.",
+   "items": [
+    {
+     "text": "TMP_SCL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TMP_SDA",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:41: - name: TMP_SCL"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_i2c_scanner_top.sv:10: inout  wire         TMP_SCL,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "When I tell it to start, it probes every normal 7-bit address from 0x08 to 0x77 in turn: a write-address probe,",
+   "items": [
+    {
+     "text": "0x08",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x77",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:65: - The scan probes addresses 0x08 to 0x77 inclusive in ascending order, 112 addresses."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/i2c_scan_core.sv:1: // I2C address scanner core: probes 0x08..0x77, START, {addr,0}, ACK read, STOP.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "check for the ACK, then a STOP, and on to the next.",
+   "items": [
+    {
+     "text": "ACK",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STOP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:66: - Each probe is START, the address byte {addr[6:0], 0} (write), a read of the ACK"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/i2c_scan_core.sv:1: // I2C address scanner core: probes 0x08..0x77, START, {addr,0}, ACK read, STOP.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "The reserved addresses at both ends are left alone, and it must never send a data byte to anything.",
+   "items": [
+    {
+     "text": "reserved",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:7: check for the ACK, then a STOP, and on to the next. The reserved addresses at both ends are left alone, and it"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/t2_i2c_scanner_bench.py:458: # slave answers only addresses the scanner must never probe",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "Open-drain lines with the board's pull-ups (never drive them high); a slave may stretch the clock.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:12: - Open-drain lines with the board's pull-ups (never drive them high); a slave may stretch the clock."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t2_i2c_scanner_top.sv:28: // Board pull-ups, simulation model only (the board provides them in hardware)",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "SCL speed from a parameter giving a quarter of the SCL period in clocks; 100 kHz on the board.",
+   "items": [
+    {
+     "text": "SCL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "100 kHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:31: note: a quarter of the SCL period in CLK100MHZ cycles; 250 gives 100 kHz"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/i2c_scan_core.sv:10: input  logic         scl_in,   // synchronised SCL pin level",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "Through the test shell; design ID \"SCAN\".",
+   "items": [
+    {
+     "text": "SCAN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:27: value: SCAN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_i2c_scanner_top.sv:16: // DESIGN_ID: REQ-10 gives both the text \"SCAN\" and the value 0x53434E41; as bytes MSB",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t2_i2c_scanner_top`, ports named as in the board's master XDC (`TMP_SCL`, `TMP_SDA`, `LED`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `QUARTER` (a quarter of the SCL period, in clocks) as top-level parameters.",
+   "items": [
+    {
+     "text": "t2_i2c_scanner_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TMP_SCL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TMP_SDA",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LED",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLK100MHZ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "QUARTER",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SCL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t2_i2c_scanner_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_i2c_scanner_top.sv:2: module t2_i2c_scanner_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return 0 STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE; [31:2] 0 COUNT: offset 0x02, RO, reset 0: [7:0] addresses that answered in this scan; [31:8] 0 LOWEST: offset 0x03, RO, reset 255: [7:0] lowest address that answered, 0xFF if none (yet); [31:8] 0 MAP0: offset 0x04, RO, reset 0: bit i = address i answered (addresses 0x00-0x1F) MAP1: offset 0x05, RO, reset 0: bit i = address 0x20 + i answered MAP2: offset 0x06, RO, reset 0: bit i = address 0x40 + i answered MAP3: offset 0x07, RO, reset 0: bit i = address 0x60 + i answered shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x08-0x7F read 0; writes to them and to RO registers are ignored",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STATUS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LOWEST",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "paraphrased"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0xFF",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x1F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x05",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x20",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x06",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x40",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x07",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x60",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x08",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return 0\nSTATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE; [31:2] 0\nCOUNT: offset 0x0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:384: answer: 'CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:63: - A write of 1 to CTRL bit 0 from the test shell begins a scan when BUSY is 0."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/t2_i2c_scanner_bench.py:405: assert await b.rd(0) == 0, \"%s CTRL does not read 0\" % label",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q2",
+   "text": "CPU_RESETN is the reset (port C12, active low, asynchronous button, synchronised, asserts at once and releases on the clock).",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: CPU_RESETN is the reset (port C12, active low, asynchronous button, synchronised, asserts at once and releases on the clock). Its effect: no scan running; M"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:411: answer: 'CPU_RESETN is the reset (port C12, active low, asynchronous button, synchronised,"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: port: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_i2c_scanner_top.sv:9: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q2",
+   "text": "Its effect: no scan running; MAP0-MAP3, COUNT, DONE = 0; LOWEST = 0xFF; both lines released.",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LOWEST",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0xFF",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return 0\nSTATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE; [31:2] 0\nCOUNT: offset 0x0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:389: COUNT: offset 0x02, RO, reset 0: [7:0] addresses that answered in this scan; [31:8]"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:17: on the clock. Effect is no scan running, MAP0-MAP3, COUNT, DONE = 0, LOWEST ="
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/t2_i2c_scanner_bench.py:406: assert b.led_now() == m.read_reg(2), \"%s LED %d, COUNT %d\" % (label, b.led_now(), m.read_reg(2))",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q2",
+   "text": "The proposed default is wrong on two points: the reset is asynchronous (synchronised), not synchronous, and the spec does not list BUSY among the cleared items (it says no scan is running, which implies BUSY is 0, but BUSY is not named explicitly).",
+   "items": [
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return 0\nSTATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE; [31:2] 0\nCOUNT: offset 0x0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:387: STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE; [31:2] 0"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:63: - A write of 1 to CTRL bit 0 from the test shell begins a scan when BUSY is 0."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/t2_i2c_scanner_bench.py:488: assert await b.rd(1) == 1, \"STATUS after start must be BUSY only (DONE cleared)\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q4",
+   "text": "LOWEST reads 0xFF when no device has answered.",
+   "items": [
+    {
+     "text": "LOWEST",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0xFF",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return 0\nSTATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE; [31:2] 0\nCOUNT: offset 0x0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:392: LOWEST: offset 0x03, RO, reset 255: [7:0] lowest address that answered, 0xFF if"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:17: on the clock. Effect is no scan running, MAP0-MAP3, COUNT, DONE = 0, LOWEST ="
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/t2_i2c_scanner_bench.py:461: assert await b.rd(3) == 0xFF, \"LOWEST must read 0xFF when nobody answered\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q4",
+   "text": "The proposed default of 0x00 is incorrect.",
+   "items": [
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return 0\nSTATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE; [31:2] 0\nCOUNT: offset 0x0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:384: answer: 'CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:68: - No data byte is ever sent. Addresses 0x00 to 0x07 and 0x78 to 0x7F are never probed."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/t2_i2c_scanner_bench.py:434: st, did = await b.xact(1, 0x00)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q5",
+   "text": "A write to CTRL with bit 0 = 1 while BUSY = 0 starts a scan.",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return 0\nSTATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE; [31:2] 0\nCOUNT: offset 0x0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:384: answer: 'CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:63: - A write of 1 to CTRL bit 0 from the test shell begins a scan when BUSY is 0."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/t2_i2c_scanner_bench.py:405: assert await b.rd(0) == 0, \"%s CTRL does not read 0\" % label",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q5",
+   "text": "Writes while BUSY = 1 are ignored.",
+   "items": [
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return 0\nSTATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE; [31:2] 0\nCOUNT: offset 0x0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:387: STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE; [31:2] 0"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:63: - A write of 1 to CTRL bit 0 from the test shell begins a scan when BUSY is 0."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/t2_i2c_scanner_bench.py:488: assert await b.rd(1) == 1, \"STATUS after start must be BUSY only (DONE cleared)\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q5",
+   "text": "The proposed default is consistent with this.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: A write to CTRL with bit 0 = 1 while BUSY = 0 starts a scan. Writes while BUSY = 1 are ignored. The proposed default is consistent with this."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:437: BUSY = 1 are ignored. The proposed default is consistent with this."
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": ""
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t2_i2c_scanner_top.sv:98: default: win_rdata <= 32'd0;",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q8",
+   "text": "LED[15:0] = COUNT (zero-extended), so the LEDs show the full COUNT value across all 16 bits, not a 7-bit binary count with the other LEDs held at 0.",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "16 bits",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return 0\nSTATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE; [31:2] 0\nCOUNT: offset 0x0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:389: COUNT: offset 0x02, RO, reset 0: [7:0] addresses that answered in this scan; [31:8]"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:17: on the clock. Effect is no scan running, MAP0-MAP3, COUNT, DONE = 0, LOWEST ="
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/t2_i2c_scanner_bench.py:406: assert b.led_now() == m.read_reg(2), \"%s LED %d, COUNT %d\" % (label, b.led_now(), m.read_reg(2))",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q8",
+   "text": "The proposed default is not what the specification says.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: LED[15:0] = COUNT (zero-extended), so the LEDs show the full COUNT value across all 16 bits, not a 7-bit binary count with the other LEDs held at 0. The pro"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:458: proposed default is not what the specification says."
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:377: reason: The request says to rely on them."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t2_i2c_scanner_top.sv:98: default: win_rdata <= 32'd0;",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q9",
+   "text": "LED[15:0] is driven from COUNT, and starting a scan clears COUNT, so the LEDs clear at scan start.",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return 0\nSTATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE; [31:2] 0\nCOUNT: offset 0x0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:389: COUNT: offset 0x02, RO, reset 0: [7:0] addresses that answered in this scan; [31:8]"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:17: on the clock. Effect is no scan running, MAP0-MAP3, COUNT, DONE = 0, LOWEST ="
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/t2_i2c_scanner_bench.py:406: assert b.led_now() == m.read_reg(2), \"%s LED %d, COUNT %d\" % (label, b.led_now(), m.read_reg(2))",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  }
+ ],
+ "not_elicited": []
+}

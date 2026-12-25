@@ -3,7 +3,8 @@
   "dates": [
    "2026-12-21",
    "2026-12-23",
-   "2026-12-24"
+   "2026-12-24",
+   "2026-12-25"
   ],
   "runs": [
    {
@@ -399,6 +400,11 @@
    "p6_stage": 8,
    "pilots_made": 18,
    "pilots_ok": 13,
+   "r2_both": 6,
+   "r2_both_was": 7,
+   "r2_own": 25,
+   "r2_pairs": 34,
+   "r2_was": 25,
    "r_fail": 10,
    "r_hi": 83.2,
    "r_level": 95,
@@ -407,7 +413,7 @@
    "r_ok": 24,
    "r_repeats": 3,
    "r_total": 34,
-   "rate_sets": 1,
+   "rate_sets": 2,
    "sw_attempts": 2,
    "sw_pass": 15,
    "sw_tests": 15,
@@ -420,6 +426,7 @@
   "judgement": {
    "against_it": [
     "Building the right thing is the main problem. Of 16 development tasks, 11 passed the agent's own checks, but only 5 passed those and the independent hidden tests.",
+    "Our fixes have not yet shown a gain. A second round of the same 34 runs, on a later version, passed the agent's own checks 25 times against 25, and both sets of checks on 6 development tasks against 7. That is too close to tell apart. Both rounds are scored here by the later scorer.",
     "Requests can be misread. In the November runs, whenever the agent's checks passed and the hidden tests failed, the agent had read the request differently from the test's author.",
     "The way of working we have in mind has not been measured: in the runs of the fixed set a model played the customer, and no engineer agreed the requirements or signed off the result.",
     "Larger designs, with several blocks that depend on each other, have not been measured.",
@@ -432,7 +439,7 @@
    ],
    "nature": "This is a judgement from the evidence so far, not a measurement.",
    "question": "Is an end-to-end FPGA service practical?",
-   "reviewed": "24 December 2026",
+   "reviewed": "25 December 2026",
    "would_change_it": "What would change this view: the first score on tasks the agent has never seen, runs with an engineer in the loop, a trial on larger designs, and a finished design with its own software."
   },
   "rows": [
@@ -447,6 +454,10 @@
      {
       "path": "results/333_rate_baseline/records",
       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/tree/main/results/333_rate_baseline/records"
+     },
+     {
+      "path": "results/361_rate_round2/README.md",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/361_rate_round2/README.md"
      }
     ],
     "id": "rate",
@@ -454,7 +465,7 @@
      "href": "results.html#set333",
      "label": "The fixed set, run by run"
     },
-    "now": "24 of 34 runs reached the stage-9 pause with every one of the agent's own checks passing (95 percent Wilson interval 53.8 to 83.2 percent); 10 did not. Of the 16 development tasks among them, 5 passed both their own checks and the benchmark's hidden tests, with timing met and a bitstream (14.2 to 55.6 percent). The runs are on 6 designs run 3 times each and 16 tasks run once; these are development tasks, not held-out ones, and two scoring faults are disclosed on the Results page.",
+    "now": "24 of 34 runs reached the stage-9 pause with every one of the agent's own checks passing (95 percent Wilson interval 53.8 to 83.2 percent); 10 did not. Of the 16 development tasks among them, 5 passed both their own checks and the benchmark's hidden tests, with timing met and a bitstream (14.2 to 55.6 percent). The runs are on 6 designs run 3 times each and 16 tasks run once; these are development tasks, not held-out ones, and two scoring faults are disclosed on the Results page. A second round of the same 34 runs in December, on a later version, was not separable from this one: 25 runs against 25 passed the agent's own checks, with both rounds scored by the later scorer. A set this small can only confirm a large change.",
     "requirement": "A request becomes a verified bitstream, reliably"
    },
    {

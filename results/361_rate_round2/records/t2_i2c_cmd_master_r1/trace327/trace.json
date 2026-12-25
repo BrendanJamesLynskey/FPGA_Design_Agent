@@ -1,0 +1,1285 @@
+{
+ "run": "results/361_rate_round2/records/t2_i2c_cmd_master_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": false,
+ "stop": "stage 2 visited more than 5 times; last failing gate: simulate; owned by the rtl role; last failing assertion: test_i2c_cmd_master[1-4]: Traceback (most recent call last): | File \"/home/brendan/Claude_sandbox/_worktrees/361-round2/runs/20261223-234357-b424/t2_i2c_cmd_master_r1/tests/i2c_bench.py\", line 486, in test_register_map (runs/20261223-234357; the same failure on 4 consecutive visits",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "I want to talk to the Nexys A7-100T's on-board I2C bus (the ADT7420 temperature sensor's TMP_SCL / TMP_SDA) from a script, one bus operation at a time, so I can try any register sequence without rebuilding the FPGA.",
+   "items": [
+    {
+     "text": "TMP_SCL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TMP_SDA",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:37: - name: TMP_SCL"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/i2c_io.sv:1: // i2c_io: the bus-side pads of TMP_SCL / TMP_SDA: the board's pull-ups (PULLUP primitive) and the input",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "Four commands I can issue over the test shell: START, WRITE a byte, READ a byte, STOP. A START while I already",
+   "items": [
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "WRITE",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "READ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STOP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:47: - 'Four commands are issued through the test shell: START, WRITE, READ, STOP, one"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/i2c_master.sv:21: localparam logic [2:0] OP_START = 3'd1, OP_WRITE = 3'd2, OP_READ = 3'd3, OP_STOP = 3'd4;",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "have the bus must come out as a repeated START.",
+   "items": [
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:47: - 'Four commands are issued through the test shell: START, WRITE, READ, STOP, one"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/i2c_master.sv:21: localparam logic [2:0] OP_START = 3'd1, OP_WRITE = 3'd2, OP_READ = 3'd3, OP_STOP = 3'd4;",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "A WRITE records whether the slave acknowledged.",
+   "items": [
+    {
+     "text": "WRITE",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:47: - 'Four commands are issued through the test shell: START, WRITE, READ, STOP, one"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/i2c_master.sv:21: localparam logic [2:0] OP_START = 3'd1, OP_WRITE = 3'd2, OP_READ = 3'd3, OP_STOP = 3'd4;",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "A READ is told whether to answer ACK (more to come) or NACK (last byte).",
+   "items": [
+    {
+     "text": "READ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ACK",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "NACK",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:47: - 'Four commands are issued through the test shell: START, WRITE, READ, STOP, one"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/i2c_master.sv:21: localparam logic [2:0] OP_START = 3'd1, OP_WRITE = 3'd2, OP_READ = 3'd3, OP_STOP = 3'd4;",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "Status shows busy and whether the last written byte was NACKed; the last byte read is in a register.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:9: - Status shows busy and whether the last written byte was NACKed; the last byte read is in a register."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/i2c_bench.py:6: a byte) and the STATUS / RXDATA registers of the RTL are compared with it.  The bench compares events, not",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "The lines are open drain with the board's pull-ups: never drive them high. Slaves may stretch the clock and the",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:10: - The lines are open drain with the board's pull-ups: never drive them high. Slaves may stretch the clock and the"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t2_i2c_cmd_master_top.sv:54: // Open-drain pads: drive low or release, never drive high. The reset gates the enable so a",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "master must wait for them.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:11: master must wait for them."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/i2c_master.sv:1: // i2c_master: byte-command engine. Each operation is a list of steps of QUARTER clocks; a step has an SCL level",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "SCL speed: set by a parameter giving a quarter of the SCL period in clocks (equal high and low halves); on the",
+   "items": [
+    {
+     "text": "SCL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:37: - name: TMP_SCL"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/i2c_io.sv:1: // i2c_io: the bus-side pads of TMP_SCL / TMP_SDA: the board's pull-ups (PULLUP primitive) and the input",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R10",
+   "source": "request",
+   "question": null,
+   "text": "board I'd like 100 kHz.",
+   "items": [
+    {
+     "text": "100 kHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:107: 100 kHz)"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/test_t2_i2c_cmd_master_r1_rtl.py:4: (100 kHz SCL), which covers REQ-13 with the real divider.  The bench reads QUARTER from the INFO register and",
+     "where": [
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R11",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t2_i2c_cmd_master_top`, ports named as in the board's master XDC (`TMP_SCL`, `TMP_SDA`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `QUARTER` (a quarter of the SCL period, in clocks) as top-level parameters.",
+   "items": [
+    {
+     "text": "t2_i2c_cmd_master_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TMP_SCL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TMP_SDA",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLK100MHZ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "QUARTER",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SCL",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t2_i2c_cmd_master_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_i2c_cmd_master_top.sv:2: module t2_i2c_cmd_master_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "CMD: offset 0x00, WO, reset 0: [2:0] OP (1 START, 2 WRITE, 3 READ, 4 STOP), [15:8] WRITE data, [16] READ answers NACK; reads return 0 STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] NACK (last WRITE not acknowledged), [2] OWNED (between START and STOP); [31:3] 0 RXDATA: offset 0x02, RO, reset 0: [7:0] the byte of the last READ; [31:8] 0 INFO: offset 0x03, RO, reset None: [15:0] QUARTER; [31:16] 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x04-0x7F read 0; writes to them and to RO registers are ignored",
+   "items": [
+    {
+     "text": "CMD",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "WRITE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "READ",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STOP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "NACK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STATUS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "OWNED",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RXDATA",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "INFO",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "QUARTER",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CMD: offset 0x00, WO, reset 0: [2:0] OP (1 START, 2 WRITE, 3 READ, 4 STOP), [15:8] WRITE data, [16] READ answers NACK; reads return 0\nSTATUS: offset 0x01, R"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:359: answer: 'CMD: offset 0x00, WO, reset 0: [2:0] OP (1 START, 2 WRITE, 3 READ, 4 STOP),"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:49: - OP is CMD[2:0] with 1 START, 2 WRITE, 3 READ, 4 STOP. OP 0 and other values are"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/i2c_regs.sv:1: // i2c_regs: shell window decode. CMD 0 (WO), STATUS 1, RXDATA 2, INFO 3; 0x04-0x7F read 0, writes ignored.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q2",
+   "text": "CPU_RESETN is active low.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: CPU_RESETN is active low. The reset is asynchronous in assertion: it takes effect at once, and it is synchronised on release, so it releases on the clock. I"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:378: answer: 'CPU_RESETN is active low. The reset is asynchronous in assertion: it takes"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: port: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_i2c_cmd_master_top.sv:11: input  logic CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q2",
+   "text": "The reset is asynchronous in assertion: it takes effect at once, and it is synchronised on release, so it releases on the clock.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: CPU_RESETN is active low. The reset is asynchronous in assertion: it takes effect at once, and it is synchronised on release, so it releases on the clock. I"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:379: effect at once, and it is synchronised on release, so it releases on the clock."
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:271: text: Reset assertion takes effect at once without a clock edge."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t2_i2c_cmd_master_top.sv:55: // reset releases both lines at once, without a clock edge.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q2",
+   "text": "It returns registers to their reset values, releases both bus lines, and leaves the bus not owned.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: CPU_RESETN is active low. The reset is asynchronous in assertion: it takes effect at once, and it is synchronised on release, so it releases on the clock. I"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:380: It returns registers to their reset values, releases both bus lines, and leaves"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:77: - Reset returns registers to their reset values, releases both bus lines and leaves"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t2_i2c_cmd_master_top.sv:55: // reset releases both lines at once, without a clock edge.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q2",
+   "text": "The spec does not describe the reset as synchronous, so the proposed default's 'synchronous' is not supported.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: CPU_RESETN is active low. The reset is asynchronous in assertion: it takes effect at once, and it is synchronised on release, so it releases on the clock. I"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:381: the bus not owned. The spec does not describe the reset as synchronous, so the"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:277: text: Reset release is synchronised so that it releases on CLK100MHZ."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t2_i2c_cmd_master_top.sv:54: // Open-drain pads: drive low or release, never drive high. The reset gates the enable so a",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q2",
+   "text": "STATUS resets to 0, as the register map states.",
+   "items": [
+    {
+     "text": "STATUS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CMD: offset 0x00, WO, reset 0: [2:0] OP (1 START, 2 WRITE, 3 READ, 4 STOP), [15:8] WRITE data, [16] READ answers NACK; reads return 0\nSTATUS: offset 0x01, R"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:362: STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] NACK (last WRITE not acknowledged),"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:63: - STATUS BUSY is 1 while an operation runs."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/i2c_regs.sv:1: // i2c_regs: shell window decode. CMD 0 (WO), STATUS 1, RXDATA 2, INFO 3; 0x04-0x7F read 0, writes ignored.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q3",
+   "text": "CMD encoding per the spec: OP = CMD[2:0] with 1 START, 2 WRITE, 3 READ, 4 STOP (so 0 and other OP values are ignored); WRITE data is CMD[15:8]; CMD[16] = 1 makes READ answer NACK, 0 answers ACK.",
+   "items": [
+    {
+     "text": "CMD",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "START",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "WRITE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "READ",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STOP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "NACK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ACK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CMD: offset 0x00, WO, reset 0: [2:0] OP (1 START, 2 WRITE, 3 READ, 4 STOP), [15:8] WRITE data, [16] READ answers NACK; reads return 0\nSTATUS: offset 0x01, R"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:359: answer: 'CMD: offset 0x00, WO, reset 0: [2:0] OP (1 START, 2 WRITE, 3 READ, 4 STOP),"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:49: - OP is CMD[2:0] with 1 START, 2 WRITE, 3 READ, 4 STOP. OP 0 and other values are"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/i2c_regs.sv:1: // i2c_regs: shell window decode. CMD 0 (WO), STATUS 1, RXDATA 2, INFO 3; 0x04-0x7F read 0, writes ignored.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q3",
+   "text": "The proposed default (0-based OP codes, ACK bit at 2) does not match.",
+   "items": [
+    {
+     "text": "ACK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: CMD encoding per the spec: OP = CMD[2:0] with 1 START, 2 WRITE, 3 READ, 4 STOP (so 0 and other OP values are ignored); WRITE data is CMD[15:8]; CMD[16] = 1 "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:391: = 1 makes READ answer NACK, 0 answers ACK. The proposed default (0-based OP codes,"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:55: whether the slave acknowledged (SDA low = ACK)."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/i2c_bench.py:4: (open drain, ACK/NACK, read data, clock stretching) sits on TMP_SCL/TMP_SDA.  Before every bus operation the",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q3",
+   "text": "The spec names the top module t2_i2c_cmd_master_top but gives no RTL file names or paths, so the file question is not specified.",
+   "items": [
+    {
+     "text": "t2_i2c_cmd_master_top",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: CMD encoding per the spec: OP = CMD[2:0] with 1 START, 2 WRITE, 3 READ, 4 STOP (so 0 and other OP values are ignored); WRITE data is CMD[15:8]; CMD[16] = 1 "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:392: ACK bit at 2) does not match. The spec names the top module t2_i2c_cmd_master_top"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t2_i2c_cmd_master_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_i2c_cmd_master_top.sv:2: module t2_i2c_cmd_master_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q5",
+   "text": "It is ignored.",
+   "items": [
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CMD: offset 0x00, WO, reset 0: [2:0] OP (1 START, 2 WRITE, 3 READ, 4 STOP), [15:8] WRITE data, [16] READ answers NACK; reads return 0\nSTATUS: offset 0x01, R"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:371: unmapped: offsets 0x04-0x7F read 0; writes to them and to RO registers are ignored'"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:50: ignored."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/i2c_master.sv:75: wire accept    = cmd_valid && !busy && op_ok;   // ignored while BUSY or when the bus is not owned",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q5",
+   "text": "The spec says a CMD write while BUSY = 1 produces no bus activity and no register change.",
+   "items": [
+    {
+     "text": "CMD",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CMD: offset 0x00, WO, reset 0: [2:0] OP (1 START, 2 WRITE, 3 READ, 4 STOP), [15:8] WRITE data, [16] READ answers NACK; reads return 0\nSTATUS: offset 0x01, R"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:359: answer: 'CMD: offset 0x00, WO, reset 0: [2:0] OP (1 START, 2 WRITE, 3 READ, 4 STOP),"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:49: - OP is CMD[2:0] with 1 START, 2 WRITE, 3 READ, 4 STOP. OP 0 and other values are"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/i2c_regs.sv:1: // i2c_regs: shell window decode. CMD 0 (WO), STATUS 1, RXDATA 2, INFO 3; 0x04-0x7F read 0, writes ignored.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q6",
+   "text": "Ignored.",
+   "items": [
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CMD: offset 0x00, WO, reset 0: [2:0] OP (1 START, 2 WRITE, 3 READ, 4 STOP), [15:8] WRITE data, [16] READ answers NACK; reads return 0\nSTATUS: offset 0x01, R"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:371: unmapped: offsets 0x04-0x7F read 0; writes to them and to RO registers are ignored'"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:50: ignored."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/i2c_master.sv:75: wire accept    = cmd_valid && !busy && op_ok;   // ignored while BUSY or when the bus is not owned",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q6",
+   "text": "A WRITE (or READ or STOP) issued while the bus is not owned produces no bus activity and no register change, so the proposed default is wrong.",
+   "items": [
+    {
+     "text": "WRITE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "READ",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STOP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CMD: offset 0x00, WO, reset 0: [2:0] OP (1 START, 2 WRITE, 3 READ, 4 STOP), [15:8] WRITE data, [16] READ answers NACK; reads return 0\nSTATUS: offset 0x01, R"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:359: answer: 'CMD: offset 0x00, WO, reset 0: [2:0] OP (1 START, 2 WRITE, 3 READ, 4 STOP),"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:47: - 'Four commands are issued through the test shell: START, WRITE, READ, STOP, one"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/i2c_master.sv:21: localparam logic [2:0] OP_START = 3'd1, OP_WRITE = 3'd2, OP_READ = 3'd3, OP_STOP = 3'd4;",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  }
+ ],
+ "not_elicited": []
+}

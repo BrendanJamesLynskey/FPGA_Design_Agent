@@ -1,0 +1,251 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want a four-digit decimal counter on the Nexys A7-100T.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-02",
+   "text": "BTNU counts up and BTND counts down. Each press moves the count by the step chosen on two",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "switches (SW[1] is the low bit, SW[2] the high bit): SW[2:1] = 00 gives 1, 01 gives 2, 10 gives 5 and 11 gives 10.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "The buttons bounce, so one press must move it exactly once.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "The count runs from 0000 to 9999 and wraps round at both ends (going up past 9999 carries on from the bottom,",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "going down past 0 carries on from the top).",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-07",
+   "text": "I'd like to know how many times it has wrapped; a single byte is plenty, so after 255 that count can go round to zero.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "The right-hand four digits of the 7-segment display show the count in decimal, without leading zeros: 7 shows",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "as a single 7, and zero shows as a single 0.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-10",
+   "text": "The other digits stay dark.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-11",
+   "text": "LED[13:0] show the count in binary.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "CPU_RESETN resets everything to zero.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "Over the test shell (USB-UART, 115200 baud) I can read the count (binary and as BCD digits), set it, read the",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "wrap count, and read the step the switches select.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "The design ID is \"BCDU\".",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "Test hooks: top module `t1_bcd_updown_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (debounce time in clocks) and `REFRESH_BITS` (each display digit is lit for 2^REFRESH_BITS clocks) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999 sets it, a write of 10000 or more is ignored; [31:14] read 0 BCD: offset 0x01, RO, reset 0: [3:0] units, [7:4] tens, [11:8] hundreds, [15:12] thousands; [31:16] 0 WRAPS: offset 0x02, RW, reset 0: [7:0] wrap count; any write sets it to 0 STEP: offset 0x03, RO, reset None: [3:0] the step SW[2:1] selects (1, 2, 5 or 10) shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x04-0x7F read 0; writes to them and to RO registers are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "CPU_RESETN is active low (polarity: active_low).",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "It is not fully synchronous: it asserts asynchronously, at once, and releases on the clock.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "When asserted it returns COUNT, WRAPS and every other register to 0, and returns the debounced button levels to 0.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "The proposed default is wrong in calling it synchronised to CLK100MHZ on assertion.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "DEBOUNCE_CYCLES is 1000000 (10 ms) and REFRESH_BITS is 17 (1.31 ms a digit).",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "The proposed default of REFRESH_BITS 16 does not match the specification.",
+   "source": "answer q4",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "Yes.",
+   "source": "answer q5",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-25",
+   "text": "The count becomes (COUNT + STEP) mod 10000, so 9998 + 5 = 10003 gives 3, and each up press that wraps increments WRAPS by one.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "Partly specified.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-27",
+   "text": "A write of 10000 or more to COUNT is ignored, so the count stays unchanged, which matches the proposed default for that part.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-28",
+   "text": "The spec says nothing about whether a COUNT write changes WRAPS, so the wrap-count part is not specified.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-29",
+   "text": "Yes.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-30",
+   "text": "WRAPS is RW, and any write sets it to 0.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-31",
+   "text": "The proposed default that it is read-only is incorrect.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-32",
+   "text": "LED[15:14] are 0, so they stay off.",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-33",
+   "text": "The proposed default is consistent with the spec.",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-34",
+   "text": "If an up press and a down press land on the same clock, neither acts and WRAPS is unchanged.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-35",
+   "text": "COUNT is not changed.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-36",
+   "text": "The proposed default (both presses applied, net zero, with no limit on hold time) contradicts this.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-37",
+   "text": "The spec says nothing about a limit on hold time, beyond holding not repeating a press.",
+   "source": "answer q9",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-38",
+   "text": "not specified.",
+   "source": "answer q11",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-39",
+   "text": "The spec does not say whether resets reprogram the FPGA.",
+   "source": "answer q11",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-40",
+   "text": "It does define a reset input, so the proposed default's premise that the design has no reset input is contradicted.",
+   "source": "answer q11",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-41",
+   "text": "The reset is an asynchronous active-low button (CPU_RESETN) that returns COUNT, WRAPS and the other registers to 0 while the design runs.",
+   "source": "answer q11",
+   "kind": "requirement"
+  }
+ ]
+}

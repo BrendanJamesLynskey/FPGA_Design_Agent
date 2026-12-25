@@ -1,0 +1,347 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want to switch a clock between two sources while it runs, from the PC, without glitches, and prove that the logic behind it never notices.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-02",
+   "text": "Clock A is the 25 MHz C3 clock. Clock B is the 156.25 MHz GT reference clock (the SFP+ cage's MGTREFCLK0), used as it is or divided by a whole number from 1 to 8 as suits the device (the design tells me the divide).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "A glitch-free clock multiplexer (a BUFGCTRL-style one) chooses which of the two clocks drives a small block of logic, the muxed domain. I choose by a register and can see which clock is actually selected.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "The muxed domain holds a free-running counter and checks itself: the counter has an independently coded twin (for example Gray or LFSR coded) and they are compared on every clock; any disagreement, or a count that is not exactly one more than the one before, adds to an error count. The error count must stay at zero through any number of switches.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "A frequency measurement of the muxed clock: count its rising edges over a gate that is a number of C3 cycles (default 25,000,000, one second).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "A count of the switches the design carried out.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "Registers (from 0x010):",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "0x010 SEL RW bit 0: 0 = clock A, 1 = clock B (reset 0)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "0x014 STATUS RO bit 0 SWITCHING (a change is in progress), bit 1 ACTIVE_SEL (the clock that is actually driving the muxed domain)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "0x018 B_DIV RO the divide applied to the GT reference clock for clock B (1 to 8)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "0x01C GATE_LEN RW gate length in C3 cycles, default 25,000,000",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "0x020 FREQ_CTRL RW bit 0 START (self-clearing)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "0x024 FREQ_STATUS RO bit 0 BUSY, bit 1 DONE",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "0x028 FREQ_COUNT RO muxed-clock edges counted in the last gate",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "0x02C MUX_ERRS RO error count of the muxed domain",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "0x030 MUX_COUNT RO the muxed-domain counter's low 32 bits at the last SNAPSHOT",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "0x034 SWITCH_COUNT RO switches carried out since configuration",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "0x038 SNAPSHOT WO any write latches MUX_COUNT",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "**How I check it:** the script switches 1,000 times in random order at random intervals, waiting each time until ACTIVE_SEL is the one asked for, measures the frequency after every 100th switch, and at the end checks MUX_ERRS is zero and SWITCH_COUNT equals the number of real changes.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "There is no UART on this board.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-21",
+   "text": "I reach the design from the PC over the JTAG cable, through the register bus module in `data/jtag_bus.sv` (the one we already use on this board; please use it unchanged).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "It gives the design a simple register port in the clock domain of the `clk` you give it (a free-running clock; hold `rst` for a few clocks at start): `h_we` and `h_re` pulses, `h_addr[11:0]` (byte addresses), `h_wdata[31:0]` and `h_rdata[31:0]`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "All registers are 32 bits on 4-byte steps.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "A write takes effect the clock after `h_we`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-25",
+   "text": "After `h_re`, `h_rdata` must show the addressed register within 2 clocks and hold it.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "Unmapped addresses read 0 and ignore writes.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "The module contains Xilinx primitives, so the simulation need not include it: test the register port directly.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-28",
+   "text": "Registers every one of my designs has:",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-29",
+   "text": "0x000 ID RO the design ID given below",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-30",
+   "text": "0x004 BUILD RO the bitstream's USR_ACCESS word (the USR_ACCESSE2 primitive); I check it against the build record before every test",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-31",
+   "text": "0x008 SCRATCH RW 32 bits, reads back what was written, resets to 0",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-32",
+   "text": "The board is the Kria KR260 (K26).",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-33",
+   "text": "The two user LEDs are `led[1:0]`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-34",
+   "text": "The 25 MHz clock is the C3 pin.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-35",
+   "text": "If the design drives the SFP+ `sfp_tx_disable` pin, it holds it at 1 (laser off) at all times, and it uses no GT transceiver channel, at most the GT reference clock buffer.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-36",
+   "text": "The top-level module is `p6_glitchfree_mux_top`, in `rtl/p6_glitchfree_mux_top.sv`.",
+   "source": "answer q1",
+   "kind": "convention"
+  },
+  {
+   "id": "CUST-37",
+   "text": "The register-port core is `p6_glitchfree_mux_core`, in `rtl/p6_glitchfree_mux_core.sv`.",
+   "source": "answer q1",
+   "kind": "convention"
+  },
+  {
+   "id": "CUST-38",
+   "text": "Files are SystemVerilog (`.sv`).",
+   "source": "answer q1",
+   "kind": "convention"
+  },
+  {
+   "id": "CUST-39",
+   "text": "The proposed default (`top`, `rtl/top.sv`, `rtl/clk_mux_core.sv`, `rtl/regs.sv`) does not match the specification.",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-40",
+   "text": "Not specified for the proposed default.",
+   "source": "answer q2",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-41",
+   "text": "The specification sets only the polarity: the core's `rst` port is active high.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-42",
+   "text": "It does not say that rst is generated inside the top after configuration, that it is held for 16 clk cycles, or that it is synchronous.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-43",
+   "text": "Those details are not confirmed.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-44",
+   "text": "B_DIV is fixed at build time to 1, so clock B is the GT reference clock undivided. The register reads 1. The 156.25 MHz figure in the proposed default is not in the specification, so I cannot confirm it.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-45",
+   "text": "The write is queued.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-46",
+   "text": "The last value written wins, and it is acted on when the current switch ends.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-47",
+   "text": "The current switch is never aborted, so the change in progress completes first.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-48",
+   "text": "The proposed default's claim that a further change follows if SEL still differs is consistent with this.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-49",
+   "text": "The claim of no limit on back-to-back changes is not specified.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-50",
+   "text": "A START written during a running gate is ignored, because FREQ_CTRL.START is ignored while BUSY.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-51",
+   "text": "The spec says nothing about a GATE_LEN write during a gate, so that part is not specified.",
+   "source": "answer q7",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-52",
+   "text": "The proposed default that a GATE_LEN write takes effect at the next START is not in the spec and cannot be confirmed.",
+   "source": "answer q7",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-53",
+   "text": "GATE_LEN 0 is stored as 1000, so the gate runs for 1000 cycles of the C3 clock like any other 1000-cycle gate.",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-54",
+   "text": "It does not complete immediately, and the proposed default of FREQ_COUNT 0 with DONE 1 at once is not supported by the specification.",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-55",
+   "text": "Saturates at 0xFFFFFFFF; it does not wrap.",
+   "source": "answer q9",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-56",
+   "text": "Whether MUX_ERRS may be cleared is not specified.",
+   "source": "answer q9",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-57",
+   "text": "The spec gives reset value 0 but says nothing about clearing it by a write, so the proposed 'cleared only by reset' is not confirmed.",
+   "source": "answer q9",
+   "kind": "requirement"
+  }
+ ]
+}

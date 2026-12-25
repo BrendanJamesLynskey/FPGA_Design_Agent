@@ -1,0 +1,824 @@
+name: p6_clk_mux
+title: 'P6: glitch-free clock multiplexer'
+board: kr260
+part: xck26-sfvc784-2LV-c
+top: p6_glitchfree_mux_top
+clocks:
+- name: clk
+  role: C3 25 MHz free-running clock, register-bus clock, clock A, frequency gate
+    clock
+  freq_mhz: 25
+- name: clk_b_ref
+  role: SFP+ MGTREFCLK0 156.25 MHz GT reference clock (IBUFDS_GTE4, then BUFG_GT divide
+    B_DIV), clock B
+  freq_mhz: 156.25
+- name: clk_mux
+  role: output of the BUFGCTRL-style mux (clock A or clock B), drives the muxed domain
+  freq_mhz: 25 or 156.25 / B_DIV
+reset:
+  model: reprogram
+  name: rst
+  polarity: active-high
+  style: every reset is a reconfiguration of the FPGA, registers take initial values,
+    the top has no reset input; the core's rst port (internal) is active high
+parameters:
+  DESIGN_ID: 546701313
+  BUILD_STAMP: USR_ACCESSE2 word
+  B_DIV_VALUE: 1
+  GATE_LEN_DEFAULT: 25000000
+  GATE_LEN_ZERO_SUBSTITUTE: 1000
+ports:
+- name: clk
+  direction: input
+  width: 1
+  board_pin_role: C3 25 MHz clock pin
+- name: sfp_mgtrefclk0_p
+  direction: input
+  width: 1
+  board_pin_role: SFP+ MGTREFCLK0 positive
+- name: sfp_mgtrefclk0_n
+  direction: input
+  width: 1
+  board_pin_role: SFP+ MGTREFCLK0 negative
+- name: sfp_tx_disable
+  direction: output
+  width: 1
+  board_pin_role: SFP+ tx disable, held 1 (laser off)
+- name: led
+  direction: output
+  width: 2
+  board_pin_role: user LEDs led[1:0]
+- name: rst
+  direction: internal
+  width: 1
+  board_pin_role: ''
+- name: h_we
+  direction: internal
+  width: 1
+  board_pin_role: ''
+- name: h_re
+  direction: internal
+  width: 1
+  board_pin_role: ''
+- name: h_addr
+  direction: internal
+  width: 12
+  board_pin_role: ''
+- name: h_wdata
+  direction: internal
+  width: 32
+  board_pin_role: ''
+- name: h_rdata
+  direction: internal
+  width: 32
+  board_pin_role: ''
+behaviour:
+  register_bus:
+  - data/jtag_bus.sv is used unchanged and drives the register port (h_we, h_re, h_addr,
+    h_wdata, h_rdata) in the clk domain.
+  - The register-port core is p6_glitchfree_mux_core in rtl/p6_glitchfree_mux_core.sv.
+  - A write to a mapped RW register takes effect the clock after h_we.
+  - After h_re, h_rdata shows the addressed register within 2 clocks and holds it.
+  - Unmapped addresses read 0 and ignore writes. Registers are 32 bits on 4-byte steps.
+  - A write to a RO register is ignored.
+  common_registers:
+  - ID (0x000) reads 0x20960001.
+  - BUILD (0x004) reads the USR_ACCESSE2 word.
+  - SCRATCH (0x008) reads back what was written and resets to 0.
+  clock_mux:
+  - Clock B is the GT reference clock through IBUFDS_GTE4 and BUFG_GT, divided by
+    B_DIV_VALUE, fixed at build time to 1 (undivided). No GT transceiver channel is
+    used.
+  - A BUFGCTRL-style glitch-free mux selects clock A (clk) when SEL bit 0 is 0 and
+    clock B when it is 1.
+  - SWITCHING (STATUS bit 0) is 1 from the moment SEL differs from ACTIVE_SEL until
+    the mux output has changed to the requested clock.
+  - ACTIVE_SEL (STATUS bit 1) is the clock actually driving the muxed domain, synchronised
+    to clk.
+  - A write of SEL while SWITCHING is 1 is queued, the last value written wins, and
+    it is acted on when the current switch ends. The current switch is never aborted.
+  - If the selected clock does not run, SWITCHING stays 1 until it produces edges
+    (no limit).
+  - SWITCH_COUNT increments once per completed change of ACTIVE_SEL; a write of SEL
+    equal to the current selection does not count.
+  - B_DIV reads 1.
+  muxed_domain:
+  - A free-running counter and an independently coded Gray-code twin run on clk_mux.
+  - Every clk_mux cycle the twin is compared with the counter and the counter is checked
+    to be exactly previous plus one; any failure adds 1 to the error count.
+  - MUX_ERRS reads the error count, saturating at 0xFFFFFFFF (no wrap), carried to
+    clk by a counter crossing.
+  - A write to SNAPSHOT latches the low 32 bits of the counter into MUX_COUNT, taken
+    consistently across the clock domains.
+  frequency_measurement:
+  - A write of 1 to FREQ_CTRL bit 0 (START, self-clearing) starts a gate of GATE_LEN
+    clk cycles; BUSY is 1 and DONE is 0 during the gate.
+  - A GATE_LEN of 0 is stored as 1000, so the gate runs 1000 clk cycles.
+  - Rising edges of clk_mux counted during the gate are held in FREQ_COUNT; at the
+    end of the gate BUSY is 0 and DONE is 1.
+  - A START while BUSY is ignored. A new START clears DONE.
+  safety_and_leds:
+  - sfp_tx_disable is driven to 1 at all times.
+  - led[0] shows ACTIVE_SEL, led[1] shows SWITCHING.
+registers:
+  map:
+  - offset: 0
+    name: ID
+    access: RO
+    reset: 546701313
+    bits: '[31:0] design ID'
+  - offset: 4
+    name: BUILD
+    access: RO
+    reset: 0
+    bits: '[31:0] USR_ACCESSE2 word'
+  - offset: 8
+    name: SCRATCH
+    access: RW
+    reset: 0
+    bits: '[31:0] scratch'
+  - offset: 16
+    name: SEL
+    access: RW
+    reset: 0
+    bits: '[0] 0 = clock A, 1 = clock B'
+  - offset: 20
+    name: STATUS
+    access: RO
+    reset: 0
+    bits: '[0] SWITCHING, [1] ACTIVE_SEL'
+  - offset: 24
+    name: B_DIV
+    access: RO
+    reset: 1
+    bits: '[3:0] divide of clock B, 1 to 8'
+  - offset: 28
+    name: GATE_LEN
+    access: RW
+    reset: 25000000
+    bits: '[31:0] gate length in clk cycles'
+  - offset: 32
+    name: FREQ_CTRL
+    access: RW
+    reset: 0
+    bits: '[0] START, self-clearing'
+  - offset: 36
+    name: FREQ_STATUS
+    access: RO
+    reset: 0
+    bits: '[0] BUSY, [1] DONE'
+  - offset: 40
+    name: FREQ_COUNT
+    access: RO
+    reset: 0
+    bits: '[31:0] clk_mux edges in the last gate'
+  - offset: 44
+    name: MUX_ERRS
+    access: RO
+    reset: 0
+    bits: '[31:0] error count'
+  - offset: 48
+    name: MUX_COUNT
+    access: RO
+    reset: 0
+    bits: '[31:0] counter low 32 bits at the last SNAPSHOT'
+  - offset: 52
+    name: SWITCH_COUNT
+    access: RO
+    reset: 0
+    bits: '[31:0] switches carried out'
+  - offset: 56
+    name: SNAPSHOT
+    access: WO
+    reset: 0
+    bits: any write latches MUX_COUNT
+timing:
+  GATE_LEN_DEFAULT_CYCLES: 25000000
+  clock_a_hz_note: 25 MHz, so the default gate is one second
+  latency:
+    register_read: h_rdata valid within 2 clk cycles of h_re and held
+    register_write: effect 1 clk cycle after h_we
+    switch: a change completes in a few cycles of the two clocks (BUFGCTRL handshake);
+      SWITCHING covers it
+resources_expected:
+  luts: under 400
+  ffs: under 600
+  bufgctrl: 1
+  bufg_gt: 1
+  ibufds_gte4: 1
+  bscane2: 1
+  gt_channels: 0
+assumptions:
+- assumption: clk (C3, 25 MHz) is the register-bus clock and clock A.
+  reason: It is free-running and the request says the bus clock is a free-running
+    clock; clock A is the C3 clock.
+- assumption: Counters are 32 bits wide and FREQ_COUNT is 32 bits.
+  reason: All registers are 32 bits; 156.25 M edges in 1 s fits.
+- assumption: The jtag_bus module is excluded from simulation; the register port is
+    tested directly.
+  reason: The request says it contains Xilinx primitives.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: Clock A is the 25 MHz C3 clock.
+  proof:
+  - analysis
+  - hardware
+  from:
+  - CUST-02
+  - CUST-34
+- id: REQ-36
+  text: Clock B is the 156.25 MHz MGTREFCLK0 clock divided by B_DIV, a whole number
+    from 1 to 8.
+  proof:
+  - analysis
+  - hardware
+  from:
+  - CUST-02
+- id: REQ-02
+  text: B_DIV (0x018) reads the divide applied to clock B, a value from 1 to 8.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-02
+  - CUST-10
+- id: REQ-37
+  text: B_DIV is fixed at build time to 1.
+  proof:
+  - analysis
+  from:
+  - CUST-44
+- id: REQ-53
+  text: B_DIV (0x018) reads 1.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-44
+- id: REQ-03
+  text: A BUFGCTRL-style glitch-free mux selects the clock of the muxed domain from
+    SEL bit 0 (0 = clock A, 1 = clock B).
+  proof:
+  - analysis
+  - hardware
+  from:
+  - CUST-03
+  - CUST-08
+- id: REQ-04
+  text: SEL (0x010) is RW, bit 0 only, and resets to 0.
+  proof:
+  - simulation
+  from:
+  - CUST-08
+- id: REQ-05
+  text: STATUS bit 1 ACTIVE_SEL reads the clock actually driving the muxed domain.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-03
+  - CUST-09
+- id: REQ-06
+  text: STATUS bit 0 SWITCHING is 1 while a change is in progress, 0 otherwise.
+  proof:
+  - simulation
+  from:
+  - CUST-09
+- id: REQ-38
+  text: A write of SEL while SWITCHING is 1 is queued, the last value written wins.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-45
+  - CUST-46
+- id: REQ-39
+  text: The queued SEL value is acted on when the current switch ends.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-46
+  - CUST-48
+- id: REQ-40
+  text: The switch in progress is never aborted by a SEL write.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-47
+- id: REQ-07
+  text: The muxed domain holds a free-running counter and a Gray-coded twin compared
+    on every muxed clock.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-04
+- id: REQ-08
+  text: A twin disagreement adds 1 to the error count.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-04
+- id: REQ-09
+  text: A counter value that is not exactly the previous value plus one adds 1 to
+    the error count.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-04
+- id: REQ-10
+  text: MUX_ERRS (0x02C) reads the error count.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-04
+  - CUST-15
+- id: REQ-41
+  text: MUX_ERRS stays 0 through 1,000 switches.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-19
+- id: REQ-42
+  text: MUX_ERRS saturates at 0xFFFFFFFF.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-55
+- id: REQ-54
+  text: MUX_ERRS does not wrap to 0 after reaching 0xFFFFFFFF.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-55
+- id: REQ-11
+  text: The frequency gate is GATE_LEN clk (C3) cycles with a default of 25,000,000.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  - CUST-11
+- id: REQ-12
+  text: GATE_LEN (0x01C) is RW, 32 bits, reset 25,000,000.
+  proof:
+  - simulation
+  from:
+  - CUST-11
+- id: REQ-43
+  text: A GATE_LEN of 0 is stored as 1000.
+  proof:
+  - simulation
+  from:
+  - CUST-53
+- id: REQ-44
+  text: A gate with GATE_LEN 0 runs 1000 clk cycles with BUSY 1 during it.
+  proof:
+  - simulation
+  from:
+  - CUST-53
+  - CUST-54
+- id: REQ-55
+  text: A gate with GATE_LEN 0 does not complete immediately.
+  proof:
+  - simulation
+  from:
+  - CUST-53
+  - CUST-54
+- id: REQ-13
+  text: A write of 1 to FREQ_CTRL bit 0 START starts a gate.
+  proof:
+  - simulation
+  from:
+  - CUST-12
+- id: REQ-45
+  text: FREQ_CTRL bit 0 START reads back 0 on the clock after the write.
+  proof:
+  - simulation
+  from:
+  - CUST-12
+- id: REQ-46
+  text: A START written while BUSY is 1 is ignored.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-50
+- id: REQ-14
+  text: FREQ_STATUS bit 0 BUSY is 1 during a gate.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-15
+  text: FREQ_STATUS bit 1 DONE is 1 once a gate has ended.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-16
+  text: FREQ_COUNT (0x028) holds the count of muxed-clock rising edges in the last
+    gate.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-05
+  - CUST-14
+- id: REQ-17
+  text: MUX_COUNT (0x030) holds the low 32 bits of the muxed-domain counter at the
+    last SNAPSHOT write.
+  proof:
+  - simulation
+  from:
+  - CUST-16
+- id: REQ-18
+  text: Any write to SNAPSHOT (0x038) latches MUX_COUNT.
+  proof:
+  - simulation
+  from:
+  - CUST-18
+- id: REQ-19
+  text: SWITCH_COUNT (0x034) counts each completed change of ACTIVE_SEL since configuration.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-06
+  - CUST-17
+- id: REQ-20
+  text: After 1,000 random-order switches SWITCH_COUNT equals the number of real changes.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-19
+- id: REQ-21
+  text: After 1,000 switches at random intervals ACTIVE_SEL reaches the requested
+    value each time.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-19
+- id: REQ-47
+  text: The frequency measured after every 100th switch matches the selected clock.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-19
+- id: REQ-22
+  text: The registers are reached through data/jtag_bus.sv, used unchanged.
+  proof:
+  - analysis
+  from:
+  - CUST-21
+- id: REQ-23
+  text: The design uses the register port h_we, h_re, h_addr[11:0], h_wdata[31:0],
+    h_rdata[31:0] in the clk domain.
+  proof:
+  - simulation
+  from:
+  - CUST-22
+- id: REQ-24
+  text: All registers are 32 bits on 4-byte steps.
+  proof:
+  - simulation
+  from:
+  - CUST-23
+- id: REQ-25
+  text: A write takes effect 1 clock after h_we.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-24
+- id: REQ-26
+  text: After h_re, h_rdata shows the addressed register within 2 clocks.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-25
+- id: REQ-48
+  text: h_rdata holds the value shown after h_re until the next h_re.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-25
+- id: REQ-27
+  text: Unmapped addresses read 0.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-26
+- id: REQ-49
+  text: Writes to unmapped addresses are ignored.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-26
+- id: REQ-28
+  text: ID (0x000) reads 0x20960001.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-29
+- id: REQ-29
+  text: BUILD (0x004) reads the USR_ACCESSE2 word.
+  proof:
+  - hardware
+  from:
+  - CUST-30
+- id: REQ-30
+  text: SCRATCH (0x008) reads back the 32-bit value written.
+  proof:
+  - simulation
+  from:
+  - CUST-31
+- id: REQ-50
+  text: SCRATCH (0x008) resets to 0.
+  proof:
+  - simulation
+  from:
+  - CUST-31
+- id: REQ-31
+  text: led[1:0] are the two user LED outputs of the top module.
+  proof:
+  - analysis
+  - hardware
+  from:
+  - CUST-33
+- id: REQ-32
+  text: The 25 MHz clock input is the C3 pin.
+  proof:
+  - analysis
+  from:
+  - CUST-34
+- id: REQ-33
+  text: sfp_tx_disable is driven to 1 at all times.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-35
+- id: REQ-34
+  text: The design uses 0 GT transceiver channels, at most the GT reference clock
+    buffer.
+  proof:
+  - analysis
+  from:
+  - CUST-35
+- id: REQ-35
+  text: The register map has the registers listed from 0x010 to 0x038 at the stated
+    offsets.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+- id: REQ-51
+  text: The top-level module is p6_glitchfree_mux_top in rtl/p6_glitchfree_mux_top.sv.
+  proof:
+  - analysis
+  from:
+  - CUST-36
+  - CUST-39
+- id: REQ-56
+  text: The register-port core is p6_glitchfree_mux_core in rtl/p6_glitchfree_mux_core.sv.
+  proof:
+  - analysis
+  from:
+  - CUST-36
+  - CUST-39
+- id: REQ-52
+  text: The core's rst port is active high.
+  proof:
+  - simulation
+  from:
+  - CUST-41
+declined_customer_requirements:
+- id: CUST-42
+  reason: The customer says an internally generated, 16-cycle, synchronous rst is
+    not confirmed; the design follows reset model reprogram with no reset input on
+    the top.
+- id: CUST-43
+  reason: The customer says those reset details are not confirmed, so none is claimed.
+- id: CUST-52
+  reason: The customer says GATE_LEN write timing is not specified and cannot be confirmed,
+    so no timing is claimed.
+- id: CUST-57
+  reason: The customer says clearing MUX_ERRS by a write is not specified, so no clear
+    mechanism is claimed.
+resolved_questions:
+- question: What is the top module name and what are the RTL file names?
+  answer: The top-level module is `p6_glitchfree_mux_top`, in `rtl/p6_glitchfree_mux_top.sv`.
+    The register-port core is `p6_glitchfree_mux_core`, in `rtl/p6_glitchfree_mux_core.sv`.
+    Files are SystemVerilog (`.sv`). The proposed default (`top`, `rtl/top.sv`, `rtl/clk_mux_core.sv`,
+    `rtl/regs.sv`) does not match the specification.
+  status: answered
+  by: oracle
+  default_reason: The request names none.
+  risk: low
+- question: What reset does the design use?
+  answer: 'Not specified for the proposed default. The specification sets only the
+    polarity: the core''s `rst` port is active high. It does not say that rst is generated
+    inside the top after configuration, that it is held for 16 clk cycles, or that
+    it is synchronous. Those details are not confirmed.'
+  status: answered
+  by: oracle
+  default_reason: The request says hold rst for a few clocks at start but names no
+    source.
+  risk: high
+- question: Which divide B_DIV should clock B use (1 to 8)?
+  answer: 1. B_DIV is fixed at build time to 1, so clock B is the GT reference clock
+    undivided. The register reads 1. The 156.25 MHz figure in the proposed default
+    is not in the specification, so I cannot confirm it.
+  status: answered
+  by: oracle
+  default_reason: The request leaves the choice to the design; 1 gives the largest
+    ratio to clock A and the hardest switch.
+  risk: high
+- question: What are the top-level port names for the C3 clock and the MGTREFCLK0
+    pair?
+  answer: clk, sfp_mgtrefclk0_p, sfp_mgtrefclk0_n
+  status: defaulted
+  by: oracle
+  default_reason: The request names only led and sfp_tx_disable.
+  risk: high
+- question: What do led[0] and led[1] show, and which end is led[0]?
+  answer: led[0] = ACTIVE_SEL, led[1] = SWITCHING; the physical order is not relied
+    on
+  status: defaulted
+  by: oracle
+  default_reason: The request names the LEDs but gives no meaning.
+  risk: medium
+- question: What happens if SEL is written again while SWITCHING is 1?
+  answer: The write is queued. The last value written wins, and it is acted on when
+    the current switch ends. The current switch is never aborted, so the change in
+    progress completes first. The proposed default's claim that a further change follows
+    if SEL still differs is consistent with this. The claim of no limit on back-to-back
+    changes is not specified.
+  status: answered
+  by: oracle
+  default_reason: The request does not say.
+  risk: high
+- question: What happens to a START written during a running gate, and to GATE_LEN
+    written during a gate?
+  answer: A START written during a running gate is ignored, because FREQ_CTRL.START
+    is ignored while BUSY. The spec says nothing about a GATE_LEN write during a gate,
+    so that part is not specified. The proposed default that a GATE_LEN write takes
+    effect at the next START is not in the spec and cannot be confirmed.
+  status: answered
+  by: oracle
+  default_reason: The request does not say.
+  risk: high
+- question: What does a gate of GATE_LEN 0 do?
+  answer: GATE_LEN 0 is stored as 1000, so the gate runs for 1000 cycles of the C3
+    clock like any other 1000-cycle gate. It does not complete immediately, and the
+    proposed default of FREQ_COUNT 0 with DONE 1 at once is not supported by the specification.
+  status: answered
+  by: oracle
+  default_reason: The request does not say.
+  risk: medium
+- question: Does the error counter saturate or wrap, and may MUX_ERRS be cleared?
+  answer: Saturates at 0xFFFFFFFF; it does not wrap. Whether MUX_ERRS may be cleared
+    is not specified. The spec gives reset value 0 but says nothing about clearing
+    it by a write, so the proposed 'cleared only by reset' is not confirmed.
+  status: answered
+  by: oracle
+  default_reason: The request gives no clear mechanism.
+  risk: high
+- question: If the selected clock is not running, how long does a switch wait?
+  answer: No limit; SWITCHING stays 1 until the selected clock produces edges.
+  status: defaulted
+  by: oracle
+  default_reason: The request gives no timeout.
+  risk: high
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Every reset is a reconfiguration of the FPGA (reset model: reprogram):
+    registers get initial values, control state included, and the design has no reset
+    input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts
+    while it runs is reset: {model: reset} with a reset port.'
+  status: defaulted
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'How do the clocks of this design relate to each other: clk, clk_b_ref,
+    clk_mux? For each pair say asynchronous (no common source), related (outputs of
+    one MMCM or PLL), or exclusive (the inputs of a clock mux).'
+  answer: Every pair is asynchronous unless both clocks come from one MMCM or PLL
+    (then related) or are the inputs of a clock mux (then exclusive).
+  status: defaulted
+  by: oracle
+  default_reason: 'The flow writes set_clock_groups from the declared relation of
+    each clock pair (brief 242): asynchronous, related (outputs of one MMCM, timed
+    together) or exclusive (inputs of a clock mux). Without it Vivado times unrelated
+    clocks against each other and the methodology gate (TIMING-6/7) fails; a wrong
+    answer would hide a real crossing, so the flow writes a group only where every
+    crossing goes through a recognised synchroniser.'
+  risk: high
+- question: 'This design has signals that cross between unrelated clocks, and every
+    such crossing has a failure rate: a flip-flop that samples a changing signal can
+    go metastable and pass a wrong value on. How long must a synchroniser run, on
+    average, between failures (MTBF, in YEARS), for each chain or for the whole design?
+    Answer like ''1e9 years per chain'' or ''100 years for the whole design''.'
+  answer: 1e9 years per chain (a chain is one synchroniser on one crossing), checked
+    after routing.
+  status: defaulted
+  by: limit
+  default_reason: The flow checks the requirement after routing. On UltraScale and
+    UltraScale+ it reads Vivado's report_synchronizer_mtbf; on 7-series Vivado reports
+    no MTBF and AMD publishes no device constants, so the check there is on the settling
+    slack of every synchroniser stage (stated in the report as such, with no MTBF
+    figure). A low value costs nothing; a high one may need more stages, which cost
+    latency (Edwards 2026 ch. 5, AMD UG949).
+  risk: high
+- question: This design has one-off events (a pulse, strobe, trigger or command) that
+    cross between unrelated clocks. A pulse crossing loses a pulse that follows another
+    too soon, so the design needs the CLOSEST SPACING of two such pulses on each crossing
+    (from the start of one pulse to the start of the next). Answer with a time or
+    a count, like '200 ns', '5 us' or '16 source clock cycles', for each crossing,
+    or 'unknown' if pulses can come back to back.
+  answer: 'unknown: pulses may come back to back, so each such event crosses by a
+    counter (the source counts events, the destination sees the difference) or an
+    asynchronous FIFO, never a pulse synchroniser.'
+  status: defaulted
+  by: limit
+  default_reason: 'A pulse synchroniser (xpm_cdc_pulse or a toggle synchroniser) is
+    correct only when two source pulses are at least a minimum time apart, set by
+    the two clock periods (flow/pulse_spacing.py: at least the pulse width plus twice
+    the larger period, AMD UG974 v2026.1). A design that cannot state the spacing
+    cannot use one; a counter or FIFO crossing has no such limit and costs a few flip-flops
+    (Edwards 2026 ch. 5.4).'
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: limit
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: limit
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+mtbf_requirement:
+  years: 1000000000.0
+  scope: per_chain
+  unit: years
+  source: default
+  answer: 1e9 years per chain (a chain is one synchroniser on one crossing), checked
+    after routing.
+pulse_spacing:
+  unknown: true
+  source: default
+  answer: 'unknown: pulses may come back to back, so each such event crosses by a
+    counter (the source counts events, the destination sees the difference) or an
+    asynchronous FIFO, never a pulse synchroniser.'
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

@@ -1,0 +1,508 @@
+name: t2_i2c_scanner
+title: I2C bus scanner on the temperature-sensor bus
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t2_i2c_scanner_top
+clocks:
+- name: CLK100MHZ
+  port: CLK100MHZ
+  frequency_mhz: 100
+  period_ns: 10
+reset:
+  port: CPU_RESETN
+  pin: C12
+  polarity: active_low
+  synchronous: false
+  note: Asynchronous button, synchronised inside the design. Asserts at once and releases
+    on the clock. Effect is no scan running, MAP0-MAP3, COUNT, DONE = 0, LOWEST =
+    0xFF, both lines released.
+parameters:
+  CLKS_PER_BIT:
+    note: test shell serial link, clocks per bit
+  TIMEOUT_CYCLES:
+    note: test shell serial link, byte timeout
+  BUILD_STAMP:
+    note: test shell, read by one shell register
+  DESIGN_ID:
+    value: SCAN
+    note: test shell, read by one shell register
+  QUARTER:
+    value: 250
+    note: a quarter of the SCL period in CLK100MHZ cycles; 250 gives 100 kHz
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: clock
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: reset_button
+- name: TMP_SCL
+  direction: inout
+  width: 1
+  board_pin_role: tmp_scl
+- name: TMP_SDA
+  direction: inout
+  width: 1
+  board_pin_role: tmp_sda
+- name: LED
+  direction: output
+  width: 16
+  board_pin_role: leds
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: usb_uart_to_fpga
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: usb_uart_from_fpga
+behaviour:
+  scan:
+  - A write of 1 to CTRL bit 0 from the test shell begins a scan when BUSY is 0.
+  - A write to CTRL while BUSY is 1 is ignored.
+  - The scan probes addresses 0x08 to 0x77 inclusive in ascending order, 112 addresses.
+  - Each probe is START, the address byte {addr[6:0], 0} (write), a read of the ACK
+    bit on the ninth clock, then STOP.
+  - No data byte is ever sent. Addresses 0x00 to 0x07 and 0x78 to 0x7F are never probed.
+  - A low SDA on the ACK clock sets the map bit of that address; a high SDA leaves
+    it 0.
+  - Starting a scan clears the 128-bit map, COUNT and DONE, and sets LOWEST to 0xFF,
+    before the first probe.
+  - BUSY is 1 from the start until the STOP of the last probe, then DONE is 1 and
+    BUSY is 0. DONE clears when a new scan starts.
+  results:
+  - The map is 128 bits, bit n is 1 when address n answered.
+  - COUNT is the number of map bits set.
+  - LOWEST is the lowest address that answered, 0xFF when none has answered.
+  - LED[15:0] = COUNT zero-extended to 16 bits.
+  bus:
+  - 'TMP_SCL and TMP_SDA are open-drain: the design only drives 0 or releases to high
+    impedance, never drives 1; the board pull-ups give the high level.'
+  - After releasing SCL the scanner waits until the pin reads high before continuing
+    (clock stretching), with no limit.
+  - SCL period is 4*QUARTER clocks of CLK100MHZ; SDA changes while SCL is low.
+registers:
+  map:
+  - offset: 0
+    name: CTRL
+    access: WO
+    reset: 0
+    bits: '[0] write 1 to start a scan; reads return 0'
+  - offset: 1
+    name: STATUS
+    access: RO
+    reset: 0
+    bits: '[0] BUSY, [1] DONE; [31:2] 0'
+  - offset: 2
+    name: COUNT
+    access: RO
+    reset: 0
+    bits: '[7:0] addresses that answered in this scan; [31:8] 0'
+  - offset: 3
+    name: LOWEST
+    access: RO
+    reset: 255
+    bits: '[7:0] lowest address that answered, 0xFF if none (yet); [31:8] 0'
+  - offset: 4
+    name: MAP0
+    access: RO
+    reset: 0
+    bits: bit i = address i answered (addresses 0x00-0x1F)
+  - offset: 5
+    name: MAP1
+    access: RO
+    reset: 0
+    bits: bit i = address 0x20 + i answered
+  - offset: 6
+    name: MAP2
+    access: RO
+    reset: 0
+    bits: bit i = address 0x40 + i answered
+  - offset: 7
+    name: MAP3
+    access: RO
+    reset: 0
+    bits: bit i = address 0x60 + i answered
+timing:
+  scl_period: 4*QUARTER clocks of CLK100MHZ (1000 clocks = 10 us = 100 kHz at QUARTER
+    250)
+  latency:
+    probe: 9 address-byte bits plus START and STOP, each part a multiple of QUARTER
+      clocks
+    stretch: unbounded, the scanner waits until the slave releases SCL
+resources_expected:
+  luts: 600
+  ffs: 500
+  bram: 0
+  dsp: 0
+requirements:
+- id: REQ-01
+  text: The scanner drives TMP_SCL and TMP_SDA, the temperature-sensor bus.
+  from:
+  - CUST-01
+  proof:
+  - simulation
+  - hardware
+- id: REQ-02
+  text: A scan probes every address from 0x08 to 0x77 inclusive, in ascending order,
+    112 probes.
+  from:
+  - CUST-02
+  proof:
+  - simulation
+- id: REQ-03
+  text: Each probe sends START, one address byte with the R/W bit 0, reads the ACK
+    bit, then sends STOP.
+  from:
+  - CUST-02
+  - CUST-03
+  proof:
+  - simulation
+- id: REQ-04
+  text: Addresses 0x00 to 0x07 are never probed.
+  from:
+  - CUST-04
+  proof:
+  - simulation
+  - formal
+- id: REQ-04b
+  text: Addresses 0x78 to 0x7F are never probed.
+  from:
+  - CUST-04
+  proof:
+  - simulation
+  - formal
+- id: REQ-05
+  text: No byte other than the address byte is sent on TMP_SDA in a scan.
+  from:
+  - CUST-04
+  proof:
+  - simulation
+  - formal
+- id: REQ-06
+  text: TMP_SCL is only ever driven low or released, never driven high.
+  from:
+  - CUST-09
+  proof:
+  - simulation
+  - formal
+- id: REQ-06b
+  text: TMP_SDA is only ever driven low or released, never driven high.
+  from:
+  - CUST-09
+  proof:
+  - simulation
+  - formal
+- id: REQ-07
+  text: After releasing SCL the scanner does not advance until TMP_SCL reads high,
+    with no limit on the wait.
+  from:
+  - CUST-09
+  proof:
+  - simulation
+- id: REQ-08
+  text: The SCL period is 4*QUARTER clocks of CLK100MHZ.
+  from:
+  - CUST-10
+  proof:
+  - simulation
+  - analysis
+- id: REQ-09
+  text: QUARTER is 250 on the board, giving 100 kHz.
+  from:
+  - CUST-10
+  proof:
+  - analysis
+  - hardware
+- id: REQ-10
+  text: The test shell register DESIGN_ID reads the ASCII string SCAN, 0x53434E41.
+  from:
+  - CUST-11
+  proof:
+  - simulation
+  - hardware
+- id: REQ-11
+  text: The top module is named t2_i2c_scanner_top with ports TMP_SCL, TMP_SDA, LED,
+    UART_TXD_IN, UART_RXD_OUT, CLK100MHZ, CPU_RESETN.
+  from:
+  - CUST-12
+  proof:
+  - analysis
+- id: REQ-12
+  text: The top module has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, QUARTER.
+  from:
+  - CUST-12
+  proof:
+  - analysis
+- id: REQ-13
+  text: The 128-bit map has bit n set when address n answered with ACK, clear otherwise.
+  from:
+  - CUST-05
+  proof:
+  - simulation
+- id: REQ-14
+  text: Starting a scan clears the map before the first probe.
+  from:
+  - CUST-07
+  proof:
+  - simulation
+- id: REQ-15
+  text: LED[15:0] equals COUNT zero-extended to 16 bits.
+  from:
+  - CUST-08
+  - CUST-22
+  - CUST-23
+  proof:
+  - simulation
+  - hardware
+- id: REQ-16
+  text: Register CTRL is at offset 0x00, STATUS at 0x01, COUNT at 0x02, LOWEST at
+    0x03, MAP0 to MAP3 at 0x04 to 0x07, with the access, reset values and fields of
+    the register map.
+  from:
+  - CUST-13
+  proof:
+  - simulation
+  - hardware
+- id: REQ-17
+  text: Offsets 0x08 to 0x7F read 0.
+  from:
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-17b
+  text: Writes to offsets 0x08 to 0x7F are ignored.
+  from:
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-18
+  text: Writes to RO registers are ignored.
+  from:
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-19
+  text: CPU_RESETN on port C12 is active low, asynchronous on assertion, synchronised
+    to CLK100MHZ on release.
+  from:
+  - CUST-14
+  proof:
+  - simulation
+  - analysis
+- id: REQ-20
+  text: While reset is asserted no scan runs.
+  from:
+  - CUST-15
+  proof:
+  - simulation
+  - formal
+- id: REQ-20b
+  text: While reset is asserted MAP0 to MAP3 read 0.
+  from:
+  - CUST-15
+  proof:
+  - simulation
+  - formal
+- id: REQ-20c
+  text: While reset is asserted COUNT reads 0.
+  from:
+  - CUST-15
+  proof:
+  - simulation
+  - formal
+- id: REQ-20d
+  text: While reset is asserted DONE reads 0.
+  from:
+  - CUST-15
+  proof:
+  - simulation
+  - formal
+- id: REQ-21
+  text: While reset is asserted LOWEST reads 0xFF.
+  from:
+  - CUST-15
+  proof:
+  - simulation
+  - formal
+- id: REQ-22
+  text: While reset is asserted TMP_SCL is released.
+  from:
+  - CUST-15
+  proof:
+  - simulation
+  - formal
+- id: REQ-22b
+  text: While reset is asserted TMP_SDA is released.
+  from:
+  - CUST-15
+  proof:
+  - simulation
+  - formal
+- id: REQ-23
+  text: LOWEST reads 0xFF when no device has answered, not 0x00.
+  from:
+  - CUST-17
+  - CUST-18
+  proof:
+  - simulation
+- id: REQ-24
+  text: A write of 1 to CTRL bit 0 while BUSY is 0 starts a scan.
+  from:
+  - CUST-19
+  - CUST-21
+  proof:
+  - simulation
+  - formal
+- id: REQ-25
+  text: A write to CTRL while BUSY is 1 is ignored.
+  from:
+  - CUST-20
+  - CUST-21
+  proof:
+  - simulation
+  - formal
+- id: REQ-26
+  text: Starting a scan clears COUNT to 0, so LED[15:0] reads 0 from the scan start.
+  from:
+  - CUST-25
+  proof:
+  - simulation
+assumptions:
+- text: CLK100MHZ is 100 MHz.
+  reason: Nexys A7-100T on-board oscillator.
+- text: The board pull-ups on TMP_SCL and TMP_SDA are present.
+  reason: The request says to rely on them.
+- text: COUNT never exceeds 112.
+  reason: 112 probed addresses.
+open_questions: []
+resolved_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register)?
+  answer: 'CTRL: offset 0x00, WO, reset 0: [0] write 1 to start a scan; reads return
+    0
+
+    STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE; [31:2] 0
+
+    COUNT: offset 0x02, RO, reset 0: [7:0] addresses that answered in this scan; [31:8]
+    0
+
+    LOWEST: offset 0x03, RO, reset 255: [7:0] lowest address that answered, 0xFF if
+    none (yet); [31:8] 0
+
+    MAP0: offset 0x04, RO, reset 0: bit i = address i answered (addresses 0x00-0x1F)
+
+    MAP1: offset 0x05, RO, reset 0: bit i = address 0x20 + i answered
+
+    MAP2: offset 0x06, RO, reset 0: bit i = address 0x40 + i answered
+
+    MAP3: offset 0x07, RO, reset 0: bit i = address 0x60 + i answered
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x08-0x7F read 0; writes to them and to RO registers are ignored'
+  status: answered
+  by: oracle
+  default_reason: The request names results and the test shell but no offsets.
+  risk: high
+- question: Which reset is used and what does it clear?
+  answer: 'CPU_RESETN is the reset (port C12, active low, asynchronous button, synchronised,
+    asserts at once and releases on the clock). Its effect: no scan running; MAP0-MAP3,
+    COUNT, DONE = 0; LOWEST = 0xFF; both lines released. The proposed default is wrong
+    on two points: the reset is asynchronous (synchronised), not synchronous, and
+    the spec does not list BUSY among the cleared items (it says no scan is running,
+    which implies BUSY is 0, but BUSY is not named explicitly).'
+  status: answered
+  by: oracle
+  default_reason: The request names CPU_RESETN but not its effect.
+  risk: high
+- question: Top module name and file names?
+  answer: Top t2_i2c_scanner_top as given; sources in rtl/t2_i2c_scanner_top.sv plus
+    rtl/i2c_scan_core.sv.
+  status: defaulted
+  by: oracle
+  default_reason: File names are not given.
+  risk: low
+- question: What does LOWEST read when no device answered?
+  answer: LOWEST reads 0xFF when no device has answered. The proposed default of 0x00
+    is incorrect.
+  status: answered
+  by: oracle
+  default_reason: Address 0 is never probed so it is unambiguous.
+  risk: medium
+- question: How is a scan started when one is already running?
+  answer: A write to CTRL with bit 0 = 1 while BUSY = 0 starts a scan. Writes while
+    BUSY = 1 are ignored. The proposed default is consistent with this.
+  status: answered
+  by: oracle
+  default_reason: Request does not say.
+  risk: medium
+- question: How long may a slave stretch SCL before the scanner gives up?
+  answer: 'No limit: the scanner waits until the slave releases SCL.'
+  status: defaulted
+  by: oracle
+  default_reason: The request gives no longest wait.
+  risk: high
+- question: What if SDA is held low before a START (bus stuck)?
+  answer: 'No special handling: probes proceed and every address reads as ACK if SDA
+    stays low; no limit or recovery.'
+  status: defaulted
+  by: oracle
+  default_reason: The request gives no recovery rule.
+  risk: medium
+- question: How do the LEDs show the count?
+  answer: LED[15:0] = COUNT (zero-extended), so the LEDs show the full COUNT value
+    across all 16 bits, not a 7-bit binary count with the other LEDs held at 0. The
+    proposed default is not what the specification says.
+  status: answered
+  by: oracle
+  default_reason: The request says only that LEDs show how many answered.
+  risk: medium
+- question: Does the LED display clear when a new scan starts?
+  answer: Yes. LED[15:0] is driven from COUNT, and starting a scan clears COUNT, so
+    the LEDs clear at scan start.
+  status: answered
+  by: oracle
+  default_reason: Request says a new scan starts from a clean map.
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

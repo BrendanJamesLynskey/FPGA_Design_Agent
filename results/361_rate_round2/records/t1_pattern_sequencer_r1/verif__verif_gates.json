@@ -1,0 +1,1089 @@
+{
+  "design": "t1_pattern_sequencer_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "t1_pattern_sequencer_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "27/27",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 95,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-09:hardware=pending",
+            "REQ-14:hardware=pending",
+            "REQ-30:hardware=pending",
+            "REQ-15:hardware=pending",
+            "REQ-17:hardware=pending",
+            "REQ-21:hardware=pending",
+            "REQ-32:hardware=pending",
+            "REQ-33:hardware=pending",
+            "REQ-22:hardware=pending",
+            "REQ-25:hardware=pending",
+            "REQ-29:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "The design holds 16 entries, each with a 16-bit PATTERN and an 8-bit DUR.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "Each entry is shown on LED for DUR x TICK_CYCLES clocks.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_playback_loop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "DUR = 0 shows the entry for 256 x TICK_CYCLES clocks.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_dur_zero_and_limits",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "A start command begins playback at entry 0.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_restart_and_stop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "A start command begins playback at entry 0.",
+      "method": "formal",
+      "artefact": "t1_pattern_sequencer_bench.test_restart_and_stop",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the start-at-entry-0 check is made by the model-compared directed and random simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "With ONESHOT = 0 playback returns to entry 0 after entry LENGTH-1.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_playback_loop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "With ONESHOT = 1 playback stops on entry LENGTH-1.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_oneshot_done",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "With ONESHOT = 1 STATUS bit 2 DONE reads 1 after the last entry has been shown.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_oneshot_done",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "BTNC is debounced for DEBOUNCE_CYCLES clocks before it is accepted.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_debounce",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "Each debounced BTNC press toggles PAUSED while RUN = 1.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_pause_resume",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "Each debounced BTNC press toggles PAUSED while RUN = 1.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "A debounced BTNC press while RUN = 0 leaves PAUSED unchanged.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_button_stopped_or_done",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "While PAUSED = 1 the tick counter holds its value.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_pause_resume",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "While PAUSED = 1 the tick counter holds its value.",
+      "method": "formal",
+      "artefact": "t1_pattern_sequencer_bench.test_pause_resume",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the tick counter holding while paused is checked by exact step-time arithmetic in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "While PAUSED = 1 the prescaler holds its value.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_pause_resume",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-35",
+      "text": "While PAUSED = 1 the prescaler holds its value.",
+      "method": "formal",
+      "artefact": "t1_pattern_sequencer_bench.test_pause_resume",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the prescaler holding while paused is checked by pausing at four prescaler phases in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "A pause adds exactly the clocks between the two presses to the step time.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_pause_resume",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "A write to the PATTERN of the playing entry changes LED within 2 clocks.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_pattern_write_live",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "CPU_RESETN low sets RUN, PAUSED, DONE, ONESHOT, INDEX and LOOPS to 0.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "CPU_RESETN low sets RUN, PAUSED, DONE, ONESHOT, INDEX and LOOPS to 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "CPU_RESETN low sets LENGTH to 4.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "CPU_RESETN low sets LENGTH to 4.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "LED is 0 after reset.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "LED is 0 after reset.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "The 16 entries are not changed by reset.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-36",
+      "text": "The 16 entries power up as 0.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_powerup_defaults",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "Registers are accessed over the USB-UART shell at 115200 baud at the offsets of the register map.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "Registers are accessed over the USB-UART shell at 115200 baud at the offsets of the register map.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "A write of 0 or 17..31 to LENGTH is ignored.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_length_rules",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "Offsets 0x05-0x0F read 0.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "Offsets 0x20-0x7F read 0.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-37",
+      "text": "Writes to offsets 0x05-0x0F are ignored.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-38",
+      "text": "Writes to offsets 0x20-0x7F are ignored.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "Writes to RO registers are ignored.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "STATUS bit 0 reads RUN.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_playback_loop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "STATUS bit 0 reads RUN.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "STATUS bit 1 reads PAUSED.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_pause_resume",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "STATUS bit 1 reads PAUSED.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "STATUS bit 2 reads DONE.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_oneshot_done",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "STATUS bit 2 reads DONE.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "INDEX reads the entry playing, or the last one played when DONE or stopped.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_restart_and_stop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "INDEX reads the entry playing, or the last one played when DONE or stopped.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "LOOPS is a 16-bit count of completed passes.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_loops_wrap",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "LOOPS wraps from 65535 to 0.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_loops_wrap",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "LOOPS wraps from 65535 to 0.",
+      "method": "formal",
+      "artefact": "t1_pattern_sequencer_bench.test_loops_wrap",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the 65535 to 0 wrap is run in simulation with TICK_CYCLES 3 (about 200000 clocks).): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "The design ID reads the ASCII string PSEQ.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_design_id",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "The design ID reads the ASCII string PSEQ.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "The top module is named t1_pattern_sequencer_top.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "The top module has the parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, DEBOUNCE_CYCLES and TICK_CYCLES.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "The design meets timing at 100 MHz on CLK100MHZ.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "When DONE = 1 LED shows the PATTERN of the last entry.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_oneshot_done",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "When RUN = 0 and DONE = 0 LED is 0.",
+      "method": "simulation",
+      "artefact": "t1_pattern_sequencer_bench.test_restart_and_stop",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "When RUN = 0 and DONE = 0 LED is 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.steps[0]",
+          "registers.map.ENTRY0"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_powerup_defaults",
+          "t1_pattern_sequencer_bench.test_register_map",
+          "t1_pattern_sequencer_bench.test_playback_loop",
+          "t1_pattern_sequencer_bench.test_length_rules"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.playback[0]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_playback_loop",
+          "t1_pattern_sequencer_bench.test_dur_zero_and_limits",
+          "t1_pattern_sequencer_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.steps[1]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_dur_zero_and_limits"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.playback[2]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_restart_and_stop",
+          "t1_pattern_sequencer_bench.test_oneshot_done",
+          "t1_pattern_sequencer_bench.test_playback_loop"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.playback[1]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_playback_loop",
+          "t1_pattern_sequencer_bench.test_length_rules",
+          "t1_pattern_sequencer_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.playback[1]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_oneshot_done",
+          "t1_pattern_sequencer_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.playback[1]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_oneshot_done",
+          "t1_pattern_sequencer_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.pause[0]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_debounce",
+          "t1_pattern_sequencer_bench.test_pause_resume"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.pause[0]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_pause_resume",
+          "t1_pattern_sequencer_bench.test_debounce",
+          "t1_pattern_sequencer_bench.test_button_stopped_or_done",
+          "t1_pattern_sequencer_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.pause[1]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_button_stopped_or_done"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.pause[2]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_pause_resume"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-35",
+        "spec": [
+          "behaviour.pause[2]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_pause_resume"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "behaviour.pause[2]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_pause_resume"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.playback[7]",
+          "timing.latency.pattern_write_to_LED"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_pattern_write_live",
+          "t1_pattern_sequencer_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_powerup_defaults",
+          "t1_pattern_sequencer_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "reset",
+          "registers.map.LENGTH"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_powerup_defaults",
+          "t1_pattern_sequencer_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_powerup_defaults",
+          "t1_pattern_sequencer_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "reset",
+          "registers.map.ENTRY0"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-36",
+        "spec": [
+          "registers.map.ENTRY0"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_powerup_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "behaviour.shell[0]",
+          "registers.map.CTRL"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_register_map",
+          "t1_pattern_sequencer_bench.test_playback_loop",
+          "t1_pattern_sequencer_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "behaviour.steps[2]",
+          "registers.map.LENGTH"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_length_rules",
+          "t1_pattern_sequencer_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "behaviour.shell[3]",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_register_map",
+          "t1_pattern_sequencer_bench.test_powerup_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [
+          "behaviour.shell[3]",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-37",
+        "spec": [
+          "behaviour.shell[3]",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-38",
+        "spec": [
+          "behaviour.shell[3]",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "behaviour.shell[3]",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "behaviour.shell[1]",
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_playback_loop",
+          "t1_pattern_sequencer_bench.test_register_map",
+          "t1_pattern_sequencer_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [
+          "behaviour.shell[1]",
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_pause_resume",
+          "t1_pattern_sequencer_bench.test_debounce",
+          "t1_pattern_sequencer_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-33",
+        "spec": [
+          "behaviour.shell[1]",
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_oneshot_done",
+          "t1_pattern_sequencer_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "behaviour.playback[3]",
+          "behaviour.shell[1]",
+          "registers.map.INDEX"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_restart_and_stop",
+          "t1_pattern_sequencer_bench.test_oneshot_done",
+          "t1_pattern_sequencer_bench.test_playback_loop"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.playback[4]",
+          "behaviour.shell[1]",
+          "registers.map.LOOPS"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_playback_loop",
+          "t1_pattern_sequencer_bench.test_restart_and_stop",
+          "t1_pattern_sequencer_bench.test_loops_wrap"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "behaviour.playback[4]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_loops_wrap"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [
+          "behaviour.shell[2]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_design_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_top_interface"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-34",
+        "spec": [],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_top_interface"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_top_interface"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "behaviour.playback[5]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_oneshot_done"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [
+          "behaviour.playback[3]",
+          "behaviour.playback[6]"
+        ],
+        "tests": [
+          "t1_pattern_sequencer_bench.test_restart_and_stop",
+          "t1_pattern_sequencer_bench.test_powerup_defaults",
+          "t1_pattern_sequencer_bench.test_reset_behaviour"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}
