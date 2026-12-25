@@ -148,7 +148,7 @@ def run_progress(runs_dir: Path, run_id: str, tail: int = 40, now: float | None 
     else:
         status = "idle"
     tail_rows = []
-    for a in audit[-max(1, min(tail, 200)):]:
+    for a in [x for x in audit if x.get("tool")][-max(1, min(tail, 200)):]:      # brief 388: access rows name no tool (they showed as "None")
         first = str(a.get("result_summary") or "").strip().splitlines()
         tail_rows.append({"t": _num(a.get("t")), "tool": str(a.get("tool"))[:40], "stage": a.get("stage") if isinstance(a.get("stage"), str) else None,
                           "ok": a.get("ok") if isinstance(a.get("ok"), bool) else None, "refused": a.get("refused") if isinstance(a.get("refused"), bool) else None,

@@ -217,6 +217,7 @@ def safe_point(rt: Any, state: dict, advance: Any) -> dict[str, Any]:
             _event(rt, "request", names[n], request=r["id"], what="pause", outcome="applied")
         from langgraph.types import interrupt
         interrupt({"kind": "paused", "reason": "user request", "id": r["id"], "stage": n, "stage_name": names[n], "resume": f"python -m agent resume {rt.run_id} --reply '{{\"resume\": true}}'"})
+        (run_dir / "pending.json").unlink(missing_ok=True)        # brief 388: the pause is over now, not when the process ends (the pages read this file)
         _append(run_dir, {"event": "done", "id": r["id"], "reason": "resumed"})
         _event(rt, "request", names[n], request=r["id"], what="pause", outcome="done")
         rs = load(run_dir)
