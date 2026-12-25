@@ -26,8 +26,11 @@ UNCHARGED_IN_A_ROW = 2
 
 _CRASH = re.compile(r"Segmentation fault|Abnormal program termination|\bout of memory\b|core dumped")
 _NOT_RUN = re.compile(r"^[\w ]+(?:\([^)]*\))?: did not run\b")
-#: gate lines that only follow from a simulation that did not finish or did not build
-_FOLLOWS_SIM = re.compile(r"^(?:simulate\b|V\d |customer requirement .*did not pass|requirement [\w-]+)")
+#: the simulation gate's own lines
+_SIM_LINE = re.compile(r"^simulate\b")
+#: the verification check that lists the failing tests of the run's results, as ``repair.verif_failures`` writes it, and the check that only points to it
+_FAILING = re.compile(r"^(V\d) failing_tests: \[(\d+)\] (.*) \(need \[\]\)$")
+_POINTS_AT_FAILING = re.compile(r"^(V\d) assertions_bound_zero_failures: a test failed in some seed: see failing_tests ")
 
 
 def on(name: str) -> bool:
@@ -45,6 +48,30 @@ def too_slow(sim: dict[str, Any] | None) -> bool:
     return cut.get("reason") == "cap" and not cut.get("failed") and not hung(cut)
 
 
+def failed_in(sim: dict[str, Any]) -> set[str]:
+    """The tests the simulation step itself recorded as failed: before a cut, in the log, or as the first failure."""
+    from flow.sim_watchdog import failed_tests
+    named = [*((sim.get("cut") or {}).get("failed") or []), *failed_tests(str(sim.get("text") or ""))[0], (sim.get("first_failure") or {}).get("test")]
+    return {str(t) for t in named if t}
+
+
+def following(fails: list[str], sim: dict[str, Any], crashed: bool = False) -> set[str]:
+    """The lines of a failed visit that code can show follow from its simulation and cite nothing else: the gate's own, a list of failing tests that
+    names only tests the simulation recorded as failed, and the check that only points to that list. Every other line stays: a requirement line names
+    a method and no run, and nothing is shown to follow from a simulator that crashed."""
+    out = {x for x in fails if _SIM_LINE.match(x)}
+    if crashed:
+        return out
+    failed, stages = failed_in(sim), set()
+    for x in fails:
+        if m := _FAILING.match(x):
+            listed = [re.fullmatch(r"seed\d+:(.+)", t) for t in m.group(3).split(", ")]
+            if len(listed) == int(m.group(2)) and all(t and t.group(1) in failed for t in listed):
+                out.add(x)
+                stages.add(m.group(1))
+    return out | {x for x in fails if (m := _POINTS_AT_FAILING.match(x)) and m.group(1) in stages}
+
+
 def sim_reason(sim: dict[str, Any] | None) -> dict[str, Any] | None:
     """The typed reason of a failed stage-2 simulation, from what the simulation step itself recorded; None when it passed."""
     if not sim or sim.get("ok") or not on("FDA_SIM_REASONS"):
@@ -57,7 +84,7 @@ def sim_reason(sim: dict[str, Any] | None) -> dict[str, Any] | None:
                       limit_s=cut.get("limit_s"))
     if sim.get("kind") == "time_limit":
         return reason("missing_evidence", "the second simulator finished no seed in its time limit", "simulate: cross-check time limit")
-    if _CRASH.search(str(sim.get("text") or "")) and not (sim.get("first_failure") or {}).get("test"):
+    if _CRASH.search(str(sim.get("text") or "")) and not failed_in(sim):
         return reason("tool_infrastructure", "the simulator itself failed", "simulate: tool crash")
     ff = sim.get("first_failure") or {}
     return reason("unknown", "a simulation failed; the design, the model or the bench may be wrong", "simulate", test=ff.get("test"))
@@ -65,15 +92,18 @@ def sim_reason(sim: dict[str, Any] | None) -> dict[str, Any] | None:
 
 def visit_reasons(fails: list[str], evidence: dict[str, Any]) -> list[dict[str, Any]]:
     """The typed reasons of one failed visit, or none (then ``failure_kind`` reads the gate lines). When the simulation step gives one, the
-    lines that only follow from it are left out and every other failing line keeps the kind the line rules give it."""
-    got = sim_reason((evidence or {}).get("simulate"))
+    lines shown to follow from it (:func:`following`) are left out and every other failing line keeps the kind the line rules give it, so that a
+    visit with anything else beside the simulation is mixed, and charged."""
+    sim = (evidence or {}).get("simulate")
+    got = sim_reason(sim)
     if got is None:
         return []
     out = [got]
+    dropped = following(fails, sim, crashed=got["kind"] == "tool_infrastructure")
     for x in fails:
-        if not _FOLLOWS_SIM.match(x):
+        if x not in dropped:
             kind, rule = FK.line_kind(x, fails)
-            out.append(reason(kind, "", f"gate line: {rule}"))
+            out.append(reason(kind, "", f"gate line: {rule} {FK.code(x)}"))        # identifiers only: two different gaps are not the same place
     return out
 
 

@@ -273,3 +273,53 @@ def test_the_ledger_knows_a_visit_by_its_place_when_its_number_repeats():
         return {"visit": visit, "sig": sig, "gates": ["simulate"], "roles": ["rtl"], "finding": sig}
     text = fb.ledger_text([e("a", 1), e("b", 1), e("c", 2)])          # the first was not charged
     assert "visit 1 (first attempt)" in text and "visit 2 (repair before it changed no file)" in text and text.count("first attempt") == 1
+
+
+# -- what stands beside a failed simulation is dropped only when it is shown to follow from it --------------------------------------------
+
+CRASH = {"ok": False, "text": "Segmentation fault (core dumped)", "first_failure": None}
+REQ_LINE = "customer requirement REQ-07 (CUST-02): test did not pass (fail)"
+V_LINE = "V0 model_present: False (need True)"
+LINT_LINE = "lint not passing"
+
+
+def charged(rt, sim, fails):
+    reasons = visit_cost.visit_reasons(fails, ev(sim))
+    state = {"run_id": rt.run_id, "stage": 2, "visits": {"2": 1}, "routes": [], "fails": fails, "history": [entry(2, 1, fails, reasons=reasons)]}
+    return gr._advance_core(rt, 2, state)["visits"].get("2", 0) == 1, reasons
+
+
+@pytest.mark.parametrize("beside", [REQ_LINE, V_LINE, LINT_LINE])
+def test_a_crash_with_an_independent_fault_beside_it_is_charged(rt, beside):
+    was, reasons = charged(rt, CRASH, ["simulate not passing", beside])
+    assert was and len(reasons) == 2
+
+
+def test_twin_a_crash_alone_is_not_charged(rt):
+    was, reasons = charged(rt, CRASH, ["simulate not passing"])
+    assert not was and [r["kind"] for r in reasons] == ["tool_infrastructure"]
+
+
+def test_a_crash_after_a_test_had_failed_is_not_a_fault_of_the_tool_alone(rt):
+    crash = {**CRASH, "text": "  5.00ns WARNING  cocotb.regression  b.test_one failed\nSegmentation fault"}
+    assert charged(rt, crash, ["simulate not passing"])[0]
+
+
+def failing_line(*names):
+    return f"V2 failing_tests: [{len(names)}] " + ", ".join(f"seed1:{n}" for n in names) + " (need [])"
+
+
+POINTS = "V2 assertions_bound_zero_failures: a test failed in some seed: see failing_tests [value [0] , need bound in the run; no failure]"
+TWO_FAILED = {"ok": False, "first_failure": {"test": "b.test_one"}, "cut": {"reason": "cap", "failed": ["b.test_one", "b.test_two"]}, "text": "f"}
+
+
+@pytest.mark.parametrize("line", [failing_line("b.test_one", "b.test_other"), "V2 failing_tests: [3] seed1:b.test_one (need [])",
+                                  "V2 failing_tests: [1] bench:skip=True (need [])", "V2 planned_tests_missing: [1] seed1:b.test_two (need [])", REQ_LINE])
+def test_a_line_that_is_not_shown_to_follow_stays(line):
+    assert len(visit_cost.visit_reasons(["simulate not passing", line], ev(TWO_FAILED))) == 2
+
+
+def test_twin_the_lines_that_cite_only_this_run_are_dropped():
+    fails = ["simulate not passing", failing_line("b.test_one", "b.test_two"), POINTS]
+    assert [r["place"] for r in visit_cost.visit_reasons(fails, ev(TWO_FAILED))] == ["simulate"]
+    assert len(visit_cost.visit_reasons(["simulate not passing", POINTS], ev(TWO_FAILED))) == 2     # nothing to point to: it stays

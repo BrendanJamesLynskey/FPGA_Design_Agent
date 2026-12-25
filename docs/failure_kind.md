@@ -57,10 +57,15 @@ The failure is sorted before the visit is charged (`agent/graph/visit_cost.py`).
 
 The history row records `cost` (`kind`, `charged`).
 
+Beside a failed simulation, a failing line is left out of the sort only when code can show that it follows from that simulation and cites nothing
+else: the simulation gate's own line, a `failing_tests` list naming only tests the simulation recorded as failed, and the check that only points to
+that list. Requirement lines and every other gate line stay, so the visit is mixed and charged. Nothing is shown to follow from a crashed simulator.
+
 Typed reasons of the simulation (`FDA_SIM_REASONS`): a bench that passes a parameter the top does not have (and that neither `spec.md` nor
 `architecture.yaml` names) is `agent_bench` and goes to the bench's writer, not to the firmware role; a simulation cut at its time limit with no
 test failed is `missing_evidence` for the bench's writer; a cut after failures tells the bench's writer the limit and the failed tests as well
-as whoever owns the failure; a simulator crash with no test named is `tool_infrastructure`.
+as whoever owns the failure; a simulator crash with no test named is `tool_infrastructure` (in a pytest log the wrapper test is usually named, and the visit is then
+`unknown` and charged).
 
 A stop on the visit limit no longer names a gate that has passed since (`FDA_STOP_OPEN_ONLY`).
 
