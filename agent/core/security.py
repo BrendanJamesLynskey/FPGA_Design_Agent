@@ -115,7 +115,7 @@ class PathJail:
 
     #: first components of the design's own layout; '/<one of these>/...' is the Deep Agents virtual style
     VIRTUAL_TOPS = ("spec.md", "spec.yaml", "model.py", "tests", "verif", "rtl", "lint", "build.yaml", "design.xdc", "design.sdc",
-                    "probes.yaml", "data", "ARCHITECTURE.md", "BRINGUP.md", "hw_checks.py", "BUILD_NOTE.md")
+                    "probes.yaml", "data", "ARCHITECTURE.md", "BRINGUP.md", "hw_checks.py", "BUILD_NOTE.md", "fw")
 
     def canonical(self, rel: str) -> str:
         """ONE path convention for every harness (05c follow-up): tool paths are relative to the design directory.

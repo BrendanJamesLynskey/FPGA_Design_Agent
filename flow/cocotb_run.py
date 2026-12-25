@@ -18,7 +18,7 @@ from pathlib import Path
 
 from cocotb_tools.runner import get_results, get_runner
 
-from flow import cdc_inject, fsm_coverage, srcorder, vhdl
+from flow import cdc_inject, contracts, fsm_coverage, srcorder, vhdl
 
 ROOT = Path(__file__).resolve().parents[1]
 SHELL_RTL = sorted((ROOT / "shell" / "rtl").glob("*.sv"))
@@ -185,6 +185,8 @@ def run(name: str, toplevel: str, sources: list[Path], test_module: str, test_di
         coverage = os.environ.get("FDA_COVERAGE") == "1"
     sources = swap_mutant_sources(sources)
     design = srcorder.design_of(test_dir)
+    from flow.softcpu.agent import sim_sources           # brief 337B2: a soft-processor design is simulated with the behavioural model
+    sources = list(sources) + [f for f in sim_sources(design) if f not in sources]
     if any(vhdl.is_vhdl(s) for s in sources):            # brief 55: VHDL sources (GHDL natively, or a GHDL netlist)
         return _run_vhdl(name, toplevel, sources, test_module, test_dir, parameters, testcase, seed, build_root,
                          extra_env, coverage, simname, design)
@@ -219,6 +221,10 @@ def run(name: str, toplevel: str, sources: list[Path], test_module: str, test_di
                 dsrc.write_text(dump)
                 sources = list(sources) + [dsrc]
                 args += ["-s", "fsm_trace_dump"]
+    mon, roots, expect = contracts.monitor_sources(design, toplevel, simname, (build_root or SIM_ROOT) / f"{name}_hier")    # brief 382
+    sources = list(sources) + mon                                        # nothing for a design without --hier on
+    for r in roots:
+        args += ["-s", r]
     args += [f"-I{d}" for d in sorted({str(Path(s).parent) for s in sources})]     # `include "x.svh" next to a source
     sim.build(sources=[str(s) for s in sources], hdl_toplevel=toplevel, parameters=parameters or {},
               build_dir=build_dir, timescale=("1ns", "1ps"), always=True, build_args=args)
@@ -247,16 +253,37 @@ def run(name: str, toplevel: str, sources: list[Path], test_module: str, test_di
         if lockstep:
             raise LockstepDone() from None
         collect_results(build_dir, seed)         # a failing run is evidence too: the gate reads the failures
+        broke = _contract_lines(design, toplevel, simname, expect, build_dir / "sim.log")
         # cocotb's runner exits with only "Failed n of m tests"; the failing assertions and tracebacks are in the
         # simulator log, which lives in a scratch directory the caller never sees. Say what they are.
         raise AssertionError(f"{name}: the cocotb run failed. From {build_dir / 'sim.log'}:\n"
-                             + failure_excerpt(build_dir / "sim.log")) from None
+                             + "".join(x + "\n" for x in broke) + failure_excerpt(build_dir / "sim.log")) from None
     if lockstep:
         raise LockstepDone()
     collect_results(build_dir, seed)
+    broke = _contract_lines(design, toplevel, simname, expect, build_dir / "sim.log")
     n_tests, n_fail = get_results(results)
     assert n_tests > 0, f"{name}: no cocotb tests ran"
     assert n_fail == 0, f"{name}: {n_fail} of {n_tests} cocotb tests failed (see {build_dir / 'sim.log'})"
+    assert not broke, f"{name}: every test passed but an interface contract was broken:\n" + "\n".join(broke)
+
+
+def _contract_lines(design: Path, toplevel: str, simulator: str, expect: list[str], log: Path) -> list[str]:
+    """Brief 382: the violation lines of the contract monitors in a finished run, recorded in ``<design>/build/hier/monitor_log.jsonl``
+    with which monitors printed their ``on`` line (a monitor that did not attach watched nothing, which counts as broken)."""
+    if not expect:
+        return []
+    try:
+        text = log.read_text(errors="replace")
+    except OSError:
+        return []                                                   # the build failed: the run's own failure says so
+    missing = [e for e in expect if e not in text]
+    found = contracts.violations(text)
+    with (Path(design) / contracts.MARKER.parent / "monitor_log.jsonl").open("a") as fh:
+        fh.write(json.dumps({"toplevel": toplevel, "simulator": simulator, "monitors": len(expect), "missing": missing,
+                             "violations": found}) + "\n")
+    lines = list(dict.fromkeys(x[x.index("FDA_CONTRACT"):] for x in text.splitlines() if "FDA_CONTRACT error:" in x))
+    return lines + [f"FDA_CONTRACT error: monitor did not attach: {e}" for e in missing]
 
 
 def _run_vhdl(name: str, toplevel: str, sources: list[Path], test_module: str, test_dir: Path,

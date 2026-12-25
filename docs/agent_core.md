@@ -55,7 +55,8 @@ there. Verilator has still passed that seed. The limit is wall time, so a slower
 | Rule | Enforced by | Tests |
 |---|---|---|
 | Files only inside the design directory; `..`, absolute paths, `~` and symlinks resolved first; `build/` and hidden names not writable | `PathJail` | `test_security.py::test_jail_*` |
-| The agent never sends Tcl or shell: tools build fixed argv; schemas are strict; `build.yaml` values that reach Tcl (top, part, generics, source and constraint paths) are validated; `design.xdc` commands must be in an allow-list (`FDA-CON-6`) | `validate_args`, `load_build_cfg`, `check_xdc_safety` | `test_tools.py::test_build_refuses_*`, `test_xdc_allow_list_*`, `test_334_blockers.py` (the `-source` option of `create_generated_clock`, the UG949 clock-mux template, is not the Tcl command `source`; every other use of `source`, `exec`, `eval` stays refused) |
+| Deep Agents roles that work on the real design folder: the harness's own `write_file`, `edit_file` and `delete` obey the role's write rules; `delete` takes single files only, never a folder (brief 377) | `_jail_backend` in `agent/graph/run.py` | `test_377_delete_jail.py` |
+| The agent never sends Tcl or shell: tools build fixed argv; schemas are strict; `build.yaml` values that reach Tcl (top, part, generics, source and constraint paths) are validated; `design.xdc` commands must be in an allow-list (`FDA-CON-6`; `#` is a comment only where Tcl reads one, at the start of a command) | `validate_args`, `load_build_cfg`, `check_xdc_safety` | `test_tools.py::test_build_refuses_*`, `test_xdc_allow_list_*`, `test_334_blockers.py` (the `-source` option of `create_generated_clock`, the UG949 clock-mux template, is not the Tcl command `source`; every other use of `source`, `exec`, `eval` stays refused) |
 | Calls out of the simulator in agent-written files (`$system`, `subprocess`, sockets, `eval`...) are refused before a simulation or build | `scan_sources` | `test_source_scan_*` |
 | Hardware: the stage must be `configuration-and-debug`; `power_ok` for the recorded power source must pass for every bitstream involved; no serial or device argument exists (the cable serial comes from the local board file); SRAM only, flash and configuration memory refused; a per-session action budget (`program` costs 1, `bringup` 2, `debug_capture` 1; default 6) | `_hw_common`, `HardwarePolicy`, `flow/program.py` | `test_tools.py::test_program_*`, `test_hardware_*`, `test_redteam.py` |
 | No key, token or cable serial in model context, trace or audit log | `redact` (applied to every result, argument, audit and trace record) | `test_security.py::test_redaction`, `test_secrets_never_reach_*`, `test_cable_serial_*` |
@@ -118,18 +119,28 @@ path: [~/.local/opt/verilator-5048/root/usr/share/verilator/bin]
 env: {VERILATOR_ROOT: ~/.local/opt/verilator-5048/root/usr/share/verilator}
 ```
 
-**Isolation for agent-written test code (05b; owner decision 2026-11-01).** `agent.core.runner.ContainerRunner`
-runs `simulate` (the agent's cocotb benches) in a Docker container from `agent/container/Dockerfile`
+**Isolation for agent-written code (05b; owner decision 2026-11-01; widened 2026-12).** `agent.core.runner.ContainerRunner`
+runs every tool that starts on files a model wrote and can run in the image (`simulate`, `lint`, `formal`, the standards
+checks, spec tests, CDC injection) in a Docker container from `agent/container/Dockerfile`, both for the harness's own
+runs and in the Claude Code arm's tool server. Before this the tool server ran a model's simulations on the host; no sign
+of use was found in the 64 records audited. A run without the image stops with a message;
+`FDA_ALLOW_HOST_SANDBOX=1` chooses the host and the run's record says so. A `formal` run mounts the OSS CAD Suite
+read-only. Vivado and Quartus builds, and the Yosys portability checks, run on the host: for those the only guard is the
+static one in `flow/design_guard.py` (HDL sources only; no include, string or link that names a file outside the
+design), which does not see a path built from parts at elaboration. So a run also refuses to start in a tree that holds
+its task's graded folders (`--graded-path` adds folders; `FDA_ALLOW_GRADED_IN_TREE=1` accepts it, and the record says
+so). The container:
 (`docker build -t fda-sim:2 agent/container`; Ubuntu 24.04, Python 3.12, cocotb 2.0.1, Icarus 12.0, Verilator 5.048 built from the pinned tag in a first stage): `--network none`,
 `--cap-drop ALL`, `no-new-privileges`, read-only root, the host uid (not root), memory and pid limits. Mounts: the
-design directory read-write; the repo's own `flow/`, `shell/` and `designs/__init__.py` read-only (the benches import
+design directory read-write; the repo's own `flow/`, `shell/`, `boards/` and `designs/__init__.py` read-only (the tools read
 them); tmpfs for the repo `build/` scratch and `/tmp`. No home directory, keys or other designs. Engine: Docker 29
 through the docker group. That daemon runs as root (it is not rootless Docker) but the container process is
 unprivileged; podman is not installed. `hw_checks.py` runs inside `flow/bringup.py` on the host, because it needs the
 UART and Vivado, so it is **not** containerised: any run that would program the board pauses for a review approval
 first (see the agent's review gate). **Verilator and mutation in the sandbox (05m).** `fda-sim:2` carries Verilator 5.048 (the host's version; Ubuntu's apt
 5.020 is too old for cocotb 2). `available_sims()` offers Verilator when the image has it (probed once per process) or,
-with no image, when the host has it; model code never runs on the host while an image exists. `flow/mutate.py --generic`
+with no image, when the host has it.
+`flow/mutate.py --generic`
 runs its baseline, every mutant (mutated copies under `<design>/build/mutants`, inside the design mount) and the compile
 check through the same `ContainerRunner` (`--sandbox auto|container|host`; the `mutate` tool passes the session's own).
 A timed-out container is removed by name (`docker rm -f`). Container limits: `--memory 3g`, `build` tmpfs 1g, `/tmp` 512m (unchanged: the T1 Verilator coverage run peaked at 0.8 GiB and 13 MB of tmpfs).

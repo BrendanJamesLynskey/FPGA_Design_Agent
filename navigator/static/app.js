@@ -1,6 +1,6 @@
 "use strict";
 (function () {
-  var PAGES = [["project", "Project"], ["timing", "Timing"], ["runs", "Runs"], ["live", "Live"], ["start", "Start"], ["permissions", "Permissions"], ["examples", "Examples"], ["board", "Board"], ["measure", "Measurements"], ["trace", "Traceability"], ["health", "Health"], ["models", "Models"]];
+  var PAGES = [["request", "Your request"], ["result", "Result"], ["project", "Project"], ["timing", "Timing"], ["runs", "Runs"], ["live", "Live"], ["start", "Start"], ["permissions", "Permissions"], ["examples", "Examples"], ["board", "Board"], ["measure", "Measurements"], ["trace", "Traceability"], ["health", "Health"], ["models", "Models"]];
   var main = document.getElementById("main");
   var state = { theme: "dark", scope: {}, request: "", project: null, measureTab: "eye", capA: null, capB: null, session: 0, lastFocus: null };
 
@@ -493,37 +493,69 @@
       h("h3", { class: "mt2" }, "Gate results"),
       p.gates.length ? table(["stage", "design", "build", "verdict", "numbers", "failing"], p.gates.slice().reverse().map(function (g) {
         return [g.stage || "", g.design, g.variant, stat(g.verdict === "PASS" ? "ok" : "fail"), g.numbers, g.failing.join("; ") || (Object.keys(g.stages).length ? "none" : "")]; })) : h("p", { class: "mute" }, "No gates call yet."),
-      h("h3", { class: "mt2" }, "Audit log, last " + p.audit_tail.length + " of " + p.audit_rows),
+      h("h3", { class: "mt2" }, "Audit log, the last " + p.audit_tail.length + " tool calls"),
       p.audit_tail.length ? table(["tool", "stage", "ok", "result"], p.audit_tail.slice().reverse().map(function (a) { return [a.tool, a.stage || "", a.refused ? "refused" : a.ok === null ? "" : a.ok ? "ok" : "failed", a.line]; })) : h("p", { class: "mute" }, "The audit log has no rows yet."),
       h("p", { class: "src" }, "read from " + p.source.dir + " (" + p.source.files.join(", ") + "); nothing is written"));
   }
   /* ---------- stage 3: plain-words status, requests, questions, console (brief 182) ---------- */
   function statusPanel(box, s) {
-    box.textContent = "";
-    var rows = [["Verification profile", s.profile ? s.profile.profile + (Object.keys(s.profile.overrides).length ? " with overrides " + Object.keys(s.profile.overrides).map(function (k) { return k + "=" + s.profile.overrides[k].value; }).join(", ") : " (no overrides)") + ", set by " + s.profile.set_by : "not recorded (a run from before profiles)"], ["Done", s.done], ["Doing now", s.doing], ["Next", s.next], ["Blocked or waiting", s.blocked.length ? s.blocked.join("; ") : "nothing"], ["Cost", s.cost_line]];
-    add(box, [h("h3", null, "What is happening"),
+    /* the facts are redrawn every 5 s; a question and what you are typing into it stay until the question changes (brief 388) */
+    if (!box.firstChild) add(box, [h("div", null), h("div", null)]);
+    var facts = box.firstChild, ask = box.lastChild;
+    facts.textContent = "";
+    var rows = [["Verification profile", s.profile ? s.profile.profile + (Object.keys(s.profile.overrides).length ? " with overrides " + Object.keys(s.profile.overrides).map(function (k) { var o = s.profile.overrides[k]; return k + "=" + (o && typeof o === "object" ? o.value : o); }).join(", ") : " (no overrides)") + ", set by " + s.profile.set_by : "not recorded (a run from before profiles)"], ["Done", s.done], ["Doing now", s.doing], ["Next", s.next], ["Blocked or waiting", s.blocked.length ? s.blocked.join("; ") : "nothing"], ["Cost", s.cost_line]];
+    add(facts, [h("h3", null, "What is happening"),
       h("dl", null, rows.map(function (r) { return [h("dt", null, r[0]), h("dd", null, r[1])]; })),
       h("p", { class: "src" }, "Written from the run's records by code, not by a model. Sentence built " + age(Math.round(Math.max(0, Date.now() / 1000 - s.built_at))) + "; it changes when a stage ends or a request changes, and at least every " + s.refresh_min + " min.")]);
+    if (s.status === "finished") add(facts, h("p", null, h("a", { href: "#/result", on: { click: function () { state.resultRun = s.id; } } }, "See the result: what was built and what was checked")));
+    var key = s.pending ? s.id + " " + s.pending.kind + " " + (s.pending.qid || "") + " " + (s.pending.ask || "") + " " + s.pending.stage : "";
+    if (ask.getAttribute("data-key") === key) return;
+    ask.setAttribute("data-key", key); ask.textContent = "";
     if (s.pending && s.pending.kind === "permission") {
       var pout = h("div", { "aria-live": "polite" });
       function answerPerm(v) {
         if (!confirm((v === "allow" ? "Allow these actions and resume run " : "Deny these actions (the run stops) for run ") + s.id + "? " + (v === "allow" ? "It resumes with the usual guards (usage check and a heavy slot)." : ""))) return;
         post("/api/run/answer", { id: s.id, answer: v, confirm: "answer" }).then(function (j) { pout.textContent = j.ok ? (v === "allow" ? "Resumed: " : "Answered, the run stops: ") + j.id : "Not resumed: " + (j.refused || "refused"); });
       }
-      add(box, h("div", { class: "banner", id: "perm-question" }, h("strong", null, "The agent asks permission (mode " + (s.pending.mode || "?") + ", stage " + s.pending.stage + " " + (s.pending.stage_name || "") + "): "),
+      add(ask, h("div", { class: "banner", id: "perm-question" }, h("strong", null, "The agent asks permission (mode " + (s.pending.mode || "?") + ", stage " + s.pending.stage + " " + (s.pending.stage_name || "") + "): "),
         h("ul", null, (s.pending.actions || []).map(function (a) { return h("li", null, h("strong", null, a.label), " (", h("code", null, a.action), "). ", a.plain); })),
         h("p", { class: "mute" }, "Allow lets the run do these things for the rest of the run. Deny stops the run here, with the reason in its record. The answer is saved with the run, with the time."),
         h("div", { class: "toolbar" }, h("button", { type: "button", on: { click: function () { answerPerm("allow"); } } }, "Allow and resume"), h("button", { type: "button", on: { click: function () { answerPerm("deny"); } } }, "Deny"), pout)));
     }
     if (s.pending && s.pending.kind === "question") {
-      var inp = h("input", { type: "text", value: s.pending.default || "", "aria-label": "Your answer", class: "fullw" }), out = h("div", { "aria-live": "polite" });
-      add(box, h("div", { class: "banner" }, h("strong", null, "The agent asks: "), s.pending.ask, h("p", { class: "mute" }, "Default: " + (s.pending.default || "(none)") + (s.pending.why ? ". Why it asks: " + s.pending.why : "")), inp,
-        h("button", { type: "button", class: "mt", on: { click: function () {
-          if (!confirm("Answer and resume run " + s.id + "? It resumes with the usual guards (usage check and a heavy slot).")) return;
-          post("/api/run/answer", { id: s.id, answer: inp.value, confirm: "answer" }).then(function (j) { out.textContent = j.ok ? "Resumed: " + j.id : "Not resumed: " + (j.refused || "refused"); });
-        } } }, "Answer and resume"), out));
+      var p = s.pending, inp = h("textarea", { rows: 2, maxlength: 400, class: "fullw", "aria-label": "Your answer", placeholder: "Leave empty and use the proposed answer, or write your own" }), out = h("div", { "aria-live": "polite", id: "answer-out" });
+      var send = function (v) {
+        if (!v.trim()) { out.textContent = "Write an answer first, or use the proposed one."; return; }
+        out.textContent = "Sending";
+        useBtn.disabled = sendBtn.disabled = true;
+        post("/api/run/answer", { id: s.id, answer: v, confirm: "answer" }).then(function (j) {
+          if (j.queued) out.textContent = "Saved and queued: both heavy slots are busy (" + holdersText(j.holders) + "). The run carries on by itself when one is free; keep this Navigator running.";
+          else if (j.ok) out.textContent = "Sent. The run is carrying on; the next question, if there is one, appears here in a minute or so.";
+          else { out.textContent = "Not sent: " + (j.refused || "refused"); useBtn.disabled = sendBtn.disabled = false; }
+        }, function (e) { out.textContent = "Not sent: " + e.message; useBtn.disabled = sendBtn.disabled = false; });
+      };
+      var useBtn = h("button", { type: "button", id: "use-proposed", disabled: !p.default, on: { click: function () { send(p.default); } } }, "Use the proposed answer");
+      var sendBtn = h("button", { type: "button", id: "send-answer", on: { click: function () { send(inp.value); } } }, "Send my answer");
+      add(ask, h("div", { class: "banner", id: "question" }, h("p", { class: "flush" }, h("strong", null, "The agent has a question before it builds")), h("p", null, p.ask),
+        questionHint(p) ? h("p", { class: "mute" }, questionHint(p)) : null,
+        h("dl", null, h("dt", null, "proposed answer"), h("dd", null, p.default || "(none: you must write one)"), p.why ? [h("dt", null, "why it asks"), h("dd", null, p.why)] : null),
+        inp, h("div", { class: "toolbar mt" }, useBtn, sendBtn), out,
+        h("p", { class: "mute" }, "Nothing is running while it waits, so no time or budget is used up, and answering never waits for a machine slot. There may be a dozen or more questions, one at a time; the build takes a slot once they are settled. You can leave and come back.")));
+    }
+    if (s.pending && s.pending.kind === "paused") {
+      var cout = h("div", { "aria-live": "polite" });
+      add(ask, h("div", { class: "banner", id: "paused" }, h("p", { class: "flush" }, h("strong", null, s.pending.stage === 0 ? "Your questions are settled; the build has not started" : "Paused after stage " + s.pending.stage)),
+        h("p", null, "It normally starts by itself. If it is not in the queue above (the Navigator was restarted, or you paused it), press the button."),
+        h("button", { type: "button", id: "carry-on", on: { click: function () {
+          post("/api/run/answer", { id: s.id, answer: "resume", confirm: "answer" }).then(function (j) { cout.textContent = j.queued ? "Queued: " + holdersText(j.holders) : j.ok ? "Carrying on." : "Not started: " + (j.refused || "refused"); }, function (e) { cout.textContent = e.message; });
+        } } }, "Carry on"), cout));
     }
   }
+  function questionHint(p) {
+    if (/^(sim|formal|hardware|inspection|synthesis|timing)(\s*,\s*\w+)*$/i.test(p.default || "")) return "This asks how one requirement should be checked (sim: simulation; formal: mathematical proof). If you have no view, use the proposed answer.";
+    return "If you have no view, the proposed answer is a sensible choice; it is written down as an assumption and shown with the result.";
+  }
+  function holdersText(hs) { return (hs || []).map(function (x) { return x.who + ", until " + x.until; }).join("; ") || "no holder listed"; }
   function requestsPanel(runId) {
     var kind = h("select", { "aria-label": "Kind of request" }, h("option", { value: "design" }, "Design change (free text)"), h("option", { value: "pause" }, "Pause at the next safe point"),
       h("option", { value: "stop_after" }, "Stop after a stage"), h("option", { value: "abort" }, "Abort at the next safe point"));
@@ -671,7 +703,7 @@
     return { el: det, refresh: function () {} };
   }
   function pageLive() {
-    var root = h("div", null, h("h1", null, "Live"), loading()), sel = state.liveRun || null, detail = h("div", { "aria-live": "polite" }), statusBox = h("div", { class: "panel mt2" }), mapBox = h("div", { class: "mt2" }), panels = h("div", null), shown = null, parts = [], mapPanel = null;
+    var root = h("div", null, h("h1", null, "Live"), loading()), sel = state.liveRun || null, detail = h("div", { "aria-live": "polite" }), statusBox = h("div", { class: "panel mt2" }), mapBox = h("div", { class: "mt2" }), panels = h("div", null), shown = null, parts = [], mapPanel = null, holder = h("div", null);
     main.textContent = ""; main.appendChild(root);
     function loadDetail() {
       if (!sel) { detail.textContent = ""; statusBox.textContent = ""; panels.textContent = ""; mapBox.textContent = ""; if (mapPanel) mapPanel.destroy(); mapPanel = null; shown = null; return; }
@@ -685,14 +717,23 @@
         var list = h("div", null);
         add(list, [h("p", { class: "mute" }, "Every run directory in " + d.dir + ", whoever started it (this page or the command line). A run counts as working while one of its log files was written in the last 3 minutes; otherwise it is idle (finished, paused for an answer, stopped or crashed: the summary file says which). Refreshes every 5 s."),
           d.started.length ? [h("h2", null, "Started from this page"), table(["id", "status", "target", "run", "started", ""], d.started.map(function (r) {
-            var b = r.status === "running" ? h("button", { type: "button", on: { click: function () { if (confirm("Stop " + r.id + "? Its process group gets SIGTERM, then SIGKILL after 20 s.")) post("/api/run/stop", { id: r.id }).then(function (j) { alert(j.stopped ? j.note : j.refused); load(); }); } } }, "Stop") : r.slot && r.slot.released === false ? "slot not released: check Health" : "";
-            return { cells: [r.id, r.status + (r.exit_code !== null && r.exit_code !== undefined ? " (exit " + r.exit_code + ")" : ""), (r.summary || {}).target || "", r.run_id || "not found yet", r.started, b], onclick: r.run_id ? function () { sel = state.liveRun = r.run_id; loadDetail(); } : null };
+            var b = r.status === "running" || r.status === "queued" ? h("button", { type: "button", on: { click: function () { if (confirm("Stop " + r.id + "? Its process group gets SIGTERM, then SIGKILL after 20 s.")) post("/api/run/stop", { id: r.id }).then(function (j) { alert(j.stopped ? j.note : j.refused); load(); }); } } }, r.status === "queued" ? "Cancel" : "Stop") : r.slot && r.slot.released === false ? "slot not released: check Health" : "";
+            var what = r.status === "queued" ? "queued: waiting for a heavy slot" : r.step && r.status === "running" ? "running: " + r.step : r.status;
+            return { cells: [r.id, what + (r.ended_why && /^not started/.test(r.ended_why) ? " (" + r.ended_why + ")" : "") + (r.exit_code !== null && r.exit_code !== undefined ? " (exit " + r.exit_code + ")" : ""), (r.summary || {}).target || "", r.run_id || "not found yet", r.started, b], onclick: r.run_id ? function () { sel = state.liveRun = r.run_id; loadDetail(); } : null };
           }))] : null,
           h("h2", null, "Runs"),
           d.runs.length ? table(["run", "design", "status", "stage", "visit", "cost", "budget", "last write"], d.runs.map(function (r) {
             return { cells: [r.id, r.name || "", stat(r.status === "active" ? "ok" : r.status === "finished" ? "unknown" : "warn"), r.stage || "", r.visit === null ? "" : String(r.visit), usd(r.cost.reported_usd), usd(r.cost.budget_usd), age(r.last_write_age_s)], onclick: function () { sel = state.liveRun = r.id; loadDetail(); } };
           }), { num: [4] }) : h("p", null, "No run directories yet."), h("p", { class: "mute" }, "Click a run for its stages, gates and audit log.")]);
-        root.textContent = ""; add(root, [h("h1", null, "Live"), list, mapBox, statusBox, detail, panels]); loadDetail();
+        var newest = d.started[0];
+        if (!sel && newest && newest.run_id) sel = state.liveRun = newest.run_id;
+        var dead = newest && newest.status === "ended" && newest.run_id === sel && newest.exit_code !== 0 && newest.exit_code !== undefined && newest.exit_code !== null
+          && d.runs.some(function (r) { return r.id === sel && r.status !== "finished"; });
+        var waiting = d.started.filter(function (r) { return r.status === "queued"; })[0];
+        if (waiting) list.insertBefore(h("div", { class: "banner", id: "queued" }, h("strong", null, "Queued: waiting for a heavy slot. "), (waiting.why || "") + " It starts by itself; keep this Navigator running. Cancel it in the table below."), list.firstChild);
+        if (dead) list.insertBefore(h("div", { class: "banner", role: "alert" }, h("strong", null, "The run's process has ended without finishing"), " (exit " + newest.exit_code + "). Nothing is running now, even if a step below still says it is. Its output is in " + newest.log + "."), list.firstChild);
+        if (!holder.parentNode) { root.textContent = ""; add(root, [h("h1", null, "Live"), holder, mapBox, statusBox, detail, panels]); }
+        holder.textContent = ""; holder.appendChild(list); loadDetail();
       }, function (e) { root.textContent = ""; add(root, [h("h1", null, "Live"), fail(e)]); });
     }
     load();
@@ -1029,11 +1070,96 @@
     load();
   }
 
+  /* ---------- your request (brief 388) ---------- */
+  var EXAMPLE = "Name what it is for, then say:\n- the board (chosen below) and the clock it uses, e.g. the 100 MHz board clock\n- each input and output: what is connected, which board pin or part (button, LED, switch, Pmod), active high or low\n- what it must do, with numbers: times, rates, widths, counts\n- what happens at reset\n- what happens at the limits: overflow, a second press while busy, bad input";
+  function pageRequest() {
+    var root = h("div", null, h("h1", null, "Your request"), loading()); main.textContent = ""; main.appendChild(root);
+    Promise.all([api("/api/own"), api("/api/start/options")]).then(function (r) {
+      var own = r[0], o = r[1];
+      var f = state.own = state.own || { name: "", request: "", board: null, model: null, effort: "medium", usd: o.default_usd, profile: "standard", level: "V2", permMode: "", choices: {} };
+      var groups = [];
+      own.extra.forEach(function (x) { if (groups.indexOf(x.group) < 0) groups.push(x.group); });
+      function choice(x) {
+        return h("label", null, x.label, h("select", { "data-flag": x.flag, on: { change: function () { f.choices[x.flag] = this.value; } } }, x.choices.map(function (c) { return h("option", { value: c, selected: c === (f.choices[x.flag] === undefined ? x.choices[0] : f.choices[x.flag]) }, c || "as usual"); })), h("span", { class: "mute" }, x.help));
+      }
+      var models = o.models.claude_code || [];
+      if (models.indexOf(f.model) < 0) f.model = models.indexOf("claude-sonnet-5-5") >= 0 ? "claude-sonnet-5-5" : models[0] || "";
+      if (o.boards.indexOf(f.board) < 0) f.board = o.boards.indexOf("nexys_a7_100t") >= 0 ? "nexys_a7_100t" : o.boards[0];
+      function sel(label, id, opts, cur, on) { return h("label", null, label, h("select", { id: id, on: { change: function () { on(this.value); } } }, opts.map(function (x) { return h("option", { value: x, selected: x === cur }, x); }))); }
+      var name = h("input", { type: "text", id: "own-name", maxlength: 40, value: f.name, placeholder: "door_chime", on: { input: function () { f.name = this.value; } } });
+      var box = h("textarea", { id: "own-request", rows: 14, class: "fullw", maxlength: own.max_chars, placeholder: EXAMPLE, "aria-label": "Your request", on: { input: function () { f.request = this.value; } } });
+      box.value = f.request;
+      var out = h("div", { class: "panel", "aria-live": "polite", id: "own-out" });
+      var go = h("button", { type: "button", id: "own-start", on: { click: function () {
+        var body = { kind: "own", name: f.name.trim(), request: f.request, board: f.board, harness: "claude_code", model: f.model, effort: f.effort, max_usd: f.usd, profile: f.profile, switches: { verif_level: f.level }, choices: f.choices, queue: true, confirm: "start" };
+        if (f.permMode) body.permissions = { mode: f.permMode, overrides: {} };
+        go.disabled = true; out.textContent = "Starting (the usage check takes a few seconds)";
+        post("/api/run/start", body).then(function (j) {
+          go.disabled = false; out.textContent = "";
+          if (j.started) { state.liveRun = null; add(out, [h("h3", { class: "flush" }, "Started"), h("p", null, "The agent now reads your request. Its questions appear on the ", h("a", { href: "#/live" }, "Live page"), ", usually within a few minutes.")]); }
+          else if (j.queued) add(out, [h("h3", { class: "flush" }, "Queued"), h("ul", null, j.holders.map(function (x) { return h("li", null, x.who + ". Expected to finish: " + x.until); })), h("p", null, j.note + " Cancel it on the ", h("a", { href: "#/live" }, "Live page"), ".")]);
+          else add(out, h("div", { class: "banner" }, h("strong", null, "Nothing was started. "), j.refused));
+        }, function (e) { go.disabled = false; out.textContent = ""; add(out, fail(e)); });
+      } } }, "Start");
+      root.textContent = "";
+      add(root, [h("h1", null, "Your request"),
+        h("p", null, "Say in ordinary words what you want the FPGA to do. The agent asks you about anything unclear, writes the design and its tests, runs them, builds it in Vivado and writes a bitstream. It does not load anything onto a board."),
+        own.requests.length ? h("label", null, "Start from a saved request ", h("select", { "aria-label": "Saved requests", on: { change: function () { var n = this.value; own.requests.forEach(function (q) { if (q.name === n) { f.name = q.name; f.request = q.request_md; name.value = q.name; box.value = q.request_md; } }); } } }, [h("option", { value: "" }, "choose...")].concat(own.requests.map(function (q) { return h("option", { value: q.name }, q.name); })))) : null,
+        h("div", { class: "formgrid" }, h("label", null, "Short name (lower-case, digits, _)", name), sel("Board", "own-board", o.boards, f.board, function (v) { f.board = v; })),
+        box,
+        h("p", { class: "mute" }, "Saved on this PC in " + own.folder + ", outside the code repository."),
+        h("details", { class: "drawer" }, h("summary", null, "More choices (the usual ones are already picked)"),
+          h("div", { class: "formgrid" }, sel("Model", "own-model", models, f.model, function (v) { f.model = v; }), sel("Effort", "own-effort", o.efforts, f.effort, function (v) { f.effort = v; }),
+            h("label", null, "How much checking", h("select", { id: "own-level", on: { change: function () { f.level = this.value; } } },
+              [["V2", "V2 (the usual one): directed and random tests, formal where it fits"], ["V3", "V3: more checking, slower, not yet measured"], ["V1", "V1: directed tests only, quicker"]]
+                .map(function (x) { return h("option", { value: x[0], selected: x[0] === f.level }, x[1]); }))),
+            h("label", null, "Ask me before it", h("select", { "aria-label": "Permission mode", on: { change: function () { f.permMode = this.value; } } },
+              [h("option", { value: "" }, "does anything to a board (the usual choice)")].concat(o.permissions.modes.filter(function (m) { return m.name === "ask"; }).map(function () { return h("option", { value: "ask", selected: f.permMode === "ask" }, "edits, builds or spends (more stops)"); }))))),
+          groups.map(function (g) { return [h("h3", null, g), h("div", { class: "formgrid" }, own.extra.filter(function (x) { return x.group === g; }).map(choice))]; })),
+        h("p", { class: "mute" }, "The run uses your Claude subscription, so there is no cost cap to set: a run is limited to 300 turns and 6 hours. Questions need no machine slot; the build takes one."),
+        h("p", { class: "mute" }, "Weekly usage now " + (o.usage.percent === undefined ? "unknown" : o.usage.percent + "%") + "; no run starts at " + o.usage_stop_pct + "% or above."),
+        go, out]);
+    }, function (e) { root.textContent = ""; add(root, [h("h1", null, "Your request"), fail(e)]); });
+  }
+
+  /* ---------- result (brief 388) ---------- */
+  function mark(x) { return stat(x === "passed" || x === "pass" ? "ok" : /^(not[ _]run|not_in_run|pending|skipped|awaiting)$/.test(x) ? "not-run" : "fail"); }
+  function resultView(v) {
+    var ver = v.verification, viv = v.vivado, you = v.assumed.filter(function (q) { return q.by_you; }), agent = v.assumed.filter(function (q) { return !q.by_you; });
+    function points(list) { return list.length ? table(["asked", "used"], list.map(function (q) { return [q.asked, q.used]; })) : h("p", { class: "mute" }, "none recorded"); }
+    return [h("h2", null, v.design || v.id), h("div", { class: "banner", id: "headline" }, h("strong", null, v.headline)),
+      v.why_stopped ? h("pre", { class: "cmd" }, v.why_stopped) : null,
+      v.bitstream && v.bitstream.ok ? [h("h3", null, "Bitstream"), h("dl", null, h("dt", null, "file"), h("dd", { class: "mono" }, v.bitstream.file), h("dt", null, "SHA-256"), h("dd", { class: "mono" }, v.bitstream.sha256)),
+        h("p", { class: "mute" }, "Loading it onto a board is a separate step that needs your own yes to this SHA-256.")] : null,
+      h("h3", null, "Not checked"), h("ul", null, v.not_checked.map(function (x) { return h("li", null, x); })),
+      h("h3", null, "Stage by stage"), table(["stage", "what checks it", "result"], v.stages.map(function (x) { return [x.n + " " + x.stage, x.checks, mark(x.state)]; })),
+      ver ? [h("h3", null, "The agent's tests: " + (ver.asked ? "level asked for " + ver.asked + ", " : "") + "level reached " + (ver.reached || "none")), table(["level", "means", "result"], ver.levels.map(function (l) { return [l.level, l.means + (l.failing.length ? " (failing: " + l.failing.join(", ") + ")" : ""), stat(l.state === "passed" ? "ok" : l.state === "not run" ? "not-run" : "fail")]; })),
+        h("h3", null, "Requirement by requirement"), ver.requirements.length ? table(["id", "requirement", "checked by", "result"], ver.requirements.map(function (q) { return [q.requirement, q.says, q.method, mark(q.result)]; })) : h("p", { class: "mute" }, "no requirement has recorded evidence")] : h("p", null, "No verification record: the tests were not run."),
+      viv ? [h("h3", null, "Vivado"), v.stages.some(function (x) { return x.stage === "synthesis" && x.state === "not run"; }) ? h("p", null, "From an early build made while the design was being tested. The run did not reach its own Vivado stages.") : null, viv.timing ? h("p", null, "Timing (" + viv.timing.at + "): " + (viv.timing.met ? "met" : "NOT met") + ", worst setup slack " + num(viv.timing.wns_ns) + " ns, hold " + num(viv.timing.whs_ns) + " ns.") : null,
+        Object.keys(viv.not_timed).length ? h("p", null, "Not timed: " + Object.keys(viv.not_timed).map(function (k) { return viv.not_timed[k] + " ports with " + k.replace(/_/g, " "); }).join(", ") + ".") : null,
+        table(["check", "result"], viv.gates.map(function (g) { return [g.check, mark(g.state)]; }))] : h("p", null, "Vivado did not run."),
+      h("h3", null, "What the agent assumed"), h("p", { class: "mute" }, "Points it settled with its own proposal without your answer."), points(agent),
+      h("h3", null, "What you told it or agreed to"), points(you),
+      h("h3", null, "Where the files are"), v.files.length ? table(["what", "where"], v.files.map(function (x) { return [x.what, h("span", { class: "mono" }, x.where)]; })) : h("p", { class: "mute" }, "none")];
+  }
+  function pageResult() {
+    var root = h("div", null, h("h1", null, "Result"), loading()), body = h("div", { id: "result-body" }); main.textContent = ""; main.appendChild(root);
+    api("/api/live").then(function (d) {
+      root.textContent = "";
+      if (!d.runs.length) { add(root, [h("h1", null, "Result"), h("p", null, "No run yet. Start one on the ", h("a", { href: "#/request" }, "Your request"), " page.")]); return; }
+      var ids = d.runs.map(function (r) { return r.id; });
+      if (ids.indexOf(state.resultRun) < 0) state.resultRun = ids[0];
+      function show() { body.textContent = ""; add(body, loading()); api("/api/result?id=" + encodeURIComponent(state.resultRun)).then(function (v) { body.textContent = ""; add(body, resultView(v)); }, function (e) { body.textContent = ""; add(body, fail(e)); }); }
+      add(root, [h("h1", null, "Result"), h("label", null, "Run ", h("select", { "aria-label": "Run", on: { change: function () { state.resultRun = this.value; show(); } } }, d.runs.map(function (r) { return h("option", { value: r.id, selected: r.id === state.resultRun }, r.id + "  " + (r.name || "")); }))), body]);
+      show();
+    }, function (e) { root.textContent = ""; add(root, [h("h1", null, "Result"), fail(e)]); });
+  }
+
   /* ---------- router ---------- */
-  var ROUTES = { project: pageProject, timing: pageTiming, runs: pageRuns, live: pageLive, start: pageStart, permissions: pagePermissions, examples: pageExamples, board: pageBoard, measure: pageMeasure, trace: pageTrace, health: pageHealth, models: pageModels };
+  var ROUTES = { request: pageRequest, result: pageResult, project: pageProject, timing: pageTiming, runs: pageRuns, live: pageLive, start: pageStart, permissions: pagePermissions, examples: pageExamples, board: pageBoard, measure: pageMeasure, trace: pageTrace, health: pageHealth, models: pageModels };
   function route() {
-    var k = (location.hash || "#/project").replace(/^#\//, "");
-    if (!ROUTES[k]) k = "project";
+    var k = (location.hash || "#/request").replace(/^#\//, "");
+    if (!ROUTES[k]) k = "request";
     closeDrawer(); clearTimers();
     var nav = document.getElementById("nav"); nav.textContent = "";
     PAGES.forEach(function (p) { nav.appendChild(h("a", { href: "#/" + p[0], "aria-current": p[0] === k ? "page" : null }, p[1])); });

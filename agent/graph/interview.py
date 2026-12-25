@@ -77,7 +77,7 @@ class Interview:
             q.answer, q.status, q.by, q.fact, q.evidence = answer_text(known), "answered", "package", known["key"], evidence_text(known)
             self.questions.append(q)
             return q
-        if len(self.questions) >= self.max_questions:
+        if len(self.questions) >= self.max_questions and getattr(who, "name", "") != "human":      # brief 388: a person who has answered is not overruled
             # a limit degrades, never crashes the run (a live run died here): the user is not asked, the default is
             # taken, and the record says it was the limit
             q.answer, q.status, q.by = q.default, "defaulted", "limit"
@@ -684,14 +684,64 @@ def register_map_errors(request: str, spec: dict[str, Any]) -> list[str]:
                 errs.append(_p("graph/interview/register_map_errors_2")
                             + ", ".join(f"0x{m:02X}" for m in miss) + _p("graph/interview/register_map_errors_3"))
             extra = sorted(h for h in have if h is not None and want and h not in want) if q.get("by") == "oracle" else []
+            if extra and unread_register_lines(str(q.get("answer", ""))):
+                extra = []                         # brief 379: a register the unread line may list is not called invented (register_map_notes says so)
             if extra:                              # 07a2 fix 6: the oracle's map is the whole map; invented registers are wrong
                 errs.append(_p("graph/interview/register_map_errors_4")
                             + ", ".join(f"0x{m:02X}" for m in extra) + _p("graph/interview/register_map_errors_5"))
     return errs
 
 
-REG_LINE = re.compile(r"^\s*([\w.]+): offset (0x[0-9a-fA-F]+|\d+)(?:\s*-\s*(0x[0-9a-fA-F]+|\d+))?, (\w+), reset (\S+?): (.*)$")
+def register_map_notes(spec: dict[str, Any]) -> list[str]:
+    """Brief 379: one note per register-like line of an answered map that was not understood (information, never a failure): while such a line
+    stands, ``register_map_errors`` calls no register invented and ``apply_register_answer`` drops none."""
+    qs = [*(spec.get("open_questions") or []), *(spec.get("resolved_questions") or [])]
+    return [f"the register-map answer has a line that was not read, so no register is judged invented or removed: {line!r}"
+            for q in qs if isinstance(q, dict) and q.get("status") == "answered" and q.get("by") == "oracle"
+            and is_register_question(str(q.get("question", ""))) for line in unread_register_lines(str(q.get("answer", "")))]
+
+
+#: brief 379: the access is any text up to ", reset" ("RO + W1C", "RO + write clears")
+REG_LINE = re.compile(r"^\s*([\w.]+): offset (0x[0-9a-fA-F]+|\d+)(?:\s*-\s*(0x[0-9a-fA-F]+|\d+))?, (.+?), reset (\S+?): (.*)$")
+#: brief 379: "ROW1-ROW15 at 0x01-0x0F the same, in order", written inside another register's text
+SAME_RANGE = re.compile(r"(?<![\w.])([A-Za-z_]+)(\d+)\s*(?:-|\.\.)\s*\1(\d+) at (0x[0-9a-fA-F]+|\d+)\s*(?:-|\.\.)\s*(0x[0-9a-fA-F]+|\d+) the same(?:, in order)?\.?")
+#: an offset range or a "the same" left over in a line that was read: registers it names that were not expanded
+_LEFT_OVER = re.compile(r"\bat\s+0x[0-9a-fA-F]+\s*(?:-|\.\.|to)\s*0x[0-9a-fA-F]+|\bat\s+0x[0-9a-fA-F]+\s+the same\b", re.I)
+#: a line that was not read but reads like a register: an offset, an "at 0x..", a table row, or a name followed by a hex number
+_LIKE_REGISTER = re.compile(r"\boffsets?\b\s*:?\s*(?:0x[0-9a-fA-F]+|\d+)|(?:\bat|@)\s*0x[0-9a-fA-F]+|^\s*\|?\s*0x[0-9a-fA-F]+\b|^\s*[\w.\[\]]+\s*[:=]?\s*0x[0-9a-fA-F]+", re.I)
 NAME_RANGE = re.compile(r"^(\D*?)(\d+)\.\.(\D*?)(\d+)$")
+
+
+def _same_rows(host: str, access: str, reset: Any, bits: str) -> tuple[list[dict[str, Any]], str]:
+    """The registers a ``SAME_RANGE`` mention of ``bits`` adds (copies of ``host``), and ``bits`` without the mentions that were expanded."""
+    rows: list[dict[str, Any]] = []
+
+    def take(m: re.Match) -> str:
+        prefix, a, b, lo, hi = m.group(1), int(m.group(2)), int(m.group(3)), _offset_int(m.group(4)), _offset_int(m.group(5))
+        if lo is None or hi is None or b < a or hi - lo != b - a or not re.fullmatch(re.escape(prefix) + r"\d+", host):
+            return m.group(0)                          # not understood: left in the text, so the line counts as unread
+        rows.extend({"offset": lo + i, "name": f"{prefix}{a + i}", "access": access, "reset": reset} for i in range(b - a + 1))
+        return ""
+    rest = SAME_RANGE.sub(take, bits).strip()
+    for r in rows:
+        r["bits"] = f"as {host}: {rest}"
+    return rows, rest
+
+
+def unread_register_lines(answer: str) -> list[str]:
+    """Brief 379: the lines of an answered register map that read like registers and were not (wholly) understood. "unmapped:" lines are not registers."""
+    out = []
+    for line in str(answer).splitlines():
+        if line.strip().lower().startswith("unmapped:"):
+            continue
+        m = REG_LINE.match(line)
+        if m:
+            first, last = _offset_int(m.group(2)), _offset_int(m.group(3) or m.group(2))
+            if first is None or last is None or last < first or _LEFT_OVER.search(_same_rows(m.group(1), m.group(4), 0, m.group(6))[1]):
+                out.append(line.strip())
+        elif _LIKE_REGISTER.search(line):
+            out.append(line.strip())
+    return out
 
 
 def answer_register_rows(answer: str) -> list[dict[str, Any]]:
@@ -715,9 +765,10 @@ def answer_register_rows(answer: str) -> list[dict[str, Any]]:
             names = [f"{nm.group(1)}{int(nm.group(2)) + i}" for i in range(n)]
         else:
             names = [name] if n == 1 else [f"{name}{i}" for i in range(n)]
+        value = _offset_int(reset) if _offset_int(reset) is not None else reset
         for i, nme in enumerate(names):
-            rows.append({"offset": first + i, "name": nme, "access": acc,
-                         "reset": _offset_int(reset) if _offset_int(reset) is not None else reset, "bits": bits})
+            rows.append({"offset": first + i, "name": nme, "access": acc, "reset": value, "bits": bits})
+        rows += _same_rows(name, acc, value, bits)[0]
     return rows
 
 
@@ -730,7 +781,8 @@ def apply_register_answer(spec: dict[str, Any]) -> dict[str, Any]:
     Free-form human answers match no line and change nothing."""
     qs = [q for q in (spec.get("resolved_questions") or []) if isinstance(q, dict) and q.get("status") == "answered"
           and is_register_question(str(q.get("question", "")))]
-    rows = [(r, q.get("by") == "oracle") for q in qs for r in answer_register_rows(str(q.get("answer", "")))]
+    rows = [(r, q.get("by") == "oracle" and not unread_register_lines(str(q.get("answer", "")))) for q in qs
+            for r in answer_register_rows(str(q.get("answer", "")))]
     if not rows:
         return spec
     spec = dict(spec)
@@ -818,8 +870,8 @@ class SpecOracle:
     name = "oracle"
     SYSTEM = _prompts.Lazy("graph/interview/oracle_system")
 
-    def __init__(self, hidden_spec: Path, llm: Callable[[str, str], dict[str, Any]]):
-        self._file = hidden_spec.read_text()
+    def __init__(self, hidden_spec: Path, llm: Callable[[str, str], dict[str, Any]], text: str | None = None):
+        self._file = hidden_spec.read_text() if text is None else text
         rendered = render_register_map(self._file)                # 07a2-prep: register-map questions
         self._rendered = rendered
         self._text = self._file + ("\n\n" + rendered + "\n" if rendered else "")

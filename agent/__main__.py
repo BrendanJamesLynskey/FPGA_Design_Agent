@@ -34,6 +34,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 ROOT = Path(__file__).resolve().parents[1]           # the checkout (agent.core.session.ROOT is the same path; no import, so --help and doctor need no extras)
 
@@ -323,6 +324,8 @@ def config_from_json(c: dict):
                   no_shell=flag("no_shell"), block_shell=c.get("block_shell") if c.get("block_shell") not in (None, "None") else "",
                   data_dir=Path(c["data_dir"]) if c.get("data_dir") not in (None, "None") else None,
                   oracle=c.get("oracle", "openrouter"), oracle_cc_model=c.get("oracle_cc_model", "claude-haiku-5-5"),
+                  soc=c.get("soc", "off") or "off",        # brief 337B2
+                  hier=c.get("hier", "off") or "off",      # brief 382
                   spec_tests=flag("spec_tests"), spectest_model=c.get("spectest_model", "claude-sonnet-5-5"),
                   spectest_effort=c.get("spectest_effort", "medium"), spectest_max_loops=int(c.get("spectest_max_loops", 2)),
                   skill_routing=c.get("skill_routing", "off"),
@@ -334,6 +337,7 @@ def config_from_json(c: dict):
                   docs=c.get("docs", "off") or "off",                                            # brief 68 C
                   coverage_loop=c.get("coverage_loop", "off") or "off", req_sva=c.get("req_sva", "off") or "off",   # brief 218
                   readiness=c.get("readiness", "off") or "off", readiness_limits=dict(_literal(c.get("readiness_limits")) or {}),   # brief 227
+                  graded_paths=tuple(_literal(c.get("graded_paths")) or ()),
                   spec_return=c.get("spec_return", "off") or "off", spec_return_cap=int(c.get("spec_return_cap") or 3), spec_return_calls=int(c.get("spec_return_calls") or 12),   # brief 229
                   soak=c.get("soak", "off") or "off",       # brief 259
                   concurrency=c.get("concurrency", "off") or "off",       # brief 265
@@ -674,6 +678,7 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--review", choices=["on", "off"], default="off", help="on: pause for a person's decision after every stage")
     r.add_argument("--model", default="openai/gpt-6-luna", help="the OpenRouter model of the default endpoint (see `models show` for every purpose)")
     r.add_argument("--hidden-spec", type=Path, help="the full spec an interview oracle answers from (evaluation runs)")
+    r.add_argument("--graded-path", action="append", default=[], help="a folder that grades this task (repeatable); the run does not start if one is inside the tree it runs from")
     r.add_argument("--stop-after", type=int, metavar="N",
                    help="stop after stage N passes; stages count from 0: 0 clarify, 1 board-and-device-planning, 2 rtl-design-creation, "
                         "3 constraints, 4 synthesis, 5 implementation, 6 timing-closure, 7 power-closure, 8 drc-closure, "
@@ -704,6 +709,8 @@ def build_parser() -> argparse.ArgumentParser:
                    help="where the interview oracle runs: openrouter (--model) or claude_code (a headless `claude -p` on the "
                         "Max plan; no OpenRouter call at all, 07a2-prep)")
     r.add_argument("--oracle-cc-model", default="claude-haiku-5-5", help="model of --oracle claude_code")
+    r.add_argument("--soc", choices=["off", "on"], default="off",
+                   help="brief 337B2: tell the Designer about the supplied soft processor (build.yaml soc:/firmware:); Nexys A7 only")
     r.add_argument("--spec-tests", action="store_true",
                    help="08f (eval-2): after V2/V3, an independent bench written from spec.md alone must also pass (agent.graph.spectest)")
     r.add_argument("--spectest-model", default="claude-sonnet-5-5", help="Claude Code model of the spec-test role and its triage")
@@ -805,6 +812,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--given-spec", type=Path, metavar="FILE", help="brief 261: spec.md or spec.yaml, frozen (requirements capture off)")
     r.add_argument("--given-rtl", type=Path, metavar="DIR", help="brief 261: a folder of .sv/.v or .vhd RTL, locked (design off); the language is read from the files")
     r.add_argument("--given-tests", type=Path, metavar="DIR", help="brief 261: a folder with the tests (cocotb, SystemVerilog or VHDL bench; may be empty = unverified), locked (verification off)")
+    r.add_argument("--hier", choices=["on", "off"], default="off",
+                   help="brief 382: hierarchical design and verification: interface contracts checked before any RTL, a bench per block written from the contract, "
+                        "each block passes alone before the whole is simulated, protocol monitors in every simulation (docs/hier_method.md); default off")
     r.add_argument("--hdl", choices=["sv", "vhdl"], default="sv",
                    help="the design language; vhdl = VHDL-2008 RTL (GHDL lint, GHDL netlist or GHDL simulation, "
                         "read_vhdl -vhdl2008 in Vivado); the test shell stays SystemVerilog")
@@ -1021,6 +1031,8 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
             why.append(sa)
         if a.concurrency == "on" and (a.routing == "on" or a.kway > 1):
             why.append("--concurrency on is not combined with --routing on or --kway (their per-call state is not shared between two lanes)")
+        from agent.graph import hier as _hier               # brief 382: refused at the start, not at stage 2
+        why += _hier.refusals(SimpleNamespace(hier=a.hier, services=svc_on, hdl=hdl_flag or "sv", concurrency=a.concurrency))
         if why:
             ap.error("; ".join(w for w in why if w))
         if given.rtl is not None:
@@ -1065,8 +1077,11 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      permissions=permission_spec(a, name, ap),                          # brief 222
                      coverage_loop=a.coverage_loop, req_sva=a.req_sva,                   # brief 218
                      readiness=a.readiness, readiness_limits={"max_rounds": a.readiness_rounds, "max_calls": a.readiness_calls},   # brief 227
+                     graded_paths=tuple(a.graded_path),
                      spec_return=a.spec_return, spec_return_cap=a.spec_return_cap, spec_return_calls=a.spec_return_calls,   # brief 229
                      soak=a.soak,                                                         # brief 259
+                     soc=a.soc,                                                           # brief 337B2
+                     hier=a.hier,                                                         # brief 382
                      concurrency=a.concurrency,                                           # brief 265
                      target=a.target or "",                                               # brief 268
                      services=svc_on, given_spec=given.spec, given_rtl=given.rtl, given_tests=given.tests,    # brief 261

@@ -57,6 +57,21 @@ def build_server(session: Session, only: set[str] | None = None) -> Server:
     return Server(SERVER_NAME, version=SCHEMA_VERSION, on_list_tools=list_tools, on_call_tool=call_tool)
 
 
+def sandbox_session(session: Session) -> str:
+    """Brief 374: in every run the tool server's tools on model-written files (simulations, lint, formal, standards) run in the sandbox,
+    as the harness's own do; without the image the server does not start, unless the run chose the host. Returns what was chosen."""
+    from agent.core.runner import SandboxMissing, sandbox_runner
+    from flow.softcpu import agent as soc_agent
+    from flow.vhdl import design_language
+    try:
+        session.runner, chosen = sandbox_runner(session.design, session.root, design_language(session.design),
+                                                host_reason=not soc_agent.is_guarded(session.design))
+    except SandboxMissing as e:
+        raise SystemExit(f"fda mcp server: {e}") from None
+    session.audit.log({"event": "isolation", "runner": chosen})
+    return chosen
+
+
 async def serve(session: Session, only: set[str] | None = None) -> None:
     server = build_server(session, only)
     async with stdio_server() as (read, write):
@@ -71,7 +86,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--board", default="nexys_a7_100t")
     ap.add_argument("--hw-budget", type=int, default=6)
     ap.add_argument("--knowledge", type=Path, help="knowledge bank folder (default: FDA_KNOWLEDGE or the sibling checkout)")
-    ap.add_argument("--role", choices=["clarify", "model", "tests", "rtl"],
+    ap.add_argument("--role", choices=["clarify", "model", "tests", "rtl", "blocktests"],
                     help="05c: narrow the jail to a sub-agent role (agent.graph.roles), as the Deep Agents arm does")
     ap.add_argument("--stage", help="the stage name the session is in (policy and audit)")
     ap.add_argument("--tools", help="comma-separated tool names to expose (default: all)")
@@ -83,6 +98,7 @@ def main(argv: list[str] | None = None) -> int:
     except Exception as e:                       # no bank: the docs tools say so
         print(f"fda mcp server: no knowledge bank ({type(e).__name__})", file=sys.stderr)
     session = Session(design=a.design, board=a.board, bank=bank, hw_budget=a.hw_budget)
+    sandbox_session(session)
     if a.stage:
         session.stage = a.stage
     if os.environ.get("FDA_SKILL_ROUTING") in ("router",):       # brief 36, set by the arm only when the flag is on

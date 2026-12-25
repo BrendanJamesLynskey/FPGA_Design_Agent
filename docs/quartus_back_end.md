@@ -2,7 +2,8 @@
 
 Brief 351 added a second vendor's flow behind the same build entry point and the same `gates.json` schema as the Vivado flow. It builds
 designs for the Terasic DE10-Lite (MAX 10 `10M50DAF484C7G`) with Quartus Prime Lite 25.1std. Brief 352 made the
-agent's stages follow the board's vendor, so the agent can target this board; the programming and bring-up path is built and tested against a fake programmer and a fake serial port, and no board has been programmed with it yet (brief 353). How well the agent
+agent's stages follow the board's vendor, so the agent can target this board; the programming and bring-up path is built and tested in CI against a fake programmer and a fake serial port (brief 353), and no
+results for this path are published. How well the agent
 does on it is not published (next paragraph), and a pass on this board covers fewer checks than a Vivado pass: see "What a run is not judged on".
 
 **Published figures.** The Quartus Prime licence (section 2.2.8) does not allow anyone to publish or disclose the results of
@@ -83,6 +84,7 @@ missing fails the gate that reads it.
 | (part of the `resets` checks) | `post_synth_reset_synchronised` | partly | Design Assistant's reset rules R101 to R105, on the stand-in |
 | (latch, gated-clock and loop rules of `drc_clean`) | `post_synth_structure_rules_clean` | partly | Design Assistant's rules C101, C102, A101, A103, A104, A107 and A108, on the stand-in |
 | (none: stricter than the Vivado flow) | `post_synth_async_inputs_synchronised` | n/a | the design's own netlist: an input pin with a false path must reach a register that feeds only one more register (or the asynchronous clears of a reset synchroniser) |
+| (none: Vivado reads these attributes) | `post_synth_attributes_honoured` | n/a | `<top>.map.rpt` warning 10335 for `DONT_TOUCH`, `KEEP_HIERARCHY`, `fsm_safe_state` or `fsm_encoding` (see "Silent losses") |
 | `post_synth_methodology_no_critical`, `post_synth_drc_clean`, `post_synth_exceptions_clean`, `post_synth_io_constraints_clean` | not judged | n/a | there is no methodology report; our exception and I/O checks read Vivado reports |
 | `post_place_hold` | not judged | n/a | the fitter places and routes in one step; hold is judged after it |
 | `setup` | `setup` | yes | `<top>.sta.summary` Setup and Recovery rows, every corner (slow 85 C, slow 0 C, fast 0 C): worst slack >= 0 and TNS 0 |
@@ -93,6 +95,9 @@ missing fails the gate that reads it.
 | (UCIO-1 and NSTD-1 are part of `drc_clean`) | `pins_assigned` | n/a | `<top>.fit.rpt` messages 169085 and 169086 (a pin placed without a location), and the generator's `unassigned_ports` |
 | (I/O standard and bank rules are part of `drc_clean`) | `io_rules_clean` | n/a | `<top>.fit.rpt` I/O Rules Summary: no failed rule. The I/O Assignment Warnings table (for example outputs with no drive strength assigned: the board file sets none yet) is recorded as the warning `io_assignment_incomplete`, not a gate |
 | (the build fails when it does not fit) | `utilisation_within_device` | n/a | `<top>.fit.summary` Fitter Status Successful and every `used / available` row within the device |
+| (none) | `constraints_honoured` | n/a | `<top>.sta.rpt` warnings 332049 and 332174: an SDC command or filter that was ignored |
+| (`post_route_bus_skew_met` is Vivado's skew gate) | `skew_and_net_delay_met` | n/a | `report_max_skew` and `report_net_delay` after the fit, every operating condition: no negative slack; a `set_max_skew` or `set_net_delay` with no result fails |
+| (none) | `delay_bounds_not_cut` | n/a | `report_exceptions`: a `set_max_delay` or `set_min_delay` that is fully overridden or invalid, or partly overridden while the SDC cuts registers or clocks; and warning 332182, a `set_max_skew` with no path left |
 | `drc_clean` | not judged | n/a | Design Assistant's structure rules are a gate of their own after synthesis (above); critical warnings and pins have their own gates |
 | (critical warnings are judged per report) | `no_critical_warnings` | n/a | no Critical Warning line in the map, fit, sta or asm report |
 | `methodology_no_critical` | not judged | n/a | no report_methodology counterpart |
@@ -104,6 +109,34 @@ missing fails the gate that reads it.
 | `bitstream_present` | `bitstream_present` | yes | `<top>.sof` present and non-empty; SHA-256 recorded |
 
 The table is `MAPPING` in `flow/quartus/gates.py`; a test fails if a Vivado post-route gate is missing from it.
+
+### Silent losses (brief 368)
+
+Quartus can drop something the SDC or the RTL asked for and still report a clean build. After the fit, `steps.sh` runs
+`flow/quartus/constraint_checks.tcl` in the timing analyser, and four gates read the result. A missing report, or a `constraint_checks.txt`
+without its `END` line, fails them.
+
+| What is lost | Gate | What the message asks for | Who repairs it |
+|---|---|---|---|
+| An SDC command or filter naming something that does not exist | `constraints_honoured` | correct the name in `design.sdc`, or remove the command | constraints stage |
+| A skew or net delay bound that the route violates (the timing summary does not show these) | `skew_and_net_delay_met` | relax the bound or shorten the path | constraints stage (it may send the RTL back) |
+| A delay or skew bound removed by a false path or clock group on the same crossing | `delay_bounds_not_cut` | delete the cut or the bound | constraints stage |
+| An attribute that asks for preservation or a safe state machine, under AMD's name | `post_synth_attributes_honoured` | use `preserve`, `keep` or `syn_encoding = "safe"` | RTL stage |
+
+Design Assistant's rules A102 (a register that drives its own control signal) and A105 (a pulse generator) are now judged, in
+`post_synth_structure_rules_clean`. A106 is recorded only: what its definition describes is a gate fed back to itself, which already
+fails as a combinational loop (A101).
+
+Recorded and not judged, with the reason:
+
+* **Synchroniser marking and MTBF** (`report_metastability`): the build records the number of chains and the fraction with no MTBF. A chain the
+  analyser finds by itself gets no MTBF, and so does a pin behind a false path, which is legitimate; the shared shell's synchronisers carry AMD's
+  `ASYNC_REG`, which Quartus ignores. A gate would therefore fail every build. Marking the shell's chains (`altera_attribute`,
+  `SYNCHRONIZER_IDENTIFICATION`) is the step that would make one possible. A chain that fails timing already fails `setup`, and a second load on
+  the first stage already fails `post_synth_cdc_synchronised`.
+* **Power-up levels**: a level dropped against an asynchronous clear is already a Critical Warning (18010), which `no_critical_warnings` fails. A RAM
+  read register with an initial 1, as seeded here, kept both the level and the memory block, so no rule was written for it.
+* **Attributes that are hints** (`ram_style` and others) and `ASYNC_REG` are recorded as warnings.
 
 ### Clock crossings, resets and structure: what is checked and on what (brief 352)
 
@@ -160,6 +193,10 @@ how they fared, is in the private record with the other Quartus results.
 Seeded faults (each must fail the named gate): `faults/f1_unconstrained_clock` (a second board clock drives logic and has no
 `create_clock`: `post_route_clocks_defined`), `faults/f2_impossible_period` (gray stepper with a 1 ns clock: `setup`),
 `faults/f3_unassigned_pin` (gray stepper with an extra output `DEBUG_OUT` the board does not have: `pins_assigned`).
+Brief 368's faults are `faults/f4` to `f19`: each passed the gates that existed before it except `f8`, `f9`, `f13` and `f17`, which were
+already caught. `f7` (marked and unmarked synchronisers), `f14` (RAM read register) and `f19` (a bound refined by a tighter one, not a fault)
+must pass. `flow/tests/test_368_quartus_silent_loss.py` lists the expected gate of each.
+
 `de10_all_pins` makes every board pin a port so that the fitter's pin report gives each pin's bank; it is not a proof design.
 
 `flow/tests/test_351_quartus_gates.py::test_real_builds_meet_their_expectation` checks the local builds of all seven when they exist
@@ -241,6 +278,8 @@ the register map, is to read the device's JTAG USERCODE after loading: Quartus s
 - A result from a board: the path in "On the board" has been run against fakes only.
 - On the board: any reading of temperature or voltage, any capture from inside the FPGA, and any proof of the exact file after it is loaded (see "What the board can prove").
 - Debug: no Signal Tap variant.
+- Constraints: a `set_max_delay` removed by a more specific `set_max_delay` is not reported; a clock left out of the clock groups and a multicycle setup with no hold are not judged by the flow (the constraint stage's own checks report the multicycle pair).
+- Attributes: only the four names above are judged.
 - CDC: Quartus has no report_cdc counterpart here, only the structure rules above; the RTL's `ASYNC_REG` attribute is not recognised by Quartus (warning 10335), so
   synchroniser chains are not marked for the timing analyser's metastability analysis. A Quartus-side synchroniser marking is open.
 - The power analyser, the methodology and QoR checks (see the gate table).

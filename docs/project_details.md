@@ -213,7 +213,8 @@ cuts what a role reads from the knowledge tools ([docs/skill_routing.md](skill_r
 Brief 42 (harness engineering) adds three flags (`--harness-arm H1`, `H2` and `H9`). H1 is the default for development runs (owner decision,
 2026-11-12, made after the data and not pre-registered); the baseline is `--harness-arm A0`, and H2 and H9 stay off unless
 named. H1 manages the role agents' context: large tool results go to a file with a head-and-tail preview, and the
-conversation is summarised from 40,000 tokens instead of 170,000. H2 protects against hangs: a static check refuses a cocotb
+conversation is summarised from 40,000 tokens instead of 170,000. It acts only on the Deep Agents arm: it has no effect
+on Claude Code runs, though their records are labelled H1. H2 protects against hangs: a static check refuses a cocotb
 bench with an unbounded wait loop, `simulate` runs under a wall-clock watchdog derived from the bench's own simulation-time
 budget, and a hang comes back as a structured result naming the test and the simulation time. H9 replaces large build, gates,
 simulate and lint results with a deterministic typed digest (new tool `report_digest`). Measured on 4 tasks and 3 repeats with one
@@ -443,6 +444,8 @@ arith/       the arithmetic library (brief 139a, [arith/README.md](arith/README.
              SymbiYosys equivalence, Lean statements, a traced testplan and prepared (not run) out-of-context Vivado builds for Artix-7 and K26
              and (brief 139d) the elementary functions exp2, log2, sincos and atan2/magnitude: table-plus-polynomial and CORDIC variants with measured error bounds
              (briefs 139a, 139e, 148 and 161 add adders, multipliers, floating point and the frequency-domain suite: an FFT with AXI4-Stream wrappers and helpers, block floating point, a 2-parallel FFT and AXI fast convolution: [docs/fft_suite_plan.md](docs/fft_suite_plan.md))
+flow/softcpu/  the supplied soft processor and its program (brief 337B1, [docs/softcpu.md](docs/softcpu.md)): a MicroBlaze V
+             component chosen by build.yaml `soc:`, its interface sheet and C header, and `firmware:` compiled into the bitstream
 flow/blockdesign/  block designs (brief 65A, [docs/blockdesign.md](docs/blockdesign.md)): the YAML format and its schema, the
              validator, connection/clock/reset automation, the address editor (C header), the generator, the viewer and the
              check of the viewer's graph against the synthesised hierarchy; worked example designs/b65a_axil_soc

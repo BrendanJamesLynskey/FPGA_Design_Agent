@@ -1277,7 +1277,7 @@
      "Every escape so far has one cause, a spec-interpretation difference. The development tasks are the ones used to find and fix faults, so these rates are not a held-out score.",
      "The spec-test role is off by default. Its replay used saved final designs and no RTL repair."
     ],
-    "evidence": "On 11 development tasks, 13 of 21 runs passed every hidden test, and 6 runs were escapes: the agent's own checks passed and the hidden tests failed. 5 more runs had a gate fail, were repaired and then passed, and 3 were stopped by the agent's own gates although the hidden tests would have passed. The spec-test role, replayed on saved designs, caught one of five known escapes and failed 0 of 4 correct designs.",
+    "evidence": "In the November development runs (the older set; the newer December figure is on the Results page), on 11 development tasks, 13 of 21 runs passed every hidden test, and 6 runs were escapes: the agent's own checks passed and the hidden tests failed. 5 more runs had a gate fail, were repaired and then passed, and 3 were stopped by the agent's own gates although the hidden tests would have passed. The spec-test role, replayed on saved designs, caught one of five known escapes and failed 0 of 4 correct designs.",
     "how": "Used only when scoring benchmark runs, outside the agent's loop. In the loop the agent can add an optional extra test writer, the spec-test role, which writes its own bench from the spec alone and never sees the RTL.",
     "id": "hidden",
     "links": [
@@ -1524,10 +1524,10 @@
     "catches": "A requirement nobody tested, a test that checks nothing in the spec, and evidence that went stale after a requirement changed.",
     "detail": [
      "The three broken runs deleted a requirement's only test, added an untagged test, and added an RTL branch no test reaches.",
-     "The agent-side pieces are covered by unit tests only; no new agent run used them yet."
+     "When these pieces were built they were covered by unit tests only; the customer-requirements gate has since run in agent runs, including the December fixed set."
     ],
     "evidence": "T1: 11 requirements with 14 proof methods, 56 of 57 tests and properties citing a requirement. 3 deliberately broken T1 runs were each caught by exactly one traceability gate, while every simulation still passed.",
-    "how": "Recorded, not a stage-exit gate: a run can finish with failing traceability gates and the review page shows them. The clarify gate rejects vague or compound requirements.",
+    "how": "The traceability gates are recorded: a run can finish with some failing and the review page shows them. A separate customer-requirements gate does stop a run when a requirement linked to what the customer asked for is lost or has no passing evidence. The clarify gate rejects vague or compound requirements.",
     "id": "trace",
     "links": [
      {
@@ -1586,7 +1586,7 @@
    "lede": "Every design the agent makes is checked by several techniques that fail in different ways, and none is trusted alone.",
    "limits": "Everything here is measured on small blocks and a few designs: the hand-written T1 reference, the AXI checker and the network blocks. A technique that caught every seeded fault shows the faults were findable by it, not that no other fault exists; faults written by the same author as the checks share their blind spots, which is why the hidden tests and the board are kept separate. Formal results are bounded unless stated. Results not repeated on Vivado 2026.1 are not shown. The map of techniques to checks is the author's reading of the flow's code; the checks it names exist and the test suite verifies that.",
    "map_intro": "Rows are techniques, columns are the stages of one agent run; each cell names the check in the flow's code that uses the technique there. Hidden tests run only when a benchmark task is scored, never inside the agent's loop.",
-   "nulls": "Nulls and gaps, stated first: the agent's own tests let 6 of 21 development runs through that the hidden tests then failed; the independent spec-only test writer caught one of five known escapes; mutation testing found 2 survivors the bench missed on its first run; and the formal proofs are bounded, so they say nothing beyond the depth they were run to.",
+   "nulls": "Nulls and gaps, stated first: in the November development runs, an older set than the December success rate on the Results page, the agent's own tests let 6 of 21 runs through that the hidden tests then failed; the independent spec-only test writer caught one of five known escapes; mutation testing found 2 survivors the bench missed on its first run; and the formal proofs are bounded, so they say nothing beyond the depth they were run to.",
    "pin_intro": "One fault, three levels of checking. The design's RTL is identical to a working one; only the constraint file differs, so the audio output is routed to the wrong pin.",
    "pin_note": "The check at the jack passes only above -75 dBFS rms and below 5 % distortion. A simulation-only flow, or one that trusted the design's own self-checks, would ship this.",
    "unb_intro": "Unbounded attempts on the AXI4-Lite checker, the stream checker and a generated register block, run with Yosys 0.70 and recorded whatever they returned. k-induction returned unknown on 3 of 3: it could not show the step case without a hand-written invariant, and the cause was not investigated further. PDR proved 3 of 3, so for these blocks the properties hold for every cycle, not only to a depth. The property for the checkers is that they never fire on legal traffic; for the register block it is the slave's side of the bus rules. The assumptions are the ones the bounded proofs use, and those proofs have cover tasks that reach the interesting events, so the assumptions are not contradictory."

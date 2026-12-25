@@ -19,9 +19,12 @@ import json
 from dataclasses import replace
 from pathlib import Path
 
+import yaml
+
 from agent.core.security import PathJail, SecurityError
 from agent.core.session import Session
 from agent.graph.built_check import PROPOSALS_FILE
+from flow import contracts
 from flow.architecture import CHANGE_REQUEST
 
 #: brief 254: the gap report of brief 229. Every role the note reaches (the Modeller, the Verifier and the Designer, stages 1 to 9) may write it; before this the
@@ -67,6 +70,24 @@ ROLE_TOOLS = {"clarify": {"read_file", "write_file", "list_files", "search_docs"
               "rtl": None}                                      # None: whatever the stage allows
 
 
+#: brief 337B2: the firmware writer of a design with a supplied soft processor (build.yaml ``soc:``). Kept out of ROLES and ROLE_TOOLS (their hashes are in
+#: the request golden, and no other design has this role). It reads the requirements, the architecture and the generated interface sheet; it writes its program.
+EXTRA_ROLES: dict[str, dict[str, tuple[str, ...]]] = {
+    "firmware": {"read": ("spec.yaml", "ARCHITECTURE.md", "build.yaml", "build/soc/interface.md", "build/soc/fda_soc.h", "fw/*", GAP_REPORT),
+                 "write": ("fw/*", GAP_REPORT)},
+}
+EXTRA_ROLE_TOOLS = {"firmware": {"read_file", "write_file", "list_files"}}
+#: brief 382 (``--hier on``): the author of one block's bench. It reads the packet code made for that block (its contract slice and requirement texts) and its own
+#: bench, and writes that bench: no RTL, no spec, no other block's files.
+EXTRA_ROLES["blocktests"] = {"read": ("build/hier/block_packet.yaml", "blocktests/*"), "write": ("blocktests/*",)}
+EXTRA_ROLE_TOOLS["blocktests"] = {"read_file", "write_file"}
+
+
+def tools_of(role: str):
+    """The tool names a role may call at all (None: whatever the stage allows)."""
+    return EXTRA_ROLE_TOOLS[role] if role in EXTRA_ROLE_TOOLS else ROLE_TOOLS[role]
+
+
 #: what the Verifier may read of ``@shell/`` (read-only): the frame protocol and the host classes it must import
 TESTS_SHELL_VIEW = ("PROTOCOL.md", "host/protocol.py", "host/fpga_shell.py")
 
@@ -74,10 +95,16 @@ TESTS_SHELL_VIEW = ("PROTOCOL.md", "host/protocol.py", "host/fpga_shell.py")
 class RoleJail(PathJail):
     def __init__(self, base: PathJail, role: str):
         super().__init__(base.root, base.write_deny, base.shell_root if role in ("rtl", "tests") else None)
-        self.role, self.rules = role, ROLES[role]
+        self.role, self.rules = role, EXTRA_ROLES.get(role) or ROLES[role]
         self.policy = base.policy                              # brief 102: a narrowed jail keeps the project's ownership and scope
         if role == "tests":     # brief 05g: the test shell's protocol and host classes (what the hw tests import), not its RTL
             self.READ_ONLY_ENTRIES = TESTS_SHELL_VIEW
+
+    def _block(self) -> str:
+        try:
+            return (self.root / "build" / "hier" / "current_block").read_text().strip()
+        except OSError:
+            return ""
 
     def locked(self) -> set[str]:
         """The files the last spec return kept (``build/requirements/locked_files.json``, written at each rewind and replaced by the next one, so a file
@@ -97,7 +124,10 @@ class RoleJail(PathJail):
         inside = str(real.relative_to(self.root)) if real != self.root else "."
         if inside == "." and not write:
             return real
-        if write and self.role == "rtl" and inside in ("architecture.yaml", "ARCHITECTURE.md") \
+        if self.role == "blocktests" and inside.startswith("blocktests/") and inside != f"blocktests/{self._block()}_bench.py":
+            raise SecurityError("role", f"the blocktests sub-agent may not {'write' if write else 'read'} {inside}: only the bench of the block it was asked for")
+        frozen = ("architecture.yaml", "ARCHITECTURE.md") + (("contracts.yaml",) if contracts.is_on(self.root) else ())
+        if write and self.role == "rtl" and inside in frozen \
                 and (self.root / "build" / "approvals" / "architecture.json").is_file():
             raise SecurityError("role", f"{inside} is approved and frozen; a change goes back to the architecture stage "
                                         f"for a new approval (brief 05d). To ask for one, write {CHANGE_REQUEST} in the design directory: a mapping with "
@@ -130,6 +160,8 @@ class RoleJail(PathJail):
             return real
         if write and self.role == "rtl" and inside == "design.sdc":
             return real                                        # brief 352: design.xdc's counterpart on a Quartus board; kept out of ROLES for the same reason as the next line
+        if write and self.role == "rtl" and inside == "contracts.yaml" and contracts.is_on(self.root):
+            return real                                        # brief 382: the interface contracts, written with the architecture; only in a --hier on design
         if write and self.role == "rtl" and inside == CHANGE_REQUEST:
             return real                                        # brief 309: kept out of ROLES (its hash is in the request golden), as the generated documents are
         if not self._ok(inside, self.rules["write" if write else "read"]):
@@ -140,6 +172,18 @@ class RoleJail(PathJail):
 def content_refusal(self, rel: str, content: str) -> str | None:
     """Brief 316: the text a write is refused with when it adds a waiver comment to a source file (the count in the file may not rise), else None."""
     from agent.graph.built_check import inline_waiver_refusal
+    from flow.softcpu import agent as soc_agent
+    if soc_agent.is_guarded(self.root):                                                          # brief 337B3
+        repo = Path(__file__).resolve().parents[2]
+        if found := soc_agent.outside_reads(rel, content, repo):
+            return f"an include or $readmem must name a plain file of the design as a literal: {found[0]}"
+        if Path(rel).name == "build.yaml":
+            try:
+                cfg = yaml.safe_load(content)
+            except yaml.YAMLError:
+                cfg = None                                  # load_build_cfg refuses it
+            if isinstance(cfg, dict) and (found := soc_agent.source_refusals(cfg, repo, self.root)):
+                return "; ".join(found[:3])
     try:
         old = (self.root / rel).read_text(errors="replace") if (self.root / rel).is_file() else None
     except OSError:
@@ -161,8 +205,13 @@ def role_inputs(s: Session, role: str, previous: bool = False) -> dict[str, str]
     """The files a sub-agent's first prompt carries, read through its own jail. ``previous`` (a repair visit) adds
     the role's own earlier output, which it edits: ``model.py`` for the Modeller, ``tests/`` and ``verif/``
     for the Verifier. Never anything the role may not read."""
+    if role == "blocktests":                                 # brief 382
+        from agent.graph import hier
+        j = RoleJail(s.jail, role)
+        return {f: p.read_text() for f in hier.role_files(s.design, previous) if (p := j.resolve(f)).is_file()}
     want = {"clarify": ["spec.md", "spec.yaml"], "model": ["spec.yaml"], "tests": ["spec.yaml", "model.py"],
-            "rtl": ["spec.yaml", "ARCHITECTURE.md"]}[role]
+            "rtl": ["spec.yaml", "ARCHITECTURE.md"],
+            "firmware": ["spec.yaml", "ARCHITECTURE.md", "build.yaml", "build/soc/interface.md", "build/soc/fda_soc.h"]}[role]
     j = RoleJail(s.jail, role)
     if role == "tests" and s.stage == "configuration-and-debug":      # stage 9: the bring-up files (probe names, guide)
         want = want + ["probes.yaml", "BRINGUP.md", "hw_checks.py"] + sorted(
@@ -173,6 +222,8 @@ def role_inputs(s: Session, role: str, previous: bool = False) -> dict[str, str]
         want = want + sorted(str(p.relative_to(s.design)) for d in ("tests", "verif")
                              for p in (s.design / d).rglob("*") if p.is_file() and "__pycache__" not in p.parts
                              and p.name != "__init__.py" and p.stat().st_size < 60_000)
+    if previous and role == "firmware":
+        want = want + sorted(str(p.relative_to(s.design)) for p in (s.design / "fw").rglob("*") if p.is_file() and p.stat().st_size < 60_000)
     if role == "tests" and (s.design / "verif" / "checkers" / "v_macros.svh").is_file():
         want = want + ["verif/checkers/v_macros.svh"]       # 05i: the macros the tests role declares assertions with
     out = {}

@@ -371,7 +371,7 @@ def test_replays_follow_their_records():
     assert giv["visits"][-1]["next"]["kind"] == "end" and pas["visits"][-1]["next"]["kind"] == "end"
     rp = json.loads((SITE / "data" / "replay.json").read_text())
     assert [(v["stage"], v["visit"]) for v in pas["visits"]] == [(s["stage_no"], s["visit"]) for s in rp["steps"]]
-    assert all(a["status"] == "not yet measured" for a in A["arms"])
+    assert [a["id"] for a in A["arms"] if a["status"] != "not yet measured"] == ["A1"]      # only the router was tried (results/36_skill_routing)
 
 
 def test_agent_page_is_second_and_linked():

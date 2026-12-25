@@ -1,0 +1,18 @@
+// f5_skew_tight_top.sv: brief 368 seeded fault. a set_max_skew far tighter than any route.
+module f5_skew_tight_top (
+    input  logic       MAX10_CLK1_50,
+    input  logic       MAX10_CLK2_50,
+    output logic [3:0] LEDR
+);
+    logic [3:0] bin = '0, gray_q = '0;
+    logic [3:0] s1 = '0, s2 = '0;
+    always_ff @(posedge MAX10_CLK1_50) begin
+        bin    <= bin + 4'd1;
+        gray_q <= bin ^ (bin >> 1);
+    end
+    always_ff @(posedge MAX10_CLK2_50) begin
+        s1 <= gray_q;
+        s2 <= s1;
+    end
+    assign LEDR = s2;
+endmodule

@@ -51,6 +51,7 @@ is new here.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import sys
@@ -583,6 +584,32 @@ def _resets(d: Path, g: dict[str, bool]) -> dict[str, Any] | None:
             "findings": [{k: f[k] for k in ("rule", "code", "where", "message", "fix")} for f in keep[:20]]}
 
 
+def _firmware(d: Path, prep: dict, bit: Path, g: dict[str, bool]) -> dict[str, Any] | None:
+    """Brief 337B1: a design with build.yaml ``firmware:`` must have its program in the delivered bitstream (gate
+    ``bitstream_holds_firmware``). The evidence: the compiled image (fw/firmware.json), and what flow/build.tcl recorded when
+    updatemem wrote it (firmware_embed.txt): the image it read, and the bitstream before and after. The bitstream's contents
+    are not read back."""
+    if not prep.get("firmware"):
+        return None
+    g["bitstream_holds_firmware"] = False
+    try:
+        fw = json.loads((d / "fw" / "firmware.json").read_text())
+        emb = dict(ln.split(" ", 1) for ln in (d / "firmware_embed.txt").read_text().splitlines() if " " in ln)
+        sha = lambda f: hashlib.sha256(f.read_bytes()).hexdigest()
+        problems = []
+        if not (sha(d / "fw" / "fw.mem") == fw["mem_sha256"] == emb.get("mem_sha256")):
+            problems.append("the image updatemem read is not the image compiled for this build")
+        if sha(bit) != emb.get("bit_sha256"):
+            problems.append("the bitstream is not the one updatemem wrote")
+        if emb.get("bit_sha256") == emb.get("bit_without_sha256"):
+            problems.append("updatemem changed nothing: the bitstream holds no program")
+    except (OSError, KeyError, ValueError) as e:
+        return {"error": f"no program was put into the bitstream ({type(e).__name__}: {e})"}
+    g["bitstream_holds_firmware"] = not problems
+    return {"elf_sha256": fw["elf_sha256"], "image_sha256": fw["image_sha256"], "used_bytes": fw["used_bytes"],
+            "memory_bytes": fw["memory_bytes"], "processor": emb.get("proc"), **({"problems": problems} if problems else {})}
+
+
 def _exceptions(d: Path, stage: str, strict: bool, g: dict[str, bool], name: str) -> dict[str, Any] | None:
     """Brief 20: flow/exceptions_check.py for one stage (``synth`` or ``route``) into gate ``name``. A build of this flow
     version (``strict``) that lacks the reports fails it; an older build without them skips it."""
@@ -602,6 +629,12 @@ def _exceptions(d: Path, stage: str, strict: bool, g: dict[str, bool], name: str
         return {"pass": False, "error": f"{type(e).__name__}: {e}"}
     g[name] = r["pass"]
     return r
+
+
+def _slow_port_warnings(r: dict[str, Any] | None, stage: str) -> list[dict[str, Any]]:
+    """Brief 379: the ports the flow false-pathed that have no timing path, as recorded warnings: a port that should be live shows here."""
+    return [{"name": "slow_port_no_path", "stage": stage, "ports": i["ports"], "note": i["note"]}
+            for i in (r or {}).get("info", []) if i["rule"] == "EXC-IGNORED-FLOW-SLOW-PORT"]
 
 
 def _io(d: Path, stage: str, strict: bool, g: dict[str, bool], name: str) -> dict[str, Any] | None:
@@ -805,6 +838,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         elif strict:
             g["post_synth_cdc_structure_clean"] = False
         exc_s = _exceptions(d, "synth", strict, g, "post_synth_exceptions_clean")
+        warn = warn + _slow_port_warnings(exc_s, "post_synth")
         io_s = _io(d, "synth", strict, g, "post_synth_io_constraints_clean")
         gt_s = _gt(d, g)                   # brief 56A: the GT gates, only for a design with a GT Wizard core
         rst_s = _resets(d, g)              # brief 71: the reset check, for a build made with the reset scan
@@ -909,6 +943,7 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         if cdcm is not None and cdcm["evaluated"]:
             route_gates["post_route_bus_skew_met"] = cdcm["pass"]
         exc_r = _exceptions(d, "route", strict, route_gates, "exceptions_clean")
+        cfg_warn = cfg_warn + _slow_port_warnings(exc_r, "post_route")
         io_r = _io(d, "route", strict, route_gates, "io_timing_clean")
         iob_r = _iob_packing(d, prep, strict, route_gates)
         stages["post_route"] = {"ran": True, "gates": route_gates, "qor_assessment": q_r, "exceptions": exc_r,
@@ -928,6 +963,9 @@ def evaluate(build_dir: Path, architecture: Path | None = None) -> dict[str, Any
         if variant == "ila":
             bit_gates["debug_probes_present"] = ltx.exists() and ltx.stat().st_size > 0
         stages["bitstream"] = {"ran": True, "gates": bit_gates}
+        fwr = _firmware(d, prep, bit, bit_gates)  # brief 337B1: None for a build without build.yaml firmware:
+        if fwr is not None:
+            stages["bitstream"]["firmware"] = fwr
         sec = _security(d, bit_gates)             # brief 196: production_secure, from what Vivado wrote (None for an ordinary build)
         if sec is not None:
             stages["bitstream"]["security"] = sec

@@ -139,7 +139,7 @@
     },
     "means": [
      "Writing HDL that simulates is the easy part of FPGA work. What takes years is knowing what the tools will not tell you: which clock crossings need a synchroniser, why a reset style costs timing, what differs between a 7-series part and an UltraScale+ part, and in what order to close timing, power and design-rule problems.",
-     "The agent has that knowledge as a knowledge bank of short skills it loads when a task needs them, written in the project's own words from AMD's documentation and from measurements made for it. AMD's published recommendations are the default: generated RTL follows them unless that is impossible, and a departure is named with its reason. The stages of the flow follow AMD's UltraFast methodology (UG949), and each stage ends in a gate that code checks.",
+     "The agent has that knowledge as a knowledge bank of short skills. Recent runs load the same few verification skills each time, and only some runs load others for the task. The skills are written in the project's own words from AMD's documentation and from measurements made for it. AMD's published recommendations are the default: generated RTL follows them unless that is impossible, and a departure is named with its reason. The stages of the flow follow AMD's UltraFast methodology (UG949), and each stage ends in a gate that code checks.",
      "Where advice differs by device family, the bank records the difference with its source and says whether a tool run confirmed it or only the guides do, so the agent does not apply a rule from one family to another."
     ],
     "not_yet": "Depth follows what the project owns and has measured: Artix-7, Zynq-7000 and the Zynq UltraScale+ K26 are covered in depth; most other boards have a one-skill entry. The bank is private, so the page cites it by pin and does not show its text.",
@@ -201,7 +201,7 @@
      "Only a human agrees a requirement. The agent can propose requirements and draft the plan, but a requirement counts as agreed only when a person says so; the matrix records who agreed, and marks an agreement a person delegated to a named reviewer as delegated.",
      "Every run of FPGA Force also writes a requirements report, REQUIREMENTS_REPORT.md at the design root: one row per requirement with where it came from (a line of your request, an answer to one of its questions, a default with its risk class, or a waiver you recorded), the method and the evidence as links, and a result of pass, fail or pending. Pending means the evidence does not exist yet, for example a board check before the visit. A requirement that rests on a default you did not confirm is marked, so a pass is never read as confirming a guess, and a requirement that a gate's fix broke is marked failed with the reason. One command, python -m flow.requirements_report, rebuilds it after a board run, and the pending hardware rows turn into pass or fail from the bring-up record with no other edit."
     ],
-    "not_yet": "Of those 391 requirements, 0 have been agreed by a human so far: 391 are drafts. The matrix therefore shows what the evidence covers, not yet that a person has accepted the specification. The requirements report is shown on a reference design, not yet on a board pilot's own results: the KR260 pilot's report replaces this example once its board results are in. Where a requirement came from is found by matching words against your request and the interview, so a requirement that matches neither is shown as unrecorded, not as a guess.",
+    "not_yet": "Of those 391 requirements, 0 have been agreed by a human so far: 391 are drafts. The matrix therefore shows what the evidence covers, not yet that a person has accepted the specification. The requirements report is shown on a reference design, not yet on a board run's own results: the requirements report of the December KR260 board run is not committed. Where a requirement came from is found by matching words against your request and the interview, so a requirement that matches neither is shown as unrecorded, not as a guess.",
     "title": "Traceable from your specification to the evidence"
    },
    {
@@ -436,7 +436,7 @@
     "title": "IP blocks for any system, not only an FPGA"
    },
    {
-    "claim": "Each showcase ends with a review of where the agent fell short, a fix and a re-run, and what is learnt is written into the knowledge bank and the checks.",
+    "claim": "Each showcase ends with a review of where the agent fell short, a fix and a re-run. That the agent does better on new tasks is not yet measured.",
     "example": {
      "sources": [
       {
@@ -456,7 +456,7 @@
      "Measured results become knowledge-bank claims, so a later run can use them. The project's own library of reusable blocks grows the same way, each block with a declared parameter space and tests at several points."
     ],
     "not_yet": "The library's implementation variants are measured out of context on Artix-7 only, and none has run on a board yet. The effect of the retrospectives on a held-out score is not measured.",
-    "title": "It gets better with each project"
+    "title": "Faults found are fixed and recorded"
    }
   ],
   "intro": {

@@ -251,17 +251,50 @@ SIM_IMAGE_VHDL = "fda-sim:2-ghdl"
 DEFAULT_MEMORY, DEFAULT_BUILD_TMPFS = "3g", "1g"
 
 
+#: Brief 374: every kind that starts a tool on files a model wrote. Vivado, Quartus and the board cannot run in the image; ``mutate`` is a host
+#: script that starts its own containers; ``gates``, ``verif_gates``, ``architecture`` and ``bringup_ready`` only parse files.
+SANDBOX_KINDS = ("simulate", "contract", "import_check", "lint", "lint-icarus", "formal", "standards", "spectest", "cdc_inject")
+HOST_OPT_OUT = "FDA_ALLOW_HOST_SANDBOX"
+
+
+class SandboxMissing(RuntimeError):
+    """The sandbox image a run needs is not there, and the person starting the run did not choose the host."""
+
+
+def oss_cad_dir() -> Path | None:
+    """The OSS CAD Suite (the pinned one the formal jobs use), mounted read-only for a ``formal`` run."""
+    for c in (os.environ.get("FDA_OSS_CAD"), str(Path.home() / ".local" / "opt" / "oss-cad-suite")):
+        if c and (Path(c) / "bin" / "sby").exists():
+            return Path(os.path.realpath(c))
+    return None
+
+
+def sandbox_runner(design: Path, root: Path, hdl: str | None = None, host_reason: bool = True) -> tuple[Runner, str]:
+    """``(runner, what to record)`` for a run's design: the container, with the VHDL image for a VHDL design. Without the image it raises
+    :class:`SandboxMissing`; only ``FDA_ALLOW_HOST_SANDBOX=1`` gives the host, and the record says so."""
+    image = SIM_IMAGE_VHDL if hdl == "vhdl" else SIM_IMAGE
+    if container_available(image=image):
+        return ContainerRunner(design, root, image=image), f"ContainerRunner ({image})"
+    if host_reason and os.environ.get(HOST_OPT_OUT) == "1":
+        return LocalRunner(), f"LocalRunner: HOST, chosen by {HOST_OPT_OUT}=1 (the sandbox image {image} was not available)"
+    how = "docker build -t fda-sim:2 agent/container" + \
+          ("; docker build -t fda-sim:2-ghdl -f agent/container/Dockerfile.vhdl agent/container" if hdl == "vhdl" else "")
+    raise SandboxMissing(f"the sandbox image (docker image {image}) is not available: tools on model-written files do not run on the "
+                         f"host. Build it ({how})" + (f", or set {HOST_OPT_OUT}=1 to choose the host" if host_reason else ""))
+
+
 class ContainerRunner:
-    """Run the kinds that execute agent-written code (default: ``simulate``) in a container: no network, all
+    """Run the kinds that execute agent-written code (:data:`SANDBOX_KINDS`) in a container: no network, all
     capabilities dropped, no new privileges, the host user's uid/gid (never root inside), a read-only root
     filesystem, and only these mounts: the design directory read-write, the repo's trusted ``flow/``,
-    ``shell/`` and ``designs/__init__.py`` read-only, and a tmpfs over the repo's ``build/`` (sim scratch) and
-    ``/tmp``. No home directory, no keys, no other design. Other kinds go to ``inner`` unchanged.
+    ``shell/``, ``boards/`` and ``designs/__init__.py`` read-only, and a tmpfs over the repo's ``build/`` (sim scratch) and
+    ``/tmp``. No home directory, no keys, no other design. A ``formal`` run also mounts the OSS CAD Suite read-only and keeps its output
+    (copied to the repo's ``build/verif/formal`` afterwards). Other kinds go to ``inner`` unchanged.
 
     The engine is Docker 29 via the docker group (the daemon itself runs as root; podman is not installed).
     The argv is the same one the core builds, so replay fixtures do not change."""
 
-    def __init__(self, design: Path, root: Path, inner: Runner | None = None, kinds: tuple[str, ...] = ("simulate", "contract", "import_check"),
+    def __init__(self, design: Path, root: Path, inner: Runner | None = None, kinds: tuple[str, ...] = SANDBOX_KINDS,
                  image: str = SIM_IMAGE, engine: str = "docker", memory: str = DEFAULT_MEMORY,
                  build_tmpfs: str = DEFAULT_BUILD_TMPFS):
         self.design, self.root = Path(os.path.realpath(design)), Path(os.path.realpath(root))
@@ -272,7 +305,8 @@ class ContainerRunner:
         #: the read-write design mount, so code in the container cannot change, replace or chmod them. Set by Session; None for an ordinary design.
         self.ro_paths: Callable[[], list[Path]] | None = None
 
-    def container_argv(self, argv: list[str], env: dict[str, str] | None, name: str | None = None) -> list[str]:
+    def container_argv(self, argv: list[str], env: dict[str, str] | None, name: str | None = None,
+                       extra: list[str] | None = None) -> list[str]:
         import sys
         r = str(self.root)
         cmd = [self.engine, "run", "--rm", *(["--name", name] if name else []), "--network", "none", "--cap-drop", "ALL",
@@ -282,21 +316,56 @@ class ContainerRunner:
                "-v", f"{self.design}:{self.design}:rw",
                *[x for p in (self.ro_paths() if self.ro_paths else []) for x in ("-v", f"{p}:{p}:ro")],
                "-v", f"{r}/flow:{r}/flow:ro", "-v", f"{r}/shell:{r}/shell:ro",
+               *(["-v", f"{r}/boards:{r}/boards:ro"] if (self.root / "boards").is_dir() else []),
                "-v", f"{r}/designs/__init__.py:{r}/designs/__init__.py:ro",
                "-w", r, "-e", "HOME=/tmp", "-e", "PYTHONDONTWRITEBYTECODE=1", "-e", f"PYTHONPATH={r}"]
         for k, v in (env or {}).items():
             cmd += ["-e", f"{k}={v}"]
         prog = "python3" if argv[0] == sys.executable or os.path.basename(argv[0]).startswith("python") else argv[0]
-        return [*cmd, self.image, prog, *argv[1:]]
+        if os.path.isabs(prog) and not any(Path(prog).is_relative_to(p) for p in (self.root, self.design)):
+            prog = os.path.basename(prog)        # a tool found on the host (~/.local/bin/ghdl): the image has its own on PATH
+        return [*cmd, *(extra or []), self.image, prog, *argv[1:]]
 
     def run(self, kind, argv, cwd, env=None, timeout=600):
         if kind not in self.kinds:
             return self.inner.run(kind, argv, cwd, env, timeout)
         name = f"fda-{os.getpid()}-{uuid.uuid4().hex[:8]}"
-        res = self.inner.run(kind, self.container_argv(argv, env, name), cwd, None, timeout)
+        extra, scratch = self._formal_mounts() if kind == "formal" else ([], None)
+        res = self.inner.run(kind, self.container_argv(argv, env, name, extra), cwd, None, timeout)
         if res.returncode == 124:           # timed out: killing the docker client leaves the container running, so remove it by name
             subprocess.run([self.engine, "rm", "-f", name], capture_output=True, timeout=60)
+        if scratch is not None:
+            _copy_formal(scratch / "formal", self.root / "build" / "verif" / "formal")
         return res
+
+    def _formal_mounts(self) -> tuple[list[str], Path]:
+        """flow/formal.sh writes under the repo's build/verif/formal: a scratch folder of the design takes its place."""
+        scratch = self.design / "build" / "formal_scratch"
+        if scratch.is_symlink():
+            scratch.unlink()
+        shutil.rmtree(scratch, ignore_errors=True)
+        scratch.mkdir(parents=True)
+        extra = ["-v", f"{scratch}:{self.root}/build/verif:rw"]
+        oss = oss_cad_dir()
+        if oss:                                             # without it formal.sh reports that sby is not found, as on a host without it
+            extra += ["-v", f"{oss}:{oss}:ro", "-e", f"FDA_OSS_CAD={oss}",
+                      "-e", f"PATH={oss}/bin:/opt/verilator/bin:/opt/venv/bin:/usr/bin:/bin"]
+        return extra, scratch
+
+
+def _copy_formal(src: Path, dst: Path) -> None:
+    """The formal results, to where the gates read them. Regular files and folders only: the source was written by code in the container."""
+    shutil.rmtree(dst, ignore_errors=True)
+    if src.is_symlink() or not src.is_dir():
+        return
+    for base, dirs, files in os.walk(src, followlinks=False):
+        rel = Path(base).relative_to(src)
+        (dst / rel).mkdir(parents=True, exist_ok=True)
+        dirs[:] = [d for d in dirs if not (Path(base) / d).is_symlink()]
+        for f in files:
+            p = Path(base) / f
+            if p.is_file() and not p.is_symlink():
+                shutil.copyfile(p, dst / rel / f)
 
 
 def container_available(engine: str = "docker", image: str = SIM_IMAGE) -> bool:

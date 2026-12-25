@@ -782,6 +782,8 @@ ol.parts > li { margin-bottom: .3em; }
 .sepfig.concfig .lay-w svg, .sepfig.concfig .lay-n svg { max-width: 400px; }
 
 /* brief 347: the "Where we stand" rows on the home page */
+.judgement h3 { margin: 14px 0 4px; font-size: 1rem; }
+.judgement ul { margin: 0 0 10px; }
 .stand { margin: 14px 0 26px; border-bottom: 1px solid var(--rule); }
 .standrow { border-top: 1px solid var(--rule); padding: 12px 0 4px; }
 .standrow h3 { margin: 0 0 4px; font-size: 1rem; }
@@ -798,7 +800,7 @@ ol.parts > li { margin-bottom: .3em; }
 
 <div class="tablewrap" tabindex="0"><table class="index"><thead><tr><th>Card</th><th>What goes wrong</th><th>Status</th></tr></thead><tbody>
 <tr><td><a href="#xpm-cdc">1</a></td><td>AMD's crossing macros lose their timing exceptions</td><td>Measured on one probe design</td></tr>
-<tr><td><a href="#cdc-gate">2</a></td><td>Vivado's crossing report passes some unsafe crossings</td><td>Measured on test designs; no agent run yet</td></tr>
+<tr><td><a href="#cdc-gate">2</a></td><td>Vivado's crossing report passes some unsafe crossings</td><td>Measured on test designs; no fault seeded in an agent run</td></tr>
 <tr><td><a href="#exceptions">3</a></td><td>Over-broad timing exceptions hide real failures</td><td>Gate measured on test designs; grading tasks not built</td></tr>
 <tr><td><a href="#gates">4</a></td><td>A missing report or a skipped test looks like a pass</td><td>Built; covered by unit tests</td></tr>
 <tr><td><a href="#pblock">5</a></td><td>Placement regions made after synthesis are only hints</td><td>Seen on the crossing test rig; not re-measured on 2026.1</td></tr>
@@ -845,7 +847,7 @@ ol.parts > li { margin-bottom: .3em; }
 </div></details>
 
 <details class="area sec" id="cdc-gate"><summary><h2 class="sech">2. Vivado's crossing report passes some unsafe crossings</h2><span class="as">A crossing can be wrong while every synchroniser in it looks valid: a binary counter crossed bit by bit, a one-cycle pulse into a synchroniser meant for slow levels, two flags synchronised apart and then compared.</span></summary><div class="abody">
-<p class="tags"><span class="tag built">Measured</span><span class="muted small">on test designs; no agent run or board result yet</span></p>
+<p class="tags"><span class="tag built">Measured</span><span class="muted small">on test designs; no seeded fault in an agent run, and no board result</span></p>
 <p>A crossing can be wrong while every synchroniser in it looks valid: a binary counter crossed bit by bit, a one-cycle pulse into a synchroniser meant for slow levels, two flags synchronised apart and then compared. Vivado's <code>report_cdc</code> checks structure and constraints; it does not run the design. The agent's crossing gate used to rest on that report alone.</p>
 <p>The gate now adds two checks. After synthesis it classifies every flip-flop fed from another clock, as a synchroniser chain, an AMD macro, a constrained Gray bus or handshake, a reset bridge, or unsafe. Then it reruns the design's own tests with each first synchroniser stage, and each AMD macro, sometimes holding its old value for an extra cycle, as a late-resolving flop would. A design that passes the plain run but fails this one fails the gate.</p>
 <p>On 10 broken crossings ported to the test set, the report alone flagged 5 and the new gate 10, and the gate passed all 12 correct variants. A FIFO or handshake reset on one side only is not covered: the rig catches those by disturbing a reset's release, which the gate's cycle-level model lacks.</p>
@@ -858,7 +860,7 @@ ol.parts > li { margin-bottom: .3em; }
 <p class="small muted">Frames from <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/site/flow_model.py"><code>site/flow_model.py</code></a>, a small model of the gate's rule. The source changes every 4 destination cycles; a sample is torn when it equals neither the current nor the previous source value.</p>
 <div class="tablewrap" tabindex="0"><table><thead><tr><th>Bus</th><th>Extra cycle</th><th class="num">Cycles simulated</th><th class="num">Cycles with a torn value</th></tr></thead><tbody><tr><td>binary counter</td><td>off</td><td class="num">4000</td><td class="num">0</td></tr><tr><td>binary counter</td><td>on</td><td class="num">4000</td><td class="num">313</td></tr><tr><td>Gray counter</td><td>off</td><td class="num">4000</td><td class="num">0</td></tr><tr><td>Gray counter</td><td>on</td><td class="num">4000</td><td class="num">0</td></tr></tbody></table></div>
 <p class="small muted">A longer run of the same model. A Gray counter changes one bit per step, so a late bit gives only the old value or the new one. The model is cycle-level: it finds lost pulses, separately crossed bits and reconvergence, not route skew, glitches or true metastability.</p>
-<p>Not yet shown: no agent run has used the new gate, and the rig's board results are not here. The gate checks that a hand-built Gray bus carries its exception, not that it is Gray-coded, so only simulation catches a binary bus with a correct exception.</p>
+<p>Not yet shown: the December fixed-set runs passed through the new gate, but no fault was seeded in them, so they do not show what it catches in an agent run; and the rig's board results are not here. The gate checks that a hand-built Gray bus carries its exception, not that it is Gray-coded, so only simulation catches a binary bus with a correct exception.</p>
 <details class="more"><summary>Details: what the report misses, and the sources</summary>
 <p>On the rig, <code>report_cdc</code> passes M3, M5, M6a, M7, M9 and M11 as valid synchronisers and gives M1 only a warning. The old gate was its Critical rows plus a text check inside one module. The new checks sit in the V3 gate; M9 and M11 are the one-sided resets it does not cover.</p>
 <p class="small">Sources: <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/16_cdc_gate_2026_1/mutant_table.md"><code>results/16_cdc_gate_2026_1/mutant_table.md</code></a>; <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/tree/main/flow/tests/fixtures/cdc_mutants"><code>flow/tests/fixtures/cdc_mutants</code></a>; <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/cdc_structure.py"><code>flow/cdc_structure.py</code></a>; <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/flow/cdc_inject.py"><code>flow/cdc_inject.py</code></a>; <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/tree/main/hil/cdc_soak"><code>hil/cdc_soak</code></a> and its <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/hil/cdc_soak/results/cdc_rig_sim.json"><code>cdc_rig_sim.json</code></a>.</p>

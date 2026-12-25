@@ -36,6 +36,7 @@ from __future__ import annotations
 
 import json
 import re
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
@@ -206,6 +207,22 @@ def build_sources(design: Path, root: Path = ROOT) -> list[Path]:
     return sources.build_sources(design, root)
 
 
+def _soc_stub(design: Path, tmp: Path) -> list[Path]:
+    """The generated black box of the supplied processor system (build.yaml ``soc:``, flow/softcpu), so that the front end
+    can read a design that instantiates it. Nothing for any other design, or for parameters the build itself refuses."""
+    try:
+        cfg = yaml.safe_load((design / "build.yaml").read_text()) or {}
+        from flow.softcpu import config as C
+        p = C.soc_params(cfg)
+    except (OSError, yaml.YAMLError, ValueError, AttributeError):
+        return []
+    if p is None:
+        return []
+    f = tmp / f"{C.MODULE}.sv"
+    f.write_text(C.stub_sv(p))
+    return [f]
+
+
 def build_top(design: Path) -> str | None:
     try:
         return str((yaml.safe_load((design / "build.yaml").read_text()) or {}).get("top") or "") or None
@@ -345,8 +362,9 @@ def _resets(ctx: Ctx) -> dict[str, Any]:
         except (OSError, yaml.YAMLError):
             pats = []
         unmatched = [g for g in pats if not list(ctx.root.glob(g))]
-        fs += R.source_findings(ctx.design, srcs, cfg, root=ctx.root, top=build_top(ctx.design), parts=parts, defines=defines,
-                                unmatched=unmatched, ip_names=_ip_names(ctx))
+        with tempfile.TemporaryDirectory() as tmp:      # brief 337B1: the black box of the supplied processor is not in the list
+            fs += R.source_findings(ctx.design, srcs + _soc_stub(ctx.design, Path(tmp)), cfg, root=ctx.root, top=build_top(ctx.design),
+                                    parts=parts, defines=defines, unmatched=unmatched, ip_names=_ip_names(ctx))
     else:
         parts["source"] = "not run: no sources in build.yaml"
     # AMD IP in the design: what its resets need (flow/amd_ip_resets.py, brief 70); advice, never a failure

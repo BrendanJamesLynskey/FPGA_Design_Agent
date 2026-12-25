@@ -28,7 +28,7 @@ from agent.core.prompts import load as _p
 import re
 from typing import Any
 
-ROLE_ORDER = ("model", "tests", "rtl")
+ROLE_ORDER = ("model", "tests", "firmware", "rtl")      # firmware: brief 337B2, only on a design with a supplied soft processor
 #: V2 checks that fail only because a simulation test failed (brief 82P6, P1): while the simulation fails they are covered by
 #: that failure, so they do not make the Verifier an owner and do not silence the repeat hint
 SIM_CONSEQUENCES = ("failing_tests", "planned_tests_missing", "constrained_random_test_ran", "assertions_bound_zero_failures")
@@ -130,6 +130,11 @@ def sim_owner(sim: dict[str, Any]) -> tuple[str, str]:
     length: the tests role's, never the RTL role's, which can do nothing about it."""
     if sim.get("kind") == "time_limit":
         return "tests", "time_limit"
+    if sim.get("kind") == "firmware":              # brief 337B2: the program for the supplied processor does not compile or is refused
+        return "firmware", "code"
+    role, kind = classify_sim(sim.get("first_failure"), str(sim.get("text") or ""))
+    if kind == "mismatch" and sim.get("fault_owner"):      # brief 337B2: the maintainers' known-good program on the same RTL says which side
+        return str(sim["fault_owner"]), kind
     return classify_sim(sim.get("first_failure"), str(sim.get("text") or ""))
 
 

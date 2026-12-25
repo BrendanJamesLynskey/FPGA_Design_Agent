@@ -31,9 +31,11 @@ be overridden on top of a profile; the run record names the profile and every ov
 **Command line.** `agent run ... --verif-profile <name> --set <switch>=<value> ...` (repeatable). The existing `--profile` flag is per-role model
 routing (brief 05f) and is unchanged, so the verification profile is `--verif-profile` (the brief wrote `--profile`; a clash would have changed
 every existing run). **Spec.** `verif_profile:` and `timing_sim: true|false` in `spec.yaml`. **Interview.** With `--interview on|oracle` and no
-profile given, one question proposes a profile with a reason and its measured extra time (the default follows words in the spec: "library" or
-"reusable IP" gives `ip_release`, "single-event" or "must recover" gives `high_dependability`, "latency budget" gives `low_latency`, "prototype" gives
-`prototype`, else `standard`). **Run record.** `summary.json` carries `verification_profile` (profile, overrides, effective switches, switches that
+profile given, one question proposes a profile with a reason and its measured extra time (the default follows words in the spec: "reusable IP" or
+"IP core" gives `ip_release`, "single-event" or "safety-critical" gives `high_dependability`, "latency budget" gives `low_latency`, "prototype" gives
+`prototype`, else `standard`; everyday words such as a space character or the release of reset give nothing). A proposed profile that nobody
+confirmed (the question was not answered and the spec did not name it) is recorded as `verif_profile_suggestion`, with the word that caused it, and
+does not raise the requirements level. **Run record.** `summary.json` carries `verification_profile` (profile, overrides, effective switches, switches that
 are only recorded, gaps against the method mix and the IP label, an advisory line, policy breaches); `runs/<id>/policy.json` is the pin.
 
 ### Switches

@@ -161,6 +161,19 @@ class HeavySlot:
         return release_if_ours(lock, self.text)
 
 
+def holders(handoff: Path) -> list[dict[str, str]]:
+    """Who holds each heavy slot now, from the lock files' own text: ``[{slot, who, until}]`` (a free slot is not listed)."""
+    out = []
+    for n in ("heavy_slot.lock", "heavy_slot2.lock"):
+        try:
+            t = (Path(handoff) / n).read_text().strip()[:200]
+        except OSError:
+            continue
+        m = re.search(r"expected end\s+([^,]+)", t)
+        out.append({"slot": n, "who": t.split(", expected end")[0], "until": m.group(1).strip() if m else "not stated"})
+    return out
+
+
 def release_all(*locks: Any) -> list[bool]:
     """Release in reverse order of the arguments; one failure never skips the rest."""
     out = []

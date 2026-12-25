@@ -32,7 +32,9 @@ DA_LOG, NET_FILE, POST_MAP_STA, ELAB_RPT = "design_assistant.log", "async_inputs
 MAX_RESET_CHAIN = 4                # stages of one reset synchroniser; a longer row of registers cleared by the pin is the design's own state
 
 JUDGED = {"D101": CDC, "D103": CDC, "R101": RESET, "R102": RESET, "R103": RESET, "R104": RESET, "R105": RESET,
-          "C101": STRUCTURE, "C102": STRUCTURE, "A101": STRUCTURE, "A103": STRUCTURE, "A104": STRUCTURE, "A107": STRUCTURE, "A108": STRUCTURE}
+          "C101": STRUCTURE, "C102": STRUCTURE, "A101": STRUCTURE, "A102": STRUCTURE, "A105": STRUCTURE, "A103": STRUCTURE, "A104": STRUCTURE, "A107": STRUCTURE, "A108": STRUCTURE}
+#: A102 and A105 are judged since brief 368 (a seeded fault each, and no finding on a kept passing design). A106 is recorded: every structure its definition
+#: names is a gate fed back to itself, which is a combinational loop and fails as A101; its own seeded fault did not make it fire.
 #: recorded, never failing: D102 cannot tell a Gray-coded pointer (right) from a binary bus synchronised bit by bit (wrong); the others are about power or fan-out
 ADVISORY = {"D102": "a bus synchronised bit by bit: right for a Gray-coded pointer, wrong for a binary value", "C103": "small gated clock", "C104": "a clock also used as data",
             "C105": "clock not on a global net", "C106": "both clock edges used"}

@@ -1,0 +1,147 @@
+{
+ "run_id": "20261224-141427-a781",
+ "design": "mbv_console_r1b",
+ "model": "claude-sonnet-5-5",
+ "harness": "claude_code",
+ "claude_code_version": "2.1.321 (Claude Code)",
+ "oracle_model": "claude-haiku-5-5",
+ "stages_visited": [
+  0,
+  0,
+  1,
+  1,
+  2
+ ],
+ "stop": "harness fault: the tool server 'fda' did not start (status 'failed'). This is a fault of the harness, not of the design. Likely cause: the Python that starts the server (<the venv python>) cannot import 'mcp' or 'agent' (a broken or wrong virtual environment, or the extras not installed). Check with `python -m agent doctor`, fix the environment, then resume the run.",
+ "requirements": {
+  "level": "loose",
+  "source": "command line",
+  "conflicts": []
+ },
+ "interview": "oracle",
+ "review": "off",
+ "budget_scale": 3.5,
+ "tokens": 1587336,
+ "turns": 52,
+ "wall_s": 704.9,
+ "per_role": {
+  "clarify": {
+   "calls": 2,
+   "turns": 6,
+   "tokens": 101792,
+   "wall_s": 98.6,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.3587
+  },
+  "rtl": {
+   "calls": 3,
+   "turns": 28,
+   "tokens": 622735,
+   "wall_s": 82.3,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.5902
+  },
+  "model": {
+   "calls": 1,
+   "turns": 2,
+   "tokens": 35071,
+   "wall_s": 35.9,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.1206
+  },
+  "tests": {
+   "calls": 1,
+   "turns": 16,
+   "tokens": 827738,
+   "wall_s": 446.1,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 1.1285
+  },
+  "firmware": {
+   "calls": 1,
+   "turns": 0,
+   "tokens": 0,
+   "wall_s": 3.1,
+   "cost_usd": 0.0,
+   "plan_cost_estimate_usd": 0.0
+  }
+ },
+ "plan_cost_estimate_usd": 2.2546,
+ "verification_profile": {
+  "profile": "standard",
+  "overrides": {
+   "verif_level": {
+    "profile_value": "V3",
+    "value": "V2"
+   }
+  },
+  "effective": {
+   "lint": true,
+   "directed_sim": true,
+   "verif_level": "V2",
+   "random_sim": true,
+   "coverage_target": 100,
+   "mutation_floor": 70,
+   "seeds": 3,
+   "indep_spec_test": false,
+   "formal_depth_scale": 1,
+   "formal_induction": false,
+   "formal_pdr": false,
+   "lean_proof": false,
+   "uvm": "none",
+   "post_synth_sim": false,
+   "equivalence": false,
+   "timing_sim": "off",
+   "fault_injection": false,
+   "dependability": "none",
+   "latency_checks": false,
+   "board_hil": "smoke",
+   "repeats": 1,
+   "production_secure": false,
+   "sec_encrypt": true,
+   "sec_authenticate": true,
+   "sec_readback_off": true,
+   "sec_strip_debug": true,
+   "sec_sysmon_shutdown": true
+  },
+  "not_wired": [],
+  "ip_release_gaps": [
+   "verif_level: V2 (ip_release: V3)",
+   "mutation_floor: 70 (ip_release: 85)",
+   "seeds: 3 (ip_release: 8)",
+   "indep_spec_test: False (ip_release: True)",
+   "formal_depth_scale: 1 (ip_release: 4)",
+   "formal_induction: False (ip_release: True)",
+   "formal_pdr: False (ip_release: True)",
+   "uvm: none (ip_release: pyuvm)",
+   "post_synth_sim: False (ip_release: True)",
+   "equivalence: False (ip_release: True)",
+   "timing_sim: off (ip_release: auto)"
+  ],
+  "method_mix_gaps": [],
+  "advisory": "profile standard with 1 override(s)",
+  "policy_breaches": []
+ },
+ "gates_last": {
+  "clarify": true,
+  "board-and-device-planning": true
+ },
+ "stop_detail": {
+  "kind": "harness_fault",
+  "stage": 2,
+  "role": "firmware",
+  "server": "fda",
+  "server_status": "failed",
+  "message": "the tool server 'fda' did not start (status 'failed'). This is a fault of the harness, not of the design. Likely cause: the Python that starts the server (<the venv python>) cannot import 'mcp' or 'agent' (a broken or wrong virtual environment, or the extras not installed). Check with `python -m agent doctor`, fix the environment, then resume the run.",
+  "call": "008_firmware_rtl-design-creation",
+  "wall_s": 3.0,
+  "aborted": true,
+  "aborted_usage": {
+   "source": null,
+   "tokens": null,
+   "plan_cost_estimate_usd": null,
+   "why_null": "no usage event (assistant message or result) was in the stream before the call was ended: the CLI ended the init record and nothing more; no result event, so Claude Code reported no cost estimate"
+  },
+  "visits_charged": 0
+ }
+}

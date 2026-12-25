@@ -21,6 +21,7 @@ from __future__ import annotations
 import glob
 import json
 import re
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
@@ -109,10 +110,10 @@ TOOL_WORDS = {
     "report": "read a Vivado report", "check": "the check suite: every design check, one digest",
     "gt_plan": "plan a transceiver link", "program": "program the board (harness only)", "bringup": "board tests (harness only)",
 }
-#: brief 42's experimental arms, as variants of the pipeline. No arm has a result yet.
+#: brief 42's experimental arms, as variants of the pipeline. Only the skill router has been tried (results/36_skill_routing).
 ARMS = [
     {"id": "A1", "name": "Skill router", "adds": "a step that shortlists skills before each role, which then loads them on demand",
-     "at": "before work", "status": "not yet measured"},
+     "at": "before work", "status": "tried: no difference shown (three runs an arm), not adopted"},
     {"id": "A2", "name": "Independent spec reviewer", "adds": "a second agent, on another model, that challenges the signed-off spec before any RTL",
      "at": "after the interview", "status": "not yet measured"},
     {"id": "A3", "name": "Best of N", "adds": "several RTL candidates in parallel; the agent's own gates pick one (hidden tests never)",
@@ -315,7 +316,23 @@ def runs_table():
     return sorted(out, key=lambda x: (x["set"], x["harness"], x["models"]))
 
 
+_FRESH: dict = {}
+
+
+def _fresh_tools(n, role):
+    """The tools a run really hands the role: read in a fresh process, where nothing this generator imports has
+    registered the tools first (the tool list depends on what has been imported)."""
+    if (n, role) not in _FRESH:
+        code = ("import json, sys; from agent.graph import run; "
+                f"print(json.dumps(run.effective_tools({role!r}, {n}, 'V3')))")
+        r = subprocess.run([sys.executable, "-c", code], cwd=ROOT, capture_output=True, text=True, check=True)
+        _FRESH[(n, role)] = json.loads(r.stdout.strip().splitlines()[-1])
+    return _FRESH[(n, role)]
+
+
 def _stage_tools(run, n, role):
+    if n == 0:                          # stage 0 is the first thing a run does: what is registered then is what it has
+        return list(_fresh_tools(n, role))
     return list(run.effective_tools(role, n, "V3"))
 
 

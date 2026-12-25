@@ -35,7 +35,7 @@ from agent.core.artefacts import check_artefact
 from agent.core.registry import MAX_OUTPUT, clip, tool
 from agent.core.security import FLASH_WORDS, SecurityError
 from agent.core.session import STAGES, Session
-from flow import lint_vector, srcorder, vhdl
+from flow import design_guard, lint_vector, srcorder, vhdl
 
 PY = sys.executable
 _ID = re.compile(r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
@@ -93,7 +93,8 @@ def first_failure(text: str) -> dict[str, Any] | None:
 
 #: every build.yaml key the flow reads (flow/prepare.py, flow/vhdl.py); anything else is refused in agent sessions
 BUILD_YAML_KEYS = frozenset({"top", "part", "board", "sources", "constraints", "generics", "probes", "timing_margin_ns",
-                             "hdl", "ip_tcl", "netlists", "place_directive"})
+                             "hdl", "ip_tcl", "netlists", "place_directive",
+                            "soc", "firmware"})
 
 
 def place_directive_error(cfg: dict[str, Any]) -> str | None:
@@ -154,6 +155,12 @@ def load_build_cfg(s: Session) -> dict[str, Any]:
     for k, v in gens.items():
         if not _ID.match(str(k)) or not _GEN_VAL.match(str(v)):
             raise SecurityError("build-yaml", f"generic {k}={v!r} has characters outside [A-Za-z0-9_'.-]")
+    if "soc" in cfg or "firmware" in cfg:            # brief 337B2: the supplied soft processor; B1's own checks are the only validator
+        from flow.softcpu import agent as soc_agent, config as soc_config
+        try:
+            soc_agent.check_keys(cfg, s.root, s.design, str(cfg["part"]), pending=getattr(s, "stage", "") in (*PRE_RTL_STAGES, "rtl-design-creation"))
+        except soc_config.ConfigError as e:
+            raise SecurityError("build-yaml", str(e)) from None
     allowed = [s.design.resolve(), (s.root / "shell").resolve(), (s.root / "boards").resolve()]
     for key in ("sources", "constraints"):
         pats = cfg[key]
@@ -174,6 +181,12 @@ def load_build_cfg(s: Session) -> dict[str, Any]:
                     raise SecurityError("build-yaml", f"{key} entry {pat!r} resolves outside the design and shell directories")
     if s.jail.policy is not None:                    # brief 102: the whole design is always built: no component may be dropped
         s.jail.policy.check_build(cfg)
+    from flow.softcpu import agent as soc_guard
+    bad = design_guard.source_refusals(cfg, s.root, s.design)                                       # brief 374: every design
+    if soc_guard.is_guarded(s.design):                                                              # brief 337B3: stricter still
+        bad += soc_guard.source_refusals(cfg, s.root, s.design)
+    if bad:
+        raise SecurityError("build-yaml", "; ".join(bad[:5]))
     if cfg.get("probes"):
         p = (s.root / cfg["probes"]).resolve()
         if s.design not in p.parents:
@@ -192,10 +205,30 @@ def scan_sources(s: Session, *, python: bool, hdl: bool) -> list[str]:
     """Best-effort static scan of the agent's own files for calls that reach outside the simulator.
     It is defence in depth, not a sandbox: agent-written tests run as host code (see docs/security.md)."""
     bad: list[str] = []
+    from flow.softcpu import agent as soc_agent
+    guarded = hdl and soc_agent.is_guarded(s.design)     # brief 337B3: a --soc on run: no HDL may name a file outside the design
+    if guarded:
+        bad += soc_agent.link_refusals(s.design)
+        if (cfg := soc_agent.build_cfg(s.design)) is not None:
+            bad += soc_agent.source_refusals(cfg, s.root, s.design)
+    if hdl:                                              # brief 374: every design: no link, include or string that leaves it
+        bad += design_guard.link_refusals(s.root, s.design)
+        cfg_file = s.design / "build.yaml"
+        if cfg_file.is_file():
+            try:
+                raw = yaml.safe_load(cfg_file.read_text())
+            except yaml.YAMLError:
+                raw = None                               # load_build_cfg refuses it
+            if isinstance(raw, dict):
+                bad += design_guard.source_refusals(raw, s.root, s.design)
     for p in sorted(s.design.rglob("*")):
         if not p.is_file() or "build" in p.relative_to(s.design).parts[:1]:
             continue
         rel = p.relative_to(s.design)
+        if guarded:
+            bad += soc_agent.outside_reads(rel.as_posix(), p.read_text(errors="replace"), s.root, s.design)
+        if hdl and p.suffix.lower() in design_guard.HDL_SUFFIXES:
+            bad += design_guard.hdl_refusals(rel.as_posix(), p.read_text(errors="replace"), s.root, s.design)
         if hdl and p.suffix in (".sv", ".v", ".svh", ".vh"):
             for n, line in enumerate(p.read_text(errors="replace").splitlines(), 1):
                 if _SV_BAD.search(line.split("//", 1)[0]):
@@ -215,6 +248,17 @@ def _refuse_on_scan(s: Session, *, python: bool, hdl: bool) -> None:
     bad = scan_sources(s, python=python, hdl=hdl)
     if bad:
         raise SecurityError("source-scan", "refused: calls that reach outside the simulator or tool:\n" + "\n".join(bad[:10]))
+
+
+def _hdl_run(s: Session, kind: str, argv: list[str], timeout: float, image: str | None = None):
+    """Lint tools: the session's runner; in a ``--soc on`` run the sandbox, where only the design, flow/ and shell/ exist (brief 337B3)."""
+    from flow.softcpu import agent as soc_agent
+    if not soc_agent.is_guarded(s.design):
+        return s.runner.run(kind, argv, s.root, timeout=timeout)
+    try:
+        return soc_agent.host_tool(s.design, s.root, kind, argv, timeout, inner=s.runner, image=image)
+    except soc_agent.Refused as e:
+        raise SecurityError("sandbox", str(e)) from None
 
 
 def _rel(s: Session, p: Path) -> str:
@@ -340,6 +384,20 @@ def lint_hints(out: str) -> str:
     return "".join("\n" + h for code, h in LINT_HINTS.items() if f"%Warning-{code}" in out)
 
 
+@tool("compile_firmware", "Compile the program (build.yaml firmware:) for the supplied soft processor (build.yaml soc:) and check it: compiler "
+      "errors, size against the memory, the image checks. Writes the interface sheet build/soc/interface.md and fda_soc.h first.", {})
+def compile_firmware(s: Session) -> dict:
+    from flow.softcpu import agent as soc_agent
+    load_build_cfg(s)
+    r = soc_agent.compile_design(s.design, s.root)
+    if r["ok"]:
+        out = (f"compiled: {r['used_bytes']} of {r['memory_bytes']} bytes used. Passed: {'; '.join(r['checks'])}."
+               + (f"\ncompiler warnings:\n{r['warnings']}" if r["warnings"].strip() else ""))
+    else:
+        out = f"{r['kind']}: {r['errors']}"
+    return {"ok": r["ok"], "kind": r["kind"], "output": out, "used_bytes": r.get("used_bytes"), "memory_bytes": r.get("memory_bytes")}
+
+
 @tool("lint", "Verilator --lint-only -Wall on the design (the build.yaml sources).", {})   # brief 55: GHDL for a VHDL design (_lint_vhdl; the description is unchanged so the request golden holds)
 def lint(s: Session) -> dict:
     cfg = load_build_cfg(s)
@@ -351,6 +409,10 @@ def lint(s: Session) -> dict:
         srcs = srcorder.drop_shell(srcs)
     srcs = [str(p) for p in srcorder.order_sv(srcs)]   # 07a2-prep: packages and interfaces first, not name order
     stubs = sorted(glob.glob(str(s.design / "lint" / "*.sv")))
+    if "soc" in cfg:                                   # brief 337B2: the supplied processor is a black box to lint
+        from flow.softcpu import agent as soc_agent, config as soc_config
+        soc_agent.write_sheet(s.design, soc_config.soc_params(cfg, str(cfg["part"])))
+        stubs.append(str(s.design / "build" / "soc" / "stub.sv"))
     vlt = stub_waiver_vlt(srcs, s.design / "data")                         # brief 231: the design's own simulation stubs are not linted for unused parameters
     vlt_path: list[str] = []
     if vlt:
@@ -359,12 +421,12 @@ def lint(s: Session) -> dict:
         (wd / "stub_waivers.vlt").write_text(vlt)
         vlt_path = [str(wd / "stub_waivers.vlt")]
     argv = ["verilator", "--lint-only", "-Wall", *LINT_OFF, "--top-module", cfg["top"], *vlt_path, *srcs, *stubs]
-    r = s.runner.run("lint", argv, s.root, timeout=300)
+    r = _hdl_run(s, "lint", argv, 300)
     out, ok = _text_out(r), r.returncode == 0
     if not ok and f"%Warning-{lint_vector.RULE}" in out and quartus_board(s):     # brief 352: one bus holds the reset key and the other keys
         first, split = out, lint_vector.per_bit_copy(out, srcs, cfg["top"], s.design / "build" / "lint" / "per_bit")
-        if split and lint_vector.cleared(_text_out(s.runner.run("lint", argv[:len(argv) - len(srcs) - len(stubs)] + split + stubs, s.root, timeout=300))):
-            r = s.runner.run("lint", [*argv[:3], lint_vector.OFF, *argv[3:]], s.root, timeout=300)
+        if split and lint_vector.cleared(_text_out(_hdl_run(s, "lint", argv[:len(argv) - len(srcs) - len(stubs)] + split + stubs, 300))):
+            r = _hdl_run(s, "lint", [*argv[:3], lint_vector.OFF, *argv[3:]], 300)
             out, ok = (_text_out(r) + "\n" + lint_vector.note(first)).strip(), r.returncode == 0
     out += lint_hints(out)
     waived_clean = False
@@ -379,7 +441,8 @@ def lint(s: Session) -> dict:
             out += "".join(f"\n  OPEN {k}" for k in wv["open"][:10])
             out += "".join(f"\n  not waivable: {u}" for u in wv["unparsed"][:5])
             out += "".join(f"\n  BAD waiver: {b}" for b in wv["bad_waivers"])
-    ic = _icarus_elaborate(s, cfg["top"], srcs)           # 07a2 fix 5 D: the simulator the tests run on must accept it too
+    soc_stub = [stubs[-1]] if "soc" in cfg else []        # brief 337B3: the supplied processor's black box, or Icarus reports an unknown module
+    ic = _icarus_elaborate(s, cfg["top"], [*srcs, *soc_stub])     # 07a2 fix 5 D: the simulator the tests run on must accept it too
     if ic is not None and ic.returncode != 0:
         ok = False
         out += ("\n" if out else "") + "[icarus elaboration, iverilog -g2012] " + _text_out(ic)[-1500:] \
@@ -405,11 +468,12 @@ def _lint_vhdl(s: Session, cfg: dict) -> dict:
     clash = vhdl.shell_name_clashes(vh)
     out, ok, rc, secs = [], not clash, 0, 0.0
     out += [f"[vhdl boundary] {c}" for c in clash]
+    from agent.core.runner import SIM_IMAGE_VHDL as vhdl_image
     wd = s.design / "build" / "vhdl_lint"
     shutil.rmtree(wd, ignore_errors=True)
     wd.mkdir(parents=True, exist_ok=True)
     for argv in vhdl.lint_argv(vh, cfg["top"], dict(cfg.get("generics") or {}), wd):
-        r = s.runner.run("lint", argv, s.root, timeout=300)
+        r = _hdl_run(s, "lint", argv, 300, image=vhdl_image)
         secs += r.seconds
         text = _text_out(r)
         missing: list[str] = []
@@ -550,8 +614,7 @@ def _icarus_elaborate(s: Session, top: str, srcs: list[str]):
     elaboration check is skipped then, as the portability check is)."""
     incs = [f"-I{d}" for d in sorted({str(Path(f).parent) for f in srcs})]
     try:
-        return s.runner.run("lint-icarus", ["iverilog", "-g2012", "-s", top, "-o", os.devnull, *incs, *srcs], s.root,
-                            timeout=300)
+        return _hdl_run(s, "lint-icarus", ["iverilog", "-g2012", "-s", top, "-o", os.devnull, *incs, *srcs], 300)
     except FileNotFoundError:
         return None
 
@@ -665,6 +728,12 @@ def simulate(s: Session, sim: str = "auto", coverage: bool = False) -> dict:
     bad = _import_check_tests(s)
     if bad:
         return bad
+    from flow.softcpu import agent as soc_agent
+    if soc_agent.is_soc(s.design):                      # brief 337B2: the program is compiled now, from the files as they are, and runs on the model
+        fw = soc_agent.prepare_sim(s.design, s.root)
+        if not fw["ok"]:
+            return {"ok": False, "kind": "firmware", "sim": sim, "returncode": 2,
+                    "output": f"the program for the processor cannot be used ({fw['kind']}); it must compile before the design can be simulated:\n{fw['errors']}"}
     h2 = "H2" in s.harness_arms
     if h2:                                  # brief 42 H2: refuse a bench with an unbounded wait before it can hang the simulator
         from agent.core.cocotb_lint import refusal_text, unbounded_waits
@@ -698,7 +767,18 @@ def simulate(s: Session, sim: str = "auto", coverage: bool = False) -> dict:
                                                 **({"FDA_COVERAGE": "1"} if coverage else {}), **rec_env},
                      timeout=limit + 90)
     out = _text_out(r)
-    res: dict[str, Any] = {"ok": r.returncode == 0}
+    fault: dict[str, str] = {}
+    if r.returncode not in (0, 124) and soc_agent.is_soc(s.design):     # brief 337B2: is it the program or the hardware? Our own program on the same RTL
+        st = s.runner.run("simulate", [PY, str(s.root / "flow" / "softcpu" / "selftest" / "run.py"), str(s.design), str(load_build_cfg(s)["top"])],
+                          s.root, {"SIM": "icarus"}, timeout=600)
+        if st.returncode in (0, 1):
+            verdict = "firmware" if st.returncode == 0 else "rtl"
+            line = next((x for x in _text_out(st).splitlines() if x.startswith("SELFTEST")), "")
+            why = next((x.strip() for x in _text_out(st).splitlines() if "AssertionError:" in x and "cocotb run failed" not in x), "")
+            fault = {"fault_owner": verdict}
+            out = (f"[self-test] a known-good program on this RTL {'passes: look at the program (fw/) first' if verdict == 'firmware' else 'FAILS: the RTL wiring is wrong'}"
+                   f"{' (' + why[:300] + ')' if why else ''}\n" + out)
+    res: dict[str, Any] = {"ok": r.returncode == 0, **fault}
     hang = _parse_hang(out)
     if hang:                                # brief 42 H2: a structured result instead of a silent timeout
         res.update({"kind": "sim_hang", "hang": hang})
@@ -870,6 +950,9 @@ def mutate(s: Session, max_mutants: int = 20, seed: int = 1, lock_wait_s: int = 
 
 @tool("formal", "Run the design's SymbiYosys jobs (verif/formal/*.sby): bounded proof and cover.", {})
 def formal(s: Session) -> dict:
+    from flow.softcpu import agent as soc_agent
+    if soc_agent.is_guarded(s.design):     # brief 337B3: a .sby script runs on the host and may name any file
+        return {"ok": False, "output": "formal is not supported in a run with the supplied soft processor (--soc on)"}
     if not list((s.design / "verif" / "formal").glob("*.sby")):
         return {"ok": False, "output": "the design has no verif/formal/*.sby"}
     _refuse_on_scan(s, python=False, hdl=True)
@@ -1001,6 +1084,8 @@ def con_files(s: Session, cfg: dict) -> list[Path]:
       {"kind": {"type": "string", "enum": ["stages", "verif", "bringup_ready", "standards", "architecture"]},
        "variant": {"type": "string", "enum": ["base", "ila"]}})
 def gates(s: Session, kind: str = "stages", variant: str = "base") -> dict:
+    if kind == "standards":
+        _refuse_on_scan(s, python=False, hdl=True)       # brief 374
     if kind in ("standards", "architecture"):
         out = s.design / "build" / f"{kind}.json"
         out.parent.mkdir(parents=True, exist_ok=True)
@@ -1240,6 +1325,7 @@ def check(s: Session, names: list[str] | None = None, scope: str = "auto", level
     """Brief 71: one tool over the check registry. The lint check calls the ``lint`` tool unchanged; the checker scripts
     and the one Vivado session go through the session's runner (fixed argv, memory-capped Vivado)."""
     from flow import checks as C
+    _refuse_on_scan(s, python=False, hdl=True)           # brief 374: the checks' tools read the HDL, some on the host
     names = list(names or ["all"])
     if quartus_board(s):                                 # brief 352: no Vivado session, no Vivado report; what is left out is said
         keep = [n for n in (QUARTUS_CHECKS if "all" in names else names) if n in QUARTUS_CHECKS and n in C.CHECKS]

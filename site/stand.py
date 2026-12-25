@@ -80,10 +80,17 @@ def read_records(records_dir: Path) -> list[dict]:
             "stage": max(visited) if visited else None, "pause": pause,
             "reason": "" if pause and gates else _reason(r, sd),
             "grader": (r.get("grader") or None) if r["kind"] == "bench" else None,
+            "both": r["kind"] == "bench" and bool(r.get("bench_success")),       # own gates, hidden tests, timing and a bitstream
             "run_date": _run_date(r.get("run_id")),
         })
     out.sort(key=lambda x: (x["kind"] != "pilot", x["design"], x["run"]))
     return out
+
+
+def _grade(g) -> str:
+    if not g or "tests" not in g:
+        return ""
+    return f'{g["tests_passed"]} of {g["tests"]}' if g["tests"] else "not graded: the grader's build stopped"
 
 
 def _run_date(run_id):
@@ -97,6 +104,8 @@ def _links(paths):
 
 
 def _reason(r, sd) -> str:
+    if r.get("reached_stage9_pause") and not r.get("all_stage_gates_pass"):
+        return "reached the stage-9 pause, but a stage gate was recorded as failed on the last visit"
     if sd.get("kind") == "visit_limit":
         gate = (sd.get("gates") or ["?"])[0]
         line = sd.get("failing_line")
@@ -133,15 +142,35 @@ def computed(y, recs, shape) -> dict:
     v["pilots_made"] = sum(r["kind"] == "pilot" for r in recs)
     v["pilots_ok"] = sum(r["success"] for r in recs if r["kind"] == "pilot")
     v["dev_made"] = sum(r["kind"] == "bench" for r in recs)
+    v["dev_both"] = sum(r["both"] for r in recs)
     v["dev_ok"] = sum(r["success"] for r in recs if r["kind"] == "bench")
     if recs and v["r_made"] == v["r_total"]:
         v["r_lo"], v["r_hi"] = wilson(v["r_ok"], v["r_made"])
+    if v["dev_made"]:
+        v["both_lo"], v["both_hi"] = wilson(v["dev_both"], v["dev_made"])
+    else:
+        v["both_lo"], v["both_hi"] = 0, 0
     p6 = [r for r in recs if r["design"].startswith("p6_")]
     v["p6_made"], v["p6_ok"] = len(p6), sum(r["success"] for r in p6)
     v["p6_stage"] = max((r["stage"] for r in p6 if r["stage"] is not None), default=0)
     v["t45_records"] = len([p for p in (ROOT / "results").iterdir()
                             if p.is_dir() and re.search(r"firmware|driver|microblaze|(?:^|[_\d])t[45](?:_|$)", p.name, re.I)])
+    v["sw_attempts"] = len([p for p in (ROOT / "results" / "337b3_first_attempt").glob("run*") if p.is_dir()])
+    v["rate_sets"] = len({p.parents[2] for p in (ROOT / "results").glob("*rate*/records/*/run_record.json")})
     return v
+
+
+def judgement(j, vals) -> dict:
+    """The dated judgement at the top of the home page. ``basis`` holds the figures it was written from: when one of them has changed, the
+    build stops until a person has reread the text, set ``reviewed`` and copied the new figures."""
+    moved = [f"{k}: {old} -> {vals[k]}" for k, old in j["basis"].items() if vals[k] != old]
+    if moved:
+        raise ContractError("the judgement in site/stand/stand.yaml was written from other figures (" + "; ".join(moved) + "): reread it, change it "
+                            "where the evidence now says something else, then set `reviewed` and `basis`")
+    f = lambda k: _fill("judgement " + k, j[k], vals)                      # noqa: E731
+    lst = lambda k: [_fill("judgement " + k, x, vals) for x in j[k]]       # noqa: E731
+    return {"question": f("question"), "answer": f("answer"), "nature": f("nature"), "for_it": lst("for_it"), "against_it": lst("against_it"),
+            "would_change_it": f("would_change_it"), "reviewed": long_date(j["reviewed"])}
 
 
 def build(records_dir: Path | None = None) -> dict:
@@ -183,17 +212,22 @@ def build(records_dir: Path | None = None) -> dict:
                      "evidence": _links(r["evidence"]), "link": r.get("link")})
     text = {k: _fill("text " + k, v, vals) for k, v in y["text"].items()}
     set333 = {"state": state, "text": text, "shape": {k: shape[k] for k in ("repeats", "total")}, "n_pilots": len(shape["pilots"]), "n_dev": len(shape["dev"]),
-              "summary": {k: vals[k] for k in ("r_made", "r_ok", "r_fail", "r_total", "pilots_made", "pilots_ok", "dev_made", "dev_ok", "n_pilots", "n_dev", "r_repeats")},
+              "summary": {k: vals[k] for k in ("r_made", "r_ok", "r_fail", "r_total", "pilots_made", "pilots_ok", "dev_made", "dev_ok", "dev_both", "both_lo", "both_hi",
+                                             "n_pilots", "n_dev", "r_repeats")},
               "runs": [{"task": r["design"], "kind": "Pilot" if r["kind"] == "pilot" else "Benchmark development task", "run": r["run"],
                         "outcome": "Reached the stage-9 pause, every gate passing" if r["success"] else "Failed", "stage": r["stage"],
                         "pause": r["pause"], "reason": r["reason"] or "none",
-                        "grader": (f'{r["grader"]["tests_passed"]} of {r["grader"]["tests"]}' if r["grader"] and "tests" in r["grader"] else "")}
+                        "grader": _grade(r["grader"])}
                        for r in recs],
               "as_of": dates_rec[-1] and long_date(dates_rec[-1]) if dates_rec else None,
               "evidence": _links(["results/333_rate_baseline/README.md"])}
     if state == "done":
         set333["summary"].update(r_lo=vals["r_lo"], r_hi=vals["r_hi"], r_level=LEVEL)
-    content = {"text": text, "rows": rows, "set333": set333}
+    # a judgement is about the real records: a build from another folder (the tests' fixtures) leaves it out
+    judged = judgement(y["judgement"], vals) if records_dir is None else None
+    if judged:
+        dates.add(y["judgement"]["reviewed"])
+    content = {"text": text, "rows": rows, "set333": set333, "judgement": judged}
     return {"content": content, "check": {"values": vals, "dates": sorted(dates), "runs": set333["runs"], "summary": set333["summary"]}}
 
 

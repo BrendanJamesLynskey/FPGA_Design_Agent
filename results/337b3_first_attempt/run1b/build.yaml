@@ -1,0 +1,15 @@
+top: mbv_console_top
+part: xc7a100tcsg324-1
+sources: [runs/20261224-141427-a781/mbv_console_r1b/rtl/*.sv]
+constraints: [runs/20261224-141427-a781/mbv_console_r1b/design.xdc]
+generics: {}
+probes: runs/20261224-141427-a781/mbv_console_r1b/probes.yaml
+soc:
+  memory_kb: 32
+  uart_baud: 115200
+  gpio_out_bits: 16
+  gpio2_out_bits: 1
+  gpio_in_bits: 16
+  timer: true
+firmware:
+  sources: [runs/20261224-141427-a781/mbv_console_r1b/fw/crt0.S, runs/20261224-141427-a781/mbv_console_r1b/fw/main.c]

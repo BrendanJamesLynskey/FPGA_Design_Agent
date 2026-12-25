@@ -229,17 +229,14 @@ def check_sdc_safety(text: str) -> list[dict[str, Any]]:
     """``FDA-CON-6`` (and ``FDA-SDC-1`` for an XDC command): what an SDC may contain. The timing analyser evaluates the file as Tcl."""
     out: list[dict[str, Any]] = []
     known: set[str] = set()
-    for n, raw in enumerate(text.splitlines(), 1):
-        # Tcl reads # as a comment only where a command starts: at the line's start or after a semicolon. Anywhere else the rest of the line still runs.
-        code = "" if raw.lstrip().startswith("#") else re.split(r";\s*#", raw, maxsplit=1)[0]
+    for n, raw in enumerate(text.replace("\r\n", "\n").replace("\r", "\n").split("\n"), 1):
+        code, problems = con.tcl_line(raw, SDC_SUBSTITUTIONS)    # where Tcl reads # as a comment
+        out += [{"rule": "FDA-CON-6", "line": n, "text": raw.strip(), "message": m} for m in problems]
         if not code.strip():
             continue
 
         def add(msg: str, rule: str = "FDA-CON-6") -> None:
             out.append({"rule": rule, "line": n, "text": raw.strip(), "message": msg})
-
-        if "#" in code or ('"' in code and "#" in raw):
-            add("a # inside a command is not a comment in Tcl: put the comment on its own line above the command, or after a semicolon")
 
         m = re.match(r"\s*set\s+(\w+)\s+\[\s*(get_\w+|all_\w+)\b", code)
         if m:

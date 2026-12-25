@@ -188,6 +188,14 @@ if {$resume_from eq ""} {
     synth_design -top $top -part $part {*}$gen_args
     # brief 102: a post-synthesis (or placed) checkpoint of an imported block fills its black-box cell (UG835 read_checkpoint -cell)
     if {[info exists netlists]} { foreach n $netlists { if {[lindex $n 0] eq "checkpoint"} { read_checkpoint -cell [lindex $n 2] [lindex $n 1] } } }
+    # brief 337B1: build.yaml soc: - the supplied processor system (flow/softcpu), synthesised before this run, fills its black box
+    if {[info exists soc_dcp]} {
+        set soc_cells [get_cells -quiet -hierarchical -filter {REF_NAME == fda_mbv_soc && IS_BLACKBOX}]
+        if {[llength $soc_cells] != 1} {
+            error "build.tcl: build.yaml has soc:, so the design must instantiate fda_mbv_soc exactly once; found [llength $soc_cells]"
+        }
+        read_checkpoint -cell [lindex $soc_cells 0] $soc_dcp
+    }
     stage synth
     # brief 140: a design that instantiates AMD debug IP (an ILA IP, a Debug Bridge) gets its debug hub only in opt_design, so the post-synthesis
     # netlist holds a hub with no inside: the clock that reaches the ILA's capture memory and registers through the hub (dbg_hub/sl_iport0_o[1])
@@ -432,6 +440,26 @@ if {$ila} {
         if {[catch {exec python3 $flow_dir/ltx_fix.py $out} msg]} { error "ltx_fix failed: $msg" }
         puts "FLOW-LTX $msg"
     }
+}
+# brief 337B1: build.yaml firmware: - put the compiled program into the block RAM contents of the bitstream (updatemem). The bitstream
+# without it is kept as <top>.nofw.bit; firmware_embed.txt is what flow/gates.py's gate bitstream_holds_firmware reads.
+if {[info exists firmware_mem]} {
+    proc fda_sha256 {f} { return [lindex [exec sha256sum $f] 0] }
+    file delete $out/firmware_embed.txt
+    file rename -force $out/$top.bit $out/$top.nofw.bit
+    write_mem_info -force $out/firmware.mmi
+    set f [open $out/firmware.mmi r]
+    set mmi [read $f]
+    close $f
+    if {![regexp {<Processor Endianness="\w+" InstPath="([^"]+)"} $mmi -> fw_proc]} { error "build.tcl: the memory map names no processor" }
+    puts [exec updatemem -force -meminfo $out/firmware.mmi -data $firmware_mem -bit $out/$top.nofw.bit -proc $fw_proc -out $out/$top.bit]
+    set f [open $out/firmware_embed.txt w]
+    puts $f "proc $fw_proc"
+    puts $f "mem_sha256 [fda_sha256 $firmware_mem]"
+    puts $f "bit_without_sha256 [fda_sha256 $out/$top.nofw.bit]"
+    puts $f "bit_sha256 [fda_sha256 $out/$top.bit]"
+    close $f
+    puts "FLOW-FIRMWARE-EMBEDDED $fw_proc"
 }
 stage bitstream
 close $stage_log

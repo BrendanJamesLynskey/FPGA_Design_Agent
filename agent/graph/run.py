@@ -46,13 +46,13 @@ from agent.graph import review as rv
 from agent.graph.contract import contract_argv, parse_result
 from agent.graph import specreturn as SR
 from agent.graph.interview import (apply_target_answer, ensure_target_question, apply_async_reset_answer, ensure_async_reset_question, ensure_mtbf_question, apply_mtbf_answer, ensure_pulse_spacing_question, apply_pulse_spacing_answer, Interview, Question, SpecOracle, apply_register_answer, ensure_clock_relation_question, ensure_dma_questions, ensure_protocol_questions, ensure_register_question, ensure_reset_model_question, merge_summaries,
-                                   register_map_errors)
+                                   register_map_errors, register_map_notes)
 from agent.graph.llm import BudgetExceeded, Meter, chat_model
 from agent.graph.roles import ROLES, RoleJail, role_inputs, role_session
 from agent.core.artefacts import check_artefact
 from agent.graph.repair import stage2_owners, stop_diagnosis
 from flow.verif_gates import MACROS_REL
-from agent.graph import ownership
+from agent.graph import hier, ownership
 from agent.graph.snapshot import Snapshots
 from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, SpecError, clock_hz, load_spec, propose_proof, rate_params,
                                      validate)
@@ -64,7 +64,7 @@ RUNS = ROOT / "runs"
 HW_AWAITING = "hardware: awaiting approval before programming"       # the only failing line of a stage-9 visit whose own gates passed and which waits for the owner
 FLOW_TOOLS = ("read_file", "list_files", "lint", "simulate", "formal", "mutate", "build", "gates", "report", "check_constraints", "search_docs",
               "load_skill", "board_constraints", "spec_items", "skill_index", "skill_excerpt", "report_digest",
-              "check", "gt_plan", "ip_lookup", "bus")           # brief 265: bus (offered only with --concurrency on, stage 2); brief 71; brief 150: the IP-library query (stage 1): the check suite; the 56A link planner
+              "check", "gt_plan", "ip_lookup", "bus", "compile_firmware")           # brief 265: bus (offered only with --concurrency on, stage 2); brief 71; brief 150: the IP-library query (stage 1): the check suite; the 56A link planner
 
 
 class ArmBlocked(Exception):
@@ -142,6 +142,7 @@ class Config:
     data_dir: Path | None = None    # 07a2-prep: the task's data/ files (weights, images ...), copied to <design>/data (read-only)
     oracle: str = "openrouter"      # 07a2-prep: where the interview oracle runs: openrouter (--model) | claude_code (the Max plan)
     oracle_cc_model: str = "claude-haiku-5-5"
+    soc: str = "off"                 # brief 337B2: "on" tells the Designer about the supplied soft processor (build.yaml soc:/firmware:); off changes no request
     spec_tests: bool = False        # 08f (eval-2): the independent spec-only bench gate after V2/V3 (agent.graph.spectest); off = eval-1 behaviour
     spectest_model: str = "claude-sonnet-5-5"       # the spec-test role and its triage step (own Claude Code calls, not a role of the map)
     spectest_effort: str = "medium"
@@ -157,6 +158,7 @@ class Config:
     req_sva: str = "off"            # brief 218: on = an assertion written from each checkable requirement, back-translated, proved (flow/sva_req.py)
     readiness: str = "off"          # brief 227: on = stage 0 iterates until the requirements are ready (agent/graph/readiness.py), then freezes them
     readiness_limits: dict = field(default_factory=dict)   # brief 227: max_rounds, max_calls, max_questions of the stage-0 stop rule
+    graded_paths: tuple = ()        # brief 374: folders that grade this task; the run does not start if one is inside its tree (flow/design_guard.py)
     spec_return: str = "off"        # brief 229: on = a role may raise a gap report at any stage; a confirmed gap returns to the specification with one question (agent/graph/specreturn.py)
     spec_return_cap: int = 3        # brief 229: spec returns per run; at the cap the run stops with its own reason (exit status 3), never as a stage failure
     spec_return_calls: int = 12     # brief 229: the model calls (checker, amender) spec returns may use per run: their own share
@@ -175,6 +177,7 @@ class Config:
     permissions: dict | None = None  # brief 222: the permission policy spec (mode, overrides, source, ask_above_usd; agent.core.permissions); None: the default mode
     routing: str = "off"            # brief 214: on = the routing table of agent.models.routing picks a tier per call and a repeated failure escalates to strong; off = today's models
     soak: str = "off"               # brief 259: on = stage 9 also writes the soak pieces (flow/soak_gen.py: wrapper, soak top, host script, SOAK.md); no model call; JTAG-bus boards only
+    hier: str = "off"                      # brief 382: on: interface contracts, block benches, block gate and contract monitors (docs/hier_method.md)
     services: tuple = ("req", "design", "verif")   # brief 261: the services that are ON (requirements capture, design, verification); a service that is off takes its given artefact below, locked for the whole run
     given_spec: Path | None = None  # brief 261: --given-spec (req off): frozen, no interview
     given_rtl: Path | None = None   # brief 261: --given-rtl (design off): copied into rtl/ and locked; a failure is a finding, never a repair
@@ -240,6 +243,7 @@ class Runtime:
     meter: Meter
     snaps: Snapshots
     oracle_llm: Callable | None = None
+    hidden_text: str | None = None                          # brief 337B3: a --soc on run reads the hidden spec once
     llm_log: list = field(default_factory=list)
     last_build_output: str = ""
     client_for: Callable[[str], Callable] | None = None     # OpenRouter client for a deepagents role on another model
@@ -382,7 +386,7 @@ def files_status_note(design: Path, cut: bool) -> str:
 
 def _written_snapshot(design: Path, role: str) -> dict[str, tuple[int, int]]:
     """{path: (size, mtime_ns)} of what a role writes, to tell whether a call wrote any file."""
-    dirs = {"rtl": ("rtl",), "tests": ("tests", "verif"), "model": ()}.get(role, ())
+    dirs = {"rtl": ("rtl",), "tests": ("tests", "verif"), "model": (), "firmware": ("fw",), "blocktests": ("blocktests",)}.get(role, ())
     files = [p for d in dirs for p in sorted((design / d).rglob("*")) if p.is_file() and "__pycache__" not in p.parts]
     if role == "model" and (design / "model.py").is_file():
         files.append(design / "model.py")
@@ -453,6 +457,22 @@ def _clarify_customer_links(rt: Runtime, summary: dict) -> list[str]:
     except Exception as e:                                       # noqa: BLE001 (a record must never stop the run)
         log_routing_event(rt, "customer_ledger_error", error=f"{type(e).__name__}: {e}"[:300])
         return []
+
+
+def _judged_before_interview(rt: Runtime, spec: dict, ev: dict) -> list[str]:
+    """Brief 379: what else the stage-0 exit can judge when the register map stops the visit before the interview: the requirements' wording,
+    the constants and the customer links already in the ledger. The interview's own findings (unconfirmed variables, proof methods) need it."""
+    errs = requirement_quality_errors(spec)
+    cf = spec_constants_findings(rt)
+    errs += ["constants " + f"{f['code']} {f['where']}: {f['message']}" for f in cf]
+    ev["spec_constants"] = {"findings": cf}
+    if _customer_checks_apply(rt):
+        try:
+            from flow import customer_ledger as _cl
+            errs += _cl.link_problems_for_design(rt.design)
+        except Exception as e:                                       # noqa: BLE001 (a record must never stop the run)
+            log_routing_event(rt, "customer_ledger_error", error=f"{type(e).__name__}: {e}"[:300])
+    return errs
 
 
 OWED_NOTE_LIMIT = 9000
@@ -808,6 +828,18 @@ def _jail_backend(rt: Runtime, role: str):
                     return EditResult(error=f"not written: {bad}")
             return super().edit(file_path, old_string, new_string, replace_all)
 
+        def delete(self, file_path):
+            """Brief 377: the harness offers ``delete`` too. A role deletes single files it may write, never a folder or another role's file."""
+            from deepagents.backends.protocol import DeleteResult
+            rel = file_path.lstrip("/")
+            try:
+                jail.resolve(rel, write=True)
+            except SecurityError as e:
+                return DeleteResult(error=str(e))
+            if (rt.design / rel).is_dir() and not (rt.design / rel).is_symlink():
+                return DeleteResult(error=f"not deleted: '{file_path}' is a folder; delete its files one by one")
+            return super().delete(file_path)
+
     return JailBackend(root_dir=rt.design, virtual_mode=True)
 
 
@@ -852,13 +884,13 @@ def subagent_plan(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] 
     tools and the limits. Both the Deep Agents run and the Claude Code arm (05c) are built from this, and the
     equivalence test compares them."""
     from agent.core.registry import TOOLS
-    from agent.graph.roles import ROLE_TOOLS
+    from agent.graph.roles import tools_of
     inputs = role_inputs(rt.session, role, previous=repair)
     if role != "rtl":
         prompt += (_p("graph/run/subagent_plan_1"))
     msg = prompt + "\n\nFiles you have:\n" + "\n".join(f"--- {k} ---\n{v}" for k, v in inputs.items())
     core = tuple(n for n in allowed if n in FLOW_TOOLS and n in TOOLS and (n != "ip_lookup" or ip_lookup_allowed(rt.cfg)))
-    role_files = ROLE_TOOLS[role]
+    role_files = tools_of(role)
     files = tuple(n for n in FILE_TOOLS if role_files is None or n in role_files)
     return {"role": role, "system_prompt": prompt, "user_message": msg, "inputs": inputs, "core_tools": core,
             "file_tools": files, "limits": dict(rt.meter.stage_limits), "stage": rt.session.stage, "repair": repair,
@@ -928,12 +960,18 @@ def _last_ai_text(out: Any) -> str:
         return ""
 
 
+def model_role(role: str) -> str:
+    """Brief 337B2: the firmware writer is routed to the Designer's model; it has no model entry of its own.
+    Brief 382: the block-bench author to the Verifier's."""
+    return {"firmware": "rtl", "blocktests": "tests"}.get(role, role)
+
+
 def run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (), repair: bool = False) -> dict[str, str]:
     """Run one sub-agent through the harness and model its role is routed to (05f), and account for it per role
     and stage (``role_usage.jsonl``): turns, tokens, wall time, reported cost / plan estimate. Brief 05g adds the turn
     trace to each record: the visit, the turns the role was allowed, how it ended (done / stage_budget / run_budget /
     blocked / error), the tools it called, the refusals it met and the files it wrote."""
-    spec = rt.cfg.role_models(rt.session.stage)[role]
+    spec = rt.cfg.role_models(rt.session.stage)[model_role(role)]
     base_spec, rinfo = spec, None
     if rt.cfg.routing == "on":                              # brief 214: the routing table and escalation (agent.models.routing)
         spec, rinfo = _routed_spec(rt, role, spec, repair)
@@ -964,9 +1002,13 @@ def run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] =
             tools[r["tool"]] = tools.get(r["tool"], 0) + 1
             if r.get("refused"):
                 refused[str(r.get("rule"))] = refused.get(str(r.get("rule")), 0) + 1
+        called = dict(sorted(Counter(n for e in rt.llm_log[l0:] for n in e.get("tools", [])).items()))
+        if spec["harness"] == "claude_code":       # brief 374: the tool server is another process, so this one's audit is empty: the calls' streams hold them
+            tools, refused = _summed(new_cc, "tools"), _summed(new_cc, "refused")
+            called = dict(tools)
         from agent.models.config import ROLE_PURPOSE
-        ent = rt.resolver.entry(ROLE_PURPOSE[role], rt.session.stage)
-        rec = {"stage": rt.session.stage, "visit": rt.visit, "role": role, "stage_override": base_spec != rt.cfg.role_models()[role],
+        ent = rt.resolver.entry(ROLE_PURPOSE[model_role(role)], rt.session.stage)
+        rec = {"stage": rt.session.stage, "visit": rt.visit, "role": role, "stage_override": base_spec != rt.cfg.role_models()[model_role(role)],
                "harness": spec["harness"], "model": spec["model"],
                "purpose": ent.purpose, "endpoint": ent.endpoint, "entry_hash": ent.hash, "table_hash": rt.resolver.table.hash,   # brief 108
                "effort": spec["effort"], "repair": repair,
@@ -978,7 +1020,7 @@ def run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] =
                "wall_s": round(time.monotonic() - t0, 1),
                "tools": tools, "refused": refused,
                # every tool the model asked for, built-ins of the Deep Agents harness included (the audit sees only ours)
-               "model_tool_calls": dict(sorted(Counter(n for e in rt.llm_log[l0:] for n in e.get("tools", [])).items())), "files_written": sorted(written) if isinstance(written, dict) else [],
+               "model_tool_calls": called, "context_management": context_management(rt.cfg, [spec["harness"]]), "files_written": sorted(written) if isinstance(written, dict) else [],
                # what changed in the design (the Deep Agents Designer writes through its backend and returns nothing)
                "files_changed": sorted(k for k, v in _design_mtimes(rt.design).items() if before.get(k) != v),
                "cost_usd": None if spec["harness"] == "claude_code" else round(rt.meter.run["usd"] - m0["usd"], 6),
@@ -986,6 +1028,31 @@ def run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] =
                if spec["harness"] == "claude_code" else None}
         with (rt.run_dir / "role_usage.jsonl").open("a") as f:
             f.write(json.dumps(rec) + "\n")
+
+
+def _summed(rows: list[dict], key: str) -> dict[str, int]:
+    out: Counter = Counter()
+    for r in rows:
+        out.update(r.get(key) or {})
+    return dict(sorted(out.items()))
+
+
+def context_management(cfg: Config, harnesses: list[str]) -> str:
+    """Brief 374: what managed the roles' context. H1 acts on the Deep Agents arm only; Claude Code manages its own."""
+    if harnesses and all(h == "claude_code" for h in harnesses):
+        return "not applicable"
+    name = "H1" if "H1" in cfg.arms else "none"
+    return f"{name} (Deep Agents roles only)" if "claude_code" in harnesses else name
+
+
+def token_split(rt: Runtime) -> dict[str, int]:
+    """The run's tokens by kind: the meter's (model calls made in this process) plus each charged Claude Code call's (from its record)."""
+    out = dict(getattr(rt.meter, "split", {}))
+    for c in _cc_calls(rt):
+        if not c.get("aborted"):
+            for k, v in (c.get("token_split") or {}).items():
+                out[k] = out.get(k, 0) + v
+    return out
 
 
 def _routed_spec(rt: Runtime, role: str, spec: dict, repair: bool) -> tuple[dict, dict]:
@@ -996,7 +1063,7 @@ def _routed_spec(rt: Runtime, role: str, spec: dict, repair: bool) -> tuple[dict
     n = next((st.n for st in _M if st.name == rt.session.stage), -1)
     kind = routing.visit_kind(role, rt.route_reasons if role == "rtl" else None, repair)
     streak = rt.streak.streak(n) if rt.streak is not None else 0
-    r = routing.route(spec, role, rt.session.stage, kind, streak, rt.resolver.entry(ROLE_PURPOSE[role], rt.session.stage).kind)
+    r = routing.route(spec, role, rt.session.stage, kind, streak, rt.resolver.entry(ROLE_PURPOSE[model_role(role)], rt.session.stage).kind)
     if r["changed"] or r["escalated"] or r["skipped"]:
         log_routing_event(rt, "route", role=role, tier=r["tier"], kind=kind, escalated=r["escalated"], streak=streak, model=r["spec"]["model"],
                           effort=r["spec"]["effort"], changed=r["changed"], skipped=r["skipped"], reason=r["reason"])
@@ -1014,7 +1081,7 @@ def role_allowed(role: str, stage_n: int) -> tuple[str, ...]:
     st = MACHINE[stage_n]
     if stage_n == 0:
         return ("search_docs", "load_skill")
-    if role == "model":
+    if role in ("model", "blocktests"):
         return ()
     if role == "tests":
         return ("search_docs", "load_skill", "spec_items", "formal") if stage_n == 2 else ("search_docs", "load_skill", "gates")
@@ -1033,9 +1100,9 @@ def effective_tools(role: str, stage_n: int, verif_level: str) -> tuple[str, ...
     """Every registered tool a role can call at a stage: what ``subagent_plan`` hands the harness (core tools that are
     flow tools in the registry, plus the role's file tools)."""
     from agent.core.registry import TOOLS
-    from agent.graph.roles import ROLE_TOOLS
+    from agent.graph.roles import tools_of
     allowed = role_tools(role, stage_n, verif_level, role_allowed(role, stage_n))
-    files = tuple(n for n in FILE_TOOLS if ROLE_TOOLS[role] is None or n in ROLE_TOOLS[role])
+    files = tuple(n for n in FILE_TOOLS if tools_of(role) is None or n in tools_of(role))
     return tuple(dict.fromkeys([*files, *(n for n in allowed if n in FLOW_TOOLS and n in TOOLS)]))
 
 
@@ -1099,11 +1166,11 @@ def _run_subagent(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...],
     register_harness_profile("fda", HarnessProfile(general_purpose_subagent=GeneralPurposeSubagentProfile(enabled=False)))
     sess = role_session(rt.session, role)
     from agent.models.config import ROLE_PURPOSE
-    model = chat_model(rt.resolver.chat(ROLE_PURPOSE[role], rt.session.stage), rt.meter, rt.llm_log)
+    model = chat_model(rt.resolver.chat(ROLE_PURPOSE[model_role(role)], rt.session.stage), rt.meter, rt.llm_log)
     plan = subagent_plan(rt, role, prompt, allowed, repair)
     prompt, msg, inputs = plan["system_prompt"], plan["user_message"], plan["inputs"]
     mw = _h1_middleware(rt, model)
-    if role == "rtl":
+    if role in ("rtl", "firmware"):            # these two edit the files on disk, so their tools (compile_firmware) see the edit
         agent = create_deep_agent(model=model, tools=_core_tools(rt, sess, allowed), system_prompt=prompt,
                                   backend=_jail_backend(rt, role), **({"middleware": mw} if mw else {}))
         out = agent.invoke({"messages": [{"role": "user", "content": msg}]}, {"recursion_limit": 200})
@@ -1227,6 +1294,27 @@ def stage2_plan(rt: Runtime, state: State) -> dict[str, list[str] | None]:
             if reason:                                   # 05h: no reason, no repair visit (it only invites churn)
                 plan[role] = [reason]
     return plan
+
+
+def firmware_turn(rt: Runtime, state: State, one: Any) -> None:
+    """Brief 337B2: on a design with ``soc:`` in build.yaml, the firmware writer runs after the other stage-2 roles: fresh when there is no program yet,
+    as a repair when the failure is the program's (``owners["firmware"]``), else not at all. The interface sheet and the header are generated first, from
+    build.yaml alone; a build.yaml they cannot be generated from leaves the role out (the gate refuses it and the Designer repairs it)."""
+    from flow.softcpu import agent as soc_agent, config as soc_config
+    if not soc_agent.is_soc(rt.design):
+        return
+    own = (state.get("owners") or {}).get("firmware")
+    have = any(p.is_file() for p in (rt.design / soc_agent.FW_DIR).rglob("*"))
+    if have and not own:
+        return
+    try:
+        cfg = soc_agent.build_cfg(rt.design) or {}
+        soc_agent.write_sheet(rt.design, soc_config.soc_params(cfg, cfg.get("part")))
+    except soc_config.ConfigError as e:
+        log_routing_event(rt, "firmware_role_skipped", why=str(e)[:300])
+        return
+    rt.route_reasons = list(own) if own and have else None
+    one("firmware", rt.route_reasons)
 
 
 def _policy(rt: Any) -> Any:
@@ -1700,7 +1788,12 @@ def node_work(state: State) -> dict:
                 and rt.kway_rounds.get(n, 0) < _routing.KWAY_ROUNDS):
             return _kway_work(rt, state, n)
     scale_turn_cap(rt, n)
-    rt.meter.start_stage(st.limits, n)
+    limits = st.limits
+    if hier.on(rt.cfg):                              # brief 382
+        hier.mark(rt.design)
+        if n == 2:
+            limits = hier.stage2_limits(rt.design, limits)
+    rt.meter.start_stage(limits, n)
     spent = turn_budget_stop(rt.meter, n)                 # brief 334: no turn is left for this stage: stop on the turn budget now, not after four visits that are given none
     if spent is not None:
         visits[str(n)] = visits.get(str(n), 1) - 1
@@ -1724,6 +1817,8 @@ def node_work(state: State) -> dict:
     pn = portable_note(rt)                   # brief 268: the portable target's guidance (a private prompt), only for rtl.target: portable
     if pn:
         conv0 += pn
+    if getattr(rt.cfg, "soc", "off") == "on":        # brief 337B2: the supplied soft processor (a private prompt); off: nothing is added
+        conv0 += _p("graph/run/soc_note")
     if rt.cfg.design_plan:                   # closure-loop hook: the datapaths bullet (stage 1) and the computed plan (later stages)
         from flow import timing_plan as _tp
         conv0 += _tp.DATAPATHS_CONVENTION + (("\n" + (rt.design / _tp.PLAN_MD).read_text()) if (rt.design / _tp.PLAN_MD).is_file() else "")
@@ -1766,19 +1861,29 @@ def node_work(state: State) -> dict:
                 note = repair_note(role, reasons) if repair else ""
                 if role == "model":
                     run_writing_role(rt, "model", PROMPTS["model"].format(**fmt) + note + prompt_note("model"), role_allowed("model", 2), repair)
+                elif role == "firmware":                     # brief 337B2: the program of the supplied soft processor
+                    run_writing_role(rt, "firmware", _p("graph/run/prompt_firmware").format(**fmt) + note + prompt_note("firmware"),
+                                     ("compile_firmware",), repair)
                 elif role == "tests":
                     mut = surviving_mutants_note(rt.design) if repair else ""        # 07a2 fix 7 (3)
                     run_writing_role(rt, "tests", role_prompt("tests", rt.cfg.board).format(**fmt) + (note if repair else _p("graph/run/fresh_tests")) + mut
-                                 + tests_checklist(rt, 2, repair) + prompt_note("tests") + conv_tests, role_allowed("tests", 2), repair)
+                                 + tests_checklist(rt, 2, repair) + prompt_note("tests") + conv_tests + (hier.integration_note(rt.design) if hier.on(rt.cfg) else ""), role_allowed("tests", 2), repair)
                     selfcheck_tests_role(rt, lambda extra: run_role(            # 07a2 fix 7 (2): convention misses end here
                         rt, "tests", role_prompt("tests", rt.cfg.board).format(**fmt) + repair_note("tests", extra) + mut
-                        + tests_checklist(rt, 2, True) + gap_note(rt.cfg, n) + conv_tests, role_allowed("tests", 2), True))      # brief 255: the repair call carries the note too
+                        + tests_checklist(rt, 2, True) + gap_note(rt.cfg, n) + conv_tests + (hier.integration_note(rt.design) if hier.on(rt.cfg) else ""),
+                        role_allowed("tests", 2), True))      # brief 255: the repair call carries the note too
                 else:
                     own = "; ".join(r[:1500] for r in reasons) if repair else (
                         "; ".join(state.get("fails") or []) or "none")
                     run_writing_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**{**fmt, "fails": own})
-                                     + (note if repair else "") + prompt_note("rtl") + conv0 + stage2_rules_note(board_vendor(rt.cfg.board)) + FILE_BY_FILE_NOTE, role_allowed("rtl", 2), repair)
+                                     + (note if repair else "") + prompt_note("rtl") + conv0 + stage2_rules_note(board_vendor(rt.cfg.board)) + FILE_BY_FILE_NOTE
+                                     + (hier.rtl_note(rt.design) if hier.on(rt.cfg) else ""), role_allowed("rtl", 2), repair)
             plan2 = stage2_plan(rt, state)
+            if hier.on(rt.cfg):                              # brief 382: each block's bench, after the model and before the Designer
+                if "model" in plan2:
+                    rt.route_reasons = plan2["model"]
+                    stage2_one("model", plan2.pop("model"))
+                hier.bench_turn(rt, state, gap_note(rt.cfg, n))
             from agent.graph import bus as _bus
             bus = _bus.for_runtime(rt)
             if bus is None:
@@ -1787,8 +1892,9 @@ def node_work(state: State) -> dict:
                     stage2_one(role, reasons)
             else:
                 run_stage2_lanes(rt, bus, plan2, stage2_one)         # brief 265: the verification lane and the design lane at the same time
+            firmware_turn(rt, state, stage2_one)                     # brief 337B2: after the Designer, whose build.yaml says there is a processor
         else:           # stage 9 too: the model writes probes.yaml and BRINGUP.md BEFORE the builds and the hardware pause
-            run_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**fmt) + gap_note(rt.cfg, n) + conv + ((JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) if n == 9 else ""),
+            run_role(rt, "rtl", role_prompt("rtl", rt.cfg.board).format(**fmt) + gap_note(rt.cfg, n) + conv + (hier.architect_note(rt.design) if n == 1 and hier.on(rt.cfg) else "") + ((JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) if n == 9 else ""),
                          role_allowed("rtl", n))
             if n == 9:                                  # then the bring-up tests, which need the probe names (planner item, 05d)
                 from flow import hw_dry_check
@@ -1937,17 +2043,39 @@ def _request_dirs(rt: Runtime) -> list[Path]:
     return [Path(sm).resolve().parent] if sm else []
 
 
+#: how the pin records a profile the harness proposed and nobody confirmed (brief 375): a suggestion, which does not raise the requirements level
+PROPOSED_PIN = "the interview (proposed, not confirmed)"
+CONFIRMED_PIN = "the interview (the user's answer or the default they accepted)"
+
+
+def pin_source(status: str, named: bool, by: str | None = None, confirmed: str = CONFIRMED_PIN) -> str:
+    """How the pin records the interview's profile: confirmed when the spec named it before the interview, when the question was answered or
+    waived, or when a person replied to it; otherwise a proposal."""
+    return confirmed if named or status in ("answered", "waived") or by == "human" else PROPOSED_PIN
+
+
+def _level_profile(rt: Runtime) -> str | None:
+    """The profile that counts for the requirements level: none when the pin (outside the design, where no role writes) says it was only proposed."""
+    from agent.graph import profiles
+    prof = getattr(rt.cfg, "verif_profile", None)
+    try:
+        pin = json.loads((Path(rt.run_dir) / profiles.PIN).read_text())
+    except (AttributeError, OSError, ValueError, TypeError):
+        return prof
+    return None if pin.get("set_by") == PROPOSED_PIN and pin.get("profile") == prof else prof
+
+
 def requirements_level(rt: Runtime, spec: dict) -> tuple[str, str]:
     """Brief 210: (level, where it came from) of this run: ``--requirements``, else the request's own line or spec.yaml, else the design
     package's ``requirements`` field, else the default (``agent.graph.requirements.default_level``); production_secure and the high
-    verification profiles raise it to at least ``standard``."""
+    verification profiles raise it to at least ``standard`` (not a profile the harness only proposed, brief 375)."""
     from agent.graph import requirements as RQ
     md = (rt.design / "spec.md").read_text(errors="replace") if (rt.design / "spec.md").is_file() else ""
     sets = getattr(rt.cfg, "verif_sets", None) or {}
     return RQ.resolve_level(cli=getattr(rt.cfg, "requirements", "") or None, spec_md=md, spec=spec, package=RQ.load_package(rt.design),
                             default=RQ.default_level(bool(getattr(rt.cfg, "hidden_spec", None)), getattr(rt.cfg, "interview", "off")),
                             production_secure=bool(sets.get("production_secure")) or bool(getattr(rt.cfg, "production_secure", False)),
-                            verif_profile=getattr(rt.cfg, "verif_profile", None))
+                            verif_profile=_level_profile(rt))
 
 
 def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
@@ -1959,7 +2087,7 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
     iv = Interview(facts=load_facts(rt.design), level=level, waivers=waivers)   # brief 174: a design package's sourced facts are not asked again
     who = None
     if rt.cfg.interview == "oracle":
-        who = SpecOracle(rt.cfg.hidden_spec, rt.oracle_llm or rt.resolver.oracle())
+        who = _spec_oracle(rt)
     asks = [(str(o.get("question", "")), str(o.get("default", "")), str(o.get("reason", o.get("default", ""))), o.get("risk"))
             for o in spec.get("open_questions") or []]
     rates = [r for r in rate_params(spec) if r["cycles"]]
@@ -1979,6 +2107,7 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
         sdoc = _set.apply_flags(_set.load_proposals(rt.cfg.settings_file), fl.get("board"), fl.get("profile"))
         for k, qt, qd, qr in _set.questions(sdoc):                # brief 194: every proposed setting is an interview question
             asks.append((qt + f" [{k}]", qd, qr, None))
+    named_profile = spec.get("verif_profile")                     # brief 375: what the spec named before the interview wrote its own
     profile_ask = sdoc is None and getattr(rt.cfg, "verif_ask", False) and not any(o.get("question", "").startswith("Which verification profile") for o in spec.get("resolved_questions") or [])
     if profile_ask:                                               # brief 194: the verification profile, with a default and a reason
         asks.append((*_assur.profile_question(spec), None))
@@ -2042,7 +2171,12 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
             rt.cfg.verif_profile, rt.cfg.verif_ask = prof, False
             rt.cfg.__dict__.update(_prof.cfg_fields(_prof.resolve(prof, rt.cfg.verif_sets)["effective"]))
             spec["verif_profile"] = prof
-            _prof.write_pin(rt.run_dir, prof, rt.cfg.verif_sets, replace=True, set_by="the interview (settings question)")
+            got = next((q for q in iv.questions if q.text.endswith("[profile]")), None)
+            how = pin_source(got.status if got else "defaulted", named_profile == prof or bool((rt.cfg.settings_flags or {}).get("profile")), got.by if got else None,
+                             "the interview (settings question)")
+            _prof.write_pin(rt.run_dir, prof, rt.cfg.verif_sets, replace=True, set_by=how)
+            if how == PROPOSED_PIN:
+                spec["verif_profile_suggestion"] = {"profile": prof, "why": got.reason if got else None}
         elif prof is not None:
             unconfirmed.append(f"profile: {prof!r} is not a profile")
         if not unconfirmed:
@@ -2050,13 +2184,17 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
         spec["settings"] = values
     if profile_ask:                                               # the answered (or defaulted) profile replaces the command line's default
         got = next((q for q in iv.questions if q.text.startswith("Which verification profile")), None)
-        name = _assur.profile_from_answer(got.answer if got else None, _assur.propose_profile(spec)[0])
+        proposed, why = _assur.propose_profile(spec)
+        name = _assur.profile_from_answer(got.answer if got else None, proposed)
         sets = {k: v for k, v in (rt.cfg.verif_sets or {}).items()}
         rec = _prof.resolve(name, sets)
         rt.cfg.verif_profile, rt.cfg.verif_ask = name, False
         rt.cfg.__dict__.update(_prof.cfg_fields(rec["effective"]))
         spec["verif_profile"] = name
-        _prof.write_pin(rt.run_dir, name, sets, replace=True, set_by="the interview (the user's answer or the default they accepted)")
+        how = pin_source(got.status if got else "defaulted", named_profile == name, got.by if got else None)
+        _prof.write_pin(rt.run_dir, name, sets, replace=True, set_by=how)
+        if how == PROPOSED_PIN and name != _prof.DEFAULT_PROFILE:    # recorded as a suggestion, with the word that caused it
+            spec["verif_profile_suggestion"] = {"profile": name, "why": why}
         for i, (qt, qd, qr) in enumerate(_assur.structure_questions(spec, rec["effective"])):
             ask_one(Question(id=f"s{i + 1}", text=qt, default=qd, reason=qr))
         spec["dependability"] = [{"question": q.text, "answer": q.answer, "status": q.status} for q in iv.questions if q.id.startswith("s")]
@@ -2077,6 +2215,17 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
     return spec, summ
 
 
+def _spec_oracle(rt: Runtime) -> SpecOracle:
+    """The customer. In a ``--soc on`` run the hidden spec is read once and kept in this process, so that the file can be removed as soon as the
+    interview has ended (brief 337B3); a later question is answered from what was read."""
+    llm = rt.oracle_llm or rt.resolver.oracle()
+    if getattr(rt.cfg, "soc", "off") != "on":
+        return SpecOracle(rt.cfg.hidden_spec, llm)
+    if rt.hidden_text is None:
+        rt.hidden_text = rt.cfg.hidden_spec.read_text()
+    return SpecOracle(rt.cfg.hidden_spec, llm, text=rt.hidden_text)
+
+
 def _readiness(rt: Runtime, spec: dict) -> tuple[dict, dict]:
     """Brief 227: the stage-0 readiness rounds after the interview. ``loose`` runs the standard checks (the gate is only asked for with ``--readiness on``).
     Interview ``oracle`` answers from the hidden spec; otherwise a person's answers file (``requirements_answers.yaml``) is the answerer, and with none the
@@ -2084,7 +2233,7 @@ def _readiness(rt: Runtime, spec: dict) -> tuple[dict, dict]:
     from agent.graph import readiness as RD
     level, _src = requirements_level(rt, spec)
     level = "strict" if level == "strict" else "standard"
-    who = SpecOracle(rt.cfg.hidden_spec, rt.oracle_llm or rt.resolver.oracle()) if rt.cfg.interview == "oracle" and rt.cfg.hidden_spec else None
+    who = _spec_oracle(rt) if rt.cfg.interview == "oracle" and rt.cfg.hidden_spec else None
     return RD.gate_step(rt, spec, level, who)
 
 
@@ -2096,7 +2245,7 @@ def _sources_hash(rt: Runtime) -> str:
     h = hashlib.sha256()
     for p in sorted(rt.design.rglob("*")):
         rel = p.relative_to(rt.design)
-        if p.is_file() and rel.parts[0] in ("rtl", "build.yaml", "design.xdc", "design.sdc", "probes.yaml", "lint"):
+        if p.is_file() and rel.parts[0] in ("rtl", "build.yaml", "design.xdc", "design.sdc", "probes.yaml", "lint", "fw"):
             h.update(str(rel).encode() + b"\0" + p.read_bytes())
     return h.hexdigest()
 
@@ -2196,7 +2345,7 @@ def _evidence_key(design: Path) -> str:
     h = hashlib.sha256()
     for p in sorted(design.rglob("*")):
         rel = p.relative_to(design)
-        if p.is_file() and rel.parts[0] in ("rtl", "tests", "verif", "model.py", "spec.yaml") and "__pycache__" not in rel.parts:
+        if p.is_file() and rel.parts[0] in ("rtl", "tests", "verif", "model.py", "spec.yaml", "fw") and "__pycache__" not in rel.parts:
             h.update(str(rel).encode() + b"\0" + p.read_bytes())
     return h.hexdigest()
 
@@ -2287,7 +2436,9 @@ def simulate_gate(session, d=lambda name, r: r) -> dict:
     used = sr.get("sim") or "icarus"
     if not (sr.get("ok") and used != "icarus"):
         return {"ok": sr.get("ok"), "first_failure": sr.get("first_failure"), "sim": used,
-                "text": str(sr.get("log_tail") or sr.get("output", ""))[-3000:]}
+                "text": str(sr.get("log_tail") or sr.get("output", ""))[-3000:],
+                **({"kind": "firmware"} if sr.get("kind") == "firmware" else {}),        # brief 337B2: the program did not compile: its writer's
+                **({"fault_owner": sr["fault_owner"]} if sr.get("fault_owner") else {})}
     verif = session.design / "build" / "verif"
     first, sim_dir, kept = xc.read_journal(sim_journal(session.design)), verif / "sim", verif / "sim_first"
     shutil.rmtree(kept, ignore_errors=True)
@@ -2866,6 +3017,7 @@ def _node_gate(state: State) -> dict:
             spec, _ar = ensure_async_reset_question(req, spec)       # brief 246: an async reset on internal registers is asked once, with its cost; default synchronous
             errs = register_map_errors(req, spec)           # 07a2 fix 1: ask for the register map before the interview
             if errs:
+                errs += _judged_before_interview(rt, spec, ev)          # brief 379: every fault visible now, not one kind per visit
                 ev["spec"], ev["signed_off"], ev["spec_errors"] = spec, False, errs
                 detail.append("[spec.yaml] " + "; ".join(errs))
             else:
@@ -2879,6 +3031,10 @@ def _node_gate(state: State) -> dict:
                     if rsum.get("requirements_stop"):
                         out["stop"] = rsum["requirements_stop"]
                 errs = validate(spec) + requirement_quality_errors(spec) + register_map_errors(req, spec)   # brief 53
+                unread = register_map_notes(spec)                  # brief 379: information, never a failure
+                if unread:
+                    ev["register_map_notes"] = unread
+                    log_routing_event(rt, "clarify_register_line_unread", notes=unread)
                 cf = spec_constants_findings(rt)                   # brief 82P6: spec.yaml against the derived constants, at the clarify exit
                 errs += ["constants " + f"{f['code']} {f['where']}: {f['message']}" for f in cf]
                 ev["spec_constants"] = {"findings": cf}
@@ -2903,6 +3059,14 @@ def _node_gate(state: State) -> dict:
             pr = _tp.plan_design(rt.design, require=True)
             ev["arch_check"] = {**ev["arch_check"], "ok": pr["ok"], "errors": list(ev["arch_check"].get("errors") or []) + pr["problems"]}
         ev["inventory"] = {"ok": bool(d("check_constraints", dispatch(rt.session, "check_constraints", {})).get("ok"))}
+        if hier.on(rt.cfg):                                       # brief 382: every interface has a contract that a checker accepts, before any RTL
+            from flow import contracts
+            ev["contracts"] = contracts.check_design(rt.design)
+            if rt.cfg.hdl != "sv":                                  # spec.yaml's `language: vhdl` can switch it after the start (brief 55)
+                ev["contracts"] = {"ok": False, "errors": ["--hier on supports SystemVerilog only"], "map": None}
+            hier.record_requirement_map(rt.design, ev["contracts"])
+            if not ev["contracts"]["ok"]:
+                detail.append("[contracts] " + "; ".join(ev["contracts"]["errors"])[:1800])
     elif n == 2 and not arch_mod.approval_status(rt.design)[0]:     # nothing below this line runs without an approval
         ok_a, why_a = arch_mod.approval_status(rt.design)
         ev["arch_approval"] = {"ok": ok_a, "why": why_a}
@@ -2919,9 +3083,22 @@ def _node_gate(state: State) -> dict:
                 ev["lint_info"], ev["lint"] = {"text": ev["lint"]["text"]}, {"ok": True, "text": "", "warnings_only": True}
                 detail[:] = [x for x in detail if not x.startswith("[lint]")]
         ev["contract"] = {"ok": True, "given_tests": True} if given_tests_mode else _contract(rt, detail)      # brief 261: given tests have no blind model to load
-        if ev["contract"]["ok"]:                       # fail fast: no simulate on a model the tests cannot load
+        ev.pop("blocks", None)
+        ev.pop("contract_violations", None)
+        if hier.on(rt.cfg) and ev["lint"]["ok"] and ev["contract"]["ok"]:       # brief 382: a block passes alone before it is used in the whole
+            ev["blocks"] = hier.block_gate(rt)
+            detail += [f"[block {r['block']}] {r['why']}" for r in ev["blocks"]["blocks"].values() if not r["ok"]]
+        blocks_ok = (ev.get("blocks") or {}).get("ok", True)
+        if ev["contract"]["ok"] and blocks_ok:         # fail fast: no simulate on a model the tests cannot load
             bus_snap = bus_gate_sim_start(rt) if bus_snap else bus_snap
+            if hier.on(rt.cfg):
+                hier.clear_monitor_log(rt.design)
             ev["simulate"] = simulate_gate(rt.session, d)
+            if hier.on(rt.cfg):
+                ev["contract_violations"] = hier.monitor_violations(rt.design)
+                if ev["contract_violations"]:
+                    ev["simulate"] = {**ev["simulate"], "ok": False}
+                    detail += [f"[interface contract] {v['why']}" for v in ev["contract_violations"]]
             note_cross_check(rt, ev, detail)
             synth_job = bus_gate_overlap(rt, bus_snap, ev, no_build)         # brief 265: synthesis starts now and runs beside the rest of the verification gate
             if "R1" in rt.cfg.arms and not ev["simulate"].get("ok") and ev["simulate"].get("first_failure"):
@@ -2933,7 +3110,7 @@ def _node_gate(state: State) -> dict:
                     log_routing_event(rt, "first_failing_check", **{k: v for k, v in ev["simulate"]["first_check"].items() if k != "text"},
                                       digest_chars=len(ev["simulate"]["first_check"]["text"]))
         else:
-            ev["simulate"] = {"ok": False}
+            ev["simulate"] = {"ok": False, **({} if blocks_ok else {"kind": "blocks", "sim": "none"})}
         ev["verif"] = {} if given_tests_mode else d("verif_gates", dispatch(rt.session, "gates", {"kind": "verif"})).get("gates") or {}
         ev["verif_level"] = rt.cfg.verif_level
         if (not given_tests_mode and rt.cfg.verif_level == "V3" and ev["lint"]["ok"] and ev["simulate"]["ok"]
@@ -3098,10 +3275,10 @@ def _node_gate(state: State) -> dict:
                 services_finish(rt, ev, [], out)             # brief 261: nothing failed: the findings file says so (and carries the spec ambiguities, if any)
         else:
             prev, rep = state.get("sig") or "", state.get("repeat") or 0
-            _, sig = stage2_owners(ev)                       # this failure's signature
+            _, sig = hier.stage2_owners(ev)                  # this failure's signature
             rep = rep + 1 if (prev and sig == prev) else 0   # unchanged since the last visit: the repair did not work
             events: list[dict] = []
-            owners, sig = stage2_owners(ev, repeat=rep, events=events)
+            owners, sig = hier.stage2_owners(ev, repeat=rep, events=events)      # brief 382: a --hier on run names a block or a contract
             for e in events:
                 log_routing_event(rt, e.pop("event"), repeat=rep, **e)
             out.update(owners=owners, sig=sig, repeat=rep)
@@ -3649,7 +3826,7 @@ def spec_return_step(rt: Runtime, n: int, state: State) -> dict | None:
     llm = rt.resolver.text("reqreview", label="reqreview", claude_log=log)
     # the oracle answers a spec-return question from the hidden full spec when one is given (``--hidden-spec``), also with ``--interview off``: a run whose stage 0
     # asked nothing (the seeded-gap runs of brief 229) still has someone to answer the one question a later stage raises
-    who = SpecOracle(rt.cfg.hidden_spec, rt.oracle_llm or rt.resolver.oracle()) if rt.cfg.interview in ("oracle", "off") and rt.cfg.hidden_spec else None
+    who = _spec_oracle(rt) if rt.cfg.interview in ("oracle", "off") and rt.cfg.hidden_spec else None
     from agent.graph import readiness as RD
     level, _src = requirements_level(rt, spec)
     out = SR.handle(rt.design, spec, n, fails, cause, llm=lambda sysm, usr: llm(sysm, usr), answerer=who, answers=RD.load_answers(rt.design),
@@ -3802,10 +3979,18 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
     bad_cap = _perm_cap.check_hard_cap(cfg.run_limits.get("usd"))
     if bad_cap:
         raise _perm_cap.NeverRefused("hard_cap", bad_cap)
+    if cfg.soc == "on":                                           # brief 337B3: the processor's UART is the board's serial pins, which the test shell takes
+        cfg.no_shell = True
     if cfg.block_shell:                                           # brief 235: a block inside a supplied shell is built, linted and simulated without the UART test shell
         cfg.no_shell = True
     if not cfg.no_shell and transport_of(cfg) == "jtag_bus":     # brief 209a: a board with no UART has no test shell to build in
         cfg.no_shell = True
+    from flow import design_guard                                # brief 374: before stage 0, and before anything is created
+    graded = design_guard.graded_reachable(ROOT, design_guard.graded_candidates(cfg.spec_md, cfg.hidden_spec, cfg.graded_paths))
+    if graded and os.environ.get(design_guard.GRADED_OPT_OUT) != "1":
+        raise ArmBlocked(f"the run does not start: graded folders of its task are inside the tree it runs from ({', '.join(graded)}). Run "
+                         f"from a checkout without them (a sparse worktree), with the customer's file in a folder outside the tree, or set "
+                         f"{design_guard.GRADED_OPT_OUT}=1 to accept it (the run records it)")
     run_id = run_id or time.strftime("%Y%m%d-%H%M%S-") + uuid.uuid4().hex[:4]
     run_dir = RUNS / run_id
     design = run_dir / cfg.name
@@ -3819,6 +4004,8 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
         (design / "__init__.py").write_text("")
         if cfg.no_shell:
             (design / srcorder.NO_SHELL_MARKER).write_text("")
+        if cfg.soc == "on":                                  # brief 337B3: flow/softcpu/agent.outside_reads applies to this design
+            (design / ".soc_run").write_text("")
         if cfg.block_shell:
             (design / srcorder.BLOCK_SHELL_MARKER).write_text(cfg.block_shell + "\n")
         if cfg.hdl == "vhdl":                                # brief 55: flow.vhdl.design_language reads it
@@ -3837,20 +4024,13 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
                     f"Interview oracle: {cfg.model_table().entry('oracle').model} (the oracle purpose). The stage machine is plain code.\n")
     from flow.verif_gates import seed_macros
     seed_macros(design)                      # 05i: the checker macro file the V1 gate reads, in every run (also on resume)
+    isolation = None
     if runner is None:
-        from agent.core.runner import SIM_IMAGE_VHDL
-        if cfg.hdl == "vhdl" and container_available(image=SIM_IMAGE_VHDL):    # brief 55: the image with GHDL
-            runner = ContainerRunner(design, ROOT, image=SIM_IMAGE_VHDL)
-        elif cfg.hdl != "vhdl" and container_available():
-            runner = ContainerRunner(design, ROOT)
-        elif cfg.hidden_spec is not None and not os.environ.get("FDA_ALLOW_HOST_SANDBOX"):
-            # QR1: agent-written tests run as host code from the repo root, where benchmark/tasks/*/hidden lives: without
-            # the container a benchmark run could read the held-out material, so it is refused (owner opt-out below)
-            raise ArmBlocked("the sandbox image (docker image fda-sim:2) is not available and this run has a hidden spec: "
-                             "agent-written tests would run on the host, next to the benchmark's hidden files. Build the image "
-                             "(docker build -t fda-sim:2 agent/container) or set FDA_ALLOW_HOST_SANDBOX=1 to accept the host.")
-        else:
-            runner = LocalRunner()
+        from agent.core.runner import SandboxMissing, sandbox_runner
+        try:                                                 # brief 374: every run; the host only when the person starting it chose it
+            runner, isolation = sandbox_runner(design, ROOT, cfg.hdl, host_reason=cfg.soc != "on")
+        except SandboxMissing as e:
+            raise ArmBlocked(str(e)) from None
     bank = None
     try:
         from agent.core.bank import LocalBank
@@ -3906,7 +4086,8 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
                                                      "model_config": cfg.model_config or {}, "explicit": list(cfg.explicit),
                                                      "allow_fable": cfg.allow_fable, "models": table.record(), "permissions": policy.spec(),
                                                      **({"determinism": det} if det else {}),
-                                                     "isolation": type(runner).__name__}, indent=1))
+                                                     "isolation": isolation or type(runner).__name__,
+                                                     **({"graded_in_tree": graded} if graded else {})}, indent=1))
     return rt
 
 
@@ -3987,12 +4168,14 @@ def role_usage(rt: Runtime) -> list[dict]:
 
 
 def usage_by(rows: list[dict], key: str) -> dict:
-    """Sum role_usage rows by ``key`` (role or stage): calls, turns, tokens, wall_s, reported USD, plan estimate."""
+    """Sum role_usage rows by ``key`` (role or stage): calls, turns, tokens, wall_s, reported USD, plan estimate and tools."""
     out: dict[str, dict] = {}
     for u in rows:
         d = out.setdefault(str(u[key]), {"calls": 0, "turns": 0, "tokens": 0, "wall_s": 0.0, "cost_usd": 0.0,
                                          "plan_cost_estimate_usd": 0.0})
         d["calls"] += 1
+        for name, n in (u.get("model_tool_calls") or {}).items():       # brief 374: the tools by name
+            d.setdefault("tools", {})[name] = d.get("tools", {}).get(name, 0) + n
         d["turns"] += u["turns"]
         d["tokens"] += u["tokens"]
         d["wall_s"] = round(d["wall_s"] + u["wall_s"], 1)
@@ -4135,12 +4318,14 @@ def summary(rt: Runtime, state: dict) -> dict:
             "turn_trace": usage_trace(usage),
             "per_role": usage_by(usage, "role"), "per_stage": usage_by(usage, "stage"),
             "interview": rt.cfg.interview, "requirements": _requirements_summary(rt), "services": services_summary(rt), "documents": _documents_summary(rt),
+            **({"hier": hier.summary(rt.design)} if hier.on(rt.cfg) else {}),      # brief 382
             "user_requests": __import__("agent.graph.requests", fromlist=["x"]).counts(rt.run_dir),     # brief 182: mid-run requests and questions
             "review": rt.cfg.review, "stages_visited": [h["n"] for h in hist],
             "loops": sum(1 for a, b in zip(hist, hist[1:]) if b["n"] <= a["n"] and not a.get("rewind")),
             "rewinds": [h["rewind"] for h in hist if h.get("rewind")],
             "tokens": rt.meter.run["tokens"], "cost_usd": rt.meter.run["usd"], "unreported_cost_calls": rt.meter.unreported,
-            "token_split": dict(getattr(rt.meter, "split", {})), "budget_scale": getattr(rt.meter, "usd_scale", 1.0), "truncated_calls": getattr(rt.meter, "truncated", 0),       # brief 209b: input / output / cache write / cache read tokens
+            "token_split": token_split(rt),
+            "context_management": context_management(rt.cfg, sorted({u.get("harness") for u in usage if u.get("harness")})), "budget_scale": getattr(rt.meter, "usd_scale", 1.0), "truncated_calls": getattr(rt.meter, "truncated", 0),       # brief 209b: input / output / cache write / cache read tokens
             "turns": rt.meter.run["turns"], "wall_s": rt.meter.run["seconds"],
             "questions": (state.get("interview") or {}), "stop": state.get("stop"), "stop_detail": state.get("stop_detail"),
             "vivado_busy": __import__("agent.core.vivado_busy", fromlist=["x"]).summarise(rt.run_dir),      # brief 314: refusals for the Vivado limit, apart from agent failures
