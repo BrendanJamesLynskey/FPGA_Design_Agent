@@ -140,6 +140,62 @@ def no_assertion_bench(path: Path) -> dict | None:
     return {"file": str(path), "tests": tests}
 
 
+def _real_check(tree: ast.AST, src: str) -> bool:
+    """A ``raise``, a cocotb failure, or an ``assert`` whose condition is not a constant."""
+    return any(isinstance(x, ast.Raise) or (isinstance(x, ast.Assert) and not (isinstance(x.test, ast.Constant) and x.test.value))
+               for x in ast.walk(tree)) or bool(re.search(r"\.fail\(|TestFailure|TestError", src))
+
+
+def _can_fail(path: Path, design: Path, seen: set[Path]) -> bool:
+    """This module or one of the design's own modules it imports has a real check; an import that cannot be read counts as one."""
+    seen.add(path)
+    src = path.read_text(errors="replace")
+    try:
+        tree = ast.parse(src)
+    except SyntaxError:
+        return True
+    if _real_check(tree, src):
+        return True
+    for n in ast.walk(tree):
+        mods = [n.module or "", *[f"{n.module}.{a.name}" for a in n.names]] if isinstance(n, ast.ImportFrom) else \
+            [a.name for a in n.names] if isinstance(n, ast.Import) else []
+        for m in mods:
+            head = m.split(".")[0]
+            if not head or (head in _STDLIB_OK and head != "model"):
+                continue
+            leaf = m.split(".")[-1]
+            local = [p for d in (path.parent, design / "tests", design / "verif", design) for p in (d / f"{leaf}.py", d / f"{head}.py") if p.is_file()]
+            if not local and head not in ("tests", "verif", design.name):
+                if not isinstance(n, ast.ImportFrom) or m == (n.module or ""):
+                    return True                      # a helper from somewhere else: unread means no accusation
+            if any(p not in seen and _can_fail(p, design, seen) for p in local):
+                return True
+    return False
+
+
+def bench_cannot_fail(design: Path) -> list[str]:
+    """Brief 396: the bench's test files when **none** of them can fail, whatever the design does: no real check in them or in the design's own
+    modules they import, and no ``$error``, ``$fatal`` or assertion in the SystemVerilog beside them. ``[]``: something can fail, or there is no
+    test to judge. The judge's own tests are not the agent's bench."""
+    design = Path(design)
+    files = [p for p in sorted((design / "tests").rglob("*.py")) if not p.name.startswith("test_judge_")] if (design / "tests").is_dir() else []
+    mine = []
+    for p in files:
+        try:
+            tree = ast.parse(p.read_text(errors="replace"))
+        except SyntaxError:
+            return []
+        if any(isinstance(f, (ast.AsyncFunctionDef, ast.FunctionDef)) and _is_test(f)[0] for f in ast.walk(tree)):
+            mine.append(p)
+    if not mine or any(_can_fail(p, design, set()) for p in mine):
+        return []
+    for d in ("tests", "verif"):
+        for p in (design / d).rglob("*.s*v*") if (design / d).is_dir() else []:
+            if re.search(r"\$error\b|\$fatal\b|\bassert\s*(?:property\b|\()", p.read_text(errors="replace")):
+                return []
+    return [str(p.relative_to(design)) for p in mine]
+
+
 def bench_hygiene_text(found: list[dict], design: Path) -> str:
     rows = "\n".join(f"  {Path(f['file']).relative_to(design) if Path(f['file']).is_relative_to(design) else f['file']}: "
                      f"{', '.join(f['tests'][:4])}" for f in found)
