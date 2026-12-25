@@ -211,7 +211,8 @@ def _yosys(argv: list[str], script: str, cwd: Path, timeout: int) -> tuple[int, 
     t = find_tool()
     assert t
     try:
-        r = subprocess.run([t[0], "-q", "-p", script], cwd=cwd, capture_output=True, text=True, timeout=timeout, env=t[1])
+        from agent.core import seal
+        r = seal.run([t[0], "-q", "-p", script], write=[cwd], read=seal.named_in(script), cwd=cwd, capture_output=True, text=True, timeout=timeout, env=t[1])
     except subprocess.TimeoutExpired:
         return 1, f"yosys timed out after {timeout} s"
     return r.returncode, (r.stdout + r.stderr)

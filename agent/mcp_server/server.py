@@ -1,6 +1,9 @@
 """The core's tools as an MCP server (stdio): the same functions the Deep Agents agent (05b) calls in-process.
 
-    python -m agent.mcp_server --design designs/<name> [--board nexys_a7_100t] [--hw-budget 6]
+    python -m agent.mcp_server --design designs/<name> --by-hand [--board nexys_a7_100t] [--hw-budget 6]
+
+``--by-hand`` is for a person pointing their own client at a design. Without it every client call is treated as an agent run, which is refused
+unless ``FDA_RUN_DIR`` names a run directory with a permission record (brief 395); the tool list is served either way.
 
 Claude Code (05c) and anyone else's MCP client get exactly the core's tool list, schemas and refusals: a
 refusal is a normal tool result with ``isError: true`` and the rule in ``structuredContent``.
@@ -90,6 +93,8 @@ def main(argv: list[str] | None = None) -> int:
                     help="05c: narrow the jail to a sub-agent role (agent.graph.roles), as the Deep Agents arm does")
     ap.add_argument("--stage", help="the stage name the session is in (policy and audit)")
     ap.add_argument("--tools", help="comma-separated tool names to expose (default: all)")
+    ap.add_argument("--by-hand", action="store_true", help="you started this server yourself for your own client: there is no run and no permission "
+                    "record, so tool calls meet the never-rules only (your client's own prompts decide the rest). The agent never passes this")
     a = ap.parse_args(argv)
     bank = None
     try:
@@ -97,7 +102,11 @@ def main(argv: list[str] | None = None) -> int:
         bank = LocalBank(a.knowledge or DEFAULT_BANK)
     except Exception as e:                       # no bank: the docs tools say so
         print(f"fda mcp server: no knowledge bank ({type(e).__name__})", file=sys.stderr)
-    session = Session(design=a.design, board=a.board, bank=bank, hw_budget=a.hw_budget)
+    rd = os.environ.get("FDA_RUN_DIR")                            # brief 182: the arm names the run, so this process's tool runs leave console/<step>.log too
+    # brief 395: a client of this server is a model, so it is an agent run unless a person says otherwise; a run named but not there is refused
+    session = Session(design=a.design, board=a.board, bank=bank, hw_budget=a.hw_budget, agent_run=bool(rd) or not a.by_hand)
+    from agent.core import seal
+    seal.announce(session.audit)
     sandbox_session(session)
     if a.stage:
         session.stage = a.stage
@@ -106,7 +115,6 @@ def main(argv: list[str] | None = None) -> int:
     if a.role:
         from agent.graph.roles import role_session
         session = role_session(session, a.role)
-    rd = os.environ.get("FDA_RUN_DIR")                            # brief 182: the arm names the run, so this process's tool runs leave console/<step>.log too
     if rd and Path(rd).is_dir():
         session.permissions_run_dir = Path(rd)                    # brief 222: this process's tool calls obey the run's permission policy
         from agent.core import console

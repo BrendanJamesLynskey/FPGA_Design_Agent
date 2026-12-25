@@ -42,6 +42,7 @@ from agent.core.boards import left_to_right_note, widths_note
 from agent.core import Session, dispatch
 from agent.core.runner import ContainerRunner, LocalRunner, container_available
 from agent.core.session import ROOT
+from agent.graph import history as hist_mod, waiting
 from agent.graph import review as rv
 from agent.graph.contract import contract_argv, parse_result
 from agent.graph import specreturn as SR
@@ -93,6 +94,7 @@ class State(TypedDict, total=False):
     fails: list
     note: str
     history: list
+    routes: list        # brief 395: what was learnt about a history entry after it was written (agent.graph.history); history itself is append-only
     stop: str
     stop_detail: dict   # brief 82P6 (P3): the facts behind a visit-limit stop (gates, roles, last failing assertion)
     interview: dict
@@ -783,6 +785,15 @@ def _jail_backend(rt: Runtime, role: str):
     from agent.core.security import SecurityError
     jail = RoleJail(rt.session.jail, role)
 
+    def gate(rel: str) -> str | None:
+        """Brief 395: the harness's own file tools do not pass ``dispatch``: they meet the same never-rules and run permissions here."""
+        from agent.core import permissions as _perm
+        try:
+            _perm.tool_gate(rt.session, "write_file", {"path": rel})
+        except SecurityError as e:
+            return str(e)
+        return None
+
     class JailBackend(FilesystemBackend):
         def _resolve_path(self, key):
             p = super()._resolve_path(key)
@@ -799,6 +810,9 @@ def _jail_backend(rt: Runtime, role: str):
             except SecurityError as e:
                 from deepagents.backends.protocol import WriteResult
                 return WriteResult(error=str(e))
+            if denied := gate(file_path.lstrip("/")):
+                from deepagents.backends.protocol import WriteResult
+                return WriteResult(error=denied)
             why = jail.content_refusal(_canon(rt, file_path), content)         # brief 316: no new waiver comment through this backend either
             if why:
                 from deepagents.backends.protocol import WriteResult
@@ -815,6 +829,9 @@ def _jail_backend(rt: Runtime, role: str):
             except SecurityError as e:
                 from deepagents.backends.protocol import EditResult
                 return EditResult(error=str(e))
+            if denied := gate(file_path.lstrip("/")):
+                from deepagents.backends.protocol import EditResult
+                return EditResult(error=denied)
             f = rt.design / file_path.lstrip("/")
             if f.is_file():
                 from deepagents.backends.protocol import EditResult
@@ -836,6 +853,8 @@ def _jail_backend(rt: Runtime, role: str):
                 jail.resolve(rel, write=True)
             except SecurityError as e:
                 return DeleteResult(error=str(e))
+            if denied := gate(file_path.lstrip("/")):
+                return DeleteResult(error=denied)
             if (rt.design / rel).is_dir() and not (rt.design / rel).is_symlink():
                 return DeleteResult(error=f"not deleted: '{file_path}' is a folder; delete its files one by one")
             return super().delete(file_path)
@@ -3357,6 +3376,12 @@ def node_review(state: State) -> dict:
     reply: dict = {}
     ask_review = bool(_policy(rt) is not None and passed and not ungated and _policy(rt).review_required(n))      # brief 222: the mode asks for this stage's approval
     if rt.cfg.review == "on" or hw_pause or ask_review:
+        if hw_hashes is not None:                  # brief 395: what was first shown at this pause is what an approval binds to
+            hw_hashes = waiting.shown_hashes(rt.run_dir, key) or hw_hashes
+            info["bitstream"] = hw_hashes
+        if waiting.enabled():                      # brief 395: the waiting status and the visit's entry, in one step, before the stop
+            waiting.write(rt.run_dir, key, {"n": n, "stage": st.name, "page": str(page), "passed": passed or bool(hw_pause), "snapshot": snap["commit"],
+                                           "visit": info["visits"], "used": dict(rt.meter.stage), "fails": [str(f)[:300] for f in (state.get("fails") or [])[:6]]}, hw_hashes)
         reply = interrupt({"kind": "review", "stage": n, "stage_name": st.name, "page": str(page),
                            "passed": passed, "fails": state.get("fails"), "hardware": hw_pause,
                            **({"bitstream_sha256": hw_hashes, "approval_binds": "the bitstream hashes above; used once"} if hw_pause else {}),
@@ -3666,7 +3691,7 @@ def write_paused_record(rt: Runtime, state: dict, pending: dict) -> dict:
     else:
         s = summary(rt, state)
         s.update(paused=paused, stop=PAUSE_STOP, clean_stop=False)
-        (rt.run_dir / "summary.json").write_text(json.dumps(s, indent=1))
+        waiting.write_atomic(rt.run_dir / "summary.json", json.dumps(s, indent=1))
     ownership.save_harness_writes(rt.run_dir, before, ownership.manifest(rt.design))        # brief 348: the record's own files are not the owner's hand edits
     return paused
 
@@ -3684,6 +3709,7 @@ def node_advance(state: State) -> dict:
     """The safe point (brief 182): mid-run requests (``agent request``) are applied here and nowhere else, then the stage machine's own rule."""
     from agent.graph import requests as rq
     rt, n = _rt(state), state["stage"]
+    waiting.clear(rt.run_dir)                      # brief 395: the review is answered and checkpointed: nothing waits
     _run_event(rt, "stage_end", MACHINE[n].name, n=n, visit=(state.get("visits") or {}).get(str(n)), passed=not state.get("fails") and not state.get("stop"))
     generate_documents(rt, state, n)
     return rq.safe_point(rt, state, _advance_core)
@@ -3705,10 +3731,8 @@ def route_exhausted_stop(rt: Runtime, n: int, target: int, cause: str | None, ro
                                            "owner_stage_name": tname, "visits_used": used, "limit": lim, "gates": list(state.get("fail_gates") or []),
                                            "failing_line": own[0][:200] if own else None, "owner_lines": [x[:200] for x in own[:6]],
                                            "other_lines": [x[:200] for x in rest[:6]]}}
-    hist = state.get("history") or []
-    if hist and hist[-1].get("gated", True):
-        upd["history"] = [*hist[:-1], {**hist[-1], "cause": cause, "routed_to": {"stage": target, "stage_name": tname, "refused": "no visits left"},
-                                       "routed_by_line": [{"line": r["line"][:300], "cause": r["cause"], "stage": r["target"]} for r in rows[:12]]}]
+    upd.update(hist_mod.annotate(state, {"cause": cause, "routed_to": {"stage": target, "stage_name": tname, "refused": "no visits left"},
+                                         "routed_by_line": [{"line": r["line"][:300], "cause": r["cause"], "stage": r["target"]} for r in rows[:12]]}))
     ids = [m.group(1) for r in rows if r["target"] == target for m in [re.match(r"customer (?:requirement|convention) (CUST-\d+)\b", r["line"])] if m]
     if ids:                                                       # brief 339: the stop line names the gate and the ids the spec still does not account for
         upd["stop"] += f"; gate customer_reqs: {len(ids)} customer statements still not in the spec after the reserved clarify visit ({', '.join(ids[:12])}{', ...' if len(ids) > 12 else ''})"
@@ -3752,10 +3776,8 @@ def _advance_core(rt: Runtime, n: int, state: State) -> dict:
             log_routing_event(rt, "route_back_fresh_visits", from_stage=n, to_stage=target,
                               reset=[k for k in sorted(old_v) if visits.get(k) != old_v.get(k)])
         upd: dict[str, Any] = {"stage": target, "visits": visits}
-        if hist and hist[-1].get("gated", True):
-            hist = [*hist[:-1], {**hist[-1], "cause": cause, "routed_to": {"stage": target, "stage_name": MACHINE[target].name},   # brief 234: where this failure went
-                                 "routed_by_line": [{"line": r["line"][:300], "cause": r["cause"], "stage": r["target"]} for r in rows[:12]]}]    # brief 317: and why, line by line
-            upd["history"] = hist
+        upd.update(hist_mod.annotate(state, {"cause": cause, "routed_to": {"stage": target, "stage_name": MACHINE[target].name},   # brief 234: where this failure went
+                                             "routed_by_line": [{"line": r["line"][:300], "cause": r["cause"], "stage": r["target"]} for r in rows[:12]]}))    # brief 317: and why, line by line
         return upd
     if n == 9 or (rt.cfg.stop_after is not None and n >= rt.cfg.stop_after):
         return {"stop": stop_status(rt)}
@@ -3790,9 +3812,7 @@ def arch_change_step(rt: Runtime, n: int, state: State) -> dict | None:
                                     + "\nProposed change: " + rec["change"]
                                     + "\nChange architecture.yaml and ARCHITECTURE.md only as far as this needs, and keep the rest as approved; the "
                                     "change is recorded with its diff and goes through the architecture approval again.")}
-    hist = state.get("history") or []
-    if hist and hist[-1].get("gated", True):
-        upd["history"] = [*hist[:-1], {**hist[-1], "cause": "arch_change_request", "routed_to": {"stage": 1, "stage_name": MACHINE[1].name}}]
+    upd.update(hist_mod.annotate(state, {"cause": "arch_change_request", "routed_to": {"stage": 1, "stage_name": MACHINE[1].name}}))
     return upd
 
 
@@ -4038,7 +4058,7 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
     except Exception:                                      # CI: no private knowledge bank
         bank = None
     sess = Session(design=design, board=cfg.board, runner=runner, bank=bank, skill_routing=cfg.skill_routing,
-                   harness_arms=cfg.arms, policy_run_dir=run_dir, permissions_run_dir=run_dir)
+                   harness_arms=cfg.arms, policy_run_dir=run_dir, permissions_run_dir=run_dir, agent_run=True)
     from agent.models.resolver import Resolver
     table = cfg.model_table()
     tape, det = None, None
@@ -4296,7 +4316,7 @@ def vendor_summary(state: dict) -> dict:
 
 
 def summary(rt: Runtime, state: dict) -> dict:
-    hist = state.get("history") or []
+    hist = hist_mod.view(state)
     roles = rt.cfg.role_models()
     harnesses = sorted({r["harness"] for r in roles.values()})
     models = sorted({r["model"] for r in roles.values()})

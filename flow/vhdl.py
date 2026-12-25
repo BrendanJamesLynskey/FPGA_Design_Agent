@@ -150,7 +150,8 @@ def generic_args(generics: dict[str, object] | None) -> list[str]:
 # --- lint ------------------------------------------------------------------------------------------------------------
 
 def _run(argv: list[str], cwd: Path, timeout: int = 300) -> subprocess.CompletedProcess:
-    return subprocess.run(argv, cwd=cwd, capture_output=True, text=True, errors="replace", timeout=timeout)
+    from agent.core import seal
+    return seal.run(argv, write=[cwd], read=seal.named_in(" ".join(map(str, argv))), cwd=cwd, capture_output=True, text=True, errors="replace", timeout=timeout)
 
 
 def lint_argv(files: list[Path], top: str | None, generics: dict | None = None, workdir: Path | None = None) -> list[list[str]]:

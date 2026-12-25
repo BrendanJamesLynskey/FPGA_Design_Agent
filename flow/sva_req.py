@@ -655,7 +655,8 @@ def run_tasks(sby: Path, work: Path, env: dict[str, str], tasks: tuple[str, ...]
         d = work / t
         t0 = time.monotonic()
         try:
-            subprocess.run([*(prefix or []), "sby", "-f", "-d", str(d), str(sby.name), t], cwd=sby.parent, env=env, capture_output=True, timeout=timeout)
+            from agent.core import seal                  # brief 395: proves the model's assertions on the model's design
+            seal.run([*(prefix or []), "sby", "-f", "-d", str(d), str(sby.name), t], write=[work, sby.parent], cwd=sby.parent, env=env, capture_output=True, timeout=timeout)
         except subprocess.TimeoutExpired:
             out[t] = {"status": "TIMEOUT", "seconds": round(time.monotonic() - t0, 1)}
             continue

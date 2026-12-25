@@ -113,7 +113,8 @@ def verilator_findings(design: Path) -> tuple[list[dict[str, Any]] | None, str]:
     cmd = [exe, "--lint-only", "-Wall", "-Wno-PROCASSINIT", "-Wno-fatal", "--top-module", str(b["top"]), *srcs, *stubs]
     def run(argv: list[str]):
         if not guarded:
-            return subprocess.run(argv, capture_output=True, text=True, cwd=ROOT, timeout=600)
+            from agent.core import seal
+            return seal.run(argv, write=[], read=[design], capture_output=True, text=True, cwd=ROOT, timeout=600)
         from flow.softcpu import agent as soc_agent
         return soc_agent.host_tool(design, ROOT, "lint", argv, 600)
 

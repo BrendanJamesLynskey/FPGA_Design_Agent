@@ -46,7 +46,8 @@ def run(design: Path, dcp: Path, out_json: Path, scope_gb: int = 6, timeout: int
         raw.unlink()
     cmd = ["systemd-run", "--user", "--scope", "-q", f"-p", f"MemoryMax={scope_gb}G", "nice", "-n", "15", VIVADO, "-mode", "batch",
            "-nojournal", "-nolog", "-source", str(TCL), "-tclargs", str(Path(dcp).resolve()), str(tsv), str(raw)]
-    p = subprocess.run(cmd, cwd=work, capture_output=True, text=True, timeout=timeout)
+    from agent.core import seal
+    p = seal.run(cmd, write=[work], read=[design, Path(dcp).parent], cwd=work, capture_output=True, text=True, timeout=timeout)
     if not raw.is_file():
         raise LatencyError("netlist read failed:\n" + (p.stdout + p.stderr)[-1500:])
     res = {"schema": "fda.latency_slack/1", "source": str(dcp), "stages": parse_out(raw.read_text())}

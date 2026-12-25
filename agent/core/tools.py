@@ -1310,6 +1310,32 @@ CHECK_NAMES = ("all", "lint", "standards", "resets", "cdc", "methodology", "drc"
                "dsp_ram_mapping", "init_values", "control_sets", "fsm", "axi", "axi_profile", "gt_plan", "constants", "stale", "constraint_scope", "xpm_sim", "cdc_margin", "clock_mux", "fastpath", "doc")
 
 
+class EffectDenied(RuntimeError):
+    """A source check asked to run something the run does not permit. The check suite records that check as not run, which is never a pass."""
+
+
+def _require_in_check(s: Session) -> None:
+    from agent.core import permissions as _perm
+    try:
+        _perm.require(s, "check", "run_simulation")
+    except SecurityError as e:
+        raise EffectDenied(str(e)) from None
+
+
+def _checked_lint(s: Session):
+    def run_lint():
+        _require_in_check(s)
+        return lint(s)
+    return run_lint
+
+
+def _checked_cmd(s: Session):
+    def cmd(kind: str, argv: list[str], timeout: int) -> int:
+        _require_in_check(s)
+        return s.runner.run(kind, argv, s.root, timeout=timeout).returncode
+    return cmd
+
+
 @tool("check", "Run design checks from the check suite (flow/checks) and get a compact digest: per check pass, fail, "
                "partial or not run (with the reason), then findings with rule id, where, a one-line fix and the KB skill to "
                "load. names: [\"all\"] (every check that applies at the scope) or any of lint, standards, resets, cdc, "
@@ -1334,25 +1360,25 @@ def check(s: Session, names: list[str] | None = None, scope: str = "auto", level
                 + ". The build's clock-crossing, reset, structure, pin and timing results are in gates(kind=\"stages\").")
         if not keep:
             return {"ok": False, "output": note, "checks": {}}
-        rep = C.run(s.design, keep, "rtl", level, variant, root=s.root, lint=lambda: lint(s), vivado=None,
-                    cmd=lambda kind, argv, timeout: s.runner.run(kind, argv, s.root, timeout=timeout).returncode)
+        rep = C.run(s.design, keep, "rtl", level, variant, root=s.root, lint=_checked_lint(s), vivado=None, cmd=_checked_cmd(s))
         return {"ok": rep["pass"], "output": rep["digest"] + ("\n" + note if note else ""), "report": rep["report_path"], "scope": rep["scope"],
                 "checks": {c["check"]: ("partial" if c["status"] == "pass" and c.get("incomplete") else c["status"]) for c in rep["checks"]}}
     if "all" in names and len(names) > 1:
         names = ["all"]
 
     def vivado_hook(dcp: Path, out: Path, reports: list[str]) -> tuple[int, str]:
-        from agent.core import vivado_busy as _vb       # brief 314: the same wait and record as the build tool
+        from agent.core import permissions as _perm, vivado_busy as _vb       # brief 314: the same wait and record as the build tool
+        try:
+            _perm.require(s, "check", "run_vivado")     # brief 395: the reports stay unavailable (never a pass), with the reason
+        except SecurityError as e:
+            return 1, str(e)
         r, busy = _vb.run_waiting(s, "check-vivado", [str(s.root / "flow" / "checks" / "run_vivado_checks.sh"), str(dcp), str(out),
                                                        ",".join(reports)], None, 3600, "check")
         if busy is not None:
             return r.returncode, _vb.refused_result(busy, scope, variant, "check")["output"]
         return r.returncode, _text_out(r)
 
-    def cmd_hook(kind: str, argv: list[str], timeout: int) -> int:
-        return s.runner.run(kind, argv, s.root, timeout=timeout).returncode
-
-    rep = C.run(s.design, names, scope, level, variant, root=s.root, lint=lambda: lint(s), vivado=vivado_hook, cmd=cmd_hook)
+    rep = C.run(s.design, names, scope, level, variant, root=s.root, lint=_checked_lint(s), vivado=vivado_hook, cmd=_checked_cmd(s))
     return {"ok": rep["pass"], "output": rep["digest"], "report": rep["report_path"], "scope": rep["scope"],
             "checks": {c["check"]: ("partial" if c["status"] == "pass" and c.get("incomplete") else c["status"])
                        for c in rep["checks"]}}

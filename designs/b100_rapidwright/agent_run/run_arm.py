@@ -84,7 +84,7 @@ def main() -> int:
     if os.environ.get("FDA_ACCESS_KEY"):                  # else the server reads the git-ignored .env at the repo root (the key is never written here)
         env["FDA_ACCESS_KEY"] = "${FDA_ACCESS_KEY}"
     mcp = {"mcpServers": {MCP_NAME: {"command": sys.executable, "args": [
-        "-m", "agent.mcp_server", "--design", str(d), "--board", "kr260", "--role", "rtl", "--stage", "timing-closure",
+        "-m", "agent.mcp_server", "--by-hand", "--design", str(d), "--board", "kr260", "--role", "rtl", "--stage", "timing-closure",
         "--tools", ",".join(tools)], "env": env}}}
     (work / "mcp.json").write_text(json.dumps(mcp))
     task = TASK.format(turns=turns, minutes=minutes)

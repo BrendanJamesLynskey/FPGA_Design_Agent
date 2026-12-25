@@ -308,7 +308,8 @@ def _standards(ctx: Ctx) -> dict[str, Any]:
     if ctx.cmd is not None:
         ctx.cmd("standards", argv, 300)
     else:
-        subprocess.run(argv, cwd=ctx.root, capture_output=True, text=True, timeout=600)
+        from agent.core import seal
+        seal.run(argv, write=[ctx.design, out.parent], cwd=ctx.root, capture_output=True, text=True, timeout=600)
     try:
         rep = json.loads(out.read_text())
     except (OSError, ValueError):
@@ -1525,6 +1526,7 @@ def digest(rep: dict[str, Any], level: str = "summary") -> str:
 
 def cli_vivado(dcp: Path, out: Path, names: list[str]) -> tuple[int, str]:
     import subprocess
-    r = subprocess.run([str(ROOT / "flow" / "checks" / "run_vivado_checks.sh"), str(dcp), str(out), ",".join(names)],
-                       capture_output=True, text=True, timeout=3600)
+    from agent.core import seal
+    r = seal.run([str(ROOT / "flow" / "checks" / "run_vivado_checks.sh"), str(dcp), str(out), ",".join(names)], write=[out, Path(dcp).parent],
+                 capture_output=True, text=True, timeout=3600)
     return r.returncode, (r.stdout or "") + (r.stderr or "")

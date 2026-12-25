@@ -84,7 +84,8 @@ def mcp_config(rt, plan: dict[str, Any]) -> dict[str, Any]:
         env["FDA_RUN_DIR"] = str(rt.run_dir)                      # brief 182: the live console: the server's tool runs leave console/<step>.log
     # brief 334: FDA_SLOT_PREFIX and FDA_CALL_HINTS too: a Vivado build the model starts through this server records its heavy-slot wait (call_hints.slot_wait_s) only when it
     # knows the slot's prefix; 331's p6 r5 had slot_wait_s null on 28 of 46 call-hint lines because this server never got the variable
-    for k in ("FDA_TOOLS_FILE", "FDA_BOARDS_FILE", "FDA_KNOWLEDGE", "FDA_SKILL_INDEX_URL", "FDA_SLOT_PREFIX", "FDA_CALL_HINTS", "FDA_ALLOW_HOST_SANDBOX", "FDA_OSS_CAD"):
+    for k in ("FDA_TOOLS_FILE", "FDA_BOARDS_FILE", "FDA_KNOWLEDGE", "FDA_SKILL_INDEX_URL", "FDA_SLOT_PREFIX", "FDA_CALL_HINTS", "FDA_ALLOW_HOST_SANDBOX", "FDA_OSS_CAD",
+              "FDA_SEAL_HOST_TOOLS", "FDA_SEAL_RO", "FDA_SEAL_RW", "FDA_DEFAULT_DENY"):       # brief 395: the person's switches reach the server
         if os.environ.get(k):
             env[k] = os.environ[k]
     tf = Path.home() / ".config" / "fpga_design_agent" / "tools.yaml"

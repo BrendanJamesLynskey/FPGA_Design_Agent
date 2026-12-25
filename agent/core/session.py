@@ -79,6 +79,9 @@ class Session:
     #: brief 222: the run directory whose ``permissions.json`` is the run's permission policy; every tool call is checked against it
     #: (``agent.core.permissions.tool_gate``). None: a hand-run session, which still passes the never-rules.
     permissions_run_dir: Path | None = None
+    #: brief 395: a model chooses the tool calls of this session, so without a readable policy file (above) every call is refused. False: a
+    #: person's own command line or a unit test, which meets the never-rules only.
+    agent_run: bool = False
 
     def __post_init__(self) -> None:
         self.design = Path(self.design).resolve()
@@ -95,6 +98,8 @@ class Session:
             self.jail.policy = policy_for(self.design)
         if self.jail.policy is not None and hasattr(self.runner, "ro_paths"):     # brief 102F: a container runner mounts the protected files read-only
             self.runner.ro_paths = self.jail.policy.protected_files
+        from agent.core import seal                    # brief 395: what the runner starts on this machine is sealed to this design
+        seal.attach(self.runner, self.design, self.root)
         from agent import access                       # brief 94: attribute the run to the entry that admitted it (name only)
         if access.CURRENT:
             self.audit.log({"event": "access", "entry": access.CURRENT})

@@ -1456,7 +1456,8 @@ class Check:
                 vl, why = None, str(e)
         elif vl:
             with tempfile.TemporaryDirectory() as td:
-                p = subprocess.run([vl, "--cc", "--Wall", "-Wno-fatal", "--Mdir", td, "--top-module", top, *srcs],
+                from agent.core import seal           # brief 395: reads the design's HDL, so it runs sealed
+                p = seal.run([vl, "--cc", "--Wall", "-Wno-fatal", "--Mdir", td, "--top-module", top, *srcs], write=[td], read=[self.design],
                                    capture_output=True, text=True, env=self._env(), cwd=self.root, errors="replace")
         if p is not None:
             for m in re.finditer(r"%Warning-(LATCH|UNOPTFLAT|COMBDLY):\s*([^\n]*?):(\d+):(?:\d+:)?\s*([^\n]*)", p.stderr):
@@ -1482,7 +1483,8 @@ class Check:
         with tempfile.TemporaryDirectory() as td:
             js = Path(td) / "d.json"
             cmd = f"read_verilog -sv {' '.join(srcs)}; hierarchy -top {top}; proc; check; write_json {js}"
-            p = subprocess.run([ys, "-q", "-p", cmd], capture_output=True, text=True, env=self._env(), cwd=self.root,
+            from agent.core import seal
+            p = seal.run([ys, "-q", "-p", cmd], write=[td], read=[self.design], capture_output=True, text=True, env=self._env(), cwd=self.root,
                                errors="replace")
             self.notes["yosys"] = "ran" if p.returncode == 0 else f"could not read the design ({p.stderr.strip()[-120:]})"
             if p.returncode != 0 or not js.is_file():

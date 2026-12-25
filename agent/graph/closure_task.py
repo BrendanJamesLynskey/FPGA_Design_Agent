@@ -158,7 +158,8 @@ def locked_build(prefix: str, minutes: int = 20, peak_g: float = 4.0, log=print,
         if lock:
             log(f"[lock] {lock}: {lock.read_text().strip()}")
         try:
-            r = subprocess.run([str(ROOT / "flow" / "run_vivado.sh"), str(d), "base"], cwd=ROOT, env=env,
+            from agent.core import seal
+            r = seal.run([str(ROOT / "flow" / "run_vivado.sh"), str(d), "base"], write=[d], cwd=ROOT, env=env,
                                capture_output=True, text=True)
             (d / "build" / "last_build.out").parent.mkdir(parents=True, exist_ok=True)
             (d / "build" / "last_build.out").write_text(r.stdout[-20000:] + "\n" + r.stderr[-5000:])
