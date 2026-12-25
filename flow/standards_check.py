@@ -1454,7 +1454,10 @@ class Check:
             for r in ("STD-LATCH-01", "STD-LOOP-01"):
                 self.not_run[r] = "no build.yaml top or sources to check"
             return
-        guarded = (self.design / ".soc_run").is_file()       # brief 337B3: in a --soc on run Verilator runs only in the sandbox
+        # brief 337B3: in a --soc on run Verilator runs only in the sandbox. Brief 376: since brief 374 this whole check runs there, and then Verilator is
+        # run directly (a second sandbox cannot be started from inside one, and ``agent``, which would start it, is not mounted)
+        inside = os.environ.get("FDA_IN_SANDBOX") == "1" and Path("/.dockerenv").is_file()
+        guarded = (self.design / ".soc_run").is_file() and not inside
         vl = "verilator" if guarded else self._tool("verilator")
         p = None
         if guarded:

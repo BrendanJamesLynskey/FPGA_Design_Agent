@@ -65,6 +65,9 @@ def is_test(p: str) -> bool:
     return "/tests/" in p or Path(p).name.startswith("test_") or p.startswith("tests/") or Path(p).name == "conftest.py"
 
 
+STANDIN = "tools/rehearsal/claude_standin.py"
+
+
 def test_gate_no_model_client_or_claude_argv_outside_the_resolver() -> None:
     bad = []
     for p in tracked_python():
@@ -72,7 +75,10 @@ def test_gate_no_model_client_or_claude_argv_outside_the_resolver() -> None:
             continue
         if not (ROOT / p).is_file():
             continue
-        bad += scan_source((ROOT / p).read_text(errors="replace"), p)
+        found = scan_source((ROOT / p).read_text(errors="replace"), p)
+        if p == STANDIN:                  # brief 376: it READS the arm's flags, being the other end of the call; anything else the gate finds in it still counts
+            found = [f for f in found if "spells the claude flag" not in f]
+        bad += found
     assert not bad, "model calls outside agent/models (route them through the resolver):\n" + "\n".join(bad)
 
 

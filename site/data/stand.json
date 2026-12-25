@@ -3,7 +3,6 @@
   "dates": [
    "2026-12-21",
    "2026-12-23",
-   "2026-12-24",
    "2026-12-25"
   ],
   "runs": [
@@ -414,7 +413,9 @@
    "r_repeats": 3,
    "r_total": 34,
    "rate_sets": 2,
-   "sw_attempts": 2,
+   "sw3_ok": 15,
+   "sw3_tests": 15,
+   "sw_attempts": 3,
    "sw_pass": 15,
    "sw_tests": 15,
    "t45_records": 0,
@@ -430,7 +431,7 @@
     "Requests can be misread. In the November runs, whenever the agent's checks passed and the hidden tests failed, the agent had read the request differently from the test's author.",
     "The way of working we have in mind has not been measured: in the runs of the fixed set a model played the customer, and no engineer agreed the requirements or signed off the result.",
     "Larger designs, with several blocks that depend on each other, have not been measured.",
-    "The agent has not yet finished a design that needs its own software. Both recorded attempts were stopped by faults in our own tools."
+    "The agent has not yet finished a design that needs its own software. Faults in our own tools stopped the first two of its 3 attempts. In the third it wrote the program, but its own checks did not accept the design, so the attempt counts as not passed."
    ],
    "answer": "Plausible, but not shown yet. For small designs on the boards the agent supports, with an engineer who agrees the requirements and signs off the result, we think it is within reach. For any request with no engineer, the evidence does not support it.",
    "for_it": [
@@ -551,8 +552,8 @@
     "requirement": "Hard designs"
    },
    {
-    "as_of": "24 December 2026",
-    "counts": "Software written by the agent would count here: a recorded agent run that produced firmware, a driver or host code and had it checked. The reference design was built to check the task itself and is not agent output. The first attempt stopped while the requirements were being settled; in the second, the part that gives the firmware writer its tools could not start.",
+    "as_of": "25 December 2026",
+    "counts": "Software written by the agent would count here: a recorded agent run that produced firmware, a driver or host code and had it checked. The reference design was built to check the task itself and is not agent output. The first attempt stopped while the requirements were being settled; in the second, the part that gives the firmware writer its tools could not start. The third is counted as not passed because the rule was fixed before the run: the agent's own checks must pass. The first cause was the agent's own test bench: it did not fit the design at first, and later it set two limits that the customer had not asked for. Our tools made it worse by sending the failures to the wrong part of the agent. The hidden tests do not change that verdict, and one run says nothing about a rate.",
     "evidence": [
      {
       "path": "results/337b3_first_attempt/README.md",
@@ -569,7 +570,7 @@
     ],
     "id": "software",
     "link": null,
-    "now": "Not yet by the agent. The first software task is a UART console on a MicroBlaze V soft processor; a reference design built from source passes 15 of 15 tests in simulation. The agent has been tried on it 2 times, and faults in our own tools stopped each attempt before any program was written. No board was used.",
+    "now": "The agent has written a program, but no attempt has passed yet. The first software task is a UART console on a MicroBlaze V soft processor; a reference design built from source passes 15 of 15 tests in simulation. The agent has been tried on it 3 times. Faults in our own tools stopped the first two attempts before any program was written. In the third the agent wrote the program, but its own checks did not accept the design and it ran out of attempts at that stage. Graded afterwards, the same files passed 15 of 15 independent hidden tests in simulation. No bitstream was made and no board was used.",
     "requirement": "Software the agent writes: firmware, drivers, host code"
    }
   ],
