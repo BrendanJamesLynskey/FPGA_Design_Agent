@@ -20,8 +20,23 @@ ROOT = Path(__file__).resolve().parents[1]
 RECORD = "navigator_bitstream.json"
 
 
+def _gated(build: Path, started: float) -> list[Path]:
+    """The bitstream the gates of THIS call passed. When the run's own build already wrote it, the flow reuses that build (same inputs), so the
+    file is older than this call; ``gates.json``, which the call rewrites, is what says it belongs to these sources."""
+    g = build / "gates.json"
+    try:
+        d = json.loads(g.read_text())
+        name = d["bitstream"]["file"]
+        ok = d["pass"] is True and d["stages"]["bitstream"]["pass"] is True and g.stat().st_mtime >= started - 2
+    except (OSError, ValueError, KeyError, TypeError):
+        return []
+    f = build / str(name)
+    return [f] if ok and Path(str(name)).name == name and f.is_file() else []
+
+
 def record(design: Path, code: int, started: float) -> dict:
-    bits = sorted(p for p in (design / "build" / "base").glob("*.bit") if p.is_file() and not p.name.endswith(".nofw.bit") and p.stat().st_mtime >= started - 2)
+    build = design / "build" / "base"
+    bits = _gated(build, started) or sorted(p for p in build.glob("*.bit") if p.is_file() and not p.name.endswith(".nofw.bit") and p.stat().st_mtime >= started - 2)
     out = {"ok": code == 0 and bool(bits), "exit_code": code, "seconds": round(time.time() - started), "when": time.strftime("%Y-%m-%d %H:%M:%S"),
            "file": str(bits[0]) if code == 0 and bits else None, "sha256": hashlib.sha256(bits[0].read_bytes()).hexdigest() if code == 0 and bits else None}
     (design.parent / RECORD).write_text(json.dumps(out, indent=1) + "\n")
