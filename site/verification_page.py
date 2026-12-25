@@ -165,7 +165,7 @@ def body(S: dict) -> str:
     out.append(closure_fig(C["closure"]))
     out.append(f'<p>{E(T["closure_note"])}</p>')
     out.append('<h2 id="techniques">The techniques, one by one</h2><div class="xcards">' + "".join(card(t) for t in C["techniques"]) + "</div>")
-    out.append(f'<h2 id="formal">Formal proofs: what bounded means</h2><p>{E(T["depth_intro"])}</p>')
+    out.append(f'<h2 id="formal-depth">Formal proofs: what bounded means</h2><p>{E(T["depth_intro"])}</p>')
     out.append(depth_fig(V))
     out.append(f'<p>{E(T["formal_note"])}</p>')
     ut, et = unb_tables(C["unb"])

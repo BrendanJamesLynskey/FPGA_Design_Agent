@@ -21,7 +21,7 @@ Two checks share this module, both by code, with no model:
 The findings are blocking when ``rtl.target`` is ``portable`` (flow/portable_setting.py) and advisory otherwise; ``applies`` keeps both checks out of
 an ``all`` run on an FPGA design, so a default run is unchanged, and a run by name gives the advisory view.
 
-Limits (stated in docs/portable.md): the scan is a text scan and the netlist rules are structural; "feedback register" is the stand-in for "state
+Limits: the scan is a text scan and the netlist rules are structural; "feedback register" is the stand-in for "state
 register"; a reset signal's style is judged from its name when it comes from outside the module; the gate-equivalent figure uses fixed illustrative weights, not a
 library. This is open-tool evidence, not ASIC sign-off.
 """

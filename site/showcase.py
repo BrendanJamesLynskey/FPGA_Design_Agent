@@ -398,6 +398,9 @@ def paras(text: str) -> str:
     return "".join(f"<p>{E(p.strip())}</p>" for p in str(text).split("\n\n") if p.strip())
 
 
+BUILT_BY = ("Built by a general coding agent working to the owner's brief, not by FPGA Force's own staged agent.")
+
+
 def page_body(p: dict) -> str:
     S = p["story"]
     h = p["hero"]
@@ -449,6 +452,7 @@ def page_body(p: dict) -> str:
                       for d in S.get("details", []))
     return f"""<div class="sc-page"><p class="eyebrow"><a href="../showcase.html">Showcase</a> &middot; {E(p["board"])} ({E(p["part"])}) &middot; Vivado {E(p["vivado"])}</p>
 <h1>{E(p["title"])}</h1>
+<p><strong>{E(BUILT_BY)}</strong></p>
 <p class="lede sc-headline">{E(p["headline"])}</p>
 {hero}
 <h2 id="problem">The problem</h2>
@@ -460,7 +464,7 @@ def page_body(p: dict) -> str:
 <ul class="sc-results">{"".join(f"<li>{E(t)}</li>" for t in S["results"])}</ul>
 {rtab}
 {table}
-<h2 id="agent">What the agent did</h2>
+<h2 id="agent">What the coding agent did</h2>
 <dl class="sc-agent">{agent_rows}</dl>
 {details}
 <details class="more" id="evidence"><summary>Evidence: run records, captures, operating conditions, versions and requirements</summary>{ev}</details>
