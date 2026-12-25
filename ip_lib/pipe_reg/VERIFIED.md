@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `79143bab402a05227b955b3ef5faf11026dae739` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `cac1c8b283c1b0841d2bfdaf8b8133985cbaeed0` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -21,6 +21,34 @@ What the label means, what "verified" never means and how it is earned: [docs/ve
 
 From `ip.yaml`: simulated clock by clock against a Python model with an AXI4-Stream rule monitor (cocotb, Icarus Verilog 12) at 5 modes and several depths; data and AXI4-Stream rules proved by k-induction at W = 4 (SymbiYosys); 15 of 15 seeded faults caught by simulation; not built with Vivado yet (queued); not run on a board. The entry's own declared status; not traced to requirements and not checked by this record.
 
+## Reuse record
+
+Version 0.1.0, run 2026-12-24. Current: yes. Every test, point and fault passed: yes. Sources digest `c9d85ba82598c0a6701727c3fcd7b150cc70c623b68fd8173b22327894fa615f`.
+
+| Requirement | Text | Shown by |
+|---|---|---|
+| R01 | No beat is lost, repeated or reordered by any mode at any N (reset clears the chain, back-pressure never loses a beat). | test_random_traffic |
+| R02 | Latency is N clocks (0 for N = 0), counted from the accepting edge into an empty chain. | test_measure_declared |
+| R03 | Throughput is one beat per clock, except one per two clocks in mode HALF. | test_measure_declared |
+| R04 | The chain holds N beats (2N in SKID and FULL) when the sink stops. | test_measure_declared |
+| R05 | The ready response is 0 clocks in FWD and COMB, N in SKID, FULL and HALF; s_axis_tready is a flop in SKID, FULL and HALF. | test_measure_declared; test_random_traffic |
+| R06 | AXI4-Stream rules: a beat offered and not taken stays offered unchanged; tvalid is low in reset and at the first edge after it; tvalid does not depend on tready. | test_random_traffic |
+| R07 | A reset in mid-traffic clears the chain and no beat that was in it leaves afterwards. | test_random_traffic |
+| R08 | tlast, tkeep and tuser (when enabled) travel with their beat; a sideband that is off is not carried. | test_random_traffic |
+| R09 | Parameters outside the declared space fail at elaboration. | test_guards |
+| R10 | A sink that waits for valid before ready still receives a beat (no deadlock in FWD). | test_random_traffic |
+
+- Tests: 73 passed, not passed: none (`python -m pytest -q ip_lib/pipe_reg/tb/test_pipe_reg_rtl.py`).
+- Parameter points the re-test passed at: W=8, N=1, MODE=1, TLAST_EN=0, TKEEP_EN=0, TUSER_W=0; W=8, N=2, MODE=1, TLAST_EN=0, TKEEP_EN=0, TUSER_W=0; W=16, N=1, MODE=1, TLAST_EN=0, TKEEP_EN=0, TUSER_W=0; W=16, N=2, MODE=1, TLAST_EN=0, TKEEP_EN=0, TUSER_W=0; W=32, N=1, MODE=1, TLAST_EN=0, TKEEP_EN=0, TUSER_W=0; W=32, N=2, MODE=1, TLAST_EN=0, TKEEP_EN=0, TUSER_W=0; W=64, N=1, MODE=1, TLAST_EN=0, TKEEP_EN=0, TUSER_W=0; W=64, N=2, MODE=1, TLAST_EN=0, TKEEP_EN=0, TUSER_W=0; W=8, N=1, MODE=0, TLAST_EN=0, TKEEP_EN=0, TUSER_W=0; W=32, N=1, MODE=0, TLAST_EN=0, TKEEP_EN=0, TUSER_W=0; W=8, N=1, MODE=2, TLAST_EN=0, TKEEP_EN=0, TUSER_W=0; W=32, N=1, MODE=2, TLAST_EN=0, TKEEP_EN=0, TUSER_W=0; W=8, N=1, MODE=4, TLAST_EN=0, TKEEP_EN=0, TUSER_W=0; W=32, N=1, MODE=4, TLAST_EN=0, TKEEP_EN=0, TUSER_W=0; W=8, N=1, MODE=1, TLAST_EN=1, TKEEP_EN=0, TUSER_W=0; W=16, N=1, MODE=1, TLAST_EN=1, TKEEP_EN=0, TUSER_W=0; W=32, N=1, MODE=1, TLAST_EN=1, TKEEP_EN=0, TUSER_W=0; W=32, N=1, MODE=1, TLAST_EN=1, TKEEP_EN=1, TUSER_W=0. Only these may be reused.
+- Simulator: Icarus Verilog version 12.0 (stable) (); cocotb 2.0.1.
+- Seeds: COCOTB_RANDOM_SEED=1 and the fixed seeds set in the re-test runs (verif/reuse.yaml) and inside the benches.
+- Planted faults: 15 caught of 15 planted; not caught: none.
+- Characterisation: not recorded.
+- Repeatability: W=8, N=1, MODE=1, TLAST_EN=0, TKEEP_EN=0, TUSER_W=0 run twice with seed 1: identical in test names, pass or fail, and simulated end time of each test (not waveforms).
+- Known limits: the formal proofs (k-induction at W = 4) are not part of this record's runs; they run in CI (test_pipe_reg_formal.py); not built with Vivado at these points; no timing or resource figure; not run on a board; one clock domain; tlast is carried, not interpreted; aresetn is active low and synchronous.
+- Run again on reuse: pipe_reg_cocotb::random_traffic, at the design's parameters.
+- Out of date when: any file under 'files' changes, or the version in ip.yaml changes. A different simulator version is not tracked here: the re-test list runs on every reuse.
+
 ## Limits
 
 - Verified never means interoperability with a device the design talks to unless a board measurement against that device is listed in the record; a design that checks its own output against its own model accepts its own symmetric mistakes.
@@ -33,7 +61,7 @@ From `ip.yaml`: simulated clock by clock against a Python model with an AXI4-Str
 
 ## Hash manifest
 
-Every file this record covers, with its SHA-256 at generation (10 files). `absent` marks a named file that does not exist.
+Every file this record covers, with its SHA-256 at generation (12 files). `absent` marks a named file that does not exist.
 
 | File | SHA-256 |
 |---|---|
@@ -47,6 +75,8 @@ Every file this record covers, with its SHA-256 at generation (10 files). `absen
 | `ip_lib/pipe_reg/tb/pipe_reg_cocotb.py` | `f588892dc0c787389c77a6f66881596e3cf415b0bbf23d375406728700b7be8e` |
 | `ip_lib/pipe_reg/tb/test_pipe_reg_formal.py` | `f7efc67798831a5c4c3d410c90a370e1d38e36217c4ccabb1d73e180113d0677` |
 | `ip_lib/pipe_reg/tb/test_pipe_reg_rtl.py` | `d0aa378c8cab232dc7f55e2443b2ded1af9595da7bafad3775441aabbd88cce9` |
+| `ip_lib/pipe_reg/verif/reuse.yaml` | `e718fd6691b1e4f6b6dfa4eddd0b81b00294ae5c635511cdb51bb57e3f5710e5` |
+| `ip_lib/pipe_reg/verif/reuse_runs.json` | `76cf27c2e4fd85f1e7d9695d427963f5471ce90441ec1f4f766fccefa7d917d5` |
 
 ## Reproduce
 
