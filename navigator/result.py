@@ -87,9 +87,10 @@ def _vivado(design: Path) -> dict[str, Any] | None:
     if not isinstance(g, dict):
         return None
     st = g.get("stages") or {}
-    timing = next((st[k].get("timing") for k in ("post_route", "post_place", "post_synth") if isinstance((st.get(k) or {}).get("timing"), dict)), None)
-    where = next((k for k in ("post_route", "post_place", "post_synth") if isinstance((st.get(k) or {}).get("timing"), dict)), None)
-    chk = next((st[k].get("check_timing") for k in ("post_route", "post_synth") if isinstance((st.get(k) or {}).get("check_timing"), dict)), None) or {}
+    routed = (st.get("post_route") or {}).get("ran") is True      # the routed figures are at the top of gates.json; a stage's own are estimates made on the way
+    places = [("after routing", g if routed else {}), ("an estimate after placement", st.get("post_place") or {}), ("an estimate after synthesis", st.get("post_synth") or {})]
+    where, timing = next(((w, x["timing"]) for w, x in places if isinstance(x.get("timing"), dict)), (None, None))
+    chk = next((x["check_timing"] for _, x in places if isinstance(x.get("check_timing"), dict)), {})
     return {"gates": [{"check": str(k)[:60], "state": "passed" if v is True else "failed"} for k, v in (g.get("gates") or {}).items()],
             "timing": {"at": where, "wns_ns": timing.get("wns_ns"), "whs_ns": timing.get("whs_ns"), "met": timing.get("timing_met")} if timing else None,
             "not_timed": {k: chk[k] for k in ("no_input_delay", "no_output_delay") if chk.get(k)}}
