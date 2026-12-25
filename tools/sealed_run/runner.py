@@ -207,13 +207,6 @@ def prelaunch(a: argparse.Namespace, work: Path) -> dict:
 
 SMOKE = '''
 import os, shutil, subprocess, sys, tempfile
-if os.path.isfile("flow/version_pin.py"):        # the Vivado the flow would start, opened and not run
-    v = subprocess.run([sys.executable, "flow/version_pin.py", "--vivado"], capture_output=True, text=True).stdout.strip()
-    if v and os.path.exists(v):
-        try:
-            open(v, "rb").read(1)
-        except PermissionError:
-            sys.exit("Vivado is not readable under the seal: " + os.path.realpath(v))
 d = tempfile.mkdtemp()
 def run(*a):
     r = subprocess.run(a, capture_output=True, text=True, cwd=d)
@@ -227,10 +220,18 @@ if shutil.which("claude"):
     run("claude", "--version")
 if shutil.which("docker"):
     run("docker", "version")
+if os.path.isfile("flow/version_pin.py"):        # the Vivado the flow would start: started once, one line, no build
+    v = subprocess.run([sys.executable, "flow/version_pin.py", "--vivado"], capture_output=True, text=True).stdout.strip()
+    if v and os.path.exists(v):
+        open(d + "/q.tcl", "w").write("puts SEALED_VIVADO_OK\\nexit\\n")
+        r = subprocess.run([v, "-mode", "batch", "-nojournal", "-nolog", "-notrace", "-source", "q.tcl"], capture_output=True, text=True, cwd=d)
+        if r.returncode or "SEALED_VIVADO_OK" not in r.stdout:
+            sys.exit(f"Vivado does not start under the seal (exit {r.returncode}): " + (r.stderr + r.stdout)[-300:])
+        print("SMOKE vivado started")
 '''
 
 
-def smoke(a: argparse.Namespace, got: dict, work: Path) -> None:
+def smoke(a: argparse.Namespace, got: dict, work: Path) -> str:
     """The programs a run starts outside its tool containers work under the seal (git snapshots, the CLI, the docker client): a folder
     missing from the list shows here and not in the middle of a run."""
     tree, name = a.tree.resolve(), f"zz_sealed_smoke_{os.getpid()}"
@@ -246,6 +247,8 @@ def smoke(a: argparse.Namespace, got: dict, work: Path) -> None:
         (tree / f"{name}.py").unlink()
     if r.returncode:
         raise SystemExit(f"preflight FAILED: under the seal: {r.stderr[-400:]}")
+    vivado = "Vivado started once under the seal" if "SMOKE vivado started" in r.stdout else "no Vivado found, none started"
+    return f"git, the CLI and the docker client start under the seal; {vivado}"
 
 
 def tool_probe(a: argparse.Namespace, got: dict, work: Path) -> list[str]:
@@ -284,7 +287,7 @@ def preflight(a: argparse.Namespace) -> int:
         raise SystemExit(f"{work} exists")
     try:
         got = prelaunch(a, work)
-        smoke(a, got, work)
+        started = smoke(a, got, work)
         tools = tool_probe(a, got, work) if a.tool_probe else []
         rows = probe.probe(a.repo.resolve(), a.tree.resolve(), work)        # no agent runtime is made, so 374's graded-folder stop is not tripped
     finally:
@@ -293,7 +296,7 @@ def preflight(a: argparse.Namespace) -> int:
     if bad:
         raise SystemExit(f"preflight FAILED: probe: {bad}")
     check_tree(a.tree.resolve(), got["commit"])
-    for line in [*got["done"], *(f"tool server under the seal: {t}" for t in tools), "git, the CLI and the docker client start under the seal", f"probe: {len(rows)} routes, 0 reached, every control worked", "request copy deleted"]:
+    for line in [*got["done"], *(f"tool server under the seal: {t}" for t in tools), started, f"probe: {len(rows)} routes, 0 reached, every control worked", "request copy deleted"]:
         print(f"preflight ok: {line}")
     return 0
 
@@ -303,6 +306,8 @@ def run(a: argparse.Namespace, agent_args: list[str]) -> int:
     record = out / f"{a.name}_r{a.repeat}"
     if record.exists():
         raise SystemExit(f"{record} exists: a run is never repeated over its record")
+    if a.module == "agent" and a.trace_refusals:
+        raise SystemExit("--trace-refusals cannot be used with an agent run: under strace Vivado segfaults at start")
     if a.module == "agent" and not a.cli:
         raise SystemExit("an agent run needs --cli, --cli-sha256 and --cli-version")
     if a.module == "agent" and not os.path.isfile(os.environ.get("FDA_HEAVY_SLOT", "")):

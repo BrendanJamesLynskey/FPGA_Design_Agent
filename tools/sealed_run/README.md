@@ -20,7 +20,7 @@ python -m tools.sealed_run.runner run --repo <repo> --tree <run tree> --task <ta
 python -m tools.sealed_run.stats <records> --tasks <n>
 ```
 
-Before queueing for a slot, run the pre-launch steps alone (no model call, no Vivado):
+Before queueing for a slot, run the pre-launch steps alone (no model call, no build):
 
 ```bash
 python -m tools.sealed_run.runner preflight --repo <repo> --tree <fresh run tree> --task <task folder> --name <name> --out <records> \
@@ -29,7 +29,7 @@ python -m tools.sealed_run.runner preflight --repo <repo> --tree <fresh run tree
 ```
 
 It checks the commit and that the tree is clean and holds no graded folder, the CLI's hash and version, the prompts against the pin, the usage,
-copies the request and deletes it, checks that the seal reaches nothing forbidden, starts git, the CLI and the docker client under the seal (and opens the Vivado binary there, without running it),
+copies the request and deletes it, checks that the seal reaches nothing forbidden, starts git, the CLI and the docker client under the seal (and starts Vivado there once, to print one line: no build),
 and runs the planted-marker probe. The probe makes no agent runtime (the agent refuses to make one while a graded folder is in its tree). `run` does the same steps
 except the sealed start and the probe (with the pins and usage checked when they are given).
 
@@ -63,7 +63,9 @@ Hold slack counts as met when the timing report gives none, as brief 361's recor
 met and a bitstream), and the grader's block.
 
 `preflight --tool-probe` (with `--env-file`) also runs brief 374's probe of the tools' routes under the seal, the tool server as its own process; it
-simulates. `run --trace-refusals` runs under strace and keeps `refused.txt`: every file access the run was refused.
+simulates. `run --trace-refusals` (stand-ins only) runs under strace and keeps `refused.txt`: every file access the run was refused. It is refused for an
+agent run: under strace Vivado segfaults at start, with or without the seal, so a live run has no complete list of refused accesses. Do not use
+`--trace-refusals` anywhere Vivado runs.
 
 ## Limits
 
@@ -74,4 +76,4 @@ simulates. `run --trace-refusals` runs under strace and keeps `refused.txt`: eve
 - `stat` is not restricted: that a file exists can be learnt, its content cannot.
 - A run needs Linux with Landlock ABI 3 or later. A tool that needs a folder outside the list fails visibly; add it with `--allow-ro` or
   `--allow-rw` and record that.
-- A Vivado build under the seal has not been tried yet.
+- The Vivado install may sit behind a link (`/opt/Xilinx/<version>` into `~/Xilinx` here): `~/Xilinx` is granted read-only for that.

@@ -263,6 +263,8 @@ def test_an_agent_run_needs_a_pinned_cli_and_a_held_slot(tmp_path, monkeypatch):
     monkeypatch.delenv("FDA_HEAVY_SLOT", raising=False)
     args = ["run", "--repo", str(tmp_path), "--tree", str(tmp_path / "tree"), "--task", str(tmp_path), "--name", "n", "--repeat", "1",
                      "--out", str(tmp_path / "out"), "--work", str(tmp_path / "work"), "--grader-root", str(tmp_path)]
+    with pytest.raises(SystemExit, match="strace"):
+        runner.main([*args, "--trace-refusals"])
     with pytest.raises(SystemExit, match="needs --cli"):                        # whatever claude is on PATH
         runner.main(args)
     with pytest.raises(SystemExit, match="heavy-job slot"):
