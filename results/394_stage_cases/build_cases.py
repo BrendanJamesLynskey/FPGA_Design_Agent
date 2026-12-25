@@ -52,17 +52,14 @@ def one(rnd: str, run: str, stage: int, group: str, runs: Path, rl) -> tuple[dic
     rec = json.loads((folder / "run_record.json").read_text())
     source = (runs / rec["run_id"]).resolve()
     hist = rl.history_of(source)
-    at = [h for h in hist if h["n"] == stage and h.get("gated", True)]
-    first = next(h for h in at if not h.get("passed") and (stage != 0 or h["visit"] >= 2))
-    later = [h for h in hist if h["n"] == stage and h.get("visit", 0) > first["visit"]]
-    fixed = next((h["visit"] for h in later if h.get("passed")), None)
-    case = {"id": f"{rnd}-{run}-s{stage}", "round": rnd, "run": run, "run_id": rec["run_id"], "group": group, "stage": stage, "visit": first["visit"],
-            "kept_outcome": f"passed at visit {fixed}" if fixed else "did not pass", "kept_failed_visits": sum(not h.get("passed") for h in at),
-            "kind": FK.of_visit(first.get("fails") or [])["kind"], "fail_gates": list(first.get("fail_gates") or []), "live_shows": LIVE[stage]}
-    try:
-        probe = SC.probe(case, [runs])
-    except SC.CaseError as e:
-        probe = {"case": case["id"], "error": str(e)}
+    at = [(i, h) for i, h in enumerate(hist) if h["n"] == stage and h.get("gated", True)]
+    row, first = next((i, h) for i, h in at if not h.get("passed") and (stage != 0 or h["visit"] >= 2))
+    fixed = next((h["visit"] for i, h in at if i > row and h.get("passed")), None)
+    case = {"id": f"{rnd}-{run}-s{stage}", "round": rnd, "run": run, "run_id": rec["run_id"], "group": group, "stage": stage, "visit": first["visit"], "row": row,
+            "kept_outcome": f"passed at visit {fixed}" if fixed else "did not pass", "kept_failed_visits": sum(not h.get("passed") for _, h in at),
+            "kind": None, "fail_gates": list(first.get("fail_gates") or []), "live_shows": LIVE[stage]}
+    probe = SC.probe(case, [runs])                 # the one source of the kind: the lines of the visit the runner itself restores
+    case["kind"] = probe["kind"]
     if stage == 0:
         visit = {"stage": 0, "fails": [str(f) for f in first.get("fails") or []]}
         refuted = rl.refute(visit, rl.spec_at(source, run, first["snapshot"]), rl.request_of(rec, ROOT))
@@ -70,6 +67,10 @@ def one(rnd: str, run: str, stage: int, group: str, runs: Path, rl) -> tuple[dic
     case["shown_without_a_model"] = ("the case sets up from the kept run: its files are those of the failed visit, byte for byte, and its failing lines sort to the kind above"
                                      + (f"; today's clarify checks no longer make {case['refuted_by_todays_checks']} of the kept refusal (brief 379)" if stage == 0 else "")
                                      + (f"; a later visit overwrote {', '.join(probe['dcp_stale'])}, which is removed and built again" if probe.get("dcp_stale") else ""))
+    meant = FK.of_visit(first.get("fails") or [])["kind"]
+    if meant != case["kind"] or not probe["files_exact"]:
+        raise SystemExit(f"{case['id']}: the runner restores a failure of kind {case['kind']} (files exact: {probe['files_exact']}); the chosen visit's "
+                         f"lines sort to {meant}. Not written.")
     return case, probe
 
 

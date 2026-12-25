@@ -25,10 +25,17 @@ def test_the_per_case_rule():
     assert D.simulate_rule([1.0, 0.0], 0.0, trials=200)["promoted"] == 0.0
 
 
+def test_below_the_baseline():
+    assert D.below_baseline([(0.0, 1)] * 16, 8, resamples=500) == 0
+    assert abs(D.below_baseline([(1.0, 1)] * 16, 1, resamples=4000) - 0.5) < 0.03
+    assert abs(D.below_baseline([(1.0, 1)] * 16, 2, resamples=4000) - 0.25) < 0.03          # of two tasks, only both falling is below
+
+
 def test_the_committed_figures_are_what_the_records_give():
     obs = D.observations()
     assert len(obs) == 22 and sum(d["set"] == "pilot" for d in obs.values()) == 6
-    assert [sum(sum(d["own"][n]) for d in obs.values()) for n in (1, 2)] == [24, 25]
+    assert [sum(sum(d["own"][n]) for d in obs.values()) for n in (1, 2)] == [25, 25]          # round 1 as scored again, like its hidden tests
+    assert [sum(sum(d["both"][n]) for d in obs.values()) for n in (1, 2)] == [7, 6]
     rep = D.report()
     assert rep == json.loads((ROOT / "results/394_detectable/figures.json").read_text())
     assert D.tables(rep) in (ROOT / "results/394_detectable/README.md").read_text()

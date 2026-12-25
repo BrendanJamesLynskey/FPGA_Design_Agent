@@ -47,25 +47,42 @@ def source_run(case: dict, roots: list[Path]) -> Path:
     raise CaseError(f"{case['id']}: run {case['run_id']} is in none of {[str(r) for r in roots]}")
 
 
-def start_point(run: Path, stage: int, visit: int) -> tuple[str, dict]:
-    """(checkpoint id, history row of the failed visit): the checkpoint whose next node is the repair that answered visit ``visit`` of ``stage``."""
+def pick(saved, stage: int, visit: int, row: int | None = None) -> tuple[str, dict]:
+    """Of ``saved`` (checkpoint id, state values), the one whose next node is the repair of the failed visit. Visit numbers start again after a route
+    back, so (stage, visit) can name several failures: ``row``, the failed visit's place in the run's history, says which. Without it, several are
+    refused rather than guessed."""
+    found: dict[int, tuple[str, dict]] = {}
+    for cid, v in saved:
+        hist = v.get("history") or []
+        if not hist or not ({"branch:to:work", "branch:to:route_skills"} & set(v)):
+            continue
+        last = hist[-1]
+        if (last.get("n"), last.get("visit"), last.get("passed")) == (stage, visit, False) and (row is None or len(hist) - 1 == row):
+            found.setdefault(len(hist) - 1, (cid, last))
+    if not found:
+        raise CaseError(f"no repair step follows a failed visit {visit} of stage {stage}{'' if row is None else f' at history row {row}'} "
+                        "(the run stopped there, or the visit passed)")
+    if len(found) > 1:
+        raise CaseError(f"visit {visit} of stage {stage} failed more than once (history rows {sorted(found)}): the case must name its row")
+    return next(iter(found.values()))
+
+
+def start_point(run: Path, stage: int, visit: int, row: int | None = None) -> tuple[str, dict]:
+    """(checkpoint id, history row) of :func:`pick`, from a copy of the run's checkpoint database."""
     from langgraph.checkpoint.sqlite import SqliteSaver
     with tempfile.TemporaryDirectory() as tmp:                   # opening sqlite writes beside the file: read a copy
         for f in run.glob("checkpoints.sqlite*"):
             shutil.copy(f, tmp)
         con = sqlite3.connect(Path(tmp) / "checkpoints.sqlite", check_same_thread=False)
         try:
-            for t in SqliteSaver(con).list({"configurable": {"thread_id": run.name}}):
-                v = t.checkpoint["channel_values"]
-                hist = v.get("history") or []
-                if not hist or not ({"branch:to:work", "branch:to:route_skills"} & set(v)):
-                    continue
-                row = hist[-1]
-                if (row.get("n"), row.get("visit"), row.get("passed")) == (stage, visit, False):
-                    return t.config["configurable"]["checkpoint_id"], row
+            saved = ((t.config["configurable"]["checkpoint_id"], t.checkpoint["channel_values"])
+                     for t in SqliteSaver(con).list({"configurable": {"thread_id": run.name}}))
+            try:
+                return pick(saved, stage, visit, row)
+            except CaseError as e:
+                raise CaseError(f"{run.name}: {e}") from None
         finally:
             con.close()
-    raise CaseError(f"{run.name}: no repair step follows a failed visit {visit} of stage {stage} (the run stopped there, or the visit passed)")
 
 
 def prepare(case: dict, roots: list[Path], runs_dir: Path) -> dict:
@@ -73,7 +90,7 @@ def prepare(case: dict, roots: list[Path], runs_dir: Path) -> dict:
     Refuses an existing folder. ``dcp_stale`` lists checkpoints a later visit of the same stage overwrote: they are removed, the repair rebuilds them."""
     from agent.graph.snapshot import Snapshots
     source = source_run(case, roots)
-    checkpoint, row = start_point(source, case["stage"], case["visit"])
+    checkpoint, row = start_point(source, case["stage"], case["visit"], case.get("row"))
     dest = Path(runs_dir) / case["run_id"]
     if dest.exists():
         raise CaseError(f"{dest} exists: remove it, or move it away, before preparing the case again")
@@ -135,7 +152,7 @@ def run_once(case: dict, roots: list[Path], runs_dir: Path, *, client: Callable 
     hist = (state.values.get("history") or [])[n_before:]
     failed = [h for h in hist if h.get("gated", True) and not h.get("passed")]
     rows = [json.loads(x) for x in usage.read_text().splitlines()[before:] if x.strip()] if usage.is_file() else []
-    return {"case": case["id"], "passed": any(h["n"] == case["stage"] and h.get("passed") for h in hist),
+    return {"case": case["id"], "row": case.get("row"), "passed": any(h["n"] == case["stage"] and h.get("passed") for h in hist),
             "visits": [{"stage": h["n"], "visit": h.get("visit"), "passed": h.get("passed")} for h in hist],
             "asked": any(t.interrupts for t in state.tasks), "stop": state.values.get("stop"),
             "kind": failure_kind.of_visit(failed[-1].get("fails") or [])["kind"] if failed else None,
@@ -182,7 +199,7 @@ def main(argv: list[str] | None = None) -> int:
         cases = catalogue(Path(a.cases))
         if a.action == "list":
             for c in cases.values():
-                print(f"{c['id']:34} stage {c['stage']} visit {c['visit']}  {c['outcome']:12} {c['kind']}")
+                print(f"{c['id']:34} stage {c['stage']} visit {c['visit']}  {c['group']:8} {c['kept_outcome']:18} {c['kind']}")
             return 0
         if a.case != "all" and a.case not in cases:
             ap.error(f"no case {a.case!r}; see 'list'")

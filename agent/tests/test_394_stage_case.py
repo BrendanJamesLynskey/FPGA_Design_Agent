@@ -141,4 +141,33 @@ def test_a_kept_run_of_the_success_rate_rounds_continues_from_its_case(monkeypat
                           runner=FakeRunner(), harness="deepagents")
     finally:
         shutil.rmtree(runs, ignore_errors=True)
-    assert got["files_exact"] and (got["visits"][0]["stage"], got["visits"][0]["visit"]) == first and got["calls"] >= 1
+    assert got["row"] == SC.catalogue()[cid]["row"] and got["files_exact"] and (got["visits"][0]["stage"], got["visits"][0]["visit"]) == first and got["calls"] >= 1
+
+
+def test_list_reads_the_committed_catalogue(capsys):
+    assert SC.main(["list"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert [x.split()[0] for x in lines] == list(SC.catalogue()) and len(lines) >= 20
+    assert all(c["group"] in x and c["kept_outcome"] in x and c["kind"] in x for x, c in zip(lines, SC.catalogue().values()))
+
+
+def test_a_repeated_visit_number_is_told_apart_by_its_row():
+    """Visit numbers start again after a route back: the same (stage, visit) can be two different failures."""
+    def saved(*rows):
+        return {"history": [{"n": n, "visit": v, "passed": p, "fails": [f]} for n, v, p, f in rows], "branch:to:work": None}
+    first = saved((3, 1, False, "first"))
+    again = saved((3, 1, False, "first"), (3, 2, True, ""), (3, 1, False, "after the route back"))
+    both = [("c2", again), ("c1", first)]                                     # newest first, as the database lists them
+    assert SC.pick(both, 3, 1, row=0) == ("c1", first["history"][-1])
+    assert SC.pick(both, 3, 1, row=2)[1]["fails"] == ["after the route back"]
+    with pytest.raises(SC.CaseError, match="must name its row"):
+        SC.pick(both, 3, 1)
+    with pytest.raises(SC.CaseError, match="no repair step"):
+        SC.pick(both, 3, 1, row=1)
+
+
+def test_the_catalogue_and_the_probe_agree_on_every_case():
+    probes = {p["case"]: p for p in json.loads(SC.CATALOGUE.with_name("probe.json").read_text())}
+    cases = SC.catalogue()
+    assert {c: (x["kind"], True) for c, x in cases.items()} == {c: (p["kind"], p["files_exact"]) for c, p in probes.items()}
+    assert all(isinstance(x["row"], int) for x in cases.values())

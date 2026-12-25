@@ -21,6 +21,9 @@ python -m agent.graph.stage_case run CASE --runs <kept runs> --repeats 5 --out <
 4. Records: did the stage pass, which visits ran, calls, tokens, wall time, the stop text and the [failure kind](failure_kind.md) of the last failed visit.
 5. Moves the run folder to `<out>/<case>/r<k>` and starts the next repeat from a fresh copy. A repeat that raised is a fault: counted, not scored.
 
+A case names its failed visit by stage, visit number **and row**, the visit's place in the run's history: visit numbers start again after a route back,
+so stage and number alone can name two different failures. The catalogue's kind of failure is the one the runner's own restore gives.
+
 ## What it does not restore
 
 - **The model turns.** The Claude Code harness starts every role turn as a new session from the files and the prompt, and such a turn cannot be served
