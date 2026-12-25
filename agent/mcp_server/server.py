@@ -106,6 +106,11 @@ def main(argv: list[str] | None = None) -> int:
     if a.role:
         from agent.graph.roles import role_session
         session = role_session(session, a.role)
+    if bank is not None and os.environ.get("FDA_SKILL_COMPILER") != "off":       # brief 393: the same admission and digests in this process
+        from agent.core.skill_admission import Guard
+        bank.guard = Guard.load(bank.root)                                        # SkillStop: the server does not start
+        if bank.guard is not None and a.tools:
+            bank.guard.role_tools[a.role or ""] = frozenset(a.tools.split(","))
     rd = os.environ.get("FDA_RUN_DIR")                            # brief 182: the arm names the run, so this process's tool runs leave console/<step>.log too
     if rd and Path(rd).is_dir():
         session.permissions_run_dir = Path(rd)                    # brief 222: this process's tool calls obey the run's permission policy

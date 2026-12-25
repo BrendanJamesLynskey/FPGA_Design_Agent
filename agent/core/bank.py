@@ -71,6 +71,8 @@ class LocalBank:
         self.root = Path(root)
         self._search = _load(self.root / "tools" / "search_docs.py", "search")
         self._select = _load(self.root / "tools" / "select_skills.py", "select")
+        #: brief 393: ``skill_admission.Guard`` when the run reads skills through the registry; set by ``skill_compiler.start``
+        self.guard = None
 
     def search(self, query: str, k: int = 5, sections: list[str] | None = None) -> list[dict[str, Any]]:
         return self._search.search_docs(query, k=k, sections=sections, lib=self.root / "library")
@@ -107,7 +109,7 @@ class LocalBank:
             p = self.root / s.path
             out.append({"path": s.path, "axis": s.axis, "section": s.section, "name": s.name,
                         "description": s.description, "text": p.read_text(errors="replace")})
-        return out
+        return out if self.guard is None else self.guard.filter(out)      # admitted skills only, each verified against its digest
 
     def catalogue(self, board: str | None, family: str | None, part: str | None = None) -> list[dict[str, Any]]:
         """Every skill the board and part may use, any section (brief 36's skill index): the generic, family, board and

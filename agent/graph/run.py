@@ -39,6 +39,7 @@ from typing import Any, Callable, TypedDict
 import yaml
 
 from agent.core.boards import left_to_right_note, widths_note
+from agent.graph import required_facts, skill_compiler
 from agent.core import Session, dispatch
 from agent.core.runner import ContainerRunner, LocalRunner, container_available
 from agent.core.session import ROOT
@@ -147,6 +148,8 @@ class Config:
     spectest_model: str = "claude-sonnet-5-5"       # the spec-test role and its triage step (own Claude Code calls, not a role of the map)
     spectest_effort: str = "medium"
     spectest_max_loops: int = 2     # design_wrong round trips per run before the result is recorded as unresolved
+    skill_compiler: str = "on"      # brief 393: skills chosen by code from the approved files (agent/graph/skill_compiler.py); off: loading as before
+    required_facts: str = "on"      # brief 393: the board and shell facts a role must be given are checked before each call
     skill_routing: str = "off"      # brief 36: off (eval-1 path) | router (shortlist node + skill_index/skill_excerpt + ranked load_skill)
     router_model: str | None = None  # brief 36: the cheap classifier's OpenRouter model (None: rules only)
     router_k: int = 8               # brief 36: skills in the shortlist
@@ -255,6 +258,7 @@ class Runtime:
     spectest_triage_llm: Callable[[str, str], str] | None = None
     skill_shortlist: dict | None = None                     # brief 36: set by node_route_skills, read by run_role
     skill_notes: list = field(default_factory=list)
+    compiler: Any = None                                    # brief 393: skill_compiler.Compiler, or None (off, or no registry in the bank)
     doc_llm: Callable[[str, str], str] | None = None        # brief 68 C: the DOC step's model call (None: the Designer's model)
     resolver: Any = None                                    # brief 108: every model call of this run goes through it (agent.models.Resolver)
     policy: Any = None                                      # brief 222: the run's permission policy (agent.core.permissions.Policy); every stage start and tool call consults it
@@ -889,6 +893,7 @@ def subagent_plan(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] 
     if role != "rtl":
         prompt += (_p("graph/run/subagent_plan_1"))
     msg = prompt + "\n\nFiles you have:\n" + "\n".join(f"--- {k} ---\n{v}" for k, v in inputs.items())
+    msg += skill_compiler.block(rt, role)          # brief 393: reference data, in the user message and never in the system prompt
     core = tuple(n for n in allowed if n in FLOW_TOOLS and n in TOOLS and (n != "ip_lookup" or ip_lookup_allowed(rt.cfg)))
     role_files = tools_of(role)
     files = tuple(n for n in FILE_TOOLS if role_files is None or n in role_files)
@@ -1131,6 +1136,8 @@ def run_role(rt: Runtime, role: str, prompt: str, allowed: tuple[str, ...] = (),
     allowed, prompt = with_skill_routing(rt, allowed, prompt)
     prompt += left_to_right_note(getattr(rt.cfg, "board", None))             # brief 356: here, not at each call, so no role, repair or later stage can miss it
     prompt += widths_note(getattr(rt.cfg, "board", None))                    # brief 358: the board's port widths, the same way
+    required_facts.check(rt.cfg, getattr(rt, "design", None), role, n, prompt)     # brief 393: they are there, or the run stops before the call
+    skill_compiler.prepare(rt, role, n, allowed)                              # brief 393: the skills this call is sent, chosen by code
     if getattr(rt.cfg, "concurrency", "off") == "on" and n == 2 and role in ("model", "tests", "rtl"):
         allowed = tuple(dict.fromkeys([*allowed, "bus"]))       # brief 265: read the others' checkpoints, post a note, wait for one
     if "H9" in rt.cfg.arms and "report" in allowed:          # brief 42 H9: typed digests beside the raw report tool
@@ -4069,6 +4076,7 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
     rt = Runtime(cfg, run_id, run_dir, design, sess, client, Meter(cfg.run_limits, usd_scale=scale, final_reserve=FINAL_STAGE_TURN_RESERVE, final_stage=FINAL_STAGE), Snapshots(run_dir, design),
                  oracle_llm=oracle_llm, resolver=resolver, policy=policy)
     policy.save()
+    rt.compiler = skill_compiler.start(rt)          # brief 393: pinned commit, registry and skill digests, before any model call
     _RT[run_id] = rt
     _pin_run(rt)
     prior = None
@@ -4315,6 +4323,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             **({"model_tape": {**rt.resolver.tape.state(), "level_at_end": determinism_level_at_end(rt.resolver)}} if getattr(rt.resolver, "tape", None) is not None else {}),
             "stage_overrides": __import__("agent.graph.role_models", fromlist=["x"]).stage_overrides(rt.cfg),
             "knowledge_use": knowledge_use(rt), "knowledge_bank": knowledge_bank_status(rt),
+            "skill_compiler": skill_compiler.summary(rt),
             "turn_trace": usage_trace(usage),
             "per_role": usage_by(usage, "role"), "per_stage": usage_by(usage, "stage"),
             "interview": rt.cfg.interview, "requirements": _requirements_summary(rt), "services": services_summary(rt), "documents": _documents_summary(rt),

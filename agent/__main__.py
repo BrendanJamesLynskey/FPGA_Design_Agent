@@ -329,6 +329,7 @@ def config_from_json(c: dict):
                   spec_tests=flag("spec_tests"), spectest_model=c.get("spectest_model", "claude-sonnet-5-5"),
                   spectest_effort=c.get("spectest_effort", "medium"), spectest_max_loops=int(c.get("spectest_max_loops", 2)),
                   skill_routing=c.get("skill_routing", "off"),
+                  skill_compiler=c.get("skill_compiler", "off"), required_facts=c.get("required_facts", "off"),     # a run from before brief 393 keeps its loading
                   router_model=c.get("router_model") if c.get("router_model") not in (None, "None") else None,
                   router_k=int(c.get("router_k", 8)),
                   harness_arms=c.get("harness_arms", "") if c.get("harness_arms") not in (None, "None") else "",
@@ -486,6 +487,7 @@ def pickup_cmd(a) -> int:
                  harness=a.harness, cc_model=a.cc_model, cc_effort=a.cc_effort, verif_level=verif,
                  profile=a.profile, roles=parse_roles(a.roles), docs=a.docs, permissions=permission_spec(a, run_name, build_parser()),
                  skill_routing=sk_routing, router_model=getattr(a, "router_model", None), router_k=getattr(a, "router_k", None) or 8,
+                 skill_compiler=getattr(a, "skill_compiler", None) or "on", required_facts=getattr(a, "required_facts", None) or "on",
                  no_shell=no_shell, **model_kwargs(a, sys.argv[1:]))
     cfg.role_models()
     if a.max_usd is not None:
@@ -734,6 +736,10 @@ def build_parser() -> argparse.ArgumentParser:
                         "--spec-tests are overrides of their switches and are recorded as such")
     r.add_argument("--skill-routing", choices=["off", "router"], default="off",
                    help="brief 36: router = a skill shortlist before each stage, skill_index/skill_excerpt, ranked load_skill")
+    r.add_argument("--skill-compiler", choices=["on", "off"], default="on",
+                    help="brief 393: skills chosen by code from the approved files, admitted and digest-checked (off: loading as before)")
+    r.add_argument("--required-facts", choices=["on", "off"], default="on",
+                    help="brief 393: stop before a call whose request lacks a required board or shell fact (off: no check)")
     r.add_argument("--router-model", help="brief 36: OpenRouter model of the router's section classifier (default: rules only)")
     r.add_argument("--harness-arm", default="H1",
                    help="brief 42: comma-separated harness arms, default H1 (owner decision 2026-11-12, made after the data): "
@@ -876,6 +882,10 @@ def build_parser() -> argparse.ArgumentParser:
     rs.add_argument("--models-file", type=Path, help="design resume: the project's model table (a run resume reads the run's own)")
     rs.add_argument("--model-config", help="design resume: JSON command-line layer of the model table")
     rs.add_argument("--budget-scale", type=float, help="brief 209b: multiplies every stage USD budget and the default run cap")
+    rs.add_argument("--skill-compiler", choices=["on", "off"], default="on",
+                     help="brief 393: skills chosen by code from the approved files, admitted and digest-checked (off: loading as before)")
+    rs.add_argument("--required-facts", choices=["on", "off"], default="on",
+                     help="brief 393: stop before a call whose request lacks a required board or shell fact (off: no check)")
     rs.add_argument("--skill-routing", choices=["off", "router"], default="off",
                     help="brief 273: as for `run` (same default, off): router = a skill shortlist before each stage; the run's config.json and "
                          "resume.json record which was used")
@@ -1072,6 +1082,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      oracle=a.oracle, oracle_cc_model=a.oracle_cc_model, spec_tests=vp['cfg']['spec_tests'],
                      spectest_model=a.spectest_model, spectest_max_loops=a.spectest_max_loops,
                      skill_routing=a.skill_routing, router_model=a.router_model, router_k=a.router_k,
+                     skill_compiler=a.skill_compiler, required_facts=a.required_facts,
                      harness_arms=a.harness_arm, hdl=a.hdl,
                      design_plan=a.design_plan, closure=a.closure, docs=a.docs,          # closure loop; brief 68 C
                      permissions=permission_spec(a, name, ap),                          # brief 222

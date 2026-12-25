@@ -1694,13 +1694,23 @@ QUARTUS_SKILL_NOTE = ("[this board is an Intel MAX 10 built by Quartus: where a 
                       "command, those words do not apply on this board; the technique does. The family's own notes are the max10-* skills]")
 
 
+def _within_needs(s: Session, rows: list[dict]) -> list[dict]:
+    """Brief 393: of the admitted skills, those whose declared needs this role has here (``skill_admission.Guard.excess``)."""
+    g = getattr(s.bank, "guard", None)
+    if g is None:
+        return rows
+    role = getattr(s.jail, "role", None)
+    n = next((i for i, name in enumerate(STAGES) if name == s.stage), None)
+    return g.filter(rows, role, n)
+
+
 def _bank_skills(s: Session, sections: list[str], procedures: bool) -> list[dict]:
     """The bank's skills for the session; the target part goes along when the bank takes it (brief 31), so the family
     units follow build.yaml rather than the session's default family."""
     kw = {}
     if getattr(s, "part", None) and "part" in inspect.signature(s.bank.skills).parameters:
         kw["part"] = s.part
-    return s.bank.skills(s.board, s.family, sections, primary_only=True, procedures=procedures, **kw)
+    return _within_needs(s, s.bank.skills(s.board, s.family, sections, primary_only=True, procedures=procedures, **kw))
 
 
 @tool("load_skill", "Load the frozen bank's skills for this board and family, filtered to bank section ids "
@@ -1716,6 +1726,8 @@ def load_skill(s: Session, sections: list[str] | None = None, procedures: bool =
         if sections:
             return {"ok": False, "output": "give either sections or name, not both"}
         e = _skill_entry(s, name)
+        if e is not None and getattr(s.bank, "guard", None) is not None and not _within_needs(s, [{"path": e.path}]):
+            e = None                                        # brief 393: not admitted, or needs more than this role has
         if e is None:
             return {"ok": False, "output": f"no skill named {name!r} for this board and part; skill_index(query) lists names",
                     "skills": [], "untrusted": True}
