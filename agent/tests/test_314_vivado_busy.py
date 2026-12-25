@@ -208,6 +208,10 @@ def _real_refusal_session(session, tmp_path):
     fake.write_text("#!/bin/sh\nexit 1\n")
     fake.chmod(0o755)
     session.runner = RealScriptBusy(fake)
+    # brief 399: the root's own flow/, not a link to the checkout's: through a link flow/prepare.py takes the checkout for the repository, refuses a
+    # design outside it, and the script now stops there (before, it passed that and three more failed steps over and reached the busy check)
+    (session.root / "flow").unlink()
+    shutil.copytree(ROOT / "flow", session.root / "flow", ignore=shutil.ignore_patterns("tests", "__pycache__"))
     assert (session.root / "flow" / "run_vivado.sh").is_file()
     _old_build(session.design)                                       # the earlier build the script puts back: exit_code 0
     return session
