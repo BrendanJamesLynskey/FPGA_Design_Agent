@@ -1,7 +1,8 @@
 """What a failed visit costs (brief 395, PR 2). The failure is sorted first (``flow/failure_kind.py``), then charged.
 
 * A fault of the flow or of a tool (``our_flow``, ``tool_infrastructure``, nothing else seen on the visit) costs no visit. At most two such
-  visits in a row on one stage; the third stops the run. ``FDA_VISIT_COST=0`` charges every visit again.
+  visits in a row on one stage; the third stops the run. ``FDA_VISIT_COST=0`` charges every visit again. A simulator crash in a real pytest log
+  is not recognised (the log names the wrapper test as the first failure), so it is ``unknown`` and charged.
 * Missing evidence (the tool ran and its output does not settle the question): one visit may supply it; the same gap on the next visit of the
   stage stops the run safely. ``FDA_MISSING_EVIDENCE_STOP=0`` turns that stop off.
 * A gate that says only "did not run", with no step that failed before it, is evaluated once more. ``FDA_RERUN_NOT_RUN=0`` turns that off.

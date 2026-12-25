@@ -64,8 +64,11 @@ that list. Requirement lines and every other gate line stay, so the visit is mix
 Typed reasons of the simulation (`FDA_SIM_REASONS`): a bench that passes a parameter the top does not have (and that neither `spec.md` nor
 `architecture.yaml` names) is `agent_bench` and goes to the bench's writer, not to the firmware role; a simulation cut at its time limit with no
 test failed is `missing_evidence` for the bench's writer; a cut after failures tells the bench's writer the limit and the failed tests as well
-as whoever owns the failure; a simulator crash with no test named is `tool_infrastructure` (in a pytest log the wrapper test is usually named, and the visit is then
-`unknown` and charged).
+as whoever owns the failure; a simulator crash with no test named is `tool_infrastructure`.
+
+**A simulator crash alone is not left uncharged in practice.** A real pytest log names the wrapper test as the first failure, so a real crash is
+not recognised: it is `unknown` and charged. The rule acts only on a record that names no test. A crash named by the line rules (for example a
+build tool's abnormal termination) is not affected.
 
 A stop on the visit limit no longer names a gate that has passed since (`FDA_STOP_OPEN_ONLY`).
 
