@@ -23,6 +23,7 @@ Pure functions over tool results: CI tests them with recorded evidence.
 
 from __future__ import annotations
 
+from agent.graph import history as hist_mod
 from agent.core.prompts import load as _p
 
 import re
@@ -270,7 +271,7 @@ def last_failure(state: dict[str, Any]) -> dict[str, Any] | None:
     back). When every failure was repaired, the latest one. The refused entry of a visit-limit stop ran no gate and is never that entry
     (p4 run 1 reported "none recorded" because the last gate evaluation held was stage 2's, which had passed). ``routed_to`` is the
     entry's own record (``routed_to``, written by the advance node) or, in an older record, the stage of the next entry."""
-    hist = state.get("history") or []
+    hist = hist_mod.view(state)
     found = None
     for i in range(len(hist) - 1, -1, -1):
         h = hist[i]

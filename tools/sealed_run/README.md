@@ -40,6 +40,10 @@ infrastructure failure, rename the record folder and keep it.
 
 ## What the seal does
 
+The run has a home folder of its own under its scratch folder (`protect.py`): links to the real home, so the allow-list below decides what can be
+read as before, except that `.Xilinx` and `.altera.quartus` are new and empty but for the licence files. The user's own are not granted, so no init
+script can be left there for a later run or for your own Vivado.
+
 `prepare` makes a shallow clone of one commit with its own `.git` (no branch, no other ref) and without the graded folders.
 `run` starts the agent through `shim.py`, which reads the task's hidden spec and `bench.yaml` into memory and then applies a Linux Landlock
 allow-list (`domain.py`): the system's program folders, the user's tools, the run tree, the run's scratch folder, the pinned prompts, the

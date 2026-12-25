@@ -104,7 +104,7 @@ recorded, or if a deterministic output changes.
 ## Running it
 
 ```bash
-python -m agent.mcp_server --design designs/t1_dimmer_counter     # stdio MCP server (mcp==2.3.0, protocol 2026-07-28)
+python -m agent.mcp_server --design designs/t1_dimmer_counter --by-hand     # stdio MCP server (mcp==2.3.0, protocol 2026-07-28)
 python -m agent.core.smoke --hardware                             # T1 to bitstream, then the board (Vivado, ~15 min)
 pip install -e '.[test,agent]' && pytest -q agent/tests
 ```

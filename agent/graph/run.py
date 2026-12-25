@@ -43,6 +43,7 @@ from agent.graph import required_facts, skill_compiler
 from agent.core import Session, dispatch
 from agent.core.runner import ContainerRunner, LocalRunner, container_available
 from agent.core.session import ROOT
+from agent.graph import history as hist_mod, links, waiting
 from agent.graph import review as rv
 from agent.graph.contract import contract_argv, parse_result
 from agent.graph import specreturn as SR
@@ -96,6 +97,8 @@ class State(TypedDict, total=False):
     fails: list
     note: str
     history: list
+    verdict: dict       # brief 395: the gate's own stamp of the visit it judged (agent.graph.links)
+    routes: list        # brief 395: what was learnt about a history entry after it was written (agent.graph.history); history itself is append-only
     stop: str
     stop_detail: dict   # brief 82P6 (P3): the facts behind a visit-limit stop (gates, roles, last failing assertion)
     interview: dict
@@ -533,6 +536,8 @@ def trace_record(design: Path, root: Path, stage: int | None = None) -> dict:
         json.loads(base.read_text())
     except (OSError, ValueError):                                # absent or unreadable: no baseline this time
         base = None
+    if links.enabled():                                          # brief 395: an older record is never read as this visit's
+        (b / "trace" / "trace.json").unlink(missing_ok=True)
     try:
         t = tr.build(design, runs, coverage=runs, formal=root / "build" / "verif" / "formal", gates=gates if gates.is_file() else None,
                      hw=hw if hw.is_file() else None, baseline=base, defer=defer)
@@ -560,6 +565,12 @@ def _customer_gate(rt: Runtime, stage: int | None = None) -> dict:
     g = {"ok": True, "applies": False, "problems": [], "hardware": [], "note": "not applicable"}
     if "verif" in tuple(rt.cfg.services) and "design" in tuple(rt.cfg.services):
         g = _cl.gate_for_design(rt.design, stage)
+        # the matrix is built from the test plan: with a plan there and no record, the connection is broken (without one there is nothing to build from, and
+        # the gate keeps its own rule: a note before stage 9, a failure at 9)
+        if (links.enabled() and g.get("applies") and stage is not None and (rt.design / "verif" / "testplan.yaml").is_file()
+                and not (rt.design / "build" / "trace" / "trace.json").is_file()):
+            g = {**g, "ok": False, "problems": [*g["problems"], "harness fault: the traceability record this gate reads was not written (trace to gate), "
+                                                             "so the test and pass checks did not run"]}
     try:
         (rt.design / "build" / "trace").mkdir(parents=True, exist_ok=True)
         (rt.design / "build" / "trace" / "customer_gate.json").write_text(json.dumps(g, indent=1) + "\n")
@@ -796,6 +807,15 @@ def _jail_backend(rt: Runtime, role: str):
     from agent.core.security import SecurityError
     jail = RoleJail(rt.session.jail, role)
 
+    def gate(rel: str) -> str | None:
+        """Brief 395: the harness's own file tools do not pass ``dispatch``: they meet the same never-rules and run permissions here."""
+        from agent.core import permissions as _perm
+        try:
+            _perm.tool_gate(rt.session, "write_file", {"path": rel})
+        except SecurityError as e:
+            return str(e)
+        return None
+
     class JailBackend(FilesystemBackend):
         def _resolve_path(self, key):
             p = super()._resolve_path(key)
@@ -812,6 +832,9 @@ def _jail_backend(rt: Runtime, role: str):
             except SecurityError as e:
                 from deepagents.backends.protocol import WriteResult
                 return WriteResult(error=str(e))
+            if denied := gate(file_path.lstrip("/")):
+                from deepagents.backends.protocol import WriteResult
+                return WriteResult(error=denied)
             why = jail.content_refusal(_canon(rt, file_path), content)         # brief 316: no new waiver comment through this backend either
             if why:
                 from deepagents.backends.protocol import WriteResult
@@ -828,6 +851,9 @@ def _jail_backend(rt: Runtime, role: str):
             except SecurityError as e:
                 from deepagents.backends.protocol import EditResult
                 return EditResult(error=str(e))
+            if denied := gate(file_path.lstrip("/")):
+                from deepagents.backends.protocol import EditResult
+                return EditResult(error=denied)
             f = rt.design / file_path.lstrip("/")
             if f.is_file():
                 from deepagents.backends.protocol import EditResult
@@ -849,6 +875,8 @@ def _jail_backend(rt: Runtime, role: str):
                 jail.resolve(rel, write=True)
             except SecurityError as e:
                 return DeleteResult(error=str(e))
+            if denied := gate(file_path.lstrip("/")):
+                return DeleteResult(error=denied)
             if (rt.design / rel).is_dir() and not (rt.design / rel).is_symlink():
                 return DeleteResult(error=f"not deleted: '{file_path}' is a folder; delete its files one by one")
             return super().delete(file_path)
@@ -2242,6 +2270,8 @@ def _interview(rt: Runtime, spec: dict, state: State) -> tuple[dict, dict]:
     if pending:                                                   # brief 210: the run stops here and says what is needed
         (rt.design / RQ.NEEDED_FILE).write_text(RQ.needed_markdown(level, level_src, pending, problems=wprobs))
         summ["requirements_stop"] = RQ.stop_text(pending)
+    if lost := links.lost_answers(iv.questions, yaml.safe_load((rt.design / "spec.yaml").read_text()) or {}):   # brief 395: from the file the next stages read
+        summ["requirements_stop"] = lost
     summ = merge_summaries(state.get("interview"), summ)
     if unconfirmed:
         summ["unconfirmed"] = unconfirmed
@@ -2968,7 +2998,8 @@ def services_failure(rt: Runtime, state: State, ev: dict, owners: dict, out: dic
 def node_gate(state: State) -> dict:
     """Brief 314: the gate's build can meet a busy machine whose wait ran out; that is a harness fault with the visit given back, never a gate result."""
     try:
-        return _node_gate(state)
+        out = _node_gate(state)
+        return out if state.get("stop") else {**out, "verdict": links.verdict(state, out)}      # brief 395
     except VivadoBusy as e:
         return vivado_busy_fault_stop(state["stage"], state.get("visits") or {}, e.detail)
 
@@ -3441,6 +3472,12 @@ def node_review(state: State) -> dict:
     reply: dict = {}
     ask_review = bool(_policy(rt) is not None and passed and not ungated and _policy(rt).review_required(n))      # brief 222: the mode asks for this stage's approval
     if rt.cfg.review == "on" or hw_pause or ask_review:
+        if hw_hashes is not None:                  # brief 395: what was first shown at this pause is what an approval binds to
+            hw_hashes = waiting.shown_hashes(rt.run_dir, key) or hw_hashes
+            info["bitstream"] = hw_hashes
+        if waiting.enabled():                      # brief 395: the waiting status and the visit's entry, in one step, before the stop
+            waiting.write(rt.run_dir, key, {"n": n, "stage": st.name, "page": str(page), "passed": passed or bool(hw_pause), "snapshot": snap["commit"],
+                                           "visit": info["visits"], "used": dict(rt.meter.stage), "fails": [str(f)[:300] for f in (state.get("fails") or [])[:6]]}, hw_hashes)
         reply = interrupt({"kind": "review", "stage": n, "stage_name": st.name, "page": str(page),
                            "passed": passed, "fails": state.get("fails"), "hardware": hw_pause,
                            **({"bitstream_sha256": hw_hashes, "approval_binds": "the bitstream hashes above; used once"} if hw_pause else {}),
@@ -3757,7 +3794,7 @@ def write_paused_record(rt: Runtime, state: dict, pending: dict) -> dict:
     else:
         s = summary(rt, state)
         s.update(paused=paused, stop=PAUSE_STOP, clean_stop=False)
-        (rt.run_dir / "summary.json").write_text(json.dumps(s, indent=1))
+        waiting.write_atomic(rt.run_dir / "summary.json", json.dumps(s, indent=1))
     ownership.save_harness_writes(rt.run_dir, before, ownership.manifest(rt.design))        # brief 348: the record's own files are not the owner's hand edits
     return paused
 
@@ -3775,6 +3812,7 @@ def node_advance(state: State) -> dict:
     """The safe point (brief 182): mid-run requests (``agent request``) are applied here and nowhere else, then the stage machine's own rule."""
     from agent.graph import requests as rq
     rt, n = _rt(state), state["stage"]
+    waiting.clear(rt.run_dir)                      # brief 395: the review is answered and checkpointed: nothing waits
     _run_event(rt, "stage_end", MACHINE[n].name, n=n, visit=(state.get("visits") or {}).get(str(n)), passed=not state.get("fails") and not state.get("stop"))
     generate_documents(rt, state, n)
     return rq.safe_point(rt, state, _advance_core)
@@ -3796,10 +3834,8 @@ def route_exhausted_stop(rt: Runtime, n: int, target: int, cause: str | None, ro
                                            "owner_stage_name": tname, "visits_used": used, "limit": lim, "gates": list(state.get("fail_gates") or []),
                                            "failing_line": own[0][:200] if own else None, "owner_lines": [x[:200] for x in own[:6]],
                                            "other_lines": [x[:200] for x in rest[:6]]}}
-    hist = state.get("history") or []
-    if hist and hist[-1].get("gated", True):
-        upd["history"] = [*hist[:-1], {**hist[-1], "cause": cause, "routed_to": {"stage": target, "stage_name": tname, "refused": "no visits left"},
-                                       "routed_by_line": [{"line": r["line"][:300], "cause": r["cause"], "stage": r["target"]} for r in rows[:12]]}]
+    upd.update(hist_mod.annotate(state, {"cause": cause, "routed_to": {"stage": target, "stage_name": tname, "refused": "no visits left"},
+                                         "routed_by_line": [{"line": r["line"][:300], "cause": r["cause"], "stage": r["target"]} for r in rows[:12]]}))
     ids = [m.group(1) for r in rows if r["target"] == target for m in [re.match(r"customer (?:requirement|convention) (CUST-\d+)\b", r["line"])] if m]
     if ids:                                                       # brief 339: the stop line names the gate and the ids the spec still does not account for
         upd["stop"] += f"; gate customer_reqs: {len(ids)} customer statements still not in the spec after the reserved clarify visit ({', '.join(ids[:12])}{', ...' if len(ids) > 12 else ''})"
@@ -3843,10 +3879,8 @@ def _advance_core(rt: Runtime, n: int, state: State) -> dict:
             log_routing_event(rt, "route_back_fresh_visits", from_stage=n, to_stage=target,
                               reset=[k for k in sorted(old_v) if visits.get(k) != old_v.get(k)])
         upd: dict[str, Any] = {"stage": target, "visits": visits}
-        if hist and hist[-1].get("gated", True):
-            hist = [*hist[:-1], {**hist[-1], "cause": cause, "routed_to": {"stage": target, "stage_name": MACHINE[target].name},   # brief 234: where this failure went
-                                 "routed_by_line": [{"line": r["line"][:300], "cause": r["cause"], "stage": r["target"]} for r in rows[:12]]}]    # brief 317: and why, line by line
-            upd["history"] = hist
+        upd.update(hist_mod.annotate(state, {"cause": cause, "routed_to": {"stage": target, "stage_name": MACHINE[target].name},   # brief 234: where this failure went
+                                             "routed_by_line": [{"line": r["line"][:300], "cause": r["cause"], "stage": r["target"]} for r in rows[:12]]}))    # brief 317: and why, line by line
         return upd
     if n == 9 or (rt.cfg.stop_after is not None and n >= rt.cfg.stop_after):
         return {"stop": stop_status(rt)}
@@ -3881,9 +3915,7 @@ def arch_change_step(rt: Runtime, n: int, state: State) -> dict | None:
                                     + "\nProposed change: " + rec["change"]
                                     + "\nChange architecture.yaml and ARCHITECTURE.md only as far as this needs, and keep the rest as approved; the "
                                     "change is recorded with its diff and goes through the architecture approval again.")}
-    hist = state.get("history") or []
-    if hist and hist[-1].get("gated", True):
-        upd["history"] = [*hist[:-1], {**hist[-1], "cause": "arch_change_request", "routed_to": {"stage": 1, "stage_name": MACHINE[1].name}}]
+    upd.update(hist_mod.annotate(state, {"cause": "arch_change_request", "routed_to": {"stage": 1, "stage_name": MACHINE[1].name}}))
     return upd
 
 
@@ -4000,7 +4032,7 @@ def build_graph(checkpointer, routing: bool = False):
     g = StateGraph(State)
     g.add_node("work", node_work)
     g.add_node("gate", node_gate)
-    g.add_node("review", node_review)
+    g.add_node("review", links.checked_review(node_review))      # brief 395: only with this visit's gate verdict
     g.add_node("advance", node_advance)
     g.add_node("document", node_document)
     first = "work"
@@ -4136,7 +4168,7 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
     except Exception:                                      # CI: no private knowledge bank
         bank = None
     sess = Session(design=design, board=cfg.board, runner=runner, bank=bank, skill_routing=cfg.skill_routing,
-                   harness_arms=cfg.arms, policy_run_dir=run_dir, permissions_run_dir=run_dir)
+                   harness_arms=cfg.arms, policy_run_dir=run_dir, permissions_run_dir=run_dir, agent_run=True)
     from agent.models.resolver import Resolver
     table = cfg.model_table()
     tape, det = None, None
@@ -4394,8 +4426,17 @@ def vendor_summary(state: dict) -> dict:
             "pass_covers": "fewer checks than a Vivado pass: see not_judged"}
 
 
+def _regrade_record(rt: Runtime, state: dict) -> dict | None:
+    """Brief 395 (grader to record): with arm R3 on, a passed stage 2 was regraded; a record without that grade says so."""
+    got = (state.get("evidence") or {}).get("regrade")
+    if got or not links.enabled() or "R3" not in rt.cfg.arms:
+        return got or None
+    passed2 = any(h.get("n") == 2 and h.get("passed") and h.get("gated", True) for h in state.get("history") or [])
+    return {"status": "not_recorded", "why": "stage 2 passed with arm R3 on, but no grade of it reached this record"} if passed2 else None
+
+
 def summary(rt: Runtime, state: dict) -> dict:
-    hist = state.get("history") or []
+    hist = hist_mod.view(state)
     roles = rt.cfg.role_models()
     harnesses = sorted({r["harness"] for r in roles.values()})
     models = sorted({r["model"] for r in roles.values()})
@@ -4441,7 +4482,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             **_built_check_summary(rt),                      # brief 316: the waivers in force (file and hash), the agent's proposals, the re-checks of changed RTL
             **({"cost_routing": cost_routing_summary(rt, usage)} if (rt.cfg.routing == "on" or rt.cfg.kway > 1) else {}),     # brief 214
             **({"repair_feedback": {"arms": [a for a in rt.cfg.arms if a in ("R1", "R2", "R3", "R4")], "ledger": state.get("ledger") or [],
-                                    "regrade": (((state.get("evidence") or {}).get("regrade")) or None)}}
+                                    "regrade": _regrade_record(rt, state)}}
                if any(a in rt.cfg.arms for a in ("R1", "R2", "R3", "R4")) else {}),
             "clean_stop": state.get("stop") == "done" or str(state.get("stop") or "").startswith("findings:"),
             "verification_profile": {**_profile_record(rt.cfg), "policy_breaches": __import__("agent.graph.profiles", fromlist=["x"]).check_pin(

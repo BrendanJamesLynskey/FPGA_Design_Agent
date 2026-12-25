@@ -10,6 +10,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import os
 import shutil
 import signal
@@ -145,6 +146,10 @@ def _hint_end(rec, smp, rc, wall, env):
 
 
 class LocalRunner:
+    #: brief 395: ``(design, root)`` of the run this runner serves (set by ``flow.seal.attach``, which ``Session`` calls): what it starts is
+    #: sealed. None: a runner used by hand, outside any session.
+    seal_for: tuple[Path, Path] | None = None
+
     #: brief 265: the console's tee file is per thread (two lanes run tools through one runner at once; a shared attribute made one tool write into the other's file)
     _tee_local = threading.local()
 
@@ -157,38 +162,54 @@ class LocalRunner:
         self._tee_local.path = v
 
     def run(self, kind, argv, cwd, env=None, timeout=600):
-        t0 = time.monotonic()
         full_env = scrubbed_env(env)
         argv = [resolve_tool(argv[0], full_env), *argv[1:]]
+        from flow import seal
+        # brief 395: the seal. The container's own client is not sealed (the container is the boundary there)
+        if self.seal_for is None or kind in seal.EXEMPT_KINDS or os.path.basename(argv[0]) == "docker" \
+                or (os.sep in argv[0] and not os.path.exists(os.path.join(cwd, argv[0]))):
+            return self._run(kind, argv, cwd, full_env, timeout)
+        design, root = self.seal_for
+        from hil.instruments.board_lock import BoardBusy
+        try:
+            with seal.board_lock(argv, full_env) as locked:
+                return self._run(kind, argv, cwd, locked, timeout, (design, root))
+        except BoardBusy as e:
+            return RunResult(1, "", str(e), 0.0)
+
+    def _run(self, kind, argv, cwd, full_env, timeout, sealed=None):
+        from flow import seal
+        t0 = time.monotonic()
         rec = _hint_begin(kind, argv, full_env)               # brief 328: a resource hint before a simulation call, the actuals after it
         # own session/process group: on a timeout the whole group is killed. subprocess.run(timeout=) kills only the
         # direct child, so a timed-out flow/run_vivado.sh left its Vivado (in the systemd scope) running (QR1, verified)
         tee = getattr(self, "_tee_to", None)                  # brief 182: the live console follows this file while the tool runs
         tee_f = open(tee, "w") if tee else None
-        proc = subprocess.Popen(argv, cwd=cwd, env=full_env, stdout=tee_f or subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                                errors="replace", start_new_session=True, stdin=subprocess.DEVNULL)
-        if tee_f is not None:
-            tee_f.close()                                    # the child holds its own copy of the descriptor
-        smp = _hint_sampler(rec, proc.pid)
-        try:
-            out, err = proc.communicate(timeout=timeout)
-            rc = proc.returncode
-            if tee:
-                out = Path(tee).read_text(errors="replace")
-        except subprocess.TimeoutExpired:
+        with seal.wrapped(argv, full_env, [sealed[0]], sealed[1]) if sealed else contextlib.nullcontext((argv, full_env)) as (argv, run_env):
+            proc = subprocess.Popen(argv, cwd=cwd, env=run_env, stdout=tee_f or subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                                    errors="replace", start_new_session=True, stdin=subprocess.DEVNULL)
+            if tee_f is not None:
+                tee_f.close()                                    # the child holds its own copy of the descriptor
+            smp = _hint_sampler(rec, proc.pid)
             try:
-                os.killpg(proc.pid, signal.SIGKILL)
-            except ProcessLookupError:
-                pass
-            try:
-                out, _ = proc.communicate(timeout=15)       # partial output; a grandchild that left the group may hold the pipes
+                out, err = proc.communicate(timeout=timeout)
+                rc = proc.returncode
+                if tee:
+                    out = Path(tee).read_text(errors="replace")
             except subprocess.TimeoutExpired:
-                out = ""
-            if tee:
-                out = Path(tee).read_text(errors="replace")
-            rc, err = 124, f"timed out after {timeout} s"
-        _hint_end(rec, smp, rc, time.monotonic() - t0, full_env)
-        return RunResult(rc, out, err, round(time.monotonic() - t0, 2))
+                try:
+                    os.killpg(proc.pid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+                try:
+                    out, _ = proc.communicate(timeout=15)       # partial output; a grandchild that left the group may hold the pipes
+                except subprocess.TimeoutExpired:
+                    out = ""
+                if tee:
+                    out = Path(tee).read_text(errors="replace")
+                rc, err = 124, f"timed out after {timeout} s"
+            _hint_end(rec, smp, rc, time.monotonic() - t0, full_env)
+            return RunResult(rc, out, err, round(time.monotonic() - t0, 2))
 
 
 class RecordingRunner:

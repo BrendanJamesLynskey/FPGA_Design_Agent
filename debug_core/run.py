@@ -7,7 +7,9 @@ stops after the plan if the plan has errors. Outputs go to ``<design>/build/debu
 
 from __future__ import annotations
 
+import contextlib
 import json
+import os
 import time
 from pathlib import Path
 from typing import Any
@@ -65,7 +67,10 @@ def hardware_capture(plan: dict[str, Any], ov: Path, labels: dict[str, str], out
     from debug_core.instruments import VendorIla
     text = lock_text or f"FDA debug: capture {plan['probeset']}, {time.strftime('%H:%M')}, expected end " \
                         f"{time.strftime('%H:%M', time.localtime(time.time() + 600))}"
-    with BoardLock(text):
+    lock, held = BoardLock(text), os.environ.get("HIL_LOCK_HELD", "")
+    # brief 395: under the seal the parent holds the board lock for this process and says so, as flow/quartus/program_sof.py already reads it
+    ours = bool(held) and lock.path.is_file() and lock.path.read_text().startswith(held)
+    with contextlib.nullcontext() if ours else lock:
         with hw.HwServer(out):
             pr = None
             if program:

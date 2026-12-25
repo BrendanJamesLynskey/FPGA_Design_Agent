@@ -19,6 +19,7 @@ from mcp.client.stdio import StdioServerParameters, get_default_environment
 
 from agent import access
 from agent.claude_code_arm import arm
+from agent.core import permissions
 from agent.core.session import ROOT
 from agent.graph import run as gr
 from agent.graph.roles import EXTRA_ROLES, ROLES, tools_of
@@ -73,7 +74,9 @@ def test_the_arms_own_server_process_serves_the_role(role, tmp_path):
         pytest.skip("access gate armed and no FDA_ACCESS_KEY here (a fork PR, or no .env): the server would refuse")
     stage, flow_tools, allowed, refused = CASES[role]
     plan, d = _plan(role, stage, flow_tools), _design(tmp_path)
-    rt = SimpleNamespace(design=d, run_dir=None, cfg=SimpleNamespace(board="nexys_a7_100t", skill_routing="off"))
+    run_dir = tmp_path / "run"
+    permissions.Policy(permissions.DEFAULT_MODE, run_dir=run_dir).save()     # brief 395: a server with no run record behind it refuses every call
+    rt = SimpleNamespace(design=d, run_dir=run_dir, cfg=SimpleNamespace(board="nexys_a7_100t", skill_routing="off"))
     c = arm.mcp_config(rt, plan)["mcpServers"][arm.MCP_NAME]
     env = {**get_default_environment(), **c["env"], **({"FDA_ALLOW_HOST_SANDBOX": "1"} if os.environ.get("FDA_ALLOW_HOST_SANDBOX") == "1" else {})}
     env.pop("FDA_ACCESS_KEY", None)                  # the config holds a ${...} reference, which the claude program expands

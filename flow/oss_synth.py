@@ -84,7 +84,11 @@ def synth(top: str, sources: list[str], family: str, script: str, out: Path, d_p
     edif, net, log = out / "netlist.edif", out / "netlist.v", out / "yosys.log"
     cmds = yosys_script(top, [str(Path(s).resolve()) for s in sources], family, script, str(edif), str(net), d_ps)
     t0 = time.time()
-    r = subprocess.run([yosys, "-q", "-l", str(log), "-p", cmds], capture_output=True, text=True, env=env, timeout=1800)
+    import sys as _sys                       # run as a script, the repository is not on the path
+    if (_repo := __file__.rsplit("/flow/", 1)[0]) not in _sys.path:
+        _sys.path.append(_repo)
+    from flow import seal
+    r = seal.run([yosys, "-q", "-l", str(log), "-p", cmds], write=[out, *seal.scratch_in(cmds)], read=seal.named_in(cmds), capture_output=True, text=True, env=env, timeout=1800)
     secs = time.time() - t0
     if r.returncode != 0 or not edif.exists():
         raise OssError(f"yosys failed ({r.returncode}): {(r.stderr or r.stdout)[-600:]}")

@@ -6,6 +6,8 @@ import subprocess
 from pathlib import Path
 from typing import Iterable
 
+from tools.sealed_run import protect
+
 #: never granted from a knowledge folder, whatever else is in it
 KNOWLEDGE_DENY = ("benchmark_private", "eval1", "_eval1", "results_private", ".git")
 
@@ -15,7 +17,7 @@ def _real(p: Path | str) -> Path:
 
 
 def domain(tree: Path, work: Path, *, home: Path | None = None, knowledge: Path | None = None, ro: Iterable[Path | str] = (),
-           rw: Iterable[Path | str] = ()) -> dict[str, list[str]]:
+           rw: Iterable[Path | str] = (), path: str = "") -> dict[str, list[str]]:
     """``{"ro": [...], "rw": [...]}``: the system's program folders, the user's tools, the CLI's token file, the run tree and the run's own
     scratch folder. Not the home folder, not /tmp, not the folder the worktrees are in."""
     h = home or Path.home()
@@ -24,9 +26,10 @@ def domain(tree: Path, work: Path, *, home: Path | None = None, knowledge: Path 
             h / ".local" / "bin", h / ".local" / "lib", h / ".local" / "opt", h / ".local" / "share" / "claude", h / ".docker", h / ".gitconfig", h / ".config" / "git",   # git stops when it may not read its user files
             h / "Xilinx",                                  # the install behind /opt/Xilinx/<version>, a link on this machine
             cfg / "tools.yaml", cfg / "boards.yaml", cfg / "claude_code_oauth.env", *ro]
+    read += protect.guard_dirs(path, h)                    # the rm stand-in a Claude Code session puts first on PATH: read and run only
     if knowledge:
         read += [c for c in sorted(Path(knowledge).iterdir()) if c.name not in KNOWLEDGE_DENY]
-    write = [tree, work, "/dev", h / ".Xilinx", *rw]
+    write = [tree, work, "/dev", *rw]                 # no vendor settings folder of the user's: protect.private_home
     return {"ro": [str(p) for p in read], "rw": [str(p) for p in write]}
 
 

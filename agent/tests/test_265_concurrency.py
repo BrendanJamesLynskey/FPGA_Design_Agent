@@ -362,7 +362,7 @@ def test_bus_tool_over_the_real_mcp_server_process(wd) -> None:
 
     async def go(role, calls):
         params = StdioServerParameters(command=sys.executable, cwd=str(ROOT), env=env,
-                                       args=["-m", "agent.mcp_server", "--design", str(wd), "--role", role, "--stage", "rtl-design-creation", "--tools", "bus,read_file"])
+                                       args=["-m", "agent.mcp_server", "--by-hand", "--design", str(wd), "--role", role, "--stage", "rtl-design-creation", "--tools", "bus,read_file"])
         async with Client(params) as c:
             names = [t.name for t in (await c.list_tools()).tools]
             return names, [await c.call_tool("bus", a) for a in calls]

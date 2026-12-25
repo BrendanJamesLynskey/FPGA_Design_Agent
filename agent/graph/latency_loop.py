@@ -227,7 +227,9 @@ class LatencyLoop:
         from agent.graph.roles import role_session
         ws = Workspace(self.design)
         sys_prompt = kb_text("latency/loop_system_a1.md" if self.arm == "A1" else "latency/loop_system_a0.md")
-        s = role_session(Session(design=self.design, root=self.root, board="kr260", stage="rtl"), "rtl")
+        from agent.core import permissions as P        # brief 395: a model drives these tools, so this is an agent run with its own record
+        P.Policy.from_spec(P.resolve(), self.out).save()
+        s = role_session(Session(design=self.design, root=self.root, board="kr260", stage="rtl", permissions_run_dir=self.out, agent_run=True), "rtl")
         base = measure(self.root, self.design)
         self._rec({"iteration": 0, "event": "baseline", **{k: v for k, v in base.items() if k != "core"}})
         if not base.get("tests_pass"):

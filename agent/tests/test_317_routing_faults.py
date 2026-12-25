@@ -15,6 +15,7 @@ import pytest
 from agent.claude_code_arm import arm
 from agent.core.runner import ENV_KEEP, LocalRunner, RunResult
 from agent.core.session import ROOT
+from agent.graph import history
 from agent.graph import run as gr
 from agent.graph.stages import MACHINE, classify, route_failure
 from agent.models import claude_cli
@@ -92,9 +93,11 @@ def test_a_route_to_a_stage_with_no_visits_left_stops_with_a_named_cause(rt):
 
 
 def test_a_route_to_a_stage_with_visits_left_still_goes(rt):
-    out = gr._advance_core(rt, 3, _state(rt, 3, [UNCON, RPT_LOGIC], {"0": 2, "1": 2, "2": 5, "3": 2}))
+    state = _state(rt, 3, [UNCON, RPT_LOGIC], {"0": 2, "1": 2, "2": 5, "3": 2})
+    out = gr._advance_core(rt, 3, state)
     assert out["stage"] == 2 and "stop" not in out
-    routed = out["history"][-1]
+    assert "history" not in out                                      # brief 395: history is appended to, not rewritten
+    routed = history.view({**state, **out})[-1]
     assert routed["routed_to"]["stage"] == 2 and [r["line"] for r in routed["routed_by_line"]] == [UNCON, RPT_LOGIC]
 
 

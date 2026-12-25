@@ -1190,6 +1190,8 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
     first = Command(resume=replies.pop(0)) if replies else None
     if a.rewind is not None:
         res = rt.snaps.rewind(a.rewind)
+        from agent.graph import waiting                 # brief 395: a rewound run is not waiting for the old pause's answer
+        waiting.clear(rt.run_dir)
         print(json.dumps({"rewind": a.rewind, "verified": res["verified"], "commit": res["commit"]}))
         if not res["verified"]:
             return 2

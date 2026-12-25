@@ -42,8 +42,9 @@ def _check(rc: int, what: str) -> int:
     return rc
 
 
-def restrict(ro: Iterable[Path | str], rw: Iterable[Path | str]) -> None:
-    """Restrict this process to reading ``ro`` and reading and writing ``rw`` (files or folders; a missing one is skipped)."""
+def restrict(ro: Iterable[Path | str], rw: Iterable[Path | str], listing: Iterable[Path | str] = ()) -> None:
+    """Restrict this process to reading ``ro`` and reading and writing ``rw`` (files or folders; a missing one is skipped).
+    ``listing``: folders whose names may be listed, at any depth, but whose files may not be opened (Python lists a folder to import from it)."""
     have = abi()
     if have < MIN_ABI:
         raise OSError(f"landlock ABI {have}: at least {MIN_ABI} is needed")
@@ -51,7 +52,7 @@ def restrict(ro: Iterable[Path | str], rw: Iterable[Path | str]) -> None:
     lib = _libc()
     attr = struct.pack("Q", handled)
     ruleset = _check(lib.syscall(_CREATE, attr, ctypes.c_size_t(len(attr)), 0), "create")
-    for paths, rights in ((ro, _RO), (rw, handled)):
+    for paths, rights in ((ro, _RO), (rw, handled), (listing, _READDIR)):
         for p in paths:
             try:
                 fd = os.open(p, os.O_PATH | os.O_CLOEXEC)

@@ -291,6 +291,24 @@ VIVADO_TOOLS = ("build", "rw_route", "rw_place_chain", "rw_relocate_block", "rw_
 KNOWLEDGE_TOOLS = ("search_docs", "load_skill", "skill_index", "skill_excerpt", "board_constraints", "ip_lookup")
 _EXTRA_TOOL_ACTIONS: dict[str, tuple[str, ...]] = {"drive_instrument": ("drive_instrument_output",)}      # brief 225: the lab tool, gated before its module is imported
 
+# --- no rule means no (brief 395) ---------------------------------------------------------------------------------------------------
+#: Two effect classes that need no permission, said out loud: ``read`` changes nothing; ``record`` writes only the run's own notes, plan files
+#: and records derived from them under ``build/``. A tool in neither of these lists and in no action list below has no rule and is refused.
+READ, RECORD = "read", "record"
+UNGATED_CLASSES = (READ, RECORD)
+READ_TOOLS = ("read_file", "list_files", "report", "report_digest", "spec_items", "design_analysis", "debug_query", "axi_program_check",
+              "check_constraints", "eye_scan", "gt_plan", "rw_status")
+#: ``check`` asks for its own actions when it launches something (``require``, in its hooks): its static checks run in every mode
+RECORD_TOOLS = ("stage_note", "bus", "debug_plan", "doc_crossread", "gates", "check")
+#: read the recorded clocks, or with ``refresh`` run the design's bench again
+LATENCY_TOOLS = ("latency_path", "latency_budget")
+DENY_SWITCH = "FDA_DEFAULT_DENY"
+
+
+def default_deny() -> bool:
+    """On unless the person starting the process sets ``FDA_DEFAULT_DENY=0`` (no model or tool call can set it)."""
+    return os.environ.get(DENY_SWITCH) != "0"
+
 
 def register_tool_action(tool: str, *actions: str) -> None:
     """Brief 221 (and any later tool) names the actions a tool needs here, so a new tool is gated without editing this module."""
@@ -305,12 +323,16 @@ def stage_index(name: str | None) -> int:
     return STAGES.index(name) if name in STAGES else 0
 
 
-def tool_actions(tool: str, args: dict[str, Any] | None = None, stage: str | None = None) -> tuple[str, ...]:
-    """The actions a tool call needs. Reading and listing the design are never gated; writing a file is gated from the RTL stage on."""
+def tool_class(tool: str, args: dict[str, Any] | None = None, stage: str | None = None) -> tuple[str, ...] | None:
+    """What a tool call does: the gated actions it needs, or ``("read",)`` / ``("record",)`` for a call that needs none. None: the tool has no
+    rule at all, which ``tool_gate`` refuses. A stage name that is not one of the stages counts as past the plan stages (the stricter side)."""
+    a = args or {}
     if tool in _EXTRA_TOOL_ACTIONS:
-        return _EXTRA_TOOL_ACTIONS[tool]
+        return _EXTRA_TOOL_ACTIONS[tool] or (READ,)
     if tool == "write_file":
-        return ("edit_design_files",) if stage_index(stage) >= 2 else ()
+        from agent.core.session import STAGES
+        past_plan = stage_index(stage) >= 2 or (stage is not None and stage not in STAGES and default_deny())
+        return ("edit_design_files",) if past_plan else (RECORD,)      # the first two stages write the plan (spec, architecture)
     if tool in SIM_TOOLS:
         return ("run_simulation",)
     if tool in VIVADO_TOOLS:
@@ -319,11 +341,22 @@ def tool_actions(tool: str, args: dict[str, Any] | None = None, stage: str | Non
         return ("program_board_sram",)
     if tool in ("bringup", "axi_board_run"):
         return ("program_board_sram", "write_board_register")
-    if tool == "debug_capture":
-        return ("program_board_sram", "read_board")
+    if tool == "debug_capture":                        # build=true is a Vivado run as well
+        return ("program_board_sram", "read_board", *(("run_vivado",) if a.get("build") and default_deny() else ()))
     if tool in KNOWLEDGE_TOOLS:
         return ("use_knowledge_bank",)
-    return ()
+    if tool in LATENCY_TOOLS:
+        return ("run_simulation",) if a.get("refresh") and default_deny() else (READ,)
+    if tool in READ_TOOLS:
+        return (READ,)
+    if tool in RECORD_TOOLS:
+        return (RECORD,)
+    return None
+
+
+def tool_actions(tool: str, args: dict[str, Any] | None = None, stage: str | None = None) -> tuple[str, ...]:
+    """The gated actions a tool call needs (none for reading and recording; ``tool_class`` tells those from a tool with no rule)."""
+    return tuple(c for c in tool_class(tool, args, stage) or () if c not in UNGATED_CLASSES)
 
 
 def stage_actions(n: int, tools: tuple[str, ...] = ()) -> tuple[str, ...]:
@@ -608,13 +641,37 @@ def tool_gate(session: Any, name: str, args: dict[str, Any] | None) -> None:
     file, each action the tool needs. An ``ask`` the run has not been granted refuses the call with the reason (the graph asks at the start of
     the stage, so a tool call that arrives ungranted is the model reaching past it). Raises SecurityError, never crashes."""
     never_check(name, args, getattr(session, "stage", None), getattr(session, "design", None))
+    if default_deny() and tool_class(name, args, getattr(session, "stage", None)) is None:
+        raise SecurityError("no-rule", f"{name} has no permission rule, and no rule means no. It must be given one (agent.core.permissions) "
+                                       "before it can run. Do not retry.")
+    got = _run_policy(session, name)
+    if got is None:
+        return
+    rd, pol = got
+    _allow(session, name, tool_actions(name, args, getattr(session, "stage", None)), rd, pol)
+
+
+def _run_policy(session: Any, name: str) -> "tuple[str, Policy] | None":
+    """The run directory and its policy; None for a session that is no agent run (a person's own command line, a unit test): it meets the
+    never-rules only. An agent run (``session.agent_run``, or a run directory) whose policy file is missing or unreadable is refused."""
     rd = getattr(session, "permissions_run_dir", None)
-    if not rd:
-        return
-    pol = Policy.load(Path(rd))
+    pol = Policy.load(Path(rd)) if rd else None
     if pol is None:
-        return
-    acts = tool_actions(name, args, getattr(session, "stage", None))
+        if (rd or getattr(session, "agent_run", False)) and default_deny():
+            raise SecurityError("no-run-policy", f"{name}: this is an agent run with no readable permission record ({STATE_FILE} of its run "
+                                                 "directory), so nothing it asks for is allowed. Do not retry.")
+        return None
+    return str(rd), pol
+
+
+def require(session: Any, name: str, *actions: str) -> None:
+    """For a tool that launches something only on some of its paths (``check``): the same decision as ``tool_gate``, taken where it launches."""
+    got = _run_policy(session, name)
+    if got is not None:
+        _allow(session, name, actions, *got)
+
+
+def _allow(session: Any, name: str, acts: tuple[str, ...], rd: str, pol: "Policy") -> None:
     bound = False
     for a in acts:
         d = pol.decide(a, getattr(session, "stage", None), f"tool {name}", log=False)

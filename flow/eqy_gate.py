@@ -215,14 +215,19 @@ def _run(top: str, gold: list[str], gate: str, work: Path, strategy: str, depth:
     cfg.write_text(config(top, gold, gate, strategy, depth, engine, work, reset, join))
     t0 = time.time()
     # own process group, so that a timeout also ends eqy's children (sby, abc, bitwuzla), which would otherwise run on
-    p = subprocess.Popen([eqy, "-f", "-d", str(work / "eqy"), str(cfg)], stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
-                         cwd=work, start_new_session=True)
-    try:
-        out, err = p.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        os.killpg(p.pid, signal.SIGKILL)
-        p.communicate()
-        return EqyResult("ERROR", time.time() - t0, strategy, depth, message=f"eqy timed out after {timeout} s", workdir=str(work / "eqy"))
+    import sys as _sys                       # run as a script, the repository is not on the path
+    if (_repo := __file__.rsplit("/flow/", 1)[0]) not in _sys.path:
+        _sys.path.append(_repo)
+    from flow import seal
+    with seal.wrapped([eqy, "-f", "-d", str(work / "eqy"), str(cfg)], env, [work], read=[*gold, gate]) as (argv, run_env):
+        p = subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=run_env,
+                             cwd=work, start_new_session=True)
+        try:
+            out, err = p.communicate(timeout=timeout)
+        except subprocess.TimeoutExpired:
+            os.killpg(p.pid, signal.SIGKILL)
+            p.communicate()
+            return EqyResult("ERROR", time.time() - t0, strategy, depth, message=f"eqy timed out after {timeout} s", workdir=str(work / "eqy"))
     r = subprocess.CompletedProcess(p.args, p.returncode, out, err)
     secs = round(time.time() - t0, 1)
     log = r.stdout + r.stderr

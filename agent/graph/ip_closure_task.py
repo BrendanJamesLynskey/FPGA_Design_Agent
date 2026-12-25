@@ -70,7 +70,8 @@ def pytest_g1(block: str, d: Path, extra: int, tests: list[str] | None = None, l
     def g1(rtl: Path) -> dict:
         env = dict(os.environ, FDA_SIM_BUILD_ROOT=str(d / "sim"), NET_LAT_EXTRA=str(extra), NET_BUILD=str(d / "simbuild"), PYTHONPATH=str(ROOT),
                    **{f"NET_RTL_{block.upper()}": str(rtl.resolve())})
-        r = subprocess.run([sys.executable, "-m", "pytest", "-q", "-rA", "-p", "no:cacheprovider", "--tb=line", *files],
+        from flow import seal
+        r = seal.run([sys.executable, "-m", "pytest", "-q", "-rA", "-p", "no:cacheprovider", "--tb=line", *files], write=[d],
                            cwd=ROOT, env=env, capture_output=True, text=True)
         out = r.stdout + r.stderr
         res = {m.group(2): m.group(1) == "PASSED" for m in re.finditer(r"^(PASSED|FAILED|ERROR) (\S+)", out, re.M)}
@@ -117,9 +118,10 @@ def ooc_build(block: str, d: Path, part: str, mhz: float, prefix: str, point: in
                              f"expected end {time.strftime('%H:%M', time.localtime(time.time() + 25 * 60))}", log)
     unit = f"fda-ipclose-{os.getpid()}-{name}"
     try:
-        subprocess.run(["systemd-run", "--user", "--scope", "--quiet", f"--unit={unit}", "-p", "MemoryMax=6G", "nice", "-n", "15",
+        from flow import seal
+        seal.run(["systemd-run", "--user", "--scope", "--quiet", f"--unit={unit}", "-p", "MemoryMax=6G", "nice", "-n", "15",
                         ipchar.vivado(), "-mode", "batch", "-nojournal", "-log", str(wd / "vivado.log"),
-                        "-source", str(ROOT / "flow" / "ipchar.tcl"), "-tclargs", str(jobs)], cwd=wd, capture_output=True, text=True)
+                        "-source", str(ROOT / "flow" / "ipchar.tcl"), "-tclargs", str(jobs)], write=[wd], read=[d], cwd=wd, capture_output=True, text=True)
     finally:
         release(lock, prefix)
     return write_digest(wd, 1000 / mhz)
@@ -211,9 +213,10 @@ def main(argv=None) -> int:
         if not g1["pass"]:
             failed.append("bench or adversarial bench fails")
         env = dict(os.environ, FDA_SIM_BUILD_ROOT=str(d / "sim"), NET_LAT_EXTRA=str(a.extra_latency), NET_BUILD=str(d / "simbuild"))
-        f = subprocess.run([sys.executable, "flow/net/faults.py", "--only", ",".join(m["name"] for m in
+        from flow import seal
+        f = seal.run([sys.executable, "flow/net/faults.py", "--only", ",".join(m["name"] for m in
                                                                                       yaml.safe_load((iv.IP / a.block / "faults.yaml").read_text())["faults"]),
-                            "--rtl-dir", str(d / "rtl"), "--json", str(out / "signoff_faults.json")],
+                            "--rtl-dir", str(d / "rtl"), "--json", str(out / "signoff_faults.json")], write=[d, out],
                            cwd=ROOT, env=env, capture_output=True, text=True)
         (out / "signoff_faults.log").write_text((f.stdout + f.stderr)[-8000:])
         try:
