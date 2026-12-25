@@ -20,6 +20,7 @@ if shutil.which("iverilog") is None:
     pytest.skip("needs Icarus", allow_module_level=True)
 
 from agent.core.session import ROOT  # noqa: E402
+from agent.graph import history  # noqa: E402
 from agent.graph import judge  # noqa: E402
 from agent.graph import run as gr  # noqa: E402
 from agent.graph.llm import Reply  # noqa: E402
@@ -204,7 +205,7 @@ def test_a_true_finding_becomes_a_failing_test_and_the_design_is_repaired(run):
     reader = Reader(design=[[("CUST-05", "rtl/fmt.sv", 21)], []])
     rt, st, seen = run(reader, fault=FAULT, test_turn=lambda cid, t, n, a: {t: held_test(cid)})
     assert stage2(st) == [False, True], why(st)
-    failed = next(h for h in st["history"] if h["n"] == 2)
+    failed = next(h for h in history.view(st) if h["n"] == 2)     # brief 395: the route is appended beside the entry
     assert failed["cause"] is None or failed["cause"] == "rtl"
     f = judge.load_state(rt)["findings"]
     assert [(x["id"], x["status"]) for x in f] == [("CUST-05", judge.REPAIRED)], f
