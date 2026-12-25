@@ -6,7 +6,7 @@ command line. Stage 1 was read-only. **Stage 2 (brief 103S2)** can also start an
 progress, and run locked, read-only board actions; each of these needs a click, a confirmation and the session token.
 
 ```
-python -m navigator [--port 8765] [--runs DIR] [--captures DIR ...] [--handoff DIR]
+python -m navigator [--port 8765] [--runs DIR] [--captures DIR ...] [--handoff DIR] [--state-dir DIR]
 ```
 
 It prints one address, `http://127.0.0.1:<port>/?t=<token>`. Open that: the token moves into a cookie and the address bar is clean. The token is new
@@ -31,6 +31,8 @@ It is not a defence against someone who can edit the code or read your terminal 
 
 | Page | Shows | Comes from |
 |---|---|---|
+| Your request | (brief 388, the first page) type or paste what you want the FPGA to do, pick a board, start; see below | `own.py`, `runctl.py` |
+| Result | (brief 388) a run's end page: what was built, each check as passed, failed or not run, what was not checked, what was assumed, where the files are | `result.py` |
 | Project | the hierarchy as a tree; ownership (owned, frozen, excluded), level and a trust meter per component; a drawer with interface contract, provenance and evidence files; a scope picker that shows what the scope allows and the exact `python -m agent resume ... --scope ...` command to copy | `designs/*/project.yaml`; trust is `agent.core.managed.trust` (computed from evidence), the scope is `managed.resolve_request` (the agent's own resolver) |
 | Timing | the 97 latency chain stage by stage (clocks and ns, domain, cumulative, post-route slack where recorded, whether the stages reconcile with the bench); every post-route build's WNS, WHS, resources, power, gates and Vivado version | `designs/*/latency_stages.yaml` through `flow/latency/model.latency_path`; `results/*/builds/*/digest.json` and `run.json` |
 | Runs | run history with stop reason, cost (provider-reported, or the plan's estimate, labelled), wall time, scope; a drawer with roles, the resolver's model calls, Claude Code calls, and prompt names and hashes | `runs/*/summary.json`, `model_calls.jsonl`, `claude_code_calls.jsonl`, `role_usage.jsonl`, `claude_code/*.prompt.json` (hash fields only) |
@@ -47,6 +49,40 @@ Every number names its source file and date (a click shows the record). The Meas
 (`python -m flow.eyescan run`, through `_handoff/board.lock`), and there is no button for it. **The eye captures in the repository are synthetic**
 (`flow/eyescan/fake.py`); every view labels them so. The board's eye is measured (`results/b96d/hw/20261120_105134`, and the taller scan `20261120_221528`); those records are not synthetic. Drawing is `flow/eyescan/page.py`'s code, served as it
 is (one implementation); this brief added the difference map to its Compare tab and the two slice sliders to its 3-D tab.
+
+## Your own request (brief 388)
+
+1. **Your request** page: a short name, the board, and the request in ordinary words. It is saved to `~/.local/share/fpga_design_agent/requests/<name>/spec.md`
+   (or `$FDA_REQUESTS_DIR`), readable by you only. It is deliberately outside the repository: `inputs/` is inside it, and a repository can be public.
+   A folder inside the repository is refused.
+2. Start runs `python -m agent run <that file> --interview on --stop-after 8 --docs off --verif-profile standard --set verif_level=V2`, Claude Code and
+   the model and effort shown in the drawer. **The checking level is V2** (directed and random tests, formal where it fits); V3 is in the drawer: more
+   checking, slower, not yet measured. The Result page shows the level asked for, and a level above it as "not run". When nothing is saved for the design, the permission mode is Auto within limits (actions on a board
+   would still ask, and the run stops before the board anyway).
+3. **The interview needs no heavy slot.** Reading the request and asking questions is files and code checks only. The process that does it is told
+   (`FDA_HOLD_AFTER_CLARIFY=1`) to pause, by an ordinary pause request, when stage 0 passes, so no simulator and no Vivado can start in it. The usage
+   check still runs before every start.
+4. **Questions** appear on the Live page one at a time with the agent's proposed answer; there may be a dozen or more. "Use the proposed answer" or write
+   your own. While one waits no process runs. An answer you give is kept, also past the agent's own limit of 12 questions.
+5. When the questions are settled the **build takes one slot** by itself. If both are busy it is queued: the page names the holders and when they expect
+   to finish. The queue lives in the running Navigator; after a restart the Live page shows **Carry on**, which also resumes a pause you asked for.
+6. After a run that ends cleanly with DRC closure passed, the Navigator writes the **bitstream** with the flow (`python -m navigator.bitstream`, which runs
+   `flow/run_vivado.sh <design> base`) in the same slot and records its SHA-256. It never programs a board.
+7. **Result** page: a check with no record says "not run". The agent's tests are its own, so the page says that too and never says "verified" without
+   naming what did the checking.
+
+What a user could guess wrong:
+
+| Guess | What happens |
+|---|---|
+| Stop, or closing the browser, pauses the run | Closing the browser changes nothing: the run goes on in the Navigator's process group. Stop ends it; use a mid-run "Pause" request to pause |
+| Closing the Navigator's terminal keeps the run | The run is its own session and goes on; a restarted Navigator finds it again. A queued build is lost (Carry on starts it again), and a bitstream is not written for a run that ends while no Navigator is watching |
+| Saving a second request under the same name keeps both | The later text replaces the saved one; each run keeps its own copy in its run folder |
+| "Finished" means the design works on the board | Nothing was loaded onto a board. The page lists what was not checked |
+| There is a cost cap on a subscription run | No: a Claude Code run reports no cost of its own. The page offers none; the limits are 300 turns, 6 hours and the weekly usage stop |
+
+To rehearse the whole path without a model: `python navigator/tests/standin_claude.py --install <dir> --donor designs/t1_dimmer_counter`, then start the
+Navigator with `<dir>` first on `PATH`. The stand-in writes a donor design's files through the real tool server.
 
 ## Health: free checks and actions
 

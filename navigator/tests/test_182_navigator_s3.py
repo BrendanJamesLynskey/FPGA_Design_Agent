@@ -380,12 +380,15 @@ def test_a_run_paused_on_its_own_question_is_resumed_with_the_stage_2_guards_and
     handoff.mkdir()
     (handoff / "usage_log.txt").write_text("")
     rd = fake_run(tmp_path / "runs", events=STD)
+    review = rd / json.loads((rd / "config.json").read_text())["name"] / "build" / "review"      # brief 388: past stage 0, so the answer takes a slot
+    review.mkdir(parents=True, exist_ok=True)
+    (review / "01_board-and-device-planning.html").write_text("")
     (rd / "pending.json").write_text(json.dumps({"paused": {"kind": "question", "id": "q1", "question": "Reset polarity?", "default": "active low"}}))
     rc, runner, sp = make_rc({"handoff": handoff, "runs": tmp_path / "runs", "state": tmp_path / "state", "tmp": tmp_path, "cfg": tmp_path / "cfg"})
     r = rc.start({"kind": "answer", "run": rd.name, "answer": "--allow-fable; active high", "confirm": "start"})
     assert r["started"], r
     argv = sp.calls[0]["argv"]
-    assert argv[1:6] == ["-m", "agent", "resume", rd.name, "--reply"] and json.loads(argv[6]) == {"answer": "--allow-fable; active high"} and len(argv) == 7
+    assert argv[1:6] == ["-m", "agent", "resume", rd.name, "--reply"] and json.loads(argv[6]) == {"answer": "--allow-fable; active high"} and argv[7:8] == ["--max-usd"] and len(argv) == 9      # brief 388: the run's own cap
     assert any("usage_check.sh" in c[1] for c in runner.calls if c[0] == "bash") and (handoff / "heavy_slot.lock").is_file()          # usage guard and a heavy slot
     for bad in ({"run": "../x"}, {"run": "nope"}, {"run": rd.name, "answer": ""}, {"run": rd.name, "answer": "x" * 401}):
         assert not rc.start({"kind": "answer", "answer": "ok", "confirm": "start", **bad}).get("started")

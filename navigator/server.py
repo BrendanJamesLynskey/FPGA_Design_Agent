@@ -29,6 +29,8 @@ from typing import Any, Callable
 from urllib.parse import parse_qs, urlparse
 
 from navigator import ask as NA
+from navigator import own as OW
+from navigator import result as RS
 from navigator import boardops, guards, measure, redact, runctl
 from navigator import examples as EX
 from navigator import console as NC
@@ -171,6 +173,15 @@ class App:
         if path == "/api/examples/compare":
             v = EX.comparison(self.runs_dir, one("id")) if self.known_run(one("id")) else None
             return self.json(200, v) if v else self.json(404, {"error": "no example result in that run"})
+        if path == "/api/own":                                   # brief 388: the user's own saved requests (outside the repository) and what a new one needs
+            try:
+                where = str(OW.folder(r))
+            except OW.OwnError as e:
+                where = str(e)
+            return self.json(200, {"requests": OW.listing(r), "folder": where, "min_chars": OW.MIN_CHARS, "max_chars": OW.MAX_CHARS})
+        if path == "/api/result":
+            v = RS.view(self.runs_dir, one("id")) if self.known_run(one("id")) else None
+            return self.json(200, v) if v else self.json(404, {"error": "no such run"})
         if path == "/api/start/options":
             return self.json(200, {**self.runctl.options(), "usage": self.health.usage(), "slots": self.health.locks(), "started": self.runctl.records()})
         if path == "/api/board":
@@ -312,8 +323,8 @@ class App:
                 else:
                     raise rq.RequestError("kind must be control or design")
                 return self.json(200, {"ok": True, "request": {k: r.get(k) for k in ("id", "kind", "action", "stage", "status", "applies", "affects")}, "what": r.get("text")})
-            r = self.runctl.start({"kind": "answer", "run": rid, "answer": body.get("answer"), "confirm": "start"})
-            return self.json(200, {**r, "ok": bool(r.get("started"))})
+            r = self.runctl.start({"kind": "answer", "run": rid, "answer": body.get("answer"), "confirm": "start", "queue": True})
+            return self.json(200, {**r, "ok": bool(r.get("started") or r.get("queued"))})
         except (NA.AskError, DV.DocViewError, ValueError) as e:                    # AskError and RequestError (both ValueError): the reason, nothing was done
             return self.json(200, {"ok": False, "refused": redact.text(str(e))[:300]})
 
@@ -330,7 +341,7 @@ class App:
                 "projects": len(S.design_dirs(self.root)), "latency_designs": S.latency_designs(self.root), "builds": len(S.builds(self.root)),
                 "captures": len(S.capture_files(self.root, self.extra)),
                 "synthetic_captures": sum(1 for c in measure.listing(self.root, self.extra) if c["synthetic"]),
-                "binds": f"{LOOPBACK}:{self.port}", "pages": ["Project", "Timing", "Runs", "Live", "Start", "Permissions", "Examples", "Board", "Measurements", "Health", "Models"]}
+                "binds": f"{LOOPBACK}:{self.port}", "pages": ["Request", "Result", "Project", "Timing", "Runs", "Live", "Start", "Permissions", "Examples", "Board", "Measurements", "Health", "Models"]}
 
 
 def _default_gate(entry: str) -> Any:
@@ -420,7 +431,7 @@ def make_handler(app: App) -> type[BaseHTTPRequestHandler]:
                 self._refuse(403, "an action needs the token in the X-Navigator-Token header (the cookie alone is not enough)")
                 return
             try:
-                n = max(0, min(int(self.headers.get("Content-Length") or 0), 16384))
+                n = max(0, min(int(self.headers.get("Content-Length") or 0), 40000))
                 raw = self.rfile.read(n) if n else b""
                 try:
                     body = json.loads(raw) if raw.strip() else {}

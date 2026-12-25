@@ -125,7 +125,8 @@ def summarise(runs_dir: Path, run_id: str, now: float | None = None) -> dict[str
         elif pend["kind"] == "permission":
             blocked.append(f"waiting for your permission at stage {pend['stage']} ({pend.get('stage_name')}): " + ", ".join(pend.get("needs") or []) + f" (mode {pend.get('mode')}; allow or deny below)")
         elif pend["kind"] == "paused":
-            blocked.append(f"paused at your request after stage {pend['stage']} ({pend.get('stage_name')}): {pend.get('resume')}")
+            blocked.append("the requirements are settled: the build waits for a machine slot" if pend["stage"] == 0 else
+                           f"paused at your request after stage {pend['stage']} ({pend.get('stage_name')}): {pend.get('resume')}")
     queued = [r for r in reqs if r["status"] == "queued"]
     if queued:
         blocked.append(f"{len(queued)} request{'s' if len(queued) != 1 else ''} queued, to be applied at the next safe point (the end of this stage)")
