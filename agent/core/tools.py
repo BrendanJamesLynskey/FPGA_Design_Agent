@@ -774,7 +774,13 @@ def simulate(s: Session, sim: str = "auto", coverage: bool = False) -> dict:
                      timeout=limit + 90)
     out = _text_out(r)
     fault: dict[str, str] = {}
-    if r.returncode not in (0, 124) and soc_agent.is_soc(s.design):     # brief 337B2: is it the program or the hardware? Our own program on the same RTL
+    no_parameter: list[str] = []
+    if r.returncode not in (0, 124) and os.environ.get("FDA_SIM_REASONS") != "0":        # brief 395: the bench does not fit the top: nothing ran
+        from agent.core.bench_params import bench_parameter_error
+        no_parameter = bench_parameter_error(out, s.design)
+        if no_parameter:
+            fault = {"kind": "bench_build", "no_parameter": no_parameter}
+    if r.returncode not in (0, 124) and not no_parameter and soc_agent.is_soc(s.design):     # brief 337B2: is it the program or the hardware? Our own program on the same RTL
         st = s.runner.run("simulate", [PY, str(s.root / "flow" / "softcpu" / "selftest" / "run.py"), str(s.design), str(load_build_cfg(s)["top"])],
                           s.root, {"SIM": "icarus"}, timeout=600)
         if st.returncode in (0, 1):

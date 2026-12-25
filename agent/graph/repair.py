@@ -25,6 +25,7 @@ from __future__ import annotations
 
 from agent.graph import history as hist_mod
 from agent.core.prompts import load as _p
+from agent.graph import visit_cost
 
 import re
 from typing import Any
@@ -131,6 +132,10 @@ def sim_owner(sim: dict[str, Any]) -> tuple[str, str]:
     length: the tests role's, never the RTL role's, which can do nothing about it."""
     if sim.get("kind") == "time_limit":
         return "tests", "time_limit"
+    if sim.get("kind") == "bench_build":           # brief 395: the bench passes a parameter the top does not have
+        return "tests", "code"
+    if visit_cost.on("FDA_SIM_REASONS") and visit_cost.too_slow(sim):
+        return "tests", "time_limit"               # brief 395: cut with nothing failed: the bench's length
     if sim.get("kind") == "firmware":              # brief 337B2: the program for the supplied processor does not compile or is refused
         return "firmware", "code"
     role, kind = classify_sim(sim.get("first_failure"), str(sim.get("text") or ""))
@@ -219,7 +224,15 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
         fc = (sim.get("first_check") or {}).get("text")           # brief 213 (R1): the first failing check replaces the raw log tail
         note = bench_assertion_note(ff, str(sim.get("text") or "")) if kind == "mismatch" else ""      # brief 359: both roles are told
         text = "[simulate] " + note + head + "\n" + (fc if fc else str(sim.get("text") or "")[-1500:])
+        if names := sim.get("no_parameter"):                              # brief 395
+            text = (f"[simulate] the bench passes parameters the top module does not have: {', '.join(names)}. Pass only parameters of the top; "
+                    "the top's interface is not the bench's to change.\n" + str(sim.get("text") or "")[-900:])
         add(role, text, f"sim:{(ff or {}).get('test')}:{'|'.join((ff or {}).get('message', [])[:1])[:120]}")
+        if cut_said := visit_cost.cut_note(sim):                          # brief 395: whoever else owns it, the bench's writer is told of the cut
+            if "tests" in owners:
+                owners["tests"][-1] += "\n" + cut_said                    # after it: "[simulate]" at the start marks the text (brief 396)
+            else:
+                add("tests", cut_said, "sim:time_limit")
         if kind == "mismatch":
             mismatch_test, sim_text = (ff or {}).get("test"), text
     v = ev.get("verif") or {}
@@ -286,7 +299,8 @@ def last_failure(state: dict[str, Any]) -> dict[str, Any] | None:
         return None
     h = hist[found]
     nxt = hist[found + 1]["n"] if found + 1 < len(hist) else None
-    return {"stage": h["n"], "stage_name": h.get("stage"), "visit": h.get("visit"), "fails": list(h.get("fails") or []), "cause": h.get("cause"),
+    repaired = any(x["n"] == h["n"] and x.get("passed") and x.get("gated", True) for x in hist[found + 1:])
+    return {"repaired": repaired, "stage": h["n"], "stage_name": h.get("stage"), "visit": h.get("visit"), "fails": list(h.get("fails") or []), "cause": h.get("cause"),
             "routed_to": h.get("routed_to") or ({"stage": nxt} if nxt is not None and nxt != h["n"] else None)}
 
 
@@ -323,6 +337,8 @@ def stop_diagnosis(n: int, limit: int, state: dict[str, Any]) -> tuple[str, dict
         gates = [str(g) for g in (state.get("fail_gates") or [])[:4]] or [str(f)[:90] for f in (state.get("fails") or [])[:2]]
     elif not gates:
         gates = [str(f)[:90] for f in (state.get("fails") or [])[:2]]
+    stale = bool(lf and lf.get("repaired") and visit_cost.on("FDA_STOP_OPEN_ONLY")
+                 and not [f for f in (state.get("fails") or []) if f != "reviewer asked for changes"])
     ff = ((ev.get("simulate") or {}).get("first_failure")) or {} if own2 else {}
     assertion = ""
     if ff:
@@ -345,6 +361,11 @@ def stop_diagnosis(n: int, limit: int, state: dict[str, Any]) -> tuple[str, dict
                                    if lf else None),
               **({"ledger": state["ledger"]} if state.get("ledger") else {})}
     why = f"stage {n} visited more than {limit} times; last failing gate: {', '.join(gates) or 'none recorded'}"
+    if stale:                                            # brief 395: a gate that has since passed is not the reason the run stops
+        why = (f"stage {n} visited more than {limit} times; no gate is failing now: the last failure (stage {lf['stage']} {lf.get('stage_name') or ''}) passed on a "
+               "later visit, so the visits were used by the routes back").replace("  ", " ")
+        return why, {**detail, "gates": [], "failing_line": None, "roles": [], "last_failing_assertion": None, "same_signature_visits": None,
+                     "last_fails": [], "last_failed_gate": None, "since_passed": {"stage": lf["stage"], "visit": lf.get("visit"), "fails": lf["fails"][:4]}}
     if not own2 and fails_now and gates and fails_now[0][:90] not in "".join(gates):
         why += f" (failing line: {fails_now[0][:160]})"        # brief 317: the gate's own line, for a gate name alone does not say what failed
     if lf and lf["stage"] != n:                          # the failed stage is not the refused one: say which stage failed and where it sent the run
