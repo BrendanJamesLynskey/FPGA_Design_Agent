@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -21,6 +22,26 @@ QUESTIONS = [
     {"question": "Which way round are the push buttons: pressed reads 1 or 0?", "default": "pressed reads 1", "reason": "the push buttons of this board drive 1 when pressed"},
 ]
 SKIP = {"__pycache__", "build", ".pytest_cache"}
+
+
+NOTE = """# Architecture
+
+Stand-in rehearsal: the donor design's structure. See architecture.yaml and rtl/.
+
+## Block diagram
+
+```
+buttons -> debounce -> counter -> LEDs, seven-segment scan
+```
+
+## Clock plan
+
+One clock, the board oscillator.
+
+## Pin list
+
+As in design.xdc.
+"""
 
 
 def failed(res) -> bool:
@@ -52,7 +73,8 @@ def specification(donor: Path, design: Path) -> str:
     if not d or "resolved_questions" not in d:
         d = yaml.safe_load((donor / "spec.yaml").read_text())
         d.pop("resolved_questions", None)
-        d["open_questions"] = QUESTIONS
+        n = int(os.environ.get("STANDIN_QUESTIONS") or 0)          # a longer interview, for the rehearsal with slots held
+        d["open_questions"] = [{**QUESTIONS[0], "question": f"Point {i + 1}: {QUESTIONS[0]['question']}"} for i in range(n)] or QUESTIONS
     try:
         ids = [e["id"] for e in json.loads((design / "build" / "trace" / "customer_ledger.json").read_text())["entries"]]
     except (OSError, ValueError, KeyError, TypeError):
@@ -79,10 +101,17 @@ async def run_tools(mcp_file: Path, donor: Path) -> tuple[list[str], int]:
             for rel, text in donor_files(donor):
                 if rel == "spec.yaml":
                     text = specification(donor, design)
+                text = text.replace(f"designs/{donor.name}/", f"{design.relative_to(donor.parents[1]).as_posix()}/") if design.is_relative_to(donor.parents[1]) else text
                 got = await s.call_tool("write_file", {"path": rel, "content": text})
                 calls += 1
                 if not failed(got) and "refused" not in "".join(getattr(c, "text", "") for c in got.content)[:80].lower():
                     written.append(rel)
+            design_has = {rel for rel, _ in donor_files(donor)}
+            if "ARCHITECTURE.md" not in design_has:       # stage 1 asks for a note; a donor made before it has none
+                got = await s.call_tool("write_file", {"path": "ARCHITECTURE.md", "content": NOTE})
+                calls += 1
+                if not failed(got):
+                    written.append("ARCHITECTURE.md")
     return written, calls
 
 
@@ -92,7 +121,7 @@ def main(argv: list[str]) -> int:
         donor = Path(argv[argv.index("--donor") + 1]).resolve()
         d.mkdir(parents=True, exist_ok=True)
         f = d / "claude"
-        f.write_text(f'#!/bin/sh\nexec "{sys.executable}" "{Path(__file__).resolve()}" --donor "{donor}" "$@"\n')
+        f.write_text(f'#!/bin/sh\nexport STANDIN_QUESTIONS="{argv[argv.index("--questions") + 1] if "--questions" in argv else 0}"\nexec "{sys.executable}" "{Path(__file__).resolve()}" --donor "{donor}" "$@"\n')
         f.chmod(0o755)
         print(f)
         return 0

@@ -540,7 +540,15 @@
         questionHint(p) ? h("p", { class: "mute" }, questionHint(p)) : null,
         h("dl", null, h("dt", null, "proposed answer"), h("dd", null, p.default || "(none: you must write one)"), p.why ? [h("dt", null, "why it asks"), h("dd", null, p.why)] : null),
         inp, h("div", { class: "toolbar mt" }, useBtn, sendBtn), out,
-        h("p", { class: "mute" }, "Nothing is running while it waits, so no time or budget is used up. You can leave and come back.")));
+        h("p", { class: "mute" }, "Nothing is running while it waits, so no time or budget is used up, and answering never waits for a machine slot. There may be a dozen or more questions, one at a time; the build takes a slot once they are settled. You can leave and come back.")));
+    }
+    if (s.pending && s.pending.kind === "paused") {
+      var cout = h("div", { "aria-live": "polite" });
+      add(ask, h("div", { class: "banner", id: "paused" }, h("p", { class: "flush" }, h("strong", null, s.pending.stage === 0 ? "Your questions are settled; the build has not started" : "Paused after stage " + s.pending.stage)),
+        h("p", null, "It normally starts by itself. If it is not in the queue above (the Navigator was restarted, or you paused it), press the button."),
+        h("button", { type: "button", id: "carry-on", on: { click: function () {
+          post("/api/run/answer", { id: s.id, answer: "resume", confirm: "answer" }).then(function (j) { cout.textContent = j.queued ? "Queued: " + holdersText(j.holders) : j.ok ? "Carrying on." : "Not started: " + (j.refused || "refused"); }, function (e) { cout.textContent = e.message; });
+        } } }, "Carry on"), cout));
     }
   }
   function questionHint(p) {
@@ -1084,7 +1092,7 @@
         post("/api/run/start", body).then(function (j) {
           go.disabled = false; out.textContent = "";
           if (j.started) { state.liveRun = null; add(out, [h("h3", { class: "flush" }, "Started"), h("p", null, "The agent now reads your request. Its questions appear on the ", h("a", { href: "#/live" }, "Live page"), ", usually within a few minutes.")]); }
-          else if (j.queued) add(out, [h("h3", { class: "flush" }, "Queued: both heavy slots are busy"), h("ul", null, j.holders.map(function (x) { return h("li", null, x.who + ". Expected to finish: " + x.until); })), h("p", null, j.note + " Cancel it on the ", h("a", { href: "#/live" }, "Live page"), ".")]);
+          else if (j.queued) add(out, [h("h3", { class: "flush" }, "Queued"), h("ul", null, j.holders.map(function (x) { return h("li", null, x.who + ". Expected to finish: " + x.until); })), h("p", null, j.note + " Cancel it on the ", h("a", { href: "#/live" }, "Live page"), ".")]);
           else add(out, h("div", { class: "banner" }, h("strong", null, "Nothing was started. "), j.refused));
         }, function (e) { go.disabled = false; out.textContent = ""; add(out, fail(e)); });
       } } }, "Start");
@@ -1099,8 +1107,8 @@
           h("div", { class: "formgrid" }, sel("Model", "own-model", models, f.model, function (v) { f.model = v; }), sel("Effort", "own-effort", o.efforts, f.effort, function (v) { f.effort = v; }),
             sel("How much checking", "own-profile", o.profiles.map(function (p) { return p.name; }), f.profile, function (v) { f.profile = v; }),
             h("label", null, "Ask me before it", h("select", { "aria-label": "Permission mode", on: { change: function () { f.permMode = this.value; } } },
-              [h("option", { value: "" }, "does anything to a board (the usual choice)")].concat(o.permissions.modes.filter(function (m) { return m.name === "ask"; }).map(function () { return h("option", { value: "ask", selected: f.permMode === "ask" }, "edits, builds or spends (more stops)"); })))),
-            h("label", null, "Budget cap (USD, at most " + o.max_usd + ")", h("input", { type: "number", min: "0.5", max: String(o.max_usd), step: "0.5", value: String(f.usd), on: { input: function () { f.usd = parseFloat(this.value); } } })))),
+              [h("option", { value: "" }, "does anything to a board (the usual choice)")].concat(o.permissions.modes.filter(function (m) { return m.name === "ask"; }).map(function () { return h("option", { value: "ask", selected: f.permMode === "ask" }, "edits, builds or spends (more stops)"); })))))),
+        h("p", { class: "mute" }, "The run uses your Claude subscription, so there is no cost cap to set: a run is limited to 300 turns and 6 hours. Questions need no machine slot; the build takes one."),
         h("p", { class: "mute" }, "Weekly usage now " + (o.usage.percent === undefined ? "unknown" : o.usage.percent + "%") + "; no run starts at " + o.usage_stop_pct + "% or above."),
         go, out]);
     }, function (e) { root.textContent = ""; add(root, [h("h1", null, "Your request"), fail(e)]); });
