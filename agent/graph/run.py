@@ -3004,6 +3004,12 @@ def node_gate(state: State) -> dict:
         return vivado_busy_fault_stop(state["stage"], state.get("visits") or {}, e.detail)
 
 
+def gate_reasons(rt: Runtime, state: State, ev: dict, fails: list[str]) -> list[dict]:
+    """The typed reasons of a failed stage-2 visit."""
+    named = judge_settle.reasons(rt, state, ev.get("simulate") or {}, fails)        # brief 396
+    return named or visit_cost.visit_reasons(fails, ev)
+
+
 def _node_gate(state: State) -> dict:
     rt, n = _rt(state), state["stage"]
     if state.get("stop"):
@@ -3409,8 +3415,7 @@ def _node_gate(state: State) -> dict:
         out["free0"], out["free0_total"] = free0, total
         if why:
             log_routing_event(rt, "clarify_visit_not_charged", why=why, free_in_a_row=free0)
-    why_typed = judge_settle.reasons(rt, state, ev.get("simulate") or {}, fails) if n == 2 and not ok else []     # brief 396
-    reasons = (why_typed or visit_cost.visit_reasons(fails, ev)) if n == 2 and not ok else []                    # briefs 395, 396
+    reasons = gate_reasons(rt, state, ev, fails) if n == 2 and not ok else []                                    # briefs 395, 396
     return {**out, "evidence": ev, "fails": [] if ok else fails, "fail_gates": [] if ok else fail_gates, "fail_stage": n, "detail": "\n".join(detail), "reasons": reasons}
 
 
