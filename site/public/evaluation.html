@@ -782,6 +782,8 @@ ol.parts > li { margin-bottom: .3em; }
 .sepfig.concfig .lay-w svg, .sepfig.concfig .lay-n svg { max-width: 400px; }
 
 /* brief 347: the "Where we stand" rows on the home page */
+.judgement h3 { margin: 14px 0 4px; font-size: 1rem; }
+.judgement ul { margin: 0 0 10px; }
 .stand { margin: 14px 0 26px; border-bottom: 1px solid var(--rule); }
 .standrow { border-top: 1px solid var(--rule); padding: 12px 0 4px; }
 .standrow h3 { margin: 0 0 4px; font-size: 1rem; }
@@ -796,7 +798,7 @@ ol.parts > li { margin-bottom: .3em; }
 <h1>How it is evaluated</h1>
 <p class="lede">Tasks used to improve an agent cannot also measure it. So a set of tasks is put aside, the method is written down and committed before any scored run, and the agent is frozen at a tag. This page explains that method in plain words.</p>
 <p><b>In short:</b> the first evaluation set aside 19 tasks the agent never saw (five have since moved to development, after it was stopped; the <a href="problems.html#held-out">problems page</a> lists them), 3 runs of each, scored by hidden tests that no language model grades. With 19 tasks a pass rate is known to about &plusmn;17.5 percentage points: enough to show a large difference between two versions of the agent, not a small one. Finer comparisons come from pairing two versions task by task.</p>
-<p>The first such evaluation froze the agent at the tag (a fixed, named version of the code) <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/releases/tag/eval-1"><code>eval-1</code></a>, with its method in <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/eval-1/docs/eval/eval1_preregistration.md">the pre-registration</a>. <strong>It was stopped before analysis</strong> (<a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/eval/eval1_preregistration.md">the note added when it stopped</a>). The next, the baseline, uses the same method on a larger benchmark.</p>
+<p>The first such evaluation froze the agent at the tag (a fixed, named version of the code) <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/releases/tag/eval-1"><code>eval-1</code></a>, with its method in <a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/eval-1/docs/eval/eval1_preregistration.md">the pre-registration</a>. <strong>It was stopped before analysis</strong> (<a href="https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/docs/eval/eval1_preregistration.md">the note added when it stopped</a>). The next one will use tasks of the first benchmark that are still held out, by the same method. It has not been run. In December a fixed set of development tasks and pilot designs was measured instead; that is <a href="results.html#set333">on the Results page</a>, and it is not a held-out score.</p>
 
 <h2>The method</h2>
 <p>19 tasks were drawn by a fixed random seed, before any agent run, from the first benchmark and the course tier, and the agent was never to see them: not their text, tests or reference designs. Their files are frozen with checksums, and a check must find no mismatch before the first run. Everything labelled "development" elsewhere on this site comes from the other tasks.</p>
