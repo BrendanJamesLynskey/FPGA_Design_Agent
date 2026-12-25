@@ -150,6 +150,9 @@ def generic_args(generics: dict[str, object] | None) -> list[str]:
 # --- lint ------------------------------------------------------------------------------------------------------------
 
 def _run(argv: list[str], cwd: Path, timeout: int = 300) -> subprocess.CompletedProcess:
+    import sys as _sys                       # run as a script, the repository is not on the path
+    if (_repo := __file__.rsplit("/flow/", 1)[0]) not in _sys.path:
+        _sys.path.append(_repo)
     from agent.core import seal
     return seal.run(argv, write=[cwd, *seal.scratch_in(" ".join(map(str, argv)))], read=seal.named_in(" ".join(map(str, argv))), cwd=cwd, capture_output=True, text=True, errors="replace", timeout=timeout)
 

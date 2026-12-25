@@ -2,6 +2,7 @@
 on this machine. Each one is started through ``seal_exec.py``, which applies the Landlock allow-list of ``tools/sealed_run`` to itself and then
 becomes the program, so the program and all its children can open only:
 
+* list, and no more: the repository's top folder, so that Python can import from it (names are visible, contents are not);
 * read and run: the system's program folders, the user's tool installs, the tool paths the person configured, and the repository's code folders
   (not its ``.env``, ``runs/``, ``benchmark/`` or anything else of the home folder);
 * read and write: the run's design folder, the repository's ``build/`` scratch, a private temporary folder and the vendor's settings folder.
@@ -114,7 +115,8 @@ def domain(write: list[Path | str], argv: list[str], env: dict[str, str], root: 
                      *[env[k] for k in ("FDA_SOC_CACHE", "FDA_SIM_BUILD_ROOT", "FDA_CALL_HINTS") if env.get(k)],
                      home / "Claude_sandbox" / "_handoff" / "fpga_agent" / "resources" / "call_hints.jsonl",
                      *_paths(os.environ.get("FDA_SEAL_RW"))]
-    return {"ro": [str(p) for p in ro], "rw": [str(p) for p in rw]}
+    # the repository's top folder itself may be listed (Python imports from it), never read
+    return {"ro": [str(p) for p in ro], "rw": [str(p) for p in rw], "list": [str(r) for r in roots]}
 
 
 def _git_dirs(root: Path) -> list[Path]:
@@ -157,14 +159,26 @@ def run(argv: list[str], *, write: list[Path | str], read: list[Path | str] = ()
     argv[0] = resolve_tool(argv[0], env)                     # a missing tool is still reported as missing
     if os.sep in argv[0] and not os.path.exists(argv[0]):
         raise FileNotFoundError(argv[0])
+    # a helper in this process hands a tool scratch files it made itself, and some tools reread them by paths no command names (GHDL's work
+    # library names its sources). So these starts may also read the system temporary folder, unless something protected lies under it
+    tmp = Path(tempfile.gettempdir()).resolve()
+    if not any(tmp in Path(os.path.realpath(p)).parents for p in (Path.home(), ROOT, root)):
+        read = [*read, tmp]
     with wrapped(argv, env, [*write, *sorted(_DESIGNS)], root, read) as (a, e):
         return subprocess.run(a, env=e, **kw)
 
 
+def _words(text: str) -> list[str]:
+    """The words of a command line or tool script that may be paths: quotes and punctuation off, and ``--workdir=/x`` or ``-I/x`` read as ``/x``."""
+    out = []
+    for w in (w.strip("'\"{};") for w in text.split()):
+        out.append(w[w.index("/"):] if w.startswith("-") and "/" in w else w)
+    return out
+
+
 def named_in(text: str) -> list[str]:
     """The existing files and folders a command line or tool script names by path, to grant for reading (a yosys script lists its sources)."""
-    words = [w.strip("'\"{};") for w in text.split()]
-    return [w for w in words if os.path.isabs(w) and os.path.exists(w) and _safe_tool_dir(w, [Path.home() / ".ssh", ROOT / ".env"])]
+    return [w for w in _words(text) if os.path.isabs(w) and os.path.exists(w) and _safe_tool_dir(w, [Path.home() / ".ssh", ROOT / ".env"])]
 
 
 def scratch_in(text: str) -> list[str]:
@@ -172,7 +186,7 @@ def scratch_in(text: str) -> list[str]:
     tool must write (its output files do not exist yet, so the folder is granted)."""
     tmp = Path(tempfile.gettempdir()).resolve()
     out = []
-    for w in (w.strip("'\"{};") for w in text.split()):
+    for w in _words(text):
         if os.path.isabs(w):
             p = Path(w)
             d = p if p.is_dir() else p.parent

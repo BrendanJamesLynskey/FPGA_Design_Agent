@@ -39,7 +39,8 @@ It cannot open the rest of your home folder, `.env`, `runs/` of other runs or th
 What it does **not** cover, so do not read it as more:
 
 - A daemon reached over a socket (docker, the user's systemd manager) can start a process outside the seal.
-- `stat` still works on any path, so a program can learn that a file exists.
+- `stat` still works on any path, so a program can learn that a file exists, and names under the repository folder can be listed (Python needs that to import from it).
+- A tool the harness starts itself (checks, standards, proofs, VHDL elaboration) may also read the system temporary folder, where the harness puts its scratch files.
 - `flow/mutate.py` is not sealed (it takes the machine's lock and starts containers; with `FDA_ALLOW_HOST_SANDBOX=1` its model-written benches run on the host).
 - The firmware compiler runs in its container; with `FDA_FW_HOST=1` it runs on the host, unsealed. `flow/softcpu/synth.py` is not sealed.
 - The scorer that `python -m agent example` and the repro tools run reads the benchmark folders, so it is not sealed although it simulates the model's RTL.

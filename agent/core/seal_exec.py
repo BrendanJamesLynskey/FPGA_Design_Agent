@@ -18,7 +18,7 @@ def main() -> None:
         spec = importlib.util.spec_from_file_location("_fda_landlock", f)
         landlock = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(landlock)
-        landlock.restrict(plan["ro"], plan["rw"])
+        landlock.restrict(plan["ro"], plan["rw"], plan.get("list", ()))
     except Exception as e:                                      # noqa: BLE001
         sys.stderr.write(f"seal: could not restrict this process, so nothing was run: {type(e).__name__}: {e}\n")
         raise SystemExit(126) from None

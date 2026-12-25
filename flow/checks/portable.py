@@ -557,6 +557,9 @@ def _yosys(script: str, cwd: Path, timeout: int) -> tuple[int, str]:
     t = elab.find_tool()
     assert t
     try:
+        import sys as _sys                       # run as a script, the repository is not on the path
+        if (_repo := __file__.rsplit("/flow/", 1)[0]) not in _sys.path:
+            _sys.path.append(_repo)
         from agent.core import seal
         r = seal.run([t[0], "-q", "-p", script], write=[cwd, *seal.scratch_in(script)], read=seal.named_in(script), cwd=cwd, capture_output=True, text=True, timeout=timeout, env=t[1])
     except subprocess.TimeoutExpired:

@@ -46,6 +46,9 @@ def run(design: Path, dcp: Path, out_json: Path, scope_gb: int = 6, timeout: int
         raw.unlink()
     cmd = ["systemd-run", "--user", "--scope", "-q", f"-p", f"MemoryMax={scope_gb}G", "nice", "-n", "15", VIVADO, "-mode", "batch",
            "-nojournal", "-nolog", "-source", str(TCL), "-tclargs", str(Path(dcp).resolve()), str(tsv), str(raw)]
+    import sys as _sys                       # run as a script, the repository is not on the path
+    if (_repo := __file__.rsplit("/flow/", 1)[0]) not in _sys.path:
+        _sys.path.append(_repo)
     from agent.core import seal
     p = seal.run(cmd, write=[work], read=[design, Path(dcp).parent], cwd=work, capture_output=True, text=True, timeout=timeout)
     if not raw.is_file():

@@ -116,6 +116,16 @@ def test_every_file_that_starts_a_program_is_classed():
         assert "seal" in found[f] or f in ("agent/core/seal.py", "agent/core/runner.py"), f
 
 
+@needs_landlock
+def test_python_imports_from_the_repository_but_reads_nothing_else_there(place):
+    design, _ = place
+    other = design.parent / "other_run.txt"                      # under the repository's runs/, beside the design
+    other.write_text("SECRET\n")
+    code = "import sys; sys.path.insert(0, sys.argv[1]); import agent, flow; print('imported'); print(open(sys.argv[2]).read())"
+    r = seal.run([sys.executable, "-c", code, str(ROOT), str(other)], write=[design], cwd=ROOT, capture_output=True, text=True, timeout=60)
+    assert "imported" in r.stdout and "SECRET" not in r.stdout and "PermissionError" in r.stderr, r.stderr
+
+
 def test_the_child_is_told_the_board_lock_is_held(tmp_path, monkeypatch):
     monkeypatch.delenv(seal.SWITCH, raising=False)
     monkeypatch.setattr(seal, "status", lambda: ("sealed", ""))
@@ -154,7 +164,7 @@ SPAWNS = {
                "flow/cdc_inject_run.py", "flow/closure_recipe_run.py", "flow/formal_mutation.py", "flow/formal_rigour.py", "flow/fresh_evidence.py",
                "flow/gate_replay.py", "flow/inspect_build.py", "flow/ipchar.py", "flow/ipgen/harness.py", "flow/lean_tier.py", "flow/managed_import.py",
                "flow/managed_placed.py", "flow/managed_rtl_import.py", "flow/mutation_equiv.py", "flow/mutation_score.py", "flow/mutation_targets.py",
-               "flow/net/faults.py", "flow/net/sim.py", "flow/oss_compare/netlist.py", "flow/oss_compare/run.py", "flow/portability.py",
+               "flow/net/faults.py", "flow/net/sim.py", "flow/oss_compare/netlist.py", "flow/oss_compare/run.py", "flow/portability.py", "flow/reuse.py",
                "flow/tournament.py", "flow/verif_lib/conservation_demo.py", "flow/yosys_depth.py"),
     # NOT sealed, stated in docs/effects.md
     "gap": ("agent/repro/runner.py", "flow/mutate.py", "flow/softcpu/agent.py", "flow/softcpu/firmware.py", "flow/softcpu/synth.py"),

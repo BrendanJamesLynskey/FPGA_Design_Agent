@@ -1467,6 +1467,9 @@ class Check:
                 vl, why = None, str(e)
         elif vl:
             with tempfile.TemporaryDirectory() as td:
+                import sys as _sys                       # run as a script, the repository is not on the path
+                if (_repo := __file__.rsplit("/flow/", 1)[0]) not in _sys.path:
+                    _sys.path.append(_repo)
                 from agent.core import seal           # brief 395: reads the design's HDL, so it runs sealed
                 p = seal.run([vl, "--cc", "--Wall", "-Wno-fatal", "--Mdir", td, "--top-module", top, *srcs], write=[td], read=[self.design],
                                    capture_output=True, text=True, env=self._env(), cwd=self.root, errors="replace")
@@ -1494,6 +1497,9 @@ class Check:
         with tempfile.TemporaryDirectory() as td:
             js = Path(td) / "d.json"
             cmd = f"read_verilog -sv {' '.join(srcs)}; hierarchy -top {top}; proc; check; write_json {js}"
+            import sys as _sys                       # run as a script, the repository is not on the path
+            if (_repo := __file__.rsplit("/flow/", 1)[0]) not in _sys.path:
+                _sys.path.append(_repo)
             from agent.core import seal
             p = seal.run([ys, "-q", "-p", cmd], write=[td], read=[self.design], capture_output=True, text=True, env=self._env(), cwd=self.root,
                                errors="replace")
