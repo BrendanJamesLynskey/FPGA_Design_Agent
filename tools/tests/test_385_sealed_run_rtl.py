@@ -17,6 +17,7 @@ import pytest
 
 pytest.importorskip("cocotb")
 from tools.sealed_run import grade, landlock, runner  # noqa: E402
+from tools.tests.test_385_sealed_run import _rounds  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 if shutil.which("iverilog") is None:
@@ -108,7 +109,7 @@ def test_rehearsal_on_a_public_task(tmp_path, design, want):
     assert runner.main(["run", "--repo", str(ROOT), "--tree", str(tree), "--task", str(task), "--name", name, "--repeat", "1",
                         "--out", str(tmp_path / "out"), "--work", str(tmp_path / "work"), "--grader-root", str(grading),
                         "--grader-shell", str(shell), "--grade-timeout", "900", "--prompts-dir", os.environ["FDA_PROMPTS_DIR"],
-                        "--module", "pytest", "--", "zz_standin/test_standin.py", "-q", "-p", "no:cacheprovider"]) == 0
+                        "--module", "pytest", *_rounds(tmp_path), "--", "zz_standin/test_standin.py", "-q", "-p", "no:cacheprovider"]) == 0
     rec_dir = tmp_path / "out" / f"{name}_r1"
     rec = json.loads((rec_dir / "run_record.json").read_text())
     assert rec["agent_exit"] == 0, (rec_dir / "agent.log").read_text()[-3000:]

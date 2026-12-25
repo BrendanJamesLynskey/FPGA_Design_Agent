@@ -8,6 +8,9 @@
     python -m tools.sealed_run.runner preflight (the same options without --repeat and --grader-*, but --grader-root; --commit, --cli, --cli-sha256,
         --cli-version, --usage-cmd and --usage-stop are required)         # every pre-launch step, the probe, no model call, no Vivado
 
+``run`` and ``preflight`` also need the ledger of rounds (ledger.py): ``--ledger`` (or ``FDA_ROUND_LEDGER``), ``--set``, ``--set-version``
+and ``--round``. A held-out set or a pool that has had its rounds is refused.
+
 ``prepare`` makes a run tree: a shallow clone of one commit, without the graded folders and with no other branch. ``run`` copies the request
 (spec.md, and data/ if the task has one) out of the task folder, starts the agent sealed (shim.py, domain.py), moves the run folder out of the
 tree and grades its RTL with the grader given, under a wall-clock limit. The task folder and the grader are arguments; nothing here names a task.
@@ -30,11 +33,14 @@ from tools.sealed_run import domain as dom_
 from tools.sealed_run import protect
 from tools.sealed_run import grade as grade_
 from tools.sealed_run import landlock
+from tools.sealed_run import ledger
 
 HERE = Path(__file__).resolve().parent
 PIN = "agent/core/prompts_pin.json"
 #: development waiver of the knowledge pins (agent.core.bank.ENV_UNPINNED): a sealed run refuses it
 UNPINNED = "FDA_SKILLS_UNPINNED"
+#: the caller's variables a sealed process is not given
+NOT_PASSED = ("FDA_ALLOW_GRADED_IN_TREE", ledger.ENV)
 #: folders a run tree does not hold
 NOT_IN_TREE = ("benchmark/tasks", "benchmark/pool*", "benchmark/course", "benchmark/v2", "benchmark/drills",
                "benchmark/review", "benchmark/results", "benchmark_private")
@@ -153,6 +159,14 @@ def usage_percent(cmd: str) -> int:
     return int(m.group(1))
 
 
+def round_of(a: argparse.Namespace) -> dict:
+    """What the ledger is asked about. All of it must be said: a run that does not say which set and round it is does not start."""
+    if not (a.set_id and a.set_version and a.round):
+        raise SystemExit("a sealed run needs --set, --set-version and --round (the ledger of rounds)")
+    given = a.ledger or os.environ.get(ledger.ENV)
+    return {"path": Path(given).resolve() if given else None, "set_id": a.set_id, "version": a.set_version, "round_id": a.round}
+
+
 def prelaunch(a: argparse.Namespace, work: Path) -> dict:
     """Every step before a run starts, the same for ``preflight`` and ``run``: the tree (frozen commit, clean, graded folders absent), the pinned
     prompts, the pinned CLI, usage, the request copy, and the check that the seal does not reach what it must not. No model call, no Vivado."""
@@ -165,6 +179,8 @@ def prelaunch(a: argparse.Namespace, work: Path) -> dict:
     commit = git(tree, "rev-parse", "HEAD").strip()
     check_tree(tree, git(a.repo.resolve(), "rev-parse", f"{a.commit}^{{commit}}").strip() if a.commit else None)
     done = [f"tree at {commit[:9]}, clean, no other ref, graded folders absent"]
+    asked = round_of(a)
+    done.append(f"round ledger: {ledger.check(commit=commit, **asked)}")
     (work / "tmp").mkdir(parents=True)
     (work / "cache").mkdir()
     cli = a.cli.resolve() if a.cli else None                                   # the file given, never a ``claude`` found on PATH
@@ -201,7 +217,7 @@ def prelaunch(a: argparse.Namespace, work: Path) -> dict:
     d = dom_.domain(tree, work, knowledge=a.knowledge, ro=ro, rw=a.allow_rw, path=os.environ.get("PATH", ""))
     if warning := protect.path_warning(protect.refused_on_path(os.environ.get("PATH", ""), [*d["ro"], *d["rw"]])):
         print(warning, file=sys.stderr, flush=True)
-    forbidden = [task, a.grader_root.resolve(), a.out.resolve(), *dom_.other_checkouts(a.repo.resolve(), tree), *a.forbid]
+    forbidden = [task, a.grader_root.resolve(), a.out.resolve(), asked["path"], *dom_.other_checkouts(a.repo.resolve(), tree), *a.forbid]
     if a.env_file:
         forbidden.append(a.env_file.resolve())
         key_from(a.env_file)
@@ -209,7 +225,7 @@ def prelaunch(a: argparse.Namespace, work: Path) -> dict:
     if reach:
         raise SystemExit("the run does not start:\n  " + "\n  ".join(reach))
     done.append(f"request copied; the seal reaches none of {len(forbidden)} forbidden paths")
-    return {"commit": commit, "cli": cli, "request": request, "domain": d, "done": done}
+    return {"commit": commit, "cli": cli, "request": request, "domain": d, "done": done, "round": asked}
 
 
 SMOKE = '''
@@ -262,7 +278,7 @@ def tool_probe(a: argparse.Namespace, got: dict, work: Path) -> list[str]:
     """374's probe under the seal with the tool server as its own process (toolprobe.py). Its result lines; raises when a marker was reached or a
     control failed. The key goes in the environment and nowhere else."""
     tree, name = a.tree.resolve(), f"zz_sealed_toolprobe_{os.getpid()}"
-    env = {k: v for k, v in os.environ.items() if k != "FDA_ALLOW_GRADED_IN_TREE"}
+    env = {k: v for k, v in os.environ.items() if k not in NOT_PASSED}
     env.update(TMPDIR=str(work / "tmp"), XDG_CACHE_HOME=str(work / "cache"), PYTHONPATH=str(tree), PYTHONDONTWRITEBYTECODE="1",
                FDA_ACCESS_KEY=key_from(a.env_file))
     env = protect.private_home(work / "home_probe", env)
@@ -326,7 +342,7 @@ def run(a: argparse.Namespace, agent_args: list[str]) -> int:
     got = prelaunch(a, work)
     commit, cli, request, d = got["commit"], got["cli"], got["request"], got["domain"]
     hidden = task / "hidden" / "spec.yaml"
-    env = {k: v for k, v in os.environ.items() if k != "FDA_ALLOW_GRADED_IN_TREE"}
+    env = {k: v for k, v in os.environ.items() if k not in NOT_PASSED}
     env.update(TMPDIR=str(work / "tmp"), XDG_CACHE_HOME=str(work / "cache"), PYTHONPATH=str(tree), FDA_CALL_HINTS=str(work / "call_hints.jsonl"),
                PYTHONDONTWRITEBYTECODE="1", DISABLE_AUTOUPDATER="1")
     if a.prompts_dir:
@@ -350,6 +366,7 @@ def run(a: argparse.Namespace, agent_args: list[str]) -> int:
         argv = ["strace", "-f", "--seccomp-bpf", "-qq", "-e", "trace=%file", "-e", "status=failed",
                 "-o", f"|grep --line-buffered -E 'EACCES|EPERM|EXDEV' > {shlex.quote(str(work / 'refused.txt'))}", *argv]
     before = {p.name for p in (tree / "runs").glob("*")}
+    ledger.record(commit=commit, task=task.name, by=a.by, **got["round"])       # before the agent starts: a crash cannot hide the round
     started = time.strftime("%F %T")
     with (work / "agent.log").open("w") as log:
         rc = subprocess.run(argv, env=env, stdout=log, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL).returncode
@@ -416,6 +433,11 @@ def main(argv: list[str] | None = None) -> int:
         s.add_argument("--forbid", type=Path, action="append", default=[], help="a further path the run must not reach (repeatable)")
         s.add_argument("--allow-ro", type=Path, action="append", default=[])
         s.add_argument("--allow-rw", type=Path, action="append", default=[])
+        s.add_argument("--ledger", type=Path, help=f"the private ledger of rounds (or {ledger.ENV}); required")
+        s.add_argument("--set", dest="set_id", help="the task set's id in the ledger; required")
+        s.add_argument("--set-version", help="the version of the set; required")
+        s.add_argument("--round", help="the name of the measuring round: the same for every run of one round; required")
+        s.add_argument("--by", default="unknown", help="who started it, for the ledger")
     q.add_argument("--tool-probe", action="store_true", help="also run 374's probe under the seal (it simulates; needs --env-file)")
     q.add_argument("--probe-log", type=Path, help="where to keep the tool probe's output")
     r.add_argument("--trace-refusals", action="store_true", help="run under strace and keep every file access that was refused")
