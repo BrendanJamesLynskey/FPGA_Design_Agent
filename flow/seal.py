@@ -35,8 +35,8 @@ from typing import Any, Iterator
 try:
     from tools.sealed_run import landlock, protect
 except ImportError:
-    if not os.environ.get("FDA_IN_SANDBOX"):      # on the host its absence is a fault, never a start without the seal
-        raise
+    if not (os.environ.get("FDA_IN_SANDBOX") == "1" and Path("/.dockerenv").is_file()):       # as flow/standards_check.py asks
+        raise                                     # on the host its absence is a fault, never a start without the seal
     landlock = protect = None                     # the container mounts flow/ and not tools/: it is the boundary there (agent.core.runner)
 
 SWITCH = "FDA_SEAL_HOST_TOOLS"

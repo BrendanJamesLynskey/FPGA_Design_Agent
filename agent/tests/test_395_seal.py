@@ -194,11 +194,19 @@ if __name__ == "__main__":
 
 
 def test_in_the_container_which_has_no_tools_folder_the_flow_scripts_still_start(tmp_path):
-    """The sandbox mounts flow/ and not tools/ (agent.core.runner). On the host the same absence is still an error."""
+    """The sandbox mounts flow/ and not tools/ (agent.core.runner). On the host the same absence is still an error, the variable or not."""
     shutil.copytree(ROOT / "flow", tmp_path / "flow", ignore=shutil.ignore_patterns("tests", "__pycache__"))
-    code = f"from flow import seal; raise SystemExit(seal.run(['/bin/true'], write=[{str(tmp_path)!r}]).returncode)"
     env = {"PATH": "/usr/bin:/bin", "PYTHONPATH": str(tmp_path), "PYTHONDONTWRITEBYTECODE": "1"}
-    got = {boxed: subprocess.run([sys.executable, "-S", "-c", code], cwd=tmp_path, env={**env, **({"FDA_IN_SANDBOX": "1"} if boxed else {})},
-                                 capture_output=True, text=True, timeout=60) for boxed in (True, False)}
-    assert got[True].returncode == 0, got[True].stderr[-800:]
-    assert got[False].returncode != 0 and "No module named 'tools'" in got[False].stderr
+
+    def start(variable: str | None, marker: bool):
+        code = ("import pathlib; real = pathlib.Path.is_file; "
+                f"pathlib.Path.is_file = lambda p: {marker} if str(p) == '/.dockerenv' else real(p); "
+                f"from flow import seal; raise SystemExit(seal.run(['/bin/true'], write=[{str(tmp_path)!r}]).returncode)")
+        return subprocess.run([sys.executable, "-S", "-c", code], cwd=tmp_path, env={**env, **({"FDA_IN_SANDBOX": variable} if variable else {})},
+                              capture_output=True, text=True, timeout=60)
+
+    inside = start("1", True)
+    assert inside.returncode == 0, inside.stderr[-800:]
+    for variable, marker in (("1", False), ("0", True), (None, True), (None, False)):
+        host = start(variable, marker)
+        assert host.returncode != 0 and "No module named 'tools'" in host.stderr, (variable, marker)
