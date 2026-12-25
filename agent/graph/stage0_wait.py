@@ -30,18 +30,20 @@ def only_fresh(fails: Iterable[str], seen: set[str]) -> bool:
     return bool(fails) and bool(seen) and all(ids and not ids & seen for ids in (set(_ID.findall(x)) for x in fails))
 
 
-def charge(cfg: Any, visits: dict, free_in_a_row: int, *, fails: Iterable[str], seen: set[str], stopped: bool) -> tuple[dict, int, str]:
-    """``(visits, free visits in a row, why this one is not charged or "")`` after a clarify gate. ``stopped``: the run stops to wait for answers."""
+def charge(cfg: Any, free_total: int, free_in_a_row: int, *, fails: Iterable[str], seen: set[str], stopped: bool) -> tuple[int, int, str]:
+    """``(uncharged visits of stage 0, in a row, why this one is not charged or "")`` after a clarify gate. ``stopped``: the run stops to wait
+    for answers. The visit keeps its number (records and pages are keyed by it); the limit counts :func:`charged`."""
     if not switches.on(cfg, "answers_free"):
-        return visits, 0, ""
+        return free_total, 0, ""
     if stopped:
         why = WAITING
     elif only_fresh(fails, seen) and free_in_a_row < MAX_FREE_IN_A_ROW:
         why = "only answers given at this visit's end are still to be recorded"
     else:
-        return visits, 0, ""
-    out = dict(visits)
-    out["0"] = out.get("0", 1) - 1
-    if out["0"] <= 0:
-        out.pop("0", None)
-    return out, free_in_a_row + 1, why
+        return free_total, 0, ""
+    return free_total + 1, free_in_a_row + 1, why
+
+
+def charged(stage: int, visits: int, free_total: int) -> int:
+    """The visits of ``stage`` that count against its limit."""
+    return visits - free_total if stage == 0 else visits

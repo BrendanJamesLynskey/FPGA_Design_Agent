@@ -115,18 +115,18 @@ def test_port_named_by_a_statement_exists_in_the_elaborated_design(tmp_path, por
 # --- item 3: waiting for answers is not a failed visit ---------------------------------------------------------------
 def test_visit_that_only_waits_on_fresh_answers_is_not_charged():
     lines = ["customer requirement CUST-07 has no spec requirement and is not declined"]
-    visits, free, why = stage0_wait.charge(CFG, {"0": 2}, 0, fails=lines, seen={"CUST-01"}, stopped=False)
-    assert visits == {"0": 1} and free == 1 and why
+    total, free, why = stage0_wait.charge(CFG, 0, 0, fails=lines, seen={"CUST-01"}, stopped=False)
+    assert (total, free) == (1, 1) and why and stage0_wait.charged(0, 2, total) == 1 and stage0_wait.charged(2, 2, total) == 2
     # twin: a fault in a statement the Clarifier was shown is charged, so is any other failing line
     for fails in (["customer requirement CUST-01 has no spec requirement and is not declined"], lines + ["REQ-3 is compound"], []):
-        assert stage0_wait.charge(CFG, {"0": 2}, 0, fails=fails, seen={"CUST-01"}, stopped=False) == ({"0": 2}, 0, "")
+        assert stage0_wait.charge(CFG, 0, 0, fails=fails, seen={"CUST-01"}, stopped=False) == (0, 0, "")
     # and it does not run for ever
-    assert stage0_wait.charge(CFG, {"0": 2}, stage0_wait.MAX_FREE_IN_A_ROW, fails=lines, seen={"CUST-01"}, stopped=False)[2] == ""
-    assert stage0_wait.charge(SimpleNamespace(checks_off=("answers_free",)), {"0": 2}, 0, fails=lines, seen={"CUST-01"}, stopped=False)[2] == ""
+    assert stage0_wait.charge(CFG, 2, stage0_wait.MAX_FREE_IN_A_ROW, fails=lines, seen={"CUST-01"}, stopped=False)[2] == ""
+    assert stage0_wait.charge(SimpleNamespace(checks_off=("answers_free",)), 0, 0, fails=lines, seen={"CUST-01"}, stopped=False)[2] == ""
 
 
 def test_a_run_that_stops_for_an_answer_is_not_charged():
-    assert stage0_wait.charge(CFG, {"0": 1}, 0, fails=["x"], seen=set(), stopped=True) == ({}, 1, stage0_wait.WAITING)
+    assert stage0_wait.charge(CFG, 0, 0, fails=["x"], seen=set(), stopped=True) == (1, 1, stage0_wait.WAITING)
 
 
 # --- item 4 and amendment 1.1: the requirements record ----------------------------------------------------------------

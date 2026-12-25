@@ -118,6 +118,7 @@ class State(TypedDict, total=False):
     spec_return: dict     # brief 229: the last spec return (action, gap id, rewind target); the full record is build/requirements/spec_returns.json
     svc_rounds: int       # brief 261: stage-2 visits whose failures were sent back to the Verifier as test faults (given RTL; a cap keeps it from looping)
     free0: int           # brief 396: clarify visits in a row that were not charged (agent.graph.stage0_wait)
+    free0_total: int     # brief 396: and all of them since stage 0 last started from zero
     loopback: dict        # closure-loop hook: the joint closure plan needs the spec or architecture changed (closure_plan.reentry)
 
 
@@ -1781,7 +1782,7 @@ def node_work(state: State) -> dict:
     visits = dict(state.get("visits") or {})
     visits[str(n)] = visits.get(str(n), 0) + 1
     limit = entry_limit(n, rt.cfg.run_limits, entered_by_route(state, n))      # brief 329 (C): stage 2's last visit is for a cause another stage sends back
-    if visits[str(n)] > limit:
+    if stage0_wait.charged(n, visits[str(n)], int(state.get("free0_total") or 0)) > limit:
         why, detail = stop_diagnosis(n, limit, state)         # brief 82P6 (P3): say which gate, which role, which assertion
         return {"visits": visits, "stop": why, "stop_detail": detail}
     rt.route_reasons = None
@@ -3363,11 +3364,10 @@ def _node_gate(state: State) -> dict:
             log_routing_event(rt, "repair_record_written", id=rec["id"], gate=rec["trigger"]["gate"], finding_id=rec["trigger"]["finding_id"],
                               signature_class=rec["trigger"]["signature_class"], files=rec["fix"]["files"][:6])
     if n == 0:                                   # brief 396: waiting for answers is not a failed visit
-        visits, free0, why = stage0_wait.charge(rt.cfg, dict(state.get("visits") or {}), int(state.get("free0") or 0), fails=[] if ok else fails,
+        total, free0, why = stage0_wait.charge(rt.cfg, int(state.get("free0_total") or 0), int(state.get("free0") or 0), fails=[] if ok else fails,
                                                 seen=seen0, stopped=str(out.get("stop") or "").startswith("requirements:"))
-        out["free0"] = free0
+        out["free0"], out["free0_total"] = free0, total
         if why:
-            out["visits"] = visits
             log_routing_event(rt, "clarify_visit_not_charged", why=why, free_in_a_row=free0)
     return {**out, "evidence": ev, "fails": [] if ok else fails, "fail_gates": [] if ok else fail_gates, "fail_stage": n, "detail": "\n".join(detail)}
 
@@ -3826,7 +3826,7 @@ def _advance_core(rt: Runtime, n: int, state: State) -> dict:
             log_routing_event(rt, "const_id_routed_to_spec_yaml_owner", to_stage=0)       # brief 82P6
         old_v = state.get("visits") or {}
         visits = visits_after_route(old_v, n, target)               # brief 234: a loop back re-validates the stages it passes again
-        if target != n and int(visits.get(str(target), 0)) >= visit_limit(target, rt.cfg.run_limits):
+        if target != n and stage0_wait.charged(target, int(visits.get(str(target), 0)), int(state.get("free0_total") or 0)) >= visit_limit(target, rt.cfg.run_limits):
             return route_exhausted_stop(rt, n, target, cause, rows, visits, state)      # brief 317: never route to a stage with no visits left
         if visits != old_v:
             log_routing_event(rt, "route_back_fresh_visits", from_stage=n, to_stage=target,
@@ -3924,7 +3924,7 @@ def spec_return_step(rt: Runtime, n: int, state: State) -> dict | None:
         return {"stop": out.stop, "spec_return": rec}
     target = int(out.rewind_to if out.rewind_to is not None else n)
     visits = visits_after_spec_return(state.get("visits") or {}, n, target)
-    return {"stage": target, "visits": visits, "fails": [], "note": out.note, "note_role": "rtl", "owners": out.owners, "spec_return": rec, "sig": "", "repeat": 0}
+    return {**({"free0": 0, "free0_total": 0} if target == 0 else {}), "stage": target, "visits": visits, "fails": [], "note": out.note, "note_role": "rtl", "owners": out.owners, "spec_return": rec, "sig": "", "repeat": 0}
 
 
 UNRESOLVED_STOP = "unresolved: the spec-test verdict is unresolved (not a clean stop)"

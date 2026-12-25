@@ -52,14 +52,14 @@ def replay(run: Path, scratch: Path) -> dict:
             done = len(hist)
             after.append(list((v.get("interview") or {}).get("questions") or []))
             fails.append(list(hist[-1].get("fails") or []))
-    charged, free_row, free = 0, 0, []
+    total, free_row, free = 0, 0, []
     for k, lines in enumerate(fails):
         seen = {e["id"] for e in customer_ledger.build_ledger(request, after[k - 1] if k else [])["entries"]}
-        visits, free_row, why = stage0_wait.charge(SimpleNamespace(checks_off=()), {"0": charged + 1}, free_row, fails=lines, seen=seen, stopped=False)
-        charged = visits.get("0", 0)
+        total, free_row, why = stage0_wait.charge(SimpleNamespace(checks_off=()), total, free_row, fails=lines, seen=seen, stopped=False)
         if why:
             free.append(k + 1)
     limit = int(m[1])
+    charged = stage0_wait.charged(0, len(fails), total)
     return {"run": run.name, "stopped_on_limit": True, "limit": limit, "gated": len(fails), "charged": charged, "free": free,
             "still_stops": charged >= limit, "last_fails": [x[:110] for x in (fails[-1] if fails else [])][:3]}
 
