@@ -73,4 +73,5 @@ Its turns, tokens and time count in the run's limits, as does the Verifier's tur
 - A wrong test written for a wrong finding fails a right design. The Designer and then the Verifier see it in the ordinary repair loop; the visit limit ends it.
 - The design is read as it passed stage 2. A change made by a later stage (timing closure, for example) is checked by the tests again, not read again.
 - `build.yaml` (generics) is not part of the design read.
+- The Navigator does not offer the switch yet: its prompts are not pinned and no live run has been made.
 - The comments are blanked by pattern: `//` inside an RTL string is blanked too.

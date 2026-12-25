@@ -1,0 +1,34 @@
+schema: fpga-design-agent/spec/v0
+name: rstream
+title: Registered increment stream
+source: spec.md
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: rstream
+clocks:
+  - {name: sys_clk, port: clk, freq_mhz: 100}
+reset: {port: rst, polarity: active_high, kind: synchronous}
+ports:
+  - {name: clk, dir: in, width: 1, iostandard: LVCMOS33}
+  - {name: rst, dir: in, width: 1, iostandard: LVCMOS33}
+  - {name: in_valid, dir: in, width: 1, iostandard: LVCMOS33}
+  - {name: in_ready, dir: out, width: 1, iostandard: LVCMOS33}
+  - {name: in_data, dir: in, width: 8, iostandard: LVCMOS33}
+  - {name: out_valid, dir: out, width: 1, iostandard: LVCMOS33}
+  - {name: out_ready, dir: in, width: 1, iostandard: LVCMOS33}
+  - {name: out_data, dir: out, width: 16, iostandard: LVCMOS33}
+parameters: {}
+behaviour:
+  stream:
+    - Each byte is incremented and sent as a 16-bit word.
+registers:
+  map:
+    - {offset: 0x00, name: NONE, access: RO, reset: 0, bits: "not implemented: the design has no register window"}
+timing:
+  clock_constraint: 10 ns on clk
+requirements:
+  - {id: R1, text: "Every input byte accepted gives one output word, in order", proof: [simulation]}
+  - {id: R2, text: "The word is the byte plus one, in 16 bits", proof: [simulation]}
+  - {id: R3, text: "A stalled output word stays offered and unchanged", proof: [simulation]}
+open_questions: []
+assumptions: []

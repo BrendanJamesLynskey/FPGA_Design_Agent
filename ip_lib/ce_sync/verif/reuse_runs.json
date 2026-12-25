@@ -1,0 +1,303 @@
+{
+ "schema": "fpga-design-agent/reuse/v1",
+ "entry": "ce_sync",
+ "version": "0.1.0",
+ "date": "2026-12-24",
+ "files": {
+  "ip_lib/ce_sync/faults.yaml": "88bed9942f1c92e21ff0fd170c8f8414044e4fdcd70fe64af98b274e2d2363b9",
+  "ip_lib/ce_sync/ip.yaml": "cf032fb15d5b413b02559f2f2ba86bbad2da79667278397a88f3671746b23ea7",
+  "ip_lib/ce_sync/model.py": "170d16e1dc605066fd531286f24fa721d45b09c08e36f90c8be4da0bb3225435",
+  "ip_lib/ce_sync/rtl/ce_sync.sv": "e21ea1a11431845736368b1d62e368ae2dee837793cf456eb1ff17c49a78144b",
+  "ip_lib/ce_sync/tb/ce_sync_cocotb.py": "33610ebf6cdea4b49c277711a0184be808c9b2acfe7d1ab5c57bae641894a477",
+  "ip_lib/ce_sync/tb/test_ce_sync_rtl.py": "080bf07907510885ac2d5765b6b77c6f65e35b2dc903640deb2c623ed8adccae",
+  "ip_lib/ce_sync/verif/reuse.yaml": "62796f28397f2f6e262bfd0520e60074eab473e92190a82f416e736de71438ad"
+ },
+ "simulator": {
+  "icarus": "Icarus Verilog version 12.0 (stable) ()",
+  "cocotb": "2.0.1"
+ },
+ "suite": {
+  "cmd": "python -m pytest -q ip_lib/ce_sync/tb/test_ce_sync_rtl.py",
+  "tests": {
+   "test_point[1-2-2]": "passed",
+   "test_point[1-3-2]": "passed",
+   "test_point[4-2-3]": "passed",
+   "test_point[1-2-1]": "passed",
+   "test_point[2-4-4]": "passed",
+   "test_point[1-2-5]": "passed",
+   "test_guard_rejects_out_of_space[W-0]": "passed",
+   "test_guard_rejects_out_of_space[W-65]": "passed",
+   "test_guard_rejects_out_of_space[STAGES-1]": "passed",
+   "test_guard_rejects_out_of_space[STAGES-9]": "passed",
+   "test_guard_rejects_out_of_space[M-0]": "passed",
+   "test_guard_rejects_out_of_space[M-17]": "passed"
+  }
+ },
+ "points": [
+  {
+   "parameters": {
+    "W": 1,
+    "STAGES": 2,
+    "M": 1,
+    "INIT": 0
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "ce_sync_cocotb::test_matches_model_clock_by_clock#0",
+     "passed": true,
+     "sim_time_ns": 805.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_latency_range_and_both_ends_reached#1",
+     "passed": true,
+     "sim_time_ns": 75.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_input_hold_contract#2",
+     "passed": true,
+     "sim_time_ns": 125.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_metastability_never_reaches_q#3",
+     "passed": true,
+     "sim_time_ns": 4062.056
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "W": 1,
+    "STAGES": 2,
+    "M": 2,
+    "INIT": 0
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "ce_sync_cocotb::test_matches_model_clock_by_clock#0",
+     "passed": true,
+     "sim_time_ns": 1605.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_latency_range_and_both_ends_reached#1",
+     "passed": true,
+     "sim_time_ns": 255.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_input_hold_contract#2",
+     "passed": true,
+     "sim_time_ns": 815.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_metastability_never_reaches_q#3",
+     "passed": true,
+     "sim_time_ns": 7062.445
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "W": 1,
+    "STAGES": 3,
+    "M": 1,
+    "INIT": 0
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "ce_sync_cocotb::test_matches_model_clock_by_clock#0",
+     "passed": true,
+     "sim_time_ns": 1205.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_latency_range_and_both_ends_reached#1",
+     "passed": true,
+     "sim_time_ns": 95.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_input_hold_contract#2",
+     "passed": true,
+     "sim_time_ns": 155.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_metastability_never_reaches_q#3",
+     "passed": true,
+     "sim_time_ns": 4862.056
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "W": 1,
+    "STAGES": 3,
+    "M": 2,
+    "INIT": 0
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "ce_sync_cocotb::test_matches_model_clock_by_clock#0",
+     "passed": true,
+     "sim_time_ns": 2405.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_latency_range_and_both_ends_reached#1",
+     "passed": true,
+     "sim_time_ns": 335.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_input_hold_contract#2",
+     "passed": true,
+     "sim_time_ns": 1015.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_metastability_never_reaches_q#3",
+     "passed": true,
+     "sim_time_ns": 8662.445
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "W": 4,
+    "STAGES": 2,
+    "M": 1,
+    "INIT": 0
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "ce_sync_cocotb::test_matches_model_clock_by_clock#0",
+     "passed": true,
+     "sim_time_ns": 805.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_latency_range_and_both_ends_reached#1",
+     "passed": true,
+     "sim_time_ns": 75.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_input_hold_contract#2",
+     "passed": true,
+     "sim_time_ns": 125.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_metastability_never_reaches_q#3",
+     "passed": true,
+     "sim_time_ns": 4105.461
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "W": 4,
+    "STAGES": 2,
+    "M": 2,
+    "INIT": 0
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "ce_sync_cocotb::test_matches_model_clock_by_clock#0",
+     "passed": true,
+     "sim_time_ns": 1605.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_latency_range_and_both_ends_reached#1",
+     "passed": true,
+     "sim_time_ns": 255.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_input_hold_contract#2",
+     "passed": true,
+     "sim_time_ns": 815.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_metastability_never_reaches_q#3",
+     "passed": true,
+     "sim_time_ns": 6956.49
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "W": 8,
+    "STAGES": 2,
+    "M": 1,
+    "INIT": 0
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "ce_sync_cocotb::test_matches_model_clock_by_clock#0",
+     "passed": true,
+     "sim_time_ns": 805.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_latency_range_and_both_ends_reached#1",
+     "passed": true,
+     "sim_time_ns": 75.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_input_hold_contract#2",
+     "passed": true,
+     "sim_time_ns": 125.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_metastability_never_reaches_q#3",
+     "passed": true,
+     "sim_time_ns": 4105.461
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "W": 8,
+    "STAGES": 2,
+    "M": 2,
+    "INIT": 0
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "ce_sync_cocotb::test_matches_model_clock_by_clock#0",
+     "passed": true,
+     "sim_time_ns": 1605.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_latency_range_and_both_ends_reached#1",
+     "passed": true,
+     "sim_time_ns": 255.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_input_hold_contract#2",
+     "passed": true,
+     "sim_time_ns": 815.0
+    },
+    {
+     "name": "ce_sync_cocotb::test_metastability_never_reaches_q#3",
+     "passed": true,
+     "sim_time_ns": 6956.49
+    }
+   ]
+  }
+ ],
+ "faults": {
+  "planted": 7,
+  "caught": 7,
+  "not_caught": "none"
+ },
+ "repeatability": {
+  "parameters": {
+   "W": 1,
+   "STAGES": 2,
+   "M": 1,
+   "INIT": 0
+  },
+  "seed": 1,
+  "identical": true,
+  "compared": "test names, pass or fail, and simulated end time of each test (not waveforms)"
+ },
+ "seeds": "COCOTB_RANDOM_SEED=1 and the fixed seeds set in the re-test runs (verif/reuse.yaml) and inside the benches"
+}

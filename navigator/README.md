@@ -326,7 +326,7 @@ view in a page. `command`: copy and run it in a terminal. `left out`: with the r
 | Command | Options | In the Navigator | Why, or where |
 |---|---|---|---|
 | `agent run` | `spec` `--name` `--board` `--max-usd` `--verif-profile` `--cc-model` `--cc-effort` | offered | Your request page |
-| `agent run` | `--hdl` `--design-plan` `--hier` `--soc` `--requirements` `--judge` `--req-sva` `--coverage-loop` `--closure` `--concurrency` | offered | Your request page, More choices |
+| `agent run` | `--hdl` `--design-plan` `--hier` `--soc` `--requirements` `--req-sva` `--coverage-loop` `--closure` `--concurrency` | offered | Your request page, More choices |
 | `agent run` | `--interview` `--stop-after` `--docs` | offered | set by the Navigator: questions on, stops before the board, documents off |
 | `agent run` | `--harness` `--harness-arm` `--set` `--target` `--services` `--given-spec` `--given-rtl` `--given-tests` | offered | Start page |
 | `agent run` | `--permissions` `--allow` `--ask` `--deny` `--ask-above-usd` | offered | Permissions page |
@@ -342,6 +342,7 @@ view in a page. `command`: copy and run it in a terminal. `left out`: with the r
 | `agent run` | `--replies` `--reply` `--replay` `--record` `--deterministic` `--tape` `--record-tape` `--replay-tape` | left out | replay and reproducibility tooling |
 | `agent run` | `--allow-fable` | left out | the owner's own flag; the Navigator never passes it |
 | `agent run` | `--allow-mcp-pending` | left out | turns a safety stop off |
+| `agent run` | `--judge` `--reuse` | left out | needs prompts that are not pinned yet; no live run |
 | `agent resume` | `--replies` `--reply` `--replay` `--record` `--deterministic` `--tape` `--record-tape` `--replay-tape` `--permissions` `--allow` `--ask` `--deny` `--ask-above-usd` `run_id` `--name` `change` `--rewind` `--max-usd` `--kind` `--from-stage` `--dry-run` `--scope` `--strategy-file` `--stop-after` `--board` `--model` `--harness` `--cc-model` `--cc-effort` `--profile` `--roles` `--verif-level` `--docs` `--models-file` `--model-config` `--budget-scale` `--skill-routing` `--router-model` `--router-k` `--no-shell` `--attach` `--allow-fable` `--allow-model-change` | offered | Live page: answering a question or a permission. Its other options (revise, scope, replay) are commands |
 | `agent revise` | `design` `--goal` `--retarget` `--dry-run` `--source` `--max-usd` `--stop-after` `--board` `--model` `--harness` `--cc-model` `--cc-effort` `--profile` `--roles` `--verif-level` `--docs` `--models-file` `--model-config` `--budget-scale` `--allow-fable` `--allow-model-change` `--replies` `--reply` `--replay` `--record` `--deterministic` `--tape` `--record-tape` `--replay-tape` | command | changes a finished design's goals or part; the Navigator has no page for it; run it from a terminal |
 | `agent propose` | `folder` `--board` `--out` | command | reads an input folder and proposes settings; the Navigator has no page for it; run it from a terminal |

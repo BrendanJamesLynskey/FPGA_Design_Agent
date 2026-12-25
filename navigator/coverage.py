@@ -23,7 +23,6 @@ EXTRA: dict[str, tuple[str, str, tuple[str, ...], str]] = {
     "--hier": ("The design", "Build it block by block", ("off", "on"), "Interface contracts first, then a bench per block. SystemVerilog only. " + _UNPROVEN),
     "--soc": ("The design", "Use the supplied soft processor", ("off", "on"), "Nexys A7 only. " + _UNPROVEN),
     "--requirements": ("Checking", "Unanswered questions", ("", "loose", "standard", "strict"), "loose: defaulted and listed; standard: a high-risk one must be answered; strict: every one."),
-    "--judge": ("Checking", "A second read of your request", ("off", "on"), "A fresh reader compares your words with the design and the agent's tests. It passes and fails nothing; a finding counts through a test or comes to you. " + _UNPROVEN),
     "--req-sva": ("Checking", "An assertion for each requirement", ("off", "on"), "Writes and proves or bounded-checks one property per checkable requirement."),
     "--coverage-loop": ("Checking", "Chase coverage holes", ("off", "on"), "Extra rounds of directed stimulus when only coverage checks fail."),
     "--closure": ("The build", "Loop on timing, area and power", ("off", "on"), "Keeps changing the design until all hold or the loop stalls. Tested with stand-ins only. " + _UNPROVEN),
@@ -44,10 +43,9 @@ def extra_args(values: Any, board: str, summary: dict[str, Any]) -> list[str]:
             args += [flag] if flag == "--design-plan" else [flag, v]
     if values.get("--soc") == "on" and board != "nexys_a7_100t":
         raise ValueError("the supplied soft processor is for the Nexys A7 only")
-    from agent.graph import hier, judge                          # the command line's own refusals, with its own words
+    from agent.graph import hier                                 # the command line's own refusals, with its own words
     why = hier.refusals(argparse.Namespace(hier=values.get("--hier", "off"), services=("req", "design", "verif"), hdl=values.get("--hdl", "sv"),
                                            concurrency=values.get("--concurrency", "off")))
-    why += judge.refusals(argparse.Namespace(judge=values.get("--judge", "off"), services=("req", "design", "verif"), concurrency=values.get("--concurrency", "off")))
     if why:
         raise ValueError("; ".join(why))
     if args:
@@ -80,6 +78,7 @@ TABLE: dict[str, list[tuple[str, str, str]]] = {
         (OUT, _REPLAY, "--replies --reply --replay --record --deterministic --tape --record-tape --replay-tape"),
         (OUT, "the owner's own flag; the Navigator never passes it", "--allow-fable"),
         (OUT, "turns a safety stop off", "--allow-mcp-pending"),
+        (OUT, "needs prompts that are not pinned yet; no live run", "--judge --reuse"),
     ],
 }
 # commands the parsers have besides ``run``: filled from the parsers in NOTES below, one reason per command

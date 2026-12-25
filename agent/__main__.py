@@ -327,6 +327,7 @@ def config_from_json(c: dict):
                   judge=c.get("judge", "off") or "off",        # brief 390
                   soc=c.get("soc", "off") or "off",        # brief 337B2
                   hier=c.get("hier", "off") or "off",      # brief 382
+                  reuse=c.get("reuse", "off") or "off",    # brief 386
                   spec_tests=flag("spec_tests"), spectest_model=c.get("spectest_model", "claude-sonnet-5-5"),
                   spectest_effort=c.get("spectest_effort", "medium"), spectest_max_loops=int(c.get("spectest_max_loops", 2)),
                   skill_routing=c.get("skill_routing", "off"),
@@ -819,6 +820,9 @@ def build_parser() -> argparse.ArgumentParser:
     r.add_argument("--judge", choices=["on", "off"], default="off",
                    help="brief 390: a fresh read of the request against the RTL once the design's tests pass, and one of the request against the agent's own bench; "
                         "a finding counts only through a test or goes to you, and the reads pass and fail nothing (docs/judge.md); default off")
+    r.add_argument("--reuse", choices=["on", "off"], default="off",
+                   help="brief 386: the architecture may name a verified library block; code checks its record, copies it in frozen and re-runs its "
+                        "re-test list (docs/reuse.md); refused in scored runs; default off")
     r.add_argument("--hdl", choices=["sv", "vhdl"], default="sv",
                    help="the design language; vhdl = VHDL-2008 RTL (GHDL lint, GHDL netlist or GHDL simulation, "
                         "read_vhdl -vhdl2008 in Vivado); the test shell stays SystemVerilog")
@@ -1089,6 +1093,7 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      soc=a.soc,                                                           # brief 337B2
                      hier=a.hier,                                                         # brief 382
                      judge=a.judge,                                                       # brief 390
+                     reuse=a.reuse,                                                       # brief 386
                      concurrency=a.concurrency,                                           # brief 265
                      target=a.target or "",                                               # brief 268
                      services=svc_on, given_spec=given.spec, given_rtl=given.rtl, given_tests=given.tests,    # brief 261
@@ -1096,6 +1101,12 @@ def _run_main(a, args: list[str], ap: argparse.ArgumentParser) -> int:
                      allow_mcp_pending=a.allow_mcp_pending,                              # brief 282
                      **{**model_kwargs(a, args), "models_file": a.models_file or project_models_file(a.spec)})
         cfg.role_models()                                     # fail early on an unknown profile, role or forbidden model
+        if cfg.reuse == "on":                                 # brief 386: said here, plainly; new_runtime refuses the same things
+            from agent.graph import reuse as _reuse_route
+            from agent.graph.run import board_vendor, ip_lookup_allowed
+            why_reuse = _reuse_route.refusals(cfg, not ip_lookup_allowed(cfg), board_vendor(cfg.board))
+            if why_reuse:
+                ap.error("; ".join(why_reuse))
         if a.max_usd is not None:
             cfg.run_limits["usd"] = a.max_usd
         from agent.core.permissions import NeverRefused

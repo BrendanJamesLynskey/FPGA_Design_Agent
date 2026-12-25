@@ -420,6 +420,12 @@ def lint(s: Session) -> dict:
         wd.mkdir(parents=True, exist_ok=True)
         (wd / "stub_waivers.vlt").write_text(vlt)
         vlt_path = [str(wd / "stub_waivers.vlt")]
+    if (s.design / "build" / "reuse" / "reuse.json").is_file():             # brief 386: warnings inside a frozen copied library block
+        from flow.reuse import lint_waivers
+        if waive := lint_waivers(s.design):
+            (s.design / "build" / "lint").mkdir(parents=True, exist_ok=True)
+            (s.design / "build" / "lint" / "library_waivers.vlt").write_text(waive)
+            vlt_path = [*vlt_path, str(s.design / "build" / "lint" / "library_waivers.vlt")]
     argv = ["verilator", "--lint-only", "-Wall", *LINT_OFF, "--top-module", cfg["top"], *vlt_path, *srcs, *stubs]
     r = _hdl_run(s, "lint", argv, 300)
     out, ok = _text_out(r), r.returncode == 0

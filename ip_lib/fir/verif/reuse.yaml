@@ -1,0 +1,33 @@
+# Inputs of the reuse record (brief 386, docs/reuse.md). The record is written by code:
+# python3 -m flow.reuse record fir && python3 -m flow.verified ip_lib/fir
+schema: fpga-design-agent/reuse/v1
+entry: fir
+requirements:
+- {id: R01, text: "results are bit exact against model.py at full precision, with input gaps, output back-pressure and a coefficient reload between segments", tests: [test_variant]}
+- {id: R02, text: "latency and the spacing of accepted samples equal the declared LATENCY and II", tests: [test_variant]}
+- {id: R03, text: "every variant gives the same results for the same values", tests: [test_differential]}
+- {id: R04, text: "coefficient beats between samples, reloads with results in flight and resets mid-stream leave the results right", tests: [test_adversarial]}
+- {id: R05, text: "parameters outside the declared space fail", tests: [test_guard_rejects_out_of_space]}
+- {id: R06, text: "meets a stated sample rate and resource budget on a stated part", tests: []}
+suite: [ip_lib/fir/tb/test_fir_rtl.py]
+bench:
+  toplevel: fir
+  param_env: {FIR_IMPL: IMPL}
+  runs:
+  - {module: cocotb_fir, testcase: fir_variant}
+  - {module: cocotb_fir_adv, testcase: adv, env: {ADV_MODE: mix, ADV_SEED: "1"}}
+  - {module: cocotb_fir_adv, testcase: adv, env: {ADV_MODE: reset, ADV_SEED: "2"}}
+points:
+- {}
+- {IMPL: dist_ram}
+- {IMPL: serial}
+- {IMPL: lut_mult}
+- {IMPL: dsp_bram_reg}
+- {TAPS: 8}
+- {TAPS: 32, FOLD: 8}
+- {TAPS: 16, DATA_W: 12, COEF_W: 12}
+known_limits:
+- no rounding or saturation; the output has DATA_W + COEF_W + clog2(TAPS) bits
+- no decimating, interpolating or symmetric forms
+- coefficients are loaded at run time over a stream; there is no fixed-coefficient form
+- rst is active high and synchronous; no sample is taken while c_valid is high
