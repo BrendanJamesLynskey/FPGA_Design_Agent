@@ -1,7 +1,7 @@
 # Call hints and actuals (brief 328)
 
 Before each heavy tool call the flow writes down what it expects the call to need (a **hint**), and after the call what it actually used (the
-**actuals**). Both go, one JSON line each, to `call_hints.jsonl`, joined by a call id. The records feed the planner's and the APL lane's resource
+**actuals**). Both go, one JSON line each, to `call_hints.jsonl`, joined by a call id. The records feed the planner's and the partner project's resource
 studies, and the hint for the next call of the same kind is computed from the actuals of the earlier ones. Code: `flow/call_hints.py` (standard
 library only). Tests: `flow/tests/test_328_call_hints.py`. Report: `reports/328_call_hints_report.md`.
 
@@ -24,7 +24,7 @@ on a command line with no `$FDA_CALL_HINTS`, and a cocotb or simulator run start
 
 ## The hint
 
-`CallHint` has the fields of the APL model of the same name (commit 6d52cac of its `aplab/platform/resource_hints.py`), same names, units and defaults.
+`CallHint` has the fields of the partner project's model of the same name (commit 6d52cac of its resource-hints module), same names, units and defaults.
 
 | field | meaning |
 |---|---|
@@ -33,7 +33,7 @@ on a command line with no `$FDA_CALL_HINTS`, and a cocotb or simulator run start
 | `wall_s` | expected run time, seconds, **at the stated quantile** (not the median; the median is in the line's `wall_summary`) |
 | `quantile` | 0.9: about one call in ten is expected to need more |
 | `cores` | median CPU use of the earlier calls, in cores (at least 1) |
-| `overhead_factor`, `bytes_up`, `bytes_down`, `can_wait_s` | kept for APL's model; always 1.0, 0, 0 and 3600 here (this flow does not offload) |
+| `overhead_factor`, `bytes_up`, `bytes_down`, `can_wait_s` | kept for the partner project's model; always 1.0, 0, 0 and 3600 here (this flow does not offload) |
 | `source` | `own_history`: 3 or more earlier calls with this key, the 0.9 nearest rank. `few_runs`: 1 or 2, 1.2 times the largest. `declared`: none, memory from the existing `vivado_peak.py` estimate (largest process memory seen for that design, plus 20 %) and time from the pooled or default value. `pooled`: none, the 0.9 rank over every earlier call of the same tool. `default`: nothing recorded (4096 MiB and 600 s for Vivado; 1024 MiB and 120 s for a simulator, our own assumption, not measured) |
 | `n_history` | how many earlier calls the figure rests on |
 
@@ -46,7 +46,7 @@ What a user could get wrong:
 
 ## The actuals
 
-`CallActuals` has the fields of APL's model, plus one extra, `slot_wait_s`. Every figure after `peak_mem_mb` and `wall_s` is what Linux gives without
+`CallActuals` has the fields of the partner project's model, plus one extra, `slot_wait_s`. Every figure after `peak_mem_mb` and `wall_s` is what Linux gives without
 root. **A value Linux did not give is `null` in the line, never 0**: a call with no `/proc/pressure` files has null stalls, not zero stalls.
 
 | field | what it is, and what limits it |
@@ -59,7 +59,7 @@ root. **A value Linux did not give is `null` in the line, never 0**: a call with
 | `psi_mem_stall_us_before` / `_after` | `/proc/pressure/memory` "some" total (microseconds) at the start and the end; the difference is the time some task stalled for memory. System-wide, not this call's own |
 | `psi_cpu_stall_us_before` / `_after` | the same for `/proc/pressure/cpu`: time tasks waited for a CPU, which includes other sessions' jobs |
 | `busy_at_start` | load average over the core count when the call started |
-| `slot_wait_s` | **extra, not in APL's model.** Seconds from the call's `SLOT_WAIT` row to the `SLOT_WAIT_END` row of the heavy-slot monitor (`vivado_samples.csv`, written every 5 s, so 5 s resolution). 0 if the slot was free; `null` if the caller set no `FDA_SLOT_PREFIX` or the monitor saw no slot taken under that prefix |
+| `slot_wait_s` | **extra, not in the partner project's model.** Seconds from the call's `SLOT_WAIT` row to the `SLOT_WAIT_END` row of the heavy-slot monitor (`vivado_samples.csv`, written every 5 s, so 5 s resolution). 0 if the slot was free; `null` if the caller set no `FDA_SLOT_PREFIX` or the monitor saw no slot taken under that prefix |
 | `queue_wait_s`, `startup_s`, `transfer_*`, `computing_s` | not filled (`null`) |
 
 Pressure counters and CPU time are shared by everything on the machine; the split of a call's wall time into computing, waiting for a CPU, memory

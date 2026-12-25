@@ -16,7 +16,7 @@ One agent run of p5_async_fifo (run 5), at most 2 attempts. A second attempt is 
 - Command: `python -m agent run pilots/209/p5_async_fifo/spec.md --name p5_async_fifo_r5 --board kr260 --review off --interview off --verif-level V2 --budget-scale 3.5 --harness claude_code --cc-model claude-sonnet-5-5 --oracle claude_code`. Task text, `spec.md` and `data/` unchanged.
 - Prompts: private repository checkout `_worktrees/kb-prompts-pin`, manifest SHA-256 `f5c0fb672ea3819e96b2cffd46c9ee64fb5fd4634a189cb9aecc83d39d492d77`, equal to `manifest_sha256` in `agent/core/prompts_pin.json` at the agent commit.
 - Claude Code CLI: pinned copy of 2.1.321 (`_worktrees/307-evalbin/bin/claude`), version checked before launch.
-- Pace: inside a heavy slot taken with `take_heavy_slot.sh` (prefix `341`, `peak 6G`, `Vivado impl`), scope `MemoryMax=7G`, `nice -n 15`. Brief 333's runs and APL jobs have priority: the run waits for admission and never queues ahead.
+- Pace: inside a heavy slot taken with `take_heavy_slot.sh` (prefix `341`, `peak 6G`, `Vivado impl`), scope `MemoryMax=7G`, `nice -n 15`. Brief 333's runs and partner-project jobs have priority: the run waits for admission and never queues ahead.
 - Usage: no run starts at 85 % or above (this lane's executor stop is 87 %); readings before and after.
 
 ## Primary measure

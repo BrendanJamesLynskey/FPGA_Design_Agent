@@ -23,7 +23,7 @@ Candidates are the 209 pilots p1 to p5, in this order: **p1_clkmeter, p2_bram_ro
 - Pinned CLI: `~/Claude_sandbox/_worktrees/307-evalbin/bin/claude`, version 2.1.321 (checked before every launch; mismatch is PREFLIGHT_FAIL, no record, stop flag); first on PATH. No `apt`, `pip` or Docker pulls.
 - Main commit under test: `2ae09ae6a` (merge of #457, includes 325 and 326). Prompts pin `a9871e5` (`_worktrees/kb-prompts-pin`, read only, never moved; `FDA_KNOWLEDGE` set). Other tools as 326 (Vivado not used here; Verilator 5.048 in `~/.local/opt`; venv `_worktrees/88-venv`).
 - Script: `tools/requirement_trace/trace.py`, tests `flow/tests/test_327_requirement_trace.py`. Tests first at `84a3fe3dc` (failing: the module did not exist), script at `40b6987a1` (tests passing). The trace of each run is produced by this script only; it is not changed after the first scored run (a bug fix would be recorded as an amendment and all traces re-computed).
-- Pace: one run at a time, sim-only. Posts in `_handoff/confer_2026-12-07.md` before and after each run. APL jobs keep priority.
+- Pace: one run at a time, sim-only. Posts in `_handoff/confer_2026-12-07.md` before and after each run. Partner-project jobs keep priority.
 
 ## What counts as each outcome
 

@@ -18,7 +18,7 @@ BEFORE="$(pct)"; echo "usage_before=$BEFORE" >> "$LOG"
 if [ -z "$BEFORE" ] || [ "$BEFORE" -ge 85 ]; then echo "usage $BEFORE >= 85: no new run" | tee -a "$LOG"; touch "$STOP"; exit 5; fi
 TEXT="341: $ID agent run $K (Claude Code arm), $(date +%H:%M), expected end +90min, peak 6G, Vivado impl"
 HEAVY=""
-# Brief 341: 333 and APL jobs have priority and this run never queues ahead: it calls take_heavy_slot only while no other
+# Brief 341: 333 and partner-project jobs have priority and this run never queues ahead: it calls take_heavy_slot only while no other
 # session has a live entry in slot_waiters, and drops its own entry after a refusal so it never blocks anyone.
 other_waiters() { local now w c f l; now=$(date +%s)
   for w in "$H"/slot_waiters/*; do [ -f "$w" ] || continue; [ "$(basename "$w")" = 341 ] && continue

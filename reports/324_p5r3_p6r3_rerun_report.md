@@ -40,7 +40,7 @@ Two single draws. The reading that stage 2 never ran the Vivado elaboration come
 
 - A worktree that runs the agent needs the access key copy (`cp ~/Claude_sandbox/FPGA_Design_Agent/.env <worktree>/.env`); `run_one.sh` does not check for it and the launch exits with code 2 and "access key required" within a second.
 - "rtl: did not run" now says why (317), but not what to run. In p5 and p6 the agent read it as a clock problem and went on editing constraints and architecture files.
-- Slot 2 was used because APL held slot 1; no waiting was needed.
+- Slot 2 was used because a partner project held slot 1; no waiting was needed.
 
 ## Follow-ups for the planner (recommendations only; the agent was not changed)
 
