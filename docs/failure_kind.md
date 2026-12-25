@@ -37,6 +37,11 @@ can also be false there only because a step did not ask for it (`bitstream_prese
 that holds both a fault of the flow and a fault of the design is `unknown`, rule `mixed`, with both kinds in `also`. The flow's fault is still in
 `flow_faults`: a caller that decides what a visit costs should read that first. A visit whose lines are all the flow's is `our_flow`.
 
+**The second read (`--judge on`, [judge.md](judge.md)) comes out as `unknown`.** It adds no stop and no failing line of its own: a test of one of its
+findings fails the simulation gate in the ordinary words, so the sorter cannot tell a fault of the design from a wrong test of the judge's, or either
+from any other failed simulation. A budget stop that the judge's calls helped to reach is `unknown` too. A finding left open in a run that passed
+gives no failure kind: read the summary's `judge` entry for it.
+
 A line that only restates another (a customer requirement that "did not pass (fail)", the list of failing tests) never decides the kind.
 
 ## Interface

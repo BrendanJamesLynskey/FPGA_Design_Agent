@@ -190,3 +190,17 @@ def test_our_flow_outranks_for_a_run_and_not_for_one_visit():
     f = FK.of_visit(lines)
     assert (f["kind"], f["rule"], f["also"]) == ("unknown", "mixed", ["design", "our_flow"]) and f["flow_faults"]
     assert FK.of_visit([XDC_CMD])["kind"] == "our_flow"
+
+
+def test_what_the_judge_adds_comes_out_as_unknown():
+    """``--judge on`` (brief 390) adds no stop and no failing line of its own. A test of one of its findings fails the simulation gate, and the line is
+    the ordinary one: the sorter cannot tell a design fault from a wrong judge test, and says unknown. A budget stop the judge's calls helped to reach
+    is unknown too, and a run that passes with findings open has no failure kind."""
+    from agent.graph.stages import MACHINE, exit_check
+    ev = {"simulate": {"ok": False, "sim": "icarus", "judge": ["CUST-02"], "first_failure": "test_judge_CUST-02_r1"}}
+    lines = [x for x in exit_check(MACHINE[2], ev)[1] if x.startswith("simulate")]
+    assert lines == ["simulate not passing"]
+    stop = {"stop": "stage 2: no visits left", "judge": {"findings": [{"id": "CUST-02", "status": "open"}]}}
+    assert FK.of_run(stop, history=[_visit(2, 1, *lines)])["kind"] == "unknown"
+    assert FK.of_run({**stop, "stop": "budget: the run's token limit"}, history=[_visit(2, 1, *lines)])["kind"] == "unknown"
+    assert FK.of_run({**stop, "stop": "done", "gates_last": {"rtl-design-creation": True}}, history=[])["kind"] is None

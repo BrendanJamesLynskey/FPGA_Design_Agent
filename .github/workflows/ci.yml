@@ -140,13 +140,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Scripted four-block run and planted faults
+      - name: Scripted four-block run and planted faults (briefs 382 and 390)
         if: steps.prompts.outputs.fetch == 'yes'
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends iverilog
           pip install pyyaml pyserial pytest cocotb==2.0.1 langgraph==1.2.19 langgraph-checkpoint-sqlite==3.1.3 deepagents==0.7.32 langchain-openai==1.7.3 jsonschema
-          FDA_PROMPTS_DIR="$GITHUB_WORKSPACE/_kb/prompts" python -m pytest -q agent/tests/test_382_hier_rtl.py
+          FDA_PROMPTS_DIR="$GITHUB_WORKSPACE/_kb/prompts" python -m pytest -q agent/tests/test_382_hier_rtl.py agent/tests/test_390_judge_rtl.py
 
   # brief 386: its own job too; Icarus for the scripted run and the re-tests, Verilator for the lint of the reused blocks
   reuse-blocks:
