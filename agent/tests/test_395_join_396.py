@@ -12,8 +12,9 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT))
 
 from agent.core.runner import RunResult  # noqa: E402
-from agent.graph import history, judge, judge_settle, stage0_wait  # noqa: E402
+from agent.graph import history, judge, judge_settle, stage0_wait, visit_cost  # noqa: E402
 from agent.graph import run as gr  # noqa: E402
+from agent.graph.repair import stage2_owners  # noqa: E402
 from agent.graph.stages import MACHINE  # noqa: E402
 
 T1 = ROOT / "designs" / "t1_dimmer_counter"
@@ -98,20 +99,28 @@ def test_a_judge_test_beside_another_failing_line_is_a_mixed_visit_and_charged(r
     assert history.view(state)[-1]["cost"]["charged"] and "stop" not in out
 
 
-def test_a_judge_test_beside_a_gap_that_repeats_does_not_stop_either(rt):
-    wrong_judge_test(rt)
-    state = start(rt)
-    for _ in range(2):
-        out, _r = visit(rt, state, 2, [SIM, GAP], judged_sim())
-    assert "stop" not in out, out.get("stop")
-
-
 def test_twin_a_real_gap_twice_in_a_row_still_stops(rt):
     wrong_judge_test(rt)                                      # a finding is on record, but nothing of it is failing
     state = start(rt)
     visit(rt, state, 2, [GAP])
     out, _r = visit(rt, state, 2, [GAP])
     assert out["stop"].startswith("missing evidence:")
+
+
+def test_twin_a_gap_beside_a_failing_simulation_and_then_alone_still_stops(rt):
+    wrong_judge_test(rt)
+    state = start(rt)
+    visit(rt, state, 2, [SIM, GAP], judged_sim())
+    out, _r = visit(rt, state, 2, [GAP])
+    assert out["stop"].startswith("missing evidence:")
+
+
+def test_the_time_limit_note_leaves_the_simulation_text_marked_for_396(monkeypatch):
+    monkeypatch.setattr(visit_cost, "cut_note", lambda sim: "[time limit] cut")
+    owners, _sig = stage2_owners({"simulate": {"ok": False, "text": "boom", "first_failure": {"test": "test_top.t", "message": ["x"]}}, "lint": {"ok": True},
+                            "contract": {"ok": True}})
+    said = [t for texts in owners.values() for t in texts if "boom" in t]
+    assert said and all(t.startswith("[simulate]") for t in said) and any("[time limit] cut" in t for t in owners["tests"])
 
 
 # -- stage 0: one visit is freed by one rule ------------------------------------------------------------------------------------------

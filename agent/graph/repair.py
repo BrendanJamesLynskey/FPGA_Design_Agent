@@ -230,7 +230,7 @@ def stage2_owners(ev: dict[str, Any], repeat: int = 0, events: list[dict[str, An
         add(role, text, f"sim:{(ff or {}).get('test')}:{'|'.join((ff or {}).get('message', [])[:1])[:120]}")
         if cut_said := visit_cost.cut_note(sim):                          # brief 395: whoever else owns it, the bench's writer is told of the cut
             if "tests" in owners:
-                owners["tests"][-1] = cut_said + "\n" + owners["tests"][-1]
+                owners["tests"][-1] += "\n" + cut_said                    # after it: "[simulate]" at the start marks the text (brief 396)
             else:
                 add("tests", cut_said, "sim:time_limit")
         if kind == "mismatch":
