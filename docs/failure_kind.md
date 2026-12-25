@@ -16,6 +16,11 @@ and nothing is guessed: what no rule can read is `unknown`. `FDA_FAILURE_KIND=of
 | `also` | Other kinds seen on the deciding visits; `unknown` when some line there could not be read |
 | `evidence` | Up to 6 entries: rule, stage, visit and identifiers. Never the gate's wording, which can quote private prompt text |
 | `flow_faults` | Faults of the flow seen on **any** visit, also in a run that passed: report them apart from the pass rate |
+| `unnamed_false_gates` | Of a run that failed: gates that are false in its last gates record (`build/base/gates.json`) and that no line of the deciding (last failed) visit names |
+
+**`our_flow` does not say the run would have passed without the flow's fault.** The same run can carry a fault of the design's own, in `also`
+or only in `unnamed_false_gates`: `p3_crc_engine` round 2 stopped on the flow's false path, and its gates record also has the CDC gate false. A gate
+can also be false there only because a step did not ask for it (`bitstream_present` after a build that stops before the bitstream).
 
 | Kind | Set when |
 |---|---|
@@ -27,6 +32,10 @@ and nothing is guessed: what no rule can read is `unknown`. `FDA_FAILURE_KIND=of
 | `agent_bench` | The golden model breaks its contract, or the bench lacks a required test while nothing fails |
 | `instructions` | Only in `also`, on a stop where a fix conflicts with a stated requirement. The code cannot tell a defective prompt or skill from a role that did not follow it |
 | `unknown` | Everything else, for example a failing simulation (the design, the model or the bench may be wrong), and a visit with mixed kinds |
+
+**The precedence of `our_flow` holds for a run (`of_run`), not for one visit (`of_visit`).** `of_visit` is given no stop and no stage, so a visit
+that holds both a fault of the flow and a fault of the design is `unknown`, rule `mixed`, with both kinds in `also`. The flow's fault is still in
+`flow_faults`: a caller that decides what a visit costs should read that first. A visit whose lines are all the flow's is `our_flow`.
 
 A line that only restates another (a customer requirement that "did not pass (fail)", the list of failing tests) never decides the kind.
 

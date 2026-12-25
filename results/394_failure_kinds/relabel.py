@@ -97,13 +97,15 @@ def one(folder: Path, runs: Path | None) -> dict:
             if v["stage"] == 0 and commits.get((0, v["visit"])):
                 v["refuted"] = refute(v, spec_at(run, folder.name, commits[(0, v["visit"])]), request)
                 refuted += len(v["refuted"])
-    f = FK.of_run(summary, visits=visits)
+    gates = folder / "base__gates.json"
+    gates_record = json.loads(gates.read_text()) if gates.is_file() else None
+    f = FK.of_run(summary, visits=visits, gates_record=gates_record)
     g = rec.get("grader") or {}
     hidden_failed = rec["kind"] == "bench" and bool(rec.get("primary_success")) and rec.get("grader_pass") is False
     if hidden_failed and f["kind"] is None:           # own gates passed, the hidden tests did not: what was wrong is not recorded
         f = {**f, "kind": "unknown", "rule": "hidden_tests_failed", "evidence": [f"hidden tests passed {g.get('tests_passed')} of {g.get('tests')}"]}
     return {"design": rec["design"], "run": rec["run"], "own_gates": bool(rec.get("primary_success")), "hidden_tests_failed": hidden_failed,
-            "source": source, "refusals_refuted": refuted, **{k: f[k] for k in ("kind", "rule", "also", "evidence", "flow_faults")}}
+            "source": source, "refusals_refuted": refuted, **{k: f[k] for k in ("kind", "rule", "also", "evidence", "flow_faults", "unnamed_false_gates")}}
 
 
 def main() -> None:
@@ -116,8 +118,8 @@ def main() -> None:
     counts = {k: sum(r["kind"] == k for r in rows) for k in FK.KINDS}
     (HERE / f"{a.out}.json").write_text(json.dumps({"schema": FK.SCHEMA, "records": str(a.records), "runs": len(rows), "counts": counts, "rows": rows}, indent=1) + "\n")
     md = [f"Failure kind of each run that has one, from `{a.records}` ({len(rows)} runs; a run that passed and had no failure is not listed).", "",
-          "| Run | Own gates | Kind | Also | Rule | Flow faults seen |", "|---|---|---|---|---|---|"]
-    md += [f"| {r['design']} r{r['run']} | {'passed' if r['own_gates'] else 'failed'} | {r['kind'] or 'none'} | {', '.join(r['also']) or '-'} | {r['rule'] or '-'} | {len(r['flow_faults'])} |"
+          "| Run | Own gates | Kind | Also | Rule | Flow faults seen | False gates not named |", "|---|---|---|---|---|---|---|"]
+    md += [f"| {r['design']} r{r['run']} | {'passed' if r['own_gates'] else 'failed'} | {r['kind'] or 'none'} | {', '.join(r['also']) or '-'} | {r['rule'] or '-'} | {len(r['flow_faults'])} | {', '.join(r['unnamed_false_gates']) or '-'} |"
            for r in rows if r["kind"] or r["flow_faults"]]
     md += ["", "Counts: " + ", ".join(f"{k} {n}" for k, n in counts.items() if n) + "."]
     (HERE / f"{a.out}.md").write_text("\n".join(md) + "\n")
