@@ -194,16 +194,46 @@ def test_kept_and_cited_check_goes_to_ordinary_routing_after_one_visit(monkeypat
 
 
 def test_judge_test_is_not_set_aside_while_something_else_fails(monkeypatch, tmp_path):
-    finding = {"id": "J1", "round": 1, "test": "tests/test_judge_j1_r1_rtl.py", "status": "its test fails", "visit": 1}
+    finding = {"id": "J1", "round": 1, "test": "tests/test_judge_j1_r1_rtl.py", "status": "its test fails", "at": 4}
     judge, js, rt = judged(monkeypatch, tmp_path, {"findings": [finding], "bench": []})
     finding["status"] = judge.FAILS
     held = write(rt.design, finding["test"], "x = 1\n")
     failing = {"ok": False, "sim": "cocotb"}
-    assert js.settle(rt, {"visits": {"2": 6}}, failing, lambda: {"ok": False, "sim": "cocotb"}) is failing
+    monkeypatch.setattr(judge, "_visits_left", lambda rt, s: True)
+    LATER = {"visits": {"2": 1}, "history": [{"n": n, "visit": 1} for n in (0, 1, 2, 3, 4)]}     # routed back: visit 1 again, place 5
+    # at the gate that made the test nothing has been repaired yet, whatever the visit is numbered
+    assert js.settle(rt, {"visits": {"2": 6}, "history": LATER["history"][:4]}, failing, lambda: {"ok": True, "sim": "cocotb"}) is failing
+    assert js.settle(rt, LATER, failing, lambda: {"ok": False, "sim": "cocotb"}) is failing
     assert held.is_file() and finding["status"] == judge.FAILS
     # a failure that is not the judge's (its test passes alone and the run does not name it) sets nothing aside, even if a second run is green
     monkeypatch.setattr(judge, "run_test", lambda rt, t: ("pass", None, ""))
-    assert js.settle(rt, {"visits": {"2": 6}}, failing, lambda: {"ok": True, "sim": "cocotb"}) is failing and finding["status"] == judge.FAILS
+    assert js.settle(rt, LATER, failing, lambda: {"ok": True, "sim": "cocotb"}) is failing and finding["status"] == judge.FAILS
     monkeypatch.setattr(judge, "run_test", lambda rt, t: ("fail", {"message": ["assert 0 == 1"]}, ""))
-    green = js.settle(rt, {"visits": {"2": 6}}, failing, lambda: {"ok": True, "sim": "cocotb"})
+    green = js.settle(rt, LATER, failing, lambda: {"ok": True, "sim": "cocotb"})
     assert green["ok"] and not held.exists() and finding["status"] == judge.OPEN_FAILS and judge.outcome_note(rt) == "own gates passed, 1 finding open"
+
+
+# --- brief 394's typed reasons ---------------------------------------------------------------------------------------
+def test_judge_and_invented_check_failures_are_not_unknown(monkeypatch, tmp_path):
+    from flow import failure_kind as FK
+    finding = {"id": "J1", "round": 1, "test": "tests/test_judge_j1_r1_rtl.py", "at": 2}
+    judge, js, rt = judged(monkeypatch, tmp_path, {"findings": [finding], "bench": []})
+    finding["status"] = judge.FAILS
+    sim = {"ok": False, "first_failure": {"test": "test_judge_j1_r1_rtl.test_it"}, "text": ""}
+    fails, state = ["simulate: 1 test failed"], {"history": [{}, {}, {}]}
+    got = js.reasons(rt, state, sim, fails)
+    assert FK.of_visit(fails, got)["kind"] == "missing_evidence" and FK.of_visit(fails)["kind"] == "unknown"
+    invented = js.reasons(rt, state, {"ok": False, "invented_check": "test_x.py:3"}, fails)
+    assert FK.of_visit(fails, invented)["kind"] == "agent_bench"
+    # twins: before any repair; another test failing; another gate failing too (its wording must still be read)
+    assert js.reasons(rt, {"history": [{}, {}]}, sim, fails) == []
+    assert js.reasons(rt, state, {"ok": False, "first_failure": {"test": "test_x.test_a"}}, fails) == []
+    assert js.reasons(rt, state, sim, fails + ["lint: not passing"]) == []
+
+
+@pytest.mark.parametrize("line, kind", [("bench cannot fail: no test of tests/test_x.py can fail, whatever the design does", "agent_bench"),
+                                        ("omission: CUST-31 names the port led, which the elaborated design does not have", "design"),
+                                        ("omission: CUST-17 names the register STATUS at offset 0x04; spec.yaml registers.map has no such register", "unknown")])
+def test_new_gate_lines_have_their_kind(line, kind):
+    from flow import failure_kind as FK
+    assert FK.of_visit([line])["kind"] == kind

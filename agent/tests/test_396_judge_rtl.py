@@ -8,6 +8,7 @@ from __future__ import annotations
 from agent.graph import judge, switches
 from agent.graph import run as gr
 from agent.tests.test_390_judge_rtl import EX, FAULT, INVENTED, Reader, area, held_test, run, stage2, why  # noqa: F401 (fixtures)
+from flow import failure_kind
 
 FINDING = [("CUST-05", "rtl/fmt.sv", 21)]
 
@@ -72,6 +73,9 @@ def test_a_failing_invented_check_goes_to_the_verifier_alone(run):
     assert stage2(st) == [False, True], why(st)
     assert rtl_turns(seen) == 2                                                   # the plan and the first write: no repair turn at all
     assert judge.load_state(rt)["bench"][0]["verifier_only"] == 1
+    failed = next(h for h in st["history"] if h["n"] == 2)                       # brief 394: the visit's record says why, in type
+    assert [r["kind"] for r in failed.get("reasons") or []] == ["agent_bench"], failed
+    assert failure_kind.of_visit(failed["fails"], failed["reasons"])["kind"] == "agent_bench"
 
 
 def test_without_bench_first_the_designer_is_given_the_invented_checks_failure(run, monkeypatch):

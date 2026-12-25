@@ -53,6 +53,7 @@ from agent.core.artefacts import check_artefact
 from agent.graph.repair import stage2_owners, stop_diagnosis
 from flow.verif_gates import MACROS_REL
 from agent.graph import hier, independent, judge, judge_settle, ownership, requirement_record, stage0_wait, switches
+from flow import failure_kind
 from agent.graph import reuse as reuse_route
 from agent.graph.snapshot import Snapshots
 from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, SpecError, clock_hz, load_spec, propose_proof, rate_params,
@@ -117,6 +118,7 @@ class State(TypedDict, total=False):
     carried: list         # brief 68 D: stages before the entry that passed in the handover (inputs unchanged): not re-run
     spec_return: dict     # brief 229: the last spec return (action, gap id, rewind target); the full record is build/requirements/spec_returns.json
     svc_rounds: int       # brief 261: stage-2 visits whose failures were sent back to the Verifier as test faults (given RTL; a cap keeps it from looping)
+    reasons: list        # brief 394/396: typed failure reasons of the gate's visit, written to its history row
     free0: int           # brief 396: clarify visits in a row that were not charged (agent.graph.stage0_wait)
     free0_total: int     # brief 396: and all of them since stage 0 last started from zero
     loopback: dict        # closure-loop hook: the joint closure plan needs the spec or architecture changed (closure_plan.reentry)
@@ -3369,7 +3371,8 @@ def _node_gate(state: State) -> dict:
         out["free0"], out["free0_total"] = free0, total
         if why:
             log_routing_event(rt, "clarify_visit_not_charged", why=why, free_in_a_row=free0)
-    return {**out, "evidence": ev, "fails": [] if ok else fails, "fail_gates": [] if ok else fail_gates, "fail_stage": n, "detail": "\n".join(detail)}
+    why_typed = judge_settle.reasons(rt, state, ev.get("simulate") or {}, fails) if n == 2 and not ok else []     # brief 396
+    return {**out, "evidence": ev, "fails": [] if ok else fails, "fail_gates": [] if ok else fail_gates, "fail_stage": n, "detail": "\n".join(detail), "reasons": why_typed}
 
 
 ARCH_FILES = ("architecture.yaml", "ARCHITECTURE.md")
@@ -3461,7 +3464,8 @@ def node_review(state: State) -> dict:
                  "snapshot": snap["commit"], "visit": info["visits"], "used": dict(rt.meter.stage),
                  **({"gated": False} if ungated else {}),
                  **({"fails": [str(f)[:300] for f in (state.get("fails") or [])[:6]], "fail_gates": [str(g) for g in (state.get("fail_gates") or [])]}
-                    if not passed and not ungated else {})})   # brief 234; brief 317: the names of the failed gates, for gates_last
+                    if not passed and not ungated else {}),
+                 **({"reasons": state["reasons"]} if state.get("reasons") and not passed and not ungated else {})})   # brief 234; brief 317: the names of the failed gates, for gates_last
     if n >= 2:                                    # brief 53: refresh the matrix with this stage's evidence for the index
         trace_record(rt.design, rt.session.root, n)
         if (rt.design / "build" / "trace" / "customer_gate.json").is_file():       # brief 340: the saved customer gate follows the saved trace (338: 12:35 gate, 12:38 report)
@@ -4393,7 +4397,7 @@ def summary(rt: Runtime, state: dict) -> dict:
                      plan_cost_estimate_usd=round(sum(c.get("plan_cost_estimate_usd") or 0 for c in calls), 4),
                      oracle_model=oracle_model_name(rt.cfg))
     usage = role_usage(rt)
-    return {"run_id": rt.run_id, "design": rt.cfg.name, "model": models[0] if len(models) == 1 else "per-role", **extra,
+    out = {"run_id": rt.run_id, "design": rt.cfg.name, "model": models[0] if len(models) == 1 else "per-role", **extra,
             "harness_arm": ",".join(rt.cfg.arms) or "A0",      # the arm this run used (H1 is the CLI default since 2026-11-12)
             "profile": rt.cfg.profile, "role_models": roles, "model_table_hash": rt.resolver.table.hash, "oracle_model": oracle_model_name(rt.cfg), "oracle": rt.cfg.oracle,
             **({"model_tape": {**rt.resolver.tape.state(), "level_at_end": determinism_level_at_end(rt.resolver)}} if getattr(rt.resolver, "tape", None) is not None else {}),
@@ -4440,6 +4444,7 @@ def summary(rt: Runtime, state: dict) -> dict:
             "bringup": ((state.get("evidence") or {}).get("bringup") or {}).get("pass"),
             **vendor_summary(state),
             **({"spec_test": __import__("agent.graph.spectest", fromlist=["x"]).record(rt.design)} if rt.cfg.spec_tests else {})}
+    return failure_kind.attach(out, hist)                      # brief 394: the kind of failure, set by code (docs/failure_kind.md)
 
 
 __getattr__ = _prompts.module_getattr(__name__, {'HW_FORMAT': 'graph/run/hw_format', 'FRESH_TESTS': 'graph/run/fresh_tests', 'CONVENTIONS': 'graph/run/conventions', 'NO_SHELL_BULLET': 'graph/run/no_shell_bullet'})

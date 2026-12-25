@@ -592,7 +592,7 @@ def _design_round(rt: Any, state: dict, ev: dict, detail: list, st: dict, items:
         elif k >= MAX_TESTS_PER_ROUND:
             f["status"] = f"not tested: more than {MAX_TESTS_PER_ROUND} findings in one read: for you to check"
         else:
-            f["visit"] = int((state.get("visits") or {}).get("2", 1))      # brief 396: a repair has happened once a later visit still fails
+            f["at"] = len(state.get("history") or [])                     # brief 396: this gate's place in the history; visit numbers start again
             ff, text = make_test(rt, state, f)
             if ff:
                 failed.append((f, ff, text))

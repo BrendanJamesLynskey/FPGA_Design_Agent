@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from agent.graph import judge, switches
+from flow import failure_kind
 
 #: visits the Verifier gets alone when it keeps the check without citing a statement; after that ordinary routing takes it
 VERIFIER_ONLY_MAX = 2
@@ -25,10 +26,37 @@ BENCH_FIRST_NOTE = ("[the bench's own check] A second read of the request found 
 _LOC = re.compile(r'File "([^"]+\.py)", line (\d+)|\b([\w./-]+\.py):(\d+)\b|\b([\w./-]+\.py)\((\d+)\)')
 
 
+def typed(kind: str, place: str, message: str) -> dict:
+    """A typed failure reason (brief 394, docs/failure_kind.md): only ``kind`` and ``place`` reach the run record."""
+    return {"kind": kind, "message": message, "place": place, "details": {}}
+
+
+def reasons(rt: Any, state: dict, sim: dict, fails: list[str]) -> list[dict]:
+    """The typed reason of a failed stage-2 visit whose failing simulation is a disagreement these rules know: a judge test that still fails after
+    its repair (``missing_evidence``: the run does not say whether the test or the design is wrong), or a check the bench read found no statement
+    for (``agent_bench``, on that read's word). ``[]`` when anything else failed too: a typed reason replaces the reading of the visit's wording."""
+    if not judge.on(rt.cfg) or sim.get("ok") or any(not (x.startswith("simulate") or failure_kind._CONSEQUENCE.search(x)) for x in fails):
+        return []
+    if sim.get("invented_check"):
+        return [typed("agent_bench", f"bench_check:{sim['invented_check']}", "no statement asks for the failing check")]
+    ff = sim.get("first_failure") or {}
+    said = "\n".join([str(ff.get("test") or ""), str(ff.get("where") or ""), str(sim.get("text") or "")])
+    return [typed("missing_evidence", f"judge_test:{f['id']}", "the judge's test still fails after its repair")
+            for f in judge.load_state(rt)["findings"] if f.get("test") and f["status"] == judge.FAILS and repaired_since(state, f)
+            and re.search(rf"\b{re.escape(Path(f['test']).stem)}\b", said)][:1]
+
+
 # ---- 1. a judge test never loses a run -------------------------------------------------------------------------------------------------
 
 def _visit(state: dict) -> int:
     return int((state.get("visits") or {}).get("2", 1))
+
+
+def repaired_since(state: dict, finding: dict) -> bool:
+    """A stage-2 gate has been judged since the one that made the finding's test: its row, at the least, is in the history now. A visit number
+    would not do: stage 2's start again after a route back."""
+    at = finding.get("at")
+    return at is not None and len(state.get("history") or []) > int(at)
 
 
 def settle(rt: Any, state: dict, sim: dict, rerun: Callable[[], dict]) -> dict:
@@ -48,7 +76,7 @@ def _settle(rt: Any, state: dict, sim: dict, rerun: Callable[[], dict]) -> dict:
     st = judge.load_state(rt)
     visit, left = _visit(state), judge._visits_left(rt, state)
     todo = [f for f in st["findings"] if f.get("test") and f["status"] == judge.FAILS and (rt.design / f["test"]).is_file()
-            and (visit > int(f.get("visit") or visit) or not left)]
+            and (repaired_since(state, f) or not left)]
     if not todo:
         return sim
     ff = sim.get("first_failure") or {}
@@ -88,7 +116,8 @@ def _settle(rt: Any, state: dict, sim: dict, rerun: Callable[[], dict]) -> dict:
         result, at, text = results[f["id"], f["round"]]
         said = " | ".join((at or {}).get("message", [])[:3]) or ("it fails in the whole bench, though it passes alone" if result == "pass"
                                                               else " ".join(text.split())[-300:])
-        f.update(status=judge.OPEN_FAILS, moved_to=str(Path("open") / Path(f["test"]).name), failure=said[:600])
+        f.update(status=judge.OPEN_FAILS, moved_to=str(Path("open") / Path(f["test"]).name), failure=said[:600],
+                 reason_kind=typed("missing_evidence", f"judge_test:{f['id']}", "the judge's test still fails: the test or the design is wrong"))
     judge.save_state(rt, st)
     judge._log(rt, "judge_test_set_aside", findings=[f["id"] for f in todo], visit=visit, visit_left=left)
     return again
@@ -160,6 +189,7 @@ def route(rt: Any, owners: dict[str, list[str]], sim: dict) -> dict[str, list[st
             if tries >= VERIFIER_ONLY_MAX or (tries >= 1 and cited):
                 judge._log(rt, "judge_bench_check_routed_ordinarily", file=b["file"], line=b["line"], cited=cited, verifier_visits=tries)
                 continue
+            sim["invented_check"] = f"{Path(b['file']).name}:{b['line']}"
             b["verifier_only"] = tries + 1
             b["function_sha256"] = hashlib.sha256(body.encode()).hexdigest()
             judge.save_state(rt, st)
