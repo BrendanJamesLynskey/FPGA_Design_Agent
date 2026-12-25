@@ -206,15 +206,15 @@ class Config:
     def model_table(self):
         """The brief 108 table of this config: built-in, user file, project file, then the model flags (as aliases) and ``model_config``."""
         from agent.models.config import build_table, legacy_layer, parse_cli_json
-        from agent.graph.role_models import PROFILES
+        from agent.graph.role_models import known_profiles
         fp = (self.harness, self.cc_model, self.cc_effort, self.model, self.oracle, self.oracle_cc_model, self.spectest_model, self.spectest_effort,
               self.router_model, self.profile, json.dumps(self.roles or {}, sort_keys=True), str(self.models_file),
               json.dumps(self.model_config or {}, sort_keys=True), tuple(self.explicit), self.allow_fable, self.replay_run, self.level1_seed)
         hit = _TABLES.get(id(self))
         if hit and hit[0] is self and hit[1] == fp:
             return hit[2]
-        if self.profile not in PROFILES:
-            raise ValueError(f"unknown profile {self.profile!r}; profiles are {', '.join(PROFILES)}")
+        if self.profile not in known_profiles():
+            raise ValueError(f"unknown profile {self.profile!r}; profiles are {', '.join(known_profiles())}")
         d = {f.name: f.default for f in dataclasses.fields(self) if f.default is not dataclasses.MISSING}
 
         def given(name: str):

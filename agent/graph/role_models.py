@@ -41,7 +41,11 @@ PROFILES: dict[str, dict[str, dict[str, Any]]] = {
         "tests": {"harness": "claude_code", "model": "claude-sonnet-5-5", "effort": "medium"},
         "clarify": {"harness": "claude_code", "model": "claude-sonnet-5-5", "effort": "medium"},
     },
-    # brief 396: the writer of the reference model and of the tests is a different model from the writer of the design. Neither is a default:
+}
+
+#: brief 396: kept apart from :data:`PROFILES`, which the request golden hashes; ``--profile`` takes either.
+EXTRA_PROFILES: dict[str, dict[str, dict[str, Any]]] = {
+    # the writer of the reference model and of the tests is a different model from the writer of the design. Neither is a default:
     # choosing a model or a paid provider is the owner's decision (docs/independent_check.md, which has the prices).
     "crosscheck": {
         "model": {"harness": "claude_code", "model": "claude-sonnet-5-6", "effort": "medium"},
@@ -52,6 +56,15 @@ PROFILES: dict[str, dict[str, dict[str, Any]]] = {
         "tests": {"harness": "deepagents", "model": "openai/gpt-6.1-sol", "effort": "medium"},
     },
 }
+
+
+def profile_map(name: str | None) -> dict[str, dict[str, Any]]:
+    """The role overrides of a named profile; an unknown name has none (``Config`` refuses it)."""
+    return PROFILES.get(name or "single", EXTRA_PROFILES.get(name or "single", {}))
+
+
+def known_profiles() -> tuple[str, ...]:
+    return (*PROFILES, *EXTRA_PROFILES)
 
 
 def split_key(key: str) -> tuple[str, str | None]:
@@ -101,7 +114,7 @@ def parse_roles(text: str | dict | None) -> dict[str, dict[str, Any]]:
 def stage_overrides(cfg) -> list[str]:
     """The ``role@stage`` keys in force (profile, explicit and the model files), for the record."""
     from agent.models.config import PURPOSE_ROLE
-    out = {k for k in [*PROFILES[cfg.profile], *(cfg.roles or {})] if "@" in k}
+    out = {k for k in [*profile_map(cfg.profile), *(cfg.roles or {})] if "@" in k}
     for L in cfg.model_table().layers:
         for k in (L.data.get("purposes") or {}):
             p, _, st = k.partition("@")
