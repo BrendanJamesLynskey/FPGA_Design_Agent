@@ -207,3 +207,13 @@ def test_an_answer_a_person_gave_is_kept_past_the_question_limit():
         for i in range(2):
             q = iv.ask(Question(id=f"q{i}", text=f"How wide is count {i}?", default="16 bits", reason="not said"), who)
         assert q.by == by, (q.by, by)
+
+
+def test_an_audit_row_without_a_tool_is_not_shown_as_none(tmp_path):
+    from navigator import progress as P
+    rd = tmp_path / "20261224-000000-abcd"
+    (rd / "d" / "build").mkdir(parents=True)
+    (rd / "config.json").write_text(json.dumps({"name": "d"}))
+    (rd / "d" / "build" / "audit.jsonl").write_text(json.dumps({"t": 1.0, "event": "access", "entry": "owner"}) + "\n" + json.dumps({"t": 2.0, "tool": "write_file", "ok": True}) + "\n")
+    v = P.run_progress(tmp_path, rd.name)
+    assert [r["tool"] for r in v["audit_tail"]] == ["write_file"]

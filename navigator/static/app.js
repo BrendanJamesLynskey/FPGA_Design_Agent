@@ -493,7 +493,7 @@
       h("h3", { class: "mt2" }, "Gate results"),
       p.gates.length ? table(["stage", "design", "build", "verdict", "numbers", "failing"], p.gates.slice().reverse().map(function (g) {
         return [g.stage || "", g.design, g.variant, stat(g.verdict === "PASS" ? "ok" : "fail"), g.numbers, g.failing.join("; ") || (Object.keys(g.stages).length ? "none" : "")]; })) : h("p", { class: "mute" }, "No gates call yet."),
-      h("h3", { class: "mt2" }, "Audit log, last " + p.audit_tail.length + " of " + p.audit_rows),
+      h("h3", { class: "mt2" }, "Audit log, the last " + p.audit_tail.length + " tool calls"),
       p.audit_tail.length ? table(["tool", "stage", "ok", "result"], p.audit_tail.slice().reverse().map(function (a) { return [a.tool, a.stage || "", a.refused ? "refused" : a.ok === null ? "" : a.ok ? "ok" : "failed", a.line]; })) : h("p", { class: "mute" }, "The audit log has no rows yet."),
       h("p", { class: "src" }, "read from " + p.source.dir + " (" + p.source.files.join(", ") + "); nothing is written"));
   }
