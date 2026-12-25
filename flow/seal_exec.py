@@ -14,7 +14,7 @@ from pathlib import Path
 def main() -> None:
     try:
         plan = json.loads(sys.argv[1])
-        f = Path(__file__).resolve().parents[2] / "tools" / "sealed_run" / "landlock.py"
+        f = Path(__file__).resolve().parents[1] / "tools" / "sealed_run" / "landlock.py"
         spec = importlib.util.spec_from_file_location("_fda_landlock", f)
         landlock = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(landlock)

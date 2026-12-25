@@ -311,7 +311,7 @@ def _standards(ctx: Ctx) -> dict[str, Any]:
         import sys as _sys                       # run as a script, the repository is not on the path
         if (_repo := __file__.rsplit("/flow/", 1)[0]) not in _sys.path:
             _sys.path.append(_repo)
-        from agent.core import seal
+        from flow import seal
         seal.run(argv, write=[ctx.design, out.parent], cwd=ctx.root, capture_output=True, text=True, timeout=600)
     try:
         rep = json.loads(out.read_text())
@@ -1532,7 +1532,7 @@ def cli_vivado(dcp: Path, out: Path, names: list[str]) -> tuple[int, str]:
     import sys as _sys                       # run as a script, the repository is not on the path
     if (_repo := __file__.rsplit("/flow/", 1)[0]) not in _sys.path:
         _sys.path.append(_repo)
-    from agent.core import seal
+    from flow import seal
     r = seal.run([str(ROOT / "flow" / "checks" / "run_vivado_checks.sh"), str(dcp), str(out), ",".join(names)], write=[out, Path(dcp).parent],
                  capture_output=True, text=True, timeout=3600)
     return r.returncode, (r.stdout or "") + (r.stderr or "")

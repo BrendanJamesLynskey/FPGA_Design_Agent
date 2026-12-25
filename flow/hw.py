@@ -112,7 +112,7 @@ def run_vivado_tcl(tcl: Path, args: list[str], out_dir: Path, name: str, timeout
         import sys as _sys                       # run as a script, the repository is not on the path
         if (_repo := __file__.rsplit("/flow/", 1)[0]) not in _sys.path:
             _sys.path.append(_repo)
-        from agent.core import seal
+        from flow import seal
         r = seal.run(vivado_cmd(tcl, args, log), write=[out_dir], read=seal.named_in(" ".join(map(str, args))), cwd=out_dir, stdout=so, stderr=subprocess.STDOUT,
                            timeout=timeout_s)
     text = (out_dir / f"{name}.stdout.txt").read_text(errors="replace")

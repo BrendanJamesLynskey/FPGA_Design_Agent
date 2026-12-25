@@ -142,7 +142,7 @@ def _hint_end(rec, smp, rc, wall, env):
 
 
 class LocalRunner:
-    #: brief 395: ``(design, root)`` of the run this runner serves (set by ``agent.core.seal.attach``, which ``Session`` calls): what it starts is
+    #: brief 395: ``(design, root)`` of the run this runner serves (set by ``flow.seal.attach``, which ``Session`` calls): what it starts is
     #: sealed. None: a runner used by hand, outside any session.
     seal_for: tuple[Path, Path] | None = None
 
@@ -160,7 +160,7 @@ class LocalRunner:
     def run(self, kind, argv, cwd, env=None, timeout=600):
         full_env = scrubbed_env(env)
         argv = [resolve_tool(argv[0], full_env), *argv[1:]]
-        from agent.core import seal
+        from flow import seal
         # brief 395: the seal. The container's own client is not sealed (the container is the boundary there)
         if self.seal_for is None or kind in seal.EXEMPT_KINDS or os.path.basename(argv[0]) == "docker" \
                 or (os.sep in argv[0] and not os.path.exists(os.path.join(cwd, argv[0]))):
@@ -174,7 +174,7 @@ class LocalRunner:
             return RunResult(1, "", str(e), 0.0)
 
     def _run(self, kind, argv, cwd, full_env, timeout, sealed=None):
-        from agent.core import seal
+        from flow import seal
         t0 = time.monotonic()
         rec = _hint_begin(kind, argv, full_env)               # brief 328: a resource hint before a simulation call, the actuals after it
         # own session/process group: on a timeout the whole group is killed. subprocess.run(timeout=) kills only the

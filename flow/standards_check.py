@@ -1470,7 +1470,7 @@ class Check:
                 import sys as _sys                       # run as a script, the repository is not on the path
                 if (_repo := __file__.rsplit("/flow/", 1)[0]) not in _sys.path:
                     _sys.path.append(_repo)
-                from agent.core import seal           # brief 395: reads the design's HDL, so it runs sealed
+                from flow import seal           # brief 395: reads the design's HDL, so it runs sealed
                 p = seal.run([vl, "--cc", "--Wall", "-Wno-fatal", "--Mdir", td, "--top-module", top, *srcs], write=[td], read=[self.design],
                                    capture_output=True, text=True, env=self._env(), cwd=self.root, errors="replace")
         if p is not None:
@@ -1500,7 +1500,7 @@ class Check:
             import sys as _sys                       # run as a script, the repository is not on the path
             if (_repo := __file__.rsplit("/flow/", 1)[0]) not in _sys.path:
                 _sys.path.append(_repo)
-            from agent.core import seal
+            from flow import seal
             p = seal.run([ys, "-q", "-p", cmd], write=[td], read=[self.design], capture_output=True, text=True, env=self._env(), cwd=self.root,
                                errors="replace")
             self.notes["yosys"] = "ran" if p.returncode == 0 else f"could not read the design ({p.stderr.strip()[-120:]})"

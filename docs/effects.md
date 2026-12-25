@@ -26,7 +26,7 @@ The table lives in `agent/core/permissions.py` (`tool_class`) and `agent/tests/t
 ## Host tools are sealed
 
 Every program a run starts on this machine (simulators, Yosys, Vivado, Quartus, board-check code) starts under a Landlock allow-list
-(`agent/core/seal.py`): the system and tool folders and the repository's code to read, the design, `build/` and a private temporary folder to write.
+(`flow/seal.py`): the system and tool folders and the repository's code to read, the design, `build/` and a private temporary folder to write.
 It cannot open the rest of your home folder, `.env`, `runs/` of other runs or the benchmark folders.
 
 | | |
@@ -34,7 +34,7 @@ It cannot open the rest of your home folder, `.env`, `runs/` of other runs or th
 | turn it off | `FDA_SEAL_HOST_TOOLS=0` (every run then says it is unsealed, on stderr and in the audit log) |
 | a tool kept somewhere unusual | `FDA_SEAL_RO=/path[:/path]` to read, `FDA_SEAL_RW=` to write |
 | a kernel without Landlock (before Linux 6.2) | the same warning on every run |
-| prove a real Vivado build under it | `python -m agent.core.seal vivado-check designs/t1_dimmer_counter` (a Vivado run: take a heavy slot first) |
+| prove a real Vivado build under it | `python -m flow.seal vivado-check designs/t1_dimmer_counter` (a Vivado run: take a heavy slot first) |
 
 What it does **not** cover, so do not read it as more:
 

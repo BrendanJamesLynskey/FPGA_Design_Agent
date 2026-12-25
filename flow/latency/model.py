@@ -66,7 +66,7 @@ def run_trace(design: Path, st: dict[str, Any] | None = None, out: Path | None =
     import sys as _sys                       # run as a script, the repository is not on the path
     if (_repo := __file__.rsplit("/flow/", 1)[0]) not in _sys.path:
         _sys.path.append(_repo)
-    from agent.core import seal                   # brief 395: the bench is design code, run on this machine
+    from flow import seal                   # brief 395: the bench is design code, run on this machine
     bench = root / Path(*Path(entry.split("::")[0]).parts[:2])
     p = seal.run([sys.executable, "-m", "pytest", entry, *(extra or []), "-x", "-q"], write=[bench, out.parent], read=[design], root=root, cwd=root, env=env, capture_output=True,
                        text=True, timeout=timeout)

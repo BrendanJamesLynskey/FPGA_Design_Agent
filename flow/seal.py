@@ -12,7 +12,9 @@ On by default. ``FDA_SEAL_HOST_TOOLS=0`` turns it off; a kernel without Landlock
 
 Not sealed: a daemon reached over a socket (docker, the user's systemd manager) can start a process outside; ``stat`` still works.
 
-``python -m agent.core.seal vivado-check designs/<name>`` proves a real build under the seal (take a heavy slot first).
+Standard library only: the flow's own scripts import it where the agent's packages are not installed.
+
+``python -m flow.seal vivado-check designs/<name>`` proves a real build under the seal (take a heavy slot first).
 """
 from __future__ import annotations
 
@@ -31,7 +33,7 @@ from tools.sealed_run import landlock
 
 SWITCH = "FDA_SEAL_HOST_TOOLS"
 EXEC = Path(__file__).resolve().parent / "seal_exec.py"
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 #: set in every sealed process: what it starts is inside the seal already (Landlock is inherited), so it is not wrapped a second time
 INSIDE = "FDA_SEALED"
 #: the design folders of the sessions of this process: what a run works on, whichever function starts the tool
@@ -55,7 +57,7 @@ def status() -> tuple[str, str]:
     if landlock.abi() < landlock.MIN_ABI:
         return "unavailable", (f"host tools are NOT sealed: this kernel has no Landlock (ABI {landlock.abi()}, {landlock.MIN_ABI} needed). "
                                "They can read and write whatever this user can.")
-    return "sealed", "host tools are sealed (Landlock allow-list, agent/core/seal.py)"
+    return "sealed", "host tools are sealed (Landlock allow-list, flow/seal.py)"
 
 
 def announce(audit: Any = None) -> str:
@@ -152,12 +154,12 @@ def run(argv: list[str], *, write: list[Path | str], read: list[Path | str] = ()
         **kw: Any) -> subprocess.CompletedProcess:
     """``subprocess.run`` for a place that starts a vendor tool or model-written code itself instead of through a runner. ``write`` names the
     folders it may change (the design, its work folder). Keys and tokens are not passed down."""
-    from agent.core.runner import resolve_tool, scrubbed_env
     given = kw.pop("env", None)
-    env = scrubbed_env() if given is None else {k: v for k, v in given.items() if not any(s in k.upper() for s in SECRET_NAMES)}
+    env = {k: v for k, v in (os.environ if given is None else given).items() if not any(s in k.upper() for s in SECRET_NAMES)}
     argv = [str(a) for a in argv]
-    argv[0] = resolve_tool(argv[0], env)                     # a missing tool is still reported as missing
-    if os.sep in argv[0] and not os.path.exists(argv[0]):
+    if os.sep not in argv[0]:
+        argv[0] = shutil.which(argv[0], path=env.get("PATH", os.defpath)) or argv[0]
+    if os.sep not in argv[0] or not os.path.exists(os.path.join(str(kw.get("cwd") or "."), argv[0])):    # a missing tool is still reported as missing
         raise FileNotFoundError(argv[0])
     # a helper in this process hands a tool scratch files it made itself, and some tools reread them by paths no command names (GHDL's work
     # library names its sources). So these starts may also read the system temporary folder, unless something protected lies under it

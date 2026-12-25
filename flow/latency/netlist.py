@@ -49,7 +49,7 @@ def run(design: Path, dcp: Path, out_json: Path, scope_gb: int = 6, timeout: int
     import sys as _sys                       # run as a script, the repository is not on the path
     if (_repo := __file__.rsplit("/flow/", 1)[0]) not in _sys.path:
         _sys.path.append(_repo)
-    from agent.core import seal
+    from flow import seal
     p = seal.run(cmd, write=[work], read=[design, Path(dcp).parent], cwd=work, capture_output=True, text=True, timeout=timeout)
     if not raw.is_file():
         raise LatencyError("netlist read failed:\n" + (p.stdout + p.stderr)[-1500:])

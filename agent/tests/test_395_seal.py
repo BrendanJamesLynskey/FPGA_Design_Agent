@@ -11,7 +11,8 @@ from pathlib import Path
 
 import pytest
 
-from agent.core import Session, seal
+from agent.core import Session
+from flow import seal
 from agent.core.runner import LocalRunner, RecordingRunner
 from agent.core.session import ROOT
 from tools.sealed_run import landlock
@@ -113,7 +114,7 @@ def test_every_file_that_starts_a_program_is_classed():
     assert len(classed) == len(set(classed))
     assert set(found) == set(classed), (sorted(set(found) - set(classed)), sorted(set(classed) - set(found)))
     for f in SPAWNS["sealed"]:
-        assert "seal" in found[f] or f in ("agent/core/seal.py", "agent/core/runner.py"), f
+        assert "seal" in found[f] or f in ("flow/seal.py", "agent/core/runner.py"), f
 
 
 @needs_landlock
@@ -145,9 +146,9 @@ def test_the_child_is_told_the_board_lock_is_held(tmp_path, monkeypatch):
 
 
 #: every file of agent/ and flow/ that starts a program itself (not through a runner), and why that is all right. "sealed": the starts that
-#: run a vendor tool or design code go through ``agent.core.seal``. A new file that starts a program fails this test until it is classed here
+#: run a vendor tool or design code go through ``flow.seal``. A new file that starts a program fails this test until it is classed here
 SPAWNS = {
-    "sealed": ("agent/core/seal.py", "agent/core/runner.py", "agent/graph/closure_task.py", "agent/graph/ip_closure_task.py", "agent/repro/tools.py",
+    "sealed": ("flow/seal.py", "agent/core/runner.py", "agent/graph/closure_task.py", "agent/graph/ip_closure_task.py", "agent/repro/tools.py",
                "flow/checks/__init__.py", "flow/checks/elab.py", "flow/checks/portable.py", "flow/eqy_gate.py", "flow/hw.py", "flow/latency/model.py",
                "flow/latency/netlist.py", "flow/lint_ruleset.py", "flow/oss_synth.py", "flow/standards_check.py", "flow/sva_req.py", "flow/vhdl.py"),
     # git, a version or a fixed viewer/query: no design code, no vendor run

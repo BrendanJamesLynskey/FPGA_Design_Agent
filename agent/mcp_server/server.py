@@ -105,7 +105,7 @@ def main(argv: list[str] | None = None) -> int:
     rd = os.environ.get("FDA_RUN_DIR")                            # brief 182: the arm names the run, so this process's tool runs leave console/<step>.log too
     # brief 395: a client of this server is a model, so it is an agent run unless a person says otherwise; a run named but not there is refused
     session = Session(design=a.design, board=a.board, bank=bank, hw_budget=a.hw_budget, agent_run=bool(rd) or not a.by_hand)
-    from agent.core import seal
+    from flow import seal
     seal.announce(session.audit)
     sandbox_session(session)
     if a.stage:

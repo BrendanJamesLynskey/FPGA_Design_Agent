@@ -147,3 +147,31 @@ def test_a_tool_that_drops_out_of_the_registry_is_caught(runs, monkeypatch):
     monkeypatch.delitem(TOOLS, "spec_items")                     # the planted fault: the role is promised a tool that is not there
     got = deep_agents_offers(_runtime("deepagents"), 2, "tests", monkeypatch)
     assert got != {f"fda_{t}" for t in DEEP[(2, "tests")]} | BUILTINS and "fda_spec_items" not in got
+
+
+def test_the_judge_is_offered_no_tool_at_all(runs, monkeypatch):
+    """Brief 390's judge reads and answers. Its call, made as the run makes it, starts the model with the built-in tools off, no tool server and no
+    allow-list, so it holds no write, build or board action. (Its "Verifier writes a test" step is the tests role, listed above.)"""
+    from agent.graph import judge
+    from agent.models import claude_cli
+    rt = _runtime("claude_code")
+    rt.session.stage = MACHINE[2].name
+    seen = []
+
+    def run(argv, *a, **k):
+        seen.append(list(argv))
+        raise RuntimeError("planted: no model in a test")
+    monkeypatch.setattr(claude_cli, "run", run)
+    monkeypatch.setattr(claude_cli, "available", lambda *a, **k: True)
+    with pytest.raises(judge.NotJudged):
+        judge._call(rt, "surface", "system", "user", {})
+    assert len(seen) == 1
+    argv = seen[0]
+    assert argv[argv.index("--tools") + 1] == ""
+    assert "--allowedTools" not in argv and "--mcp-config" not in argv
+
+
+def test_no_role_and_no_tool_is_added_for_the_judge():
+    from agent.core.registry import TOOLS
+    from agent.graph.roles import EXTRA_ROLE_TOOLS, ROLE_TOOLS
+    assert not [n for n in [*TOOLS, *ROLE_TOOLS, *EXTRA_ROLE_TOOLS] if "judge" in n]

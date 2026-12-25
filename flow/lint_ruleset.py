@@ -116,7 +116,7 @@ def verilator_findings(design: Path) -> tuple[list[dict[str, Any]] | None, str]:
             import sys as _sys                       # run as a script, the repository is not on the path
             if (_repo := __file__.rsplit("/flow/", 1)[0]) not in _sys.path:
                 _sys.path.append(_repo)
-            from agent.core import seal
+            from flow import seal
             return seal.run(argv, write=[], read=[design], capture_output=True, text=True, cwd=ROOT, timeout=600)
         from flow.softcpu import agent as soc_agent
         return soc_agent.host_tool(design, ROOT, "lint", argv, 600)
