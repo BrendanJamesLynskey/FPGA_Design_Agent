@@ -33,6 +33,8 @@ from tools.sealed_run import landlock
 
 HERE = Path(__file__).resolve().parent
 PIN = "agent/core/prompts_pin.json"
+#: development waiver of the knowledge pins (agent.core.bank.ENV_UNPINNED): a sealed run refuses it
+UNPINNED = "FDA_SKILLS_UNPINNED"
 #: folders a run tree does not hold
 NOT_IN_TREE = ("benchmark/tasks", "benchmark/pool*", "benchmark/course", "benchmark/v2", "benchmark/drills",
                "benchmark/review", "benchmark/results", "benchmark_private")
@@ -154,6 +156,8 @@ def usage_percent(cmd: str) -> int:
 def prelaunch(a: argparse.Namespace, work: Path) -> dict:
     """Every step before a run starts, the same for ``preflight`` and ``run``: the tree (frozen commit, clean, graded folders absent), the pinned
     prompts, the pinned CLI, usage, the request copy, and the check that the seal does not reach what it must not. No model call, no Vivado."""
+    if UNPINNED in os.environ:
+        raise SystemExit(f"{UNPINNED} is set: a sealed run takes the pinned knowledge only. Unset it")
     tree, task = a.tree.resolve(), a.task.resolve()
     used = [n for n in ("runs", "build") if (tree / n).exists()]
     if used:

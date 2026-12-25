@@ -312,9 +312,9 @@ def runs(monkeypatch):
     shutil.rmtree(d, ignore_errors=True)
 
 
-def start(monkeypatch, bank: Path, calls: list, run_id: str = "s1"):
+def start(monkeypatch, bank: Path, calls: list, run_id: str = "s1", **switches):
     monkeypatch.setattr("agent.core.bank.LocalBank", lambda *a, **kw: LocalBank(bank, **kw))
-    cfg = gr.Config(spec_md=T1 / "spec.md", name="t1_dimmer_counter", review="off")
+    cfg = gr.Config(spec_md=T1 / "spec.md", name="t1_dimmer_counter", review="off", **switches)
     return gr.new_runtime(cfg, lambda *a, **k: calls.append(1), run_id=run_id, runner=FakeRunner())
 
 
@@ -468,10 +468,47 @@ def test_the_bytes_that_were_checked_are_the_bytes_that_run(bank, tmp_path, monk
     assert "open(" in (bank / "tools" / "select_skills.py").read_text() and not marker.exists()
 
 
-def test_switched_off_the_scripts_are_not_checked(bank, tmp_path):
-    mark(bank, "tools/select_skills.py", tmp_path / "ran")
-    LocalBank(bank, checked=False)
-    assert (tmp_path / "ran").exists()
+# --- brief 408: --skill-compiler off turns off the choosing, never the admission --------------------------------------------
+
+@pytest.mark.parametrize("planted", ["techniques/cdc/crossing-basics/SKILL.md", "tools/select_skills.py", "compiler/skill_table.yaml"])
+def test_with_the_choice_off_one_changed_byte_stops_the_run_before_a_model_call(planted, bank, runs, monkeypatch, tmp_path):
+    calls: list = []
+    rt = start(monkeypatch, bank, calls, skill_compiler="off")                       # twin: the clean bank starts
+    assert rt.compiler is not None and not rt.compiler.choose and rt.session.bank.guard is not None
+    with (bank / planted).open("a") as f:
+        f.write("\n")
+    with pytest.raises(SA.SkillStop):
+        start(monkeypatch, bank, calls, "s2", skill_compiler="off")
+    assert not calls
+
+
+def test_with_the_choice_off_a_byte_changed_during_the_run_stops_the_next_call(bank, runs, monkeypatch):
+    calls: list = []
+    rt = start(monkeypatch, bank, calls, skill_compiler="off")
+    SC.prepare(rt, "rtl", 2, ("load_skill",))                                        # twin
+    assert SC.block(rt, "rtl") == "" and rt.compiler.guard.role_tools["rtl"] == {"load_skill"}
+    assert not (rt.run_dir / SC.RECORD).exists() and SC.summary(rt)["choice"] == "off"
+    p = bank / "techniques/cdc/crossing-basics/SKILL.md"
+    p.write_text(p.read_text() + "\n")
+    with pytest.raises(SA.SkillStop, match="crossing-basics"):
+        SC.prepare(rt, "rtl", 2, ("load_skill",))
+    assert not calls
+
+
+def test_with_the_choice_off_the_tool_server_still_refuses_a_changed_skill(bank, monkeypatch, tmp_path):
+    pytest.importorskip("mcp")
+    from agent.mcp_server import server
+    served: list = []
+    monkeypatch.setenv("FDA_SKILL_COMPILER", "off")                                  # the variable of before 408 does nothing
+    monkeypatch.setattr(server.anyio, "run", lambda *a: served.append(a))
+    (tmp_path / "design").mkdir()
+    args = ["--design", str(tmp_path / "design"), "--knowledge", str(bank)]
+    server.main(args)
+    p = bank / "techniques/cdc/crossing-basics/SKILL.md"
+    p.write_text(p.read_text() + "\n")
+    with pytest.raises(SA.SkillStop):
+        server.main(args)
+    assert len(served) == 1
 
 
 def test_another_chips_skill_is_not_recorded_as_unmatched(bank, tmp_path):

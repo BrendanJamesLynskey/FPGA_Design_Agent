@@ -4188,7 +4188,7 @@ def new_runtime(cfg: Config, client: Callable | None = None, run_id: str | None 
     from agent.core.bank import SkillStop
     try:
         from agent.core.bank import LocalBank
-        bank = LocalBank(**({} if cfg.skill_compiler == "on" else {"checked": False}))
+        bank = LocalBank()
     except SkillStop:                                      # brief 393: a bank that is not the pinned one stops the run here
         raise
     except Exception:                                      # CI: no private knowledge bank

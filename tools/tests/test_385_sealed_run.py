@@ -1,6 +1,7 @@
 """Brief 385: the sealed run's statistics, grader time limit, run tree, domain, seal and runner. No simulator, no model, no key."""
 from __future__ import annotations
 
+import argparse
 import hashlib
 import json
 import shutil
@@ -269,3 +270,18 @@ def test_an_agent_run_needs_a_pinned_cli_and_a_held_slot(tmp_path, monkeypatch):
         runner.main(args)
     with pytest.raises(SystemExit, match="heavy-job slot"):
         runner.main([*args, "--cli", str(tmp_path / "claude")])
+
+
+# ---- brief 408: a sealed run takes the pinned knowledge only ----------------------------------------------------------------------
+
+@sealed
+@pytest.mark.parametrize("cmd", ["run", "preflight"])
+def test_the_runner_refuses_the_unpinned_waiver(cmd, tmp_path, monkeypatch):
+    repo, commit = _repo(tmp_path)
+    tree = tmp_path / "tree"
+    runner.prepare(repo, commit, tree)
+    a = argparse.Namespace(tree=tree, task=tmp_path / "set" / "task")
+    monkeypatch.setenv("FDA_SKILLS_UNPINNED", "1")
+    with pytest.raises(SystemExit, match="FDA_SKILLS_UNPINNED is set"):
+        runner.prelaunch(a, tmp_path / "work")
+    assert not (tmp_path / "work").exists()

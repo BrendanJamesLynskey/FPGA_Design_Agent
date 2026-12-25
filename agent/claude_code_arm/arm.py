@@ -92,8 +92,6 @@ def mcp_config(rt, plan: dict[str, Any]) -> dict[str, Any]:
     env.setdefault("FDA_TOOLS_FILE", str(tf))
     if os.environ.get("FDA_ACCESS_KEY"):                          # brief 94: a reference, never the value, in the config file
         env["FDA_ACCESS_KEY"] = "${FDA_ACCESS_KEY}"
-    if getattr(rt.cfg, "skill_compiler", "on") == "off":        # brief 393: the tool server reads the bank through the registry unless told not to
-        env["FDA_SKILL_COMPILER"] = "off"
     if getattr(rt.cfg, "skill_routing", "off") != "off":        # brief 36: only when on, so the off path is unchanged
         env["FDA_SKILL_ROUTING"] = rt.cfg.skill_routing
     return {"mcpServers": {MCP_NAME: {
