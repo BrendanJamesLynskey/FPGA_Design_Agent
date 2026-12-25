@@ -119,7 +119,10 @@ def _finished(runs: Path, rid="20261224-000000-abcd", stop="done", drc=True, pen
     gl = {"clarify": True, "rtl-design-creation": True, "drc-closure": drc}
     (rd / "summary.json").write_text(json.dumps({"stop": stop, "gates_last": gl, "questions": {"questions": [
         {"text": "Active level of the button?", "answer": "high", "status": "defaulted", "by": "default"}]}}))
-    (d / "build" / "base" / "gates.json").write_text(json.dumps({"gates": {"post_synth_drc_clean": True}, "stages": {"post_route": {"timing": {"wns_ns": 1.2, "whs_ns": 0.1, "timing_met": True}}}}))
+    (d / "build" / "base" / "gates.json").write_text(json.dumps({"gates": {"post_synth_drc_clean": True}, "timing": {"wns_ns": 1.2, "whs_ns": 0.1, "timing_met": True},
+                                                                "check_timing": {"no_input_delay": 2}, "stages": {
+        "post_synth": {"ran": True, "timing": {"wns_ns": -0.4, "whs_ns": 0.1, "timing_met": False}, "check_timing": {"no_input_delay": 0}},
+        "post_place": {"ran": True, "timing": {"wns_ns": 0.9, "whs_ns": 0.1, "timing_met": True}}, "post_route": {"ran": True}}}))
     if pending:
         (rd / "pending.json").write_text(json.dumps({"paused": {"kind": "question"}}))
     return rd
@@ -142,6 +145,19 @@ def test_the_bitstream_step_only_runs_the_base_build_and_records_the_digest(tmp_
     assert out["ok"] and len(out["sha256"]) == 64 and json.loads((tmp_path / "run" / BS.RECORD).read_text()) == out
     src = Path(BS.__file__).read_text()
     assert '"base"' in src and "program-ila" not in src and '"program"' not in src
+
+
+def test_the_result_page_shows_the_routed_timing_and_names_an_estimate_as_one(tmp_path):
+    rd = _finished(tmp_path)
+    viv = RS.view(tmp_path, rd.name)["vivado"]
+    assert viv["timing"] == {"at": "after routing", "wns_ns": 1.2, "whs_ns": 0.1, "met": True} and viv["not_timed"] == {"no_input_delay": 2}
+    f = rd / "led_toggle" / "build" / "base" / "gates.json"
+    g = json.loads(f.read_text())
+    g.update(timing=None, check_timing=None)
+    g["stages"].update(post_place={"ran": False}, post_route={"ran": False})
+    f.write_text(json.dumps(g))
+    viv = RS.view(tmp_path, rd.name)["vivado"]
+    assert viv["timing"]["at"] == "an estimate after synthesis" and viv["timing"]["met"] is False and viv["not_timed"] == {}
 
 
 def test_the_result_page_never_claims_what_was_not_checked(tmp_path):
