@@ -517,6 +517,14 @@ class Check:
         self.not_run: dict[str, str] = {}
         self.not_judged: dict[str, str] = {}
         self.arch = arch_mod.load(self.design) if (self.design / "architecture.yaml").is_file() else {}
+        # brief 386: a library block copied in by --reuse on is library code, which these rules do not judge when a build takes it from ip_lib
+        self.library_copies: set[str] = set()
+        if (self.design / "build" / "reuse" / "reuse.json").is_file():
+            if str(ROOT) not in sys.path:
+                sys.path.insert(0, str(ROOT))
+            from flow.reuse import genuine_copies
+            self.library_copies = genuine_copies(self.design)
+        self.library_findings: list[dict] = []
         self.rtl_files = sorted(glob.glob(str(self.design / "rtl" / "*.sv")) + glob.glob(str(self.design / "rtl" / "*.v")))
         self.vhdl_error: str | None = None
         self.initial_values, self.initial_values_source = self.resolve_initial_values(settings or {})
@@ -637,6 +645,9 @@ class Check:
 
     def add(self, rule: str, mod_or_file: Module | str, line: int, message: str, warn: bool = False) -> None:
         f = mod_or_file.file if isinstance(mod_or_file, Module) else mod_or_file
+        if self.library_copies and str(Path(f).resolve()) in self.library_copies:      # brief 386: listed in the result, not judged
+            self.library_findings.append({"id": rule, "file": self.rel(f), "line": line, "message": message})
+            return
         w = self.waivers.get(f, {})
         for ln in (line, line - 1):
             if ln in w and w[ln][0] == rule and w[ln][1]:
@@ -1597,7 +1608,11 @@ class Check:
 
 def evaluate(design: Path, root: Path = ROOT, variant: str = "base",
              stages: tuple[str, ...] = ("rtl", "post_synth"), settings: dict[str, str] | None = None) -> dict[str, Any]:
-    return Check(design, root, variant, settings=settings).run(stages)
+    check = Check(design, root, variant, settings=settings)
+    res = check.run(stages)
+    if check.library_findings:                       # brief 386: only a --reuse on design has copies
+        res["library_copies_not_judged"] = check.library_findings
+    return res
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -1635,6 +1650,8 @@ def main(argv: list[str] | None = None) -> int:
             print(f"          warning {f['file']}:{f['line']}: {f['message']}")
         if r["status"] == "not_run":
             print(f"          not checked: {r.get('why_not_run')}")
+    for f in res.get("library_copies_not_judged", []):
+        print(f"not judged (copied library block) {f['id']}: {f['file']}:{f['line']}: {f['message']}")
     print(f"standards {VERSION}: {'PASS' if res['pass'] else 'FAIL'}")
     if a.json:
         a.json.parent.mkdir(parents=True, exist_ok=True)

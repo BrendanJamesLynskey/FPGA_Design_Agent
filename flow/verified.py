@@ -31,7 +31,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from flow import trace_v1 as T  # noqa: E402
+from flow import reuse, trace_v1 as T  # noqa: E402
 
 SCHEMA = "fda-verified/1"
 NOT_YET = "not yet measured"
@@ -295,6 +295,9 @@ def record(d: Path) -> dict[str, Any]:
                                "note": "the design's own declared evidence; not traced to requirements and not checked by this record"}
             files += [rel(d / "handover.yaml")] + [e["record"] for e in h.get("evidence") or [] if e.get("record") and (ROOT / e["record"]).is_file()]
             files += [rel(p) for p in sorted((d / "rtl").glob("*")) if p.is_file()]
+    if kind_of(d) == "ip_lib" and (d / reuse.INPUTS).is_file() and (sec := reuse.section(d.name)) is not None:
+        rec["reuse"] = sec                          # brief 386: what was run for reuse; it does not change the label
+        files += [rel(d / reuse.INPUTS), rel(d / reuse.RUNS)]
     rec["manifest"] = manifest(files)
     rec["reproduce"] = reproduce(d)
     return rec
@@ -352,6 +355,8 @@ def render_md(rec: dict) -> str:
             L.append(f"  - `{i['id']}` {i['method']}: **{i['status']}**, bench author: {i['bench_author']}; {'; '.join(extra + [i['freshness']])}; {rec_s}"
                      + (f"; stale because {i['stale_because']}" if i.get("stale_because") else "") + ".")
         L.append("")
+    if rec.get("reuse"):
+        L += render_reuse(rec["reuse"])
     L += ["## Limits", ""] + [f"- {x}" for x in rec["limits"]] + ["", "## Hash manifest", "",
           f"Every file this record covers, with its SHA-256 at generation ({len(rec['manifest'])} files). `absent` marks a named file that does not exist.", "",
           "| File | SHA-256 |", "|---|---|"]
@@ -359,6 +364,30 @@ def render_md(rec: dict) -> str:
     L += ["", "## Reproduce", "", "Simulation and formal evidence only; this record never lists a board, programming or deploy command.", ""]
     L += [f"- {c['what']}: `{c['cmd']}`" for c in rec["reproduce"]] or ["- no simulation or formal command is recorded for this entry."]
     return "\n".join(L) + "\n"
+
+
+def render_reuse(r: dict) -> list[str]:
+    """The reuse record (brief 386, docs/reuse.md): written from the runs of `python -m flow.reuse record`; it does not change the label."""
+    fmt = lambda p: ", ".join(f"{k}={v}" for k, v in p.items())      # noqa: E731
+    join = lambda v: "; ".join(v) if isinstance(v, list) else str(v)  # noqa: E731
+    char = r["characterisation"]
+    L = ["## Reuse record", "",
+         f"Version {r['version']}, run {r['date']}. Current: {'yes' if r['current'] else 'NO, changed since: ' + join(r['changed_since'])}. "
+         f"Every test, point and fault passed: {'yes' if r['all_passed'] else 'NO'}. Sources digest `{r['source_digest']}`.", "",
+         "| Requirement | Text | Shown by |", "|---|---|---|"]
+    L += [f"| {q['id']} | {q['text'].replace('|', '/')} | {join(q['shown_by'])} |" for q in r["requirements"]]
+    t, f, rp = r["tests_run"], r["faults"], r["repeatability"]
+    L += ["", f"- Tests: {t['passed']} passed, not passed: {join(t['not_passed'])} (`{t['cmd']}`).",
+          f"- Parameter points the re-test passed at: {'; '.join(fmt(p) for p in r['parameters_tested'])}. Only these may be reused.",
+          f"- Simulator: {r['simulator']['icarus']}; cocotb {r['simulator']['cocotb']}.",
+          f"- Seeds: {r['seeds']}.",
+          f"- Planted faults: {f['caught']} caught of {f['planted']} planted; not caught: {join(f['not_caught'])}.",
+          f"- Characterisation: {char if isinstance(char, str) else '; '.join(c['part'] + ' (speed grade ' + c['speed_grade'] + ', ' + c['tool'] + ', ' + c['file'] + ')' for c in char)}.",
+          f"- Repeatability: {fmt(rp['parameters'])} run twice with seed {rp['seed']}: {'identical' if rp['identical'] else 'NOT identical'} in {rp['compared']}.",
+          f"- Known limits: {join(r['known_limits'])}.",
+          f"- Run again on reuse: {join(r['retest_on_reuse'])}, at the design's parameters.",
+          f"- Out of date when: {r['out_of_date_when']}", ""]
+    return L
 
 
 def render_json(rec: dict) -> str:

@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `53c4b0389df9632d7b2cc9e735aa2e7e29335e94` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `cac1c8b283c1b0841d2bfdaf8b8133985cbaeed0` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -21,6 +21,30 @@ What the label means, what "verified" never means and how it is earned: [docs/ve
 
 From `ip.yaml`: simulated bit-exact against ip_lib/fir/model.py: every variant at four parameter points, a differential test across the variants, and an adversarial bench (coefficient beats between samples, reloads with results in flight, resets mid-stream); measured out of context on an Artix-7 (xc7a100t, Vivado 2026.1); not yet run on a board. The entry's own declared status; not traced to requirements and not checked by this record.
 
+## Reuse record
+
+Version 0.2.0, run 2026-12-24. Current: yes. Every test, point and fault passed: yes. Sources digest `dc11cb0a7e3fd4ce862328d0ac9510638b01d3e240a44105fc038dc9f34ab1de`.
+
+| Requirement | Text | Shown by |
+|---|---|---|
+| R01 | results are bit exact against model.py at full precision, with input gaps, output back-pressure and a coefficient reload between segments | test_variant |
+| R02 | latency and the spacing of accepted samples equal the declared LATENCY and II | test_variant |
+| R03 | every variant gives the same results for the same values | test_differential |
+| R04 | coefficient beats between samples, reloads with results in flight and resets mid-stream leave the results right | test_adversarial |
+| R05 | parameters outside the declared space fail | test_guard_rejects_out_of_space |
+| R06 | meets a stated sample rate and resource budget on a stated part | no test shows this |
+
+- Tests: 80 passed, not passed: none (`python -m pytest -q ip_lib/fir/tb/test_fir_rtl.py`).
+- Parameter points the re-test passed at: IMPL=dsp_bram, TAPS=16, DATA_W=16, COEF_W=16, FOLD=4; IMPL=dist_ram, TAPS=16, DATA_W=16, COEF_W=16, FOLD=4; IMPL=serial, TAPS=16, DATA_W=16, COEF_W=16, FOLD=4; IMPL=lut_mult, TAPS=16, DATA_W=16, COEF_W=16, FOLD=4; IMPL=dsp_bram_reg, TAPS=16, DATA_W=16, COEF_W=16, FOLD=4; IMPL=dsp_bram, TAPS=8, DATA_W=16, COEF_W=16, FOLD=4; IMPL=dsp_bram, TAPS=32, DATA_W=16, COEF_W=16, FOLD=8; IMPL=dsp_bram, TAPS=16, DATA_W=12, COEF_W=12, FOLD=4. Only these may be reused.
+- Simulator: Icarus Verilog version 12.0 (stable) (); cocotb 2.0.1.
+- Seeds: COCOTB_RANDOM_SEED=1 and the fixed seeds set in the re-test runs (verif/reuse.yaml) and inside the benches.
+- Planted faults: 12 caught of 12 planted; not caught: none.
+- Characterisation: xc7a100tcsg324-1 (speed grade 1, Vivado 2026.1 (build 6511674), ip_lib/fir/char/xc7a100tcsg324-1.json).
+- Repeatability: IMPL=dsp_bram, TAPS=16, DATA_W=16, COEF_W=16, FOLD=4 run twice with seed 1: identical in test names, pass or fail, and simulated end time of each test (not waveforms).
+- Known limits: no rounding or saturation; the output has DATA_W + COEF_W + clog2(TAPS) bits; no decimating, interpolating or symmetric forms; coefficients are loaded at run time over a stream; there is no fixed-coefficient form; rst is active high and synchronous; no sample is taken while c_valid is high.
+- Run again on reuse: cocotb_fir::fir_variant; cocotb_fir_adv::adv; cocotb_fir_adv::adv, at the design's parameters.
+- Out of date when: any file under 'files' changes, or the version in ip.yaml changes. A different simulator version is not tracked here: the re-test list runs on every reuse.
+
 ## Limits
 
 - Verified never means interoperability with a device the design talks to unless a board measurement against that device is listed in the record; a design that checks its own output against its own model accepts its own symmetric mistakes.
@@ -33,7 +57,7 @@ From `ip.yaml`: simulated bit-exact against ip_lib/fir/model.py: every variant a
 
 ## Hash manifest
 
-Every file this record covers, with its SHA-256 at generation (13 files). `absent` marks a named file that does not exist.
+Every file this record covers, with its SHA-256 at generation (15 files). `absent` marks a named file that does not exist.
 
 | File | SHA-256 |
 |---|---|
@@ -50,6 +74,8 @@ Every file this record covers, with its SHA-256 at generation (13 files). `absen
 | `ip_lib/fir/tb/cocotb_fir_adv.py` | `5a3f0e0283636aecdd6edb73c98fe8f8dff946e7a90032dbf5ce5c551b48bcd5` |
 | `ip_lib/fir/tb/fir_diff_tb.sv` | `28b61b30e5a006168a3bcfc933d4b9cea8aad48b1fa90c59d58409cb9575e1f9` |
 | `ip_lib/fir/tb/test_fir_rtl.py` | `a70f9f7a42025a97fd361db102be90e4495bb5fb868cb75a6be3c3626e743bd9` |
+| `ip_lib/fir/verif/reuse.yaml` | `5177c7a70a9f656be8184ca885127f52962ad400969c755c8c3c25c4c313ce17` |
+| `ip_lib/fir/verif/reuse_runs.json` | `f1b3b23021952ba19a4d02adcb3adabdaacaec43e4a4b22e35dd808e106e30a7` |
 
 ## Reproduce
 

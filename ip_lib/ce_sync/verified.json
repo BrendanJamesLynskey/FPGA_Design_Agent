@@ -52,7 +52,7 @@
   "status": "simulated clock by clock against a Python model (cocotb, Icarus Verilog 12) at six (W, STAGES, M) points, with the latency range, the input-hold contract and a metastability-injection model checked; seeded faults run; its constraints and MTBF measured out of context on an UltraScale+ part (see the evidence and the gaps); not run on a board"
  },
  "definition": "docs/verified.md",
- "git_commit": "79143bab402a05227b955b3ef5faf11026dae739",
+ "git_commit": "cac1c8b283c1b0841d2bfdaf8b8133985cbaeed0",
  "kind": "ip_lib",
  "label": "not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement",
  "label_kind": "not_assessed",
@@ -71,7 +71,9 @@
   "ip_lib/ce_sync/model.py": "170d16e1dc605066fd531286f24fa721d45b09c08e36f90c8be4da0bb3225435",
   "ip_lib/ce_sync/rtl/ce_sync.sv": "e21ea1a11431845736368b1d62e368ae2dee837793cf456eb1ff17c49a78144b",
   "ip_lib/ce_sync/tb/ce_sync_cocotb.py": "33610ebf6cdea4b49c277711a0184be808c9b2acfe7d1ab5c57bae641894a477",
-  "ip_lib/ce_sync/tb/test_ce_sync_rtl.py": "080bf07907510885ac2d5765b6b77c6f65e35b2dc903640deb2c623ed8adccae"
+  "ip_lib/ce_sync/tb/test_ce_sync_rtl.py": "080bf07907510885ac2d5765b6b77c6f65e35b2dc903640deb2c623ed8adccae",
+  "ip_lib/ce_sync/verif/reuse.yaml": "62796f28397f2f6e262bfd0520e60074eab473e92190a82f416e736de71438ad",
+  "ip_lib/ce_sync/verif/reuse_runs.json": "39980ecaafdebc50d0635d4cc41f2264b2eb0009724ccc98788b468afc17f439"
  },
  "name": "ce_sync",
  "path": "ip_lib/ce_sync",
@@ -82,5 +84,162 @@
   }
  ],
  "requirements": [],
+ "reuse": {
+  "all_passed": true,
+  "changed_since": "none",
+  "characterisation": "not recorded",
+  "current": true,
+  "date": "2026-12-24",
+  "faults": {
+   "caught": 7,
+   "not_caught": "none",
+   "planted": 7
+  },
+  "files": {
+   "ip_lib/ce_sync/faults.yaml": "88bed9942f1c92e21ff0fd170c8f8414044e4fdcd70fe64af98b274e2d2363b9",
+   "ip_lib/ce_sync/ip.yaml": "cf032fb15d5b413b02559f2f2ba86bbad2da79667278397a88f3671746b23ea7",
+   "ip_lib/ce_sync/model.py": "170d16e1dc605066fd531286f24fa721d45b09c08e36f90c8be4da0bb3225435",
+   "ip_lib/ce_sync/rtl/ce_sync.sv": "e21ea1a11431845736368b1d62e368ae2dee837793cf456eb1ff17c49a78144b",
+   "ip_lib/ce_sync/tb/ce_sync_cocotb.py": "33610ebf6cdea4b49c277711a0184be808c9b2acfe7d1ab5c57bae641894a477",
+   "ip_lib/ce_sync/tb/test_ce_sync_rtl.py": "080bf07907510885ac2d5765b6b77c6f65e35b2dc903640deb2c623ed8adccae",
+   "ip_lib/ce_sync/verif/reuse.yaml": "62796f28397f2f6e262bfd0520e60074eab473e92190a82f416e736de71438ad"
+  },
+  "known_limits": [
+   "REUSE COPIES THE RTL ONLY: the false path to the first stage and the multicycle path between stages (constraints/ce_sync.tcl) are not written into the design; the design's XDC must do it",
+   "levels only, never a single-cycle pulse; bits are synchronised one by one, so a multi-bit value is not coherent",
+   "no reset input; registers take INIT at configuration",
+   "no board run; MTBF is not established by simulation"
+  ],
+  "out_of_date_when": "any file under 'files' changes, or the version in ip.yaml changes. A different simulator version is not tracked here: the re-test list runs on every reuse.",
+  "parameters_tested": [
+   {
+    "INIT": 0,
+    "M": 1,
+    "STAGES": 2,
+    "W": 1
+   },
+   {
+    "INIT": 0,
+    "M": 2,
+    "STAGES": 2,
+    "W": 1
+   },
+   {
+    "INIT": 0,
+    "M": 1,
+    "STAGES": 3,
+    "W": 1
+   },
+   {
+    "INIT": 0,
+    "M": 2,
+    "STAGES": 3,
+    "W": 1
+   },
+   {
+    "INIT": 0,
+    "M": 1,
+    "STAGES": 2,
+    "W": 4
+   },
+   {
+    "INIT": 0,
+    "M": 2,
+    "STAGES": 2,
+    "W": 4
+   },
+   {
+    "INIT": 0,
+    "M": 1,
+    "STAGES": 2,
+    "W": 8
+   },
+   {
+    "INIT": 0,
+    "M": 2,
+    "STAGES": 2,
+    "W": 8
+   }
+  ],
+  "repeatability": {
+   "compared": "test names, pass or fail, and simulated end time of each test (not waveforms)",
+   "identical": true,
+   "parameters": {
+    "INIT": 0,
+    "M": 1,
+    "STAGES": 2,
+    "W": 1
+   },
+   "seed": 1
+  },
+  "requirements": [
+   {
+    "id": "R01",
+    "shown_by": [
+     "test_point"
+    ],
+    "text": "q follows the level on d, clock by clock as the model says, changing only on an enable edge"
+   },
+   {
+    "id": "R02",
+    "shown_by": [
+     "test_point"
+    ],
+    "text": "d to q takes (STAGES - 1) x M + 1 to STAGES x M destination clocks, both ends reached over the enable phases"
+   },
+   {
+    "id": "R03",
+    "shown_by": [
+     "test_point"
+    ],
+    "text": "a level held M x (STAGES + 1) clocks is seen at every enable phase; a shorter one than M clocks can be missed"
+   },
+   {
+    "id": "R04",
+    "shown_by": [
+     "test_point"
+    ],
+    "text": "a late first-stage resolution inside the settling time does not reach q (behavioural metastability model, with a negative control)"
+   },
+   {
+    "id": "R05",
+    "shown_by": [
+     "test_guard_rejects_out_of_space"
+    ],
+    "text": "parameters outside the declared space fail"
+   },
+   {
+    "id": "R06",
+    "shown_by": "no test shows this",
+    "text": "the mean time between failures meets a stated figure on a stated part"
+   },
+   {
+    "id": "R07",
+    "shown_by": "no test shows this",
+    "text": "the timing exceptions the block needs are present and correct in the design"
+   }
+  ],
+  "retest_on_reuse": [
+   "ce_sync_cocotb::test_matches_model_clock_by_clock",
+   "ce_sync_cocotb::test_latency_range_and_both_ends_reached",
+   "ce_sync_cocotb::test_input_hold_contract",
+   "ce_sync_cocotb::test_metastability_never_reaches_q"
+  ],
+  "rtl": {
+   "ip_lib/ce_sync/rtl/ce_sync.sv": "e21ea1a11431845736368b1d62e368ae2dee837793cf456eb1ff17c49a78144b"
+  },
+  "seeds": "COCOTB_RANDOM_SEED=1 and the fixed seeds set in the re-test runs (verif/reuse.yaml) and inside the benches",
+  "simulator": {
+   "cocotb": "2.0.1",
+   "icarus": "Icarus Verilog version 12.0 (stable) ()"
+  },
+  "source_digest": "1270d7b3f91b929c1e8ea493618d17bc542d665cbdaf685c850fe401c6434f32",
+  "tests_run": {
+   "cmd": "python -m pytest -q ip_lib/ce_sync/tb/test_ce_sync_rtl.py",
+   "not_passed": "none",
+   "passed": 12
+  },
+  "version": "0.1.0"
+ },
  "schema": "fda-verified/1"
 }
