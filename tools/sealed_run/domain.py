@@ -22,6 +22,7 @@ def domain(tree: Path, work: Path, *, home: Path | None = None, knowledge: Path 
     cfg = h / ".config" / "fpga_design_agent"
     read = ["/usr", "/bin", "/sbin", "/lib", "/lib32", "/lib64", "/etc", "/opt", "/proc", "/sys", "/run", "/var/lib",
             h / ".local" / "bin", h / ".local" / "lib", h / ".local" / "opt", h / ".local" / "share" / "claude", h / ".docker", h / ".gitconfig", h / ".config" / "git",   # git stops when it may not read its user files
+            h / "Xilinx",                                  # the install behind /opt/Xilinx/<version>, a link on this machine
             cfg / "tools.yaml", cfg / "boards.yaml", cfg / "claude_code_oauth.env", *ro]
     if knowledge:
         read += [c for c in sorted(Path(knowledge).iterdir()) if c.name not in KNOWLEDGE_DENY]

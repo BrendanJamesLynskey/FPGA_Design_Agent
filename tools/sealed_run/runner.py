@@ -206,7 +206,14 @@ def prelaunch(a: argparse.Namespace, work: Path) -> dict:
 
 
 SMOKE = '''
-import shutil, subprocess, sys, tempfile
+import os, shutil, subprocess, sys, tempfile
+if os.path.isfile("flow/version_pin.py"):        # the Vivado the flow would start, opened and not run
+    v = subprocess.run([sys.executable, "flow/version_pin.py", "--vivado"], capture_output=True, text=True).stdout.strip()
+    if v and os.path.exists(v):
+        try:
+            open(v, "rb").read(1)
+        except PermissionError:
+            sys.exit("Vivado is not readable under the seal: " + os.path.realpath(v))
 d = tempfile.mkdtemp()
 def run(*a):
     r = subprocess.run(a, capture_output=True, text=True, cwd=d)

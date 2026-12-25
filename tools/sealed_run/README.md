@@ -29,7 +29,7 @@ python -m tools.sealed_run.runner preflight --repo <repo> --tree <fresh run tree
 ```
 
 It checks the commit and that the tree is clean and holds no graded folder, the CLI's hash and version, the prompts against the pin, the usage,
-copies the request and deletes it, checks that the seal reaches nothing forbidden, starts git, the CLI and the docker client under the seal,
+copies the request and deletes it, checks that the seal reaches nothing forbidden, starts git, the CLI and the docker client under the seal (and opens the Vivado binary there, without running it),
 and runs the planted-marker probe. The probe makes no agent runtime (the agent refuses to make one while a graded folder is in its tree). `run` does the same steps
 except the sealed start and the probe (with the pins and usage checked when they are given).
 
