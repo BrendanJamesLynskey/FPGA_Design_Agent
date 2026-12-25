@@ -81,6 +81,12 @@ development and is recorded. A run made before this brief resumes with both swit
 One step, with the prompts pin: move the knowledge pin to a commit that holds the table and registry, `check` (and `build` if stale), then
 `pin --required`. From then on CI compiles the fixed cases against the pinned commit and a skip of that test is a failure.
 
+**Done on 2026-12-25 (brief 406).** The pin requires the registry, so a run with no knowledge bank, or with a checkout that holds no
+registry, stops before the first model call and says why. Before, such a run went on without its knowledge. The bank is read from
+`FDA_KNOWLEDGE`, else from `FPGA_Design_Agent_Knowledge` beside this checkout; it must be at the pinned commit. CI sets `FDA_KNOWLEDGE`
+to the pinned commit in each job that builds a run. The tests need the same: a worktree elsewhere has no bank beside it. On a pull
+request from a fork, which cannot fetch the bank, tests that need it skip.
+
 ## Not covered
 
 - The documentation library's chunks (`search_docs`) are not pinned or scanned.
