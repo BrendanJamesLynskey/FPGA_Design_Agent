@@ -306,6 +306,9 @@ Once the design's tests pass, a fresh context reads the request against the RTL;
 not followed becomes a test by the Verifier, a limit the bench invented goes back to the Verifier, the rest goes to the person. Neither read passes or fails anything.
 No live run yet; details and limits: [judge.md](judge.md).
 
+The other parts of the independent check (what a statement names must exist, a bench that cannot fail, waiting for answers, the requirements record, the
+cross-check profiles) are in [independent_check.md](independent_check.md); each is on by default and `--switch-off NAME` takes one out.
+
 ## Hierarchical design and verification (brief 382, `--hier on`, off by default)
 
 With `--hier on` stage 1 also writes `contracts.yaml` (signals, handshake, reset values, stalling, ordering and error behaviour of every interface; the requirements of every
