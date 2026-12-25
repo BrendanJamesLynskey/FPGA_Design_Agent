@@ -50,6 +50,29 @@ def unsafe(path: Path | str, places: Iterable[Path], *, look_inside: bool = Fals
     return False
 
 
+def guard_dirs(path: str, home: Path) -> list[str]:
+    """The folders on ``path`` (a PATH value) that are stand-in programs under ``~/.claude/rm-guard``: a safety device that must go on working
+    under a seal, so it may be read and run, never written. Nothing else of ``~/.claude`` is named, and a link that leads out of it is not one."""
+    base = _real(home / ".claude") / "rm-guard"
+    out = []
+    for p in (path or "").split(os.pathsep):
+        if os.path.isabs(p) and os.path.isdir(p) and (_real(p) == base or base in _real(p).parents):
+            out.append(p)
+    return list(dict.fromkeys(out))
+
+
+def refused_on_path(path: str, granted: Iterable[Path | str]) -> list[str]:
+    """The existing folders on ``path`` that no granted folder holds: a program found there fails inside the seal."""
+    roots = [_real(g) for g in granted]
+    return list(dict.fromkeys(p for p in (path or "").split(os.pathsep)
+                              if p and os.path.isdir(p) and not any(_real(p) == r or r in _real(p).parents for r in roots)))
+
+
+def path_warning(refused: list[str]) -> str:
+    return (f"WARNING: the seal refuses these folders on PATH, so a program found in one of them fails inside a sealed tool: {', '.join(refused)}. "
+            "Take the folder off PATH for agent runs, or add it to FDA_SEAL_RO.") if refused else ""
+
+
 def private_home(into: Path, env: dict[str, str], real: Path | None = None) -> dict[str, str]:
     """Make ``into`` the home of a sealed process and return its environment. Every entry of the real home is a link to it, so what may be read
     stays where it was (the seal judges the link's target); the vendor folders are new and empty but for the licences. The real ones are not

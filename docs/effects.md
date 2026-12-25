@@ -29,6 +29,11 @@ Every program a run starts on this machine (simulators, Yosys, Vivado, Quartus, 
 (`flow/seal.py`): the system and tool folders and the repository's code to read, the design, `build/` and a private temporary folder to write.
 It cannot open the rest of your home folder, `.env`, `runs/` of other runs or the benchmark folders.
 
+**The `rm` stand-in.** A Claude Code session puts its own `rm` first on PATH, in `~/.claude/rm-guard/`. It is a safety device and stays in use:
+both seals let that folder be read and run, never written, and only when it is on PATH. The rest of `~/.claude` stays refused. Any other folder
+on PATH that a seal refuses is named in one warning at the start of the run. `flow/run_vivado.sh` stops when an old build folder cannot be
+removed or moved.
+
 **Vivado and Quartus settings.** Both run init scripts from their folder in your home at every start, so a sealed tool is never given yours: each
 start gets a home of its own (links to the real one, so everything else is where it was) with empty `.Xilinx` and `.altera.quartus` folders that
 hold only your licence files. What it writes there goes away with it. A setting or a board file you keep in those folders is therefore not seen by a

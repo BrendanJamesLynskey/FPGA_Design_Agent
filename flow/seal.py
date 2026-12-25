@@ -5,6 +5,8 @@ becomes the program, so the program and all its children can open only:
 * list, and no more: the repository's top folder, so that Python can import from it (names are visible, contents are not);
 * read and run: the system's program folders, the user's tool installs, the tool paths the person configured, and the repository's code folders
   (not its ``.env``, ``runs/``, ``benchmark/`` or anything else of the home folder);
+  also ``~/.claude/rm-guard``, only when it is on PATH (the stand-in for ``rm`` of a Claude Code session); a PATH folder that is refused is
+  named in a warning;
 * read and write: the run's design folder, the repository's ``build/`` scratch and a private temporary folder, which holds a private home with
   fresh Vivado and Quartus settings folders (``tools/sealed_run/protect.py``); the user's own are not granted at all.
 
@@ -37,6 +39,8 @@ EXEC = Path(__file__).resolve().parent / "seal_exec.py"
 ROOT = Path(__file__).resolve().parents[1]
 #: set in every sealed process: what it starts is inside the seal already (Landlock is inherited), so it is not wrapped a second time
 INSIDE = "FDA_SEALED"
+#: the PATH warnings this process has given: each is said once
+_WARNED: set[str] = set()
 #: the design folders of the sessions of this process: what a run works on, whichever function starts the tool
 _DESIGNS: set[str] = set()
 #: kinds of ``Runner.run`` not sealed, each with its reason
@@ -75,11 +79,25 @@ def attach(runner: Any, design: Path, root: Path) -> None:
     """Tell the runner (and the runner it wraps) which design it serves, so that what it starts on this machine is sealed."""
     from agent.core.runner import LocalRunner
     _DESIGNS.add(str(Path(design)))
+    warn_path(design, root)
     r = runner
     while r is not None:
         if isinstance(r, LocalRunner):
             r.seal_for = (Path(design), Path(root))
         r = getattr(r, "inner", None)
+
+
+def warn_path(design: Path, root: Path, env: dict[str, str] | None = None) -> str:
+    """One warning, at the start of a run, naming the folders on PATH that the seal will refuse. Returns it ("" when there is none)."""
+    if os.environ.get(INSIDE) == "1" or status()[0] != "sealed":
+        return ""
+    env = dict(os.environ) if env is None else env
+    dom = domain([design], [sys.executable], env, root)
+    text = protect.path_warning(protect.refused_on_path(env.get("PATH", ""), [*dom["ro"], *dom["rw"]]))
+    if text and text not in _WARNED:
+        _WARNED.add(text)
+        print(text, file=sys.stderr, flush=True)
+    return text
 
 
 def _paths(value: str | None) -> list[str]:
@@ -126,6 +144,7 @@ def domain(write: list[Path | str], argv: list[str], env: dict[str, str], root: 
     if env.get("VIVADO"):
         named.append(Path(os.path.realpath(env["VIVADO"])).parent.parent)
     ro += [p for p in named if _grantable(p, root, run_records=True)]
+    ro += protect.guard_dirs(env.get("PATH", ""), home)     # the rm stand-in a Claude Code session puts first on PATH
     if os.path.isabs(argv[0]):
         ro.append(argv[0])                                   # the program itself (one file)
     ro += [*[p for p in read if _grantable(os.path.abspath(p), root)], *_paths(os.environ.get("FDA_SEAL_RO"))]

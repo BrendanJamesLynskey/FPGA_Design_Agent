@@ -41,6 +41,13 @@ case "$THREADS" in [1-8]) ;; *) echo "run_vivado: FDA_VIVADO_THREADS must be 1-8
 export FDA_VIVADO_THREADS="$THREADS"
 
 die() { echo "run_vivado: $*" >&2; exit 1; }
+# Brief 395: run_variant runs where set -e is off (it is the left side of ||), so a removal or a move that fails must stop the script itself:
+# going on would move the new build INSIDE the old folder, and the cache decision would read an older build.
+remove_dir() {
+  rm -rf -- "$1" || die "cannot remove $1: $2. Remove it by hand and build again."
+  if [ -e "$1" ] || [ -L "$1" ]; then die "$1 is still there after rm: $2. Remove it by hand and build again."; fi
+}
+move_dir() { mv -- "$1" "$2" || die "cannot move $1 to $2: nothing was built over it. Clear the way and build again."; }
 
 [ $# -ge 1 ] || die "usage: flow/run_vivado.sh designs/<name> [base|ila|both|program|program-ila]"
 DESIGN="$(cd "$1" && pwd)" || die "no design directory $1"
@@ -101,9 +108,9 @@ run_variant() {
   local out="$DESIGN/build/$variant"
   local prev="$DESIGN/build/$variant.prev"
   # brief 33: the earlier build of this variant is kept aside until the decision (flow/build_cache.py) is made
-  rm -rf "$prev"
-  if [ -d "$out" ]; then mv "$out" "$prev"; fi
-  mkdir -p "$out"
+  remove_dir "$prev" "nothing was built"
+  if [ -d "$out" ]; then move_dir "$out" "$prev"; fi
+  mkdir -p "$out" || die "cannot make $out"
   local prep
   prep="$("$PY" "$ROOT/flow/prepare.py" "$DESIGN" --variant "$variant" --out "$out")"
   echo "$prep" >"$out/prepare.json"
@@ -119,8 +126,8 @@ run_variant() {
   echo "run_vivado: build cache: $action"
   if [ "$action" = "hit" ]; then
     # the same inputs already reached the requested stage: put that build back and re-run its gates
-    rm -rf "$out"
-    mv "$prev" "$out"
+    remove_dir "$out" "the earlier build is in $prev and was not used"
+    move_dir "$prev" "$out"
     "$PY" -c 'import json, sys, time
 from pathlib import Path
 rj = Path(sys.argv[1]) / "run.json"
@@ -136,8 +143,8 @@ rj.write_text(json.dumps(run, indent=2) + "\n")' "$out" "$decision"
   pf=0
   (preflight) || pf=$?
   if [ "$pf" -ne 0 ]; then
-    rm -rf "$out"
-    if [ -d "$prev" ]; then mv "$prev" "$out"; fi
+    remove_dir "$out" "the earlier build is in $prev and was not put back"
+    if [ -d "$prev" ]; then move_dir "$prev" "$out"; fi
     exit "$pf"
   fi
   echo "$decision" >"$out/cache.json"
@@ -196,7 +203,7 @@ rj.write_text(json.dumps(run, indent=2) + "\n")' "$out" "$decision"
     "$PY" "$ROOT/flow/manifest.py" post "$out" || manifest_ok=0
   fi
   # the earlier build is no longer needed: a resumed build copied what it used, and an incremental one has finished
-  rm -rf "$prev"
+  remove_dir "$prev" "this build ran, but its manifest was not finished and its gates were not run"
   if [ "${FDA_RESULT_HASH:-0}" = "1" ] && [ -f "$out/result_dump.txt" ]; then
     "$PY" "$ROOT/flow/result_hash.py" "$out/result_dump.txt" --json "$out/result_hash.json" >/dev/null || true
   fi

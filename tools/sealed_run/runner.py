@@ -194,7 +194,9 @@ def prelaunch(a: argparse.Namespace, work: Path) -> dict:
         ro.append(a.prompts_dir.resolve())
     if cli:
         ro.append(cli.parent)
-    d = dom_.domain(tree, work, knowledge=a.knowledge, ro=ro, rw=a.allow_rw)
+    d = dom_.domain(tree, work, knowledge=a.knowledge, ro=ro, rw=a.allow_rw, path=os.environ.get("PATH", ""))
+    if warning := protect.path_warning(protect.refused_on_path(os.environ.get("PATH", ""), [*d["ro"], *d["rw"]])):
+        print(warning, file=sys.stderr, flush=True)
     forbidden = [task, a.grader_root.resolve(), a.out.resolve(), *dom_.other_checkouts(a.repo.resolve(), tree), *a.forbid]
     if a.env_file:
         forbidden.append(a.env_file.resolve())
