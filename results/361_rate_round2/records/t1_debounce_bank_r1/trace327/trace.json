@@ -1,0 +1,1310 @@
+{
+ "run": "results/361_rate_round2/records/t1_debounce_bank_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "I want sixteen inputs of the Nexys A7-100T cleaned up, each on its own: the fifteen slide switches SW[15:1] and the centre button BTNC.",
+   "items": [
+    {
+     "text": "BTNC",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:31: - name: BTNC"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_debounce_bank_top.sv:13: input  logic        BTNC,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "Treat BTNC as input 0 and SW[k] as input k, so the inputs are numbered 0 to 15.",
+   "items": [
+    {
+     "text": "BTNC",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:31: - name: BTNC"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_debounce_bank_top.sv:13: input  logic        BTNC,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "Every input is synchronised and debounced separately: an input's clean level only changes once the input",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:6: - Every input is synchronised and debounced separately: an input's clean level only changes once the input"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/debounce_ch.sv:7: input  logic       s2,         // synchronised input level",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "has stayed at the new level for the whole debounce time; anything shorter is noise and is ignored completely, however it lines up with anything else.",
+   "items": [
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:81: - Offsets 0x08-0x7F read 0; writes to them and to RO registers are ignored."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/bench_debounce.py:526: assert await h.rd(off) == snap[off], \"offset %d changed by an ignored write\" % off",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "For each input, count how many times its clean level has changed (a small counter per switch is enough).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:10: - For each input, count how many times its clean level has changed (a small counter per switch is enough)."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/debounce_ch.sv:1: // One debounce channel: clean level, 8-bit change counter, change pulses.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "Keep a register of sticky edge flags, one per input, that I clear by writing ones to it. I want to choose, per",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:11: - Keep a register of sticky edge flags, one per input, that I clear by writing ones to it. I want to choose, per"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/debounce_bank.sv:1: // Input synchronisers of the debounce bank: one 2-flop synchroniser per input,",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "input, whether rising edges, falling edges or both set the flag.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:12: input, whether rising edges, falling edges or both set the flag."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_debounce_bank_top.sv:72: // EDGES: set wins over a same-clock clear write",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "CPU_RESETN resets everything.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:11: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_debounce_bank_top.sv:12: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "Over the test shell (USB-UART, 115200 baud) I can read the clean levels, the counts and the edge flags, clear",
+   "items": [
+    {
+     "text": "115200",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:78: - The test shell (USB-UART, 115200 baud) reads LEVEL, the COUNT registers and EDGES,"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/debounce_ch.sv:40: // Same-clock clear write and clean-level change: the increment wins and the",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R10",
+   "source": "request",
+   "question": null,
+   "text": "them, and set the edge selection.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:15: them, and set the edge selection. The design ID is \"DBNK\"."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_debounce_bank_top.sv:72: // EDGES: set wins over a same-clock clear write",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R11",
+   "source": "request",
+   "question": null,
+   "text": "The design ID is \"DBNK\".",
+   "items": [
+    {
+     "text": "DBNK",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:82: - The DESIGN_ID register reads DBNK."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_debounce_bank_top.sv:9: parameter logic [31:0] DESIGN_ID       = 32'h44424E4B",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R12",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t1_debounce_bank_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (the debounce time in clocks) as top-level parameters.",
+   "items": [
+    {
+     "text": "t1_debounce_bank_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DEBOUNCE_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t1_debounce_bank_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_debounce_bank_top.sv:2: module t1_debounce_bank_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "LEVEL: offset 0x00, RO, reset 0: [15:0] clean levels EDGES: offset 0x01, RW, reset 0: [15:0] sticky edge flags, write 1 to clear RISE_EN: offset 0x02, RW, reset 65535: [15:0] rising edges set EDGES[k] FALL_EN: offset 0x03, RW, reset 0: [15:0] falling edges set EDGES[k] COUNT0: offset 0x04, RW, reset 0: [7:0] COUNT[0], [15:8] COUNT[1], [23:16] COUNT[2], [31:24] COUNT[3]; any write clears these four COUNT1: offset 0x05, RW, reset 0: COUNT[4..7] packed the same way; any write clears them COUNT2: offset 0x06, RW, reset 0: COUNT[8..11]; any write clears them COUNT3: offset 0x07, RW, reset 0: COUNT[12..15]; any write clears them shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x08-0x7F read 0; writes to them and to RO registers are ignored",
+   "items": [
+    {
+     "text": "LEVEL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "EDGES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RISE_EN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "FALL_EN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "paraphrased"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x05",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x06",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x07",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x08",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "65535",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: LEVEL: offset 0x00, RO, reset 0: [15:0] clean levels\nEDGES: offset 0x01, RW, reset 0: [15:0] sticky edge flags, write 1 to clear\nRISE_EN: offset 0x02, RW, r"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:400: answer: 'LEVEL: offset 0x00, RO, reset 0: [15:0] clean levels"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:78: - The test shell (USB-UART, 115200 baud) reads LEVEL, the COUNT registers and EDGES,"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/test_t1_debounce_bank_r1_hw.py:90: # a write to LEVEL is ignored",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q2",
+   "text": "Clean levels reset to 0 (along with EDGES = 0, all counts 0, RISE_EN = 0xFFFF, FALL_EN = 0x0000).",
+   "items": [
+    {
+     "text": "EDGES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RISE_EN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "FALL_EN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0xFFFF",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x0000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: LEVEL: offset 0x00, RO, reset 0: [15:0] clean levels\nEDGES: offset 0x01, RW, reset 0: [15:0] sticky edge flags, write 1 to clear\nRISE_EN: offset 0x02, RW, r"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:402: EDGES: offset 0x01, RW, reset 0: [15:0] sticky edge flags, write 1 to clear"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:14: 0, EDGES to 0, every count to 0, RISE_EN to 0xFFFF and FALL_EN to 0x0000 on the"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_debounce_bank_top.sv:72: // EDGES: set wins over a same-clock clear write",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q2",
+   "text": "The spec does not say whether CPU_RESETN resets the test shell, so the proposed default's shell claim is not specified.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Clean levels reset to 0 (along with EDGES = 0, all counts 0, RISE_EN = 0xFFFF, FALL_EN = 0x0000). The spec does not say whether CPU_RESETN resets the test s"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:425: - question: What is the reset behaviour for the clean levels, and does CPU_RESETN"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:11: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_debounce_bank_top.sv:12: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q3",
+   "text": "DEBOUNCE_CYCLES is 2000000 (20 ms), not 1000000.",
+   "items": [
+    {
+     "text": "DEBOUNCE_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "2000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "20 ms",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: DEBOUNCE_CYCLES is 2000000 (20 ms), not 1000000. The proposed default of 1000000 (10 ms) does not match the specification."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:435: - question: What value does DEBOUNCE_CYCLES take by default?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:17: DEBOUNCE_CYCLES: 2000000"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/debounce_ch.sv:3: parameter int DEBOUNCE_CYCLES = 2000000",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q3",
+   "text": "The proposed default of 1000000 (10 ms) does not match the specification.",
+   "items": [
+    {
+     "text": "1000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "10 ms",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: DEBOUNCE_CYCLES is 2000000 (20 ms), not 1000000. The proposed default of 1000000 (10 ms) does not match the specification."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:436: answer: DEBOUNCE_CYCLES is 2000000 (20 ms), not 1000000. The proposed default of"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:540: years: 1000000000.0"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/debounce_ch.sv:41: // count becomes 1 (reading chosen to match model.py; ARCHITECTURE.md's",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q4",
+   "text": "\"Clear them\" refers only to the counts.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: \"Clear them\" refers only to the counts. Any write to COUNT0, COUNT1, COUNT2 or COUNT3 clears the four COUNT[k] fields that register holds, and it does not t"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:443: answer: '\"Clear them\" refers only to the counts. Any write to COUNT0, COUNT1, COUNT2"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "verif/testplan.yaml:188: - {requirement: REQ-08, method: formal, replaced_by: simulation, artefact: bench_debounce.test_edges_and_counts, why: \"SymbiYosys is not installed, so write-1-t"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/bench_debounce.py:360: # COUNT writes: clear the four counts of that register only, EDGES untouched",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q4",
+   "text": "Any write to COUNT0, COUNT1, COUNT2 or COUNT3 clears the four COUNT[k] fields that register holds, and it does not touch the edge flags.",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: LEVEL: offset 0x00, RO, reset 0: [15:0] clean levels\nEDGES: offset 0x01, RW, reset 0: [15:0] sticky edge flags, write 1 to clear\nRISE_EN: offset 0x02, RW, r"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:408: COUNT0: offset 0x04, RW, reset 0: [7:0] COUNT[0], [15:8] COUNT[1], [23:16] COUNT[2],"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:64: - Each input has a change counter COUNT[k], 8 bits wide, that increments by one"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/bench_debounce.py:207: # earlier inputs of the same COUNT register have risen and fallen (2 changes each); input k has risen once",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q4",
+   "text": "The edge flags are cleared separately by writing 1 to the matching bit of EDGES (write-1-to-clear).",
+   "items": [
+    {
+     "text": "EDGES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: LEVEL: offset 0x00, RO, reset 0: [15:0] clean levels\nEDGES: offset 0x01, RW, reset 0: [15:0] sticky edge flags, write 1 to clear\nRISE_EN: offset 0x02, RW, r"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:402: EDGES: offset 0x01, RW, reset 0: [15:0] sticky edge flags, write 1 to clear"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:14: 0, EDGES to 0, every count to 0, RISE_EN to 0xFFFF and FALL_EN to 0x0000 on the"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_debounce_bank_top.sv:72: // EDGES: set wins over a same-clock clear write",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q4",
+   "text": "The specification names no EDGE_FLAGS or COUNT_CLEAR registers, so the proposed default's register names are not from the spec.",
+   "items": [
+    {
+     "text": "EDGE_FLAGS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "paraphrased",
+     "build": "dropped"
+    },
+    {
+     "text": "COUNT_CLEAR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "paraphrased"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: \"Clear them\" refers only to the counts. Any write to COUNT0, COUNT1, COUNT2 or COUNT3 clears the four COUNT[k] fields that register holds, and it does not t"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:446: matching bit of EDGES (write-1-to-clear). The specification names no EDGE_FLAGS"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:67: that register holds and does not touch the edge flags."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/debounce_ch.sv:8: input  logic       clr_count,  // clears the change counter",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q5",
+   "text": "COUNT[k] is 8 bits wide and wraps at 256 (wraps to 0 after 255).",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "8 bits",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: LEVEL: offset 0x00, RO, reset 0: [15:0] clean levels\nEDGES: offset 0x01, RW, reset 0: [15:0] sticky edge flags, write 1 to clear\nRISE_EN: offset 0x02, RW, r"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:408: COUNT0: offset 0x04, RW, reset 0: [7:0] COUNT[0], [15:8] COUNT[1], [23:16] COUNT[2],"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:64: - Each input has a change counter COUNT[k], 8 bits wide, that increments by one"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/bench_debounce.py:207: # earlier inputs of the same COUNT register have risen and fallen (2 changes each); input k has risen once",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q5",
+   "text": "The proposed default of 8 bits wrapping to 0 matches the specification.",
+   "items": [
+    {
+     "text": "8 bits",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: COUNT[k] is 8 bits wide and wraps at 256 (wraps to 0 after 255). The proposed default of 8 bits wrapping to 0 matches the specification."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:454: answer: COUNT[k] is 8 bits wide and wraps at 256 (wraps to 0 after 255). The proposed"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:64: - Each input has a change counter COUNT[k], 8 bits wide, that increments by one"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/debounce_ch.sv:12: output logic [7:0] count",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q7",
+   "text": "If the clean-level edge and the clear write fall on the same clock, the edge wins and the flag stays set.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: Yes. If the clean-level edge and the clear write fall on the same clock, the edge wins and the flag stays set. The proposed default is correct."
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:468: answer: Yes. If the clean-level edge and the clear write fall on the same clock,"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:73: on the same clock as a clear wins and the flag stays set."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/debounce_ch.sv:40: // Same-clock clear write and clean-level change: the increment wins and the",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "changed"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q7",
+   "text": "The proposed default is correct.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: Yes. If the clean-level edge and the clear write fall on the same clock, the edge wins and the flag stays set. The proposed default is correct."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:469: the edge wins and the flag stays set. The proposed default is correct."
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:127: debounce_cycles: DEBOUNCE_CYCLES clocks of CLK100MHZ (default 2000000 = 20 ms)"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_debounce_bank_top.sv:5: // spec default is 0, which the shell cannot use (its timeout would never",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A14",
+   "source": "answer",
+   "question": "q8",
+   "text": "It defines a reset input, CPU_RESETN (active-low, asynchronous, synchronised), and says that asserting it sets the clean levels to 0, EDGES to 0, every count to 0, RISE_EN to 0xFFFF and FALL_EN to 0x0000 on the running design.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "EDGES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RISE_EN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "FALL_EN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0xFFFF",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x0000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Clean levels reset to 0 (along with EDGES = 0, all counts 0, RISE_EN = 0xFFFF, FALL_EN = 0x0000). The spec does not say whether CPU_RESETN resets the test s"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:425: - question: What is the reset behaviour for the clean levels, and does CPU_RESETN"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:11: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_debounce_bank_top.sv:12: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A15",
+   "source": "answer",
+   "question": "q8",
+   "text": "It does not describe a reprogram-only reset model.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: The spec does not support the proposed default. It defines a reset input, CPU_RESETN (active-low, asynchronous, synchronised), and says that asserting it se"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:480: FALL_EN to 0x0000 on the running design. It does not describe a reprogram-only"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:10: reset:"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/bench_debounce.py:492: assert tm <= tr <= tm + 5, \"input %d rises at %d (model %d) after reset\" % (k, tr, tm)",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "changed"
+  }
+ ],
+ "not_elicited": []
+}

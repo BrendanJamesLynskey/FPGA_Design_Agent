@@ -1,0 +1,293 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want to switch a clock between two sources while it runs, from the PC, without glitches, and prove that the logic behind it never notices.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-02",
+   "text": "Clock A is the 25 MHz C3 clock. Clock B is the 156.25 MHz GT reference clock (the SFP+ cage's MGTREFCLK0), used as it is or divided by a whole number from 1 to 8 as suits the device (the design tells me the divide).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "A glitch-free clock multiplexer (a BUFGCTRL-style one) chooses which of the two clocks drives a small block of logic, the muxed domain. I choose by a register and can see which clock is actually selected.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "The muxed domain holds a free-running counter and checks itself: the counter has an independently coded twin (for example Gray or LFSR coded) and they are compared on every clock; any disagreement, or a count that is not exactly one more than the one before, adds to an error count. The error count must stay at zero through any number of switches.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "A frequency measurement of the muxed clock: count its rising edges over a gate that is a number of C3 cycles (default 25,000,000, one second).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "A count of the switches the design carried out.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "Registers (from 0x010):",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "0x010 SEL RW bit 0: 0 = clock A, 1 = clock B (reset 0)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "0x014 STATUS RO bit 0 SWITCHING (a change is in progress), bit 1 ACTIVE_SEL (the clock that is actually driving the muxed domain)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "0x018 B_DIV RO the divide applied to the GT reference clock for clock B (1 to 8)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "0x01C GATE_LEN RW gate length in C3 cycles, default 25,000,000",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-12",
+   "text": "0x020 FREQ_CTRL RW bit 0 START (self-clearing)",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "0x024 FREQ_STATUS RO bit 0 BUSY, bit 1 DONE",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "0x028 FREQ_COUNT RO muxed-clock edges counted in the last gate",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "0x02C MUX_ERRS RO error count of the muxed domain",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "0x030 MUX_COUNT RO the muxed-domain counter's low 32 bits at the last SNAPSHOT",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "0x034 SWITCH_COUNT RO switches carried out since configuration",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-18",
+   "text": "0x038 SNAPSHOT WO any write latches MUX_COUNT",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "**How I check it:** the script switches 1,000 times in random order at random intervals, waiting each time until ACTIVE_SEL is the one asked for, measures the frequency after every 100th switch, and at the end checks MUX_ERRS is zero and SWITCH_COUNT equals the number of real changes.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "There is no UART on this board.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-21",
+   "text": "I reach the design from the PC over the JTAG cable, through the register bus module in `data/jtag_bus.sv` (the one we already use on this board; please use it unchanged).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-22",
+   "text": "It gives the design a simple register port in the clock domain of the `clk` you give it (a free-running clock; hold `rst` for a few clocks at start): `h_we` and `h_re` pulses, `h_addr[11:0]` (byte addresses), `h_wdata[31:0]` and `h_rdata[31:0]`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "All registers are 32 bits on 4-byte steps.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "A write takes effect the clock after `h_we`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-25",
+   "text": "After `h_re`, `h_rdata` must show the addressed register within 2 clocks and hold it.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-26",
+   "text": "Unmapped addresses read 0 and ignore writes.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-27",
+   "text": "The module contains Xilinx primitives, so the simulation need not include it: test the register port directly.",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-28",
+   "text": "Registers every one of my designs has:",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-29",
+   "text": "0x000 ID RO the design ID given below",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-30",
+   "text": "0x004 BUILD RO the bitstream's USR_ACCESS word (the USR_ACCESSE2 primitive); I check it against the build record before every test",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-31",
+   "text": "0x008 SCRATCH RW 32 bits, reads back what was written, resets to 0",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-32",
+   "text": "The board is the Kria KR260 (K26).",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-33",
+   "text": "The two user LEDs are `led[1:0]`.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-34",
+   "text": "The 25 MHz clock is the C3 pin.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-35",
+   "text": "If the design drives the SFP+ `sfp_tx_disable` pin, it holds it at 1 (laser off) at all times, and it uses no GT transceiver channel, at most the GT reference clock buffer.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-36",
+   "text": "The top-level module is `p6_glitchfree_mux_top`, in `rtl/p6_glitchfree_mux_top.sv`.",
+   "source": "answer q3",
+   "kind": "convention"
+  },
+  {
+   "id": "CUST-37",
+   "text": "The register-port core is `p6_glitchfree_mux_core`, in `rtl/p6_glitchfree_mux_core.sv`.",
+   "source": "answer q3",
+   "kind": "convention"
+  },
+  {
+   "id": "CUST-38",
+   "text": "Files are SystemVerilog (`.sv`).",
+   "source": "answer q3",
+   "kind": "convention"
+  },
+  {
+   "id": "CUST-39",
+   "text": "The proposed default (`glitch_free_clock_mux`, `rtl/glitch_free_clock_mux.sv`) does not match the specification.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-40",
+   "text": "The specification does not address `data/jtag_bus.sv`.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-41",
+   "text": "B_DIV is fixed at build time to 1, so clock B is used undivided as the GT reference clock. The 156.25 MHz frequency in the proposed default is not stated in the specification and is not confirmed by this answer.",
+   "source": "answer q4",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-42",
+   "text": "Yes.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-43",
+   "text": "A SEL write while SWITCHING is 1 is queued, the last value written wins, and it is acted on when the current switch ends.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-44",
+   "text": "A switch is never aborted.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-45",
+   "text": "The spec does not say that SWITCH_COUNT counts only changes of the actual clock in those words; it says only that SWITCH_COUNT increments on completion of a switch.",
+   "source": "answer q6",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-46",
+   "text": "Not fully specified.",
+   "source": "answer q8",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-47",
+   "text": "The GATE_LEN 0 part of the proposed default is contradicted: a GATE_LEN below 1000 is stored as 1000, so a request of 0 gives a 1000-cycle gate, not an immediate end with FREQ_COUNT 0.",
+   "source": "answer q8",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-48",
+   "text": "The gate is measured in C3 cycles, but the specification does not say what happens to the gate if the muxed clock stops, or whether the wait is unlimited.",
+   "source": "answer q8",
+   "kind": "context"
+  }
+ ]
+}

@@ -1,0 +1,795 @@
+{
+  "design": "t2_sevenseg_marquee_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "test_t2_sevenseg_marquee_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "25/25",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [
+            "A_an_at_most_one_low"
+          ],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [
+            "C_an_all_off",
+            "C_an_digit0",
+            "C_an_digit7",
+            "C_an_some_low"
+          ],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 90,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 75,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat) [testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-01:hardware=pending",
+            "REQ-02:hardware=pending",
+            "REQ-10:hardware=pending",
+            "REQ-15:hardware=pending",
+            "REQ-18:hardware=pending",
+            "REQ-24:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "The message buffer holds 16 bytes at window offsets 0x10 to 0x1F of the test shell.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_register_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "The message buffer holds 16 bytes at window offsets 0x10 to 0x1F of the test shell.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "Each buffer byte drives the segments unchanged with bit 0 = segment a through bit 6 = segment g and bit 7 = DP, 1 = lit.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_segment_bits",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "Each buffer byte drives the segments unchanged with bit 0 = segment a through bit 6 = segment g and bit 7 = DP, 1 = lit.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Digit k shows MSG[(POS + 7 - k) mod LENGTH] for LENGTH 1 to 16.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_display_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "Digit k shows MSG[(POS + 7 - k) mod LENGTH] for LENGTH 1 to 16.",
+      "method": "formal",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_display_map",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the digit mapping is checked by exhaustive-length simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "Digit 7 (leftmost, AN[7]) shows MSG[POS].",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_display_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "With LENGTH below 8 the message repeats across the eight digits.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_display_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "With CTRL.SCROLL = 1 POS moves by one every SCROLL_CYCLES clocks with no stop condition.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_scroll_forward",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "DIR = 0 increments POS per step.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_scroll_forward",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "DIR = 1 decrements POS per step modulo LENGTH.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_scroll_reverse",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "With CTRL.SCROLL = 0 POS does not change.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_scroll_hold",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "With CTRL.SCROLL = 0 POS does not change.",
+      "method": "formal",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_scroll_hold",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so POS holding with SCROLL = 0 is checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "POS can be read and written through the test shell.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_register_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "POS can be read and written through the test shell.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "AN[k] is low for the first (DIM + 1) * 2^(REFRESH_BITS - 3) clocks of its slot.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_dim_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "DIM = 0 gives 1/8 of the slot lit.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_dim_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "DIM = 7 lights the whole slot.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_dim_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "At most one AN bit is low at any time.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_dim_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "At most one AN bit is low at any time.",
+      "method": "formal",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_dim_timing",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the one-hot AN property is checked on every captured cycle in simulation and by the bound A_an_at_most_one_low assertion.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "The DESIGN_ID register reads the ASCII string MARQ.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_reset_defaults",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "The DESIGN_ID register reads the ASCII string MARQ.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "The top module is named t2_sevenseg_marquee_top with ports CA to CG, DP, AN, the USB-UART pins, CLK100MHZ and CPU_RESETN.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "The top module has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, SCROLL_CYCLES and REFRESH_BITS.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "The top module has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, SCROLL_CYCLES and REFRESH_BITS.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_param_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "The registers CTRL (0x00, reset 0), LENGTH (0x01, reset 8), POS (0x02, reset 0) and DIM (0x03, reset 7) are RW with the bit fields of the register map.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_register_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "The registers CTRL (0x00, reset 0), LENGTH (0x01, reset 8), POS (0x02, reset 0) and DIM (0x03, reset 7) are RW with the bit fields of the register map.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "The parameter defaults are SCROLL_CYCLES = 25000000 and REFRESH_BITS = 17.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "The parameter defaults are SCROLL_CYCLES = 25000000 and REFRESH_BITS = 17.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_param_timing",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "The parameter default CLKS_PER_BIT is 868.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "The brightness register is named DIM with field [2:0] range 0..7.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "The brightness register is named DIM with field [2:0] range 0..7.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_register_rw",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "A write of LENGTH 0 or above 16 leaves LENGTH unchanged.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_length_pos_rules",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "A write of LENGTH 0 or above 16 leaves LENGTH unchanged.",
+      "method": "formal",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_length_pos_rules",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the LENGTH write filter is checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "A write to POS with a value >= LENGTH leaves POS unchanged.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_length_pos_rules",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "A write to POS with a value >= LENGTH leaves POS unchanged.",
+      "method": "formal",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_length_pos_rules",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the POS write filter is checked in simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "CTRL resets to 0 so CTRL.SCROLL is 0 after reset.",
+      "method": "simulation",
+      "artefact": "test_t2_sevenseg_marquee_bench.test_reset_clears",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "CTRL resets to 0 so CTRL.SCROLL is 0 after reset.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.message[0]",
+          "registers.map.MSG0"
+        ],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_register_rw",
+          "test_t2_sevenseg_marquee_bench.test_display_map",
+          "test_t2_sevenseg_marquee_bench.test_reset_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.message[1]",
+          "behaviour.message[2]"
+        ],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_segment_bits",
+          "test_t2_sevenseg_marquee_bench.test_display_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.message[3]",
+          "behaviour.window[1]"
+        ],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_display_map",
+          "test_t2_sevenseg_marquee_bench.test_random_config"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.window[0]"
+        ],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_display_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_display_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.scrolling[1]"
+        ],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_scroll_forward",
+          "test_t2_sevenseg_marquee_bench.test_scroll_reverse"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.scrolling[2]"
+        ],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_scroll_forward"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_scroll_reverse"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.scrolling[3]"
+        ],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_scroll_hold"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.window[2]",
+          "registers.map.POS"
+        ],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_register_rw",
+          "test_t2_sevenseg_marquee_bench.test_length_pos_rules",
+          "test_t2_sevenseg_marquee_bench.test_scroll_hold"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.display[1]",
+          "behaviour.display[3]",
+          "timing.latency.register_write_to_display"
+        ],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_dim_timing",
+          "test_t2_sevenseg_marquee_bench.test_random_config"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_dim_timing",
+          "test_t2_sevenseg_marquee_bench.test_param_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.display[2]"
+        ],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_dim_timing",
+          "test_t2_sevenseg_marquee_bench.test_param_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "behaviour.display[0]"
+        ],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_dim_timing",
+          "test_t2_sevenseg_marquee_bench.test_display_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_reset_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_reset_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_param_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "registers.map.CTRL",
+          "registers.map.LENGTH",
+          "registers.map.DIM",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_reset_defaults",
+          "test_t2_sevenseg_marquee_bench.test_register_rw",
+          "test_t2_sevenseg_marquee_bench.test_unmapped_ignored",
+          "test_t2_sevenseg_marquee_bench.test_reset_clears"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_param_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_reset_defaults"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_register_rw"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "behaviour.message[4]"
+        ],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_length_pos_rules",
+          "test_t2_sevenseg_marquee_bench.test_random_config"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.window[3]"
+        ],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_length_pos_rules",
+          "test_t2_sevenseg_marquee_bench.test_random_config"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "behaviour.scrolling[0]",
+          "reset"
+        ],
+        "tests": [
+          "test_t2_sevenseg_marquee_bench.test_reset_defaults",
+          "test_t2_sevenseg_marquee_bench.test_reset_clears",
+          "test_t2_sevenseg_marquee_bench.test_scroll_hold"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

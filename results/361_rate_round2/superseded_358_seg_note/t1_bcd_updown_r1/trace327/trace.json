@@ -1,0 +1,1569 @@
+{
+ "run": "results/361_rate_round2/records/t1_bcd_updown_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "BTNU counts up and BTND counts down. Each press moves the count by the step chosen on two",
+   "items": [
+    {
+     "text": "BTNU",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BTND",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:32: - name: BTNU"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_bcd_updown_top.sv:11: input  logic        BTNU,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "switches (SW[1] is the low bit, SW[2] the high bit): SW[2:1] = 00 gives 1, 01 gives 2, 10 gives 5 and 11 gives 10.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:6: switches (SW[1] is the low bit, SW[2] the high bit): SW[2:1] = 00 gives 1, 01 gives 2, 10 gives 5 and 11 gives 10. The buttons bounce, so one press must"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_counter.sv:17: wire [14:0] diff = {1'b0, count} - {11'd0, step};     // bit 14 set when negative",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "The buttons bounce, so one press must move it exactly once.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.md:6: switches (SW[1] is the low bit, SW[2] the high bit): SW[2:1] = 00 gives 1, 01 gives 2, 10 gives 5 and 11 gives 10. The buttons bounce, so one press must"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/bench_t1_bcd_updown.py:375: # after 255 wraps (last one up) the count is 0, so the 256th wrap is a down press",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "The count runs from 0000 to 9999 and wraps round at both ends (going up past 9999 carries on from the bottom,",
+   "items": [
+    {
+     "text": "0000",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "9999",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:21: DEBOUNCE_CYCLES: 1000000"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_bcd_updown_top.sv:6: parameter int          DEBOUNCE_CYCLES = 1000000,  // design: 10 ms",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "I'd like to know how many times it has wrapped; a single byte is plenty, so after 255 that count can go round to zero.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.md:10: plenty, so after 255 that count can go round to zero."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/bench_t1_bcd_updown.py:375: # after 255 wraps (last one up) the count is 0, so the 256th wrap is a down press",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "The right-hand four digits of the 7-segment display show the count in decimal, without leading zeros: 7 shows",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:11: - The right-hand four digits of the 7-segment display show the count in decimal, without leading zeros: 7 shows"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_display.sv:1: // Four-digit multiplexed seven-segment scan, AN[7:4] always off, active-low outputs.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "LED[13:0] show the count in binary.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:47: board_pin_role: LEDs, LED[13:0] show the count in binary, LED[15:14] are 0"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_bcd_updown_top.sv:70: logic [13:0] count;",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "CPU_RESETN resets everything to zero.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_bcd_updown_top.sv:10: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "Over the test shell (USB-UART, 115200 baud) I can read the count (binary and as BCD digits), set it, read the",
+   "items": [
+    {
+     "text": "BCD",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "115200",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:95: - Over the test shell the host reads the count in binary, reads the count as BCD"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_bin2bcd.sv:1: // Continuous sequential binary -> 4-digit BCD (double dabble), one pass of 15 clocks.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R10",
+   "source": "request",
+   "question": null,
+   "text": "wrap count, and read the step the switches select.",
+   "items": [
+    {
+     "text": "wrap",
+     "kind": "exception",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: effect: asserts asynchronously at once, releases on CLK100MHZ, returns COUNT, WRAPS,"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_bcd_updown_top.sv:71: logic [7:0]  wraps;",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R11",
+   "source": "request",
+   "question": null,
+   "text": "The design ID is \"BCDU\".",
+   "items": [
+    {
+     "text": "BCDU",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:98: - The design ID read by the shell is \"BCDU\"."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/bench_t1_bcd_updown.py:22: DESIGN_ID = 0x42434455  # \"BCDU\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R12",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t1_bcd_updown_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (debounce time in clocks) and `REFRESH_BITS` (each display digit is lit for 2^REFRESH_BITS clocks) as top-level parameters.",
+   "items": [
+    {
+     "text": "t1_bcd_updown_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DEBOUNCE_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "REFRESH_BITS",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t1_bcd_updown_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_bcd_updown_top.sv:2: module t1_bcd_updown_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999 sets it, a write of 10000 or more is ignored; [31:14] read 0 BCD: offset 0x01, RO, reset 0: [3:0] units, [7:4] tens, [11:8] hundreds, [15:12] thousands; [31:16] 0 WRAPS: offset 0x02, RW, reset 0: [7:0] wrap count; any write sets it to 0 STEP: offset 0x03, RO, reset None: [3:0] the step SW[2:1] selects (1, 2, 5 or 10) shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x04-0x7F read 0; writes to them and to RO registers are ignored",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BCD",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "WRAPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STEP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "paraphrased"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "10000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wrap",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999 sets it, a write of 10000 or more is ignored; [31:14] read 0\nBCD: offset 0x01, RO,"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:454: answer: 'COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:15: effect: asserts asynchronously at once, releases on CLK100MHZ, returns COUNT, WRAPS,"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_counter.sv:8: input  logic        wr_count,   // shell write to COUNT",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q2",
+   "text": "CPU_RESETN is active low (polarity: active_low).",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "active_low",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: CPU_RESETN is active low (polarity: active_low). It is not fully synchronous: it asserts asynchronously, at once, and releases on the clock. When asserted i"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:472: - question: What does CPU_RESETN reset, and is it active low and synchronous?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_bcd_updown_top.sv:10: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q2",
+   "text": "It is not fully synchronous: it asserts asynchronously, at once, and releases on the clock.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: CPU_RESETN is active low (polarity: active_low). It is not fully synchronous: it asserts asynchronously, at once, and releases on the clock. When asserted i"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:474: it asserts asynchronously, at once, and releases on the clock. When asserted it"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:15: effect: asserts asynchronously at once, releases on CLK100MHZ, returns COUNT, WRAPS,"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_bcd_updown_top.sv:20: // ---------------- reset: xpm_cdc_async_rst asserts asynchronously at once and releases",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "changed"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q2",
+   "text": "When asserted it returns COUNT, WRAPS and every other register to 0, and returns the debounced button levels to 0.",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "WRAPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999 sets it, a write of 10000 or more is ignored; [31:14] read 0\nBCD: offset 0x01, RO,"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:454: answer: 'COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: effect: asserts asynchronously at once, releases on CLK100MHZ, returns COUNT, WRAPS,"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_counter.sv:8: input  logic        wr_count,   // shell write to COUNT",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q2",
+   "text": "The proposed default is wrong in calling it synchronised to CLK100MHZ on assertion.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: CPU_RESETN is active low (polarity: active_low). It is not fully synchronous: it asserts asynchronously, at once, and releases on the clock. When asserted i"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:476: button levels to 0. The proposed default is wrong in calling it synchronised to"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:66: - Each of BTNU and BTND is synchronised to CLK100MHZ and debounced, a level must"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_bcd_updown_top.sv:9: input  logic        CLK100MHZ,",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q4",
+   "text": "DEBOUNCE_CYCLES is 1000000 (10 ms) and REFRESH_BITS is 17 (1.31 ms a digit).",
+   "items": [
+    {
+     "text": "DEBOUNCE_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "REFRESH_BITS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "10 ms",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1.31 ms",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: DEBOUNCE_CYCLES is 1000000 (10 ms) and REFRESH_BITS is 17 (1.31 ms a digit). The proposed default of REFRESH_BITS 16 does not match the specification."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:488: - question: What values should DEBOUNCE_CYCLES and REFRESH_BITS have in the board"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:21: DEBOUNCE_CYCLES: 1000000"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_bcd_updown_top.sv:6: parameter int          DEBOUNCE_CYCLES = 1000000,  // design: 10 ms",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q4",
+   "text": "The proposed default of REFRESH_BITS 16 does not match the specification.",
+   "items": [
+    {
+     "text": "REFRESH_BITS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q4: DEBOUNCE_CYCLES is 1000000 (10 ms) and REFRESH_BITS is 17 (1.31 ms a digit). The proposed default of REFRESH_BITS 16 does not match the specification."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:488: - question: What values should DEBOUNCE_CYCLES and REFRESH_BITS have in the board"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:22: REFRESH_BITS: 17"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_bcd_updown_top.sv:7: parameter int          REFRESH_BITS    = 17        // design: 2^17 clocks a digit",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q5",
+   "text": "The count becomes (COUNT + STEP) mod 10000, so 9998 + 5 = 10003 gives 3, and each up press that wraps increments WRAPS by one.",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STEP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "WRAPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "9998",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "10003",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    },
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999 sets it, a write of 10000 or more is ignored; [31:14] read 0\nBCD: offset 0x01, RO,"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:454: answer: 'COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:15: effect: asserts asynchronously at once, releases on CLK100MHZ, returns COUNT, WRAPS,"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_counter.sv:8: input  logic        wr_count,   // shell write to COUNT",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q6",
+   "text": "A write of 10000 or more to COUNT is ignored, so the count stays unchanged, which matches the proposed default for that part.",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "10000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999 sets it, a write of 10000 or more is ignored; [31:14] read 0\nBCD: offset 0x01, RO,"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:454: answer: 'COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: effect: asserts asynchronously at once, releases on CLK100MHZ, returns COUNT, WRAPS,"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_counter.sv:8: input  logic        wr_count,   // shell write to COUNT",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q6",
+   "text": "The spec says nothing about whether a COUNT write changes WRAPS, so the wrap-count part is not specified.",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "WRAPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wrap",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999 sets it, a write of 10000 or more is ignored; [31:14] read 0\nBCD: offset 0x01, RO,"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:454: answer: 'COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: effect: asserts asynchronously at once, releases on CLK100MHZ, returns COUNT, WRAPS,"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_counter.sv:8: input  logic        wr_count,   // shell write to COUNT",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q7",
+   "text": "WRAPS is RW, and any write sets it to 0.",
+   "items": [
+    {
+     "text": "WRAPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999 sets it, a write of 10000 or more is ignored; [31:14] read 0\nBCD: offset 0x01, RO,"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:460: WRAPS: offset 0x02, RW, reset 0: [7:0] wrap count; any write sets it to 0"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: effect: asserts asynchronously at once, releases on CLK100MHZ, returns COUNT, WRAPS,"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_counter.sv:10: input  logic        wr_wraps,   // shell write to WRAPS (any value clears)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q7",
+   "text": "The proposed default that it is read-only is incorrect.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: Yes. WRAPS is RW, and any write sets it to 0. The proposed default that it is read-only is incorrect."
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:476: button levels to 0. The proposed default is wrong in calling it synchronised to"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:43: board_pin_role: slide switches, only SW[2:1] used as step select"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_bcd_updown_top.sv:3: parameter int          CLKS_PER_BIT    = 868,      // shell only",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q8",
+   "text": "LED[15:14] are 0, so they stay off.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: LED[15:14] are 0, so they stay off. The proposed default is consistent with the spec."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:522: answer: LED[15:14] are 0, so they stay off. The proposed default is consistent with"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:47: board_pin_role: LEDs, LED[13:0] show the count in binary, LED[15:14] are 0"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_bcd_updown_top.sv:23: // register. The LED outputs are also forced to 0 while rst is high, so they clear at once.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A14",
+   "source": "answer",
+   "question": "q8",
+   "text": "The proposed default is consistent with the spec.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: LED[15:14] are 0, so they stay off. The proposed default is consistent with the spec."
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:507: stays unchanged, which matches the proposed default for that part. The spec says"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "verif/testplan.yaml:3: spec: spec.yaml"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_bcd_updown_top.sv:45: default: step = 4'd10;",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A15",
+   "source": "answer",
+   "question": "q9",
+   "text": "If an up press and a down press land on the same clock, neither acts and WRAPS is unchanged.",
+   "items": [
+    {
+     "text": "WRAPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999 sets it, a write of 10000 or more is ignored; [31:14] read 0\nBCD: offset 0x01, RO,"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:460: WRAPS: offset 0x02, RW, reset 0: [7:0] wrap count; any write sets it to 0"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: effect: asserts asynchronously at once, releases on CLK100MHZ, returns COUNT, WRAPS,"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_counter.sv:10: input  logic        wr_wraps,   // shell write to WRAPS (any value clears)",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A16",
+   "source": "answer",
+   "question": "q9",
+   "text": "COUNT is not changed.",
+   "items": [
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999 sets it, a write of 10000 or more is ignored; [31:14] read 0\nBCD: offset 0x01, RO,"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:454: answer: 'COUNT: offset 0x00, RW, reset 0: [13:0] count 0..9999; a write of 0..9999"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: effect: asserts asynchronously at once, releases on CLK100MHZ, returns COUNT, WRAPS,"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_counter.sv:8: input  logic        wr_count,   // shell write to COUNT",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A17",
+   "source": "answer",
+   "question": "q9",
+   "text": "The proposed default (both presses applied, net zero, with no limit on hold time) contradicts this.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q9: If an up press and a down press land on the same clock, neither acts and WRAPS is unchanged. COUNT is not changed. The proposed default (both presses applie"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:531: net zero, with no limit on hold time) contradicts this. The spec says nothing"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "verif/testplan.yaml:110: assertions: [A_led_hi_zero]"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/bench_t1_bcd_updown.py:19: HOLD = DEB + 8      # clearly past the debounce time (exact boundary depends on synchroniser depth)",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A18",
+   "source": "answer",
+   "question": "q9",
+   "text": "The spec says nothing about a limit on hold time, beyond holding not repeating a press.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q9: If an up press and a down press land on the same clock, neither acts and WRAPS is unchanged. COUNT is not changed. The proposed default (both presses applie"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:532: about a limit on hold time, beyond holding not repeating a press."
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:68: - One debounced press (rising edge of the accepted level) produces exactly one count"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/bench_t1_bcd_updown.py:19: HOLD = DEB + 8      # clearly past the debounce time (exact boundary depends on synchroniser depth)",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A19",
+   "source": "answer",
+   "question": "q11",
+   "text": "The spec does not say whether resets reprogram the FPGA.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q11: not specified. The spec does not say whether resets reprogram the FPGA. It does define a reset input, so the proposed default's premise that the design has"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:546: answer: not specified. The spec does not say whether resets reprogram the FPGA."
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:59: board_pin_role: USB-UART receive line into the FPGA"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_bcd_updown_top.sv:61: fpga_shell #(",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A20",
+   "source": "answer",
+   "question": "q11",
+   "text": "It does define a reset input, so the proposed default's premise that the design has no reset input is contradicted.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q11: not specified. The spec does not say whether resets reprogram the FPGA. It does define a reset input, so the proposed default's premise that the design has"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:547: It does define a reset input, so the proposed default's premise that the design"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:11: reset:"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t1_bcd_updown_top.sv:6: parameter int          DEBOUNCE_CYCLES = 1000000,  // design: 10 ms",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A21",
+   "source": "answer",
+   "question": "q11",
+   "text": "The reset is an asynchronous active-low button (CPU_RESETN) that returns COUNT, WRAPS and the other registers to 0 while the design runs.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "WRAPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: CPU_RESETN is active low (polarity: active_low). It is not fully synchronous: it asserts asynchronously, at once, and releases on the clock. When asserted i"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:472: - question: What does CPU_RESETN reset, and is it active low and synchronous?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_bcd_updown_top.sv:10: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  }
+ ],
+ "not_elicited": []
+}

@@ -1,0 +1,119 @@
+schema: fda-contracts/v1
+top: hpipe
+blocks:
+  - name: input_reg
+    module: skid
+    instance: u_skid
+    files: [rtl/skid.sv]
+    clock: clk
+    reset: {port: rst, active: high}
+    requirements: [R1]
+  - name: doubler
+    module: scale
+    instance: u_scale
+    files: [rtl/scale.sv]
+    clock: clk
+    reset: {port: rst, active: high}
+    requirements: [R2]
+  - name: summer
+    module: accum
+    instance: u_acc
+    files: [rtl/accum.sv]
+    clock: clk
+    reset: {port: rst, active: high}
+    requirements: [R3]
+  - name: formatter
+    module: fmt
+    instance: u_fmt
+    files: [rtl/fmt.sv]
+    clock: clk
+    reset: {port: rst, active: high}
+    requirements: [R4, R5]
+interfaces:
+  - name: cmd
+    from: external
+    to: input_reg
+    handshake: valid_ready
+    stall: {who: consumer, max_cycles: null}
+    ordering: in_order
+    errors: {behaviour: none}
+    signals:
+      - {name: valid, role: valid, width: 1, driver: from, reset: 0}
+      - {name: ready, role: ready, width: 1, driver: to, reset: any}
+      - {name: data, role: data, width: 8, driver: from, reset: any}
+    ports:
+      to: {valid: s_valid, ready: s_ready, data: s_data}
+  - name: s0
+    from: input_reg
+    to: doubler
+    handshake: valid_ready
+    stall: {who: consumer, max_cycles: null}
+    ordering: in_order
+    errors: {behaviour: none}
+    signals:
+      - {name: valid, role: valid, width: 1, driver: from, reset: 0}
+      - {name: ready, role: ready, width: 1, driver: to, reset: any}
+      - {name: data, role: data, width: 8, driver: from, reset: any}
+    ports:
+      from: {valid: m_valid, ready: m_ready, data: m_data}
+      to: {valid: s_valid, ready: s_ready, data: s_data}
+  - name: s1
+    from: doubler
+    to: summer
+    handshake: valid_ready
+    stall: {who: consumer, max_cycles: null}
+    ordering: in_order
+    errors: {behaviour: none}
+    signals:
+      - {name: valid, role: valid, width: 1, driver: from, reset: 0}
+      - {name: ready, role: ready, width: 1, driver: to, reset: any}
+      - {name: data, role: data, width: 9, driver: from, reset: any}
+    ports:
+      from: {valid: m_valid, ready: m_ready, data: m_data}
+      to: {valid: s_valid, ready: s_ready, data: s_data}
+  - name: s2
+    from: summer
+    to: formatter
+    handshake: valid_ready
+    stall: {who: consumer, max_cycles: null}
+    ordering: in_order
+    errors: {behaviour: none}
+    signals:
+      - {name: valid, role: valid, width: 1, driver: from, reset: 0}
+      - {name: ready, role: ready, width: 1, driver: to, reset: any}
+      - {name: data, role: data, width: 11, driver: from, reset: any}
+    ports:
+      from: {valid: m_valid, ready: m_ready, data: m_sum}
+      to: {valid: s_valid, ready: s_ready, data: s_sum}
+  - name: result
+    from: formatter
+    to: external
+    handshake: valid_ready
+    stall: {who: consumer, max_cycles: null}
+    ordering: in_order
+    errors: {behaviour: none}
+    signals:
+      - {name: valid, role: valid, width: 1, driver: from, reset: 0}
+      - {name: ready, role: ready, width: 1, driver: to, reset: any}
+      - {name: data, role: data, width: 16, driver: from, reset: any}
+    ports:
+      from: {valid: m_valid, ready: m_ready, data: m_word}
+  - name: beat
+    from: input_reg
+    to: formatter
+    handshake: strobe
+    stall: {who: none}
+    ordering: in_order
+    errors: {behaviour: none}
+    signals:
+      - {name: beat, role: valid, width: 1, driver: from, reset: 0}
+  - name: count
+    from: formatter
+    to: external
+    handshake: level
+    stall: {who: none}
+    ordering: not_applicable
+    errors: {behaviour: none}
+    signals:
+      - {name: beats, role: data, width: 8, driver: from, reset: 0}
+whole_requirements: [R6]

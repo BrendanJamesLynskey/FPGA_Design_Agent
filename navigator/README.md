@@ -6,7 +6,7 @@ command line. Stage 1 was read-only. **Stage 2 (brief 103S2)** can also start an
 progress, and run locked, read-only board actions; each of these needs a click, a confirmation and the session token.
 
 ```
-python -m navigator [--port 8765] [--runs DIR] [--captures DIR ...] [--handoff DIR]
+python -m navigator [--port 8765] [--runs DIR] [--captures DIR ...] [--handoff DIR] [--state-dir DIR]
 ```
 
 It prints one address, `http://127.0.0.1:<port>/?t=<token>`. Open that: the token moves into a cookie and the address bar is clean. The token is new
@@ -31,6 +31,8 @@ It is not a defence against someone who can edit the code or read your terminal 
 
 | Page | Shows | Comes from |
 |---|---|---|
+| Your request | (brief 388, the first page) type or paste what you want the FPGA to do, pick a board, start; see below | `own.py`, `runctl.py` |
+| Result | (brief 388) a run's end page: what was built, each check as passed, failed or not run, what was not checked, what was assumed, where the files are | `result.py` |
 | Project | the hierarchy as a tree; ownership (owned, frozen, excluded), level and a trust meter per component; a drawer with interface contract, provenance and evidence files; a scope picker that shows what the scope allows and the exact `python -m agent resume ... --scope ...` command to copy | `designs/*/project.yaml`; trust is `agent.core.managed.trust` (computed from evidence), the scope is `managed.resolve_request` (the agent's own resolver) |
 | Timing | the 97 latency chain stage by stage (clocks and ns, domain, cumulative, post-route slack where recorded, whether the stages reconcile with the bench); every post-route build's WNS, WHS, resources, power, gates and Vivado version | `designs/*/latency_stages.yaml` through `flow/latency/model.latency_path`; `results/*/builds/*/digest.json` and `run.json` |
 | Runs | run history with stop reason, cost (provider-reported, or the plan's estimate, labelled), wall time, scope; a drawer with roles, the resolver's model calls, Claude Code calls, and prompt names and hashes | `runs/*/summary.json`, `model_calls.jsonl`, `claude_code_calls.jsonl`, `role_usage.jsonl`, `claude_code/*.prompt.json` (hash fields only) |
@@ -47,6 +49,40 @@ Every number names its source file and date (a click shows the record). The Meas
 (`python -m flow.eyescan run`, through `_handoff/board.lock`), and there is no button for it. **The eye captures in the repository are synthetic**
 (`flow/eyescan/fake.py`); every view labels them so. The board's eye is measured (`results/b96d/hw/20261120_105134`, and the taller scan `20261120_221528`); those records are not synthetic. Drawing is `flow/eyescan/page.py`'s code, served as it
 is (one implementation); this brief added the difference map to its Compare tab and the two slice sliders to its 3-D tab.
+
+## Your own request (brief 388)
+
+1. **Your request** page: a short name, the board, and the request in ordinary words. It is saved to `~/.local/share/fpga_design_agent/requests/<name>/spec.md`
+   (or `$FDA_REQUESTS_DIR`), readable by you only. It is deliberately outside the repository: `inputs/` is inside it, and a repository can be public.
+   A folder inside the repository is refused.
+2. Start runs `python -m agent run <that file> --interview on --stop-after 8 --docs off --verif-profile standard --set verif_level=V2`, Claude Code and
+   the model and effort shown in the drawer. **The checking level is V2** (directed and random tests, formal where it fits); V3 is in the drawer: more
+   checking, slower, not yet measured. The Result page shows the level asked for, and a level above it as "not run". When nothing is saved for the design, the permission mode is Auto within limits (actions on a board
+   would still ask, and the run stops before the board anyway).
+3. **The interview needs no heavy slot.** Reading the request and asking questions is files and code checks only. The process that does it is told
+   (`FDA_HOLD_AFTER_CLARIFY=1`) to pause, by an ordinary pause request, when stage 0 passes, so no simulator and no Vivado can start in it. The usage
+   check still runs before every start.
+4. **Questions** appear on the Live page one at a time with the agent's proposed answer; there may be a dozen or more. "Use the proposed answer" or write
+   your own. While one waits no process runs. An answer you give is kept, also past the agent's own limit of 12 questions.
+5. When the questions are settled the **build takes one slot** by itself. If both are busy it is queued: the page names the holders and when they expect
+   to finish. The queue lives in the running Navigator; after a restart the Live page shows **Carry on**, which also resumes a pause you asked for.
+6. After a run that ends cleanly with DRC closure passed, the Navigator writes the **bitstream** with the flow (`python -m navigator.bitstream`, which runs
+   `flow/run_vivado.sh <design> base`) in the same slot and records its SHA-256. It never programs a board.
+7. **Result** page: a check with no record says "not run". The agent's tests are its own, so the page says that too and never says "verified" without
+   naming what did the checking.
+
+What a user could guess wrong:
+
+| Guess | What happens |
+|---|---|
+| Stop, or closing the browser, pauses the run | Closing the browser changes nothing: the run goes on in the Navigator's process group. Stop ends it; use a mid-run "Pause" request to pause |
+| Closing the Navigator's terminal keeps the run | The run is its own session and goes on; a restarted Navigator finds it again. A queued build is lost (Carry on starts it again), and a bitstream is not written for a run that ends while no Navigator is watching |
+| Saving a second request under the same name keeps both | The later text replaces the saved one; each run keeps its own copy in its run folder |
+| "Finished" means the design works on the board | Nothing was loaded onto a board. The page lists what was not checked |
+| There is a cost cap on a subscription run | No: a Claude Code run reports no cost of its own. The page offers none; the limits are 300 turns, 6 hours and the weekly usage stop |
+
+To rehearse the whole path without a model: `python navigator/tests/standin_claude.py --install <dir> --donor designs/t1_dimmer_counter`, then start the
+Navigator with `<dir>` first on `PATH`. The stand-in writes a donor design's files through the real tool server.
 
 ## Health: free checks and actions
 
@@ -280,3 +316,79 @@ The **Live** page draws, above the plain-words status, a map of the stages of th
 - **A Vivado slot wait** is shown only while its row is under 5 minutes old and the build step is open.
 
 Tests: `python -m pytest navigator/tests/test_238_stagemap.py` (recorded 213 run folders trimmed in `navigator/tests/fixtures_238/`, and a synthetic trace-mode run). Evidence: `python3 -m navigator.tests.demo_238 --port 8794 --workdir <tmp>` then `NODE_PATH=<node_modules> node navigator/shoot_238.js <url with token> <dir>` (screenshots, a WebM of a replay, a reduced-motion check; fails on a page error, an overflow at 390 px or a request to another host).
+
+## What of the command line is offered (brief 388)
+
+Made from the tools' own argument parsers and `navigator/coverage.py`; a test fails when an option is added and not listed. `offered`: a control or
+view in a page. `command`: copy and run it in a terminal. `left out`: with the reason.
+
+<!-- coverage: begin (python -m navigator.coverage --write) -->
+| Command | Options | In the Navigator | Why, or where |
+|---|---|---|---|
+| `agent run` | `spec` `--name` `--board` `--max-usd` `--verif-profile` `--cc-model` `--cc-effort` | offered | Your request page |
+| `agent run` | `--hdl` `--design-plan` `--hier` `--soc` `--requirements` `--req-sva` `--coverage-loop` `--closure` `--concurrency` | offered | Your request page, More choices |
+| `agent run` | `--interview` `--stop-after` `--docs` | offered | set by the Navigator: questions on, stops before the board, documents off |
+| `agent run` | `--harness` `--harness-arm` `--set` `--target` `--services` `--given-spec` `--given-rtl` `--given-tests` | offered | Start page |
+| `agent run` | `--permissions` `--allow` `--ask` `--deny` `--ask-above-usd` | offered | Permissions page |
+| `agent run` | `--review` | command | it pauses after every stage for a decision the Live page cannot give yet |
+| `agent run` | `--settings` | command | needs a settings file that `agent propose` writes |
+| `agent run` | `--no-shell` `--block-for-shell` `--data-dir` | command | special goals that need files the page does not take |
+| `agent run` | `--spec-return` `--spec-return-cap` `--spec-return-calls` | command | a gap report can stop the run for a change of requirements, which the page does not handle yet |
+| `agent run` | `--readiness` `--readiness-rounds` `--readiness-calls` | command | a longer stage 0 with its own model budget; not tried from the page |
+| `agent run` | `--soak` | command | writes an extra board test at stage 9, which a Navigator run does not reach |
+| `agent run` | `--verif-level` | left out | the checking profile sets it |
+| `agent run` | `--hidden-spec` `--oracle` `--oracle-cc-model` `--graded-path` `--spec-tests` `--spectest-model` `--spectest-max-loops` `--budget-scale` `--kway` | left out | for scoring and experiments, not for building your design |
+| `agent run` | `--profile` `--roles` `--routing` `--skill-routing` `--router-model` `--router-k` `--model` `--model-config` `--models-file` | left out | model-routing experiment; the Navigator sends one model |
+| `agent run` | `--replies` `--reply` `--replay` `--record` `--deterministic` `--tape` `--record-tape` `--replay-tape` | left out | replay and reproducibility tooling |
+| `agent run` | `--allow-fable` | left out | the owner's own flag; the Navigator never passes it |
+| `agent run` | `--allow-mcp-pending` | left out | turns a safety stop off |
+| `agent run` | `--judge` `--reuse` | left out | needs prompts that are not pinned yet; no live run |
+| `agent resume` | `--replies` `--reply` `--replay` `--record` `--deterministic` `--tape` `--record-tape` `--replay-tape` `--permissions` `--allow` `--ask` `--deny` `--ask-above-usd` `run_id` `--name` `change` `--rewind` `--max-usd` `--kind` `--from-stage` `--dry-run` `--scope` `--strategy-file` `--stop-after` `--board` `--model` `--harness` `--cc-model` `--cc-effort` `--profile` `--roles` `--verif-level` `--docs` `--models-file` `--model-config` `--budget-scale` `--skill-routing` `--router-model` `--router-k` `--no-shell` `--attach` `--allow-fable` `--allow-model-change` | offered | Live page: answering a question or a permission. Its other options (revise, scope, replay) are commands |
+| `agent revise` | `design` `--goal` `--retarget` `--dry-run` `--source` `--max-usd` `--stop-after` `--board` `--model` `--harness` `--cc-model` `--cc-effort` `--profile` `--roles` `--verif-level` `--docs` `--models-file` `--model-config` `--budget-scale` `--allow-fable` `--allow-model-change` `--replies` `--reply` `--replay` `--record` `--deterministic` `--tape` `--record-tape` `--replay-tape` | command | changes a finished design's goals or part; the Navigator has no page for it; run it from a terminal |
+| `agent propose` | `folder` `--board` `--out` | command | reads an input folder and proposes settings; the Navigator has no page for it; run it from a terminal |
+| `agent records` | `run_dir` `--out` `--file` `--files-from` | command | writes the record set of a results folder; the Navigator has no page for it; run it from a terminal |
+| `agent document` | `run_dir` `--board` `--cc-model` `--cc-effort` `--verif-level` `--replay` | command | writes the documents of a finished run; the Navigator has no page for it; run it from a terminal |
+| `agent review` | `design` `--out` `--intent` `--improvements` `--no-judge` `--model` `--effort` `--claude-bin` | command | reviews an existing design; the Navigator has no page for it; run it from a terminal |
+| `agent models` | `action` `--models-file` `--model-config` `--allow-fable` `--json` `--probe` | offered | Models page (show) and Health page (check) |
+| `agent status` | `run_dir` `--follow` `--console` `--step` `--json` | offered | Live page |
+| `agent ask` | `run_dir` `question` | offered | Live page |
+| `agent request` | `run_dir` `--control` `--design` | offered | Live page (a pause cannot yet be resumed from the page) |
+| `agent latency` | `checkout` `--arm` `--design` `--model` `--max-iter` `--max-turns` `--max-usd` `--out` `--goal` `--replay` | left out | for scoring and experiments, not for building your design |
+| `agent improve` | `design` `request` `--analyse-only` `--more` `--edit` `--choose` `--dry-run` `--build-dir` `--blind` `--latency-path` `--out` `--json` `--models-file` `--model-config` `--replay` `--record` `--board` `--verif-level` `--stop-after` `--max-usd` | command | analyses a design and offers ways to improve it; the Navigator has no page for it; run it from a terminal |
+| `agent example list` | `--json` | offered | Examples page |
+| `agent example run` | `name` `--max-usd` `--no-slot` `--allow-unpinned` `--dry-run` | offered | Examples page |
+| `agent example compare` | `run_dir` `--json` | offered | Examples page |
+| `agent example finish` | `name` `run_dir` `--allow-unpinned` | command | the Navigator has no page for it; run it from a terminal |
+| `agent example record` | `name` `run_dir` `--allow-unpinned` | left out | keeps a new reference run: a maintainer's step |
+| `agent example tools` | `name` `--ref` `--vivado` `--other-path` `--no-slot` | command | the Navigator has no page for it; run it from a terminal |
+| `agent doctor` | - | command | checks the installation; the Health page shows the tools and the key's presence |
+| `agent ip search` | `words` `--part` `--clock-ns` `--budget` `--need-ii` `--objective` `--language` `--params` `-k` `--json` | command | the Navigator has no page for it; run it from a terminal |
+| `agent ip rank` | `entry` `--params` `--part` `--clock-ns` `--budget` `--need-ii` `--objective` | command | the Navigator has no page for it; run it from a terminal |
+| `agent ip show` | `entry` `--params` `--variant` `--part` `--language` | command | the Navigator has no page for it; run it from a terminal |
+| `agent ip use` | `entry` `design` `--params` `--variant` `--dry-run` | command | copies an entry into a managed design; an owner's command |
+| `agent project check` | `dir` `--json` | command | the Navigator has no page for it; run it from a terminal |
+| `agent project status` | `dir` `--json` `--html` | offered | Project page |
+| `agent project hash` | `dir` `--module` `--json` | command | the Navigator has no page for it; run it from a terminal |
+| `agent project gen-tests` | `dir` `--module` | command | the Navigator has no page for it; run it from a terminal |
+| `agent project spec` | `dir` `--interview` `--hidden-spec` `--model` `--board` `--usd-cap` `--record` `--replay` | command | the Navigator has no page for it; run it from a terminal |
+| `flow inspect` | `design` `--variant` `--stage` `--open` `--verify` `--rtl` `--no-project` `--no-views` `--schematic` `--out` | command | opens a finished build in Vivado; the Navigator has no page for it; run it from a terminal |
+| `flow.eyescan run` | `--out` `--name` `--label` `--fake` `--seed` `--serial` `--lock-text` `--eq` `--target-ber` `--min-errors` `--hstep` `--vstep` `--vmax` `--vs-range` `--tx-diff` `--tx-pre` `--tx-post` `--no-laser` `--partial` | left out | drives the board and the laser: a gated board tool |
+| `flow.eyescan laser-off` | `--serial` | left out | drives the laser: run it at the bench |
+| `flow.eyescan probe` | `--serial` | command | reads the board; the Navigator has no page for it; run it from a terminal |
+| `flow.eyescan summary` | `dir` | command | the Navigator has no page for it; run it from a terminal |
+| `flow.eyescan plot` | `capture` `--out` `--ber` | command | the Navigator has no page for it; run it from a terminal |
+| `flow.eyescan page` | `captures` `--output` `--label` | offered | Measurements page |
+| `flow.eyescan compare` | `a` `b` `--ber` | offered | Measurements page |
+| `flow.eyescan api` | `capture` `--what` `--ber` `--axis` `--min-width-ui` `--min-height-mv` | offered | Measurements page |
+| `flow.eyescan serve` | `source` `--port` | offered | Measurements page |
+| `debug_core plan` | `design` `request` `--intent` `--model` `--out` | command | logic analyser; the Navigator has no page for it; run it from a terminal |
+| `debug_core build` | `plan` | command | logic analyser build; the Navigator has no page for it; run it from a terminal |
+| `debug_core capture` | `plan` `--board` `--no-program` `--out` | left out | programs a board: needs your yes to the file |
+| `debug_core run` | `design` `request` `--intent` `--model` `--build` `--yes` `--board` `--out` | left out | programs a board: needs your yes to the file |
+| `debug_core answer` | `capture` | command | the Navigator has no page for it; run it from a terminal |
+| `debug_core view` | `capture` `--out` | command | the Navigator has no page for it; run it from a terminal |
+| `debug_core query` | `capture` `query` `--other` | command | the Navigator has no page for it; run it from a terminal |
+| `debug_core schema` | `name` | command | the Navigator has no page for it; run it from a terminal |
+| `lab instruments` | - | command | `python -m hil.lab` shows the lab a design would see; driving an instrument is done at the bench |
+| `agent self-improvement` | - | not built yet | planned work; there is nothing to offer yet |
+<!-- coverage: end -->

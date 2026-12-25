@@ -52,7 +52,7 @@
   "status": "simulated bit-exact against ip_lib/fir/model.py: every variant at four parameter points, a differential test across the variants, and an adversarial bench (coefficient beats between samples, reloads with results in flight, resets mid-stream); measured out of context on an Artix-7 (xc7a100t, Vivado 2026.1); not yet run on a board"
  },
  "definition": "docs/verified.md",
- "git_commit": "53c4b0389df9632d7b2cc9e735aa2e7e29335e94",
+ "git_commit": "cac1c8b283c1b0841d2bfdaf8b8133985cbaeed0",
  "kind": "ip_lib",
  "label": "not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement",
  "label_kind": "not_assessed",
@@ -78,7 +78,9 @@
   "ip_lib/fir/tb/cocotb_fir.py": "7713ff780838691403a60444681d12cff2add19dafbc0c2a27596a8e96fc2f81",
   "ip_lib/fir/tb/cocotb_fir_adv.py": "5a3f0e0283636aecdd6edb73c98fe8f8dff946e7a90032dbf5ce5c551b48bcd5",
   "ip_lib/fir/tb/fir_diff_tb.sv": "28b61b30e5a006168a3bcfc933d4b9cea8aad48b1fa90c59d58409cb9575e1f9",
-  "ip_lib/fir/tb/test_fir_rtl.py": "a70f9f7a42025a97fd361db102be90e4495bb5fb868cb75a6be3c3626e743bd9"
+  "ip_lib/fir/tb/test_fir_rtl.py": "a70f9f7a42025a97fd361db102be90e4495bb5fb868cb75a6be3c3626e743bd9",
+  "ip_lib/fir/verif/reuse.yaml": "5177c7a70a9f656be8184ca885127f52962ad400969c755c8c3c25c4c313ce17",
+  "ip_lib/fir/verif/reuse_runs.json": "f1b3b23021952ba19a4d02adcb3adabdaacaec43e4a4b22e35dd808e106e30a7"
  },
  "name": "fir",
  "path": "ip_lib/fir",
@@ -89,5 +91,182 @@
   }
  ],
  "requirements": [],
+ "reuse": {
+  "all_passed": true,
+  "changed_since": "none",
+  "characterisation": [
+   {
+    "file": "ip_lib/fir/char/xc7a100tcsg324-1.json",
+    "part": "xc7a100tcsg324-1",
+    "speed_grade": "1",
+    "tool": "Vivado 2026.1 (build 6511674)"
+   }
+  ],
+  "current": true,
+  "date": "2026-12-24",
+  "faults": {
+   "caught": 12,
+   "not_caught": "none",
+   "planted": 12
+  },
+  "files": {
+   "ip_lib/fir/faults.yaml": "e698657bd868dd9bd7c4e3e33ea7d7f04687222a8dfffd2e7e988f37ec9a623f",
+   "ip_lib/fir/ip.yaml": "902b5f3b6606613252211e6a61f1892c09816fdbbcba71364af0b9fc958c5170",
+   "ip_lib/fir/model.py": "d466b602436f90120112687a0e22e23d6e4e42df3409ba345d448e07c5ade28b",
+   "ip_lib/fir/rtl/fir.sv": "7e4021e71e5da3473e785afc579a7e6ad3d4ff339bbbd4fd108b4128e329848f",
+   "ip_lib/fir/rtl/fir_fold.sv": "a7d84a77f3626d310f4c4b45fe4ee6a90f16f0d84a15e2a95628e3db710cb901",
+   "ip_lib/fir/rtl/fir_mac.sv": "1492b563746a40b6afe110927e42e0e95ece891bfcb312ac93d5b78141a53b9c",
+   "ip_lib/fir/rtl/fir_parallel.sv": "a942850c3129e8b1445e091dcd560db541a0232bbaa5eec038ca5576106a114b",
+   "ip_lib/fir/rtl/fir_ram.sv": "5879eb208ac6e283f308fbfe1ae9e2bd3e2b1cc6c0bc09bc7bcc0201715bc1b1",
+   "ip_lib/fir/tb/cocotb_fir.py": "7713ff780838691403a60444681d12cff2add19dafbc0c2a27596a8e96fc2f81",
+   "ip_lib/fir/tb/cocotb_fir_adv.py": "5a3f0e0283636aecdd6edb73c98fe8f8dff946e7a90032dbf5ce5c551b48bcd5",
+   "ip_lib/fir/tb/fir_diff_tb.sv": "28b61b30e5a006168a3bcfc933d4b9cea8aad48b1fa90c59d58409cb9575e1f9",
+   "ip_lib/fir/tb/test_fir_rtl.py": "a70f9f7a42025a97fd361db102be90e4495bb5fb868cb75a6be3c3626e743bd9",
+   "ip_lib/fir/verif/reuse.yaml": "5177c7a70a9f656be8184ca885127f52962ad400969c755c8c3c25c4c313ce17"
+  },
+  "known_limits": [
+   "no rounding or saturation; the output has DATA_W + COEF_W + clog2(TAPS) bits",
+   "no decimating, interpolating or symmetric forms",
+   "coefficients are loaded at run time over a stream; there is no fixed-coefficient form",
+   "rst is active high and synchronous; no sample is taken while c_valid is high"
+  ],
+  "out_of_date_when": "any file under 'files' changes, or the version in ip.yaml changes. A different simulator version is not tracked here: the re-test list runs on every reuse.",
+  "parameters_tested": [
+   {
+    "COEF_W": 16,
+    "DATA_W": 16,
+    "FOLD": 4,
+    "IMPL": "dsp_bram",
+    "TAPS": 16
+   },
+   {
+    "COEF_W": 16,
+    "DATA_W": 16,
+    "FOLD": 4,
+    "IMPL": "dist_ram",
+    "TAPS": 16
+   },
+   {
+    "COEF_W": 16,
+    "DATA_W": 16,
+    "FOLD": 4,
+    "IMPL": "serial",
+    "TAPS": 16
+   },
+   {
+    "COEF_W": 16,
+    "DATA_W": 16,
+    "FOLD": 4,
+    "IMPL": "lut_mult",
+    "TAPS": 16
+   },
+   {
+    "COEF_W": 16,
+    "DATA_W": 16,
+    "FOLD": 4,
+    "IMPL": "dsp_bram_reg",
+    "TAPS": 16
+   },
+   {
+    "COEF_W": 16,
+    "DATA_W": 16,
+    "FOLD": 4,
+    "IMPL": "dsp_bram",
+    "TAPS": 8
+   },
+   {
+    "COEF_W": 16,
+    "DATA_W": 16,
+    "FOLD": 8,
+    "IMPL": "dsp_bram",
+    "TAPS": 32
+   },
+   {
+    "COEF_W": 12,
+    "DATA_W": 12,
+    "FOLD": 4,
+    "IMPL": "dsp_bram",
+    "TAPS": 16
+   }
+  ],
+  "repeatability": {
+   "compared": "test names, pass or fail, and simulated end time of each test (not waveforms)",
+   "identical": true,
+   "parameters": {
+    "COEF_W": 16,
+    "DATA_W": 16,
+    "FOLD": 4,
+    "IMPL": "dsp_bram",
+    "TAPS": 16
+   },
+   "seed": 1
+  },
+  "requirements": [
+   {
+    "id": "R01",
+    "shown_by": [
+     "test_variant"
+    ],
+    "text": "results are bit exact against model.py at full precision, with input gaps, output back-pressure and a coefficient reload between segments"
+   },
+   {
+    "id": "R02",
+    "shown_by": [
+     "test_variant"
+    ],
+    "text": "latency and the spacing of accepted samples equal the declared LATENCY and II"
+   },
+   {
+    "id": "R03",
+    "shown_by": [
+     "test_differential"
+    ],
+    "text": "every variant gives the same results for the same values"
+   },
+   {
+    "id": "R04",
+    "shown_by": [
+     "test_adversarial"
+    ],
+    "text": "coefficient beats between samples, reloads with results in flight and resets mid-stream leave the results right"
+   },
+   {
+    "id": "R05",
+    "shown_by": [
+     "test_guard_rejects_out_of_space"
+    ],
+    "text": "parameters outside the declared space fail"
+   },
+   {
+    "id": "R06",
+    "shown_by": "no test shows this",
+    "text": "meets a stated sample rate and resource budget on a stated part"
+   }
+  ],
+  "retest_on_reuse": [
+   "cocotb_fir::fir_variant",
+   "cocotb_fir_adv::adv",
+   "cocotb_fir_adv::adv"
+  ],
+  "rtl": {
+   "ip_lib/fir/rtl/fir.sv": "7e4021e71e5da3473e785afc579a7e6ad3d4ff339bbbd4fd108b4128e329848f",
+   "ip_lib/fir/rtl/fir_fold.sv": "a7d84a77f3626d310f4c4b45fe4ee6a90f16f0d84a15e2a95628e3db710cb901",
+   "ip_lib/fir/rtl/fir_mac.sv": "1492b563746a40b6afe110927e42e0e95ece891bfcb312ac93d5b78141a53b9c",
+   "ip_lib/fir/rtl/fir_parallel.sv": "a942850c3129e8b1445e091dcd560db541a0232bbaa5eec038ca5576106a114b",
+   "ip_lib/fir/rtl/fir_ram.sv": "5879eb208ac6e283f308fbfe1ae9e2bd3e2b1cc6c0bc09bc7bcc0201715bc1b1"
+  },
+  "seeds": "COCOTB_RANDOM_SEED=1 and the fixed seeds set in the re-test runs (verif/reuse.yaml) and inside the benches",
+  "simulator": {
+   "cocotb": "2.0.1",
+   "icarus": "Icarus Verilog version 12.0 (stable) ()"
+  },
+  "source_digest": "dc11cb0a7e3fd4ce862328d0ac9510638b01d3e240a44105fc038dc9f34ab1de",
+  "tests_run": {
+   "cmd": "python -m pytest -q ip_lib/fir/tb/test_fir_rtl.py",
+   "not_passed": "none",
+   "passed": 80
+  },
+  "version": "0.2.0"
+ },
  "schema": "fda-verified/1"
 }

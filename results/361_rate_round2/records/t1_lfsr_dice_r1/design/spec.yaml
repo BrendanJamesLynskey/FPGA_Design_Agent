@@ -1,0 +1,553 @@
+name: t1_lfsr_dice
+title: Electronic dice from a 16-bit Galois LFSR
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t1_lfsr_dice_top
+clocks:
+- name: CLK100MHZ
+  freq_mhz: 100
+  period_ns: 10
+reset:
+  name: CPU_RESETN
+  polarity: active_low
+  model: reset
+  behaviour: resets everything; LFSR state to 0xACE1, taps to 0xB400, ROLL, HISTORY
+    and ROLLS to 0
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 1000000
+  BUILD_STAMP: 0
+  DEBOUNCE_CYCLES: 1000000
+  REFRESH_BITS: 16
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: clock 100 MHz
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: reset button, active low
+- name: BTNC
+  direction: input
+  width: 1
+  board_pin_role: centre push button
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: USB-UART host to FPGA
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: USB-UART FPGA to host
+- name: AN
+  direction: output
+  width: 8
+  board_pin_role: seven-segment digit enables, active low, AN[0] rightmost
+- name: CA
+  direction: output
+  width: 1
+  board_pin_role: segment A, active low
+- name: CB
+  direction: output
+  width: 1
+  board_pin_role: segment B, active low
+- name: CC
+  direction: output
+  width: 1
+  board_pin_role: segment C, active low
+- name: CD
+  direction: output
+  width: 1
+  board_pin_role: segment D, active low
+- name: CE
+  direction: output
+  width: 1
+  board_pin_role: segment E, active low
+- name: CF
+  direction: output
+  width: 1
+  board_pin_role: segment F, active low
+- name: CG
+  direction: output
+  width: 1
+  board_pin_role: segment G, active low
+- name: DP
+  direction: output
+  width: 1
+  board_pin_role: decimal point, active low
+behaviour:
+  lfsr:
+  - '16-bit Galois LFSR step is state_next = (state >> 1) XOR (state[0] ? taps : 0).'
+  - state resets to 0xACE1 and taps reset to 0xB400.
+  - 'The state S is never 0: a SEED write of 0 loads 0x0001, and a step that would
+    make S = 0 sets S to 0x0001 instead.'
+  roll:
+  - A debounced press of BTNC steps the LFSR once and then roll = (new state mod 6)
+    + 1.
+  - Each press produces exactly one roll.
+  - A roll updates ROLL, shifts HISTORY and increments ROLLS.
+  - A press during a step burst is lost: it causes no step and no roll.
+  steps:
+  - A STEP write of N starts a burst of N steps (N up to 65535) without rolling, HISTORY
+    and ROLLS unchanged.
+  - A STEP write during a running burst replaces the steps left, there is no queue.
+  - A SEED write ends any burst.
+  history:
+  - HISTORY keeps the last four rolls, newest first, 4 bits each, newest in [3:0].
+  - ROLLS is 16 bits and wraps.
+  display:
+  - The last roll (1 to 6) shows on AN[0], the rightmost digit; AN[7:1] are off.
+  - Display is multiplexed, each digit period is 2^REFRESH_BITS clocks.
+  - Before the first roll digit 0 is dark (all AN high in its slot).
+  shell:
+  - Over the test shell at 115200 baud the host reads STATE, ROLL, HISTORY and ROLLS.
+  - The host writes SEED, TAPS and STEP.
+  - Design ID reads DICE.
+  - Offsets 0x07-0x7F read 0, writes to them and to RO registers are ignored.
+registers:
+  map:
+  - offset: 0
+    name: STATE
+    access: RO
+    reset: 44257
+    bits: '[15:0] the LFSR state; [31:16] 0'
+  - offset: 1
+    name: SEED
+    access: RW
+    reset: 44257
+    bits: '[15:0] a write loads S = wdata[15:0] (0 loads 0x0001) and ends any burst;
+      reads the last value written'
+  - offset: 2
+    name: TAPS
+    access: RW
+    reset: 46080
+    bits: '[15:0] feedback taps; [31:16] read 0'
+  - offset: 3
+    name: ROLL
+    access: RO
+    reset: 0
+    bits: '[2:0] last roll 1..6, 0 before the first; [31:3] 0'
+  - offset: 4
+    name: HISTORY
+    access: RO
+    reset: 0
+    bits: '[3:0] newest roll, [7:4], [11:8], [15:12] oldest; 0 nibbles before four
+      rolls; [31:16] 0'
+  - offset: 5
+    name: STEP
+    access: RW
+    reset: 0
+    bits: '[15:0] a write starts a burst of wdata[15:0] steps; reads the steps left
+      (0 when idle)'
+  - offset: 6
+    name: ROLLS
+    access: RO
+    reset: 0
+    bits: '[15:0] rolls since reset, wrapping; [31:16] 0'
+timing:
+  debounce: BTNC must be stable DEBOUNCE_CYCLES clocks of CLK100MHZ before it is accepted.
+  refresh: each digit lit for 2^REFRESH_BITS clocks of CLK100MHZ.
+  latency:
+    roll_to_display: display shows the new roll within one refresh cycle of the accepted
+      press.
+    step: one LFSR step per clock while a step burst runs.
+resources_expected:
+  luts: under 600
+  ffs: under 600
+  bram: 0
+  dsp: 0
+assumptions:
+- text: BTNC press is accepted on the debounced rising edge only.
+  reason: one press must give one roll.
+- text: Segment and digit lines are active low.
+  reason: Nexys A7 hardware.
+- text: CPU_RESETN is kept as a reset input although the defaulted answer says reprogram.
+  reason: the request states that CPU_RESETN resets everything.
+requirements:
+- id: REQ-01
+  text: The LFSR is a 16-bit Galois LFSR.
+  from:
+  - CUST-01
+  proof:
+  - simulation
+  - formal
+- id: REQ-02
+  text: One debounced BTNC press steps the LFSR exactly once.
+  from:
+  - CUST-02
+  proof:
+  - simulation
+- id: REQ-03
+  text: Each roll equals (state mod 6) + 1, a value from 1 to 6.
+  from:
+  - CUST-02
+  - CUST-03
+  proof:
+  - simulation
+  - formal
+- id: REQ-04
+  text: The rightmost digit AN[0] shows the last roll.
+  from:
+  - CUST-04
+  proof:
+  - simulation
+  - hardware
+- id: REQ-04b
+  text: AN[7:1] stay high (off) at all times.
+  from:
+  - CUST-04
+  proof:
+  - simulation
+  - hardware
+- id: REQ-05
+  text: TAPS resets to 0xB400.
+  from:
+  - CUST-05
+  proof:
+  - simulation
+- id: REQ-05b
+  text: A host write to TAPS changes the feedback taps to wdata[15:0].
+  from:
+  - CUST-05
+  - CUST-11
+  proof:
+  - simulation
+- id: REQ-06
+  text: A host write of SEED loads the LFSR state with wdata[15:0].
+  from:
+  - CUST-05
+  - CUST-11
+  proof:
+  - simulation
+- id: REQ-07
+  text: A host STEP write of N steps the LFSR N times with no roll.
+  from:
+  - CUST-05
+  - CUST-06
+  - CUST-11
+  - CUST-21
+  proof:
+  - simulation
+- id: REQ-08
+  text: The LFSR state is never 0.
+  from:
+  - CUST-07
+  - CUST-19
+  proof:
+  - formal
+  - simulation
+- id: REQ-08b
+  text: A SEED write of 0 loads S = 0x0001.
+  from:
+  - CUST-17
+  - CUST-18
+  proof:
+  - simulation
+  - formal
+- id: REQ-08c
+  text: A step that would make S = 0 sets S to 0x0001.
+  from:
+  - CUST-17
+  - CUST-18
+  proof:
+  - simulation
+  - formal
+- id: REQ-09
+  text: HISTORY holds the last four rolls, newest in bits [3:0], then [7:4], [11:8],
+    oldest in [15:12].
+  from:
+  - CUST-08
+  - CUST-23
+  - CUST-25
+  proof:
+  - simulation
+- id: REQ-10
+  text: ROLLS increments by 1 on each roll.
+  from:
+  - CUST-08
+  proof:
+  - simulation
+- id: REQ-10b
+  text: ROLLS is 16 bits wide.
+  from:
+  - CUST-24
+  proof:
+  - simulation
+- id: REQ-10c
+  text: ROLLS wraps from 65535 to 0.
+  from:
+  - CUST-24
+  proof:
+  - simulation
+- id: REQ-11
+  text: CPU_RESETN low sets the LFSR state to 0xACE1.
+  from:
+  - CUST-09
+  proof:
+  - simulation
+  - hardware
+- id: REQ-11b
+  text: CPU_RESETN low sets ROLL to 0.
+  from:
+  - CUST-09
+  - CUST-15
+  proof:
+  - simulation
+  - hardware
+- id: REQ-11d
+  text: CPU_RESETN low sets HISTORY to 0.
+  from:
+  - CUST-09
+  - CUST-15
+  proof:
+  - simulation
+  - hardware
+- id: REQ-11e
+  text: CPU_RESETN low sets ROLLS to 0.
+  from:
+  - CUST-09
+  - CUST-15
+  proof:
+  - simulation
+  - hardware
+- id: REQ-11c
+  text: After reset digit 0 is dark (all AN high in its slot) until the first roll.
+  from:
+  - CUST-16
+  proof:
+  - simulation
+  - hardware
+- id: REQ-12
+  text: The host reads STATE over the test shell at 115200 baud.
+  from:
+  - CUST-10
+  - CUST-14
+  proof:
+  - simulation
+  - hardware
+- id: REQ-12b
+  text: The host reads ROLL over the test shell.
+  from:
+  - CUST-10
+  - CUST-14
+  proof:
+  - simulation
+  - hardware
+- id: REQ-12c
+  text: The host reads HISTORY over the test shell.
+  from:
+  - CUST-10
+  - CUST-14
+  proof:
+  - simulation
+  - hardware
+- id: REQ-12d
+  text: The host reads ROLLS over the test shell.
+  from:
+  - CUST-10
+  - CUST-14
+  proof:
+  - simulation
+  - hardware
+- id: REQ-13
+  text: The host writes SEED over the test shell.
+  from:
+  - CUST-11
+  - CUST-14
+  proof:
+  - simulation
+  - hardware
+- id: REQ-13a
+  text: The host writes TAPS over the test shell.
+  from:
+  - CUST-11
+  - CUST-14
+  proof:
+  - simulation
+  - hardware
+- id: REQ-13d
+  text: The host writes STEP over the test shell.
+  from:
+  - CUST-11
+  - CUST-14
+  proof:
+  - simulation
+  - hardware
+- id: REQ-13b
+  text: A STEP write during a running burst replaces the steps left.
+  from:
+  - CUST-20
+  - CUST-21
+  proof:
+  - simulation
+- id: REQ-13c
+  text: A BTNC press during a step burst causes no step and no roll.
+  from:
+  - CUST-27
+  proof:
+  - simulation
+- id: REQ-14
+  text: The design ID register reads DICE.
+  from:
+  - CUST-12
+  proof:
+  - simulation
+  - hardware
+- id: REQ-15
+  text: The top module is t1_lfsr_dice_top.
+  from:
+  - CUST-13
+  proof:
+  - analysis
+- id: REQ-15b
+  text: The top module has the parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP,
+    DEBOUNCE_CYCLES, REFRESH_BITS.
+  from:
+  - CUST-13
+  proof:
+  - analysis
+- id: REQ-16
+  text: Each display digit is lit for 2^REFRESH_BITS clocks.
+  from:
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-17
+  text: BTNC must be stable for DEBOUNCE_CYCLES clocks to be accepted.
+  from:
+  - CUST-02
+  - CUST-13
+  proof:
+  - simulation
+open_questions: []
+declined_customer_requirements: []
+resolved_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register)?
+  answer: 'STATE: offset 0x00, RO, reset 44257: [15:0] the LFSR state; [31:16] 0
+
+    SEED: offset 0x01, RW, reset 44257: [15:0] a write loads S = wdata[15:0] (0 loads
+    0x0001) and ends any burst; reads the last value written
+
+    TAPS: offset 0x02, RW, reset 46080: [15:0] feedback taps; [31:16] read 0
+
+    ROLL: offset 0x03, RO, reset 0: [2:0] last roll 1..6, 0 before the first; [31:3]
+    0
+
+    HISTORY: offset 0x04, RO, reset 0: [3:0] newest roll, [7:4], [11:8], [15:12] oldest;
+    0 nibbles before four rolls; [31:16] 0
+
+    STEP: offset 0x05, RW, reset 0: [15:0] a write starts a burst of wdata[15:0] steps;
+    reads the steps left (0 when idle)
+
+    ROLLS: offset 0x06, RO, reset 0: [15:0] rolls since reset, wrapping; [31:16] 0
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x07-0x7F read 0; writes to them and to RO registers are ignored'
+  status: answered
+  by: oracle
+  default_reason: the request names values to read and write but no offsets.
+  risk: high
+- question: What is the reset behaviour of the history, roll count and last roll?
+  answer: 'Yes, the reset sets ROLL, HISTORY and ROLLS to 0. The proposed default
+    is wrong on the display: digit 0 is dark (all AN high in its slot) until the first
+    roll, not showing 0.'
+  status: answered
+  by: oracle
+  default_reason: request says everything resets but gives no values.
+  risk: high
+- question: Which file names are expected?
+  answer: rtl/t1_lfsr_dice_top.sv
+  status: defaulted
+  by: oracle
+  default_reason: the request names no files.
+  risk: low
+- question: What happens if the seed is written as 0 or the taps make the next state
+    0?
+  answer: Neither case gives 0xACE1. A SEED write of 0 loads S = 0x0001, and a step
+    that would make S = 0 sets S to 0x0001 instead. S is never 0.
+  status: answered
+  by: oracle
+  default_reason: the state must never be zero, but the replacement value is not given.
+  risk: high
+- question: Is the step count limited, and does a new step request during a running
+    one add to it?
+  answer: No, the proposed default is wrong. A STEP write sets the burst length to
+    wdata[15:0] steps (up to 65535, the 16-bit field width). A STEP write during a
+    running burst replaces the steps left rather than adding to them, and there is
+    no queue, so a new request does not wait for the current burst to end.
+  status: answered
+  by: oracle
+  default_reason: the request says any number of steps.
+  risk: medium
+- question: Does the history store newest first and how wide is the roll count?
+  answer: Yes, the history is newest first, but the newest roll occupies bits [3:0],
+    a full nibble, not [2:0]. The roll count is 16 bits and wraps. The proposed default's
+    [2:0] is incorrect.
+  status: answered
+  by: oracle
+  default_reason: not given.
+  risk: high
+- question: Does a BTNC press during a step run still roll?
+  answer: 'No. A press during a step burst is lost: it causes no step and no roll.
+    The proposed default (held until the steps end, then rolls) contradicts the spec.'
+  status: answered
+  by: oracle
+  default_reason: avoids losing a press.
+  risk: medium
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Every reset is a reconfiguration of the FPGA (reset model: reprogram):
+    registers get initial values, control state included, and the design has no reset
+    input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts
+    while it runs is reset: {model: reset} with a reset port.'
+  status: defaulted
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

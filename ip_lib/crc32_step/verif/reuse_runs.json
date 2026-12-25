@@ -1,0 +1,117 @@
+{
+ "schema": "fpga-design-agent/reuse/v1",
+ "entry": "crc32_step",
+ "version": "0.2.0",
+ "date": "2026-12-24",
+ "files": {
+  "ip_lib/crc32_step/faults.yaml": "95101480a689d00039f1c6948999a1c304d4f9076de723c45856c913739b3f06",
+  "ip_lib/crc32_step/ip.yaml": "1daa14fcb2a24a76b4c28620d8d31cdf5495202f030d45c54d7d346b6a4b5bcc",
+  "ip_lib/crc32_step/model.py": "157c31f0d85d8c29b4b69dc2c839bf2f99b57f9ab2adb6bc831c3418d2af7687",
+  "ip_lib/crc32_step/rtl/crc32_step.sv": "c0a4109a49c0e2a1f7242ad143ee617d2175c964200fdd75098cfbb19947e587",
+  "ip_lib/crc32_step/tb/crc32_step_cocotb.py": "e24534638d24d9539389ced4d0359207487f35d3c5e75d2fc5e916b0b9b8a597",
+  "ip_lib/crc32_step/tb/test_crc32_step_rtl.py": "c8d86c67f54bb8959717777e2819bcab2daf0b9f2fd7a615954bc593eaa4418d",
+  "ip_lib/crc32_step/verif/reuse.yaml": "ea1a8b67b09a9eb0b2f8394b6efbdbe158d26ad22af6a47c281c632e65f32509"
+ },
+ "simulator": {
+  "icarus": "Icarus Verilog version 12.0 (stable) ()",
+  "cocotb": "2.0.1"
+ },
+ "suite": {
+  "cmd": "python -m pytest -q ip_lib/crc32_step/tb/test_crc32_step_rtl.py",
+  "tests": {
+   "test_variant[word]": "passed",
+   "test_variant[byte]": "passed",
+   "test_variant[word_reg]": "passed",
+   "test_variant[byte_reg]": "passed",
+   "test_guard_rejects_out_of_space": "passed"
+  }
+ },
+ "points": [
+  {
+   "parameters": {
+    "IMPL": "word"
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "crc32_step_cocotb::crc32_step_variant#0",
+     "passed": true,
+     "sim_time_ns": 6005.0
+    },
+    {
+     "name": "crc32_step_cocotb::crc32_step_throughput#1",
+     "passed": true,
+     "sim_time_ns": 455.0
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "IMPL": "byte"
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "crc32_step_cocotb::crc32_step_variant#0",
+     "passed": true,
+     "sim_time_ns": 23945.0
+    },
+    {
+     "name": "crc32_step_cocotb::crc32_step_throughput#1",
+     "passed": true,
+     "sim_time_ns": 1685.0
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "IMPL": "word_reg"
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "crc32_step_cocotb::crc32_step_variant#0",
+     "passed": true,
+     "sim_time_ns": 11985.0
+    },
+    {
+     "name": "crc32_step_cocotb::crc32_step_throughput#1",
+     "passed": true,
+     "sim_time_ns": 465.0
+    }
+   ]
+  },
+  {
+   "parameters": {
+    "IMPL": "byte_reg"
+   },
+   "passed": true,
+   "tests": [
+    {
+     "name": "crc32_step_cocotb::crc32_step_variant#0",
+     "passed": true,
+     "sim_time_ns": 29925.0
+    },
+    {
+     "name": "crc32_step_cocotb::crc32_step_throughput#1",
+     "passed": true,
+     "sim_time_ns": 1695.0
+    }
+   ]
+  }
+ ],
+ "faults": {
+  "planted": 6,
+  "caught": 6,
+  "not_caught": "none"
+ },
+ "repeatability": {
+  "parameters": {
+   "IMPL": "word"
+  },
+  "seed": 1,
+  "identical": true,
+  "compared": "test names, pass or fail, and simulated end time of each test (not waveforms)"
+ },
+ "seeds": "COCOTB_RANDOM_SEED=1 and the fixed seeds set in the re-test runs (verif/reuse.yaml) and inside the benches"
+}

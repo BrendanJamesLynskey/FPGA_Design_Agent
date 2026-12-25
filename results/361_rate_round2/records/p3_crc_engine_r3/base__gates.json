@@ -1,0 +1,3447 @@
+{
+  "build_dir": "/home/brendan/Claude_sandbox/_worktrees/361-round2/runs/20261225-015938-20cf/p3_crc_engine_r3/build/base",
+  "vivado_version": "2026.1",
+  "kb_measured_version": "2026.1",
+  "kb_version_match": true,
+  "top": "p3_crc_engine_top",
+  "variant": "base",
+  "pass": true,
+  "first_failed_stage": null,
+  "gates": {
+    "rtl_methodology_no_critical": true,
+    "post_synth_no_unconstrained_endpoints": true,
+    "post_synth_methodology_no_critical": true,
+    "post_synth_drc_clean": true,
+    "post_synth_cdc_no_critical": true,
+    "post_synth_cdc_structure_clean": true,
+    "post_synth_exceptions_clean": true,
+    "post_synth_io_constraints_clean": true,
+    "post_synth_resets_clean": true,
+    "post_synth_resources_in_range": true,
+    "post_place_hold": true,
+    "setup": true,
+    "hold": true,
+    "pulse_width": true,
+    "no_unconstrained_endpoints": true,
+    "drc_clean": true,
+    "methodology_no_critical": true,
+    "cdc_no_critical": true,
+    "power_junction_ok": true,
+    "post_route_bus_skew_met": true,
+    "exceptions_clean": true,
+    "io_timing_clean": true,
+    "bitstream_present": true
+  },
+  "warnings": [
+    {
+      "name": "async_clock_groups_review",
+      "stage": "post_route",
+      "code": "XDC-ASYNC-PATHS",
+      "where": "clk_mmcm -> jtag_tck",
+      "note": "set_clock_groups -asynchronous removes timing from 40 endpoint(s) between clk_mmcm and jtag_tck; confirm each crossing is declared and bounded (set_max_delay -datapath_only, set_bus_skew), or constrain this pair on its own"
+    },
+    {
+      "name": "async_clock_groups_review",
+      "stage": "post_route",
+      "code": "XDC-ASYNC-PATHS",
+      "where": "jtag_tck -> clk_mmcm",
+      "note": "set_clock_groups -asynchronous removes timing from 46 endpoint(s) between jtag_tck and clk_mmcm; confirm each crossing is declared and bounded (set_max_delay -datapath_only, set_bus_skew), or constrain this pair on its own"
+    }
+  ],
+  "stages": {
+    "rtl": {
+      "ran": true,
+      "gates": {
+        "rtl_methodology_no_critical": true
+      },
+      "methodology": {
+        "errors": 0,
+        "critical_warnings": 0,
+        "warnings": 2,
+        "rules": [
+          {
+            "rule": "XDCH-2",
+            "severity": "Warning",
+            "description": "Same min and max delay values on IO port",
+            "count": 2
+          },
+          {
+            "rule": "CLKC-40",
+            "severity": "Advisory",
+            "description": "Substitute PLLE4 for MMCME4 check",
+            "count": 1
+          },
+          {
+            "rule": "RAKN-1",
+            "severity": "Advisory",
+            "description": "KEEP attribute will not alter place and route behavior",
+            "count": 4
+          }
+        ]
+      },
+      "pass": true
+    },
+    "post_synth": {
+      "ran": true,
+      "gates": {
+        "post_synth_no_unconstrained_endpoints": true,
+        "post_synth_methodology_no_critical": true,
+        "post_synth_drc_clean": true,
+        "post_synth_cdc_no_critical": true,
+        "post_synth_cdc_structure_clean": true,
+        "post_synth_exceptions_clean": true,
+        "post_synth_io_constraints_clean": true,
+        "post_synth_resets_clean": true,
+        "post_synth_resources_in_range": true
+      },
+      "warnings": [],
+      "timing": {
+        "wns_ns": 4.454,
+        "tns_ns": 0.0,
+        "tns_failing_endpoints": 0,
+        "tns_total_endpoints": 1239,
+        "whs_ns": -0.033,
+        "ths_ns": -9.724,
+        "ths_failing_endpoints": 450,
+        "ths_total_endpoints": 1239,
+        "wpws_ns": 2.925,
+        "tpws_ns": 0.0,
+        "tpws_failing_endpoints": 0,
+        "tpws_total_endpoints": 710,
+        "timing_met": false
+      },
+      "check_timing": {
+        "no_clock": 0,
+        "constant_clock": 0,
+        "pulse_width_clock": 0,
+        "unconstrained_internal_endpoints": 0,
+        "no_input_delay": 0,
+        "no_output_delay": 0,
+        "multiple_clock": 0,
+        "generated_clocks": 0,
+        "loops": 0,
+        "partial_input_delay": 0,
+        "partial_output_delay": 0,
+        "latch_loops": 0
+      },
+      "unconstrained_ports": {},
+      "methodology": {
+        "errors": 0,
+        "critical_warnings": 0,
+        "warnings": 2,
+        "rules": [
+          {
+            "rule": "XDCH-2",
+            "severity": "Warning",
+            "description": "Same min and max delay values on IO port",
+            "count": 2
+          },
+          {
+            "rule": "CLKC-40",
+            "severity": "Advisory",
+            "description": "Substitute PLLE4 for MMCME4 check",
+            "count": 1
+          }
+        ]
+      },
+      "drc": {
+        "errors": 0,
+        "critical_warnings": 0,
+        "warnings": 0,
+        "rules": []
+      },
+      "qor_assessment": null,
+      "cdc": {
+        "safely_timed": false,
+        "rules": [
+          {
+            "rule": "CDC-3",
+            "severity": "Info",
+            "count": 33,
+            "description": "1-bit synchronized with ASYNC_REG property"
+          },
+          {
+            "rule": "CDC-6",
+            "severity": "Warning",
+            "count": 2,
+            "description": "Multi-bit synchronized with ASYNC_REG property"
+          }
+        ]
+      },
+      "cdc_structure": {
+        "crossings": [
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][0]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[0]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][10]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[10]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][11]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[11]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][12]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[12]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][13]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[13]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][14]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[14]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][15]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[15]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][16]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[16]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][17]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[17]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][18]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[18]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][19]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[19]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][1]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[1]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][20]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[20]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][21]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[21]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][22]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[22]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][23]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[23]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][24]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[24]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][25]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[25]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][26]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[26]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][27]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[27]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][28]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[28]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][29]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[29]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][2]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[2]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][30]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[30]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][31]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[31]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][32]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[32]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][33]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[33]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][34]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[34]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][35]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[35]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][36]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[36]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][37]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[37]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][38]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[38]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][39]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[39]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][3]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[3]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][40]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[40]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][41]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[41]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][42]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[42]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][43]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[43]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][44]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[44]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][45]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[45]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][4]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[4]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][5]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[5]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][6]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[6]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][7]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[7]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][8]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[8]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_cmd/syncstages_ff_reg[0][9]",
+            "pin": "D",
+            "src": "u_jtag/cmd_reg[9]",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_req/syncstages_ff_reg[0]",
+            "pin": "D",
+            "src": "u_jtag/req_t_reg",
+            "src_clock": "jtag_tck",
+            "dst_clock": "clk_mmcm",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-3"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][0]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[0]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][10]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[10]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][11]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[11]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][12]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[12]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][13]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[13]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][14]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[14]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][15]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[15]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][16]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[16]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][17]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[17]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][18]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[18]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][19]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[19]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][1]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[1]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][20]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[20]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][21]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[21]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][22]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[22]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][23]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[23]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][24]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[24]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][25]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[25]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][26]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[26]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][27]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[27]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][28]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[28]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][29]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[29]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][2]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[2]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][30]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[30]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][31]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[31]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][32]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[32]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][33]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[33]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][34]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[34]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][35]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[35]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][36]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[36]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][37]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[37]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][38]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[38]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][39]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[39]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][3]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[3]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][4]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[4]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][5]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[5]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][6]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[6]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][7]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[7]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][8]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[8]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          },
+          {
+            "cell": "u_jtag/u_resp/syncstages_ff_reg[0][9]",
+            "pin": "D",
+            "src": "u_jtag/u_resp/src_ff_reg[9]",
+            "src_clock": "clk_mmcm",
+            "dst_clock": "jtag_tck",
+            "class": "xpm",
+            "rule": "",
+            "why": "xpm_single instance, exception 'Asynch Clock Groups'",
+            "exception": "Asynch Clock Groups",
+            "report_cdc_rules": [
+              "CDC-6"
+            ]
+          }
+        ],
+        "summary": {
+          "xpm": 87
+        },
+        "unsafe": [],
+        "n_crossings": 87,
+        "clocks": {
+          "jtag_tck": {
+            "period": 33.333,
+            "root": "jtag_tck"
+          },
+          "usr_cclk": {
+            "period": 10.0,
+            "root": "usr_cclk"
+          },
+          "sys_clk_pin": {
+            "period": 40.0,
+            "root": "sys_clk_pin"
+          },
+          "clk_mmcm": {
+            "period": 6.4,
+            "root": "sys_clk_pin"
+          }
+        },
+        "pass": true
+      },
+      "exceptions": {
+        "stage": "synth",
+        "pass": true,
+        "status": "pass",
+        "waived": 0,
+        "waived_rules": [],
+        "exceptions": 2,
+        "ignored": 0,
+        "info": [],
+        "covered": {
+          "5": 1,
+          "7": 32
+        },
+        "failures": []
+      },
+      "io_timing": {
+        "stage": "synth",
+        "pass": true,
+        "interfaces": [],
+        "failures": [],
+        "delays": 0,
+        "clocks": {
+          "jtag_tck": {
+            "period": 33.333,
+            "waveform": "0.000 16.667",
+            "virtual": false,
+            "generated": false,
+            "source": "u_jtag/u_bscan/INTERNAL_TCK",
+            "input_jitter": 0.0
+          },
+          "usr_cclk": {
+            "period": 10.0,
+            "waveform": "0.000 5.000",
+            "virtual": false,
+            "generated": false,
+            "source": "u_core/u_usr/CCLK",
+            "input_jitter": 0.0
+          },
+          "sys_clk_pin": {
+            "period": 40.0,
+            "waveform": "0.000 20.000",
+            "virtual": false,
+            "generated": false,
+            "source": "clk_25",
+            "input_jitter": 0.0
+          },
+          "clk_mmcm": {
+            "period": 6.4,
+            "waveform": "0.000 3.200",
+            "virtual": false,
+            "generated": true,
+            "source": "u_mmcm/CLKOUT0",
+            "input_jitter": 0.0
+          }
+        },
+        "worst": {
+          "setup": {
+            "slack": 4.454,
+            "requirement": 6.4,
+            "start_clock": "clk_mmcm",
+            "end_clock": "clk_mmcm",
+            "corner": "Slow",
+            "uncertainty": 0.086,
+            "pessimism": -0.463,
+            "from": "u_core/wa_q_reg[7]/C",
+            "to": "u_core/bcnt_reg[31]/D"
+          },
+          "hold": {
+            "slack": -0.033,
+            "requirement": 0.0,
+            "start_clock": "clk_mmcm",
+            "end_clock": "clk_mmcm",
+            "corner": "Fast",
+            "uncertainty": null,
+            "pessimism": 0.338,
+            "from": "u_jtag/u_cmd/syncstages_ff_reg[1][32]/C",
+            "to": "u_jtag/h_addr_reg[0]/D"
+          }
+        }
+      },
+      "gt": null,
+      "resets": {
+        "status": "pass",
+        "parts": {
+          "source": "ran",
+          "amd_methodology": "ran",
+          "amd_drc": "ran",
+          "amd_cdc": "ran",
+          "netlist": "ran",
+          "netlist_clocks": "ran",
+          "polarity": "ran"
+        },
+        "n_findings": 0,
+        "findings": []
+      },
+      "oss_netlist": null,
+      "resource_sanity": {
+        "factor": 2.0,
+        "resources": {
+          "lut": {
+            "used": 371,
+            "predicted": [
+              250.0,
+              650.0
+            ],
+            "allowed": [
+              125.0,
+              1300.0
+            ],
+            "pass": true,
+            "direction": null
+          },
+          "ff": {
+            "used": 706,
+            "predicted": [
+              520.0,
+              850.0
+            ],
+            "allowed": [
+              260.0,
+              1700.0
+            ],
+            "pass": true,
+            "direction": null
+          },
+          "bram_tile": {
+            "used": 0,
+            "predicted": [
+              0.0,
+              0.0
+            ],
+            "allowed": [
+              0.0,
+              0.0
+            ],
+            "pass": true,
+            "direction": null
+          },
+          "dsp": {
+            "used": 0,
+            "predicted": [
+              0.0,
+              0.0
+            ],
+            "allowed": [
+              0.0,
+              0.0
+            ],
+            "pass": true,
+            "direction": null
+          }
+        },
+        "pass": true
+      },
+      "utilization": {
+        "lutram": 0,
+        "lutram_available": 57600,
+        "bram_tile": 0,
+        "bram_tile_available": 144,
+        "dsp": 0,
+        "dsp_available": 1248,
+        "iob": 3,
+        "iob_available": 189,
+        "bufg": 0,
+        "bufg_available": 32,
+        "lut": 371,
+        "lut_available": 117120,
+        "ff": 706,
+        "ff_available": 234240,
+        "carry8": 8,
+        "carry8_available": 14640
+      },
+      "pass": true
+    },
+    "post_place": {
+      "ran": true,
+      "gates": {
+        "post_place_hold": true
+      },
+      "timing": {
+        "wns_ns": 3.106,
+        "tns_ns": 0.0,
+        "tns_failing_endpoints": 0,
+        "tns_total_endpoints": 1236,
+        "whs_ns": -0.005,
+        "ths_ns": -0.005,
+        "ths_failing_endpoints": 1,
+        "ths_total_endpoints": 1236,
+        "wpws_ns": 2.925,
+        "tpws_ns": 0.0,
+        "tpws_failing_endpoints": 0,
+        "tpws_total_endpoints": 707,
+        "timing_met": false
+      },
+      "pass": true
+    },
+    "post_route": {
+      "ran": true,
+      "gates": {
+        "setup": true,
+        "hold": true,
+        "pulse_width": true,
+        "no_unconstrained_endpoints": true,
+        "drc_clean": true,
+        "methodology_no_critical": true,
+        "cdc_no_critical": true,
+        "power_junction_ok": true,
+        "post_route_bus_skew_met": true,
+        "exceptions_clean": true,
+        "io_timing_clean": true
+      },
+      "qor_assessment": {
+        "available": false,
+        "reason": "report_qor_assessment needs a licence tier above Basic (Implflow 47-2944); the QoR gate is not judged"
+      },
+      "exceptions": {
+        "stage": "route",
+        "pass": true,
+        "status": "pass",
+        "waived": 0,
+        "waived_rules": [],
+        "exceptions": 2,
+        "ignored": 0,
+        "info": [],
+        "covered": {
+          "5": 1,
+          "7": 32
+        },
+        "failures": []
+      },
+      "io_timing": {
+        "stage": "route",
+        "pass": true,
+        "interfaces": [],
+        "failures": [],
+        "delays": 0,
+        "clocks": {
+          "jtag_tck": {
+            "period": 33.333,
+            "waveform": "0.000 16.667",
+            "virtual": false,
+            "generated": false,
+            "source": "u_jtag/u_bscan/INTERNAL_TCK",
+            "input_jitter": 0.0
+          },
+          "usr_cclk": {
+            "period": 10.0,
+            "waveform": "0.000 5.000",
+            "virtual": false,
+            "generated": false,
+            "source": "u_core/u_usr/CCLK",
+            "input_jitter": 0.0
+          },
+          "sys_clk_pin": {
+            "period": 40.0,
+            "waveform": "0.000 20.000",
+            "virtual": false,
+            "generated": false,
+            "source": "clk_25",
+            "input_jitter": 0.0
+          },
+          "clk_mmcm": {
+            "period": 6.4,
+            "waveform": "0.000 3.200",
+            "virtual": false,
+            "generated": true,
+            "source": "u_mmcm/CLKOUT0",
+            "input_jitter": 0.0
+          }
+        },
+        "worst": {
+          "setup": {
+            "slack": 2.335,
+            "requirement": 6.4,
+            "start_clock": "clk_mmcm",
+            "end_clock": "clk_mmcm",
+            "corner": "Slow",
+            "uncertainty": 0.086,
+            "pessimism": -0.413,
+            "from": "u_core/wd_q_reg[15]/C",
+            "to": "u_core/crc_reg[31]/D"
+          },
+          "hold": {
+            "slack": 0.034,
+            "requirement": 0.0,
+            "start_clock": "clk_mmcm",
+            "end_clock": "clk_mmcm",
+            "corner": "Slow",
+            "uncertainty": null,
+            "pessimism": 0.413,
+            "from": "u_jtag/u_cmd/syncstages_ff_reg[1][11]/C",
+            "to": "u_jtag/h_wdata_reg[11]/D"
+          }
+        },
+        "uncertainty": {
+          "setup": {
+            "total_ns": 0.086,
+            "formula": "((TSJ^2 + DJ^2)^1/2) / 2 + PE",
+            "tsj_ns": 0.071,
+            "dj_ns": 0.156,
+            "pe_ns": 0.0,
+            "pessimism_ns": -0.413,
+            "requirement_ns": 6.4,
+            "slack_ns": 2.335
+          },
+          "hold": null
+        }
+      },
+      "timing_margin": null,
+      "place_directive": null,
+      "ila_hub_crossing": null,
+      "config_voltage": null,
+      "cdc_margin": {
+        "evaluated": true,
+        "pass": true,
+        "findings": [],
+        "bus_skew": [],
+        "mtbf": {
+          "overall_years": 1.83e+81,
+          "overall_bound": "",
+          "overall_text": "1.83e+81 years",
+          "n_sync": 118,
+          "chains": [
+            {
+              "path": 1,
+              "mtbf_text": "4.11e+86 years",
+              "mtbf_years": 4.11e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.5",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[0]"
+            },
+            {
+              "path": 2,
+              "mtbf_text": "7.22e+87 years",
+              "mtbf_years": 7.22e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[10]"
+            },
+            {
+              "path": 3,
+              "mtbf_text": "2.24e+88 years",
+              "mtbf_years": 2.24e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[11]"
+            },
+            {
+              "path": 4,
+              "mtbf_text": "1.17e+86 years",
+              "mtbf_years": 1.17e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.4",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[12]"
+            },
+            {
+              "path": 5,
+              "mtbf_text": "6.43e+87 years",
+              "mtbf_years": 6.43e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[13]"
+            },
+            {
+              "path": 6,
+              "mtbf_text": "8.12e+81 years",
+              "mtbf_years": 8.12e+81,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "10.8",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[14]"
+            },
+            {
+              "path": 7,
+              "mtbf_text": "5.39e+88 years",
+              "mtbf_years": 5.39e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[15]"
+            },
+            {
+              "path": 8,
+              "mtbf_text": "3.02e+88 years",
+              "mtbf_years": 3.02e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[16]"
+            },
+            {
+              "path": 9,
+              "mtbf_text": "1.86e+87 years",
+              "mtbf_years": 1.86e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[17]"
+            },
+            {
+              "path": 10,
+              "mtbf_text": "7.14e+87 years",
+              "mtbf_years": 7.14e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[18]"
+            },
+            {
+              "path": 11,
+              "mtbf_text": "1.18e+84 years",
+              "mtbf_years": 1.18e+84,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.1",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[19]"
+            },
+            {
+              "path": 12,
+              "mtbf_text": "9.07e+82 years",
+              "mtbf_years": 9.07e+82,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[1]"
+            },
+            {
+              "path": 13,
+              "mtbf_text": "8.42e+84 years",
+              "mtbf_years": 8.42e+84,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.3",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[20]"
+            },
+            {
+              "path": 14,
+              "mtbf_text": "7.51e+84 years",
+              "mtbf_years": 7.51e+84,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.3",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[21]"
+            },
+            {
+              "path": 15,
+              "mtbf_text": "7.23e+82 years",
+              "mtbf_years": 7.23e+82,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[22]"
+            },
+            {
+              "path": 16,
+              "mtbf_text": "4.74e+87 years",
+              "mtbf_years": 4.74e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[23]"
+            },
+            {
+              "path": 17,
+              "mtbf_text": "2.5e+85 years",
+              "mtbf_years": 2.5e+85,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.3",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[24]"
+            },
+            {
+              "path": 18,
+              "mtbf_text": "1.1e+87 years",
+              "mtbf_years": 1.1e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[25]"
+            },
+            {
+              "path": 19,
+              "mtbf_text": "7.78e+88 years",
+              "mtbf_years": 7.78e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[26]"
+            },
+            {
+              "path": 20,
+              "mtbf_text": "1.74e+87 years",
+              "mtbf_years": 1.74e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[27]"
+            },
+            {
+              "path": 21,
+              "mtbf_text": "1.08e+87 years",
+              "mtbf_years": 1.08e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[28]"
+            },
+            {
+              "path": 22,
+              "mtbf_text": "1.03e+88 years",
+              "mtbf_years": 1.03e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[29]"
+            },
+            {
+              "path": 23,
+              "mtbf_text": "1.38e+88 years",
+              "mtbf_years": 1.38e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[2]"
+            },
+            {
+              "path": 24,
+              "mtbf_text": "9.27e+83 years",
+              "mtbf_years": 9.27e+83,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.1",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[30]"
+            },
+            {
+              "path": 25,
+              "mtbf_text": "2.18e+87 years",
+              "mtbf_years": 2.18e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[31]"
+            },
+            {
+              "path": 26,
+              "mtbf_text": "4.98e+87 years",
+              "mtbf_years": 4.98e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[3]"
+            },
+            {
+              "path": 27,
+              "mtbf_text": "4.9e+83 years",
+              "mtbf_years": 4.9e+83,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.1",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[4]"
+            },
+            {
+              "path": 28,
+              "mtbf_text": "2.21e+88 years",
+              "mtbf_years": 2.21e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[5]"
+            },
+            {
+              "path": 29,
+              "mtbf_text": "1.6e+87 years",
+              "mtbf_years": 1.6e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[6]"
+            },
+            {
+              "path": 30,
+              "mtbf_text": "1.23e+86 years",
+              "mtbf_years": 1.23e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.4",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[7]"
+            },
+            {
+              "path": 31,
+              "mtbf_text": "3.11e+87 years",
+              "mtbf_years": 3.11e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[8]"
+            },
+            {
+              "path": 32,
+              "mtbf_text": "1.09e+87 years",
+              "mtbf_years": 1.09e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "6.25",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "usr_cclk",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_core/u_build_cdc/async_path_bit[9]"
+            },
+            {
+              "path": 33,
+              "mtbf_text": "1.16e+90 years",
+              "mtbf_years": 1.16e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.062",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[0]"
+            },
+            {
+              "path": 34,
+              "mtbf_text": "7.11e+89 years",
+              "mtbf_years": 7.11e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.143",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[10]"
+            },
+            {
+              "path": 35,
+              "mtbf_text": "4.17e+89 years",
+              "mtbf_years": 4.17e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.151",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[11]"
+            },
+            {
+              "path": 36,
+              "mtbf_text": "2.27e+89 years",
+              "mtbf_years": 2.27e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.166",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[12]"
+            },
+            {
+              "path": 37,
+              "mtbf_text": "2.14e+88 years",
+              "mtbf_years": 2.14e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.236",
+              "sample_mhz": "156",
+              "settling_ns": "11.5",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[13]"
+            },
+            {
+              "path": 38,
+              "mtbf_text": "1.71e+89 years",
+              "mtbf_years": 1.71e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.289",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[14]"
+            },
+            {
+              "path": 39,
+              "mtbf_text": "1.2e+89 years",
+              "mtbf_years": 1.2e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.135",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[15]"
+            },
+            {
+              "path": 40,
+              "mtbf_text": "3.43e+89 years",
+              "mtbf_years": 3.43e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.136",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[16]"
+            },
+            {
+              "path": 41,
+              "mtbf_text": "2.65e+90 years",
+              "mtbf_years": 2.65e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.169",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[17]"
+            },
+            {
+              "path": 42,
+              "mtbf_text": "4.19e+88 years",
+              "mtbf_years": 4.19e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.134",
+              "sample_mhz": "156",
+              "settling_ns": "11.5",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[18]"
+            },
+            {
+              "path": 43,
+              "mtbf_text": "1.4e+88 years",
+              "mtbf_years": 1.4e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.134",
+              "sample_mhz": "156",
+              "settling_ns": "11.5",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[19]"
+            },
+            {
+              "path": 44,
+              "mtbf_text": "5.17e+90 years",
+              "mtbf_years": 5.17e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.137",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[1]"
+            },
+            {
+              "path": 45,
+              "mtbf_text": "8.79e+86 years",
+              "mtbf_years": 8.79e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.136",
+              "sample_mhz": "156",
+              "settling_ns": "11.3",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[20]"
+            },
+            {
+              "path": 46,
+              "mtbf_text": "1.47e+89 years",
+              "mtbf_years": 1.47e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.138",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[21]"
+            },
+            {
+              "path": 47,
+              "mtbf_text": "7.96e+88 years",
+              "mtbf_years": 7.96e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.142",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[22]"
+            },
+            {
+              "path": 48,
+              "mtbf_text": "5.59e+87 years",
+              "mtbf_years": 5.59e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.15",
+              "sample_mhz": "156",
+              "settling_ns": "11.4",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[23]"
+            },
+            {
+              "path": 49,
+              "mtbf_text": "5.13e+88 years",
+              "mtbf_years": 5.13e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.164",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[24]"
+            },
+            {
+              "path": 50,
+              "mtbf_text": "2.44e+90 years",
+              "mtbf_years": 2.44e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.189",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[25]"
+            },
+            {
+              "path": 51,
+              "mtbf_text": "2.14e+89 years",
+              "mtbf_years": 2.14e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.231",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[26]"
+            },
+            {
+              "path": 52,
+              "mtbf_text": "6.89e+88 years",
+              "mtbf_years": 6.89e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.299",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[27]"
+            },
+            {
+              "path": 53,
+              "mtbf_text": "1.76e+89 years",
+              "mtbf_years": 1.76e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.485",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[28]"
+            },
+            {
+              "path": 54,
+              "mtbf_text": "1.25e+89 years",
+              "mtbf_years": 1.25e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.347",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[29]"
+            },
+            {
+              "path": 55,
+              "mtbf_text": "2.52e+88 years",
+              "mtbf_years": 2.52e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.198",
+              "sample_mhz": "156",
+              "settling_ns": "11.5",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[2]"
+            },
+            {
+              "path": 56,
+              "mtbf_text": "4.43e+90 years",
+              "mtbf_years": 4.43e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.507",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[30]"
+            },
+            {
+              "path": 57,
+              "mtbf_text": "1.52e+90 years",
+              "mtbf_years": 1.52e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "1.06",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[31]"
+            },
+            {
+              "path": 58,
+              "mtbf_text": "1.74e+89 years",
+              "mtbf_years": 1.74e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "1.53",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[32]"
+            },
+            {
+              "path": 59,
+              "mtbf_text": "5.05e+89 years",
+              "mtbf_years": 5.05e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.894",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[33]"
+            },
+            {
+              "path": 60,
+              "mtbf_text": "5.22e+87 years",
+              "mtbf_years": 5.22e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.574",
+              "sample_mhz": "156",
+              "settling_ns": "11.5",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[34]"
+            },
+            {
+              "path": 61,
+              "mtbf_text": "1.42e+90 years",
+              "mtbf_years": 1.42e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.414",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[35]"
+            },
+            {
+              "path": 62,
+              "mtbf_text": "1.71e+91 years",
+              "mtbf_years": 1.71e+91,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.335",
+              "sample_mhz": "156",
+              "settling_ns": "12",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[36]"
+            },
+            {
+              "path": 63,
+              "mtbf_text": "1.3e+91 years",
+              "mtbf_years": 1.3e+91,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.296",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[37]"
+            },
+            {
+              "path": 64,
+              "mtbf_text": "2.46e+89 years",
+              "mtbf_years": 2.46e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.279",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[38]"
+            },
+            {
+              "path": 65,
+              "mtbf_text": "3.82e+87 years",
+              "mtbf_years": 3.82e+87,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.276",
+              "sample_mhz": "156",
+              "settling_ns": "11.4",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[39]"
+            },
+            {
+              "path": 66,
+              "mtbf_text": "5.47e+89 years",
+              "mtbf_years": 5.47e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.233",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[3]"
+            },
+            {
+              "path": 67,
+              "mtbf_text": "1.5e+90 years",
+              "mtbf_years": 1.5e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.286",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[40]"
+            },
+            {
+              "path": 68,
+              "mtbf_text": "1.23e+85 years",
+              "mtbf_years": 1.23e+85,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.286",
+              "sample_mhz": "156",
+              "settling_ns": "11.1",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[41]"
+            },
+            {
+              "path": 69,
+              "mtbf_text": "8.74e+88 years",
+              "mtbf_years": 8.74e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.286",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[42]"
+            },
+            {
+              "path": 70,
+              "mtbf_text": "2.39e+86 years",
+              "mtbf_years": 2.39e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.286",
+              "sample_mhz": "156",
+              "settling_ns": "11.3",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[43]"
+            },
+            {
+              "path": 71,
+              "mtbf_text": "2.53e+81 years",
+              "mtbf_years": 2.53e+81,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.286",
+              "sample_mhz": "156",
+              "settling_ns": "10.6",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[44]"
+            },
+            {
+              "path": 72,
+              "mtbf_text": "2.37e+89 years",
+              "mtbf_years": 2.37e+89,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.291",
+              "sample_mhz": "156",
+              "settling_ns": "11.7",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[4]"
+            },
+            {
+              "path": 73,
+              "mtbf_text": "3.17e+86 years",
+              "mtbf_years": 3.17e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.467",
+              "sample_mhz": "156",
+              "settling_ns": "11.3",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[5]"
+            },
+            {
+              "path": 74,
+              "mtbf_text": "3.06e+88 years",
+              "mtbf_years": 3.06e+88,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.462",
+              "sample_mhz": "156",
+              "settling_ns": "11.6",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[6]"
+            },
+            {
+              "path": 75,
+              "mtbf_text": "1.6e+86 years",
+              "mtbf_years": 1.6e+86,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.138",
+              "sample_mhz": "156",
+              "settling_ns": "11.2",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[7]"
+            },
+            {
+              "path": 76,
+              "mtbf_text": "1.14e+91 years",
+              "mtbf_years": 1.14e+91,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.138",
+              "sample_mhz": "156",
+              "settling_ns": "11.9",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[8]"
+            },
+            {
+              "path": 77,
+              "mtbf_text": "4.68e+90 years",
+              "mtbf_years": 4.68e+90,
+              "mtbf_bound": "",
+              "toggle_mtrs": "0.139",
+              "sample_mhz": "156",
+              "settling_ns": "11.8",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "2",
+              "net": "u_jtag/u_cmd/async_path_bit[9]"
+            },
+            {
+              "path": 78,
+              "mtbf_text": "2.28e+131 years",
+              "mtbf_years": 2.28e+131,
+              "mtbf_bound": "",
+              "toggle_mtrs": "2.29",
+              "sample_mhz": "156",
+              "settling_ns": "16.6",
+              "src_clock": "jtag_tck",
+              "dst_clock": "clk_mmcm",
+              "stages": "3",
+              "net": "u_jtag/u_req/src_in"
+            },
+            {
+              "path": 79,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.0105",
+              "sample_mhz": "30",
+              "settling_ns": "65.5",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[0]"
+            },
+            {
+              "path": 80,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.417",
+              "sample_mhz": "30",
+              "settling_ns": "65.5",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[10]"
+            },
+            {
+              "path": 81,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.417",
+              "sample_mhz": "30",
+              "settling_ns": "65.9",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[11]"
+            },
+            {
+              "path": 82,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.418",
+              "sample_mhz": "30",
+              "settling_ns": "65.4",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[12]"
+            },
+            {
+              "path": 83,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.432",
+              "sample_mhz": "30",
+              "settling_ns": "65.3",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[13]"
+            },
+            {
+              "path": 84,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.43",
+              "sample_mhz": "30",
+              "settling_ns": "65.5",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[14]"
+            },
+            {
+              "path": 85,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.416",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[15]"
+            },
+            {
+              "path": 86,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.421",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[16]"
+            },
+            {
+              "path": 87,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.436",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[17]"
+            },
+            {
+              "path": 88,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.413",
+              "sample_mhz": "30",
+              "settling_ns": "65.8",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[18]"
+            },
+            {
+              "path": 89,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.413",
+              "sample_mhz": "30",
+              "settling_ns": "65.4",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[19]"
+            },
+            {
+              "path": 90,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.01",
+              "sample_mhz": "30",
+              "settling_ns": "65.9",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[1]"
+            },
+            {
+              "path": 91,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.415",
+              "sample_mhz": "30",
+              "settling_ns": "65.4",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[20]"
+            },
+            {
+              "path": 92,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.413",
+              "sample_mhz": "30",
+              "settling_ns": "65.5",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[21]"
+            },
+            {
+              "path": 93,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.413",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[22]"
+            },
+            {
+              "path": 94,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.415",
+              "sample_mhz": "30",
+              "settling_ns": "65.5",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[23]"
+            },
+            {
+              "path": 95,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.414",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[24]"
+            },
+            {
+              "path": 96,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.414",
+              "sample_mhz": "30",
+              "settling_ns": "65.3",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[25]"
+            },
+            {
+              "path": 97,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.416",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[26]"
+            },
+            {
+              "path": 98,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.418",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[27]"
+            },
+            {
+              "path": 99,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.431",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[28]"
+            },
+            {
+              "path": 100,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.434",
+              "sample_mhz": "30",
+              "settling_ns": "65.5",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[29]"
+            },
+            {
+              "path": 101,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.578",
+              "sample_mhz": "30",
+              "settling_ns": "65.5",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[2]"
+            },
+            {
+              "path": 102,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.421",
+              "sample_mhz": "30",
+              "settling_ns": "65.8",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[30]"
+            },
+            {
+              "path": 103,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.43",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[31]"
+            },
+            {
+              "path": 104,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "26.7",
+              "sample_mhz": "30",
+              "settling_ns": "65.3",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[32]"
+            },
+            {
+              "path": 105,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "13.4",
+              "sample_mhz": "30",
+              "settling_ns": "65.9",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[33]"
+            },
+            {
+              "path": 106,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "6.69",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[34]"
+            },
+            {
+              "path": 107,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "3.34",
+              "sample_mhz": "30",
+              "settling_ns": "65.4",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[35]"
+            },
+            {
+              "path": 108,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "1.67",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[36]"
+            },
+            {
+              "path": 109,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.836",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[37]"
+            },
+            {
+              "path": 110,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.418",
+              "sample_mhz": "30",
+              "settling_ns": "65.5",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[38]"
+            },
+            {
+              "path": 111,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.209",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[39]"
+            },
+            {
+              "path": 112,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.554",
+              "sample_mhz": "30",
+              "settling_ns": "65.3",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[3]"
+            },
+            {
+              "path": 113,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.484",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[4]"
+            },
+            {
+              "path": 114,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.465",
+              "sample_mhz": "30",
+              "settling_ns": "65.1",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[5]"
+            },
+            {
+              "path": 115,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.45",
+              "sample_mhz": "30",
+              "settling_ns": "65.1",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[6]"
+            },
+            {
+              "path": 116,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.432",
+              "sample_mhz": "30",
+              "settling_ns": "65.3",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[7]"
+            },
+            {
+              "path": 117,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.423",
+              "sample_mhz": "30",
+              "settling_ns": "65.6",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[8]"
+            },
+            {
+              "path": 118,
+              "mtbf_text": "> 1.8e+308 years",
+              "mtbf_years": Infinity,
+              "mtbf_bound": ">",
+              "toggle_mtrs": "0.418",
+              "sample_mhz": "30",
+              "settling_ns": "65.7",
+              "src_clock": "clk_mmcm",
+              "dst_clock": "jtag_tck",
+              "stages": "2",
+              "net": "u_jtag/u_resp/async_path_bit[9]"
+            }
+          ]
+        },
+        "mtbf_target_years": 1000000000.0,
+        "mtbf_requirement": null,
+        "mtbf_basis": "vivado_report_synchronizer_mtbf",
+        "settling": null,
+        "ignored_agent_crossings": [
+          {
+            "from": "tck",
+            "to": "clk",
+            "signal": "req_t toggle",
+            "primitive": "xpm_cdc_single",
+            "inline_in": "jtag_bus"
+          },
+          {
+            "from": "tck",
+            "to": "clk",
+            "signal": "cmd[45:0] (quasi-static, held until the toggle is seen)",
+            "primitive": "xpm_cdc_array_single",
+            "inline_in": "jtag_bus"
+          },
+          {
+            "from": "clk",
+            "to": "tck",
+            "signal": "resp[39:0] (quasi-static, held until read)",
+            "primitive": "xpm_cdc_array_single",
+            "inline_in": "jtag_bus"
+          },
+          {
+            "from": "clk_25",
+            "to": "clk",
+            "signal": "MMCM locked (async level into reset generator)",
+            "primitive": "xpm_cdc_async_rst",
+            "inline_in": "p3_crc_engine_top"
+          }
+        ]
+      },
+      "warnings": [
+        {
+          "name": "async_clock_groups_review",
+          "stage": "post_route",
+          "code": "XDC-ASYNC-PATHS",
+          "where": "clk_mmcm -> jtag_tck",
+          "note": "set_clock_groups -asynchronous removes timing from 40 endpoint(s) between clk_mmcm and jtag_tck; confirm each crossing is declared and bounded (set_max_delay -datapath_only, set_bus_skew), or constrain this pair on its own"
+        },
+        {
+          "name": "async_clock_groups_review",
+          "stage": "post_route",
+          "code": "XDC-ASYNC-PATHS",
+          "where": "jtag_tck -> clk_mmcm",
+          "note": "set_clock_groups -asynchronous removes timing from 46 endpoint(s) between jtag_tck and clk_mmcm; confirm each crossing is declared and bounded (set_max_delay -datapath_only, set_bus_skew), or constrain this pair on its own"
+        }
+      ],
+      "unconstrained_ports": {},
+      "pass": true
+    },
+    "bitstream": {
+      "ran": true,
+      "gates": {
+        "bitstream_present": true
+      },
+      "pass": true
+    }
+  },
+  "timing": {
+    "wns_ns": 2.335,
+    "tns_ns": 0.0,
+    "tns_failing_endpoints": 0,
+    "tns_total_endpoints": 1236,
+    "whs_ns": 0.034,
+    "ths_ns": 0.0,
+    "ths_failing_endpoints": 0,
+    "ths_total_endpoints": 1236,
+    "wpws_ns": 2.925,
+    "tpws_ns": 0.0,
+    "tpws_failing_endpoints": 0,
+    "tpws_total_endpoints": 707,
+    "timing_met": true
+  },
+  "check_timing": {
+    "no_clock": 0,
+    "constant_clock": 0,
+    "pulse_width_clock": 0,
+    "unconstrained_internal_endpoints": 0,
+    "no_input_delay": 0,
+    "no_output_delay": 0,
+    "multiple_clock": 0,
+    "generated_clocks": 0,
+    "loops": 0,
+    "partial_input_delay": 0,
+    "partial_output_delay": 0,
+    "latch_loops": 0
+  },
+  "utilization": {
+    "lutram": 0,
+    "lutram_available": 57600,
+    "bram_tile": 0,
+    "bram_tile_available": 144,
+    "dsp": 0,
+    "dsp_available": 1248,
+    "iob": 3,
+    "iob_available": 189,
+    "bufg": 0,
+    "bufg_available": 32,
+    "lut": 364,
+    "lut_available": 117120,
+    "ff": 703,
+    "ff_available": 234240,
+    "carry8": 8,
+    "carry8_available": 14640
+  },
+  "drc": {
+    "errors": 0,
+    "critical_warnings": 0,
+    "warnings": 0,
+    "rules": []
+  },
+  "methodology": {
+    "errors": 0,
+    "critical_warnings": 0,
+    "warnings": 2,
+    "rules": [
+      {
+        "rule": "XDCH-2",
+        "severity": "Warning",
+        "description": "Same min and max delay values on IO port",
+        "count": 2
+      }
+    ]
+  },
+  "cdc": {
+    "safely_timed": false,
+    "rules": [
+      {
+        "rule": "CDC-3",
+        "severity": "Info",
+        "count": 33,
+        "description": "1-bit synchronized with ASYNC_REG property"
+      },
+      {
+        "rule": "CDC-6",
+        "severity": "Warning",
+        "count": 2,
+        "description": "Multi-bit synchronized with ASYNC_REG property"
+      }
+    ]
+  },
+  "power": {
+    "total_w": 0.44,
+    "dynamic_w": 0.105,
+    "static_w": 0.335,
+    "confidence": "Medium",
+    "clocks_w": 0.003,
+    "signals_w": 0.0005,
+    "io_w": 0.0005,
+    "core_w": 0.104
+  },
+  "power_environment": {
+    "junction_c": 43.3,
+    "max_ambient_c": 81.7,
+    "theta_ja_c_per_w": 7.4,
+    "ambient_c": 40.0,
+    "airflow_lfm": 0.0,
+    "heatsink": "none",
+    "board": "medium (10\"x10\")",
+    "board_layers": "8to11 (8 to 11 Layers)"
+  },
+  "bitstream": {
+    "file": "p3_crc_engine_top.bit",
+    "bytes": 7797908
+  },
+  "build_stamp": "49a44b56",
+  "sources_sha256": "49a44b5630f5f85736cda15e50ca16c3ca27f4c26bab0023d5c8d33efdc5bf80"
+}

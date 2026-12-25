@@ -1,0 +1,771 @@
+{
+ "run": "results/361_rate_round2/records/t2_qspi_sfdp_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "I want to identify the Nexys A7-100T's configuration flash from the FPGA after it has booted: read its JEDEC ID and the start of its SFDP table (the standard self-description), and show them over the test shell.",
+   "items": [
+    {
+     "text": "JEDEC",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SFDP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: Read the configuration flash JEDEC ID and SFDP header"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_engine.sv:25: logic          txn2  = 1'b0;           // 0: JEDEC ID transaction, 1: SFDP transaction",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "Single-bit SPI only, mode 0. The flash clock goes out through the configuration clock pin, so it has to go",
+   "items": [
+    {
+     "text": "SPI",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:60: - Single-bit SPI mode 0 (clock idles low, data sampled on rising edge, changed on"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_engine.sv:1: // spi_engine: two fixed read-only SPI transactions, mode 0, SCK half period HALF clocks.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "Keep the write-protect line low and the hold line high.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:7: through the STARTUPE2 primitive. Keep the write-protect line low and the hold line high."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/t2_qspi_sfdp_top.sv:76: assign QSPI_DQ2 = 1'b0;   // write-protect asserted",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "On a start command: read the 3-byte JEDEC ID, then read 16 bytes of SFDP data from address 0 (the SFDP header and",
+   "items": [
+    {
+     "text": "JEDEC",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SFDP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: Read the configuration flash JEDEC ID and SFDP header"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_engine.sv:25: logic          txn2  = 1'b0;           // 0: JEDEC ID transaction, 1: SFDP transaction",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "the first parameter header), with the dummy clocks the SFDP read needs.",
+   "items": [
+    {
+     "text": "SFDP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: Read the configuration flash JEDEC ID and SFDP header"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_engine.sv:25: logic          txn2  = 1'b0;           // 0: JEDEC ID transaction, 1: SFDP transaction",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "Registers: the ID, the 16 SFDP bytes as four words, and status (busy, done, and whether the first four SFDP bytes",
+   "items": [
+    {
+     "text": "SFDP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: Read the configuration flash JEDEC ID and SFDP header"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_engine.sv:25: logic          txn2  = 1'b0;           // 0: JEDEC ID transaction, 1: SFDP transaction",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "are the \"SFDP\" signature).",
+   "items": [
+    {
+     "text": "SFDP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: Read the configuration flash JEDEC ID and SFDP header"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_engine.sv:25: logic          txn2  = 1'b0;           // 0: JEDEC ID transaction, 1: SFDP transaction",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "This flash holds the board's bitstream: the design must never send anything but those two read commands.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:12: - This flash holds the board's bitstream: the design must never send anything but those two read commands."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/spi_engine.sv:41: // Only the two command constants exist in the design: 0x9F and 0x5A.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "The SPI clock half period is a parameter in clocks (5 MHz on the board is plenty).",
+   "items": [
+    {
+     "text": "SPI",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "5 MHz",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:60: - Single-bit SPI mode 0 (clock idles low, data sampled on rising edge, changed on"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/spi_engine.sv:1: // spi_engine: two fixed read-only SPI transactions, mode 0, SCK half period HALF clocks.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R10",
+   "source": "request",
+   "question": null,
+   "text": "Design ID \"SFDP\".",
+   "items": [
+    {
+     "text": "SFDP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:2: title: Read the configuration flash JEDEC ID and SFDP header"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/spi_engine.sv:25: logic          txn2  = 1'b0;           // 0: JEDEC ID transaction, 1: SFDP transaction",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R11",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t2_qspi_sfdp_top`, ports named as in the board's master XDC (`QSPI_CSN`, `QSPI_DQ0`..",
+   "items": [
+    {
+     "text": "t2_qspi_sfdp_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "QSPI_CSN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "QSPI_DQ0",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t2_qspi_sfdp_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_qspi_sfdp_top.sv:1: // t2_qspi_sfdp_top: reads the configuration flash JEDEC ID and SFDP header on a start command from the test shell.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R12",
+   "source": "request",
+   "question": null,
+   "text": "`QSPI_DQ3`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `HALF` (SPI clock half period in clocks) as top-level parameters.",
+   "items": [
+    {
+     "text": "QSPI_DQ3",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLK100MHZ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "HALF",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SPI",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:54: - name: QSPI_DQ3"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t2_qspi_sfdp_top.sv:17: inout  wire  QSPI_DQ3",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "CTRL: offset 0x00, WO, reset 0: [0] write 1 to start; reads return 0 STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE, [2] SIG_OK; [31:3] 0 ID: offset 0x02, RO, reset 0: [23:16] first RDID byte (manufacturer), [15:8] second, [7:0] third; [31:24] 0 SFDP0: offset 0x03, RO, reset 0: SFDP bytes 0-3, byte 0 in [7:0] (little-endian; the signature reads 0x50444653) SFDP1: offset 0x04, RO, reset 0: SFDP bytes 4-7, byte 4 in [7:0] SFDP2: offset 0x05, RO, reset 0: SFDP bytes 8-11 SFDP3: offset 0x06, RO, reset 0: SFDP bytes 12-15 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x07-0x7F read 0; writes to them and to RO registers are ignored",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STATUS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUSY",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "SIG_OK",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RDID",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    },
+    {
+     "text": "SFDP",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "paraphrased"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x50444653",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x05",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x06",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x07",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, WO, reset 0: [0] write 1 to start; reads return 0\nSTATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] DONE, [2] SIG_OK; [31:3] 0\nID: offset 0"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:413: answer: 'CTRL: offset 0x00, WO, reset 0: [0] write 1 to start; reads return 0"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:88: name: CTRL"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t2_qspi_sfdp_top.sv:30: // (only CTRL bit 0 does anything), and the STARTUPE2 status outputs.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  }
+ ],
+ "not_elicited": []
+}

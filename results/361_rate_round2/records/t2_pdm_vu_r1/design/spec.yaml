@@ -1,0 +1,443 @@
+name: t2_pdm_vu
+title: Sound-level meter from the PDM microphone
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t2_pdm_vu_top
+clocks:
+- name: CLK100MHZ
+  frequency_mhz: 100
+  role: system clock; M_CLK is a divided output derived from it
+reset:
+  name: CPU_RESETN
+  polarity: active_low
+  synchronous: false
+  note: asynchronous assert, release synchronised to CLK100MHZ inside the design
+parameters:
+  CLK_HALF: 20
+  WINDOW: 4096
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 1000000
+  BUILD_STAMP: 0
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: clock_100mhz
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: reset_button_active_low
+- name: M_CLK
+  direction: output
+  width: 1
+  board_pin_role: pdm_mic_clock
+- name: M_DATA
+  direction: input
+  width: 1
+  board_pin_role: pdm_mic_data
+- name: M_LRSEL
+  direction: output
+  width: 1
+  board_pin_role: pdm_mic_channel_select
+- name: LED
+  direction: output
+  width: 16
+  board_pin_role: led
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: usb_uart_host_to_fpga
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: usb_uart_fpga_to_host
+behaviour:
+  clocking:
+  - M_CLK toggles every CLK_HALF cycles of CLK100MHZ, so its period is 2*CLK_HALF
+    cycles.
+  - M_LRSEL is driven high constantly.
+  - M_CLK is low during reset.
+  sampling:
+  - M_DATA is sampled once per M_CLK period at the M_CLK falling edge (channel selected
+    by M_LRSEL = 1).
+  - M_DATA is synchronised to CLK100MHZ before use.
+  block_counting:
+  - Ones in each block of WINDOW sampled bits are counted.
+  - The first block after reset starts with the first sample after reset.
+  - At the end of a block the count is latched in ONES, LEVEL = absolute value of
+    (count - WINDOW/2), and BLOCKS increments by 1.
+  - LEVEL ranges 0 to WINDOW/2.
+  peak:
+  - When LEVEL is greater than or equal to PEAK at a block end, PEAK takes LEVEL and
+    the hold timer reloads from HOLD.
+  - Otherwise, while the hold timer is non-zero it decrements by 1 per block and PEAK
+    holds.
+  - When the hold timer is zero, PEAK decreases by DECAY per block, floored at 0.
+  - Any write to PEAK sets PEAK and the hold timer to 0.
+  leds:
+  - LED[i] = 1 when LEVEL >= (i + 1) * WINDOW / 32 for i = 0..15.
+  - LED shows LEVEL (not PEAK) and updates at each block end.
+  registers:
+  - Registers are read and written over the test shell; DESIGN_ID reads "PDMV".
+  - Offsets 0x05-0x7F read 0; writes to them and to RO registers are ignored.
+registers:
+  map:
+  - offset: 0
+    name: CTRL
+    access: RW
+    reset: 264
+    bits: '[7:0] HOLD (blocks), [11:8] DECAY (per block); [31:12] read 0'
+  - offset: 1
+    name: LEVEL
+    access: RO
+    reset: 0
+    bits: '[15:0] level of the last block'
+  - offset: 2
+    name: PEAK
+    access: RO + write clears
+    reset: 0
+    bits: '[15:0] peak; any write sets it (and the hold) to 0'
+  - offset: 3
+    name: ONES
+    access: RO
+    reset: 0
+    bits: '[15:0] ones in the last block'
+  - offset: 4
+    name: BLOCKS
+    access: RO
+    reset: 0
+    bits: '[31:0] blocks completed since reset'
+timing:
+  M_CLK_period_cycles: 40
+  block_period_cycles: 163840
+  latency:
+    level_update: LEVEL, PEAK and BLOCKS update within 3 CLK100MHZ cycles after the
+      last sample of a block.
+    led_update: LED updates 1 CLK100MHZ cycle after LEVEL changes.
+resources_expected:
+  luts: under 1500
+  ffs: under 1500
+  bram: 0
+  dsp: 0
+assumptions:
+- assumption: Reset release is synchronised to CLK100MHZ inside the design.
+  reason: A push button needs synchronisation (answer to the reset question).
+- assumption: DECAY is in level units per block.
+  reason: PEAK holds LEVEL values and DECAY is subtracted from it.
+- assumption: Registers are 32 bits wide at word offsets.
+  reason: Register map answer gives word offsets 0x00-0x04.
+requirements:
+- id: REQ-01
+  text: M_CLK has a half period of CLK_HALF cycles of CLK100MHZ.
+  proof:
+  - simulation
+  from:
+  - CUST-02
+  - CUST-03
+  - CUST-12
+- id: REQ-02
+  text: CLK_HALF = 20 gives an M_CLK of 2.5 MHz.
+  proof:
+  - simulation
+  - analysis
+  from:
+  - CUST-03
+  - CUST-24
+  - CUST-25
+- id: REQ-03
+  text: M_LRSEL is driven to 1 at all times after reset.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-04
+- id: REQ-04
+  text: M_DATA is sampled once per M_CLK period at the M_CLK falling edge.
+  proof:
+  - simulation
+  from:
+  - CUST-04
+  - CUST-21
+- id: REQ-05
+  text: Ones are counted over each block of WINDOW sampled bits.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+  - CUST-12
+- id: REQ-06
+  text: WINDOW is a multiple of 32.
+  proof:
+  - analysis
+  from:
+  - CUST-12
+- id: REQ-07
+  text: LEVEL of a block equals the absolute value of (ones count - WINDOW/2).
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-05
+  - CUST-06
+- id: REQ-08
+  text: PEAK takes LEVEL at a block end when LEVEL is greater than or equal to PEAK.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-07
+- id: REQ-09
+  text: PEAK holds for HOLD blocks after it was last set.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+  - CUST-08
+  - CUST-26
+  - CUST-27
+- id: REQ-10
+  text: After the hold, PEAK falls by DECAY per block.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-07
+  - CUST-08
+  - CUST-28
+- id: REQ-11
+  text: PEAK never falls below 0.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-07
+  - CUST-08
+- id: REQ-12
+  text: CTRL is readable over the test shell.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-08
+  - CUST-10
+  - CUST-13
+- id: REQ-13
+  text: CTRL is writable over the test shell.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-08
+  - CUST-10
+  - CUST-13
+- id: REQ-14
+  text: LED[i] is 1 when LEVEL >= (i + 1) * WINDOW / 32, for i = 0 to 15.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-01
+  - CUST-09
+  - CUST-35
+- id: REQ-15
+  text: All 16 LEDs are lit when LEVEL equals WINDOW/2.
+  proof:
+  - simulation
+  from:
+  - CUST-09
+  - CUST-35
+- id: REQ-16
+  text: Registers LEVEL, PEAK, ONES and BLOCKS are readable over the test shell at
+    offsets 0x01, 0x02, 0x03 and 0x04.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-01
+  - CUST-10
+  - CUST-13
+- id: REQ-17
+  text: Any write to PEAK sets PEAK to 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-10
+  - CUST-13
+- id: REQ-35
+  text: Any write to PEAK sets the hold timer to 0.
+  proof:
+  - simulation
+  from:
+  - CUST-10
+  - CUST-13
+- id: REQ-18
+  text: BLOCKS increments by 1 per completed block.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-10
+  - CUST-13
+- id: REQ-19
+  text: The design ID reads PDMV.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-11
+- id: REQ-20
+  text: The top module is named t2_pdm_vu_top.
+  proof:
+  - analysis
+  from:
+  - CUST-12
+  - CUST-18
+- id: REQ-21
+  text: The top module has ports M_CLK, M_DATA, M_LRSEL, LED, CLK100MHZ, CPU_RESETN
+    and the USB-UART pins.
+  proof:
+  - analysis
+  from:
+  - CUST-12
+- id: REQ-22
+  text: The top module has parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, CLK_HALF
+    and WINDOW.
+  proof:
+  - analysis
+  from:
+  - CUST-12
+- id: REQ-23
+  text: WINDOW defaults to 4096.
+  proof:
+  - analysis
+  from:
+  - CUST-24
+- id: REQ-24
+  text: CLK_HALF defaults to 20.
+  proof:
+  - analysis
+  from:
+  - CUST-24
+  - CUST-25
+- id: REQ-25
+  text: The design meets timing at 100 MHz on CLK100MHZ.
+  proof:
+  - analysis
+  from:
+  - CUST-02
+- id: REQ-26
+  text: CPU_RESETN is active low.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+  - CUST-40
+  - CUST-41
+- id: REQ-36
+  text: CPU_RESETN asserts asynchronously.
+  proof:
+  - simulation
+  from:
+  - CUST-14
+  - CUST-40
+  - CUST-41
+- id: REQ-27
+  text: CPU_RESETN release is synchronised to CLK100MHZ.
+  proof:
+  - simulation
+  - analysis
+  from:
+  - CUST-14
+  - CUST-40
+- id: REQ-28
+  text: During reset all registers take their reset values.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-15
+  - CUST-16
+- id: REQ-29
+  text: During reset M_CLK is low.
+  proof:
+  - simulation
+  from:
+  - CUST-15
+- id: REQ-30
+  text: The first block after reset starts with the first sample after reset.
+  proof:
+  - simulation
+  from:
+  - CUST-15
+- id: REQ-31
+  text: CTRL resets to 0x108.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+  - CUST-16
+  - CUST-29
+- id: REQ-32
+  text: HOLD is CTRL[7:0], counted in blocks, with reset value 8.
+  proof:
+  - simulation
+  from:
+  - CUST-26
+  - CUST-27
+  - CUST-29
+- id: REQ-33
+  text: DECAY is CTRL[11:8], in level units per block, with reset value 1.
+  proof:
+  - simulation
+  from:
+  - CUST-26
+  - CUST-28
+  - CUST-29
+- id: REQ-34
+  text: HOLD ranges 0 to 255 by its 8-bit field width.
+  proof:
+  - simulation
+  from:
+  - CUST-31
+  - CUST-32
+declined_customer_requirements: []
+open_questions: []
+resolved_questions:
+- question: '[register-map question text omitted: private prompt]'
+  answer: 'CTRL: offset 0x00, RW, reset 264: [7:0] HOLD (blocks), [11:8] DECAY (per
+    block); [31:12] read 0
+
+    LEVEL: offset 0x01, RO, reset 0: [15:0] level of the last block
+
+    PEAK: offset 0x02, RO + write clears, reset 0: [15:0] peak; any write sets it
+    (and the hold) to 0
+
+    ONES: offset 0x03, RO, reset 0: [15:0] ones in the last block
+
+    BLOCKS: offset 0x04, RO, reset 0: [31:0] blocks completed since reset
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x05-0x7F read 0; writes to them and to RO registers are ignored'
+  status: answered
+  by: oracle
+  default_reason: [register-map reason omitted: private prompt]
+  risk: high
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Neither option as posed. The design has a reset input: CPU_RESETN, an active-low
+    asynchronous button, synchronised. Asserting it registers the design to reset
+    values, holds M_CLK low, and starts the first block with the first sample after
+    reset. The specification does not mention reprogramming the FPGA, so the proposed
+    reset model: reprogram is not supported by the spec.'
+  status: answered
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high

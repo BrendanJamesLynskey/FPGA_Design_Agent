@@ -1,0 +1,745 @@
+name: fir32_sym
+title: 32-tap symmetric FIR low-pass filter with FIFOs, JTAG register bus
+board: kr260
+part: xck26-sfvc784-2LV-c
+top: p4_fir_dsp_top
+clocks:
+- name: clk_25
+  frequency: 25 MHz
+  pin: C3
+  role: board clock input
+- name: clk_dp
+  frequency: 250 MHz
+  role: datapath clock made from clk_25 by an MMCM (25 MHz x 40 / 4 = 250 MHz)
+- name: clk
+  frequency: 25 MHz
+  role: register bus clock (clk_25 buffered); the jtag_bus h_* port lives in this
+    domain
+reset:
+  model: reprogram
+  note: every reset is a reconfiguration of the FPGA; registers take their initial
+    values at configuration and the design has no reset input pin. The internal rst
+    of the register port is not a board pin.
+parameters:
+  TAPS: 32
+  DATA_WIDTH: 16
+  COEF_WIDTH: 16
+  FIFO_DEPTH: 1024
+  OUT_SHIFT: 15
+  ROUND_CONST: 16384
+  ID_VALUE: 546570241
+  COEF_FILE: data/coeffs.hex
+ports:
+- name: clk_25
+  direction: input
+  width: 1
+  board_pin_role: 25 MHz clock, pin C3
+- name: led
+  direction: output
+  width: 2
+  board_pin_role: user LEDs led[1:0]
+- name: sfp_tx_disable
+  direction: output
+  width: 1
+  board_pin_role: SFP+ tx disable, held at 1 (laser off)
+- name: clk
+  direction: internal
+  width: 1
+- name: rst
+  direction: internal
+  width: 1
+- name: h_we
+  direction: internal
+  width: 1
+- name: h_re
+  direction: internal
+  width: 1
+- name: h_addr
+  direction: internal
+  width: 12
+- name: h_wdata
+  direction: internal
+  width: 32
+- name: h_rdata
+  direction: internal
+  width: 32
+behaviour:
+  filter:
+  - y[n] = sat16((sum over k=0..31 of h[k]*x[n-k] + 0x4000) >>> 15), the sum exact,
+    x[m]=0 for m<0.
+  - Coefficients h[0..31] are read from data/coeffs.hex (16-bit signed Q1.15, tap
+    0 first) and are symmetric, h[k]=h[31-k].
+  - Symmetry is used by adding x[n-k]+x[n-31+k] (17-bit) first, then 16 multipliers
+    on DSP slices.
+  - The exact sum needs 38 bits; the rounding constant is added once at the end.
+  - Saturation clamps to -32768..32767 after the shift; an output clamped to 32767
+    or -32768 increments SAT_COUNT by 1, a value exactly at the limit without clamping
+    does not.
+  - The datapath accepts one sample per clk_dp clock and produces one output per clock
+    after a fixed pipeline latency.
+  fifos:
+  - Input FIFO holds 1024 16-bit samples, written by IN_PUSH, ignored when full.
+  - Output FIFO holds 1024 16-bit results, read and popped by OUT_POP.
+  - FIFOs cross between the clk and clk_dp domains; event crossings use counters or
+    asynchronous FIFOs, never pulse synchronisers.
+  run:
+  - Writing CTRL bit 1 (RUN) while BUSY is 0 starts a run over the samples in the
+    input FIFO, in order, into the output FIFO.
+  - Writing RUN while BUSY is 1 is ignored.
+  - BUSY is 1 from the RUN until the run has drained the input FIFO or filled the
+    output FIFO.
+  - If the output FIFO has less room than the input FIFO holds, the run processes
+    only as many samples as the output FIFO has room for, leaves the rest in the input
+    FIFO, does not hold BUSY at 1 waiting, drops nothing and overwrites nothing.
+  - SAMPLES_DONE counts only the samples processed.
+  - An IN_PUSH while BUSY is accepted if the input FIFO has room; it is processed
+    in the same run if it arrives before the input FIFO has been drained, otherwise
+    in the next run.
+  - Filter history persists between runs and is zeroed only by CLEAR or reconfiguration.
+  clear:
+  - Writing CTRL bit 0 (CLEAR) empties both FIFOs, zeroes the filter history, SAT_COUNT
+    and SAMPLES_DONE.
+  - CLEAR and RUN bits self-clear; CTRL reads 0.
+  bus:
+  - A write takes effect the clock after h_we.
+  - After h_re, h_rdata shows the addressed register within 2 clocks and holds it.
+  - Unmapped addresses read 0 and ignore writes.
+  - A read of IN_PUSH returns 0; a write to a RO register is ignored.
+  - ID reads 0x20940001; BUILD reads the USR_ACCESSE2 DATA word; SCRATCH is RW 32
+    bits, initial value 0.
+  pins:
+  - sfp_tx_disable is held at 1 at all times; no GT transceiver channel is used.
+  - led[0] = BUSY, led[1] = output FIFO not empty.
+registers:
+  map:
+  - offset: 0
+    name: ID
+    access: RO
+    reset: 546570241
+    bits: 31:0 design ID
+  - offset: 4
+    name: BUILD
+    access: RO
+    reset: USR_ACCESS word
+    bits: 31:0 USR_ACCESSE2 DATA
+  - offset: 8
+    name: SCRATCH
+    access: RW
+    reset: 0
+    bits: 31:0 value
+  - offset: 16
+    name: CTRL
+    access: RW
+    reset: 0
+    bits: 0 CLEAR self-clearing; 1 RUN self-clearing
+  - offset: 20
+    name: IN_PUSH
+    access: WO
+    reset: 0
+    bits: 15:0 sample pushed
+  - offset: 24
+    name: OUT_POP
+    access: RO
+    reset: 0
+    bits: 31 valid; 15:0 oldest output (read pops); 0 when empty
+  - offset: 28
+    name: STATUS
+    access: RO
+    reset: 0
+    bits: 0 BUSY; 15:4 input FIFO count 0..1024; 31:20 output FIFO count 0..1024
+  - offset: 32
+    name: SAT_COUNT
+    access: RO
+    reset: 0
+    bits: 31:0 saturated outputs since CLEAR
+  - offset: 36
+    name: SAMPLES_DONE
+    access: RO
+    reset: 0
+    bits: 31:0 samples processed since CLEAR
+timing:
+  datapath_clock: clk_dp at 250 MHz, 1 sample per clock
+  bus_clock: clk 25 MHz
+  latency:
+    read: h_rdata valid within 2 clk after h_re and held
+    write: register effect 1 clk after h_we
+    filter_pipeline: fixed number of clk_dp clocks from sample to output, set by the
+      design
+resources_expected:
+  DSP48E2: 16
+  BRAM: 2 FIFOs of 1024 x 16 (about 1 BRAM36 each)
+  note: DSP count reported in the build report with the achieved datapath clock
+assumptions:
+- assumption: clk_dp is 250 MHz
+  reason: the customer answered 250 MHz derived from the 25 MHz board clock; 25 MHz
+    x 10 is exact from an MMCM
+- assumption: the FIFO counts are 11 bits wide in a 12-bit field
+  reason: 1024 needs 11 bits and the fields in STATUS are 12 bits
+- assumption: the filter pipeline latency is not visible to the host
+  reason: the host reads outputs only after BUSY drops
+- assumption: SAT_COUNT and SAMPLES_DONE are 32-bit counters
+  reason: the registers are 32 bits wide
+requirements:
+- id: REQ-01
+  text: The filter has 32 taps with coefficients read from data/coeffs.hex, tap 0
+    first, 16-bit signed Q1.15.
+  proof:
+  - simulation
+  from:
+  - CUST-01
+  - CUST-02
+- id: REQ-02
+  text: The filter uses 16 multipliers on DSP slices by adding symmetric sample pairs
+    before multiplying.
+  proof:
+  - analysis
+  from:
+  - CUST-01
+  - CUST-02
+- id: REQ-03
+  text: Each output equals sat16((exact sum of h[k]*x[n-k] + 0x4000) >>> 15) bit for
+    bit, with x[m]=0 for m<0.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-03
+- id: REQ-04
+  text: The datapath accepts 1 sample per clk_dp clock.
+  proof:
+  - simulation
+  from:
+  - CUST-04
+- id: REQ-05
+  text: The datapath meets timing at 250 MHz on a clock derived from the 25 MHz board
+    clock.
+  proof:
+  - analysis
+  from:
+  - CUST-04
+  - CUST-50
+- id: REQ-06
+  text: The input FIFO holds 1024 samples.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+- id: REQ-07
+  text: The output FIFO holds 1024 samples.
+  proof:
+  - simulation
+  from:
+  - CUST-05
+- id: REQ-08
+  text: RUN processes the samples in the input FIFO in order, pushing the results
+    to the output FIFO.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-05
+- id: REQ-09
+  text: Filter history persists across RUN commands until CLEAR, so chunked input
+    gives the same outputs as one pass.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-05
+  - CUST-14
+- id: REQ-10
+  text: SAT_COUNT counts the outputs clamped to 32767 or -32768 since CLEAR.
+  proof:
+  - simulation
+  from:
+  - CUST-06
+  - CUST-12
+- id: REQ-11
+  text: CTRL is at 0x010.
+  proof:
+  - simulation
+  from:
+  - CUST-07
+  - CUST-08
+- id: REQ-12
+  text: CTRL bit 0 CLEAR empties both FIFOs.
+  proof:
+  - simulation
+  from:
+  - CUST-08
+- id: REQ-13
+  text: CTRL bit 0 CLEAR zeroes the filter history.
+  proof:
+  - simulation
+  from:
+  - CUST-08
+- id: REQ-14
+  text: CTRL bit 0 CLEAR zeroes SAT_COUNT and SAMPLES_DONE.
+  proof:
+  - simulation
+  from:
+  - CUST-08
+- id: REQ-15
+  text: CTRL bit 1 RUN starts processing.
+  proof:
+  - simulation
+  from:
+  - CUST-08
+- id: REQ-16
+  text: CTRL bits 0 and 1 self-clear, so CTRL reads 0 after a write.
+  proof:
+  - simulation
+  from:
+  - CUST-08
+- id: REQ-17
+  text: A write to IN_PUSH at 0x014 pushes the low 16 bits as a sample.
+  proof:
+  - simulation
+  from:
+  - CUST-09
+- id: REQ-18
+  text: A write to IN_PUSH is ignored when the input FIFO holds 1024 samples.
+  proof:
+  - simulation
+  from:
+  - CUST-09
+- id: REQ-19
+  text: A read of OUT_POP at 0x018 returns bit 31 = 1 with bits 15:0 = the oldest
+    output, and removes that output.
+  proof:
+  - simulation
+  from:
+  - CUST-10
+- id: REQ-20
+  text: A read of OUT_POP when the output FIFO is empty returns 0.
+  proof:
+  - simulation
+  from:
+  - CUST-10
+- id: REQ-21
+  text: STATUS at 0x01C returns BUSY in bit 0, the input FIFO count in bits 15:4,
+    the output FIFO count in bits 31:20.
+  proof:
+  - simulation
+  from:
+  - CUST-11
+- id: REQ-22
+  text: SAMPLES_DONE at 0x024 counts samples processed since CLEAR.
+  proof:
+  - simulation
+  from:
+  - CUST-13
+- id: REQ-23
+  text: Outputs for an impulse, a step, 10,000 random samples sent in chunks of 1,000
+    without CLEAR match the Python model bit for bit.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-24
+  text: The design uses data/jtag_bus.sv unchanged to supply the register port.
+  proof:
+  - analysis
+  from:
+  - CUST-17
+  - CUST-18
+- id: REQ-25
+  text: The register port uses clk, rst, h_we, h_re, h_addr[11:0], h_wdata[31:0],
+    h_rdata[31:0].
+  proof:
+  - simulation
+  from:
+  - CUST-18
+- id: REQ-26
+  text: All registers are 32 bits wide on 4-byte address steps.
+  proof:
+  - simulation
+  from:
+  - CUST-19
+- id: REQ-27
+  text: A write takes effect 1 clock after h_we.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-20
+- id: REQ-28
+  text: h_rdata shows the addressed register within 2 clocks after h_re.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-21
+- id: REQ-29
+  text: h_rdata holds the addressed value after it appears, until the next h_re.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-21
+- id: REQ-30
+  text: Unmapped addresses read 0.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-22
+- id: REQ-31
+  text: Writes to unmapped addresses are ignored.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-22
+- id: REQ-32
+  text: ID at 0x000 reads 0x20940001.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-25
+- id: REQ-33
+  text: BUILD at 0x004 reads the USR_ACCESSE2 word.
+  proof:
+  - hardware
+  from:
+  - CUST-26
+- id: REQ-34
+  text: SCRATCH at 0x008 reads back the 32 bits written.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-27
+- id: REQ-35
+  text: SCRATCH has initial value 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-27
+  - CUST-34
+  - CUST-35
+- id: REQ-36
+  text: The two user LEDs are the ports led[1:0].
+  proof:
+  - analysis
+  from:
+  - CUST-29
+- id: REQ-37
+  text: The 25 MHz clock input is on pin C3.
+  proof:
+  - analysis
+  from:
+  - CUST-30
+- id: REQ-38
+  text: sfp_tx_disable is driven to constant 1.
+  proof:
+  - analysis
+  from:
+  - CUST-31
+- id: REQ-39
+  text: No GT transceiver channel is used.
+  proof:
+  - analysis
+  from:
+  - CUST-31
+- id: REQ-40
+  text: Reset sets both FIFOs empty, filter history zero, SAT_COUNT 0, SAMPLES_DONE
+    0, STATUS 0, CTRL 0.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-33
+- id: REQ-41
+  text: The design has no reset input pin, each register takes its initial value at
+    FPGA configuration.
+  proof:
+  - analysis
+  from:
+  - CUST-34
+  - CUST-35
+- id: REQ-42
+  text: The top-level module is p4_fir_dsp_top in rtl/p4_fir_dsp_top.sv.
+  proof:
+  - analysis
+  from:
+  - CUST-36
+  - CUST-39
+- id: REQ-43
+  text: The register-port core is p4_fir_dsp_core in rtl/p4_fir_dsp_core.sv, in SystemVerilog.
+  proof:
+  - analysis
+  from:
+  - CUST-37
+  - CUST-38
+  - CUST-39
+- id: REQ-44
+  text: A RUN written while BUSY is 1 is ignored.
+  proof:
+  - simulation
+  from:
+  - CUST-41
+- id: REQ-45
+  text: A RUN with more input samples than output FIFO room does not hold BUSY at
+    1 waiting for room.
+  proof:
+  - simulation
+  from:
+  - CUST-42
+  - CUST-45
+- id: REQ-46
+  text: A RUN with more input samples than output FIFO room processes only as many
+    samples as the output FIFO has room for, leaving the rest in the input FIFO.
+  proof:
+  - simulation
+  from:
+  - CUST-43
+  - CUST-45
+- id: REQ-47
+  text: SAMPLES_DONE counts only the samples processed.
+  proof:
+  - simulation
+  from:
+  - CUST-43
+- id: REQ-48
+  text: A RUN drops no sample and overwrites no output.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-44
+- id: REQ-49
+  text: An IN_PUSH while BUSY is accepted if the input FIFO has room.
+  proof:
+  - simulation
+  from:
+  - CUST-47
+  - CUST-49
+- id: REQ-50
+  text: A sample pushed while BUSY is processed in the same run if it arrives before
+    the input FIFO has been drained.
+  proof:
+  - simulation
+  from:
+  - CUST-48
+  - CUST-49
+- id: REQ-51
+  text: A sample pushed while BUSY that arrives after the input FIFO has been drained
+    is processed in the next run.
+  proof:
+  - simulation
+  from:
+  - CUST-48
+  - CUST-49
+- id: REQ-52
+  text: The datapath clock is 250 MHz, derived from the 25 MHz board clock.
+  proof:
+  - analysis
+  from:
+  - CUST-50
+open_questions: []
+declined_customer_requirements: []
+resolved_questions:
+- question: The register offsets are given in the request; is the map exactly as listed
+    (ID 0x000, BUILD 0x004, SCRATCH 0x008, CTRL 0x010, IN_PUSH 0x014, OUT_POP 0x018,
+    STATUS 0x01C, SAT_COUNT 0x020, SAMPLES_DONE 0x024), with reset 0 for all but ID
+    and BUILD?
+  answer: Yes, as listed; SAT_COUNT and SAMPLES_DONE are 32 bits wide.
+  status: defaulted
+  by: oracle
+  default_reason: Widths and reset values of counters are not stated.
+  risk: high
+- question: What is the reset behaviour and source for rst?
+  answer: 'Partly specified. The spec defines what reset clears: both FIFOs empty,
+    filter history zero, SAT_COUNT 0, SAMPLES_DONE 0, STATUS 0, CTRL 0. It does not
+    specify the reset source, whether rst is synchronous or asynchronous, a counter-generated
+    reset, MMCM-lock gating, or whether SCRATCH is cleared. The proposed default''s
+    source and clocking details are therefore not confirmed by the spec, and SCRATCH
+    is not mentioned at all.'
+  status: answered
+  by: oracle
+  default_reason: jtag_bus needs rst held a few clocks at start and the request names
+    no reset pin.
+  risk: high
+- question: What are the top module name and file names?
+  answer: The top-level module is `p4_fir_dsp_top` in `rtl/p4_fir_dsp_top.sv`. The
+    register-port core is `p4_fir_dsp_core` in `rtl/p4_fir_dsp_core.sv`. Files are
+    SystemVerilog (`.sv`). The proposed default (`fir32_top`, `rtl/fir32_top.sv`,
+    `rtl/fir_core.sv`) does not match the specification. Nothing in the specification
+    addresses `data/jtag_bus.sv`, so whether it stays unchanged is not specified.
+  status: answered
+  by: oracle
+  default_reason: The request names none.
+  risk: low
+- question: What do led[1:0] show?
+  answer: led[0] = BUSY, led[1] = output FIFO not empty; the LED end positions do
+    not matter.
+  status: defaulted
+  by: oracle
+  default_reason: The request names the LEDs but gives no behaviour.
+  risk: medium
+- question: What happens if RUN is written while BUSY is 1?
+  answer: It is ignored.
+  status: answered
+  by: oracle
+  default_reason: The request does not say.
+  risk: high
+- question: What happens if a RUN would produce more results than the output FIFO
+    has room for (output FIFO not drained)?
+  answer: The run does not wait with BUSY held at 1. It processes only as many samples
+    as the output FIFO has room for, leaves the remaining samples in the input FIFO,
+    and SAMPLES_DONE counts only the samples processed. Nothing is dropped or overwritten.
+    The proposed default is not what the specification says.
+  status: answered
+  by: oracle
+  default_reason: The request fixes both FIFOs at 1024 but not this case, and gives
+    no timeout.
+  risk: medium
+- question: Are IN_PUSH writes while BUSY accepted?
+  answer: Yes. An IN_PUSH while BUSY is accepted if the input FIFO has room. It is
+    processed in the same run if it arrives before the FIFO has been drained, and
+    otherwise in the next run. The proposed default is incorrect because it says such
+    samples are processed only by the next RUN.
+  status: answered
+  by: oracle
+  default_reason: A RUN processes what is in the FIFO at the time it is given.
+  risk: medium
+- question: What does a read of IN_PUSH or a write to a RO register do?
+  answer: A read of IN_PUSH returns 0 and a write to a RO register is ignored.
+  status: defaulted
+  by: oracle
+  default_reason: Only unmapped addresses are specified.
+  risk: high
+- question: Is the clk_dp frequency exactly 250 MHz or higher?
+  answer: The datapath clock is 250 MHz, derived from the 25 MHz board clock. The
+    specification does not describe it as higher than 250 MHz. It says nothing about
+    timing closure at that clock, so that part of the proposed default is not specified.
+  status: answered
+  by: oracle
+  default_reason: The request says 250 MHz or faster.
+  risk: high
+- question: Which outputs count as saturated in SAT_COUNT?
+  answer: Any output clamped to 32767 or -32768 by saturation counts; a value exactly
+    at the limit without clamping does not.
+  status: defaulted
+  by: oracle
+  default_reason: The request says outputs that saturated.
+  risk: high
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: 'Every reset is a reconfiguration of the FPGA (reset model: reprogram):
+    registers get initial values, control state included, and the design has no reset
+    input. Record it in spec.yaml as reset: {model: reprogram}; a design that restarts
+    while it runs is reset: {model: reset} with a reset port.'
+  status: defaulted
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'How do the clocks of this design relate to each other: clk_25, clk_dp,
+    clk? For each pair say asynchronous (no common source), related (outputs of one
+    MMCM or PLL), or exclusive (the inputs of a clock mux).'
+  answer: Every pair is asynchronous unless both clocks come from one MMCM or PLL
+    (then related) or are the inputs of a clock mux (then exclusive).
+  status: defaulted
+  by: oracle
+  default_reason: 'The flow writes set_clock_groups from the declared relation of
+    each clock pair (brief 242): asynchronous, related (outputs of one MMCM, timed
+    together) or exclusive (inputs of a clock mux). Without it Vivado times unrelated
+    clocks against each other and the methodology gate (TIMING-6/7) fails; a wrong
+    answer would hide a real crossing, so the flow writes a group only where every
+    crossing goes through a recognised synchroniser.'
+  risk: high
+- question: 'This design has signals that cross between unrelated clocks, and every
+    such crossing has a failure rate: a flip-flop that samples a changing signal can
+    go metastable and pass a wrong value on. How long must a synchroniser run, on
+    average, between failures (MTBF, in YEARS), for each chain or for the whole design?
+    Answer like ''1e9 years per chain'' or ''100 years for the whole design''.'
+  answer: 1e9 years per chain (a chain is one synchroniser on one crossing), checked
+    after routing.
+  status: defaulted
+  by: limit
+  default_reason: The flow checks the requirement after routing. On UltraScale and
+    UltraScale+ it reads Vivado's report_synchronizer_mtbf; on 7-series Vivado reports
+    no MTBF and AMD publishes no device constants, so the check there is on the settling
+    slack of every synchroniser stage (stated in the report as such, with no MTBF
+    figure). A low value costs nothing; a high one may need more stages, which cost
+    latency (Edwards 2026 ch. 5, AMD UG949).
+  risk: high
+- question: This design has one-off events (a pulse, strobe, trigger or command) that
+    cross between unrelated clocks. A pulse crossing loses a pulse that follows another
+    too soon, so the design needs the CLOSEST SPACING of two such pulses on each crossing
+    (from the start of one pulse to the start of the next). Answer with a time or
+    a count, like '200 ns', '5 us' or '16 source clock cycles', for each crossing,
+    or 'unknown' if pulses can come back to back.
+  answer: 'unknown: pulses may come back to back, so each such event crosses by a
+    counter (the source counts events, the destination sees the difference) or an
+    asynchronous FIFO, never a pulse synchroniser.'
+  status: defaulted
+  by: limit
+  default_reason: 'A pulse synchroniser (xpm_cdc_pulse or a toggle synchroniser) is
+    correct only when two source pulses are at least a minimum time apart, set by
+    the two clock periods (flow/pulse_spacing.py: at least the pulse width plus twice
+    the larger period, AMD UG974 v2026.1). A design that cannot state the spacing
+    cannot use one; a counter or FIFO crossing has no such limit and costs a few flip-flops
+    (Edwards 2026 ch. 5.4).'
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: limit
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: limit
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+mtbf_requirement:
+  years: 1000000000.0
+  scope: per_chain
+  unit: years
+  source: default
+  answer: 1e9 years per chain (a chain is one synchroniser on one crossing), checked
+    after routing.
+pulse_spacing:
+  unknown: true
+  source: default
+  answer: 'unknown: pulses may come back to back, so each such event crosses by a
+    counter (the source counts events, the destination sees the difference) or an
+    asynchronous FIFO, never a pulse synchroniser.'
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

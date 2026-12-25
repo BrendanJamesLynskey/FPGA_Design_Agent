@@ -1,0 +1,559 @@
+name: p1_freq_meter
+title: 'P1: clock frequency meter (25 MHz C3 clock measured against the 156.25 MHz
+  SFP+ GT reference clock)'
+board: kr260
+part: xck26-sfvc784-2LV-c
+top: p1_clkmeter_top
+clocks:
+- name: clk_ref
+  role: 156.25 MHz GT reference clock MGTREFCLK0 of the SFP quad (through the GT reference
+    clock buffer); ruler, register bus clock `clk` and gate timer
+  freq_hz: 156250000
+  port: refclk
+- name: clk_25m
+  role: 25 MHz clock on pin C3; the clock under measurement and the source of the
+    LED 0 blink
+  freq_hz: 25000000
+  port: clk_25m
+clock_relations:
+- pair:
+  - clk_ref
+  - clk_25m
+  relation: asynchronous
+reset:
+  model: reprogram
+  name: rst
+  polarity: active_high
+  sync: synchronous to clk_ref
+  source: every reset is a reconfiguration of the FPGA; registers take initial values;
+    the design has no reset input pin. rst, the input of data/jtag_bus.sv, is an internal
+    power-on counter held for 16 clk_ref cycles.
+parameters:
+  DESIGN_ID: 546373633
+  GATE_LEN_DEFAULT: 156250000
+  GATE_LEN_MIN: 1000
+  LED_REF_HALF_PERIOD_CYCLES: 78125000
+  LED_25M_HALF_PERIOD_CYCLES: 12500000
+  POR_HOLD_CYCLES: 16
+ports:
+- name: refclk_p
+  direction: input
+  width: 1
+  board_pin_role: SFP+ GT reference clock MGTREFCLK0 positive (156.25 MHz)
+- name: refclk_n
+  direction: input
+  width: 1
+  board_pin_role: SFP+ GT reference clock MGTREFCLK0 negative (156.25 MHz)
+- name: clk_25m
+  direction: input
+  width: 1
+  board_pin_role: 25 MHz clock, pin C3
+- name: led
+  direction: output
+  width: 2
+  board_pin_role: user LEDs led[1:0], active high; led[0] from clk_25m, led[1] from
+    clk_ref
+- name: sfp_tx_disable
+  direction: output
+  width: 1
+  board_pin_role: SFP+ tx_disable, held at 1 (laser off)
+- name: clk
+  direction: internal
+  width: 1
+- name: rst
+  direction: internal
+  width: 1
+- name: h_we
+  direction: internal
+  width: 1
+- name: h_re
+  direction: internal
+  width: 1
+- name: h_addr
+  direction: internal
+  width: 12
+- name: h_wdata
+  direction: internal
+  width: 32
+- name: h_rdata
+  direction: internal
+  width: 32
+behaviour:
+  structure:
+  - The top module p1_clkmeter_top is in rtl/p1_clkmeter_top.sv; the register-port
+    core p1_clkmeter_core is in rtl/p1_clkmeter_core.sv.
+  bus:
+  - data/jtag_bus.sv is instantiated unchanged as the host link; its h_we, h_re, h_addr[11:0],
+    h_wdata[31:0] and h_rdata[31:0] join the register block in clk_ref.
+  - All registers are 32 bits on 4-byte steps; a write takes effect the clock after
+    h_we.
+  - After h_re, h_rdata shows the addressed register within 2 clocks and holds it.
+  - Unmapped addresses read 0 and ignore writes.
+  - Writes to read-only registers are ignored.
+  common_registers:
+  - ID (0x000) reads 0x20910001.
+  - BUILD (0x004) reads the USR_ACCESSE2 primitive DATA output; 0x00000000 in simulation.
+  - SCRATCH (0x008) reads back the last value written and resets to 0.
+  gate_len:
+  - A write of GATE_LEN below 1000 (including 0) is stored as 1000 at the time of
+    the write.
+  - Reading GATE_LEN returns the stored (clamped) value.
+  - A write of GATE_LEN while BUSY = 1 is ignored.
+  measurement:
+  - Writing CTRL.START = 1 while BUSY = 0 clears DONE, sets BUSY and starts one measurement
+    with the GATE_LEN value at that moment.
+  - START is self-clearing and reads 0; a START write while BUSY = 1 is ignored.
+  - DONE stays set until the next accepted START.
+  - The gate is open for exactly GATE_LEN clk_ref cycles; the rising edges of clk_25m
+    seen while it is open are counted in COUNT.
+  - The gate-open signal crosses to the clk_25m domain through a synchroniser and
+    the edge count crosses back with a handshake (counter based, no pulse synchroniser),
+    so no unsynchronised bus crosses.
+  - At the end of the gate GATE_ACTUAL is loaded with the clk_ref cycles the gate
+    lasted, COUNT with the edges counted, MEAS_DONE is incremented, then BUSY clears
+    and DONE sets in the same clock.
+  - Frequency is computed by the host as COUNT x 156.25 MHz / GATE_ACTUAL.
+  leds:
+  - led[0] toggles every LED_25M_HALF_PERIOD_CYCLES clk_25m cycles when CTRL.LED_EN
+    = 1.
+  - led[1] toggles every LED_REF_HALF_PERIOD_CYCLES clk_ref cycles when CTRL.LED_EN
+    = 1.
+  - Both LEDs are 0 (off) after reset and while LED_EN = 0.
+  sfp:
+  - sfp_tx_disable is driven to constant 1; no GT transceiver channel is used, only
+    the GT reference clock buffer.
+registers:
+  map:
+  - offset: 0
+    name: ID
+    access: RO
+    reset: 546373633
+    bits: '[31:0] design ID'
+  - offset: 4
+    name: BUILD
+    access: RO
+    reset: 0
+    bits: '[31:0] USR_ACCESSE2 word'
+  - offset: 8
+    name: SCRATCH
+    access: RW
+    reset: 0
+    bits: '[31:0] scratch'
+  - offset: 16
+    name: GATE_LEN
+    access: RW
+    reset: 156250000
+    bits: '[31:0] gate length in clk_ref cycles, default 156250000, writes below 1000
+      stored as 1000'
+  - offset: 20
+    name: CTRL
+    access: RW
+    reset: 0
+    bits: '[0] START self-clearing, ignored while BUSY; [1] LED_EN; [31:2] reserved'
+  - offset: 24
+    name: STATUS
+    access: RO
+    reset: 0
+    bits: '[0] BUSY; [1] DONE cleared by START, set when results are valid; [31:2]
+      0'
+  - offset: 28
+    name: COUNT
+    access: RO
+    reset: 0
+    bits: '[31:0] clk_25m rising edges in last completed gate'
+  - offset: 32
+    name: GATE_ACTUAL
+    access: RO
+    reset: 0
+    bits: '[31:0] clk_ref cycles in last completed gate'
+  - offset: 36
+    name: MEAS_DONE
+    access: RO
+    reset: 0
+    bits: '[31:0] completed measurements since configuration'
+timing:
+  gate_default: 156250000 clk_ref cycles (one second at 156.25 MHz)
+  gate_min: 1000 clk_ref cycles
+  led_blink: about 1 Hz, 12500000 clk_25m cycles or 78125000 clk_ref cycles per toggle
+  latency:
+    register_read: h_rdata valid within 2 clk_ref cycles of h_re and held
+    register_write: effect 1 clk_ref cycle after h_we
+    measurement: GATE_LEN clk_ref cycles of gate plus a few cycles of synchroniser
+      latency
+resources_expected:
+  luts: about 400
+  ffs: about 500
+  bram: 0
+  dsp: 0
+  bufg: 2 (one for the GT reference clock buffer output, one for clk_25m)
+  other: IBUFDS_GTE4, BUFG_GT or equivalent, BSCANE2, USR_ACCESSE2, CDC synchronisers
+assumptions:
+- assumption: The bus clock clk is the 156.25 MHz reference clock.
+  reason: It is the one free-running clock that also times the gate, so the gate and
+    the bus need no crossing.
+- assumption: rst comes from an internal power-on counter of 16 clk_ref cycles.
+  reason: The board has no reset pin and the bus module wants rst held a few clocks
+    at start.
+- assumption: LEDs are active high.
+  reason: The request says only that they are off after reset.
+- assumption: COUNT, GATE_ACTUAL and MEAS_DONE are 32 bits wide.
+  reason: All registers are 32 bits; 156250000 and 25000000 fit.
+- assumption: A count error of plus or minus 1 edge from gate crossing is accepted.
+  reason: The gate and the measured clock are asynchronous; 1 edge over a one second
+    gate is 0.04 ppm.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: COUNT counts the rising edges of the 25 MHz clock on pin C3 over a gate of
+    GATE_LEN cycles of the 156.25 MHz reference clock.
+  from:
+  - CUST-01
+  - CUST-03
+  - CUST-04
+  - CUST-36
+  proof:
+  - simulation
+  - hardware
+- id: REQ-02
+  text: The 156.25 MHz reference clock is taken from MGTREFCLK0 of the SFP quad through
+    the GT reference clock buffer.
+  from:
+  - CUST-03
+  - CUST-37
+  proof:
+  - analysis
+  - hardware
+- id: REQ-03
+  text: GATE_LEN resets to 156250000 reference cycles.
+  from:
+  - CUST-05
+  - CUST-12
+  proof:
+  - simulation
+- id: REQ-04
+  text: A gate length below 1000 reference cycles is never used.
+  from:
+  - CUST-06
+  proof:
+  - simulation
+  - formal
+- id: REQ-04b
+  text: The minimum gate is 1000 reference cycles.
+  from:
+  - CUST-06
+  proof:
+  - simulation
+  - formal
+- id: REQ-05
+  text: Writing 1 to CTRL bit 0 START while BUSY is 0 runs exactly one measurement.
+  from:
+  - CUST-06
+  - CUST-13
+  proof:
+  - simulation
+  - formal
+- id: REQ-06
+  text: CTRL bit 0 START reads 0 after it is written.
+  from:
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-07
+  text: A write of START while BUSY is 1 has no effect on the running measurement.
+  from:
+  - CUST-13
+  proof:
+  - simulation
+  - formal
+- id: REQ-08
+  text: STATUS bit 0 BUSY is 1 from the clock after START until the result registers
+    are valid.
+  from:
+  - CUST-14
+  proof:
+  - simulation
+  - formal
+- id: REQ-09
+  text: STATUS bit 1 DONE is cleared by an accepted START.
+  from:
+  - CUST-14
+  - CUST-49
+  proof:
+  - simulation
+  - formal
+- id: REQ-09b
+  text: STATUS bit 1 DONE is set in the same clock that BUSY clears.
+  from:
+  - CUST-14
+  proof:
+  - simulation
+  - formal
+- id: REQ-09c
+  text: DONE stays set until the next accepted START.
+  from:
+  - CUST-49
+  proof:
+  - simulation
+  - formal
+- id: REQ-10
+  text: COUNT reads the C3 rising edges counted in the last completed gate.
+  from:
+  - CUST-07
+  - CUST-15
+  proof:
+  - simulation
+  - hardware
+- id: REQ-11
+  text: GATE_ACTUAL equals the GATE_LEN value used for the measurement.
+  from:
+  - CUST-07
+  - CUST-16
+  - CUST-20
+  proof:
+  - simulation
+  - formal
+  - hardware
+- id: REQ-12
+  text: MEAS_DONE increments by 1 on each completed measurement.
+  from:
+  - CUST-17
+  proof:
+  - simulation
+  - formal
+- id: REQ-13
+  text: The host-computed frequency COUNT x 156.25 MHz / GATE_ACTUAL is within 100
+    ppm of 25 MHz for five one-second measurements.
+  from:
+  - CUST-18
+  - CUST-19
+  - CUST-21
+  proof:
+  - hardware
+- id: REQ-14
+  text: Measurements with gate lengths shorter than one second return COUNT and GATE_ACTUAL
+    that the same formula converts.
+  from:
+  - CUST-18
+  proof:
+  - simulation
+  - hardware
+- id: REQ-15
+  text: Five consecutive one-second readings of the frequency differ from each other
+    by less than 10 ppm.
+  from:
+  - CUST-20
+  - CUST-21
+  proof:
+  - hardware
+- id: REQ-16
+  text: led[0] toggles every 12500000 cycles of the C3 clock while LED_EN is 1.
+  from:
+  - CUST-09
+  proof:
+  - simulation
+  - hardware
+- id: REQ-17
+  text: led[1] toggles every 78125000 cycles of the reference clock while LED_EN is
+    1.
+  from:
+  - CUST-09
+  proof:
+  - simulation
+  - hardware
+- id: REQ-18
+  text: CTRL bit 1 LED_EN = 0 holds both LEDs at 0.
+  from:
+  - CUST-09
+  proof:
+  - simulation
+  - formal
+- id: REQ-19
+  text: LED_EN resets to 0.
+  from:
+  - CUST-10
+  - CUST-13
+  proof:
+  - simulation
+  - formal
+- id: REQ-19b
+  text: Both LEDs are 0 after reset.
+  from:
+  - CUST-10
+  - CUST-13
+  proof:
+  - simulation
+  - formal
+  - hardware
+- id: REQ-20
+  text: The registers sit at 0x010 GATE_LEN, 0x014 CTRL, 0x018 STATUS, 0x01C COUNT,
+    0x020 GATE_ACTUAL and 0x024 MEAS_DONE with the access given in the request.
+  from:
+  - CUST-11
+  - CUST-12
+  - CUST-13
+  - CUST-14
+  - CUST-15
+  - CUST-16
+  - CUST-17
+  - CUST-25
+  proof:
+  - simulation
+- id: REQ-21
+  text: data/jtag_bus.sv is used unchanged as the host link.
+  from:
+  - CUST-23
+  proof:
+  - analysis
+- id: REQ-22
+  text: The register block uses the ports h_we, h_re, h_addr[11:0], h_wdata[31:0]
+    and h_rdata[31:0] in the clk domain.
+  from:
+  - CUST-24
+  proof:
+  - simulation
+- id: REQ-23
+  text: A write takes effect 1 clock after h_we.
+  from:
+  - CUST-26
+  proof:
+  - simulation
+  - formal
+- id: REQ-24
+  text: h_rdata shows the addressed register within 2 clocks of h_re.
+  from:
+  - CUST-27
+  proof:
+  - simulation
+  - formal
+- id: REQ-24b
+  text: h_rdata holds the addressed register value after it appears.
+  from:
+  - CUST-27
+  proof:
+  - simulation
+  - formal
+- id: REQ-25
+  text: An unmapped address reads 0.
+  from:
+  - CUST-28
+  proof:
+  - simulation
+  - formal
+- id: REQ-25b
+  text: A write to an unmapped address changes no register.
+  from:
+  - CUST-28
+  proof:
+  - simulation
+  - formal
+- id: REQ-26
+  text: ID at 0x000 reads 0x20910001.
+  from:
+  - CUST-31
+  proof:
+  - simulation
+  - hardware
+- id: REQ-27
+  text: BUILD at 0x004 reads the USR_ACCESSE2 word of the bitstream.
+  from:
+  - CUST-32
+  proof:
+  - hardware
+- id: REQ-28
+  text: SCRATCH at 0x008 reads back the 32-bit value written.
+  from:
+  - CUST-33
+  proof:
+  - simulation
+  - formal
+- id: REQ-28b
+  text: SCRATCH resets to 0.
+  from:
+  - CUST-33
+  proof:
+  - simulation
+  - formal
+- id: REQ-29
+  text: The design drives led[1:0] as the two user LEDs.
+  from:
+  - CUST-35
+  proof:
+  - analysis
+  - hardware
+- id: REQ-30
+  text: sfp_tx_disable is constant 1 at all times.
+  from:
+  - CUST-37
+  proof:
+  - simulation
+  - formal
+  - hardware
+- id: REQ-31
+  text: The design instantiates no GT transceiver channel.
+  from:
+  - CUST-37
+  proof:
+  - analysis
+- id: REQ-32
+  text: The top-level module is named p1_clkmeter_top and sits in rtl/p1_clkmeter_top.sv.
+  from:
+  - CUST-38
+  - CUST-40
+  proof:
+  - analysis
+- id: REQ-33
+  text: A write of GATE_LEN below 1000 is stored as 1000 at the time of the write.
+  from:
+  - CUST-42
+  - CUST-45
+  proof:
+  - simulation
+  - formal
+- id: REQ-34
+  text: A read of GATE_LEN returns the clamped value 1000 after a write below 1000.
+  from:
+  - CUST-43
+  - CUST-45
+  proof:
+  - simulation
+  - formal
+- id: REQ-35
+  text: A write of GATE_LEN with value 0 is stored as 1000.
+  from:
+  - CUST-44
+  proof:
+  - simulation
+  - formal
+- id: REQ-36
+  text: A write of GATE_LEN while BUSY is 1 is ignored.
+  from:
+  - CUST-46
+  - CUST-47
+  proof:
+  - simulation
+  - formal
+- id: REQ-37
+  text: A write to a read-only register is ignored.
+  from:
+  - CUST-52
+  proof:
+  - simulation
+  - formal
+- id: REQ-38
+  text: The clk_ref domain is declared asynchronous to the clk_25m domain in the timing
+    constraints.
+  from:
+  - CUST-53
+  - CUST-55
+  proof:
+  - analysis
+- id: REQ-39
+  text: Every signal that crosses from one of the two clock domains into the other
+    passes through a recognised synchroniser.
+  from:
+  - CUST-53
+  - CUST-55
+  proof:
+  - analysis
+declined_customer_requirements: []
+resolved_questions: []

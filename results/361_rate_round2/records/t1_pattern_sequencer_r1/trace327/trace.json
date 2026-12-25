@@ -1,0 +1,1315 @@
+{
+ "run": "results/361_rate_round2/records/t1_pattern_sequencer_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "The show is up to sixteen steps. Each step is a 16-bit LED pattern and how long to show it, in milliseconds, up",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:5: - The show is up to sixteen steps. Each step is a 16-bit LED pattern and how long to show it, in milliseconds, up"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/pseq_core.sv:1: // pseq_core: register window, 16 entries and playback engine of the LED pattern sequencer.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "always begins at the first step.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:8: always begins at the first step."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/pseq_core.sv:2: // Next-state is computed in one always_comb: a window write is applied first, then the button",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "BTNC pauses and resumes the show (it bounces, so debounce it).",
+   "items": [
+    {
+     "text": "BTNC",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:32: - name: BTNC"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/pseq_core.sv:14: input  logic        press,      // debounced BTNC press pulse",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "CPU_RESETN resets everything.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: port: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:10: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "Over the test shell (USB-UART, 115200 baud) I can write the steps, set the length and the mode, start and stop,",
+   "items": [
+    {
+     "text": "115200",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:71: - Entries, LENGTH, ONESHOT, RUN are written over the test shell (USB-UART 115200"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/test_t1_pattern_sequencer_r1_hw.py:1: \"\"\"Board bring-up tests of the LED pattern sequencer, over the USB-UART test shell.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "and read which step is playing, whether it is running, paused or finished, and how many times it has gone round.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:13: and read which step is playing, whether it is running, paused or finished, and how many times it has gone round."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/pseq_core.sv:93: // 2. button press toggles PAUSED only while running",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "The design ID is \"PSEQ\".",
+   "items": [
+    {
+     "text": "PSEQ",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:74: - The design ID reads PSEQ."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/t1_pattern_sequencer_bench.py:333: assert v == 0x50534551, f\"DESIGN_ID {v:#x}, expected 'PSEQ'\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t1_pattern_sequencer_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (debounce time in clocks) and `TICK_CYCLES` (clocks per millisecond, the unit of step durations) as top-level parameters.",
+   "items": [
+    {
+     "text": "t1_pattern_sequencer_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DEBOUNCE_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TICK_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t1_pattern_sequencer_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:2: module t1_pattern_sequencer_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT LENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a write of 0 or 17..31 is ignored INDEX: offset 0x02, RO, reset 0: [3:0] the entry playing (or the last one, when DONE or stopped) STATUS: offset 0x03, RO, reset 0: [0] RUN, [1] PAUSED, [2] DONE LOOPS: offset 0x04, RO, reset 0: [15:0] passes completed ENTRY0: offset 0x10, RW, reset 0: [15:0] PATTERN, [23:16] DUR of entry 0; entries 1..15 at 0x11..0x1F likewise; [31:24] read 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x05-0x0F and 0x20-0x7F read 0; writes to them and to RO registers are ignored",
+   "items": [
+    {
+     "text": "CTRL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RUN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "ONESHOT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "LENGTH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "INDEX",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STATUS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PAUSED",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LOOPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PATTERN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DUR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x10",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x11",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x1F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x05",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x0F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x20",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:400: answer: 'CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:80: name: CTRL"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/t1_pattern_sequencer_bench.py:313: assert await env.read(0) == 0          # CTRL",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q2",
+   "text": "CPU_RESETN (active low, asynchronous, synchronised) puts the design in the stopped state: RUN = 0, PAUSED = 0, DONE = 0, ONESHOT = 0, LENGTH = 4, INDEX = 0, LOOPS = 0, LED = 0.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RUN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "PAUSED",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ONESHOT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    },
+    {
+     "text": "LENGTH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "INDEX",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LOOPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: CPU_RESETN (active low, asynchronous, synchronised) puts the design in the stopped state: RUN = 0, PAUSED = 0, DONE = 0, ONESHOT = 0, LENGTH = 4, INDEX = 0,"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:424: - question: What does CPU_RESETN reset to, and is the LED dark after reset?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:12: port: CPU_RESETN"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_pattern_sequencer_top.sv:10: input  logic        CPU_RESETN,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q2",
+   "text": "The LEDs are dark after reset.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: CPU_RESETN (active low, asynchronous, synchronised) puts the design in the stopped state: RUN = 0, PAUSED = 0, DONE = 0, ONESHOT = 0, LENGTH = 4, INDEX = 0,"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:427: = 0, LOOPS = 0, LED = 0. The LEDs are dark after reset. The sixteen pattern entries"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:235: text: LED is 0 after reset."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/t1_pattern_sequencer_bench.py:323: assert all(v == 0 for v in env.trace[env.cmp_start:]), \"LED not 0 after reset\"",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q2",
+   "text": "The sixteen pattern entries are not changed by reset; they power up 0.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: CPU_RESETN (active low, asynchronous, synchronised) puts the design in the stopped state: RUN = 0, PAUSED = 0, DONE = 0, ONESHOT = 0, LENGTH = 4, INDEX = 0,"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:428: are not changed by reset; they power up 0. The proposed default is wrong on several"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:16: 0, LED 0); the 16 entries are not changed by reset"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/pseq_core.sv:20: // entries: power up 0, not changed by reset",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "summary",
+   "final": "changed"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q2",
+   "text": "The proposed default is wrong on several points: LENGTH resets to 4, not 1; there is no MODE register (ONESHOT resets to 0, which is loop mode); and the entries keep their values rather than being cleared.",
+   "items": [
+    {
+     "text": "LENGTH",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "MODE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "paraphrased",
+     "build": "paraphrased"
+    },
+    {
+     "text": "ONESHOT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:403: LENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a write of 0 or"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:15: in the stopped state (RUN 0, PAUSED 0, DONE 0, ONESHOT 0, LENGTH 4, INDEX 0, LOOPS"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/t1_pattern_sequencer_bench.py:12: paused, a LENGTH or DUR write while playing, a PATTERN write after DONE, a stop issued when DONE = 1.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q5",
+   "text": "The longest step is 256 ticks, not 65535 ms.",
+   "items": [
+    {
+     "text": "65535",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "65535 ms",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: The longest step is 256 ticks, not 65535 ms. DUR is an 8-bit field, and DUR = 0 means 256 ticks, so the longest step is 256 x TICK_CYCLES clocks (256 ms at "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:448: answer: The longest step is 256 ticks, not 65535 ms. DUR is an 8-bit field, and"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:60: - LOOPS is a 16-bit count of completed passes and wraps from 65535 to 0."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/pseq_core.sv:110: n_loops = loops + 16'd1;   // wraps 65535 -> 0",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q5",
+   "text": "DUR is an 8-bit field, and DUR = 0 means 256 ticks, so the longest step is 256 x TICK_CYCLES clocks (256 ms at the board value of 100000 clocks per tick).",
+   "items": [
+    {
+     "text": "DUR",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TICK_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "100000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "256 ms",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "dropped",
+     "spec": "dropped",
+     "build": "verbatim"
+    },
+    {
+     "text": "100000 clocks",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:413: ENTRY0: offset 0x10, RW, reset 0: [15:0] PATTERN, [23:16] DUR of entry 0; entries"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:50: - The show has 16 entries, each with a 16-bit PATTERN and an 8-bit DUR in ticks."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/t1_pattern_sequencer_bench.py:12: paused, a LENGTH or DUR write while playing, a PATTERN write after DONE, a stop issued when DONE = 1.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "summary",
+   "final": "changed"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q5",
+   "text": "The proposed default's 16-bit DURATION field does not exist in the spec.",
+   "items": [
+    {
+     "text": "DURATION",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "paraphrased",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: The longest step is 256 ticks, not 65535 ms. DUR is an 8-bit field, and DUR = 0 means 256 ticks, so the longest step is 256 x TICK_CYCLES clocks (256 ms at "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:451: DURATION field does not exist in the spec."
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.md:18: `TICK_CYCLES` (clocks per millisecond, the unit of step durations) as top-level parameters."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/pseq_core.sv:1: // pseq_core: register window, 16 entries and playback engine of the LED pattern sequencer.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q8",
+   "text": "While paused, the entry's tick counter and prescaler stand still, so the remaining step time resumes after resume (a pause adds exactly the clocks between the two presses).",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: Yes to both. While paused, the entry's tick counter and prescaler stand still, so the remaining step time resumes after resume (a pause adds exactly the clo"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:474: still, so the remaining step time resumes after resume (a pause adds exactly the"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:204: text: A pause adds exactly the clocks between the two presses to the step time."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/t1_pattern_sequencer_bench.py:9: the next request's window access comes about 640 clocks after that, so two consecutive accesses are ~1240 clocks apart.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q8",
+   "text": "BTNC toggles PAUSED only while RUN = 1; a press while stopped does nothing.",
+   "items": [
+    {
+     "text": "BTNC",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PAUSED",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "RUN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "paraphrased"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q8: Yes to both. While paused, the entry's tick counter and prescaler stand still, so the remaining step time resumes after resume (a pause adds exactly the clo"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:471: - question: Does the pause timer hold the remaining step time, and does BTNC act when"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:32: - name: BTNC"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/pseq_core.sv:14: input  logic        press,      // debounced BTNC press pulse",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q9",
+   "text": "The pass counter is 16 bits and wraps.",
+   "items": [
+    {
+     "text": "16 bits",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5 evidence: Sixteen entries, each PATTERN (16 bits) and DUR (8 bits, ticks of TICK_CYCLES clocks; DUR = 0 means 256 ticks)."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:482: answer: The pass counter is 16 bits and wraps. It is named LOOPS in the spec (RO"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:103: bits: '[15:0] passes completed'"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/pseq_core.sv:15: output logic [15:0] led",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q9",
+   "text": "It is named LOOPS in the spec (RO register 0x04, [15:0] passes completed), and the spec does not use the term 'round counter'.",
+   "items": [
+    {
+     "text": "LOOPS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:411: LOOPS: offset 0x04, RO, reset 0: [15:0] passes completed"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: in the stopped state (RUN 0, PAUSED 0, DONE 0, ONESHOT 0, LENGTH 4, INDEX 0, LOOPS"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/pseq_core.sv:74: // start, also when already running: entry 0, LOOPS and DONE cleared",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q9",
+   "text": "The spec says it wraps but does not say to 0 explicitly; 16-bit wrapping implies 65535 to 0.",
+   "items": [
+    {
+     "text": "65535",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wraps",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: The longest step is 256 ticks, not 65535 ms. DUR is an 8-bit field, and DUR = 0 means 256 ticks, so the longest step is 256 x TICK_CYCLES clocks (256 ms at "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:448: answer: The longest step is 256 ticks, not 65535 ms. DUR is an 8-bit field, and"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:60: - LOOPS is a 16-bit count of completed passes and wraps from 65535 to 0."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/pseq_core.sv:110: n_loops = loops + 16'd1;   // wraps 65535 -> 0",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A14",
+   "source": "answer",
+   "question": "q10",
+   "text": "When finished (one-shot, DONE = 1), LED shows the last entry's PATTERN and holds it.",
+   "items": [
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PATTERN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:407: DONE or stopped)"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: in the stopped state (RUN 0, PAUSED 0, DONE 0, ONESHOT 0, LENGTH 4, INDEX 0, LOOPS"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/pseq_core.sv:74: // start, also when already running: entry 0, LOOPS and DONE cleared",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A15",
+   "source": "answer",
+   "question": "q10",
+   "text": "When stopped and not DONE, LED is 0 (dark).",
+   "items": [
+    {
+     "text": "DONE",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: CTRL: offset 0x00, RW, reset 0: [0] RUN (see playback), [1] ONESHOT; reads RUN and ONESHOT\nLENGTH: offset 0x01, RW, reset 4: [4:0] entries played, 1..16; a "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:407: DONE or stopped)"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:15: in the stopped state (RUN 0, PAUSED 0, DONE 0, ONESHOT 0, LENGTH 4, INDEX 0, LOOPS"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/pseq_core.sv:74: // start, also when already running: entry 0, LOOPS and DONE cleared",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A16",
+   "source": "answer",
+   "question": "q10",
+   "text": "The proposed default is wrong for the stopped case: after a stop, LED does not keep the current pattern.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q10: When finished (one-shot, DONE = 1), LED shows the last entry's PATTERN and holds it. When stopped and not DONE, LED is 0 (dark). The proposed default is wr"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:493: is wrong for the stopped case: after a stop, LED does not keep the current pattern.'"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:2: title: LED pattern sequencer"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/t1_pattern_sequencer_bench.py:12: paused, a LENGTH or DUR write while playing, a PATTERN write after DONE, a stop issued when DONE = 1.",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  }
+ ],
+ "not_elicited": []
+}

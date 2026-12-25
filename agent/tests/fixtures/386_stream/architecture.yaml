@@ -1,0 +1,13 @@
+blocks:
+  - {name: input_reg, purpose: register the input stream, reuse: {entry: pipe_reg, version: 0.1.0, parameters: {W: 8, N: 1}}}
+  - {name: incr, purpose: add one}
+  - {name: output_reg, purpose: register the output stream, reuse: {entry: pipe_reg, version: 0.1.0, parameters: {W: 16, N: 1}}}
+interfaces:
+  - {name: cmd, between: [external, input_reg], protocol: other}
+  - {name: s0, between: [input_reg, incr], protocol: other}
+  - {name: s1, between: [incr, output_reg], protocol: other}
+  - {name: result, between: [output_reg, external], protocol: other}
+clock_domains:
+  - {name: main, clock: clk, freq_mhz: 100}
+crossings: []
+predicted_resources: {lut: [1, 200], ff: [10, 200], bram_tile: 0, dsp: 0}

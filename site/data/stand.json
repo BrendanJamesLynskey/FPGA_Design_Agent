@@ -2,7 +2,8 @@
  "check": {
   "dates": [
    "2026-12-21",
-   "2026-12-23"
+   "2026-12-23",
+   "2026-12-25"
   ],
   "runs": [
    {
@@ -387,6 +388,7 @@
    "dev_both": 5,
    "dev_made": 16,
    "dev_ok": 11,
+   "escapes": 6,
    "held_first": 14,
    "held_n": 8,
    "held_v2": 10,
@@ -397,6 +399,11 @@
    "p6_stage": 8,
    "pilots_made": 18,
    "pilots_ok": 13,
+   "r2_both": 6,
+   "r2_both_was": 7,
+   "r2_own": 25,
+   "r2_pairs": 34,
+   "r2_was": 25,
    "r_fail": 10,
    "r_hi": 83.2,
    "r_level": 95,
@@ -405,6 +412,10 @@
    "r_ok": 24,
    "r_repeats": 3,
    "r_total": 34,
+   "rate_sets": 2,
+   "sw3_ok": 15,
+   "sw3_tests": 15,
+   "sw_attempts": 3,
    "sw_pass": 15,
    "sw_tests": 15,
    "t45_records": 0,
@@ -413,6 +424,25 @@
   }
  },
  "content": {
+  "judgement": {
+   "against_it": [
+    "Building the right thing is the main problem. Of 16 development tasks, 11 passed the agent's own checks, but only 5 passed those and the independent hidden tests.",
+    "Our fixes have not yet shown a gain. A second round of the same 34 runs, on a later version, passed the agent's own checks 25 times against 25, and both sets of checks on 6 development tasks against 7. That is too close to tell apart. Both rounds are scored here by the later scorer.",
+    "Requests can be misread. In the November runs, whenever the agent's checks passed and the hidden tests failed, the agent had read the request differently from the test's author.",
+    "The way of working we have in mind has not been measured: in the runs of the fixed set a model played the customer, and no engineer agreed the requirements or signed off the result.",
+    "Larger designs, with several blocks that depend on each other, have not been measured.",
+    "The agent has not yet finished a design that needs its own software. Faults in our own tools stopped the first two of its 3 attempts. In the third it wrote the program, but its own checks did not accept the design, so the attempt counts as not passed."
+   ],
+   "answer": "Plausible, but not shown yet. For small designs on the boards the agent supports, with an engineer who agrees the requirements and signs off the result, we think it is within reach. For any request with no engineer, the evidence does not support it.",
+   "for_it": [
+    "The whole chain works, from a written request to a bitstream: 24 of 34 runs of the fixed set passed every one of the agent's own checks.",
+    "It has reached hardware: in December an agent-built design passed 34 of 34 of the agent's own checks on a real board. One design shows that the path works, not how often."
+   ],
+   "nature": "This is a judgement from the evidence so far, not a measurement.",
+   "question": "Is an end-to-end FPGA service practical?",
+   "reviewed": "25 December 2026",
+   "would_change_it": "What would change this view: the first score on tasks the agent has never seen, runs with an engineer in the loop, a trial on larger designs, and a finished design with its own software."
+  },
   "rows": [
    {
     "as_of": "23 December 2026",
@@ -425,6 +455,10 @@
      {
       "path": "results/333_rate_baseline/records",
       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/tree/main/results/333_rate_baseline/records"
+     },
+     {
+      "path": "results/361_rate_round2/README.md",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/361_rate_round2/README.md"
      }
     ],
     "id": "rate",
@@ -432,7 +466,7 @@
      "href": "results.html#set333",
      "label": "The fixed set, run by run"
     },
-    "now": "24 of 34 runs reached the stage-9 pause with every one of the agent's own checks passing (95 percent Wilson interval 53.8 to 83.2 percent); 10 did not. Of the 16 development tasks among them, 5 passed both their own checks and the benchmark's hidden tests, with timing met and a bitstream (14.2 to 55.6 percent). The runs are on 6 designs run 3 times each and 16 tasks run once; these are development tasks, not held-out ones, and two scoring faults are disclosed on the Results page.",
+    "now": "24 of 34 runs reached the stage-9 pause with every one of the agent's own checks passing (95 percent Wilson interval 53.8 to 83.2 percent); 10 did not. Of the 16 development tasks among them, 5 passed both their own checks and the benchmark's hidden tests, with timing met and a bitstream (14.2 to 55.6 percent). The runs are on 6 designs run 3 times each and 16 tasks run once; these are development tasks, not held-out ones, and two scoring faults are disclosed on the Results page. A second round of the same 34 runs in December, on a later version, was not separable from this one: 25 runs against 25 passed the agent's own checks, with both rounds scored by the later scorer. A set this small can only confirm a large change.",
     "requirement": "A request becomes a verified bitstream, reliably"
    },
    {
@@ -493,7 +527,7 @@
     ],
     "id": "board",
     "link": null,
-    "now": "Of the December agent-built designs brought up on the board so far (1), 1 passed: p2_bram_rom_r1, on 21 December 2026. Its bitstream was loaded into the board's volatile memory only, and it passed 34 of 34 register-bus checks in 124 seconds, with die temperature and supply voltages inside the device's limits. The checks are the agent's own, and the clean memory-test run did 1 pass where the customer asked for 200. An earlier design (November) passed 3 of 3 serial-link tests and failed its logic-analyser captures.",
+    "now": "Of the December agent-built designs brought up on the KR260 so far (1), 1 passed: p2_bram_rom_r1, on 21 December 2026. Its bitstream was loaded into the board's volatile memory only, and it passed 34 of 34 register-bus checks in 124 seconds, with die temperature and supply voltages inside the device's limits. The checks are the agent's own, and the clean memory-test run did 1 pass where the customer asked for 200. An earlier design (November) passed 3 of 3 serial-link tests and failed its logic-analyser captures.",
     "requirement": "Agent-built bitstreams brought up on a real board"
    },
    {
@@ -518,9 +552,13 @@
     "requirement": "Hard designs"
    },
    {
-    "as_of": "23 December 2026",
-    "counts": "Software written by the agent would count here: a recorded agent run that produced firmware, a driver or host code and had it checked. The reference design was built to check the task itself and is not agent output.",
+    "as_of": "25 December 2026",
+    "counts": "Software written by the agent would count here: a recorded agent run that produced firmware, a driver or host code and had it checked. The reference design was built to check the task itself and is not agent output. The first attempt stopped while the requirements were being settled; in the second, the part that gives the firmware writer its tools could not start. The third is counted as not passed because the rule was fixed before the run: the agent's own checks must pass. The first cause was the agent's own test bench: it did not fit the design at first, and later it set two limits that the customer had not asked for. Our tools made it worse by sending the failures to the wrong part of the agent. The hidden tests do not change that verdict, and one run says nothing about a rate.",
     "evidence": [
+     {
+      "path": "results/337b3_first_attempt/README.md",
+      "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/337b3_first_attempt/README.md"
+     },
      {
       "path": "results/337_mbv_console/README.md",
       "url": "https://github.com/BrendanJamesLynskey/FPGA_Design_Agent/blob/main/results/337_mbv_console/README.md"
@@ -532,7 +570,7 @@
     ],
     "id": "software",
     "link": null,
-    "now": "Not yet by the agent. A first software task, a UART console on a MicroBlaze V soft processor, now has its specification, tests, seeded faults and a reference design built from source, which passes 15 of 15 tests in simulation. The agent has not been run on it and no board was used.",
+    "now": "The agent has written a program, but no attempt has passed yet. The first software task is a UART console on a MicroBlaze V soft processor; a reference design built from source passes 15 of 15 tests in simulation. The agent has been tried on it 3 times. Faults in our own tools stopped the first two attempts before any program was written. In the third the agent wrote the program, but its own checks did not accept the design and it ran out of attempts at that stage. Graded afterwards, the same files passed 15 of 15 independent hidden tests in simulation. No bitstream was made and no board was used.",
     "requirement": "Software the agent writes: firmware, drivers, host code"
    }
   ],

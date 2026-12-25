@@ -8,6 +8,17 @@ import html
 e = html.escape
 
 
+def judgement(C: dict) -> str:
+    J = C.get("judgement")
+    if not J:
+        return ""
+    ul = lambda xs: "<ul>" + "".join(f"<li>{e(x)}</li>" for x in xs) + "</ul>"       # noqa: E731
+    return (f'<h2 id="judgement">{e(J["question"])}</h2><div class="judgement"><p><strong>{e(J["answer"])}</strong></p>'
+            f'<p class="small muted">{e(J["nature"])} Last reviewed {e(J["reviewed"])}.</p>'
+            f'<h3>What supports it</h3>{ul(J["for_it"])}<h3>What stands in the way</h3>{ul(J["against_it"])}'
+            f'<p>{e(J["would_change_it"])} The figures and their records are <a href="#stand">just below</a>.</p></div>')
+
+
 def home(C: dict) -> str:
     T = C["text"]
     rows = []
@@ -18,7 +29,7 @@ def home(C: dict) -> str:
         more = (f'<details class="rules"><summary>What this counts</summary><p>{e(r["counts"])}</p>'
                 + (f'<p class="evl">Records: {ev}</p>' if ev else "") + "</details>")
         rows.append(f'<div class="standrow" id="stand-{e(r["id"])}"><h3>{e(r["requirement"])}</h3><p>{e(r["now"])}{link} {when}</p>{more}</div>')
-    return (f'<h2 id="stand">Where we stand</h2><p>{e(T["intro"])}</p><p class="small muted">{e(T["how_to_read"])}</p>'
+    return (judgement(C) + f'<h2 id="stand">Where we stand</h2><p>{e(T["intro"])}</p><p class="small muted">{e(T["how_to_read"])}</p>'
             + '<div class="stand">' + "".join(rows) + "</div>")
 
 

@@ -1,0 +1,28 @@
+# Inputs of the reuse record (brief 386, docs/reuse.md). The record is written by code:
+# python3 -m flow.reuse record crc32_step && python3 -m flow.verified ip_lib/crc32_step
+schema: fpga-design-agent/reuse/v1
+entry: crc32_step
+requirements:
+- {id: R01, text: "crc_out is the reflected CRC-32 (polynomial 0xEDB88320) update of crc_in by the four bytes of data_in, least significant byte first, with no inversion", tests: [test_variant]}
+- {id: R02, text: "out_valid follows in_valid by the variant's latency (word 1, byte 4, word_reg 2, byte_reg 5 clocks)", tests: [test_variant]}
+- {id: R03, text: "a new operation is accepted every II clocks (word 1, byte 4); in_valid while the byte variant is busy is ignored", tests: [test_variant]}
+- {id: R04, text: "an IMPL outside the declared set fails", tests: [test_guard_rejects_out_of_space]}
+- {id: R05, text: "a reset in the middle of an operation leaves no result behind", tests: []}
+- {id: R06, text: "meets a stated clock period on a stated part", tests: []}
+suite: [ip_lib/crc32_step/tb/test_crc32_step_rtl.py]
+bench:
+  toplevel: crc32_step
+  param_env: {CRC32_IMPL: IMPL}
+  runs:
+  - {module: crc32_step_cocotb, testcase: crc32_step_variant}
+  - {module: crc32_step_cocotb, testcase: crc32_step_throughput}
+points:
+- {IMPL: word}
+- {IMPL: byte}
+- {IMPL: word_reg}
+- {IMPL: byte_reg}
+known_limits:
+- the inversion of the initial value and of the final result is the caller's
+- whole 32-bit words only; a frame whose length is not a multiple of four needs other logic
+- the word variant has an unregistered path from the operands into the XOR network
+- rst is active high and synchronous

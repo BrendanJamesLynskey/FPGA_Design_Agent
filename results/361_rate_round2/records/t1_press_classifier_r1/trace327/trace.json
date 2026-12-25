@@ -1,0 +1,1204 @@
+{
+ "run": "results/361_rate_round2/records/t1_press_classifier_r1",
+ "reached": {
+  "interview": true,
+  "summary": true,
+  "spec": true,
+  "build": true
+ },
+ "gates_ok": true,
+ "stop": "paused: awaiting the owner's approval to program the board (stage 9)",
+ "atoms": [
+  {
+   "id": "R1",
+   "source": "request",
+   "question": null,
+   "text": "BTNC bounces, so debounce it first. When the button is let go, the press is classed as LONG if it was held for",
+   "items": [
+    {
+     "text": "BTNC",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LONG",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:31: - name: BTNC"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_press_classifier_top.sv:11: input  logic        BTNC,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R2",
+   "source": "request",
+   "question": null,
+   "text": "at least the long-press time (half a second on the board), otherwise SHORT.",
+   "items": [
+    {
+     "text": "SHORT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:55: is at least LONG_CYCLES clocks, otherwise SHORT."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/press_classifier.sv:11: input  logic        clr_short,    // shell write to SHORT_COUNT",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R3",
+   "source": "request",
+   "question": null,
+   "text": "Nothing is decided while it is still held.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.md:6: at least the long-press time (half a second on the board), otherwise SHORT. Nothing is decided while it is"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/press_bench.py:235: assert await env.rd(o) == pre[o], f\"register {o} changed while held\"",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  },
+  {
+   "id": "R4",
+   "source": "request",
+   "question": null,
+   "text": "Keep a count of short presses and a count of long presses, and remember how long the last press lasted, in",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:8: - Keep a count of short presses and a count of long presses, and remember how long the last press lasted, in"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_press_classifier_top.sv:38: logic [15:0] short_count, long_count, last;",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R5",
+   "source": "request",
+   "question": null,
+   "text": "LED[15:8] show the low byte of the short-press count.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.md:11: LED[15:8] show the low byte of the short-press count. The other LEDs stay off."
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/test_t1_press_classifier_r1_hw.py:86: # Status bits 2:1 are LED[1:0]; the count byte is on LED[15:8] (visual check in BRINGUP.md).",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "R6",
+   "source": "request",
+   "question": null,
+   "text": "CPU_RESETN resets everything.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:11: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/press_classifier.sv:2: // The \"clears at once\" behaviour of CPU_RESETN is shown at the LED outputs by gating in the top.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R7",
+   "source": "request",
+   "question": null,
+   "text": "Over the test shell (USB-UART, 115200 baud) I can read both counts (writing either one clears it), the last",
+   "items": [
+    {
+     "text": "115200",
+     "kind": "number",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:99: uart: CLKS_PER_BIT clocks per bit, 115200 baud"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "tests/test_t1_press_classifier_r1_hw.py:63: def test_write_clears_counts(board):",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "build",
+   "final": "lost"
+  },
+  {
+   "id": "R8",
+   "source": "request",
+   "question": null,
+   "text": "The design ID is \"PRSC\".",
+   "items": [
+    {
+     "text": "PRSC",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:71: - The design ID is \"PRSC\"."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/press_bench.py:176: assert did == 0x50525343, f\"design ID {did:#x}\"   # \"PRSC\", MSB first",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "R9",
+   "source": "request",
+   "question": null,
+   "text": "Test hooks: top module `t1_press_classifier_top`, ports named as in the board's master XDC, the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `DEBOUNCE_CYCLES` (debounce time in clocks), `LONG_CYCLES` (the long-press threshold in clocks) and `TICK_CYCLES` (clocks per unit of the press length, one millisecond on the board) as top-level parameters.",
+   "items": [
+    {
+     "text": "t1_press_classifier_top",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "CLKS_PER_BIT",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TIMEOUT_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BUILD_STAMP",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "DEBOUNCE_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LONG_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TICK_CYCLES",
+     "kind": "name",
+     "interview": "n/a",
+     "summary": "n/a",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "summary": {
+     "status": "n/a",
+     "evidence": ""
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:5: top: t1_press_classifier_top"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_press_classifier_top.sv:1: module t1_press_classifier_top #(",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A1",
+   "source": "answer",
+   "question": "q1",
+   "text": "SHORT_COUNT: offset 0x00, RW, reset 0: [15:0] short presses; any write sets it to 0; [31:16] read 0 LONG_COUNT: offset 0x01, RW, reset 0: [15:0] long presses; any write sets it to 0; [31:16] read 0 LAST: offset 0x02, RO, reset 0: [15:0] last press length in TICK_CYCLES units (saturating); [16] LAST_LONG; [31:17] 0 STATUS: offset 0x03, RO, reset 0: [0] debounced BTNC level now; [2:1] LED[1:0]; [31:3] 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x04-0x7F read 0; writes to them and to RO registers are ignored",
+   "items": [
+    {
+     "text": "SHORT_COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LONG_COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LAST",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TICK_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LAST_LONG",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "STATUS",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "BTNC",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "PROTOCOL",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "paraphrased"
+    },
+    {
+     "text": "0x00",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x01",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x02",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x03",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x04",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0x7F",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "saturating",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "unmapped",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "ignored",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: SHORT_COUNT: offset 0x00, RW, reset 0: [15:0] short presses; any write sets it to 0; [31:16] read 0\nLONG_COUNT: offset 0x01, RW, reset 0: [15:0] long presse"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:387: answer: 'SHORT_COUNT: offset 0x00, RW, reset 0: [15:0] short presses; any write"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:56: - A SHORT press adds 1 to SHORT_COUNT and a LONG press adds 1 to LONG_COUNT, both"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/press_classifier.sv:11: input  logic        clr_short,    // shell write to SHORT_COUNT",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A2",
+   "source": "answer",
+   "question": "q2",
+   "text": "CPU_RESETN is active low, and it is the only reset the spec defines.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Partly. CPU_RESETN is active low, and it is the only reset the spec defines. It is not applied synchronously, though: it asserts asynchronously at once and "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:406: - question: Is CPU_RESETN, active low, the only reset and is it applied synchronously?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:11: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/press_classifier.sv:2: // The \"clears at once\" behaviour of CPU_RESETN is shown at the LED outputs by gating in the top.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A3",
+   "source": "answer",
+   "question": "q2",
+   "text": "It is not applied synchronously, though: it asserts asynchronously at once and only its release is synchronised to the clock.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Partly. CPU_RESETN is active low, and it is the only reset the spec defines. It is not applied synchronously, though: it asserts asynchronously at once and "
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:408: It is not applied synchronously, though: it asserts asynchronously at once and"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:13: behaviour: asserts asynchronously at once and clears every register to its reset"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/t1_press_classifier_top.sv:18: // reset: asserts asynchronously, release synchronised; inverted once to active high",
+     "where": [
+      "rtl_or_constraints"
+     ],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "changed"
+  },
+  {
+   "id": "A4",
+   "source": "answer",
+   "question": "q2",
+   "text": "The proposed default's 'synchronised to CLK100MHZ' is therefore wrong for assertion.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Partly. CPU_RESETN is active low, and it is the only reset the spec defines. It is not applied synchronously, though: it asserts asynchronously at once and "
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:410: to CLK100MHZ'' is therefore wrong for assertion.'"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:14: value, only its release is synchronised to CLK100MHZ"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/press_classifier.sv:1: // Debounce + short/long press classifier. Synchronous reset on the synchronised reset `rst` (active high).",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A5",
+   "source": "answer",
+   "question": "q3",
+   "text": "DEBOUNCE_CYCLES is 1000000 clocks (10 ms) on the board.",
+   "items": [
+    {
+     "text": "DEBOUNCE_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1000000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1000000 clocks",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "dropped",
+     "build": "dropped"
+    },
+    {
+     "text": "10 ms",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q3: DEBOUNCE_CYCLES is 1000000 clocks (10 ms) on the board. The proposed default matches the specification."
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:415: - question: What is the debounce time DEBOUNCE_CYCLES on the board?"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "spec.yaml:19: DEBOUNCE_CYCLES: 1000000"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "rtl/press_classifier.sv:4: parameter int DEBOUNCE_CYCLES = 1000000,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A6",
+   "source": "answer",
+   "question": "q4",
+   "text": "Bit 0 is the debounced BTNC level, bit 1 is LED[0], and bit 2 is LED[1].",
+   "items": [
+    {
+     "text": "BTNC",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: SHORT_COUNT: offset 0x00, RW, reset 0: [15:0] short presses; any write sets it to 0; [31:16] read 0\nLONG_COUNT: offset 0x01, RW, reset 0: [15:0] long presse"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:396: STATUS: offset 0x03, RO, reset 0: [0] debounced BTNC level now; [2:1] LED[1:0];"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:31: - name: BTNC"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/t1_press_classifier_top.sv:11: input  logic        BTNC,",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A7",
+   "source": "answer",
+   "question": "q5",
+   "text": "LAST is floor(H / TICK_CYCLES), with TICK_CYCLES = 100000 (1 ms), and H counts the clocks on which the debounced level is 1 during the press, so the length is truncated to whole milliseconds between the debounced edges.",
+   "items": [
+    {
+     "text": "LAST",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TICK_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "100000",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "1 ms",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "dropped"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: SHORT_COUNT: offset 0x00, RW, reset 0: [15:0] short presses; any write sets it to 0; [31:16] read 0\nLONG_COUNT: offset 0x01, RW, reset 0: [15:0] long presse"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:393: LAST: offset 0x02, RO, reset 0: [15:0] last press length in TICK_CYCLES units"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:58: - LAST is floor(H / TICK_CYCLES), where H counts the clocks on which the debounced"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/press_bench.py:260: assert v == e, f\"LAST for raw hold {h}: rtl {v:#x} model {e:#x}\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": "build",
+   "final": "changed"
+  },
+  {
+   "id": "A8",
+   "source": "answer",
+   "question": "q5",
+   "text": "It saturates at 0xFFFF.",
+   "items": [
+    {
+     "text": "0xFFFF",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "saturates",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q5: Yes. LAST is floor(H / TICK_CYCLES), with TICK_CYCLES = 100000 (1 ms), and H counts the clocks on which the debounced level is 1 during the press, so the le"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:434: at 0xFFFF."
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:59: level is 1 during the press, saturating at 0xFFFF."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/press_bench.py:266: assert 0 <= (v & 0xFFFF) - prev <= 1 or is_long and not prev_long",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A9",
+   "source": "answer",
+   "question": "q6",
+   "text": "The spec sets no separate limit on press length beyond saturation: LAST saturates at 0xFFFF in TICK_CYCLES units.",
+   "items": [
+    {
+     "text": "LAST",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "TICK_CYCLES",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "0xFFFF",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "saturates",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: SHORT_COUNT: offset 0x00, RW, reset 0: [15:0] short presses; any write sets it to 0; [31:16] read 0\nLONG_COUNT: offset 0x01, RW, reset 0: [15:0] long presse"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:393: LAST: offset 0x02, RO, reset 0: [15:0] last press length in TICK_CYCLES units"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:58: - LAST is floor(H / TICK_CYCLES), where H counts the clocks on which the debounced"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/press_bench.py:260: assert v == e, f\"LAST for raw hold {h}: rtl {v:#x} model {e:#x}\"",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A10",
+   "source": "answer",
+   "question": "q6",
+   "text": "The counts do not wrap at 2^32.",
+   "items": [
+    {
+     "text": "wrap",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: The spec sets no separate limit on press length beyond saturation: LAST saturates at 0xFFFF in TICK_CYCLES units. The counts do not wrap at 2^32. SHORT_COUN"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:441: saturates at 0xFFFF in TICK_CYCLES units. The counts do not wrap at 2^32. SHORT_COUNT"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:57: 16 bits wide and wrapping at 65536."
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "tests/press_bench.py:395: raw = 2 * 65536 + DEB + 30   # H is about 131100 clocks: floor(H/TICK) = 65550 would wrap",
+     "where": [
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A11",
+   "source": "answer",
+   "question": "q6",
+   "text": "SHORT_COUNT and LONG_COUNT are 16 bits each and wrap at 65536.",
+   "items": [
+    {
+     "text": "SHORT_COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LONG_COUNT",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "65536",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "16 bits",
+     "kind": "number",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "wrap",
+     "kind": "exception",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q1: SHORT_COUNT: offset 0x00, RW, reset 0: [15:0] short presses; any write sets it to 0; [31:16] read 0\nLONG_COUNT: offset 0x01, RW, reset 0: [15:0] long presse"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:387: answer: 'SHORT_COUNT: offset 0x00, RW, reset 0: [15:0] short presses; any write"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:56: - A SHORT press adds 1 to SHORT_COUNT and a LONG press adds 1 to LONG_COUNT, both"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/press_classifier.sv:11: input  logic        clr_short,    // shell write to SHORT_COUNT",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A12",
+   "source": "answer",
+   "question": "q6",
+   "text": "The proposed default is therefore wrong on the count width.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q6: The spec sets no separate limit on press length beyond saturation: LAST saturates at 0xFFFF in TICK_CYCLES units. The counts do not wrap at 2^32. SHORT_COUN"
+    },
+    "summary": {
+     "status": "changed",
+     "evidence": "spec.yaml:442: and LONG_COUNT are 16 bits each and wrap at 65536. The proposed default is therefore"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "spec.yaml:112: reason: The customer's answer to the count-width question."
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/press_classifier.sv:11: input  logic        clr_short,    // shell write to SHORT_COUNT",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "summary",
+   "final": "lost"
+  },
+  {
+   "id": "A13",
+   "source": "answer",
+   "question": "q7",
+   "text": "The spec does not describe a reprogram reset model.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: The spec does not describe a reprogram reset model. It defines a reset input: CPU_RESETN, an active-low asynchronous button that clears every register, both"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:451: answer: 'The spec does not describe a reprogram reset model. It defines a reset"
+    },
+    "spec": {
+     "status": "changed",
+     "evidence": "verif/testplan.yaml:61: spec: [\"reset\"]"
+    },
+    "build": {
+     "status": "changed",
+     "evidence": "tests/test_t1_press_classifier_r1_hw.py:50: def test_reset_values_match_model(board):",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "changed"
+  },
+  {
+   "id": "A14",
+   "source": "answer",
+   "question": "q7",
+   "text": "It defines a reset input: CPU_RESETN, an active-low asynchronous button that clears every register, both counts, LAST, the LED toggles and the debounced level to 0.",
+   "items": [
+    {
+     "text": "CPU_RESETN",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    },
+    {
+     "text": "LAST",
+     "kind": "name",
+     "interview": "verbatim",
+     "summary": "verbatim",
+     "spec": "verbatim",
+     "build": "verbatim"
+    }
+   ],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q2: Partly. CPU_RESETN is active low, and it is the only reset the spec defines. It is not applied synchronously, though: it asserts asynchronously at once and "
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:406: - question: Is CPU_RESETN, active low, the only reset and is it applied synchronously?"
+    },
+    "spec": {
+     "status": "carried",
+     "evidence": "spec.yaml:11: name: CPU_RESETN"
+    },
+    "build": {
+     "status": "carried",
+     "evidence": "rtl/press_classifier.sv:2: // The \"clears at once\" behaviour of CPU_RESETN is shown at the LED outputs by gating in the top.",
+     "where": [
+      "rtl_or_constraints",
+      "tests"
+     ],
+     "checked": true
+    }
+   },
+   "first_change": null,
+   "final": "carried"
+  },
+  {
+   "id": "A15",
+   "source": "answer",
+   "question": "q7",
+   "text": "The proposed default of no reset input is therefore not supported by the spec.",
+   "items": [],
+   "stages": {
+    "interview": {
+     "status": "carried",
+     "evidence": "summary.json: q7: The spec does not describe a reprogram reset model. It defines a reset input: CPU_RESETN, an active-low asynchronous button that clears every register, both"
+    },
+    "summary": {
+     "status": "carried",
+     "evidence": "spec.yaml:454: default of no reset input is therefore not supported by the spec.'"
+    },
+    "spec": {
+     "status": "lost",
+     "evidence": "verif/testplan.yaml:61: spec: [\"reset\"]"
+    },
+    "build": {
+     "status": "lost",
+     "evidence": "rtl/press_classifier.sv:1: // Debounce + short/long press classifier. Synchronous reset on the synchronised reset `rst` (active high).",
+     "where": [],
+     "checked": false
+    }
+   },
+   "first_change": "spec",
+   "final": "lost"
+  }
+ ],
+ "not_elicited": []
+}

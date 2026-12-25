@@ -1,0 +1,1051 @@
+{
+  "design": "t2_adt7420_alarm_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "tb_t2_alarm"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "27/27",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [
+            "A_led_alarm_off",
+            "A_led_alarm_on",
+            "A_led_hi_zero"
+          ],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [
+            "C_alarm_cleared",
+            "C_alarm_led_on",
+            "C_int_low"
+          ],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 90,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 75,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat) [testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 70%, the floor is 75% (flow/verif_floors.yaml)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-01:hardware=pending",
+            "REQ-08:hardware=pending",
+            "REQ-09:hardware=pending",
+            "REQ-09b:hardware=pending",
+            "REQ-14:hardware=pending",
+            "REQ-16:hardware=pending",
+            "REQ-24:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "The design talks to the ADT7420 at I2C address 0x4B on TMP_SCL and TMP_SDA.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_configure_sequence",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "The design talks to the ADT7420 at I2C address 0x4B on TMP_SCL and TMP_SDA.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "A configure command writes the sensor configuration register for 16-bit resolution, comparator mode and INT active low.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_configure_sequence",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "A configure command writes the sensor high and low limit registers with the raw values of the two limit registers.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_configure_sequence",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "After configuring, the design reads the 16-bit temperature every PERIOD_CYCLES clocks.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_readings",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "The design keeps the latest raw 16-bit reading.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_readings",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "The design keeps the highest and lowest raw readings since configuring.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_minmax_raw_order",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "The design counts the readings since configuring.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_readings",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "The TMP_INT level appears in a status bit, asserted when TMP_INT is low.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_alarm_led",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "The TMP_INT level appears in a status bit, asserted when TMP_INT is low.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "LED[0] shows the alarm.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_alarm_led",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "LED[0] shows the alarm.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-09b",
+      "text": "LED[15:1] stay 0.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_alarm_led",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09b",
+      "text": "LED[15:1] stay 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "A missing acknowledge sets the NACK bit in the status.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_nack_configure",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "TMP_SCL is driven only low or released, never driven high.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_open_drain_idle_bus",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "TMP_SCL is driven only low or released, never driven high.",
+      "method": "formal",
+      "artefact": "tb_t2_alarm.test_open_drain_idle_bus",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench resolves the bus with board pull-ups and fails on any contended or unresolved level.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11b",
+      "text": "TMP_SDA is driven only low or released, never driven high.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_open_drain_idle_bus",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11b",
+      "text": "TMP_SDA is driven only low or released, never driven high.",
+      "method": "formal",
+      "artefact": "tb_t2_alarm.test_open_drain_idle_bus",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench resolves the bus with board pull-ups and fails on any contended or unresolved level.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The design waits while the sensor holds SCL low.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_clock_stretch",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "The SCL period is 4 x QUARTER clocks, with QUARTER 250 giving 100 kHz.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_scl_period",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "The SCL period is 4 x QUARTER clocks, with QUARTER 250 giving 100 kHz.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "The design is reached through the test shell with DESIGN_ID \"TALM\".",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_smoke_ids_reset_values",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "The design is reached through the test shell with DESIGN_ID \"TALM\".",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "The top module is named t2_adt7420_alarm_top with the ports and parameters named in the request.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "The registers CTRL, STATUS, THIGH, TLOW, TEMP, MAX, MIN and SAMPLES sit at offsets 0x00 to 0x07 with the access and reset values of the register map.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "The registers CTRL, STATUS, THIGH, TLOW, TEMP, MAX, MIN and SAMPLES sit at offsets 0x00 to 0x07 with the access and reset values of the register map.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "Offsets 0x08 to 0x7F read 0.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "A write to an unmapped offset is ignored.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18b",
+      "text": "A write to an RO register is ignored.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "CPU_RESETN on pin C12 is active low.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_reset_async",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "CPU_RESETN on pin C12 is active low.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pass",
+      "detail": "gate post_route:setup = True"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "CPU_RESETN asserts the internal reset at once.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_reset_async",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "CPU_RESETN asserts the internal reset at once.",
+      "method": "formal",
+      "artefact": "tb_t2_alarm.test_reset_async",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench asserts reset between clock edges and checks the lines and registers at once.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20b",
+      "text": "The release of CPU_RESETN is synchronised to CLK100MHZ.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_reset_async",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-20b",
+      "text": "The release of CPU_RESETN is synchronised to CLK100MHZ.",
+      "method": "formal",
+      "artefact": "tb_t2_alarm.test_reset_async",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench releases reset at several phases of the clock and checks the design works.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "Reset returns every register to its reset value.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_reset_async",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "After reset the design produces no I2C traffic until a configure command.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_reset_async",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "After reset the design produces no I2C traffic until a configure command.",
+      "method": "formal",
+      "artefact": "tb_t2_alarm.test_reset_async",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench watches the bus for traffic after reset until a configure command.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "During reset TMP_SCL is released.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_reset_async",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "During reset TMP_SCL is released.",
+      "method": "formal",
+      "artefact": "tb_t2_alarm.test_reset_async",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench samples SCL every clock during reset.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23b",
+      "text": "During reset TMP_SDA is released.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_reset_async",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23b",
+      "text": "During reset TMP_SDA is released.",
+      "method": "formal",
+      "artefact": "tb_t2_alarm.test_reset_async",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here; the bench samples SDA every clock during reset.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "STATUS bit 0 is BUSY, bit 1 CONFIGURED, bit 2 VALID, bit 3 NACK, bit 4 ALARM.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_readings",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "STATUS bit 0 is BUSY, bit 1 CONFIGURED, bit 2 VALID, bit 3 NACK, bit 4 ALARM.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "STATUS bits 31:5 read 0.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_register_map",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "On a NACK the master sends STOP after the NACKed byte.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_nack_configure",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "On a NACK the NACK bit stays set until the next configure.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_nack_reading",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "On a NACK the reading is discarded.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_nack_reading",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "The SAMPLES register is 32 bits wide.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_readings",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "A configure command clears MAX, MIN and SAMPLES.",
+      "method": "simulation",
+      "artefact": "tb_t2_alarm.test_readings",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.configure[0]",
+          "behaviour.reading[0]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_configure_sequence",
+          "tb_t2_alarm.test_scl_period",
+          "tb_t2_alarm.test_random_scenarios"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.configure[0]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_configure_sequence",
+          "tb_t2_alarm.test_random_scenarios"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.configure[1]",
+          "registers.map.THIGH",
+          "registers.map.TLOW"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_configure_sequence",
+          "tb_t2_alarm.test_register_map",
+          "tb_t2_alarm.test_random_scenarios"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.reading[0]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_readings",
+          "tb_t2_alarm.test_random_scenarios"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.reading[1]",
+          "registers.map.TEMP"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_readings",
+          "tb_t2_alarm.test_minmax_raw_order",
+          "tb_t2_alarm.test_nack_reading",
+          "tb_t2_alarm.test_random_scenarios"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "registers.map.MAX",
+          "registers.map.MIN"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_readings",
+          "tb_t2_alarm.test_minmax_raw_order",
+          "tb_t2_alarm.test_random_scenarios"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "registers.map.SAMPLES"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_readings",
+          "tb_t2_alarm.test_nack_reading",
+          "tb_t2_alarm.test_random_scenarios"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.alarm[0]",
+          "behaviour.alarm[1]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_alarm_led"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "timing.latency.alarm_to_led"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_alarm_led"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09b",
+        "spec": [
+          "behaviour.alarm[0]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_alarm_led"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.errors[0]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_nack_configure",
+          "tb_t2_alarm.test_nack_reading",
+          "tb_t2_alarm.test_random_scenarios"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.bus[0]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_open_drain_idle_bus",
+          "tb_t2_alarm.test_configure_sequence"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11b",
+        "spec": [
+          "behaviour.bus[0]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_open_drain_idle_bus",
+          "tb_t2_alarm.test_configure_sequence"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "behaviour.bus[1]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_clock_stretch",
+          "tb_t2_alarm.test_random_scenarios"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.bus[2]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_scl_period",
+          "tb_t2_alarm.test_clock_stretch"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [
+          "behaviour.host[0]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_smoke_ids_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "behaviour.host[0]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_smoke_ids_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "registers.map.CTRL",
+          "registers.map.STATUS",
+          "registers.map.THIGH",
+          "registers.map.TLOW",
+          "registers.map.TEMP",
+          "registers.map.MAX",
+          "registers.map.MIN",
+          "registers.map.SAMPLES"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_smoke_ids_reset_values",
+          "tb_t2_alarm.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18b",
+        "spec": [
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_reset_async",
+          "tb_t2_alarm.test_smoke_ids_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "behaviour.reset[0]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_reset_async"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20b",
+        "spec": [
+          "behaviour.reset[0]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_reset_async"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "behaviour.reset[1]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_reset_async",
+          "tb_t2_alarm.test_smoke_ids_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "behaviour.reset[1]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_reset_async",
+          "tb_t2_alarm.test_register_map",
+          "tb_t2_alarm.test_open_drain_idle_bus"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.reset[1]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_reset_async",
+          "tb_t2_alarm.test_open_drain_idle_bus"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23b",
+        "spec": [
+          "behaviour.reset[1]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_reset_async",
+          "tb_t2_alarm.test_open_drain_idle_bus"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_alarm_led",
+          "tb_t2_alarm.test_readings",
+          "tb_t2_alarm.test_configure_sequence",
+          "tb_t2_alarm.test_nack_configure"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [
+          "registers.map.STATUS"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_register_map",
+          "tb_t2_alarm.test_smoke_ids_reset_values",
+          "tb_t2_alarm.test_alarm_led"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "behaviour.errors[1]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_nack_configure",
+          "tb_t2_alarm.test_nack_reading",
+          "tb_t2_alarm.test_random_scenarios"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [
+          "behaviour.errors[1]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_nack_configure",
+          "tb_t2_alarm.test_nack_reading",
+          "tb_t2_alarm.test_random_scenarios"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "behaviour.errors[1]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_nack_reading",
+          "tb_t2_alarm.test_random_scenarios"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [
+          "behaviour.reading[2]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_readings"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "behaviour.configure[2]"
+        ],
+        "tests": [
+          "tb_t2_alarm.test_readings",
+          "tb_t2_alarm.test_random_scenarios"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

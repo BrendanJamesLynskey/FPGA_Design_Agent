@@ -4,7 +4,7 @@
 
 **Not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement.**
 
-What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `e581ac3fec9bf5f7912ce4e9cc9a0c12756ed186` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
+What the label means, what "verified" never means and how it is earned: [docs/verified.md](../../docs/verified.md). The label is computed from the testplan and the evidence files named below; it is never typed. Generated at git commit `cac1c8b283c1b0841d2bfdaf8b8133985cbaeed0` (informational: the hashes in the manifest, not the commit, are what the CI check compares).
 
 ## What was checked for the label
 
@@ -21,6 +21,30 @@ What the label means, what "verified" never means and how it is earned: [docs/ve
 
 From `ip.yaml`: simulated bit-exact against model.py and zlib in both variants; built into a pinned copy of the BRV32P RV32 core as a custom instruction and run there in simulation (results/64a_hwsw); not run on a board. The entry's own declared status; not traced to requirements and not checked by this record.
 
+## Reuse record
+
+Version 0.2.0, run 2026-12-24. Current: yes. Every test, point and fault passed: yes. Sources digest `521e33c2c69e80f9cd1797aecd6b6ccf73f456735955d15cfcc2e46e44b6665a`.
+
+| Requirement | Text | Shown by |
+|---|---|---|
+| R01 | crc_out is the reflected CRC-32 (polynomial 0xEDB88320) update of crc_in by the four bytes of data_in, least significant byte first, with no inversion | test_variant |
+| R02 | out_valid follows in_valid by the variant's latency (word 1, byte 4, word_reg 2, byte_reg 5 clocks) | test_variant |
+| R03 | a new operation is accepted every II clocks (word 1, byte 4); in_valid while the byte variant is busy is ignored | test_variant |
+| R04 | an IMPL outside the declared set fails | test_guard_rejects_out_of_space |
+| R05 | a reset in the middle of an operation leaves no result behind | no test shows this |
+| R06 | meets a stated clock period on a stated part | no test shows this |
+
+- Tests: 5 passed, not passed: none (`python -m pytest -q ip_lib/crc32_step/tb/test_crc32_step_rtl.py`).
+- Parameter points the re-test passed at: IMPL=word; IMPL=byte; IMPL=word_reg; IMPL=byte_reg. Only these may be reused.
+- Simulator: Icarus Verilog version 12.0 (stable) (); cocotb 2.0.1.
+- Seeds: COCOTB_RANDOM_SEED=1 and the fixed seeds set in the re-test runs (verif/reuse.yaml) and inside the benches.
+- Planted faults: 6 caught of 6 planted; not caught: none.
+- Characterisation: xc7a100tcsg324-1 (speed grade 1, Vivado 2026.1 (build 6511674), ip_lib/crc32_step/char/xc7a100tcsg324-1.json).
+- Repeatability: IMPL=word run twice with seed 1: identical in test names, pass or fail, and simulated end time of each test (not waveforms).
+- Known limits: the inversion of the initial value and of the final result is the caller's; whole 32-bit words only; a frame whose length is not a multiple of four needs other logic; the word variant has an unregistered path from the operands into the XOR network; rst is active high and synchronous.
+- Run again on reuse: crc32_step_cocotb::crc32_step_variant; crc32_step_cocotb::crc32_step_throughput, at the design's parameters.
+- Out of date when: any file under 'files' changes, or the version in ip.yaml changes. A different simulator version is not tracked here: the re-test list runs on every reuse.
+
 ## Limits
 
 - Verified never means interoperability with a device the design talks to unless a board measurement against that device is listed in the record; a design that checks its own output against its own model accepts its own symmetric mistakes.
@@ -33,7 +57,7 @@ From `ip.yaml`: simulated bit-exact against model.py and zlib in both variants; 
 
 ## Hash manifest
 
-Every file this record covers, with its SHA-256 at generation (7 files). `absent` marks a named file that does not exist.
+Every file this record covers, with its SHA-256 at generation (9 files). `absent` marks a named file that does not exist.
 
 | File | SHA-256 |
 |---|---|
@@ -44,6 +68,8 @@ Every file this record covers, with its SHA-256 at generation (7 files). `absent
 | `ip_lib/crc32_step/rtl/crc32_step.sv` | `c0a4109a49c0e2a1f7242ad143ee617d2175c964200fdd75098cfbb19947e587` |
 | `ip_lib/crc32_step/tb/crc32_step_cocotb.py` | `e24534638d24d9539389ced4d0359207487f35d3c5e75d2fc5e916b0b9b8a597` |
 | `ip_lib/crc32_step/tb/test_crc32_step_rtl.py` | `c8d86c67f54bb8959717777e2819bcab2daf0b9f2fd7a615954bc593eaa4418d` |
+| `ip_lib/crc32_step/verif/reuse.yaml` | `ea1a8b67b09a9eb0b2f8394b6efbdbe158d26ad22af6a47c281c632e65f32509` |
+| `ip_lib/crc32_step/verif/reuse_runs.json` | `f53c6290e11a3ba5bb63b0b34643ea9fe505697383aa674c84a233afaa1dbaf7` |
 
 ## Reproduce
 

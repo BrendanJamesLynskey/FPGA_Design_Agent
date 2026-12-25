@@ -1,0 +1,513 @@
+name: t1_elevator_fsm
+title: Four-floor lift controller
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t1_elevator_fsm_top
+clocks:
+- name: CLK100MHZ
+  freq_mhz: 100
+  period_ns: 10
+  note: single system clock, all logic synchronous to it
+reset:
+  name: CPU_RESETN
+  polarity: active_low
+  synchronous: false
+  note: active-low asynchronous button input, synchronised; asserts at once and releases
+    on the clock. Restarts the running design to floor 0, door shut, no calls.
+parameters:
+  FLOOR_CYCLES: 150000000
+  DOOR_CYCLES: 200000000
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 0
+  BUILD_STAMP: 0
+  DESIGN_ID: ELEV
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: clock
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: reset button
+- name: SW
+  direction: input
+  width: 16
+  board_pin_role: slide switches
+  note: only SW[4:1] used as calls; SW[1]=floor 0 ... SW[4]=floor 3
+- name: LED
+  direction: output
+  width: 16
+  board_pin_role: LEDs
+  note: LED[3:0] floor one-hot, LED[7:4] calls, LED[14] moving, LED[15] door open,
+    others 0
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: USB-UART receive into FPGA
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: USB-UART transmit from FPGA
+behaviour:
+  calls:
+  - SW[1] to SW[4] are call buttons for floor 0 to floor 3. A rising edge (after synchronising)
+    on a switch sets PENDING[k] for that floor.
+  - A switch held up gives one call only. It must go down and up again to call again.
+  - A write of 1 to bit k of PENDING over the test shell is also a call for floor
+    k and sets PENDING[k].
+  - A call for the floor where the door is open now is ignored and is not latched
+    into PENDING.
+  - A call for the current floor while the lift is idle with door shut does not move
+    the lift. The door opens at that floor for DOOR_CYCLES clocks.
+  - A call is cleared when the lift stops at that floor and opens the door.
+  - No call has a time limit. A call waits until the lift reaches it.
+  motion:
+  - At reset the lift is at floor 0, door shut, STATE IDLE, no calls, direction up,
+    MOVES 0.
+  - Travel between adjacent floors takes FLOOR_CYCLES clocks, LED[14] lit meanwhile.
+  - On arrival at a floor with an outstanding call the door opens for DOOR_CYCLES
+    clocks, LED[15] lit meanwhile (STATE DOOR).
+  - Direction is kept while there are calls at floors further in that direction. It
+    reverses only when none remain ahead and a call remains behind.
+  - With no outstanding calls the lift stays at its floor with door shut.
+  - MOVES is 16 bits, increments once per completed floor move and wraps.
+  display:
+  - LED[3:0] one-hot floor, LED[7:4] outstanding calls (LED[4] floor 0 ... LED[7]
+    floor 3), LED[14] moving, LED[15] door open.
+  reset:
+  - CPU_RESETN low asserts at once (asynchronous) and its release is synchronised
+    to CLK100MHZ.
+  - Reset sets FLOOR = 0, DIR = up, PENDING = 0, STATE = IDLE, MOVES = 0 and clears
+    the switch edge detector's previous value.
+  shell:
+  - The test shell reads FLOOR, DIR, PENDING, STATE and MOVES, and writes calls through
+    PENDING.
+  - Design ID reads as ELEV.
+  - Offsets 0x05-0x7F read 0. Writes to them and to RO registers are ignored.
+registers:
+  map:
+  - offset: 0
+    name: FLOOR
+    access: RO
+    reset: 0
+    bits: '[1:0] current floor (the floor last reached while moving)'
+  - offset: 1
+    name: DIR
+    access: RO
+    reset: 0
+    bits: '[0] 0 up, 1 down'
+  - offset: 2
+    name: PENDING
+    access: RW
+    reset: 0
+    bits: '[3:0] outstanding calls; a write of 1 to bit k calls floor k'
+  - offset: 3
+    name: STATE
+    access: RO
+    reset: 0
+    bits: '[1:0] 0 IDLE, 1 MOVING, 2 DOOR'
+  - offset: 4
+    name: MOVES
+    access: RO
+    reset: 0
+    bits: '[15:0] floors travelled, wrapping'
+timing:
+  floor_travel: FLOOR_CYCLES clocks of CLK100MHZ per floor (1.5 s at 100 MHz)
+  door_open: DOOR_CYCLES clocks of CLK100MHZ (2 s at 100 MHz)
+  latency:
+    switch_to_call_led: 2 clocks synchroniser plus 1 clock latch
+    reset_assert: outputs reach reset values at once when CPU_RESETN goes low
+    reset_release: release synchronised to CLK100MHZ with 2 flip-flops
+resources_expected:
+  luts: under 600
+  ffs: under 600
+  bram: 0
+  dsp: 0
+assumptions:
+- assumption: Directional rule is the collective rule with floors served in order
+    of travel.
+  reason: Request says keep going in the same direction while calls lie ahead.
+- assumption: Switches are synchronised with two flip-flops and need no debounce.
+  reason: Slide switches do not bounce like buttons, request gives no debounce.
+- assumption: Initial direction is up.
+  reason: Lift is at floor 0, only up is possible.
+- assumption: A floor travelled count increments once per completed floor move.
+  reason: Request says how many floors it has travelled.
+- assumption: A call for the current floor while idle with door shut opens the door
+    for DOOR_CYCLES clocks without moving.
+  reason: Customer answer to the idle-call question; the DOOR state supplies the duration.
+open_questions: []
+requirements:
+- id: REQ-01
+  text: A rising edge on SW[1], SW[2], SW[3] or SW[4] sets PENDING[0], PENDING[1],
+    PENDING[2] or PENDING[3] respectively.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-02
+- id: REQ-02
+  text: A switch held up places exactly one call until it goes down and up again.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-02
+  - CUST-03
+- id: REQ-03
+  text: The lift keeps its direction while an outstanding call exists at a floor further
+    in that direction.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-06
+- id: REQ-04
+  text: The lift reverses direction only when no outstanding call exists ahead and
+    one exists behind.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-06
+- id: REQ-05
+  text: Travel between adjacent floors takes exactly FLOOR_CYCLES clocks.
+  proof:
+  - simulation
+  from:
+  - CUST-04
+  - CUST-15
+- id: REQ-06
+  text: The door stays open exactly DOOR_CYCLES clocks at a floor that was called.
+  proof:
+  - simulation
+  from:
+  - CUST-04
+  - CUST-05
+  - CUST-15
+- id: REQ-07
+  text: After reset the lift is at floor 0 with the door shut.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-07
+  - CUST-11
+- id: REQ-08
+  text: LED[3:0] show the current floor with exactly one LED lit.
+  proof:
+  - simulation
+  - formal
+  - hardware
+  from:
+  - CUST-08
+- id: REQ-09
+  text: LED[15] is lit exactly while the door is open.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-08
+- id: REQ-10
+  text: LED[7:4] show the outstanding calls, LED[4] for floor 0 to LED[7] for floor
+    3.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-08
+  - CUST-09
+- id: REQ-11
+  text: LED[14] is lit exactly while the lift is moving between floors.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-10
+- id: REQ-12
+  text: CPU_RESETN low returns FLOOR, DIR, PENDING, STATE and MOVES to their reset
+    values.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-11
+  - CUST-18
+  - CUST-36
+- id: REQ-13
+  text: The test shell reads FLOOR, DIR, PENDING, STATE and MOVES at offsets 0x00,
+    0x01, 0x02, 0x03 and 0x04 with the access and reset values of the register map.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-12
+  - CUST-13
+  - CUST-16
+- id: REQ-14
+  text: A write of 1 to bit k of PENDING over the test shell places a call for floor
+    k.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-13
+  - CUST-16
+  - CUST-35
+- id: REQ-15
+  text: The design ID reads as ELEV.
+  proof:
+  - simulation
+  - hardware
+  from:
+  - CUST-14
+- id: REQ-16
+  text: The top module is t1_elevator_fsm_top with parameters FLOOR_CYCLES, DOOR_CYCLES,
+    CLKS_PER_BIT, TIMEOUT_CYCLES and BUILD_STAMP.
+  proof:
+  - analysis
+  from:
+  - CUST-15
+  - CUST-21
+- id: REQ-17
+  text: The floors travelled count increases by 1 for each completed move between
+    adjacent floors.
+  proof:
+  - simulation
+  from:
+  - CUST-12
+  - CUST-13
+- id: REQ-18
+  text: CPU_RESETN is an active-low asynchronous input whose assertion takes effect
+    at once.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-17
+  - CUST-37
+- id: REQ-19
+  text: The release of CPU_RESETN is synchronised to CLK100MHZ.
+  proof:
+  - simulation
+  - analysis
+  from:
+  - CUST-17
+  - CUST-37
+- id: REQ-20
+  text: Reset sets MOVES to 0.
+  proof:
+  - simulation
+  from:
+  - CUST-20
+  - CUST-18
+- id: REQ-21
+  text: Reset clears the previous value of the switch edge detector.
+  proof:
+  - simulation
+  from:
+  - CUST-38
+- id: REQ-22
+  text: The default FLOOR_CYCLES is 150000000.
+  proof:
+  - analysis
+  from:
+  - CUST-24
+- id: REQ-23
+  text: The default DOOR_CYCLES is 200000000.
+  proof:
+  - analysis
+  from:
+  - CUST-25
+- id: REQ-24
+  text: A call for the current floor while the lift is idle with door shut opens the
+    door at that floor without moving.
+  proof:
+  - simulation
+  from:
+  - CUST-29
+- id: REQ-25
+  text: In that case the door stays open for DOOR_CYCLES clocks in STATE DOOR.
+  proof:
+  - simulation
+  from:
+  - CUST-29
+  - CUST-30
+- id: REQ-26
+  text: A call for the floor where the door is open is ignored and PENDING does not
+    change.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-31
+  - CUST-35
+- id: REQ-27
+  text: MOVES is 16 bits wide.
+  proof:
+  - simulation
+  from:
+  - CUST-32
+- id: REQ-28
+  text: MOVES wraps from 65535 to 0 on the next completed floor move.
+  proof:
+  - simulation
+  - formal
+  from:
+  - CUST-32
+- id: REQ-29
+  text: A switch-edge call for floor k sets PENDING[k].
+  proof:
+  - simulation
+  from:
+  - CUST-35
+- id: REQ-30
+  text: A shell write of 1 to bit k of PENDING sets PENDING[k].
+  proof:
+  - simulation
+  from:
+  - CUST-35
+resolved_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register) for the test shell?
+  answer: 'FLOOR: offset 0x00, RO, reset 0: [1:0] current floor (the floor last reached
+    while moving)
+
+    DIR: offset 0x01, RO, reset 0: [0] 0 up, 1 down
+
+    PENDING: offset 0x02, RW, reset 0: [3:0] outstanding calls; a write of 1 to bit
+    k calls floor k
+
+    STATE: offset 0x03, RO, reset 0: [1:0] 0 IDLE, 1 MOVING, 2 DOOR
+
+    MOVES: offset 0x04, RO, reset 0: [15:0] floors travelled, wrapping
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x05-0x7F read 0; writes to them and to RO registers are ignored'
+  status: answered
+  by: oracle
+  default_reason: The request names values to read and place but gives no offsets.
+  risk: high
+- question: What is the reset behaviour details, is CPU_RESETN synchronous?
+  answer: 'Not synchronous: CPU_RESETN is an active-low asynchronous button, synchronised,
+    and it asserts at once and releases on the clock. The reset clears FLOOR to 0,
+    DIR to up, PENDING to 0, STATE to IDLE and MOVES to 0. The proposed default is
+    wrong on two points: the reset is asynchronous (synchronised on release), and
+    the spec does not say whether MOVES is cleared by it only as listed. The listed
+    effect does include MOVES = 0, so the travelled count is cleared.'
+  status: answered
+  by: oracle
+  default_reason: Request only says it resets everything.
+  risk: high
+- question: Are the top module name and file names as given?
+  answer: 'The top module is t1_elevator_fsm_top (top: t1_elevator_fsm_top). The specification
+    does not say anything about the names of the source files under rtl/ or how they
+    are named after modules, so the proposed default''s file-naming part is not specified.'
+  status: answered
+  by: oracle
+  default_reason: Only the top name is given.
+  risk: low
+- question: What are the default values of FLOOR_CYCLES and DOOR_CYCLES?
+  answer: No. The spec gives FLOOR_CYCLES = 150000000 (1.5 s a floor at 100 MHz),
+    not 100000000. DOOR_CYCLES = 200000000 (2 s) matches the proposal. The spec says
+    the bench shrinks these time constants, but it does not name a simulation override
+    value.
+  status: answered
+  by: oracle
+  default_reason: Request says fixed times but gives no numbers.
+  risk: medium
+- question: What does a call for the current floor do while the lift is idle with
+    door shut?
+  answer: Yes. The lift does not move. The door opens at the current floor and stays
+    open for DOOR_CYCLES clocks. This is an assumption in the spec, and the DOOR state
+    supplies the DOOR_CYCLES duration.
+  status: answered
+  by: oracle
+  default_reason: Request is silent.
+  risk: medium
+- question: What happens to a call placed for the floor where the door is already
+    open?
+  answer: A call for the floor where the door is open now is ignored; it is not latched
+    into PENDING.
+  status: answered
+  by: oracle
+  default_reason: Request is silent.
+  risk: high
+- question: Is there a limit on the floors travelled count width?
+  answer: MOVES is 16 bits wide and wraps ("[15:0] floors travelled, wrapping"). The
+    spec does not define a 32-bit limit or 2^32 wrap, so the proposed default is not
+    supported.
+  status: answered
+  by: oracle
+  default_reason: Request gives no greatest count.
+  risk: high
+- question: Is there a limit on how long a call may wait?
+  answer: No limit, a call waits until the lift reaches it.
+  status: defaulted
+  by: oracle
+  default_reason: Request gives no longest wait.
+  risk: high
+- question: Do shell-placed calls and the call switches combine?
+  answer: Yes. Both the switch-edge calls and shell PENDING writes are calls, and
+    each call sets PENDING[k] (the call for the open-door floor is ignored).
+  status: answered
+  by: oracle
+  default_reason: Request says calls can be placed over the shell as well.
+  risk: medium
+- question: This design has no reset input. Is every reset a reconfiguration of the
+    FPGA (the device is reprogrammed, so every register starts from its initial value),
+    or does something restart the running design (then it needs a reset input)?
+  answer: Neither proposed model is the spec's. Reset is a restart of the running
+    design through the CPU_RESETN button, an active-low asynchronous input. It sets
+    FLOOR = 0, DIR = up, PENDING = 0, STATE = IDLE, MOVES = 0 and clears the switch
+    edge detector's previous value. The spec does not describe reprogramming as a
+    reset, and the design does have a reset input (CPU_RESETN, pin C12).
+  status: answered
+  by: oracle
+  default_reason: 'With no reset input, a register can start only from its initial
+    value, which the FPGA loads at configuration (owner, 2026-11-26: particularly
+    useful for designs whose every reset reprograms the device). A design that must
+    restart while running needs a reset input and resets its control state; the two
+    models are checked by different rules (STD-INIT-02).'
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

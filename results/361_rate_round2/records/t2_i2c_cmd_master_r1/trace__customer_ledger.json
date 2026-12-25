@@ -1,0 +1,155 @@
+{
+ "schema": "fpga-design-agent/customer-ledger/v1",
+ "entries": [
+  {
+   "id": "CUST-01",
+   "text": "I want to talk to the Nexys A7-100T's on-board I2C bus (the ADT7420 temperature sensor's TMP_SCL / TMP_SDA) from a script, one bus operation at a time, so I can try any register sequence without rebuilding the FPGA.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-02",
+   "text": "Four commands I can issue over the test shell: START, WRITE a byte, READ a byte, STOP. A START while I already",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-03",
+   "text": "have the bus must come out as a repeated START.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-04",
+   "text": "A WRITE records whether the slave acknowledged.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-05",
+   "text": "A READ is told whether to answer ACK (more to come) or NACK (last byte).",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-06",
+   "text": "Status shows busy and whether the last written byte was NACKed; the last byte read is in a register.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-07",
+   "text": "The lines are open drain with the board's pull-ups: never drive them high. Slaves may stretch the clock and the",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-08",
+   "text": "master must wait for them.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-09",
+   "text": "SCL speed: set by a parameter giving a quarter of the SCL period in clocks (equal high and low halves); on the",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-10",
+   "text": "board I'd like 100 kHz.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-11",
+   "text": "Design ID \"I2CM\".",
+   "source": "request",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-12",
+   "text": "Test hooks: top module `t2_i2c_cmd_master_top`, ports named as in the board's master XDC (`TMP_SCL`, `TMP_SDA`, the USB-UART pins, `CLK100MHZ`, `CPU_RESETN`), the test shell's `CLKS_PER_BIT`, `TIMEOUT_CYCLES` and `BUILD_STAMP` parameters, plus `QUARTER` (a quarter of the SCL period, in clocks) as top-level parameters.",
+   "source": "request",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-13",
+   "text": "CMD: offset 0x00, WO, reset 0: [2:0] OP (1 START, 2 WRITE, 3 READ, 4 STOP), [15:8] WRITE data, [16] READ answers NACK; reads return 0 STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] NACK (last WRITE not acknowledged), [2] OWNED (between START and STOP); [31:3] 0 RXDATA: offset 0x02, RO, reset 0: [7:0] the byte of the last READ; [31:8] 0 INFO: offset 0x03, RO, reset None: [15:0] QUARTER; [31:16] 0 shell: shell/PROTOCOL.md (version 1.0) unmapped: offsets 0x04-0x7F read 0; writes to them and to RO registers are ignored",
+   "source": "answer q1",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-14",
+   "text": "CPU_RESETN is active low.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-15",
+   "text": "The reset is asynchronous in assertion: it takes effect at once, and it is synchronised on release, so it releases on the clock.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-16",
+   "text": "It returns registers to their reset values, releases both bus lines, and leaves the bus not owned.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-17",
+   "text": "The spec does not describe the reset as synchronous, so the proposed default's 'synchronous' is not supported.",
+   "source": "answer q2",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-18",
+   "text": "STATUS resets to 0, as the register map states.",
+   "source": "answer q2",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-19",
+   "text": "CMD encoding per the spec: OP = CMD[2:0] with 1 START, 2 WRITE, 3 READ, 4 STOP (so 0 and other OP values are ignored); WRITE data is CMD[15:8]; CMD[16] = 1 makes READ answer NACK, 0 answers ACK.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-20",
+   "text": "The proposed default (0-based OP codes, ACK bit at 2) does not match.",
+   "source": "answer q3",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-21",
+   "text": "The spec names the top module t2_i2c_cmd_master_top but gives no RTL file names or paths, so the file question is not specified.",
+   "source": "answer q3",
+   "kind": "context"
+  },
+  {
+   "id": "CUST-22",
+   "text": "It is ignored.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-23",
+   "text": "The spec says a CMD write while BUSY = 1 produces no bus activity and no register change.",
+   "source": "answer q5",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-24",
+   "text": "Ignored.",
+   "source": "answer q6",
+   "kind": "requirement"
+  },
+  {
+   "id": "CUST-25",
+   "text": "A WRITE (or READ or STOP) issued while the bus is not owned produces no bus activity and no register change, so the proposed default is wrong.",
+   "source": "answer q6",
+   "kind": "requirement"
+  }
+ ]
+}

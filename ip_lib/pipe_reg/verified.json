@@ -52,7 +52,7 @@
   "status": "simulated clock by clock against a Python model with an AXI4-Stream rule monitor (cocotb, Icarus Verilog 12) at 5 modes and several depths; data and AXI4-Stream rules proved by k-induction at W = 4 (SymbiYosys); 15 of 15 seeded faults caught by simulation; not built with Vivado yet (queued); not run on a board"
  },
  "definition": "docs/verified.md",
- "git_commit": "79143bab402a05227b955b3ef5faf11026dae739",
+ "git_commit": "cac1c8b283c1b0841d2bfdaf8b8133985cbaeed0",
  "kind": "ip_lib",
  "label": "not assessed: no requirements recorded (no verif/testplan.yaml), so nothing here is traced to a requirement",
  "label_kind": "not_assessed",
@@ -75,7 +75,9 @@
   "ip_lib/pipe_reg/tb/pipe_reg_axis_tb.sv": "cc18087a2082aa178c6626c94bfbc47315de44c79c1b29e3d43881e40ace671f",
   "ip_lib/pipe_reg/tb/pipe_reg_cocotb.py": "f588892dc0c787389c77a6f66881596e3cf415b0bbf23d375406728700b7be8e",
   "ip_lib/pipe_reg/tb/test_pipe_reg_formal.py": "f7efc67798831a5c4c3d410c90a370e1d38e36217c4ccabb1d73e180113d0677",
-  "ip_lib/pipe_reg/tb/test_pipe_reg_rtl.py": "d0aa378c8cab232dc7f55e2443b2ded1af9595da7bafad3775441aabbd88cce9"
+  "ip_lib/pipe_reg/tb/test_pipe_reg_rtl.py": "d0aa378c8cab232dc7f55e2443b2ded1af9595da7bafad3775441aabbd88cce9",
+  "ip_lib/pipe_reg/verif/reuse.yaml": "e718fd6691b1e4f6b6dfa4eddd0b81b00294ae5c635511cdb51bb57e3f5710e5",
+  "ip_lib/pipe_reg/verif/reuse_runs.json": "76cf27c2e4fd85f1e7d9695d427963f5471ce90441ec1f4f766fccefa7d917d5"
  },
  "name": "pipe_reg",
  "path": "ip_lib/pipe_reg",
@@ -86,5 +88,289 @@
   }
  ],
  "requirements": [],
+ "reuse": {
+  "all_passed": true,
+  "changed_since": "none",
+  "characterisation": "not recorded",
+  "current": true,
+  "date": "2026-12-24",
+  "faults": {
+   "caught": 15,
+   "not_caught": "none",
+   "planted": 15
+  },
+  "files": {
+   "axi_tx/rtl/axis_rules.sv": "e3e7974734f0560b8a40eba4a9e383b0b61ef3f5e90e196995295f77280c313f",
+   "ip_lib/pipe_reg/faults.yaml": "fe4d499dcd21247bc9fb4cc82f06eddf88a338349c2be143afc586a360f751bf",
+   "ip_lib/pipe_reg/ip.yaml": "b431a4985c1b07b5fb8daabd7f93beca8f5f25ecdc22c9c468794d1d5bc4c204",
+   "ip_lib/pipe_reg/model.py": "8a07a3251e87d985c103af88d3086dbcf41f6dafb3221e64ded5327a702ff79e",
+   "ip_lib/pipe_reg/rtl/pipe_reg.sv": "3ade040146b2a35a6bfa27c2457662833f48daad221a898451c7dad5f6536406",
+   "ip_lib/pipe_reg/rtl/pipe_reg_slice.sv": "afd101a1f26cbf03baa878ea43baf43290f46e85ef97a5d981a188dc1573a806",
+   "ip_lib/pipe_reg/tb/axis_sva.sv": "6824f7c808f6cd2ad906e158d9eb3311b58a96c6161fc8cf958bf8c1c2e4ab7e",
+   "ip_lib/pipe_reg/tb/pipe_reg_axis_tb.sv": "cc18087a2082aa178c6626c94bfbc47315de44c79c1b29e3d43881e40ace671f",
+   "ip_lib/pipe_reg/tb/pipe_reg_cocotb.py": "f588892dc0c787389c77a6f66881596e3cf415b0bbf23d375406728700b7be8e",
+   "ip_lib/pipe_reg/tb/test_pipe_reg_formal.py": "f7efc67798831a5c4c3d410c90a370e1d38e36217c4ccabb1d73e180113d0677",
+   "ip_lib/pipe_reg/tb/test_pipe_reg_rtl.py": "d0aa378c8cab232dc7f55e2443b2ded1af9595da7bafad3775441aabbd88cce9",
+   "ip_lib/pipe_reg/verif/reuse.yaml": "e718fd6691b1e4f6b6dfa4eddd0b81b00294ae5c635511cdb51bb57e3f5710e5"
+  },
+  "known_limits": [
+   "the formal proofs (k-induction at W = 4) are not part of this record's runs; they run in CI (test_pipe_reg_formal.py)",
+   "not built with Vivado at these points; no timing or resource figure; not run on a board",
+   "one clock domain; tlast is carried, not interpreted",
+   "aresetn is active low and synchronous"
+  ],
+  "out_of_date_when": "any file under 'files' changes, or the version in ip.yaml changes. A different simulator version is not tracked here: the re-test list runs on every reuse.",
+  "parameters_tested": [
+   {
+    "MODE": 1,
+    "N": 1,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 0,
+    "TUSER_W": 0,
+    "W": 8
+   },
+   {
+    "MODE": 1,
+    "N": 2,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 0,
+    "TUSER_W": 0,
+    "W": 8
+   },
+   {
+    "MODE": 1,
+    "N": 1,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 0,
+    "TUSER_W": 0,
+    "W": 16
+   },
+   {
+    "MODE": 1,
+    "N": 2,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 0,
+    "TUSER_W": 0,
+    "W": 16
+   },
+   {
+    "MODE": 1,
+    "N": 1,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 0,
+    "TUSER_W": 0,
+    "W": 32
+   },
+   {
+    "MODE": 1,
+    "N": 2,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 0,
+    "TUSER_W": 0,
+    "W": 32
+   },
+   {
+    "MODE": 1,
+    "N": 1,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 0,
+    "TUSER_W": 0,
+    "W": 64
+   },
+   {
+    "MODE": 1,
+    "N": 2,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 0,
+    "TUSER_W": 0,
+    "W": 64
+   },
+   {
+    "MODE": 0,
+    "N": 1,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 0,
+    "TUSER_W": 0,
+    "W": 8
+   },
+   {
+    "MODE": 0,
+    "N": 1,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 0,
+    "TUSER_W": 0,
+    "W": 32
+   },
+   {
+    "MODE": 2,
+    "N": 1,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 0,
+    "TUSER_W": 0,
+    "W": 8
+   },
+   {
+    "MODE": 2,
+    "N": 1,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 0,
+    "TUSER_W": 0,
+    "W": 32
+   },
+   {
+    "MODE": 4,
+    "N": 1,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 0,
+    "TUSER_W": 0,
+    "W": 8
+   },
+   {
+    "MODE": 4,
+    "N": 1,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 0,
+    "TUSER_W": 0,
+    "W": 32
+   },
+   {
+    "MODE": 1,
+    "N": 1,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 1,
+    "TUSER_W": 0,
+    "W": 8
+   },
+   {
+    "MODE": 1,
+    "N": 1,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 1,
+    "TUSER_W": 0,
+    "W": 16
+   },
+   {
+    "MODE": 1,
+    "N": 1,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 1,
+    "TUSER_W": 0,
+    "W": 32
+   },
+   {
+    "MODE": 1,
+    "N": 1,
+    "TKEEP_EN": 1,
+    "TLAST_EN": 1,
+    "TUSER_W": 0,
+    "W": 32
+   }
+  ],
+  "repeatability": {
+   "compared": "test names, pass or fail, and simulated end time of each test (not waveforms)",
+   "identical": true,
+   "parameters": {
+    "MODE": 1,
+    "N": 1,
+    "TKEEP_EN": 0,
+    "TLAST_EN": 0,
+    "TUSER_W": 0,
+    "W": 8
+   },
+   "seed": 1
+  },
+  "requirements": [
+   {
+    "id": "R01",
+    "shown_by": [
+     "test_random_traffic"
+    ],
+    "text": "No beat is lost, repeated or reordered by any mode at any N (reset clears the chain, back-pressure never loses a beat)."
+   },
+   {
+    "id": "R02",
+    "shown_by": [
+     "test_measure_declared"
+    ],
+    "text": "Latency is N clocks (0 for N = 0), counted from the accepting edge into an empty chain."
+   },
+   {
+    "id": "R03",
+    "shown_by": [
+     "test_measure_declared"
+    ],
+    "text": "Throughput is one beat per clock, except one per two clocks in mode HALF."
+   },
+   {
+    "id": "R04",
+    "shown_by": [
+     "test_measure_declared"
+    ],
+    "text": "The chain holds N beats (2N in SKID and FULL) when the sink stops."
+   },
+   {
+    "id": "R05",
+    "shown_by": [
+     "test_measure_declared",
+     "test_random_traffic"
+    ],
+    "text": "The ready response is 0 clocks in FWD and COMB, N in SKID, FULL and HALF; s_axis_tready is a flop in SKID, FULL and HALF."
+   },
+   {
+    "id": "R06",
+    "shown_by": [
+     "test_random_traffic"
+    ],
+    "text": "AXI4-Stream rules: a beat offered and not taken stays offered unchanged; tvalid is low in reset and at the first edge after it; tvalid does not depend on tready."
+   },
+   {
+    "id": "R07",
+    "shown_by": [
+     "test_random_traffic"
+    ],
+    "text": "A reset in mid-traffic clears the chain and no beat that was in it leaves afterwards."
+   },
+   {
+    "id": "R08",
+    "shown_by": [
+     "test_random_traffic"
+    ],
+    "text": "tlast, tkeep and tuser (when enabled) travel with their beat; a sideband that is off is not carried."
+   },
+   {
+    "id": "R09",
+    "shown_by": [
+     "test_guards"
+    ],
+    "text": "Parameters outside the declared space fail at elaboration."
+   },
+   {
+    "id": "R10",
+    "shown_by": [
+     "test_random_traffic"
+    ],
+    "text": "A sink that waits for valid before ready still receives a beat (no deadlock in FWD)."
+   }
+  ],
+  "retest_on_reuse": [
+   "pipe_reg_cocotb::random_traffic"
+  ],
+  "rtl": {
+   "ip_lib/pipe_reg/rtl/pipe_reg.sv": "3ade040146b2a35a6bfa27c2457662833f48daad221a898451c7dad5f6536406",
+   "ip_lib/pipe_reg/rtl/pipe_reg_slice.sv": "afd101a1f26cbf03baa878ea43baf43290f46e85ef97a5d981a188dc1573a806"
+  },
+  "seeds": "COCOTB_RANDOM_SEED=1 and the fixed seeds set in the re-test runs (verif/reuse.yaml) and inside the benches",
+  "simulator": {
+   "cocotb": "2.0.1",
+   "icarus": "Icarus Verilog version 12.0 (stable) ()"
+  },
+  "source_digest": "c9d85ba82598c0a6701727c3fcd7b150cc70c623b68fd8173b22327894fa615f",
+  "tests_run": {
+   "cmd": "python -m pytest -q ip_lib/pipe_reg/tb/test_pipe_reg_rtl.py",
+   "not_passed": "none",
+   "passed": 73
+  },
+  "version": "0.1.0"
+ },
  "schema": "fda-verified/1"
 }

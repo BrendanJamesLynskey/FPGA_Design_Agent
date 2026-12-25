@@ -1,0 +1,1068 @@
+{
+  "design": "t1_debounce_bank_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "bench_debounce"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "26/26",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1,
+            2,
+            3
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "constrained_random_test_ran": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "assertions_bound_zero_failures": {
+          "value": [
+            "A_led_clear_after_reset"
+          ],
+          "threshold": "bound in the run; no failure",
+          "pass": true
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 3,
+          "threshold": ">=3",
+          "pass": true
+        },
+        "all_seeds_pass": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [
+            "C_led_all_high",
+            "C_led_btnc",
+            "C_led_nonzero",
+            "C_led_sw15"
+          ],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 95,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 80,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet"
+        },
+        "cdc_structure_clean": {
+          "value": "no unsafe crossing",
+          "threshold": "no unsafe crossing",
+          "pass": true
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      },
+      "pass": false
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-05:hardware=pending",
+            "REQ-10:hardware=pending",
+            "REQ-11:hardware=pending",
+            "REQ-12:hardware=pending",
+            "REQ-18:hardware=pending",
+            "REQ-19:hardware=pending",
+            "REQ-31:hardware=pending",
+            "REQ-13:hardware=pending",
+            "REQ-23:hardware=pending",
+            "REQ-30:hardware=pending"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "Input 0 is BTNC.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_input_mapping",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "Input 0 is BTNC.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "Input k is SW[k] for k from 1 to 15.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_input_mapping",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "Input k is SW[k] for k from 1 to 15.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "Each input has its own synchroniser and its own debounce counter.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_bounce_and_isolation",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "The clean level of an input changes only after the synchronised input has differed from it for DEBOUNCE_CYCLES consecutive clocks.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_debounce_boundary",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "The clean level of an input changes only after the synchronised input has differed from it for DEBOUNCE_CYCLES consecutive clocks.",
+      "method": "formal",
+      "artefact": "bench_debounce.test_debounce_boundary",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the debounce boundary is checked cycle by cycle against the model over pulse widths 1 to DEBOUNCE_CYCLES+3.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "A pulse on one input shorter than DEBOUNCE_CYCLES clocks leaves its clean level unchanged.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_debounce_boundary",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "A pulse on one input shorter than DEBOUNCE_CYCLES clocks leaves its clean level unchanged.",
+      "method": "formal",
+      "artefact": "bench_debounce.test_bounce_and_isolation",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so short pulses and bounce patterns are simulated against the model on every input.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "A pulse on one input leaves the clean level of every other input unchanged.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_bounce_and_isolation",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "A pulse on one input leaves the clean level of every other input unchanged.",
+      "method": "formal",
+      "artefact": "bench_debounce.test_bounce_and_isolation",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so isolation is checked by pulsing each input over every background pattern and watching all other LEDs.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "LED[k] equals the clean level of input k for k from 0 to 15.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_input_mapping",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "LED[k] equals the clean level of input k for k from 0 to 15.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "Each input's change counter increments by 1 on every change of its clean level.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_edges_and_counts",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "An edge flag is set when a clean-level edge of a kind selected for that input occurs.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_edges_and_counts",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "An edge flag is set when a clean-level edge of a kind selected for that input occurs.",
+      "method": "formal",
+      "artefact": "bench_debounce.test_edges_and_counts",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so edge-flag setting is checked by directed and constrained-random simulation against the model.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "Writing a 1 to a bit of EDGES clears that flag.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_edges_and_counts",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "Writing a 1 to a bit of EDGES clears that flag.",
+      "method": "formal",
+      "artefact": "bench_debounce.test_edges_and_counts",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so write-1-to-clear is checked in directed and random simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "Writing a 0 to a bit of EDGES leaves that flag unchanged.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_edges_and_counts",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "Writing a 0 to a bit of EDGES leaves that flag unchanged.",
+      "method": "formal",
+      "artefact": "bench_debounce.test_edges_and_counts",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so write-0-leaves is checked in directed and random simulation.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "Each input has a rising-edge select bit RISE_EN[k] and a falling-edge select bit FALL_EN[k], with both set meaning both edges.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_edges_and_counts",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "CPU_RESETN low resets all registers, counters, flags and synchronisers.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "CPU_RESETN low resets all registers, counters, flags and synchronisers.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "The LEVEL, COUNT0..COUNT3 and EDGES registers are readable over the test shell at 115200 baud.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_reset_values_and_design_id",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "The LEVEL, COUNT0..COUNT3 and EDGES registers are readable over the test shell at 115200 baud.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The edge flags are clearable over the test shell by writing 1s to EDGES.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_edges_and_counts",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "The edge flags are clearable over the test shell by writing 1s to EDGES.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "The counts are clearable over the test shell by writing COUNT0..COUNT3.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_edges_and_counts",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "The counts are clearable over the test shell by writing COUNT0..COUNT3.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "RISE_EN is writable over the test shell.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_edges_and_counts",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "RISE_EN is writable over the test shell.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "FALL_EN is writable over the test shell.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_edges_and_counts",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "FALL_EN is writable over the test shell.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "The DESIGN_ID register reads the ASCII value DBNK (0x44424E4B).",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_reset_values_and_design_id",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "The DESIGN_ID register reads the ASCII value DBNK (0x44424E4B).",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "The top module is named t1_debounce_bank_top.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "The top module has the parameters CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP and DEBOUNCE_CYCLES.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "The register map is LEVEL 0x00 RO, EDGES 0x01 RW, RISE_EN 0x02 RW, FALL_EN 0x03 RW, COUNT0 0x04 RW, COUNT1 0x05 RW, COUNT2 0x06 RW, COUNT3 0x07 RW.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_unmapped_and_readonly",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "Offsets 0x08 to 0x7F read 0.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_unmapped_and_readonly",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "Writes to offsets 0x08 to 0x7F are ignored.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_unmapped_and_readonly",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "Writes to LEVEL are ignored.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_unmapped_and_readonly",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "After reset the clean levels are 0.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_reset_values_and_design_id",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "After reset the clean levels are 0.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "After reset EDGES is 0, every count is 0, RISE_EN is 0xFFFF, FALL_EN is 0x0000.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_reset_values_and_design_id",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "The default value of DEBOUNCE_CYCLES is 2000000 (20 ms at 100 MHz).",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "The default value of DEBOUNCE_CYCLES is 2000000 (20 ms at 100 MHz).",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_default_parameters",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "A write to COUNT0..COUNT3 leaves EDGES unchanged.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_edges_and_counts",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "Any write to COUNT0, COUNT1, COUNT2 or COUNT3 sets the four COUNT[k] fields of that register to 0.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_edges_and_counts",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "COUNT[k] is 8 bits wide.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_count_wrap",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "COUNT[k] is 8 bits wide.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pass",
+      "detail": "gate post_synth:post_synth_resources_in_range = True"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "COUNT[k] wraps to 0 after 255.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_count_wrap",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-34",
+      "text": "COUNT[k] wraps to 0 after 255.",
+      "method": "formal",
+      "artefact": "bench_debounce.test_count_wrap",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the wrap at 255 is simulated by 257 changes of every input.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "When a set event and a clear write of EDGES[k] fall on the same clock, EDGES[k] is 1 afterwards.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_same_clock_set_wins",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "When a set event and a clear write of EDGES[k] fall on the same clock, EDGES[k] is 1 afterwards.",
+      "method": "formal",
+      "artefact": "bench_debounce.test_same_clock_set_wins",
+      "result": "pass",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed, so the set-versus-clear race is swept in simulation across the clear write.): passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "CPU_RESETN is an active-low asynchronous input with synchronised release that resets the running design.",
+      "method": "simulation",
+      "artefact": "bench_debounce.test_reset_behaviour",
+      "result": "pass",
+      "detail": "passed on 3 seed(s)"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "CPU_RESETN is an active-low asynchronous input with synchronised release that resets the running design.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.inputs[0]"
+        ],
+        "tests": [
+          "bench_debounce.test_input_mapping"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [
+          "behaviour.inputs[0]"
+        ],
+        "tests": [
+          "bench_debounce.test_input_mapping"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.inputs[1]",
+          "behaviour.debounce[2]"
+        ],
+        "tests": [
+          "bench_debounce.test_input_mapping",
+          "bench_debounce.test_bounce_and_isolation",
+          "bench_debounce.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.debounce[0]",
+          "timing.latency.clean_change"
+        ],
+        "tests": [
+          "bench_debounce.test_debounce_boundary",
+          "bench_debounce.test_bounce_and_isolation",
+          "bench_debounce.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.debounce[1]"
+        ],
+        "tests": [
+          "bench_debounce.test_debounce_boundary",
+          "bench_debounce.test_bounce_and_isolation",
+          "bench_debounce.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [
+          "behaviour.debounce[2]"
+        ],
+        "tests": [
+          "bench_debounce.test_bounce_and_isolation",
+          "bench_debounce.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.outputs[0]",
+          "timing.latency.led"
+        ],
+        "tests": [
+          "bench_debounce.test_input_mapping",
+          "bench_debounce.test_debounce_boundary",
+          "bench_debounce.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.counting[0]"
+        ],
+        "tests": [
+          "bench_debounce.test_edges_and_counts",
+          "bench_debounce.test_count_wrap",
+          "bench_debounce.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [
+          "behaviour.counting[0]"
+        ],
+        "tests": [
+          "bench_debounce.test_count_wrap",
+          "bench_debounce.test_default_parameters"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-34",
+        "spec": [
+          "behaviour.counting[0]"
+        ],
+        "tests": [
+          "bench_debounce.test_count_wrap"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [
+          "behaviour.counting[1]"
+        ],
+        "tests": [
+          "bench_debounce.test_edges_and_counts",
+          "bench_debounce.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [
+          "behaviour.counting[1]",
+          "registers.map.COUNT0",
+          "registers.map.COUNT1",
+          "registers.map.COUNT2",
+          "registers.map.COUNT3"
+        ],
+        "tests": [
+          "bench_debounce.test_edges_and_counts",
+          "bench_debounce.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "behaviour.host[0]"
+        ],
+        "tests": [
+          "bench_debounce.test_edges_and_counts"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.edge_flags[0]"
+        ],
+        "tests": [
+          "bench_debounce.test_edges_and_counts",
+          "bench_debounce.test_same_clock_set_wins",
+          "bench_debounce.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.edge_flags[0]",
+          "registers.map.RISE_EN",
+          "registers.map.FALL_EN"
+        ],
+        "tests": [
+          "bench_debounce.test_edges_and_counts",
+          "bench_debounce.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.edge_flags[1]",
+          "registers.map.EDGES"
+        ],
+        "tests": [
+          "bench_debounce.test_edges_and_counts",
+          "bench_debounce.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "behaviour.edge_flags[1]"
+        ],
+        "tests": [
+          "bench_debounce.test_edges_and_counts",
+          "bench_debounce.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [
+          "behaviour.edge_flags[1]"
+        ],
+        "tests": [
+          "bench_debounce.test_same_clock_set_wins"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.reset[0]"
+        ],
+        "tests": [
+          "bench_debounce.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "bench_debounce.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.reset[0]"
+        ],
+        "tests": [
+          "bench_debounce.test_reset_values_and_design_id",
+          "bench_debounce.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [
+          "behaviour.reset[0]"
+        ],
+        "tests": [
+          "bench_debounce.test_reset_values_and_design_id",
+          "bench_debounce.test_reset_behaviour"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.host[0]"
+        ],
+        "tests": [
+          "bench_debounce.test_reset_values_and_design_id",
+          "bench_debounce.test_input_mapping",
+          "bench_debounce.test_count_wrap"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "behaviour.host[0]"
+        ],
+        "tests": [
+          "bench_debounce.test_edges_and_counts"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "behaviour.host[0]"
+        ],
+        "tests": [
+          "bench_debounce.test_edges_and_counts",
+          "bench_debounce.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [
+          "behaviour.host[0]"
+        ],
+        "tests": [
+          "bench_debounce.test_edges_and_counts",
+          "bench_debounce.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "behaviour.host[2]"
+        ],
+        "tests": [
+          "bench_debounce.test_reset_values_and_design_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [],
+        "tests": [
+          "bench_debounce.test_default_parameters"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [],
+        "tests": [
+          "bench_debounce.test_default_parameters"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "registers.map.LEVEL",
+          "registers.map.EDGES",
+          "registers.map.RISE_EN",
+          "registers.map.FALL_EN"
+        ],
+        "tests": [
+          "bench_debounce.test_reset_values_and_design_id",
+          "bench_debounce.test_edges_and_counts",
+          "bench_debounce.test_unmapped_and_readonly"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [
+          "behaviour.host[1]",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "bench_debounce.test_unmapped_and_readonly"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [
+          "behaviour.host[1]",
+          "registers.unmapped"
+        ],
+        "tests": [
+          "bench_debounce.test_unmapped_and_readonly"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-33",
+        "spec": [
+          "behaviour.host[1]"
+        ],
+        "tests": [
+          "bench_debounce.test_unmapped_and_readonly"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [],
+        "tests": [
+          "bench_debounce.test_default_parameters"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V2",
+  "first_failed": "V3"
+}

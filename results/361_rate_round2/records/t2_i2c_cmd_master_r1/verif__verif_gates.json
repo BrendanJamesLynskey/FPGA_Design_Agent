@@ -1,0 +1,973 @@
+{
+  "design": "t2_i2c_cmd_master_r1",
+  "stages": {
+    "V0": {
+      "checks": {
+        "testplan_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "model_present": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        },
+        "bench_modules_present": {
+          "value": [
+            "i2c_bench"
+          ],
+          "threshold": "all files exist",
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V1": {
+      "checks": {
+        "requirements_have_proof_method": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_methods_discharged": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "proof_references_resolve": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "spec_items_traced": {
+          "value": "27/27",
+          "threshold": "all",
+          "pass": true
+        },
+        "untraced_items": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unknown_spec_refs": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "requirements_without_a_check": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "unresolved_references": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "bench_uses_blind_model": {
+          "value": true,
+          "threshold": true,
+          "pass": true
+        }
+      },
+      "pass": true
+    },
+    "V2": {
+      "checks": {
+        "seeds_run": {
+          "value": [
+            1
+          ],
+          "threshold": ">=1",
+          "pass": true
+        },
+        "planned_tests_missing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "failing_tests": {
+          "value": [
+            "seed1:i2c_bench.test_busy_and_busy_writes",
+            "seed1:i2c_bench.test_clock_stretch",
+            "seed1:i2c_bench.test_ignored_commands",
+            "seed1:i2c_bench.test_open_drain",
+            "seed1:i2c_bench.test_random_traffic",
+            "seed1:i2c_bench.test_read_ack_nack",
+            "seed1:i2c_bench.test_register_map",
+            "seed1:i2c_bench.test_reset_async",
+            "seed1:i2c_bench.test_scl_timing",
+            "seed1:i2c_bench.test_start_stop_ops",
+            "seed1:i2c_bench.test_write_ack_nack"
+          ],
+          "threshold": [],
+          "pass": false
+        },
+        "constrained_random_test_ran": {
+          "value": false,
+          "threshold": true,
+          "pass": false,
+          "why": "no passing test with 'random' in its name in seed1: name the constrained-random test so (for example test_random_traffic) and run it"
+        },
+        "assertions_bound_zero_failures": {
+          "value": [],
+          "threshold": "bound in the run; no failure",
+          "pass": false,
+          "why": "a test failed in some seed: see failing_tests"
+        },
+        "other_simulators_failing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        },
+        "formal_tasks_not_passing": {
+          "value": [],
+          "threshold": [],
+          "pass": true
+        }
+      },
+      "pass": false
+    },
+    "V3": {
+      "checks": {
+        "seeds_run": {
+          "value": 1,
+          "threshold": ">=3",
+          "pass": false,
+          "why": "1 seed(s) run, the plan needs 3: call flow.cocotb_run.run once per seed"
+        },
+        "all_seeds_pass": {
+          "value": [
+            "seed1:i2c_bench.test_busy_and_busy_writes",
+            "seed1:i2c_bench.test_clock_stretch",
+            "seed1:i2c_bench.test_ignored_commands",
+            "seed1:i2c_bench.test_open_drain",
+            "seed1:i2c_bench.test_random_traffic",
+            "seed1:i2c_bench.test_read_ack_nack",
+            "seed1:i2c_bench.test_register_map",
+            "seed1:i2c_bench.test_reset_async",
+            "seed1:i2c_bench.test_scl_timing",
+            "seed1:i2c_bench.test_start_stop_ops",
+            "seed1:i2c_bench.test_write_ack_nack"
+          ],
+          "threshold": [],
+          "pass": false
+        },
+        "functional_bins_pct": {
+          "value": "0.0 (0/0)",
+          "threshold": 100,
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "functional_bins_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "no functional bins planned: put cover-point names in `bins:` of the testplan requirements. name cover points in the `bins:` of the testplan requirements, sample them in the bench, and export them in the bench's last test with `coverage_db.export_to_yaml(os.environ[\"FDA_COV_OUT\"])` (cocotb-coverage); the flow keeps the file as seed<N>/coverage_func.yml"
+        },
+        "cover_properties_pct": {
+          "value": "0.0",
+          "threshold": 100,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "cover_properties_unhit": {
+          "value": [],
+          "threshold": [],
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "line_pct": {
+          "value": "not measured",
+          "threshold": 90,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat)"
+        },
+        "toggle_pct": {
+          "value": "not measured",
+          "threshold": 75,
+          "pass": false,
+          "why": "not measured: no code-coverage data: the flow records line, toggle and cover-property coverage itself, in a Verilator run of your bench, once V0 to V2 pass (the bench must run through flow.cocotb_run.run, which writes seed<N>/coverage.dat) [testplan asked 60%, the floor is 75% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 60%, the floor is 75% (flow/verif_floors.yaml)"
+        },
+        "waivers_without_reason": {
+          "value": 0,
+          "threshold": 0,
+          "pass": true
+        },
+        "mutation_score_pct": {
+          "value": "not measured",
+          "threshold": 70,
+          "pass": false,
+          "why": "not measured: the flow runs the mutation step itself once V2 passes (a capped, seeded sample of changes to the RTL, each run against your tests); no result exists yet [testplan asked 60%, the floor is 70% (flow/verif_floors.yaml)]",
+          "floor_note": "testplan asked 60%, the floor is 70% (flow/verif_floors.yaml)"
+        },
+        "cdc_structure_clean": {
+          "value": "missing",
+          "threshold": "no unsafe crossing",
+          "pass": false,
+          "why": "no structural CDC result: build the design through the post-synthesis stage (flow/build.tcl writes cdc_paths_synth.rpt) and pass its gates.json as --gates"
+        },
+        "cdc_injection_clean": {
+          "value": "missing",
+          "threshold": "pass",
+          "pass": false,
+          "why": "no CDC injection result: run flow/cdc_inject_run.py <design> (the harness does this in v3_evidence) and pass build/verif/cdc_inject.json as --cdc-inject"
+        }
+      }
+    },
+    "SIGNOFF": {
+      "checks": {
+        "every_method_has_passing_evidence": {
+          "value": [
+            "REQ-01:simulation=fail",
+            "REQ-01:hardware=pending",
+            "REQ-02:simulation=fail",
+            "REQ-03:simulation=fail",
+            "REQ-04:simulation=fail",
+            "REQ-05:simulation=fail",
+            "REQ-06:simulation=fail",
+            "REQ-07:simulation=fail",
+            "REQ-08:simulation=fail",
+            "REQ-09:formal=fail",
+            "REQ-09:simulation=fail",
+            "REQ-10:formal=fail",
+            "REQ-10:simulation=fail",
+            "REQ-11:simulation=fail",
+            "REQ-12:simulation=fail",
+            "REQ-13:simulation=fail",
+            "REQ-13:hardware=pending",
+            "REQ-14:analysis=pending",
+            "REQ-15:analysis=pending",
+            "REQ-16:analysis=pending",
+            "REQ-17:hardware=pending",
+            "REQ-18:simulation=fail",
+            "REQ-19:simulation=fail",
+            "REQ-32:simulation=fail",
+            "REQ-33:simulation=fail",
+            "REQ-20:simulation=fail",
+            "REQ-20:hardware=pending",
+            "REQ-21:simulation=fail",
+            "REQ-22:simulation=fail",
+            "REQ-22:analysis=pending",
+            "REQ-23:simulation=fail",
+            "REQ-24:simulation=fail",
+            "REQ-24:formal=fail",
+            "REQ-25:simulation=fail",
+            "REQ-27:simulation=fail",
+            "REQ-28:simulation=fail",
+            "REQ-29:simulation=fail",
+            "REQ-30:simulation=fail",
+            "REQ-30:formal=fail",
+            "REQ-31:simulation=fail",
+            "REQ-31:formal=fail"
+          ],
+          "threshold": [],
+          "pass": false
+        }
+      },
+      "pass": false
+    },
+    "V-HW": {
+      "checks": {
+        "bringup_result_present": {
+          "value": false,
+          "threshold": true,
+          "pass": false
+        }
+      },
+      "pass": false
+    }
+  },
+  "code_coverage": {},
+  "code_coverage_unhit": {},
+  "mutation": null,
+  "traceability": [
+    {
+      "requirement": "REQ-01",
+      "text": "The four commands START, WRITE, READ, STOP are accepted through the test shell, one bus operation per command.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_start_stop_ops",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-01",
+      "text": "The four commands START, WRITE, READ, STOP are accepted through the test shell, one bus operation per command.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-02",
+      "text": "START issued when the master holds the bus produces a repeated START on TMP_SDA and TMP_SCL.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_start_stop_ops",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-03",
+      "text": "After a WRITE the STATUS NACK bit is 1 if SDA was high in the ninth bit.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_write_ack_nack",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-04",
+      "text": "After a WRITE the STATUS NACK bit is 0 if SDA was low in the ninth bit.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_write_ack_nack",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-05",
+      "text": "READ drives the ninth bit low when CMD[16] is 0.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_read_ack_nack",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-06",
+      "text": "READ releases the ninth bit when CMD[16] is 1.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_read_ack_nack",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-07",
+      "text": "STATUS BUSY bit is 1 from command acceptance until the operation completes.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_busy_and_busy_writes",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-08",
+      "text": "RXDATA holds the 8 bits received by the last READ.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_read_ack_nack",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "TMP_SCL is never driven to logic 1 by the FPGA output.",
+      "method": "formal",
+      "artefact": "i2c_bench.test_open_drain",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the never-drive-1 check on TMP_SCL is done in simulation.): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-09",
+      "text": "TMP_SCL is never driven to logic 1 by the FPGA output.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_open_drain",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "TMP_SDA is never driven to logic 1 by the FPGA output.",
+      "method": "formal",
+      "artefact": "i2c_bench.test_open_drain",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so the never-drive-1 check on TMP_SDA is done in simulation.): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-10",
+      "text": "TMP_SDA is never driven to logic 1 by the FPGA output.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_open_drain",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-11",
+      "text": "While a slave holds SCL low the master does not start the high half of SCL until SCL reads high.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_clock_stretch",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-12",
+      "text": "SCL period is 4*QUARTER clocks with a high half and a low half of 2*QUARTER clocks each.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scl_timing",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "QUARTER defaults to 250 giving a 100 kHz SCL from CLK100MHZ.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_scl_timing",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-13",
+      "text": "QUARTER defaults to 250 giving a 100 kHz SCL from CLK100MHZ.",
+      "method": "hardware",
+      "artefact": "ila_captures",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-14",
+      "text": "The top module is named t2_i2c_cmd_master_top.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-15",
+      "text": "The top module has these ports: TMP_SCL, TMP_SDA, UART_TXD_IN, UART_RXD_OUT, CLK100MHZ, CPU_RESETN.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-16",
+      "text": "The top module has these parameters: CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP, QUARTER.",
+      "method": "analysis",
+      "artefact": "post_synth:post_synth_resources_in_range",
+      "result": "pending",
+      "detail": "gate post_synth:post_synth_resources_in_range has not run yet (post_synth stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "DESIGN_ID reads the ASCII string I2CM.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_design_id",
+      "result": "pass",
+      "detail": "passed on 1 seed(s)"
+    },
+    {
+      "requirement": "REQ-17",
+      "text": "DESIGN_ID reads the ASCII string I2CM.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-18",
+      "text": "The register map is CMD at 0x00 (WO), STATUS at 0x01 (RO), RXDATA at 0x02 (RO), INFO at 0x03 (RO), with the bit fields of the answered map.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_register_map",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-19",
+      "text": "Offsets 0x04 to 0x7F read 0.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_register_map",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-32",
+      "text": "A write to an offset from 0x04 to 0x7F changes no register.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_register_map",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-33",
+      "text": "A write to an RO register (STATUS, RXDATA, INFO) changes no register.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_register_map",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "CPU_RESETN is active low.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_reset_async",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-20",
+      "text": "CPU_RESETN is active low.",
+      "method": "hardware",
+      "artefact": "uart_tests",
+      "result": "pending",
+      "detail": "no bring-up result"
+    },
+    {
+      "requirement": "REQ-21",
+      "text": "Reset assertion takes effect at once without a clock edge.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_reset_async",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "Reset release is synchronised so that it releases on CLK100MHZ.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_reset_async",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-22",
+      "text": "Reset release is synchronised so that it releases on CLK100MHZ.",
+      "method": "analysis",
+      "artefact": "post_route:setup",
+      "result": "pending",
+      "detail": "gate post_route:setup has not run yet (post_route stage not run: no value)",
+      "awaiting": true
+    },
+    {
+      "requirement": "REQ-23",
+      "text": "Reset returns registers to their reset values.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_reset_async",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "Reset releases both TMP_SCL and TMP_SDA.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_reset_async",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-24",
+      "text": "Reset releases both TMP_SCL and TMP_SDA.",
+      "method": "formal",
+      "artefact": "i2c_bench.test_reset_async",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so release of both lines by reset is checked in simulation, including a reset in the middle of an operation.): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-25",
+      "text": "Reset leaves STATUS OWNED at 0.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_reset_async",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-26",
+      "text": "STATUS reads 0 after reset.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_reset_values",
+      "result": "pass",
+      "detail": "passed on 1 seed(s)"
+    },
+    {
+      "requirement": "REQ-27",
+      "text": "OP is CMD[2:0] with 1 START, 2 WRITE, 3 READ, 4 STOP.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_start_stop_ops",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-28",
+      "text": "A CMD write with OP 0, 5, 6 or 7 causes no bus activity and no register change.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_ignored_commands",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-29",
+      "text": "WRITE data is CMD[15:8].",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_write_ack_nack",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "A CMD write while BUSY is 1 causes no bus activity and no register change.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_busy_and_busy_writes",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-30",
+      "text": "A CMD write while BUSY is 1 causes no bus activity and no register change.",
+      "method": "formal",
+      "artefact": "i2c_bench.test_busy_and_busy_writes",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so commands issued while BUSY are checked in simulation for every OP value.): failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "A WRITE, READ or STOP issued while OWNED is 0 causes no bus activity and no register change.",
+      "method": "simulation",
+      "artefact": "i2c_bench.test_ignored_commands",
+      "result": "fail",
+      "detail": "failed or missing on seed1"
+    },
+    {
+      "requirement": "REQ-31",
+      "text": "A WRITE, READ or STOP issued while OWNED is 0 causes no bus activity and no register change.",
+      "method": "formal",
+      "artefact": "i2c_bench.test_ignored_commands",
+      "result": "fail",
+      "detail": "re-planned from formal to simulation (SymbiYosys is not installed here, so WRITE, READ and STOP while not owned are checked in simulation.): failed or missing on seed1"
+    }
+  ],
+  "coverage_detail": {
+    "bins": {},
+    "requirements": [
+      {
+        "id": "REQ-01",
+        "spec": [
+          "behaviour.commands[0]",
+          "behaviour.commands[2]"
+        ],
+        "tests": [
+          "i2c_bench.test_start_stop_ops",
+          "i2c_bench.test_write_ack_nack",
+          "i2c_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-02",
+        "spec": [
+          "behaviour.commands[3]"
+        ],
+        "tests": [
+          "i2c_bench.test_start_stop_ops",
+          "i2c_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-03",
+        "spec": [
+          "behaviour.commands[4]",
+          "behaviour.status[1]"
+        ],
+        "tests": [
+          "i2c_bench.test_write_ack_nack",
+          "i2c_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-04",
+        "spec": [
+          "behaviour.commands[4]"
+        ],
+        "tests": [
+          "i2c_bench.test_write_ack_nack"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-05",
+        "spec": [
+          "behaviour.commands[5]"
+        ],
+        "tests": [
+          "i2c_bench.test_read_ack_nack"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-06",
+        "spec": [
+          "behaviour.commands[5]"
+        ],
+        "tests": [
+          "i2c_bench.test_read_ack_nack"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-07",
+        "spec": [
+          "behaviour.status[0]",
+          "timing.latency.command_to_busy",
+          "timing.latency.byte_operation"
+        ],
+        "tests": [
+          "i2c_bench.test_busy_and_busy_writes"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-08",
+        "spec": [
+          "behaviour.status[3]"
+        ],
+        "tests": [
+          "i2c_bench.test_read_ack_nack"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-09",
+        "spec": [
+          "behaviour.bus[0]"
+        ],
+        "tests": [
+          "i2c_bench.test_open_drain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-10",
+        "spec": [
+          "behaviour.bus[0]"
+        ],
+        "tests": [
+          "i2c_bench.test_open_drain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-11",
+        "spec": [
+          "behaviour.bus[1]"
+        ],
+        "tests": [
+          "i2c_bench.test_clock_stretch",
+          "i2c_bench.test_busy_and_busy_writes"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-12",
+        "spec": [
+          "behaviour.scl[0]"
+        ],
+        "tests": [
+          "i2c_bench.test_scl_timing"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-13",
+        "spec": [
+          "registers.map.INFO"
+        ],
+        "tests": [
+          "i2c_bench.test_scl_timing",
+          "i2c_bench.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-14",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-15",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-16",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-17",
+        "spec": [
+          "behaviour.identity[0]"
+        ],
+        "tests": [
+          "i2c_bench.test_design_id"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-18",
+        "spec": [
+          "registers.map.CMD",
+          "registers.map.STATUS",
+          "registers.map.RXDATA",
+          "behaviour.status[2]"
+        ],
+        "tests": [
+          "i2c_bench.test_register_map",
+          "i2c_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-19",
+        "spec": [
+          "registers.unmapped"
+        ],
+        "tests": [
+          "i2c_bench.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-32",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-33",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_register_map"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-20",
+        "spec": [
+          "reset"
+        ],
+        "tests": [
+          "i2c_bench.test_reset_values",
+          "i2c_bench.test_reset_async"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-21",
+        "spec": [
+          "behaviour.reset[0]"
+        ],
+        "tests": [
+          "i2c_bench.test_reset_async"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-22",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_reset_async"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-23",
+        "spec": [
+          "behaviour.reset[1]"
+        ],
+        "tests": [
+          "i2c_bench.test_reset_async",
+          "i2c_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-24",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_reset_async",
+          "i2c_bench.test_open_drain"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-25",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_reset_async",
+          "i2c_bench.test_reset_values"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-26",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_reset_values",
+          "i2c_bench.test_reset_async"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-27",
+        "spec": [
+          "behaviour.commands[1]",
+          "behaviour.commands[6]"
+        ],
+        "tests": [
+          "i2c_bench.test_start_stop_ops",
+          "i2c_bench.test_ignored_commands"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-28",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_ignored_commands",
+          "i2c_bench.test_random_traffic"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-29",
+        "spec": [],
+        "tests": [
+          "i2c_bench.test_write_ack_nack"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-30",
+        "spec": [
+          "behaviour.commands[7]"
+        ],
+        "tests": [
+          "i2c_bench.test_busy_and_busy_writes"
+        ],
+        "bins": {}
+      },
+      {
+        "id": "REQ-31",
+        "spec": [
+          "behaviour.commands[8]"
+        ],
+        "tests": [
+          "i2c_bench.test_ignored_commands"
+        ],
+        "bins": {}
+      }
+    ]
+  },
+  "reached": "V1",
+  "first_failed": "V2"
+}

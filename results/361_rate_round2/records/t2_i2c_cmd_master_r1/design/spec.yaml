@@ -1,0 +1,456 @@
+name: t2_i2c_cmd_master
+title: Byte-command I2C master on the temperature-sensor bus
+board: nexys_a7_100t
+part: xc7a100tcsg324-1
+top: t2_i2c_cmd_master_top
+clocks:
+- name: CLK100MHZ
+  port: CLK100MHZ
+  frequency: 100 MHz
+  role: system clock
+reset:
+  port: CPU_RESETN
+  polarity: active low
+  style: asynchronous assertion, release synchronised to CLK100MHZ
+parameters:
+  CLKS_PER_BIT: 868
+  TIMEOUT_CYCLES: 0
+  BUILD_STAMP: 0
+  QUARTER: 250
+ports:
+- name: CLK100MHZ
+  direction: input
+  width: 1
+  board_pin_role: 100 MHz system clock
+- name: CPU_RESETN
+  direction: input
+  width: 1
+  board_pin_role: CPU reset button (active low)
+- name: UART_TXD_IN
+  direction: input
+  width: 1
+  board_pin_role: USB-UART receive line into the FPGA
+- name: UART_RXD_OUT
+  direction: output
+  width: 1
+  board_pin_role: USB-UART transmit line out of the FPGA
+- name: TMP_SCL
+  direction: inout
+  width: 1
+  board_pin_role: ADT7420 I2C clock (open drain with board pull-up)
+- name: TMP_SDA
+  direction: inout
+  width: 1
+  board_pin_role: ADT7420 I2C data (open drain with board pull-up)
+behaviour:
+  commands:
+  - 'Four commands are issued through the test shell: START, WRITE, READ, STOP, one
+    bus operation each.'
+  - OP is CMD[2:0] with 1 START, 2 WRITE, 3 READ, 4 STOP. OP 0 and other values are
+    ignored.
+  - START when the master does not hold the bus generates a START (SDA falls while
+    SCL is high).
+  - START when the master already holds the bus generates a repeated START.
+  - WRITE shifts CMD[15:8] out 8 bits MSB first, then samples the ninth bit and records
+    whether the slave acknowledged (SDA low = ACK).
+  - READ shifts in 8 bits MSB first, then drives the ninth bit low for ACK (CMD[16]
+    = 0) or releases it for NACK (CMD[16] = 1).
+  - STOP generates a STOP (SDA rises while SCL is high) and releases the bus.
+  - A CMD write while BUSY = 1 is ignored, with no bus activity and no register change.
+  - A WRITE, READ or STOP while the bus is not owned is ignored, with no bus activity
+    and no register change.
+  status:
+  - STATUS BUSY is 1 while an operation runs.
+  - STATUS NACK is 1 when the last written byte was not acknowledged.
+  - STATUS OWNED is 1 between START and STOP.
+  - RXDATA holds the byte of the last READ.
+  bus:
+  - TMP_SCL and TMP_SDA are open drain. The design only drives them low or releases
+    them (high impedance). It never drives them high.
+  - 'Clock stretching: after releasing SCL the master waits until SCL reads high before
+    it times the high half. There is no limit on the wait.'
+  scl:
+  - SCL period is 4*QUARTER clocks of CLK100MHZ with equal high and low halves (2*QUARTER
+    each).
+  reset:
+  - CPU_RESETN asserts asynchronously and releases synchronised to CLK100MHZ.
+  - Reset returns registers to their reset values, releases both bus lines and leaves
+    the bus not owned.
+  identity:
+  - Design ID is the ASCII string I2CM.
+registers:
+  map:
+  - offset: 0
+    name: CMD
+    access: WO
+    reset: 0
+    bits: '[2:0] OP (1 START, 2 WRITE, 3 READ, 4 STOP), [15:8] WRITE data, [16] READ
+      answers NACK; reads return 0'
+  - offset: 1
+    name: STATUS
+    access: RO
+    reset: 0
+    bits: '[0] BUSY, [1] NACK (last WRITE not acknowledged), [2] OWNED (between START
+      and STOP); [31:3] 0'
+  - offset: 2
+    name: RXDATA
+    access: RO
+    reset: 0
+    bits: '[7:0] the byte of the last READ; [31:8] 0'
+  - offset: 3
+    name: INFO
+    access: RO
+    reset: None
+    bits: '[15:0] QUARTER; [31:16] 0'
+timing:
+  scl_period: 4*QUARTER clocks of CLK100MHZ (1000 clocks = 10 us at QUARTER 250, i.e.
+    100 kHz)
+  latency:
+    command_to_busy: busy is set within 2 clocks of a command being accepted
+    byte_operation: WRITE or READ takes 9 SCL periods plus any stretch time
+resources_expected:
+  luts: under 600
+  ffs: under 600
+  bram: 0
+  dsp: 0
+requirements:
+- id: REQ-01
+  text: The four commands START, WRITE, READ, STOP are accepted through the test shell,
+    one bus operation per command.
+  from:
+  - CUST-01
+  - CUST-02
+  proof:
+  - simulation
+  - hardware
+- id: REQ-02
+  text: START issued when the master holds the bus produces a repeated START on TMP_SDA
+    and TMP_SCL.
+  from:
+  - CUST-02
+  - CUST-03
+  proof:
+  - simulation
+- id: REQ-03
+  text: After a WRITE the STATUS NACK bit is 1 if SDA was high in the ninth bit.
+  from:
+  - CUST-04
+  - CUST-06
+  proof:
+  - simulation
+- id: REQ-04
+  text: After a WRITE the STATUS NACK bit is 0 if SDA was low in the ninth bit.
+  from:
+  - CUST-04
+  - CUST-06
+  proof:
+  - simulation
+- id: REQ-05
+  text: READ drives the ninth bit low when CMD[16] is 0.
+  from:
+  - CUST-05
+  - CUST-19
+  proof:
+  - simulation
+- id: REQ-06
+  text: READ releases the ninth bit when CMD[16] is 1.
+  from:
+  - CUST-05
+  - CUST-19
+  proof:
+  - simulation
+- id: REQ-07
+  text: STATUS BUSY bit is 1 from command acceptance until the operation completes.
+  from:
+  - CUST-06
+  proof:
+  - simulation
+- id: REQ-08
+  text: RXDATA holds the 8 bits received by the last READ.
+  from:
+  - CUST-06
+  proof:
+  - simulation
+- id: REQ-09
+  text: TMP_SCL is never driven to logic 1 by the FPGA output.
+  from:
+  - CUST-07
+  proof:
+  - formal
+  - simulation
+- id: REQ-10
+  text: TMP_SDA is never driven to logic 1 by the FPGA output.
+  from:
+  - CUST-07
+  proof:
+  - formal
+  - simulation
+- id: REQ-11
+  text: While a slave holds SCL low the master does not start the high half of SCL
+    until SCL reads high.
+  from:
+  - CUST-07
+  - CUST-08
+  proof:
+  - simulation
+- id: REQ-12
+  text: SCL period is 4*QUARTER clocks with a high half and a low half of 2*QUARTER
+    clocks each.
+  from:
+  - CUST-09
+  proof:
+  - simulation
+- id: REQ-13
+  text: QUARTER defaults to 250 giving a 100 kHz SCL from CLK100MHZ.
+  from:
+  - CUST-09
+  - CUST-10
+  proof:
+  - simulation
+  - hardware
+- id: REQ-14
+  text: The top module is named t2_i2c_cmd_master_top.
+  from:
+  - CUST-12
+  proof:
+  - analysis
+- id: REQ-15
+  text: 'The top module has these ports: TMP_SCL, TMP_SDA, UART_TXD_IN, UART_RXD_OUT,
+    CLK100MHZ, CPU_RESETN.'
+  from:
+  - CUST-12
+  proof:
+  - analysis
+- id: REQ-16
+  text: 'The top module has these parameters: CLKS_PER_BIT, TIMEOUT_CYCLES, BUILD_STAMP,
+    QUARTER.'
+  from:
+  - CUST-12
+  proof:
+  - analysis
+- id: REQ-17
+  text: DESIGN_ID reads the ASCII string I2CM.
+  from:
+  - CUST-11
+  proof:
+  - simulation
+  - hardware
+- id: REQ-18
+  text: The register map is CMD at 0x00 (WO), STATUS at 0x01 (RO), RXDATA at 0x02
+    (RO), INFO at 0x03 (RO), with the bit fields of the answered map.
+  from:
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-19
+  text: Offsets 0x04 to 0x7F read 0.
+  from:
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-32
+  text: A write to an offset from 0x04 to 0x7F changes no register.
+  from:
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-33
+  text: A write to an RO register (STATUS, RXDATA, INFO) changes no register.
+  from:
+  - CUST-13
+  proof:
+  - simulation
+- id: REQ-20
+  text: CPU_RESETN is active low.
+  from:
+  - CUST-14
+  proof:
+  - simulation
+  - hardware
+- id: REQ-21
+  text: Reset assertion takes effect at once without a clock edge.
+  from:
+  - CUST-15
+  proof:
+  - simulation
+- id: REQ-22
+  text: Reset release is synchronised so that it releases on CLK100MHZ.
+  from:
+  - CUST-15
+  proof:
+  - simulation
+  - analysis
+- id: REQ-23
+  text: Reset returns registers to their reset values.
+  from:
+  - CUST-16
+  proof:
+  - simulation
+- id: REQ-24
+  text: Reset releases both TMP_SCL and TMP_SDA.
+  from:
+  - CUST-16
+  proof:
+  - simulation
+  - formal
+- id: REQ-25
+  text: Reset leaves STATUS OWNED at 0.
+  from:
+  - CUST-16
+  proof:
+  - simulation
+- id: REQ-26
+  text: STATUS reads 0 after reset.
+  from:
+  - CUST-18
+  proof:
+  - simulation
+- id: REQ-27
+  text: OP is CMD[2:0] with 1 START, 2 WRITE, 3 READ, 4 STOP.
+  from:
+  - CUST-19
+  - CUST-20
+  proof:
+  - simulation
+- id: REQ-28
+  text: A CMD write with OP 0, 5, 6 or 7 causes no bus activity and no register change.
+  from:
+  - CUST-19
+  - CUST-22
+  proof:
+  - simulation
+- id: REQ-29
+  text: WRITE data is CMD[15:8].
+  from:
+  - CUST-19
+  proof:
+  - simulation
+- id: REQ-30
+  text: A CMD write while BUSY is 1 causes no bus activity and no register change.
+  from:
+  - CUST-22
+  - CUST-23
+  proof:
+  - simulation
+  - formal
+- id: REQ-31
+  text: A WRITE, READ or STOP issued while OWNED is 0 causes no bus activity and no
+    register change.
+  from:
+  - CUST-24
+  - CUST-25
+  proof:
+  - simulation
+  - formal
+assumptions:
+- text: UART pin names are UART_TXD_IN and UART_RXD_OUT as in the Nexys A7 master
+    XDC.
+  reason: The request names 'the USB-UART pins' without spelling them.
+- text: CLK100MHZ is 100 MHz.
+  reason: Board oscillator.
+- text: The ADT7420 board pull-ups are present on TMP_SCL and TMP_SDA.
+  reason: The request says so.
+- text: Single master on the bus, no arbitration loss handling.
+  reason: The request does not mention multi-master.
+open_questions: []
+resolved_questions:
+- question: What is the register map (offset, width, reset value and access of every
+    register)?
+  answer: 'CMD: offset 0x00, WO, reset 0: [2:0] OP (1 START, 2 WRITE, 3 READ, 4 STOP),
+    [15:8] WRITE data, [16] READ answers NACK; reads return 0
+
+    STATUS: offset 0x01, RO, reset 0: [0] BUSY, [1] NACK (last WRITE not acknowledged),
+    [2] OWNED (between START and STOP); [31:3] 0
+
+    RXDATA: offset 0x02, RO, reset 0: [7:0] the byte of the last READ; [31:8] 0
+
+    INFO: offset 0x03, RO, reset None: [15:0] QUARTER; [31:16] 0
+
+    shell: shell/PROTOCOL.md (version 1.0)
+
+    unmapped: offsets 0x04-0x7F read 0; writes to them and to RO registers are ignored'
+  status: answered
+  by: oracle
+  default_reason: The request names commands, status and a read-data register but
+    no offsets.
+  risk: high
+- question: What is the reset behaviour?
+  answer: 'CPU_RESETN is active low. The reset is asynchronous in assertion: it takes
+    effect at once, and it is synchronised on release, so it releases on the clock.
+    It returns registers to their reset values, releases both bus lines, and leaves
+    the bus not owned. The spec does not describe the reset as synchronous, so the
+    proposed default''s ''synchronous'' is not supported. STATUS resets to 0, as the
+    register map states.'
+  status: answered
+  by: oracle
+  default_reason: The request does not state it.
+  risk: high
+- question: What are the CMD register command encoding and the file names?
+  answer: 'CMD encoding per the spec: OP = CMD[2:0] with 1 START, 2 WRITE, 3 READ,
+    4 STOP (so 0 and other OP values are ignored); WRITE data is CMD[15:8]; CMD[16]
+    = 1 makes READ answer NACK, 0 answers ACK. The proposed default (0-based OP codes,
+    ACK bit at 2) does not match. The spec names the top module t2_i2c_cmd_master_top
+    but gives no RTL file names or paths, so the file question is not specified.'
+  status: answered
+  by: oracle
+  default_reason: The request names the four commands but not how they are encoded.
+  risk: low
+- question: How long may a slave stretch SCL before the master gives up?
+  answer: 'No limit: the master waits until SCL reads high.'
+  status: defaulted
+  by: oracle
+  default_reason: The request gives no longest wait.
+  risk: high
+- question: What happens if a command is issued while busy?
+  answer: It is ignored. The spec says a CMD write while BUSY = 1 produces no bus
+    activity and no register change.
+  status: answered
+  by: oracle
+  default_reason: The request does not say.
+  risk: high
+- question: What happens on an out-of-order command (for example WRITE without a START)?
+  answer: Ignored. A WRITE (or READ or STOP) issued while the bus is not owned produces
+    no bus activity and no register change, so the proposed default is wrong.
+  status: answered
+  by: oracle
+  default_reason: The request wants any register sequence to be possible.
+  risk: high
+- question: 'Which verification profile should this run use? Profiles: prototype:
+    fastest: lint and directed tests to V1; no coverage, no formal, no netlist checks;
+    standard: today''s default: V3 with the floors, constrained-random, bounded formal
+    on the control logic, board smoke run; thorough: standard plus the netlist checks
+    (functional simulation of the synthesised netlist, equivalence), 8 seeds, deeper
+    formal; ip_release: thorough plus an independent spec bench, mutation floor 85,
+    induction and PDR proofs, pyuvm bench: what a library ''verified'' label needs;
+    high_dependability: thorough plus the structures the interview chose (ECC, parity,
+    safe FSM, TMR, watchdog) and fault-injection simulation; low_latency: standard
+    plus the latency budget checks and the latency-path documentation rule. Answer
+    with a profile name.'
+  answer: standard
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for more or less; standard is the default
+    and what runs today. measured on the development design: 9 s of checks against
+    9 s for standard (model time not included)'
+  risk: low
+- question: 'Is this a production build that must be hard to copy, read back or debug?
+    A yes turns on: readback security and JTAG access to the system monitor and the
+    BSCAN block off, no debug core or debug port in the built design, and system-monitor
+    alarms wired to a latched safe shutdown; the build then fails a gate for each
+    of these that Vivado''s own outputs do not show. Bitstream encryption and authentication
+    are requested too, but on a Zynq MPSoC (the KR260) they are boot-image steps that
+    are yours: the record lists them as handed over, never as done. You keep the key:
+    the agent never makes, stores or programs one (eFUSE and BBRAM are yours). Answer
+    yes or no.'
+  answer: 'no'
+  status: defaulted
+  by: oracle
+  default_reason: 'nothing in the spec asks for a protected or production build. cost:
+    not measured yet'
+  risk: high
+production_secure:
+  answer: 'no'
+  status: defaulted
+  value: false
+verif_profile: standard
+dependability: []

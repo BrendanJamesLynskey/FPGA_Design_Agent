@@ -33,6 +33,7 @@ CASES = {
     "tests": (2, ("search_docs", "load_skill", "spec_items", "formal"), "tests/x.py", "rtl/x.sv"),
     "rtl": (2, gr.MACHINE[2].tools, "rtl/x.sv", "tests/x.py"),
     "firmware": (2, ("compile_firmware",), "fw/main.c", "rtl/x.sv"),
+    "blocktests": (2, (), "blocktests/doubler_bench.py", "rtl/x.sv"),     # brief 382 added the role (--hier on)
 }
 
 
@@ -60,6 +61,8 @@ def _design(tmp_path: Path) -> Path:
     (d / "build" / "soc").mkdir(parents=True)
     (d / "spec.yaml").write_text(yaml.safe_dump({"title": "zz376 spec"}))
     (d / "build" / "soc" / "interface.md").write_text("zz376 interface sheet\n")
+    (d / "build" / "hier").mkdir()
+    (d / "build" / "hier" / "current_block").write_text("doubler")           # the only bench the blocktests role may write
     return d
 
 
