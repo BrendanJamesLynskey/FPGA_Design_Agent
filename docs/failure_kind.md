@@ -55,9 +55,23 @@ FK.KINDS                              # the eight kinds
 
 A typed reason `{"kind": <one of KINDS>, "message": str, "place": str, "details": dict}`, set where a stop happens (a list `reasons` on the history row
 of a visit, or `stop_detail["reason"]`), is read before any wording; a reason with no valid kind is `unknown`. Only `kind` and `place` reach the
-record. Two places set one (brief 396, `--judge on`, `agent/graph/judge_settle.py`), only on a stage-2 visit where nothing but the simulation failed: a judge's
+record. A third sets `stop_detail["reason"]`: a role that cannot be started (below). The other two places set one (brief 396, `--judge on`, `agent/graph/judge_settle.py`), only on a stage-2 visit where nothing but the simulation failed: a judge's
 test still failing after its repair (`missing_evidence`: the run does not say whether the test or the design is wrong) and a failing check the bench
 read found no customer statement for (`agent_bench`, on that read's word). Every other gate is read from its lines.
+
+## A role that cannot be started (brief 400)
+
+An exception raised in a role call before the model call is launched (building the request, or starting the CLI) ends the run with a
+`summary.json`: `stop` begins `harness fault:` (so the exit status is that of a harness fault), `stop_detail.cause` is `role_start`, and the kind is
+`our_flow` (`agent/graph/role_start.py`). Only the exception's type is recorded, with the system's wording for an `OSError`; the traceback goes to
+standard error. If the full summary cannot be built, a short one is written and names that in `summary_incomplete`. No documents are generated.
+
+**Not covered:** an exception raised after the call was launched, or outside a role call (a gate, a tool, run set-up), still ends the process
+without a summary. Stops made on purpose (the Claude Code arm blocked, a budget, a pause) are as before.
+
+**Long requests.** A user message over 100,000 bytes goes to the CLI on standard input. The system prompt stays a command-line argument, which the
+kernel limits to under 131,072 bytes. The dry-check failures of the stage 9 hardware-tests call are cut at 20,000 characters there: the first
+ones whole, then the number left out and the run folder's `hwtests_fails_visit<N>.txt`, which holds them all. A role cannot read the run folder.
 
 ## Kept runs, labelled afterwards
 

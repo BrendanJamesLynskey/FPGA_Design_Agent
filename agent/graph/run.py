@@ -57,7 +57,7 @@ from flow.verif_gates import MACROS_REL
 from agent.graph import hier, independent, judge, judge_settle, ownership, requirement_record, stage0_wait, switches
 from flow import failure_kind
 from agent.graph import reuse as reuse_route
-from agent.graph import role_start
+from agent.graph import prompt_cap, role_start
 from agent.graph.snapshot import Snapshots
 from agent.graph.spec_schema import (PROOF_METHODS, requirement_quality_errors, SpecError, clock_hz, load_spec, propose_proof, rate_params,
                                      validate)
@@ -1954,7 +1954,8 @@ def node_work(state: State) -> dict:
                     mk = hw_mock_gate(rt)
                     own = [] if mk["ok"] else ["the checks fail against the mock bus: " + mk["error"]]
                 if own:
-                    run_role(rt, "tests", role_prompt("hwtests", rt.cfg.board).format(**{**fmt, "fails": "; ".join(own)})
+                    fails = prompt_cap.fails_text(own, rt.run_dir / f"hwtests_fails_visit{visits[str(n)]}.txt")     # brief 400
+                    run_role(rt, "tests", role_prompt("hwtests", rt.cfg.board).format(**{**fmt, "fails": fails})
                                  + tests_checklist(rt, 9, True) + gap_note(rt.cfg, n) + (JTAG_HW_FORMAT if jtag else _vprompt("hw_format", rt.cfg.board).format(**fmt)) + _p("graph/contract/model_contract"), role_allowed("tests", 9),
                                  repair=True)        # never "fresh": a fresh tests write deletes the stage-2 benches
         if n == 9 and getattr(rt.cfg, "soak", "off") == "on":      # brief 259: the optional soak mode (deterministic, no model call)
